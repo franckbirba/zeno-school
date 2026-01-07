@@ -1,0 +1,48 @@
+import mongoose from 'mongoose';
+
+const promotionSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+  },
+  year: {
+    type: Number,
+    required: true,
+  },
+  program: {
+    type: String,
+    required: true,
+  },
+  startDate: {
+    type: Date,
+    required: true,
+  },
+  endDate: {
+    type: Date,
+    required: true,
+  },
+  status: {
+    type: String,
+    enum: ['planned', 'active', 'completed', 'archived'],
+    default: 'planned',
+  },
+  capacity: {
+    type: Number,
+    default: 30,
+  },
+  enrolled: {
+    type: Number,
+    default: 0,
+  },
+  coordinator: String,
+  description: String,
+}, {
+  timestamps: true,
+});
+
+promotionSchema.index({ year: 1, program: 1 });
+promotionSchema.index({ status: 1 });
+
+const Promotion = mongoose.model('Promotion', promotionSchema);
+
+export default Promotion;

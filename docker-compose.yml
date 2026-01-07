@@ -1,4 +1,25 @@
 services:
+  # MongoDB pour l'application principale
+  mongodb:
+    image: mongo:7
+    container_name: epitech-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-admin_password}
+      MONGO_INITDB_DATABASE: epitech_school
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - epitech-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "27017:27017"
+
   # Redis pour DocuSeal (Sidekiq background jobs)
   redis:
     image: redis:7-alpine
@@ -167,6 +188,32 @@ services:
     entrypoint: ["/bin/sh"]
     command: ["-c", "apk add --no-cache curl jq bash && /docuseal-init.sh"]
 
+  # API Backend Node.js/Express
+  epitech-api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: epitech-api
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASSWORD:-admin_password}@mongodb:27017/epitech_school?authSource=admin
+      CORS_ORIGIN: http://localhost:8081,http://localhost:5173
+    networks:
+      - epitech-network
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
   # Application Epitech School App
   epitech-app:
     build:
@@ -198,6 +245,8 @@ networks:
     driver: bridge
 
 volumes:
+  mongodb_data:
+    driver: local
   postgres_data:
     driver: local
   mariadb_data:
