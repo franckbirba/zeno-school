@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 import { useMoodleStore } from '../store/moodleStore';
 import { MoodleService } from '../services/moodleService';
@@ -1926,12 +1927,20 @@ function DuplicateModuleModal({ module, cursus, currentCursusId, onClose, onDupl
 }
 
 export default function Modules() {
+  // API Store for modules
   const {
     modules,
+    loading,
+    errors,
+    fetchModules,
+    addModule: apiAddModule,
+    updateModule: apiUpdateModule,
+    deleteModule: apiDeleteModule
+  } = useApiStore();
+
+  // Legacy store for cursus (will be migrated later)
+  const {
     cursus,
-    addModule,
-    updateModule,
-    deleteModule,
     addCursus,
     updateCursus,
     deleteCursus,
@@ -1952,6 +1961,11 @@ export default function Modules() {
   const [filterSemester, setFilterSemester] = useState('all');
   const [draggedModuleIndex, setDraggedModuleIndex] = useState(null);
 
+  // Load modules from API on mount
+  useEffect(() => {
+    fetchModules();
+  }, []);
+
   // Initialize cursus and modules if store is empty
   const initRef = React.useRef(false);
 
@@ -1966,8 +1980,7 @@ export default function Modules() {
       initialCursus.forEach(cur => addCursus(cur));
     }
 
-    // Only initialize cursus, modules are already loaded from mockData
-    // No need to reinitialize modules anymore
+    // Only initialize cursus, modules are already loaded from API
   }, []); // Empty deps - only run once on mount
 
   // Filter modules by selected cursus
@@ -1992,19 +2005,29 @@ export default function Modules() {
     return 0;
   });
 
-  const handleAddOrUpdateModule = (module) => {
-    if (editModule) {
-      updateModule(module.id, module);
-    } else {
-      addModule(module);
+  const handleAddOrUpdateModule = async (module) => {
+    try {
+      if (editModule) {
+        await apiUpdateModule(editModule._id || editModule.id, module);
+      } else {
+        await apiAddModule(module);
+      }
+      setEditModule(null);
+      setShowAddModuleModal(false);
+    } catch (error) {
+      console.error('Error saving module:', error);
+      alert(`Erreur: ${error.message}`);
     }
-    setEditModule(null);
-    setShowAddModuleModal(false);
   };
 
-  const handleDeleteModule = (id) => {
+  const handleDeleteModule = async (id) => {
     if (confirm('Êtes-vous sûr de vouloir supprimer ce module ?')) {
-      deleteModule(id);
+      try {
+        await apiDeleteModule(id);
+      } catch (error) {
+        console.error('Error deleting module:', error);
+        alert(`Erreur: ${error.message}`);
+      }
     }
   };
 
@@ -2058,7 +2081,7 @@ export default function Modules() {
     e.currentTarget.classList.remove('border-primary-500', 'bg-primary-50');
   };
 
-  const handleModuleDrop = (e, dropIndex) => {
+  const handleModuleDrop = async (e, dropIndex) => {
     e.preventDefault();
     e.currentTarget.classList.remove('border-primary-500', 'bg-primary-50');
 
@@ -2071,9 +2094,13 @@ export default function Modules() {
     reorderedModules.splice(dropIndex, 0, draggedModule);
 
     // Update moduleOrder for all modules in this cursus
-    reorderedModules.forEach((module, index) => {
-      updateModule(module.id, { ...module, moduleOrder: index });
-    });
+    try {
+      await Promise.all(reorderedModules.map((module, index) =>
+        apiUpdateModule(module._id || module.id, { ...module, moduleOrder: index })
+      ));
+    } catch (error) {
+      console.error('Error reordering modules:', error);
+    }
 
     setDraggedModuleIndex(null);
   };

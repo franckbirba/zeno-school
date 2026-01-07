@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Search, Filter, Plus, Download, Eye, Edit2, MoreVertical,
   GraduationCap, Mail, Phone, MapPin, Calendar, DollarSign,
   TrendingUp, Award, AlertTriangle, CheckCircle, X, ChevronRight, Target
 } from 'lucide-react';
+import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 import { exportStudentsToExcel } from '../utils/exportUtils';
 
@@ -698,7 +699,20 @@ function StudentDetailModal({ student, onClose, onEdit }) {
 }
 
 export default function Students() {
-  const { students, promotions, addStudent, updateStudent } = useAppStore();
+  // API Store
+  const {
+    students,
+    loading,
+    errors,
+    fetchStudents,
+    addStudent,
+    updateStudent,
+    deleteStudent
+  } = useApiStore();
+
+  // Legacy store for promotions (will be migrated later)
+  const { promotions } = useAppStore();
+
   const [searchTerm, setSearchTerm] = useState('');
   const [filterPromo, setFilterPromo] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
@@ -709,24 +723,34 @@ export default function Students() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(20);
 
-  const handleSaveStudent = (formData) => {
-    if (editingStudent) {
-      updateStudent(editingStudent.id, formData);
-    } else {
-      const promoName = promotions.find(p => p.id === formData.promotionId)?.name || '';
-      const newStudent = {
-        ...formData,
-        matricule: `EPT${Date.now().toString().slice(-6)}`,
-        promoName,
-        gpa: 0,
-        credits: 0,
-        totalCredits: 180,
-        attendanceRate: 100,
-      };
-      addStudent(newStudent);
+  // Load students from API on mount
+  useEffect(() => {
+    fetchStudents();
+  }, []);
+
+  const handleSaveStudent = async (formData) => {
+    try {
+      if (editingStudent) {
+        await updateStudent(editingStudent._id || editingStudent.id, formData);
+      } else {
+        const promoName = promotions.find(p => p.id === formData.promotionId)?.name || '';
+        const newStudent = {
+          ...formData,
+          matricule: `EPT${Date.now().toString().slice(-6)}`,
+          promoName,
+          gpa: 0,
+          credits: 0,
+          totalCredits: 180,
+          attendanceRate: 100,
+        };
+        await addStudent(newStudent);
+      }
+      setShowAddModal(false);
+      setEditingStudent(null);
+    } catch (error) {
+      console.error('Error saving student:', error);
+      alert(`Erreur: ${error.message}`);
     }
-    setShowAddModal(false);
-    setEditingStudent(null);
   };
 
   const handleEdit = (student) => {
@@ -754,6 +778,36 @@ export default function Students() {
   React.useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, filterPromo, filterStatus]);
+
+  // Loading state
+  if (loading.students && students.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+          <p className="text-gray-500">Chargement des étudiants...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (errors.students) {
+    return (
+      <div className="p-8">
+        <div className="max-w-2xl mx-auto p-6 bg-red-50 border border-red-200 rounded-2xl">
+          <h2 className="text-xl font-bold text-red-700 mb-2">Erreur de chargement</h2>
+          <p className="text-red-600 mb-4">{errors.students}</p>
+          <button
+            onClick={() => fetchStudents()}
+            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+          >
+            Réessayer
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

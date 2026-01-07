@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 import { generatePlanningFromPhases } from '../utils/generatePlanningFromPhases';
 import {
@@ -889,38 +890,60 @@ function AddEditPromotionModal({ promotion, onClose, onSave, cursus }) {
 }
 
 export default function Promotions() {
+  // API Store for promotions
   const {
     promotions,
+    loading,
+    errors,
+    fetchPromotions,
+    addPromotion: apiAddPromotion,
+    updatePromotion: apiUpdatePromotion,
+    deletePromotion: apiDeletePromotion
+  } = useApiStore();
+
+  // API Store for students
+  const {
     students,
+    fetchStudents,
+    addStudent
+  } = useApiStore();
+
+  // Legacy store for other data (will be migrated later)
+  const {
     cursus,
     modules,
     pedagogicalTeam,
     rooms,
     planningEvents,
-    addPromotion,
-    updatePromotion,
-    deletePromotion,
-    addStudent,
     addPlanningEvent,
     deletePlanningEvent
   } = useAppStore();
+
   const [selectedPromotion, setSelectedPromotion] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
 
-  const handleSavePromotion = (formData) => {
-    if (editingPromotion) {
-      updatePromotion(editingPromotion.id, formData);
-    } else {
-      addPromotion({
-        ...formData,
-        id: Date.now(),
-      });
+  // Load data from API on mount
+  useEffect(() => {
+    fetchPromotions();
+    fetchStudents();
+  }, []);
+
+  const handleSavePromotion = async (formData) => {
+    try {
+      if (editingPromotion) {
+        await apiUpdatePromotion(editingPromotion._id || editingPromotion.id, formData);
+      } else {
+        await apiAddPromotion(formData);
+      }
+      setShowAddModal(false);
+      setEditingPromotion(null);
+    } catch (error) {
+      console.error('Error saving promotion:', error);
+      alert(`Erreur: ${error.message}`);
     }
-    setShowAddModal(false);
-    setEditingPromotion(null);
   };
 
   const handleEditPromotion = (promotion) => {
@@ -929,10 +952,15 @@ export default function Promotions() {
     setSelectedPromotion(null);
   };
 
-  const handleDeletePromotion = (id) => {
+  const handleDeletePromotion = async (id) => {
     if (confirm('Êtes-vous sûr de vouloir supprimer cette promotion ? Cette action est irréversible.')) {
-      deletePromotion(id);
-      setSelectedPromotion(null);
+      try {
+        await apiDeletePromotion(id);
+        setSelectedPromotion(null);
+      } catch (error) {
+        console.error('Error deleting promotion:', error);
+        alert(`Erreur: ${error.message}`);
+      }
     }
   };
 
@@ -1020,6 +1048,36 @@ export default function Promotions() {
       ? Math.round(students.length / promotions.length)
       : 0
   };
+
+  // Loading state
+  if (loading.promotions && promotions.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+          <p className="text-gray-500">Chargement des promotions...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (errors.promotions) {
+    return (
+      <div className="p-8">
+        <div className="max-w-2xl mx-auto p-6 bg-red-50 border border-red-200 rounded-2xl">
+          <h2 className="text-xl font-bold text-red-700 mb-2">Erreur de chargement</h2>
+          <p className="text-red-600 mb-4">{errors.promotions}</p>
+          <button
+            onClick={() => fetchPromotions()}
+            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+          >
+            Réessayer
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
