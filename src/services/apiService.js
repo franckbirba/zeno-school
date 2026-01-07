@@ -168,10 +168,34 @@ class ApiService {
     });
   }
 
-  // Payments
-  async getPayments(params = {}) {
+  // Attendance
+  async getAttendance(params = {}) {
     const query = new URLSearchParams(params).toString();
-    return this.request(`/payments${query ? `?${query}` : ''}`);
+    return this.request(`/attendance${query ? `?${query}` : ''}`);
+  }
+
+  async createAttendance(data) {
+    return this.request('/attendance', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateAttendance(id, data) {
+    return this.request(`/attendance/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteAttendance(id) {
+    return this.request(`/attendance/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getAttendanceStats(studentId) {
+    return this.request(`/attendance/stats/${studentId}`);
   }
 
   // Grades
@@ -180,10 +204,109 @@ class ApiService {
     return this.request(`/grades${query ? `?${query}` : ''}`);
   }
 
-  // Attendance
-  async getAttendance(params = {}) {
+  async createGrade(data) {
+    return this.request('/grades', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateGrade(id, data) {
+    return this.request(`/grades/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteGrade(id) {
+    return this.request(`/grades/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getStudentGPA(studentId) {
+    return this.request(`/grades/gpa/${studentId}`);
+  }
+
+  // Payments
+  async getPayments(params = {}) {
     const query = new URLSearchParams(params).toString();
-    return this.request(`/attendance${query ? `?${query}` : ''}`);
+    return this.request(`/payments${query ? `?${query}` : ''}`);
+  }
+
+  async createPayment(data) {
+    return this.request('/payments', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updatePayment(id, data) {
+    return this.request(`/payments/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async validatePayment(id, validatedBy) {
+    return this.request(`/payments/${id}/validate`, {
+      method: 'POST',
+      body: JSON.stringify({ validatedBy }),
+    });
+  }
+
+  async rejectPayment(id, notes) {
+    return this.request(`/payments/${id}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ notes }),
+    });
+  }
+
+  async getPaymentStats(studentId) {
+    return this.request(`/payments/stats/${studentId}`);
+  }
+
+  // Events
+  async getEvents(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/events${query ? `?${query}` : ''}`);
+  }
+
+  async getEvent(id) {
+    return this.request(`/events/${id}`);
+  }
+
+  async createEvent(data) {
+    return this.request('/events', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateEvent(id, data) {
+    return this.request(`/events/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteEvent(id) {
+    return this.request(`/events/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async registerForEvent(eventId, studentId) {
+    return this.request(`/events/${eventId}/register`, {
+      method: 'POST',
+      body: JSON.stringify({ studentId }),
+    });
+  }
+
+  async markEventAttendance(eventId, studentId) {
+    return this.request(`/events/${eventId}/attend/${studentId}`, {
+      method: 'POST',
+    });
   }
 }
 

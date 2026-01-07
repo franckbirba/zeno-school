@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   DollarSign, CreditCard, Wallet, Receipt, TrendingUp, TrendingDown,
   Users, AlertTriangle, CheckCircle, Clock, Search, Filter,
   Download, Plus, Eye, Bell, Calendar, ArrowUpRight, ArrowDownRight,
   BarChart3, PieChart, X, Mail, Phone
 } from 'lucide-react';
+import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 import { exportPaymentsToExcel } from '../utils/exportUtils';
 
@@ -79,7 +80,7 @@ function ProgressBar({ value, max, colorClass }) {
 }
 
 function PromoFinanceCard({ promo, students }) {
-  const promoStudents = students.filter(s => s.promotionId === promo.id);
+  const promoStudents = students.filter(s => s.promotionId === (promo._id || promo.id));
   const totalExpected = promoStudents.reduce((sum, s) => sum + s.tuitionTotal, 0);
   const totalPaid = promoStudents.reduce((sum, s) => sum + s.tuitionPaid, 0);
   const paidFull = promoStudents.filter(s => s.tuitionStatus === 'paid').length;
@@ -411,26 +412,54 @@ function StudentPaymentModal({ student, payments, onClose, onAddPayment }) {
 }
 
 export default function Finance() {
-  const { students, promotions, payments, financeSummary, addPayment, updateStudent } = useAppStore();
+  // API Store - Primary data source
+  const {
+    students,
+    promotions,
+    payments,
+    loading,
+    errors,
+    fetchStudents,
+    fetchPromotions,
+    fetchPayments,
+    addPayment: apiAddPayment,
+    updateStudent: apiUpdateStudent,
+  } = useApiStore();
+
+  // Legacy store - For non-migrated features
+  const { financeSummary } = useAppStore();
+
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [filterPromo, setFilterPromo] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const handleAddPayment = (paymentData) => {
-    addPayment(paymentData);
-    // Update student's tuition info
-    const student = students.find(s => s.id === paymentData.studentId);
-    if (student) {
-      const newTuitionPaid = student.tuitionPaid + paymentData.amount;
-      const newStatus =
-        newTuitionPaid >= student.tuitionTotal ? 'paid' :
-        newTuitionPaid > 0 ? 'partial' : 'late';
-      updateStudent(student.id, {
-        tuitionPaid: newTuitionPaid,
-        tuitionStatus: newStatus,
-      });
+  // Fetch data on mount
+  useEffect(() => {
+    fetchStudents();
+    fetchPromotions();
+    fetchPayments();
+  }, []);
+
+  const handleAddPayment = async (paymentData) => {
+    try {
+      await apiAddPayment(paymentData);
+      // Update student's tuition info
+      const student = students.find(s => (s._id || s.id) === paymentData.studentId);
+      if (student) {
+        const newTuitionPaid = student.tuitionPaid + paymentData.amount;
+        const newStatus =
+          newTuitionPaid >= student.tuitionTotal ? 'paid' :
+          newTuitionPaid > 0 ? 'partial' : 'late';
+        await apiUpdateStudent(student._id || student.id, {
+          tuitionPaid: newTuitionPaid,
+          tuitionStatus: newStatus,
+        });
+      }
+    } catch (error) {
+      console.error('Error adding payment:', error);
+      alert(`Erreur lors de l'ajout du paiement: ${error.message}`);
     }
   };
 
@@ -462,6 +491,43 @@ export default function Finance() {
     { id: 'students', label: 'Étudiants', icon: Users },
     { id: 'promos', label: 'Par promo', icon: PieChart },
   ];
+
+  // Loading state
+  if (loading.students || loading.payments || loading.promotions) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+          <p className="text-gray-500">Chargement des données financières...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (errors.students || errors.payments || errors.promotions) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <p className="text-gray-900 font-medium mb-2">Erreur de chargement</p>
+          <p className="text-gray-500 text-sm mb-4">
+            {errors.students || errors.payments || errors.promotions}
+          </p>
+          <button
+            onClick={() => {
+              fetchStudents();
+              fetchPayments();
+              fetchPromotions();
+            }}
+            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          >
+            Réessayer
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

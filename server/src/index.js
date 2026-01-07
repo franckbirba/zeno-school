@@ -11,6 +11,7 @@ import candidateRoutes from './routes/candidates.js';
 import attendanceRoutes from './routes/attendance.js';
 import gradeRoutes from './routes/grades.js';
 import paymentRoutes from './routes/payments.js';
+import eventRoutes from './routes/events.js';
 
 dotenv.config();
 
@@ -53,6 +54,7 @@ app.use('/api/candidates', candidateRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/grades', gradeRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/events', eventRoutes);
 
 // 404 handler
 app.use((req, res) => {

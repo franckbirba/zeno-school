@@ -4,6 +4,10 @@ import Student from '../models/Student.js';
 import Promotion from '../models/Promotion.js';
 import Module from '../models/Module.js';
 import Candidate from '../models/Candidate.js';
+import Attendance from '../models/Attendance.js';
+import Grade from '../models/Grade.js';
+import Payment from '../models/Payment.js';
+import Event from '../models/Event.js';
 
 dotenv.config();
 
@@ -21,6 +25,10 @@ const seedData = async () => {
       Promotion.deleteMany({}),
       Module.deleteMany({}),
       Candidate.deleteMany({}),
+      Attendance.deleteMany({}),
+      Grade.deleteMany({}),
+      Payment.deleteMany({}),
+      Event.deleteMany({}),
     ]);
     console.log('✅ Existing data cleared\n');
 
@@ -180,12 +188,244 @@ const seedData = async () => {
     ]);
     console.log(`✅ ${candidates.length} candidates seeded\n`);
 
+    // Seed Attendance
+    console.log('📅 Seeding attendance...');
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const lastWeek = new Date(today);
+    lastWeek.setDate(lastWeek.getDate() - 7);
+
+    const attendanceRecords = await Attendance.insertMany([
+      {
+        studentId: students[0]._id.toString(),
+        studentName: `${students[0].firstName} ${students[0].lastName}`,
+        promotionId: promotions[0]._id.toString(),
+        date: today,
+        status: 'present',
+        checkInTime: '08:05',
+        perdiemAmount: 1500,
+        perdiemStatus: 'paid',
+      },
+      {
+        studentId: students[0]._id.toString(),
+        studentName: `${students[0].firstName} ${students[0].lastName}`,
+        promotionId: promotions[0]._id.toString(),
+        date: yesterday,
+        status: 'late',
+        checkInTime: '09:15',
+        perdiemAmount: 750,
+        perdiemStatus: 'pending',
+      },
+      {
+        studentId: students[1]._id.toString(),
+        studentName: `${students[1].firstName} ${students[1].lastName}`,
+        promotionId: promotions[0]._id.toString(),
+        date: today,
+        status: 'present',
+        checkInTime: '08:00',
+        perdiemAmount: 1500,
+        perdiemStatus: 'paid',
+      },
+      {
+        studentId: students[1]._id.toString(),
+        studentName: `${students[1].firstName} ${students[1].lastName}`,
+        promotionId: promotions[0]._id.toString(),
+        date: yesterday,
+        status: 'present',
+        checkInTime: '08:02',
+        perdiemAmount: 1500,
+        perdiemStatus: 'paid',
+      },
+    ]);
+    console.log(`✅ ${attendanceRecords.length} attendance records seeded\n`);
+
+    // Seed Grades
+    console.log('📝 Seeding grades...');
+    const grades = await Grade.insertMany([
+      {
+        studentId: students[0]._id.toString(),
+        studentName: `${students[0].firstName} ${students[0].lastName}`,
+        promotionId: promotions[0]._id.toString(),
+        moduleId: modules[0]._id.toString(),
+        moduleName: modules[0].name,
+        moduleCode: modules[0].code,
+        type: 'exam',
+        name: 'Midterm Exam',
+        score: 75,
+        maxScore: 100,
+        percentage: 75,
+        credits: 5,
+        semester: 1,
+        year: 2024,
+        isPassed: true,
+        gradedBy: 'Prof. Martin',
+        date: new Date('2024-11-15'),
+      },
+      {
+        studentId: students[1]._id.toString(),
+        studentName: `${students[1].firstName} ${students[1].lastName}`,
+        promotionId: promotions[0]._id.toString(),
+        moduleId: modules[0]._id.toString(),
+        moduleName: modules[0].name,
+        moduleCode: modules[0].code,
+        type: 'exam',
+        name: 'Midterm Exam',
+        score: 88,
+        maxScore: 100,
+        percentage: 88,
+        credits: 5,
+        semester: 1,
+        year: 2024,
+        isPassed: true,
+        gradedBy: 'Prof. Martin',
+        date: new Date('2024-11-15'),
+      },
+      {
+        studentId: students[0]._id.toString(),
+        studentName: `${students[0].firstName} ${students[0].lastName}`,
+        promotionId: promotions[0]._id.toString(),
+        moduleId: modules[1]._id.toString(),
+        moduleName: modules[1].name,
+        moduleCode: modules[1].code,
+        type: 'project',
+        name: 'Web Portfolio',
+        score: 82,
+        maxScore: 100,
+        percentage: 82,
+        credits: 5,
+        semester: 2,
+        year: 2024,
+        isPassed: true,
+        gradedBy: 'Prof. Dupont',
+        date: new Date('2024-12-10'),
+      },
+    ]);
+    console.log(`✅ ${grades.length} grades seeded\n`);
+
+    // Seed Payments
+    console.log('💰 Seeding payments...');
+    const payments = await Payment.insertMany([
+      {
+        studentId: students[0]._id.toString(),
+        studentName: `${students[0].firstName} ${students[0].lastName}`,
+        reference: 'PAY-2024-001',
+        amount: 1500000,
+        type: 'tuition',
+        method: 'bank_transfer',
+        status: 'validated',
+        date: new Date('2024-09-01'),
+        validatedBy: 'Finance Admin',
+        validatedAt: new Date('2024-09-02'),
+        notes: 'First installment',
+      },
+      {
+        studentId: students[0]._id.toString(),
+        studentName: `${students[0].firstName} ${students[0].lastName}`,
+        reference: 'PAY-2024-002',
+        amount: 500000,
+        type: 'tuition',
+        method: 'cash',
+        status: 'pending',
+        date: new Date('2024-12-15'),
+        notes: 'Partial payment',
+      },
+      {
+        studentId: students[1]._id.toString(),
+        studentName: `${students[1].firstName} ${students[1].lastName}`,
+        reference: 'PAY-2024-003',
+        amount: 3000000,
+        type: 'tuition',
+        method: 'bank_transfer',
+        status: 'validated',
+        date: new Date('2024-08-25'),
+        validatedBy: 'Finance Admin',
+        validatedAt: new Date('2024-08-26'),
+        notes: 'Full payment',
+      },
+    ]);
+    console.log(`✅ ${payments.length} payments seeded\n`);
+
+    // Seed Events
+    console.log('🎉 Seeding events...');
+    const futureDate = new Date(today);
+    futureDate.setDate(futureDate.getDate() + 30);
+    const futureEndDate = new Date(futureDate);
+    futureEndDate.setHours(futureEndDate.getHours() + 3);
+
+    const events = await Event.insertMany([
+      {
+        name: 'Hackathon 2025',
+        description: 'Annual coding competition with prizes',
+        type: 'hackathon',
+        startDate: futureDate,
+        endDate: futureEndDate,
+        location: 'Abidjan',
+        venue: 'Campus Principal',
+        capacity: 50,
+        registered: 2,
+        attended: 0,
+        status: 'published',
+        organizer: 'Student Council',
+        speakers: [
+          {
+            name: 'Dr. Koffi',
+            role: 'Tech Lead',
+            bio: 'Senior developer with 10 years experience',
+          },
+        ],
+        participants: [
+          {
+            studentId: students[0]._id.toString(),
+            registeredAt: new Date(),
+            attended: false,
+          },
+          {
+            studentId: students[1]._id.toString(),
+            registeredAt: new Date(),
+            attended: false,
+          },
+        ],
+        budget: {
+          allocated: 500000,
+          spent: 0,
+        },
+        tags: ['coding', 'competition', 'networking'],
+        isPublic: true,
+      },
+      {
+        name: 'Career Fair 2025',
+        description: 'Meet with top tech companies',
+        type: 'career_fair',
+        startDate: new Date(futureDate.getTime() + 14 * 24 * 60 * 60 * 1000),
+        endDate: new Date(futureDate.getTime() + 14 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000),
+        location: 'Abidjan',
+        venue: 'Convention Center',
+        capacity: 200,
+        registered: 0,
+        attended: 0,
+        status: 'published',
+        organizer: 'Career Services',
+        budget: {
+          allocated: 1000000,
+          spent: 200000,
+        },
+        tags: ['career', 'networking', 'companies'],
+        isPublic: true,
+      },
+    ]);
+    console.log(`✅ ${events.length} events seeded\n`);
+
     console.log('🎉 Database seeding completed successfully!\n');
     console.log('📊 Summary:');
     console.log(`   - Promotions: ${promotions.length}`);
     console.log(`   - Modules: ${modules.length}`);
     console.log(`   - Students: ${students.length}`);
     console.log(`   - Candidates: ${candidates.length}`);
+    console.log(`   - Attendance: ${attendanceRecords.length}`);
+    console.log(`   - Grades: ${grades.length}`);
+    console.log(`   - Payments: ${payments.length}`);
+    console.log(`   - Events: ${events.length}`);
     console.log('');
 
     process.exit(0);

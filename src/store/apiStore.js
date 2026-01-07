@@ -12,6 +12,10 @@ export const useApiStore = create((set, get) => ({
     promotions: false,
     modules: false,
     candidates: false,
+    attendance: false,
+    grades: false,
+    payments: false,
+    events: false,
   },
 
   // Errors
@@ -20,6 +24,10 @@ export const useApiStore = create((set, get) => ({
     promotions: null,
     modules: null,
     candidates: null,
+    attendance: null,
+    grades: null,
+    payments: null,
+    events: null,
   },
 
   // Data
@@ -27,6 +35,10 @@ export const useApiStore = create((set, get) => ({
   promotions: [],
   modules: [],
   candidates: [],
+  attendance: [],
+  grades: [],
+  payments: [],
+  events: [],
 
   // Generic loading state setter
   setLoading: (entity, isLoading) =>
@@ -294,6 +306,309 @@ export const useApiStore = create((set, get) => ({
       return updated;
     } catch (error) {
       console.error('Error adding candidate test:', error);
+      throw error;
+    }
+  },
+
+  // ========== ATTENDANCE ==========
+  fetchAttendance: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('attendance', true);
+    setError('attendance', null);
+
+    try {
+      const attendance = await apiService.getAttendance(params);
+      set({ attendance });
+      return attendance;
+    } catch (error) {
+      setError('attendance', error.message);
+      console.error('Error fetching attendance:', error);
+      throw error;
+    } finally {
+      setLoading('attendance', false);
+    }
+  },
+
+  addAttendance: async (attendanceData) => {
+    try {
+      const newAttendance = await apiService.createAttendance(attendanceData);
+      set((state) => ({ attendance: [...state.attendance, newAttendance] }));
+      return newAttendance;
+    } catch (error) {
+      console.error('Error adding attendance:', error);
+      throw error;
+    }
+  },
+
+  updateAttendance: async (id, updates) => {
+    try {
+      const updated = await apiService.updateAttendance(id, updates);
+      set((state) => ({
+        attendance: state.attendance.map((a) =>
+          a._id === id || a.id === id ? { ...a, ...updated } : a
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating attendance:', error);
+      throw error;
+    }
+  },
+
+  deleteAttendance: async (id) => {
+    try {
+      await apiService.deleteAttendance(id);
+      set((state) => ({
+        attendance: state.attendance.filter((a) => a._id !== id && a.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting attendance:', error);
+      throw error;
+    }
+  },
+
+  getAttendanceStats: async (studentId) => {
+    try {
+      return await apiService.getAttendanceStats(studentId);
+    } catch (error) {
+      console.error('Error getting attendance stats:', error);
+      throw error;
+    }
+  },
+
+  // ========== GRADES ==========
+  fetchGrades: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('grades', true);
+    setError('grades', null);
+
+    try {
+      const grades = await apiService.getGrades(params);
+      set({ grades });
+      return grades;
+    } catch (error) {
+      setError('grades', error.message);
+      console.error('Error fetching grades:', error);
+      throw error;
+    } finally {
+      setLoading('grades', false);
+    }
+  },
+
+  addGrade: async (gradeData) => {
+    try {
+      const newGrade = await apiService.createGrade(gradeData);
+      set((state) => ({ grades: [...state.grades, newGrade] }));
+      return newGrade;
+    } catch (error) {
+      console.error('Error adding grade:', error);
+      throw error;
+    }
+  },
+
+  updateGrade: async (id, updates) => {
+    try {
+      const updated = await apiService.updateGrade(id, updates);
+      set((state) => ({
+        grades: state.grades.map((g) =>
+          g._id === id || g.id === id ? { ...g, ...updated } : g
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating grade:', error);
+      throw error;
+    }
+  },
+
+  deleteGrade: async (id) => {
+    try {
+      await apiService.deleteGrade(id);
+      set((state) => ({
+        grades: state.grades.filter((g) => g._id !== id && g.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting grade:', error);
+      throw error;
+    }
+  },
+
+  getStudentGPA: async (studentId) => {
+    try {
+      return await apiService.getStudentGPA(studentId);
+    } catch (error) {
+      console.error('Error getting student GPA:', error);
+      throw error;
+    }
+  },
+
+  // ========== PAYMENTS ==========
+  fetchPayments: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('payments', true);
+    setError('payments', null);
+
+    try {
+      const payments = await apiService.getPayments(params);
+      set({ payments });
+      return payments;
+    } catch (error) {
+      setError('payments', error.message);
+      console.error('Error fetching payments:', error);
+      throw error;
+    } finally {
+      setLoading('payments', false);
+    }
+  },
+
+  addPayment: async (paymentData) => {
+    try {
+      const newPayment = await apiService.createPayment(paymentData);
+      set((state) => ({ payments: [...state.payments, newPayment] }));
+      return newPayment;
+    } catch (error) {
+      console.error('Error adding payment:', error);
+      throw error;
+    }
+  },
+
+  updatePayment: async (id, updates) => {
+    try {
+      const updated = await apiService.updatePayment(id, updates);
+      set((state) => ({
+        payments: state.payments.map((p) =>
+          p._id === id || p.id === id ? { ...p, ...updated } : p
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating payment:', error);
+      throw error;
+    }
+  },
+
+  validatePayment: async (id, validatedBy) => {
+    try {
+      const updated = await apiService.validatePayment(id, validatedBy);
+      set((state) => ({
+        payments: state.payments.map((p) =>
+          p._id === id || p.id === id ? updated : p
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error validating payment:', error);
+      throw error;
+    }
+  },
+
+  rejectPayment: async (id, notes) => {
+    try {
+      const updated = await apiService.rejectPayment(id, notes);
+      set((state) => ({
+        payments: state.payments.map((p) =>
+          p._id === id || p.id === id ? updated : p
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error rejecting payment:', error);
+      throw error;
+    }
+  },
+
+  getPaymentStats: async (studentId) => {
+    try {
+      return await apiService.getPaymentStats(studentId);
+    } catch (error) {
+      console.error('Error getting payment stats:', error);
+      throw error;
+    }
+  },
+
+  // ========== EVENTS ==========
+  fetchEvents: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('events', true);
+    setError('events', null);
+
+    try {
+      const events = await apiService.getEvents(params);
+      set({ events });
+      return events;
+    } catch (error) {
+      setError('events', error.message);
+      console.error('Error fetching events:', error);
+      throw error;
+    } finally {
+      setLoading('events', false);
+    }
+  },
+
+  addEvent: async (eventData) => {
+    try {
+      const newEvent = await apiService.createEvent(eventData);
+      set((state) => ({ events: [...state.events, newEvent] }));
+      return newEvent;
+    } catch (error) {
+      console.error('Error adding event:', error);
+      throw error;
+    }
+  },
+
+  updateEvent: async (id, updates) => {
+    try {
+      const updated = await apiService.updateEvent(id, updates);
+      set((state) => ({
+        events: state.events.map((e) =>
+          e._id === id || e.id === id ? { ...e, ...updated } : e
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating event:', error);
+      throw error;
+    }
+  },
+
+  deleteEvent: async (id) => {
+    try {
+      await apiService.deleteEvent(id);
+      set((state) => ({
+        events: state.events.filter((e) => e._id !== id && e.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting event:', error);
+      throw error;
+    }
+  },
+
+  registerForEvent: async (eventId, studentId) => {
+    try {
+      const updated = await apiService.registerForEvent(eventId, studentId);
+      set((state) => ({
+        events: state.events.map((e) =>
+          e._id === eventId || e.id === eventId ? updated : e
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error registering for event:', error);
+      throw error;
+    }
+  },
+
+  markEventAttendance: async (eventId, studentId) => {
+    try {
+      const updated = await apiService.markEventAttendance(eventId, studentId);
+      set((state) => ({
+        events: state.events.map((e) =>
+          e._id === eventId || e.id === eventId ? updated : e
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error marking event attendance:', error);
       throw error;
     }
   },
