@@ -1,0 +1,603 @@
+# TODO - Epitech School Management Platform
+
+## 🔄 En cours
+
+### Module Admissions - Suivi Paiement & Deadlines
+- [ ] Système de deadlines configurables par étape
+  - 48h pour remplir formulaire d'inscription
+  - 10 jours pour effectuer paiement première tranche
+  - Deadlines personnalisables par programme/promotion
+- [ ] Suivi paiement première tranche
+  - Statut paiement (en attente, partiel, complet, retard)
+  - Montant et date limite
+  - Historique des paiements
+- [ ] Relances automatiques
+  - Email/SMS avant deadline (J-2, J-1)
+  - Alerte si deadline dépassée
+  - Escalade si pas de paiement après X jours
+
+## 📋 À faire
+
+### Système KPI Modulaire & Amélioration Continue
+- [ ] Refonte du système KPI pour dashboards d'équipe
+  - Types de KPIs modulaires :
+    - Taux/pourcentages (ex: taux de réussite)
+    - Cases à cocher / checklists
+    - Échelles de notation
+    - Valeurs numériques
+    - Statuts personnalisés
+  - Comparaison avec promotions précédentes
+    - Historique par promotion
+    - Évolution dans le temps
+    - Benchmarking inter-promotions
+  - Suivi modules externes
+    - KPIs spécifiques pour intervenants externes
+    - Rapports d'avancement
+    - Tableaux de bord dédiés
+  - Formulaires de satisfaction étudiants
+    - Envoi automatique en fin de module
+    - Intégration des résultats dans les KPIs
+    - Analyse qualité de l'accompagnement
+    - Suivi des tendances de satisfaction
+  - Amélioration continue
+    - Identification des points d'amélioration
+    - Alertes sur dégradation de performance
+    - Recommandations automatiques
+
+### Gestion Disciplinaire & Sanctions
+- [ ] Module complet de mesures disciplinaires
+  - Enregistrement des incidents
+    - Date, heure, lieu
+    - Description détaillée
+    - Témoins et personnes impliquées
+    - Pièces justificatives (photos, documents)
+    - Catégories d'incidents (retard, absence, comportement, fraude, etc.)
+  - Types de sanctions
+    - Avertissement oral
+    - Avertissement écrit
+    - Blâme
+    - Exclusion temporaire (jours)
+    - Exclusion définitive
+    - Travaux d'intérêt général
+    - Mesures de réparation
+    - Sanctions personnalisées
+  - Processus et workflow
+    - Rapport d'incident initial
+    - Instruction/enquête
+    - Droit de réponse de l'étudiant
+    - Décision du conseil de discipline
+    - Notification officielle
+    - Délai d'appel
+    - Procédure d'appel
+  - Notifications automatiques
+    - Étudiant concerné
+    - Parents/tuteurs légaux
+    - Équipe pédagogique
+    - Direction
+    - Conseil de discipline
+  - Historique et suivi
+    - Dossier disciplinaire complet par étudiant
+    - Timeline des incidents
+    - Sanctions actives/archivées
+    - Récidives et patterns
+    - Impact sur le parcours académique
+  - Statistiques et rapports
+    - Par type d'incident
+    - Par promotion/programme
+    - Par période
+    - Tendances et évolutions
+    - Efficacité des mesures
+  - Intégrations
+    - Lien avec dossier étudiant
+    - Impact sur éligibilité stages/diplômes
+    - Export pour dossiers administratifs
+    - Archivage légal
+
+### Gestion Documentaire & Base de Connaissances
+- [ ] Système de gestion documentaire complet (distinct des documents à signer)
+  - Organisation et structure
+    - Arborescence de dossiers personnalisable
+    - Catégories (Pédagogique, Administratif, RH, Juridique, etc.)
+    - Tags et métadonnées
+    - Collections et favoris
+    - Espaces par équipe/département
+  - Types de documents
+    - PDF, Word, Excel, PowerPoint
+    - Images et médias
+    - Vidéos (tutoriels, cours enregistrés)
+    - Archives (ZIP, etc.)
+    - Liens externes
+  - Fonctionnalités de base
+    - Upload (drag & drop, multiple)
+    - Versioning des documents
+    - Prévisualisation en ligne
+    - Téléchargement individuel/bulk
+    - Recherche full-text (contenu des PDF)
+    - Filtres avancés
+  - Base de connaissances / Wiki
+    - Éditeur riche (Markdown ou WYSIWYG)
+    - Pages de documentation
+    - Guides et procédures
+    - FAQ dynamiques
+    - Tutoriels pas-à-pas
+    - Documentation API/technique
+    - Liens inter-documents
+    - Table des matières automatique
+  - Gestion des accès et permissions
+    - Public / Privé / Restreint
+    - Permissions par rôle (admin, staff, étudiant)
+    - Permissions par promotion/programme
+    - Partage avec lien sécurisé
+    - Expiration de liens
+    - Watermarking pour documents sensibles
+  - Collaboration
+    - Commentaires sur documents
+    - Annotations et surlignage
+    - Historique des modifications
+    - Notifications de mise à jour
+    - Suggestions de modification
+    - Co-édition (pour wikis)
+  - Templates et modèles
+    - Bibliothèque de templates
+    - Contrats types
+    - Formulaires administratifs
+    - Lettres types
+    - Rapports standards
+    - Génération de documents à partir de templates
+  - Organisation spécifique
+    - Documents par promotion
+    - Documents par module
+    - Documents par étudiant (dossiers individuels)
+    - Documents par projet
+    - Ressources pédagogiques partagées
+  - Fonctionnalités avancées
+    - OCR pour documents scannés
+    - Conversion de formats
+    - Signature électronique simple (non juridique)
+    - QR codes pour accès rapide
+    - Archivage automatique
+    - Retention policies
+    - Backup et export
+  - Statistiques et analytics
+    - Documents les plus consultés
+    - Taux d'utilisation par catégorie
+    - Recherches populaires
+    - Documents obsolètes/non consultés
+  - Intégrations
+    - Google Drive / OneDrive sync
+    - Dropbox
+    - Intégration email (pièces jointes)
+    - Export vers LMS (Moodle)
+    - Embed dans pages wiki
+
+### Challenges, Compétitions & Gamification
+- [ ] Système de suivi des participations et achievements
+  - Enregistrement des événements
+    - Challenges internes/externes
+    - Hackathons (locaux, nationaux, internationaux)
+    - Compétitions de code (Codeforces, LeetCode, etc.)
+    - Concours académiques
+    - Olympiades et prix
+    - Certifications professionnelles
+  - Détails des participations
+    - Date et lieu
+    - Type d'événement
+    - Niveau (campus, national, international)
+    - Équipe ou individuel
+    - Nom de l'équipe et coéquipiers
+    - Description du projet/défi
+    - Technologies utilisées
+    - Résultat/classement
+    - Récompenses obtenues
+    - Pièces justificatives (photos, certificats, articles)
+  - Système de badges et gamification
+    - Badges automatiques (1ère participation, 10 events, etc.)
+    - Badges de performance (Top 3, Winner, etc.)
+    - Badges de spécialité (AI Master, Security Expert, etc.)
+    - Badges internationaux
+    - Niveaux/rangs (Bronze, Silver, Gold, Platinum)
+    - Points d'expérience (XP)
+    - Achievements/trophées
+    - Streaks (participation continue)
+  - Profil étudiant enrichi
+    - Section dédiée "Achievements"
+    - Timeline des participations
+    - Galerie de badges
+    - Classement personnel
+    - Compétences démontrées
+    - Portfolio projets compétitifs
+  - Classements et valorisation
+    - Leaderboard école (mensuel, annuel, all-time)
+    - Leaderboard par promotion
+    - Hall of Fame
+    - Student of the Month/Year
+    - Top performers par catégorie
+    - Ambassadeurs/champions
+  - Statistiques et analytics
+    - Taux de participation global
+    - Performance moyenne par promotion
+    - ROI des participations (recrutement, visibilité)
+    - Évolution des compétences
+    - Impact sur réussite académique
+    - Corrélations avec placement professionnel
+  - Communication et valorisation
+    - Annonces automatiques des victoires
+    - Newsletter "Success Stories"
+    - Posts réseaux sociaux
+    - Mise en avant sur site web
+    - Témoignages et interviews
+    - Case studies pour marketing
+  - Intégrations
+    - Lien avec profil LinkedIn
+    - Export CV enrichi
+    - API plateformes de compétition
+    - Synchronisation certifications
+    - Portfolio en ligne
+
+### Infrastructure & DevOps
+
+#### Stack Docker Compose Complète
+- [ ] Intégration Moodle LMS dans docker-compose.yml
+  - Service Moodle avec PHP-FPM
+  - Base de données dédiée (PostgreSQL ou MySQL)
+  - Volumes pour moodledata persistant
+  - Configuration réseau avec l'app principale
+  - Variables d'environnement
+  - Scripts d'initialisation
+  - Backup automatique des données
+  - Health checks
+- [ ] Configuration Moodle
+  - Installation automatisée au premier démarrage
+  - Configuration SSO/SAML avec l'app principale
+  - API REST activée pour synchronisation
+  - Thème personnalisé Epitech
+  - Plugins essentiels pré-installés
+- [ ] Synchronisation bidirectionnelle App ↔ Moodle
+  - Sync automatique utilisateurs
+    - Étudiants actuels (avec programme/promotion)
+    - Prospects/candidats (préinscription)
+    - Enseignants et staff
+    - Création automatique comptes Moodle
+    - Gestion des rôles et permissions
+  - Sync promotions → cohortes Moodle
+  - Sync modules → cours Moodle
+  - Récupération notes et présences depuis Moodle
+  - Push grades Moodle → système de notation
+  - Webhooks pour sync temps réel
+  - Sync messages et communications
+  - Récupération logs et activités
+- [ ] Envoi de tests depuis la plateforme vers Moodle
+  - Interface d'envoi de tests dans module Admissions
+    - Bouton "Envoyer test" sur fiche candidat
+    - Bouton "Envoyer test groupé" (sélection multiple)
+    - Choix du type de test (anglais, technique, logique, etc.)
+    - Planification différée (date/heure d'envoi)
+    - Deadline de complétion
+    - Rappels automatiques
+  - Interface d'envoi de tests pour étudiants
+    - Envoi individuel ou par promotion
+    - Tests d'évaluation continue
+    - Tests de rattrapage
+    - Examens finaux
+  - Types de tests supportés
+    - Test d'anglais (niveaux A1-C2)
+    - Test technique (par technologie: Python, Java, JS, etc.)
+    - Test de logique
+    - Test de personnalité
+    - QCM personnalisés
+    - Coding challenges
+    - Examens à réponses longues
+  - Gestion des accès tests
+    - Génération liens uniques sécurisés
+    - Authentification candidats/étudiants
+    - Accès limité dans le temps
+    - Prévention de la triche (anti-copier/coller, randomisation questions)
+    - Monitoring en temps réel (qui a commencé, qui a fini)
+  - Récupération résultats automatique
+    - Sync temps réel des résultats
+    - Import automatique dans fiche candidat/étudiant
+    - Notation et scoring
+    - Rapports détaillés par question
+    - Analyse des points forts/faibles
+    - Temps passé par question/section
+  - Statistiques et analytics
+    - Taux de complétion
+    - Moyenne par test/promotion
+    - Distribution des scores
+    - Temps moyen de complétion
+    - Questions les plus difficiles
+    - Comparaison avec autres candidats/promos
+    - Prédiction de réussite basée sur résultats
+  - Notifications et communications
+    - Email/SMS d'invitation au test
+    - Rappels avant deadline
+    - Notification fin de test
+    - Envoi résultats (si configuré)
+    - Feedback automatique
+  - Workflow tests admission
+    - Étape "Test anglais" dans pipeline admission
+    - Étape "Test technique" dans pipeline admission
+    - Règles de qualification basées sur scores
+    - Actions automatiques selon résultats (acceptation, rejet, entretien)
+    - Intégration avec système d'automatisation
+  - Dashboard suivi des tests
+    - Vue globale des tests en cours
+    - Tests en attente
+    - Tests complétés
+    - Tests expirés
+    - Filtres et recherche
+    - Export des données
+- [ ] Autres services à ajouter au docker-compose
+  - Redis (cache et queues)
+  - RabbitMQ ou Kafka (messaging)
+  - Elasticsearch (recherche avancée)
+  - MinIO (stockage S3-compatible)
+  - Monitoring (Prometheus + Grafana)
+  - Backup service
+
+### Gestion Ressources Humaines (Enseignants & Staff)
+- [ ] Module RH pour enseignants et intervenants
+  - Fiches enseignants/intervenants
+    - Informations personnelles et contact
+    - Spécialités et compétences techniques
+    - CV et parcours
+    - Disponibilités et préférences
+    - Taux horaire et modalités de paiement
+    - Type de contrat (CDI, CDD, vacation, freelance)
+  - Planning des interventions
+    - Affectation aux modules/cours
+    - Calendrier des interventions
+    - Heures planifiées vs réalisées
+    - Remplacements et annulations
+    - Gestion des salles assignées
+  - Suivi et rémunération
+    - Feuilles de temps
+    - Validation des heures
+    - Calcul automatique rémunération
+    - Historique des paiements
+    - Génération de factures/bulletins
+  - Évaluations
+    - Évaluations par les étudiants (fin de module)
+    - Feedback anonyme
+    - Scores et statistiques
+    - Commentaires et suggestions
+    - Suivi qualité pédagogique
+  - Gestion administrative
+    - Documents contractuels
+    - Pièces d'identité et diplômes
+    - Attestations et certificats
+    - Gestion des congés (pour permanents)
+  - Recrutement
+    - Pipeline de recrutement enseignants
+    - CVthèque
+    - Entretiens et évaluations
+    - Onboarding
+
+### Finance et Comptabilité Avancée
+- [ ] Module financier complet
+  - Facturation automatique
+    - Génération factures scolarité
+    - Factures par échéancier
+    - Relances automatiques impayés
+    - Avoirs et remboursements
+    - Numérotation automatique
+    - Export comptable
+  - Bourses et aides financières
+    - Types de bourses (mérite, sociale, etc.)
+    - Critères d'éligibilité
+    - Processus de demande
+    - Validation et attribution
+    - Suivi des versements
+    - Impact sur scolarité (déduction)
+  - Budget et trésorerie
+    - Budget prévisionnel par promotion
+    - Suivi des dépenses vs budget
+    - Prévisions de trésorerie
+    - Analyse de rentabilité par programme
+    - Tableaux de bord financiers
+  - Subventions et financements
+    - Suivi des subventions obtenues
+    - Justificatifs et reporting
+    - Deadlines et obligations
+    - Partenariats financiers
+  - Rapports réglementaires
+    - Bilan et compte de résultat
+    - Déclarations fiscales
+    - Rapports pour autorités éducatives
+    - Audit trail
+  - Intégration Odoo
+    - Sync comptes et écritures
+    - Import/export données comptables
+    - Réconciliation bancaire
+    - Gestion fournisseurs
+
+### Communication et Marketing
+- [ ] Module marketing et communication
+  - Campagnes marketing
+    - Création et gestion de campagnes
+    - Multi-canal (Email, SMS, Réseaux sociaux, Ads)
+    - Segmentation audience
+    - A/B Testing
+    - Tracking ROI et conversions
+    - Attribution des candidatures
+  - Email marketing et newsletters
+    - Éditeur d'emails (templates)
+    - Listes de diffusion intelligentes
+    - Automatisation (drip campaigns)
+    - Statistiques (ouverture, clics, conversions)
+    - Désinscription et RGPD
+  - Réseaux sociaux
+    - Planification de posts
+    - Gestion multi-comptes (FB, IG, LinkedIn, Twitter/X)
+    - Calendrier éditorial
+    - Engagement tracking
+    - Mentions et interactions
+  - CRM Prospects (pré-candidature)
+    - Lead capture (formulaires web, landing pages)
+    - Lead scoring
+    - Nurturing automatisé
+    - Qualification prospects
+    - Conversion en candidature
+    - Source tracking
+  - Site web et contenu
+    - Blog et articles
+    - Success stories
+    - Témoignages étudiants/alumni
+    - Pages programmes
+    - Landing pages événements
+    - SEO et analytics
+
+### Vie Étudiante et Services Campus
+- [ ] Module vie étudiante
+  - Associations étudiantes
+    - Liste des associations (BDE, BDS, clubs)
+    - Bureau et membres
+    - Événements organisés
+    - Budget et comptabilité
+    - Adhésions
+  - Clubs et activités
+    - Clubs thématiques (robotique, gaming, etc.)
+    - Activités extra-scolaires
+    - Inscriptions et participations
+    - Calendrier des activités
+  - Sondages et feedback
+    - Création de sondages
+    - Questionnaires de satisfaction
+    - Votes et élections (BDE, etc.)
+    - Analyse des résultats
+    - Boîte à suggestions
+  - Services campus
+    - Cafétéria/restauration (si applicable)
+    - Partenariats transport
+    - Aide au logement
+    - Assurance étudiante
+    - Services médicaux
+
+### Gestion de Projets Étudiants
+- [ ] Module projets étudiants
+  - Catalogue de projets
+    - Projets individuels et en équipe
+    - Description et objectifs
+    - Technologies et stack
+    - Durée et jalons
+    - Critères d'évaluation
+  - Suivi des projets
+    - Affectation étudiants/équipes
+    - Timeline et sprints
+    - Repository Git tracking
+    - Commits et activité
+    - Documentation projet
+  - Code review et feedback
+    - Revue de code par pairs
+    - Feedback enseignants
+    - Checklist qualité
+    - Suggestions d'amélioration
+  - Soutenances et présentations
+    - Planification soutenances
+    - Jurys et évaluateurs
+    - Grilles d'évaluation
+    - Recording des présentations
+    - Feedback post-soutenance
+  - Portfolio projets
+    - Projets par étudiant (CV enrichi)
+    - Showcase publique
+    - Export vers portfolio en ligne
+    - Partage avec recruteurs
+
+### Partenariats Entreprises
+- [ ] Module partenariats et entreprises
+  - Base de données entreprises
+    - Entreprises partenaires
+    - Contacts (RH, managers, tech leads)
+    - Secteurs d'activité
+    - Taille et localisation
+    - Historique de collaboration
+  - Gestion des partenariats
+    - Types de partenariats (stage, alternance, hackathon, cours)
+    - Conventions et contrats
+    - Obligations mutuelles
+    - Renouvellement et suivi
+  - Taxe d'apprentissage
+    - Entreprises contributrices
+    - Montants et versements
+    - Justificatifs
+    - Reporting obligatoire
+  - Événements entreprises
+    - Forum emploi
+    - Job dating
+    - Conférences et talks
+    - Visites d'entreprises
+    - Hackathons sponsorisés
+  - Offres et opportunités
+    - Offres de stages publiées
+    - Offres d'emploi
+    - Projets fil rouge
+    - Challenges entreprises
+    - Matching étudiants/offres
+
+### Accessibilité et Inclusion
+- [ ] Support étudiants à besoins spécifiques
+  - Gestion handicap
+    - Dossier étudiant handicap
+    - Type de handicap et besoins
+    - Aménagements d'examens (tiers-temps, etc.)
+    - Accessibilité des locaux
+    - Matériel adapté
+  - Support étudiants internationaux
+    - Gestion visas et titres de séjour
+    - Orientation et intégration
+    - Support administratif
+    - Cours de français (FLE)
+    - Parrainage
+
+### Intégrations
+
+#### Google Contacts Sync
+- [ ] Intégration Google People API
+- [ ] Sync bidirectionnel candidats/étudiants
+- [ ] Groupes intelligents (Candidats, Étudiants, Alumni)
+- [ ] Métadonnées dans notes (statut, programme, scores)
+- [ ] Configuration dans Paramètres
+  - Activer/désactiver sync
+  - Choisir qui synchroniser (candidats/étudiants/alumni)
+  - Choisir quels statuts de candidats
+  - Format d'affichage du nom
+  - Fréquence de sync (temps réel, quotidien, manuel)
+
+#### QCM Open-Source (déjà noté)
+- [ ] Évaluer et choisir solution (H5P recommandé)
+- [ ] Intégration avec le pipeline admissions
+- [ ] Récupération automatique des stats et résultats
+- [ ] Webhook pour sync temps réel
+
+## ✅ Terminé
+
+### Module Admissions
+- [x] Pipeline Kanban avec 9 statuts
+- [x] Multi-candidatures par personne (programmes indépendants)
+- [x] Séparation People/Applications (pas de duplication)
+- [x] Gestion des interactions et historique
+- [x] WhatsApp integration (10 templates)
+- [x] Planning et rendez-vous
+- [x] Vue liste et alertes prioritaires
+- [x] Système d'inscription avec abandonment tracking
+- [x] Templates de messages WhatsApp/Email (CRUD complet)
+- [x] Templates de processus avec drag & drop
+- [x] Système d'automatisation générique (12 types d'actions)
+  - Envoi email, WhatsApp, SMS
+  - Documents à signer
+  - Création de tâches
+  - Planification RDV
+  - Webhooks et conditions
+  - Variables contextuelles
+  - Délais d'exécution
+
+### Général
+- [x] Architecture stores (Zustand)
+- [x] Routing et navigation
+- [x] Mock data complet
+- [x] Design system et UI components
+
+---
+
+**Dernière mise à jour** : 22 décembre 2024

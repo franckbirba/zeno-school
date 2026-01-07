@@ -1,0 +1,78 @@
+# Dockerfile Moodle personnalisé pour Epitech
+FROM php:8.1-apache
+
+# Configuration de l'environnement
+ENV MOODLE_VERSION=404 \
+    MOODLE_DB_TYPE=mariadb \
+    DEBIAN_FRONTEND=noninteractive
+
+# Installation des dépendances système
+RUN apt-get update && apt-get install -y \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libxml2-dev \
+    libzip-dev \
+    libicu-dev \
+    git \
+    curl \
+    unzip \
+    cron \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) \
+        gd \
+        mysqli \
+        pdo \
+        pdo_mysql \
+        opcache \
+        intl \
+        zip \
+        xml \
+        soap \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Télécharger et installer Moodle
+WORKDIR /var/www/html
+RUN curl -fSL "https://download.moodle.org/download.php/direct/stable404/moodle-4.4.3.tgz" -o moodle.tgz \
+    && tar -xzf moodle.tgz --strip-components=1 \
+    && rm moodle.tgz \
+    && chown -R www-data:www-data /var/www/html
+
+# Créer le répertoire moodledata
+RUN mkdir -p /var/moodledata \
+    && chown -R www-data:www-data /var/moodledata \
+    && chmod 777 /var/moodledata
+
+# Configuration PHP
+RUN { \
+    echo 'file_uploads = On'; \
+    echo 'memory_limit = 256M'; \
+    echo 'upload_max_filesize = 64M'; \
+    echo 'post_max_size = 64M'; \
+    echo 'max_execution_time = 600'; \
+    echo 'max_input_vars = 5000'; \
+    } > /usr/local/etc/php/conf.d/moodle.ini
+
+# Configuration Apache
+RUN a2enmod rewrite expires \
+    && echo '\n\
+<Directory /var/www/html>\n\
+    Options Indexes FollowSymLinks\n\
+    AllowOverride All\n\
+    Require all granted\n\
+</Directory>\n' >> /etc/apache2/sites-available/000-default.conf.tmp \
+    && sed '/<\/VirtualHost>/d' /etc/apache2/sites-available/000-default.conf > /etc/apache2/sites-available/000-default.conf.new \
+    && cat /etc/apache2/sites-available/000-default.conf.tmp >> /etc/apache2/sites-available/000-default.conf.new \
+    && echo '</VirtualHost>' >> /etc/apache2/sites-available/000-default.conf.new \
+    && mv /etc/apache2/sites-available/000-default.conf.new /etc/apache2/sites-available/000-default.conf \
+    && rm /etc/apache2/sites-available/000-default.conf.tmp
+
+# Script d'entrypoint
+COPY moodle-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/moodle-entrypoint.sh
+
+EXPOSE 80
+
+ENTRYPOINT ["/usr/local/bin/moodle-entrypoint.sh"]
+CMD ["apache2-foreground"]

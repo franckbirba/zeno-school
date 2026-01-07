@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Schéma d'import de cursus - Epitech Campus Manager",
+  "version": "1.0.0",
+
+  "_documentation": {
+    "usage": "Ce fichier JSON permet d'importer un cursus complet avec tous ses modules et phases",
+    "workflow": [
+      "1. Créer un fichier JSON suivant ce schéma",
+      "2. Importer le fichier via Paramètres > Import Cursus",
+      "3. Assigner les pédagogues aux modules via la page Modules",
+      "4. Créer une promotion et l'associer au cursus",
+      "5. Lancer la planification automatique depuis la page Promotions"
+    ],
+    "notes": [
+      "Les IDs doivent être uniques dans toute l'application",
+      "Les dates doivent être au format YYYY-MM-DD",
+      "Les heures au format HH:MM (24h)",
+      "Les types de phases disponibles: course, tp, defense, exam, meeting, period, online, kickoff, bootcamp, masterclass, intervention",
+      "Les modes de travail: individual, pair, small_group (3-5), large_group (6+)",
+      "Les récurrences: once, daily, weekly, biweekly, monthly"
+    ]
+  },
+
+  "cursus": {
+    "id": "CUR-EXAMPLE-2026",
+    "code": "EX-001",
+    "name": "Cursus Exemple",
+    "description": "Description du programme de formation",
+    "duration": "24 semaines",
+    "level": "Bac+3/5",
+    "color": "bg-gradient-to-br from-blue-500 to-indigo-600",
+    "createdAt": "2025-12-12"
+  },
+
+  "modules": [
+    {
+      "id": "MOD-EXAMPLE-001",
+      "code": "EX-MODULE-01",
+      "name": "Module Exemple",
+      "category": "programming",
+      "_categoryOptions": ["programming", "security", "data", "cloud", "devops", "ai", "web", "mobile", "project", "soft_skills"],
+
+      "cursusId": "CUR-EXAMPLE-2026",
+      "semester": "S1",
+      "credits": 5,
+      "hours": 40,
+
+      "description": "Description détaillée du module",
+      "objectives": [
+        "Objectif 1",
+        "Objectif 2",
+        "Objectif 3"
+      ],
+
+      "gradingScale": [
+        {
+          "name": "Exercices pratiques",
+          "weight": 40,
+          "type": "tp",
+          "_typeOptions": ["tp", "project", "exam", "defense", "participation"]
+        },
+        {
+          "name": "Projet final",
+          "weight": 40,
+          "type": "project"
+        },
+        {
+          "name": "Soutenance",
+          "weight": 20,
+          "type": "defense"
+        }
+      ],
+
+      "phases": [
+        {
+          "name": "Introduction et concepts fondamentaux",
+          "type": "course",
+          "hours": 8,
+          "description": "Présentation théorique - 1 journée complète",
+
+          "recurrence": "once",
+          "_recurrenceOptions": ["once", "daily", "weekly", "biweekly", "monthly"],
+
+          "startDate": "2026-01-15",
+          "_startDateNote": "Date de début (YYYY-MM-DD) - OPTIONNEL. Si omis, la phase commence automatiquement après la phase précédente (ou à la date de début de la promotion pour la 1ère phase). L'ordre des phases dans le tableau détermine l'ordre chronologique.",
+
+          "defenseSlotDuration": 0,
+          "_defenseSlotDurationNote": "Durée d'un créneau de soutenance en minutes (0 si pas de soutenance)",
+
+          "workMode": "individual",
+          "_workModeOptions": ["individual", "pair", "small_group", "large_group"],
+
+          "isPeriod": false,
+          "_isPeriodNote": "true = période en autonomie sans réservation de salle"
+        },
+        {
+          "name": "Travaux pratiques",
+          "type": "tp",
+          "hours": 4,
+          "description": "Exercices en binôme - 5 sessions de 4h",
+
+          "recurrence": "daily",
+          "recurrencePattern": {
+            "frequency": 1,
+            "_frequencyNote": "Tous les X jours/semaines selon recurrence",
+            "weekdays": [1, 2, 3, 4, 5],
+            "_weekdaysNote": "1=Lundi, 2=Mardi, ..., 7=Dimanche",
+            "occurrences": 5,
+            "_occurrencesNote": "Nombre total d'occurrences"
+          },
+
+          "startDate": "2026-01-20",
+          "defenseSlotDuration": 0,
+          "workMode": "pair"
+        },
+        {
+          "name": "Projet final",
+          "type": "tp",
+          "hours": 12,
+          "description": "Réalisation du projet - 2 semaines",
+
+          "recurrence": "weekly",
+          "recurrencePattern": {
+            "frequency": 1,
+            "weekdays": [1, 2, 3, 4, 5],
+            "occurrences": 2
+          },
+
+          "startDate": "2026-01-27",
+          "defenseSlotDuration": 0,
+          "workMode": "pair"
+        },
+        {
+          "name": "Soutenances finales",
+          "type": "defense",
+          "hours": 8,
+          "description": "Présentation des projets - 1 journée",
+
+          "recurrence": "once",
+          "startDate": "2026-02-10",
+
+          "defenseSlotDuration": 30,
+          "_defenseSlotDurationNote": "30 minutes par soutenance",
+
+          "workMode": "pair"
+        },
+        {
+          "name": "Masterclass Expert",
+          "type": "masterclass",
+          "hours": 3,
+          "description": "Intervention d'un expert du domaine",
+
+          "recurrence": "once",
+          "startDate": "2026-02-05",
+          "defenseSlotDuration": 0,
+          "workMode": "individual"
+        }
+      ],
+
+      "_modulesNotes": {
+        "enrolledStudents": "Sera calculé automatiquement selon la promotion",
+        "averageGrade": "Sera calculé automatiquement",
+        "pedagogos": "À assigner via l'interface après import",
+        "instructor": "Sera généré automatiquement depuis les pédagogos assignés",
+        "promotions": "Sera assigné automatiquement lors de l'association à une promotion",
+        "status": "upcoming par défaut"
+      }
+    }
+  ],
+
+  "_globalNotes": {
+    "importProcess": "L'import créera le cursus et ses modules. Les événements de planning seront générés automatiquement lors du lancement de la planification depuis la page Promotions.",
+    "pedagogoAssignment": "Après import, assignez les pédagogues via Modules > [Module] > Modifier > Équipe Pédagogique",
+    "promotionCreation": "Créez une promotion via Promotions > Nouvelle Promotion et sélectionnez le cursus importé",
+    "planningGeneration": "Lancez la planification via Promotions > [Promotion] > Lancer la planification",
+    "roomAllocation": "Les salles sont automatiquement assignées selon la capacité et le type d'événement",
+    "validation": "Le système valide automatiquement la cohérence des données (dates, IDs uniques, types valides)"
+  }
+}

@@ -1,0 +1,944 @@
+import React, { useState, useRef } from 'react';
+import { useAuthStore } from '../store/authStore';
+import { useAppStore } from '../store/appStore';
+import { validateCurriculumData, importCurriculumToStore, exportCurriculumFromStore } from '../utils/importCurriculum';
+import IntegrationsSettings from '../components/IntegrationsSettings';
+import {
+  Settings as SettingsIcon,
+  Users,
+  Shield,
+  Bell,
+  Palette,
+  Database,
+  Key,
+  Mail,
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  X,
+  Check,
+  Eye,
+  EyeOff,
+  Save,
+  RefreshCw,
+  Lock,
+  User,
+  Building,
+  Globe,
+  Moon,
+  Sun,
+  Upload,
+  Download,
+  FileJson,
+  AlertCircle,
+  CheckCircle,
+  Plug
+} from 'lucide-react';
+
+const ROLES = [
+  { id: 'director', label: 'Directeur', description: 'Accès complet à toutes les fonctionnalités', color: 'bg-purple-100 text-purple-700' },
+  { id: 'pedagogy_manager', label: 'Responsable Pédagogique', description: 'Gestion des modules, notes et assiduité', color: 'bg-blue-100 text-blue-700' },
+  { id: 'admission_manager', label: 'Responsable Admissions', description: 'Gestion du pipeline candidats', color: 'bg-green-100 text-green-700' },
+  { id: 'finance_manager', label: 'Responsable Finance', description: 'Gestion des paiements et facturation', color: 'bg-orange-100 text-orange-700' },
+  { id: 'campus_life', label: 'Vie du Campus', description: 'Gestion des événements et inventaire', color: 'bg-pink-100 text-pink-700' },
+  { id: 'student', label: 'Étudiant', description: 'Accès au portail étudiant uniquement', color: 'bg-gray-100 text-gray-700' },
+];
+
+const TABS = [
+  { id: 'users', label: 'Utilisateurs', icon: Users },
+  { id: 'roles', label: 'Rôles & Permissions', icon: Shield },
+  { id: 'integrations', label: 'Intégrations', icon: Plug },
+  { id: 'import-export', label: 'Import / Export', icon: FileJson },
+  { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'appearance', label: 'Apparence', icon: Palette },
+  { id: 'general', label: 'Général', icon: SettingsIcon },
+];
+
+function UserCard({ user, onEdit, onDelete }) {
+  const role = ROLES.find(r => r.id === user.role);
+
+  return (
+    <div className="bg-white rounded-xl border border-gray-100 p-4 hover:shadow-md transition-all">
+      <div className="flex items-start justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-semibold">
+            {user.name?.split(' ').map(n => n[0]).join('') || user.email[0].toUpperCase()}
+          </div>
+          <div>
+            <h4 className="font-semibold text-gray-900">{user.name || 'Sans nom'}</h4>
+            <p className="text-sm text-gray-500">{user.email}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => onEdit(user)}
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <Edit size={16} className="text-gray-500" />
+          </button>
+          <button
+            onClick={() => onDelete(user.id)}
+            className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+          >
+            <Trash2 size={16} className="text-red-500" />
+          </button>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between">
+        <span className={`px-2 py-1 rounded-full text-xs font-medium ${role?.color}`}>
+          {role?.label || user.role}
+        </span>
+        <span className={`text-xs ${user.active !== false ? 'text-green-600' : 'text-gray-400'}`}>
+          {user.active !== false ? 'Actif' : 'Inactif'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function AddUserModal({ onClose, onAdd }) {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    role: 'student',
+    active: true
+  });
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onAdd({
+      ...formData,
+      id: Date.now(),
+    });
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-lg">
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-gray-900">Nouvel utilisateur</h2>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <X size={18} className="text-gray-500" />
+            </button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nom complet *</label>
+            <input
+              type="text"
+              required
+              value={formData.name}
+              onChange={(e) => setFormData({...formData, name: e.target.value})}
+              placeholder="Prénom Nom"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+            <input
+              type="email"
+              required
+              value={formData.email}
+              onChange={(e) => setFormData({...formData, email: e.target.value})}
+              placeholder="email@epitech.eu"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe *</label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={formData.password}
+                onChange={(e) => setFormData({...formData, password: e.target.value})}
+                placeholder="••••••••"
+                className="w-full px-3 py-2 pr-10 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Rôle *</label>
+            <select
+              required
+              value={formData.role}
+              onChange={(e) => setFormData({...formData, role: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              {ROLES.map(r => (
+                <option key={r.id} value={r.id}>{r.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="active"
+              checked={formData.active}
+              onChange={(e) => setFormData({...formData, active: e.target.checked})}
+              className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+            />
+            <label htmlFor="active" className="text-sm text-gray-700">Compte actif</label>
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <button
+              type="submit"
+              className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors font-medium"
+            >
+              Créer l'utilisateur
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              Annuler
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function UsersTab() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterRole, setFilterRole] = useState('all');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [users, setUsers] = useState([
+    { id: 1, name: 'Marie Dupont', email: 'marie.dupont@epitech.eu', role: 'director', active: true },
+    { id: 2, name: 'Jean Martin', email: 'jean.martin@epitech.eu', role: 'pedagogy_manager', active: true },
+    { id: 3, name: 'Sophie Bernard', email: 'sophie.bernard@epitech.eu', role: 'admission_manager', active: true },
+    { id: 4, name: 'Pierre Durand', email: 'pierre.durand@epitech.eu', role: 'finance_manager', active: true },
+    { id: 5, name: 'Claire Moreau', email: 'claire.moreau@epitech.eu', role: 'campus_life', active: true },
+  ]);
+
+  const filteredUsers = users.filter(u => {
+    const matchesSearch = searchQuery === '' ||
+      u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      u.email.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesRole = filterRole === 'all' || u.role === filterRole;
+    return matchesSearch && matchesRole;
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="relative flex-1 md:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <input
+              type="text"
+              placeholder="Rechercher un utilisateur..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+          </div>
+          <select
+            value={filterRole}
+            onChange={(e) => setFilterRole(e.target.value)}
+            className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          >
+            <option value="all">Tous les rôles</option>
+            {ROLES.map(r => (
+              <option key={r.id} value={r.id}>{r.label}</option>
+            ))}
+          </select>
+        </div>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium w-full md:w-auto justify-center"
+        >
+          <Plus size={18} />
+          Nouvel utilisateur
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {filteredUsers.map(user => (
+          <UserCard
+            key={user.id}
+            user={user}
+            onEdit={() => {}}
+            onDelete={(id) => setUsers(users.filter(u => u.id !== id))}
+          />
+        ))}
+      </div>
+
+      {filteredUsers.length === 0 && (
+        <div className="text-center py-12">
+          <Users className="mx-auto text-gray-300 mb-4" size={48} />
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun utilisateur trouvé</h3>
+          <p className="text-gray-500">Ajoutez votre premier utilisateur pour commencer.</p>
+        </div>
+      )}
+
+      {showAddModal && (
+        <AddUserModal
+          onClose={() => setShowAddModal(false)}
+          onAdd={(user) => {
+            setUsers([...users, user]);
+            setShowAddModal(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function RolesTab() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {ROLES.map(role => (
+          <div key={role.id} className="bg-white rounded-xl border border-gray-100 p-5">
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <span className={`px-2 py-1 rounded-full text-xs font-medium ${role.color}`}>
+                  {role.label}
+                </span>
+                <p className="text-sm text-gray-600 mt-2">{role.description}</p>
+              </div>
+              <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                <Edit size={16} className="text-gray-500" />
+              </button>
+            </div>
+            <div className="pt-3 border-t border-gray-100">
+              <p className="text-xs text-gray-500 mb-2">Permissions</p>
+              <div className="flex flex-wrap gap-1">
+                {role.id === 'director' && (
+                  <>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Toutes</span>
+                  </>
+                )}
+                {role.id === 'pedagogy_manager' && (
+                  <>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Étudiants</span>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Modules</span>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Notes</span>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Assiduité</span>
+                  </>
+                )}
+                {role.id === 'admission_manager' && (
+                  <>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Admissions</span>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Candidats</span>
+                  </>
+                )}
+                {role.id === 'finance_manager' && (
+                  <>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Finance</span>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Paiements</span>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Rapports</span>
+                  </>
+                )}
+                {role.id === 'campus_life' && (
+                  <>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Événements</span>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Inventaire</span>
+                  </>
+                )}
+                {role.id === 'student' && (
+                  <>
+                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Portail étudiant</span>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function NotificationsTab() {
+  const [settings, setSettings] = useState({
+    emailNewStudent: true,
+    emailPaymentReceived: true,
+    emailPaymentLate: true,
+    emailNewCandidate: true,
+    pushAttendance: true,
+    pushGrades: true,
+    pushEvents: true,
+    pushDeadlines: false,
+  });
+
+  const toggleSetting = (key) => {
+    setSettings({ ...settings, [key]: !settings[key] });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <Mail size={20} className="text-gray-500" />
+          Notifications par email
+        </h3>
+        <div className="space-y-4">
+          {[
+            { key: 'emailNewStudent', label: 'Nouvel étudiant inscrit' },
+            { key: 'emailPaymentReceived', label: 'Paiement reçu' },
+            { key: 'emailPaymentLate', label: 'Paiement en retard' },
+            { key: 'emailNewCandidate', label: 'Nouvelle candidature' },
+          ].map(item => (
+            <div key={item.key} className="flex items-center justify-between py-2">
+              <span className="text-gray-700">{item.label}</span>
+              <button
+                onClick={() => toggleSetting(item.key)}
+                className={`relative w-12 h-6 rounded-full transition-colors ${
+                  settings[item.key] ? 'bg-primary-600' : 'bg-gray-200'
+                }`}
+              >
+                <span
+                  className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                    settings[item.key] ? 'translate-x-7' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <Bell size={20} className="text-gray-500" />
+          Notifications push
+        </h3>
+        <div className="space-y-4">
+          {[
+            { key: 'pushAttendance', label: 'Alertes d\'assiduité' },
+            { key: 'pushGrades', label: 'Nouvelles notes publiées' },
+            { key: 'pushEvents', label: 'Rappels d\'événements' },
+            { key: 'pushDeadlines', label: 'Échéances à venir' },
+          ].map(item => (
+            <div key={item.key} className="flex items-center justify-between py-2">
+              <span className="text-gray-700">{item.label}</span>
+              <button
+                onClick={() => toggleSetting(item.key)}
+                className={`relative w-12 h-6 rounded-full transition-colors ${
+                  settings[item.key] ? 'bg-primary-600' : 'bg-gray-200'
+                }`}
+              >
+                <span
+                  className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                    settings[item.key] ? 'translate-x-7' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <button className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
+        <Save size={18} />
+        Enregistrer les préférences
+      </button>
+    </div>
+  );
+}
+
+function AppearanceTab() {
+  const [theme, setTheme] = useState('light');
+  const [primaryColor, setPrimaryColor] = useState('indigo');
+
+  const colors = [
+    { id: 'indigo', color: 'bg-indigo-500' },
+    { id: 'blue', color: 'bg-blue-500' },
+    { id: 'purple', color: 'bg-purple-500' },
+    { id: 'green', color: 'bg-green-500' },
+    { id: 'orange', color: 'bg-orange-500' },
+    { id: 'red', color: 'bg-red-500' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <h3 className="font-semibold text-gray-900 mb-4">Thème</h3>
+        <div className="flex gap-4">
+          <button
+            onClick={() => setTheme('light')}
+            className={`flex-1 p-4 rounded-xl border-2 transition-all ${
+              theme === 'light' ? 'border-primary-500 bg-primary-50' : 'border-gray-100 hover:border-gray-200'
+            }`}
+          >
+            <Sun className="mx-auto mb-2 text-yellow-500" size={24} />
+            <p className="text-sm font-medium text-gray-900">Clair</p>
+          </button>
+          <button
+            onClick={() => setTheme('dark')}
+            className={`flex-1 p-4 rounded-xl border-2 transition-all ${
+              theme === 'dark' ? 'border-primary-500 bg-primary-50' : 'border-gray-100 hover:border-gray-200'
+            }`}
+          >
+            <Moon className="mx-auto mb-2 text-gray-600" size={24} />
+            <p className="text-sm font-medium text-gray-900">Sombre</p>
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <h3 className="font-semibold text-gray-900 mb-4">Couleur principale</h3>
+        <div className="flex gap-3">
+          {colors.map(c => (
+            <button
+              key={c.id}
+              onClick={() => setPrimaryColor(c.id)}
+              className={`w-10 h-10 rounded-full ${c.color} transition-transform ${
+                primaryColor === c.id ? 'ring-2 ring-offset-2 ring-primary-500 scale-110' : 'hover:scale-105'
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+
+      <button className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
+        <Save size={18} />
+        Appliquer les changements
+      </button>
+    </div>
+  );
+}
+
+function ImportExportTab() {
+  const store = useAppStore();
+  const fileInputRef = useRef(null);
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState(null);
+  const [importError, setImportError] = useState(null);
+  const [selectedCursusForExport, setSelectedCursusForExport] = useState('');
+
+  const handleFileSelect = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setImporting(true);
+    setImportResult(null);
+    setImportError(null);
+
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+
+      // Valider les données
+      const validatedData = validateCurriculumData(data);
+
+      // Importer dans le store
+      const result = importCurriculumToStore(store, validatedData);
+
+      setImportResult(result);
+
+      // Réinitialiser l'input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    } catch (error) {
+      setImportError(error.message);
+      console.error('Erreur d\'import:', error);
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleExport = () => {
+    if (!selectedCursusForExport) {
+      console.warn('Veuillez sélectionner un cursus à exporter');
+      return;
+    }
+
+    try {
+      const data = exportCurriculumFromStore(store, selectedCursusForExport);
+
+      // Créer un fichier JSON et le télécharger
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${data.cursus.code}_curriculum.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(`Erreur d'export: ${error.message}`, error);
+    }
+  };
+
+  const handleDownloadSchema = () => {
+    window.open('/curriculum-schema-example.json', '_blank');
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-primary-600 to-violet-600 rounded-2xl p-6 text-white">
+        <h2 className="text-2xl font-bold mb-2">Import / Export de Cursus</h2>
+        <p className="text-primary-100">
+          Importez des cursus complets au format JSON ou exportez vos cursus existants
+        </p>
+      </div>
+
+      {/* Import Section */}
+      <div className="bg-white rounded-2xl border border-gray-100 p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+            <Upload size={20} className="text-green-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-gray-900">Importer un cursus</h3>
+            <p className="text-sm text-gray-500">Importez un cursus complet avec ses modules et phases depuis un fichier JSON</p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {/* Documentation et schema */}
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <div className="flex items-start gap-3">
+              <AlertCircle size={20} className="text-blue-600 flex-shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-blue-900 mb-2">Comment ça fonctionne ?</p>
+                <ol className="text-sm text-blue-800 space-y-1 list-decimal list-inside">
+                  <li>Téléchargez le schéma JSON exemple ci-dessous</li>
+                  <li>Créez votre fichier JSON en suivant le format documenté</li>
+                  <li>Importez le fichier ici</li>
+                  <li>Assignez les pédagogues via la page Modules</li>
+                  <li>Créez une promotion et associez-la au cursus</li>
+                  <li>Lancez la planification automatique</li>
+                </ol>
+                <button
+                  onClick={handleDownloadSchema}
+                  className="mt-3 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                >
+                  <Download size={16} />
+                  Télécharger le schéma JSON exemple
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* File input */}
+          <div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json"
+              onChange={handleFileSelect}
+              className="hidden"
+              id="curriculum-file-input"
+            />
+            <label
+              htmlFor="curriculum-file-input"
+              className={`flex items-center justify-center gap-3 px-6 py-4 border-2 border-dashed rounded-xl cursor-pointer transition-all ${
+                importing
+                  ? 'border-gray-300 bg-gray-50'
+                  : 'border-gray-300 hover:border-primary-500 hover:bg-primary-50'
+              }`}
+            >
+              {importing ? (
+                <>
+                  <RefreshCw size={20} className="animate-spin text-gray-400" />
+                  <span className="text-gray-600 font-medium">Import en cours...</span>
+                </>
+              ) : (
+                <>
+                  <FileJson size={20} className="text-gray-400" />
+                  <span className="text-gray-600 font-medium">
+                    Cliquez pour sélectionner un fichier JSON
+                  </span>
+                </>
+              )}
+            </label>
+          </div>
+
+          {/* Import success */}
+          {importResult && (
+            <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+              <div className="flex items-start gap-3">
+                <CheckCircle size={20} className="text-green-600 flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-green-900 mb-2">
+                    Import réussi ! 🎉
+                  </p>
+                  <div className="text-sm text-green-800 space-y-1">
+                    <p><strong>Cursus:</strong> {importResult.cursus.name} ({importResult.cursus.code})</p>
+                    <p><strong>Modules importés:</strong> {importResult.modulesCount}</p>
+                    <div className="mt-2 bg-white rounded-lg p-3 max-h-32 overflow-y-auto">
+                      <p className="text-xs font-semibold text-gray-700 mb-1">Détails des modules:</p>
+                      <ul className="text-xs text-gray-600 space-y-0.5">
+                        {importResult.summary.modulesImported.map((m, idx) => (
+                          <li key={idx}>
+                            • {m.code} - {m.name} ({m.phasesCount} phase{m.phasesCount > 1 ? 's' : ''})
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                  <p className="text-sm text-green-700 mt-3">
+                    ➜ Prochaine étape: Allez dans <strong>Modules</strong> pour assigner les pédagogues
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Import error */}
+          {importError && (
+            <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle size={20} className="text-red-600 flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-red-900 mb-2">Erreur d'import</p>
+                  <pre className="text-xs text-red-800 bg-white rounded-lg p-3 overflow-x-auto whitespace-pre-wrap">
+                    {importError}
+                  </pre>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Export Section */}
+      <div className="bg-white rounded-2xl border border-gray-100 p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+            <Download size={20} className="text-blue-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-gray-900">Exporter un cursus</h3>
+            <p className="text-sm text-gray-500">Exportez un cursus existant au format JSON pour sauvegarde ou partage</p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Sélectionner un cursus à exporter
+            </label>
+            <select
+              value={selectedCursusForExport}
+              onChange={(e) => setSelectedCursusForExport(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="">-- Choisir un cursus --</option>
+              {store.cursus.map(c => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.code})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            onClick={handleExport}
+            disabled={!selectedCursusForExport}
+            className="w-full px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Download size={20} />
+            Exporter au format JSON
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GeneralTab() {
+  const [settings, setSettings] = useState({
+    schoolName: 'Epitech Abidjan',
+    email: 'contact@epitech-abidjan.com',
+    phone: '+225 27 22 XX XX XX',
+    address: 'Cocody, Abidjan, Côte d\'Ivoire',
+    currency: 'FCFA',
+    language: 'fr',
+    timezone: 'Africa/Abidjan',
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <Building size={20} className="text-gray-500" />
+          Informations de l'établissement
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nom de l'école</label>
+            <input
+              type="text"
+              value={settings.schoolName}
+              onChange={(e) => setSettings({...settings, schoolName: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Email de contact</label>
+            <input
+              type="email"
+              value={settings.email}
+              onChange={(e) => setSettings({...settings, email: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
+            <input
+              type="tel"
+              value={settings.phone}
+              onChange={(e) => setSettings({...settings, phone: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
+            <input
+              type="text"
+              value={settings.address}
+              onChange={(e) => setSettings({...settings, address: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <Globe size={20} className="text-gray-500" />
+          Localisation
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Devise</label>
+            <select
+              value={settings.currency}
+              onChange={(e) => setSettings({...settings, currency: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="FCFA">FCFA (XOF)</option>
+              <option value="EUR">Euro (EUR)</option>
+              <option value="USD">Dollar US (USD)</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Langue</label>
+            <select
+              value={settings.language}
+              onChange={(e) => setSettings({...settings, language: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Fuseau horaire</label>
+            <select
+              value={settings.timezone}
+              onChange={(e) => setSettings({...settings, timezone: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="Africa/Abidjan">Africa/Abidjan (GMT+0)</option>
+              <option value="Europe/Paris">Europe/Paris (GMT+1)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <Database size={20} className="text-gray-500" />
+          Données
+        </h3>
+        <div className="flex flex-wrap gap-3">
+          <button className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+            <RefreshCw size={16} />
+            Exporter les données
+          </button>
+          <button className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+            <Database size={16} />
+            Sauvegarder
+          </button>
+        </div>
+      </div>
+
+      <button className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
+        <Save size={18} />
+        Enregistrer les paramètres
+      </button>
+    </div>
+  );
+}
+
+export default function Settings() {
+  const [activeTab, setActiveTab] = useState('users');
+
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'users':
+        return <UsersTab />;
+      case 'roles':
+        return <RolesTab />;
+      case 'integrations':
+        return <IntegrationsSettings />;
+      case 'import-export':
+        return <ImportExportTab />;
+      case 'notifications':
+        return <NotificationsTab />;
+      case 'appearance':
+        return <AppearanceTab />;
+      case 'general':
+        return <GeneralTab />;
+      default:
+        return <UsersTab />;
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Tab Navigation */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-2">
+        <div className="flex flex-wrap gap-1">
+          {TABS.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                activeTab === tab.id
+                  ? 'bg-primary-600 text-white'
+                  : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              <tab.icon size={18} />
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Tab Content */}
+      {renderTabContent()}
+    </div>
+  );
+}

@@ -1,0 +1,4502 @@
+import { useState, useEffect } from 'react';
+import { useAdmissionsStore } from '../store/admissionsStore';
+import { useAuthStore } from '../store/authStore';
+import { useAppStore } from '../store/appStore';
+import PaymentTracker from '../components/PaymentTracker';
+import CSVCandidateImport from '../components/CSVCandidateImport';
+import CandidateTestsView from '../components/CandidateTestsView';
+import TestRemindersButton from '../components/TestRemindersButton';
+import SendTestModal from '../components/SendTestModal';
+import BulkSendTestModal from '../components/BulkSendTestModal';
+import SendContractModal from '../components/SendContractModal';
+import { ACTION_TYPES, TRIGGER_TYPES, CONTEXT_VARIABLES } from '../services/automations';
+import { ADMISSION_STATUS, isSuccessStatus, isActiveStatus } from '../constants/admissionStatus';
+import { useTranslation } from '../i18n';
+import {
+  Users,
+  Plus,
+  Search,
+  RefreshCw,
+  Download,
+  Upload,
+  Send,
+  Calendar,
+  Code,
+  FileSignature,
+  Settings,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  XCircle,
+  Eye,
+  Edit,
+  Trash2,
+  X,
+  Mail,
+  Phone,
+  GraduationCap,
+  FileText,
+  Target,
+  TrendingUp,
+  MessageSquare,
+  History,
+  ThumbsUp,
+  ThumbsDown,
+  Flag,
+  Megaphone,
+  BarChart2,
+  ChevronRight,
+  MessageCircle,
+  LayoutGrid,
+  List,
+  DollarSign,
+  GripVertical,
+  Zap,
+  PlayCircle,
+  ChevronDown,
+} from 'lucide-react';
+
+// Templates de messages WhatsApp
+const WHATSAPP_TEMPLATES = [
+  {
+    id: 'test_reminder',
+    name: 'Relance - Test en attente',
+    message: `Bonjour {firstName},
+
+Nous avons bien reçu votre préinscription à Epitech Africa pour la formation {program}.
+
+Pour finaliser votre dossier, nous vous invitons à compléter les tests d'admission dès que possible.
+
+Besoin d'aide ? N'hésitez pas à nous contacter.
+
+L'équipe Epitech Africa`,
+  },
+  {
+    id: 'interview_invitation',
+    name: 'Invitation - Entretien',
+    message: `Bonjour {firstName},
+
+Félicitations ! Vous avez validé les tests d'admission pour {program}.
+
+Nous souhaitons vous rencontrer pour un entretien. Quand seriez-vous disponible cette semaine ?
+
+L'équipe Epitech Africa`,
+  },
+  {
+    id: 'interview_confirmation',
+    name: 'Confirmation de RDV',
+    message: `Bonjour {firstName},
+
+✅ Votre entretien d'admission est confirmé :
+
+📅 Date : [à remplir]
+🕐 Heure : [à remplir]
+📍 Lieu : [Campus Epitech Africa / Visioconférence]
+
+Merci de confirmer votre présence en répondant à ce message.
+
+À bientôt !
+L'équipe Epitech Africa`,
+  },
+  {
+    id: 'document_sent',
+    name: 'Envoi de document',
+    message: `Bonjour {firstName},
+
+📎 Nous vous avons envoyé par email les documents suivants :
+
+• [Document 1]
+• [Document 2]
+• [Document 3]
+
+Veuillez vérifier vos emails (y compris les spams) et nous confirmer bonne réception.
+
+Si vous ne les recevez pas, répondez à ce message.
+
+L'équipe Epitech Africa`,
+  },
+  {
+    id: 'email_reminder',
+    name: 'Rappel email envoyé',
+    message: `Bonjour {firstName},
+
+📧 Un email important vous a été envoyé concernant votre candidature pour {program}.
+
+Objet : [à préciser]
+
+Merci de le consulter et d'y répondre dès que possible.
+
+Si vous ne l'avez pas reçu, vérifiez vos spams ou répondez à ce message.
+
+L'équipe Epitech Africa`,
+  },
+  {
+    id: 'info_request',
+    name: 'Demande d\'informations',
+    message: `Bonjour {firstName},
+
+Nous revenons vers vous concernant votre candidature à Epitech Africa.
+
+Pouvez-vous nous confirmer votre intérêt pour la formation {program} ?
+
+Cordialement,
+L'équipe Epitech Africa`,
+  },
+  {
+    id: 'documentation',
+    name: 'Envoi de documentation',
+    message: `Bonjour {firstName},
+
+Suite à votre demande, voici les informations sur la formation {program} :
+
+📚 Brochure : [lien]
+💰 Tarifs : [lien]
+📅 Dates de rentrée : [lien]
+
+Besoin de plus d\'informations ? Répondez à ce message !
+
+L'équipe Epitech Africa`,
+  },
+  {
+    id: 'payment_reminder',
+    name: 'Rappel paiement',
+    message: `Bonjour {firstName},
+
+Ce message pour vous rappeler l'échéance de paiement de vos frais de formation {program}.
+
+Montant : [à préciser]
+Date limite : [à préciser]
+
+Pour toute question, n'hésitez pas à nous contacter.
+
+L'équipe Epitech Africa`,
+  },
+  {
+    id: 'welcome',
+    name: 'Bienvenue - Inscription validée',
+    message: `🎉 Félicitations {firstName} !
+
+Votre inscription à Epitech Africa est confirmée pour la formation {program}.
+
+Les prochaines étapes vous seront communiquées par email.
+
+Bienvenue dans la famille Epitech Africa ! 🎓
+
+L'équipe Epitech Africa`,
+  },
+  {
+    id: 'custom',
+    name: 'Message personnalisé',
+    message: 'Bonjour {firstName},\n\n',
+  },
+];
+
+/**
+ * Configuration du pipeline d'admission
+ * Les labels, descriptions et icônes viennent des traductions
+ */
+const getPipelineConfig = (getStatusInfo) => [
+  {
+    id: ADMISSION_STATUS.LEAD,
+    ...getStatusInfo(ADMISSION_STATUS.LEAD),
+    color: 'bg-blue-500',
+    lightColor: 'bg-blue-50',
+    textColor: 'text-blue-700',
+    actions: ['send_tests', 'whatsapp', 'email']
+  },
+  {
+    id: ADMISSION_STATUS.PREREGISTERED,
+    ...getStatusInfo(ADMISSION_STATUS.PREREGISTERED),
+    color: 'bg-indigo-500',
+    lightColor: 'bg-indigo-50',
+    textColor: 'text-indigo-700',
+    actions: ['send_tests', 'whatsapp', 'email']
+  },
+  {
+    id: ADMISSION_STATUS.TESTS_SENT,
+    ...getStatusInfo(ADMISSION_STATUS.TESTS_SENT),
+    color: 'bg-purple-500',
+    lightColor: 'bg-purple-50',
+    textColor: 'text-purple-700',
+    actions: ['remind', 'whatsapp']
+  },
+  {
+    id: ADMISSION_STATUS.TESTS_PASSED,
+    ...getStatusInfo(ADMISSION_STATUS.TESTS_PASSED),
+    color: 'bg-violet-500',
+    lightColor: 'bg-violet-50',
+    textColor: 'text-violet-700',
+    actions: ['schedule_interview', 'whatsapp']
+  },
+  {
+    id: ADMISSION_STATUS.INTERVIEW,
+    ...getStatusInfo(ADMISSION_STATUS.INTERVIEW),
+    color: 'bg-amber-500',
+    lightColor: 'bg-amber-50',
+    textColor: 'text-amber-700',
+    actions: ['admit', 'reject', 'reschedule']
+  },
+  {
+    id: ADMISSION_STATUS.ADMITTED,
+    ...getStatusInfo(ADMISSION_STATUS.ADMITTED),
+    color: 'bg-emerald-500',
+    lightColor: 'bg-emerald-50',
+    textColor: 'text-emerald-700',
+    actions: ['send_contract', 'whatsapp']
+  },
+  {
+    id: ADMISSION_STATUS.ENROLLED,
+    ...getStatusInfo(ADMISSION_STATUS.ENROLLED),
+    color: 'bg-green-500',
+    lightColor: 'bg-green-50',
+    textColor: 'text-green-700',
+    actions: ['view']
+  },
+];
+
+// PIPELINE_STAGES sera initialisé dans le composant avec les traductions
+
+// Couleurs pour les étapes dynamiques
+const STAGE_COLORS = [
+  { color: 'bg-blue-500', lightColor: 'bg-blue-50', textColor: 'text-blue-700' },
+  { color: 'bg-yellow-500', lightColor: 'bg-yellow-50', textColor: 'text-yellow-700' },
+  { color: 'bg-purple-500', lightColor: 'bg-purple-50', textColor: 'text-purple-700' },
+  { color: 'bg-indigo-500', lightColor: 'bg-indigo-50', textColor: 'text-indigo-700' },
+  { color: 'bg-orange-500', lightColor: 'bg-orange-50', textColor: 'text-orange-700' },
+  { color: 'bg-pink-500', lightColor: 'bg-pink-50', textColor: 'text-pink-700' },
+  { color: 'bg-teal-500', lightColor: 'bg-teal-50', textColor: 'text-teal-700' },
+  { color: 'bg-cyan-500', lightColor: 'bg-cyan-50', textColor: 'text-cyan-700' },
+  { color: 'bg-emerald-500', lightColor: 'bg-emerald-50', textColor: 'text-emerald-700' },
+  { color: 'bg-red-500', lightColor: 'bg-red-50', textColor: 'text-red-700' },
+];
+
+const PROGRAMS = [
+  { id: 'tek1', label: 'Tek1 - Première année' },
+  { id: 'tek2', label: 'Tek2 - Deuxième année' },
+  { id: 'tek3', label: 'Tek3 - Troisième année' },
+  { id: 'msc', label: 'MSc - Master' },
+];
+
+const SOURCES = [
+  { id: 'website', label: 'Site web', icon: '🌐' },
+  { id: 'referral', label: 'Parrainage', icon: '👥' },
+  { id: 'event', label: 'Événement', icon: '📅' },
+  { id: 'social', label: 'Réseaux sociaux', icon: '📱' },
+  { id: 'partner', label: 'Partenaire', icon: '🤝' },
+  { id: 'fillout', label: 'Formulaire Fillout', icon: '📋' },
+  { id: 'airtable', label: 'Import Airtable', icon: '🗂️' },
+];
+
+function CandidateCard({ candidate, onClick, onDragStart, onSendTest, onScheduleInterview, onSendContract, pipelineStages }) {
+  const stage = pipelineStages.find(s => s.id === candidate.status);
+  const getSourceIcon = (source) => SOURCES.find(s => s.id === source)?.icon || '📋';
+
+  // Détermine si le candidat peut recevoir des tests
+  const canSendTests = () => {
+    return [ADMISSION_STATUS.LEAD, ADMISSION_STATUS.PREREGISTERED].includes(candidate.status) && !candidate.testsSent;
+  };
+
+  // Détermine si on peut relancer pour les tests
+  const canRemindTests = () => {
+    return candidate.status === ADMISSION_STATUS.TESTS_SENT && !candidate.testScore;
+  };
+
+  // Détermine si on peut planifier un entretien
+  const canScheduleInterview = () => {
+    return candidate.status === ADMISSION_STATUS.TESTS_PASSED && !candidate.interviewDate;
+  };
+
+  // Détermine si on peut envoyer un contrat
+  const canSendContract = () => {
+    return candidate.status === ADMISSION_STATUS.ADMITTED && !candidate.contractSent;
+  };
+
+  // Indicateur visuel selon l'étape
+  const getIndicator = () => {
+    if (candidate.testScore) {
+      return (
+        <div className="flex items-center gap-1 text-xs font-medium text-violet-700 bg-violet-100 px-2 py-1 rounded-md">
+          <Code size={12} />
+          {candidate.testScore}%
+        </div>
+      );
+    }
+    if (candidate.testDeadline && candidate.status === ADMISSION_STATUS.TESTS_SENT) {
+      const daysLeft = Math.ceil((new Date(candidate.testDeadline) - new Date()) / (1000 * 60 * 60 * 24));
+      return (
+        <div className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md ${
+          daysLeft < 3 ? 'text-red-700 bg-red-100' : 'text-orange-700 bg-orange-100'
+        }`}>
+          <Clock size={12} />
+          {daysLeft}j
+        </div>
+      );
+    }
+    if (candidate.interviewDate) {
+      return (
+        <div className="flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-100 px-2 py-1 rounded-md">
+          <Calendar size={12} />
+          {new Date(candidate.interviewDate).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}
+        </div>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <div
+      draggable
+      onDragStart={(e) => onDragStart(e, candidate)}
+      onClick={() => onClick(candidate)}
+      className="bg-white rounded-lg p-3 shadow-sm border border-gray-200 cursor-pointer hover:shadow-md hover:border-indigo-300 transition-all group"
+    >
+      {/* Header */}
+      <div className="flex items-start justify-between mb-2">
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-xs flex-shrink-0">
+            {candidate.firstName?.[0]}{candidate.lastName?.[0]}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h4 className="font-semibold text-sm text-gray-900 truncate">
+              {candidate.firstName} {candidate.lastName}
+            </h4>
+            <p className="text-xs text-gray-500 truncate">{candidate.email}</p>
+          </div>
+        </div>
+        <span className="text-base flex-shrink-0" title={SOURCES.find(s => s.id === candidate.source)?.label}>
+          {getSourceIcon(candidate.source)}
+        </span>
+      </div>
+
+      {/* Indicator */}
+      {getIndicator() && (
+        <div className="mb-2">
+          {getIndicator()}
+        </div>
+      )}
+
+      {/* Programme */}
+      <div className="flex items-center gap-1 text-xs text-gray-600 mb-2">
+        <GraduationCap size={12} />
+        <span className="truncate">{PROGRAMS.find(p => p.id === candidate.program)?.label || candidate.program}</span>
+      </div>
+
+      {/* Actions contextuelles - apparaissent sur hover */}
+      <div className="flex gap-1 mt-2 pt-2 border-t border-gray-100 opacity-0 group-hover:opacity-100 transition-opacity">
+        {canSendTests() && onSendTest && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onSendTest(candidate); }}
+            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-indigo-600 text-white text-xs rounded-md hover:bg-indigo-700 transition-colors"
+            title="Envoyer les tests"
+          >
+            <Send size={12} />
+            Tests
+          </button>
+        )}
+        {canRemindTests() && (
+          <button
+            onClick={(e) => { e.stopPropagation(); /* TODO: relance */ }}
+            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-orange-600 text-white text-xs rounded-md hover:bg-orange-700 transition-colors"
+            title="Relancer"
+          >
+            <AlertCircle size={12} />
+            Relancer
+          </button>
+        )}
+        {canScheduleInterview() && onScheduleInterview && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onScheduleInterview(candidate); }}
+            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-amber-600 text-white text-xs rounded-md hover:bg-amber-700 transition-colors"
+            title="Planifier entretien"
+          >
+            <Calendar size={12} />
+            Entretien
+          </button>
+        )}
+        {canSendContract() && onSendContract && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onSendContract(candidate); }}
+            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-emerald-600 text-white text-xs rounded-md hover:bg-emerald-700 transition-colors"
+            title="Envoyer contrat"
+          >
+            <FileSignature size={12} />
+            Contrat
+          </button>
+        )}
+        {/* Bouton détails toujours visible */}
+        <button
+          onClick={(e) => { e.stopPropagation(); onClick(candidate); }}
+          className="flex items-center justify-center gap-1 px-2 py-1.5 border border-gray-300 text-gray-700 text-xs rounded-md hover:bg-gray-50 transition-colors"
+          title="Voir détails"
+        >
+          <Eye size={12} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function PipelineColumn({ stage, candidates, onCardClick, onDragStart, onDrop, onSendTest, onScheduleInterview, onSendContract, pipelineStages }) {
+  const [isDragOver, setIsDragOver] = useState(false);
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragOver(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    const candidateId = e.dataTransfer.getData('candidateId');
+    onDrop(candidateId, stage.id);
+  };
+
+  return (
+    <div
+      className={`flex-1 min-w-[260px] max-w-[300px] flex flex-col ${
+        isDragOver ? 'ring-2 ring-indigo-400 ring-offset-2 rounded-xl' : ''
+      }`}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      {/* Header avec icône et description */}
+      <div className={`${stage.lightColor} rounded-t-xl px-3 py-2.5`}>
+        <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center gap-2">
+            <span className="text-lg">{stage.icon}</span>
+            <h3 className={`font-bold text-sm ${stage.textColor}`}>{stage.label}</h3>
+          </div>
+          <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${stage.color} text-white`}>
+            {candidates.length}
+          </span>
+        </div>
+        <p className="text-xs text-gray-600 pl-7">{stage.description}</p>
+      </div>
+
+      {/* Liste des candidats */}
+      <div className="flex-1 bg-gray-50 rounded-b-xl p-2 space-y-2 overflow-y-auto min-h-[300px] max-h-[calc(100vh-300px)]">
+        {candidates.length > 0 ? (
+          candidates.map(candidate => (
+            <CandidateCard
+              key={candidate.id}
+              candidate={candidate}
+              onClick={onCardClick}
+              onDragStart={onDragStart}
+              onSendTest={onSendTest}
+              onScheduleInterview={onScheduleInterview}
+              onSendContract={onSendContract}
+              pipelineStages={pipelineStages}
+            />
+          ))
+        ) : (
+          <div className="flex flex-col items-center justify-center h-full text-gray-400 py-8">
+            <Users size={28} className="mb-2 opacity-40" />
+            <p className="text-xs">Aucun candidat</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, onScheduleInterview, onSendContract, onSendWhatsApp }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedCandidate, setEditedCandidate] = useState(candidate);
+  const [activeTab, setActiveTab] = useState('info');
+
+  // Hook de traduction pour obtenir les infos du statut
+  const { getStatusInfo } = useTranslation();
+  const stage = getStatusInfo(candidate.status);
+
+  const handleSave = () => {
+    onUpdate(editedCandidate);
+    setIsEditing(false);
+  };
+
+  const tabs = [
+    { id: 'info', label: 'Informations', icon: Users },
+    { id: 'tests', label: 'Tests', icon: Code },
+    { id: 'interviews', label: 'Entretiens', icon: Calendar },
+    { id: 'contracts', label: 'Contrats', icon: FileSignature },
+    { id: 'interactions', label: 'Historique', icon: History },
+  ];
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+        {/* Header */}
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center text-white text-xl font-bold">
+                {candidate.firstName?.[0]}{candidate.lastName?.[0]}
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  {candidate.firstName} {candidate.lastName}
+                </h2>
+                <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium ${stage.lightColor} ${stage.textColor} mt-1`}>
+                  <div className={`w-2 h-2 rounded-full ${stage.color}`}></div>
+                  {stage.label}
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setIsEditing(!isEditing)}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <Edit size={18} className="text-gray-500" />
+              </button>
+              <button
+                onClick={() => { onDelete(candidate.id); onClose(); }}
+                className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+              >
+                <Trash2 size={18} className="text-red-500" />
+              </button>
+              <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                <X size={18} className="text-gray-500" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="border-b border-gray-200 px-6">
+          <div className="flex gap-1">
+            {tabs.map(tab => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-4 py-3 border-b-2 transition-colors ${
+                    activeTab === tab.id
+                      ? 'border-indigo-600 text-indigo-600'
+                      : 'border-transparent text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto p-6">
+          {activeTab === 'info' && (
+            <InfoTab
+              candidate={editedCandidate}
+              isEditing={isEditing}
+              onChange={setEditedCandidate}
+              onSave={handleSave}
+              onCancel={() => { setIsEditing(false); setEditedCandidate(candidate); }}
+              onSendWhatsApp={onSendWhatsApp}
+            />
+          )}
+          {activeTab === 'tests' && (
+            <CandidateTestsView candidate={candidate} />
+          )}
+          {activeTab === 'interviews' && (
+            <InterviewsTab candidate={candidate} onSchedule={onScheduleInterview} />
+          )}
+          {activeTab === 'contracts' && (
+            <ContractsTab candidate={candidate} onSend={onSendContract} />
+          )}
+          {activeTab === 'interactions' && (
+            <InteractionsTab candidate={candidate} />
+          )}
+        </div>
+
+        {/* Footer Actions */}
+        {candidate.status !== ADMISSION_STATUS.REJECTED && !isSuccessStatus(candidate.status) && (
+          <div className="p-4 border-t border-gray-100 flex gap-3">
+            <button
+              onClick={() => {
+                const reason = prompt('Raison du refus:');
+                if (reason) {
+                  const { rejectCandidate } = useAdmissionsStore.getState();
+                  const { currentUser } = useAuthStore.getState();
+                  rejectCandidate(
+                    candidate.id,
+                    reason,
+                    null,
+                    currentUser?.id || 'ADMIN',
+                    currentUser?.name || 'Admin'
+                  );
+                  onClose();
+                }
+              }}
+              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+            >
+              <ThumbsDown size={18} />
+              Refuser
+            </button>
+            <button
+              onClick={() => {
+                const reason = prompt('Raison de l\'acceptation:');
+                if (reason) {
+                  const { acceptCandidate } = useAdmissionsStore.getState();
+                  const { currentUser } = useAuthStore.getState();
+                  acceptCandidate(
+                    candidate.id,
+                    reason,
+                    null,
+                    currentUser?.id || 'ADMIN',
+                    currentUser?.name || 'Admin'
+                  );
+                  onClose();
+                }
+              }}
+              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            >
+              <ThumbsUp size={18} />
+              Accepter
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhatsApp }) {
+  const { getStatusInfo } = useTranslation();
+  const allStatuses = getPipelineConfig(getStatusInfo);
+
+  if (isEditing) {
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Prénom</label>
+            <input
+              type="text"
+              value={candidate.firstName}
+              onChange={(e) => onChange({ ...candidate, firstName: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Nom</label>
+            <input
+              type="text"
+              value={candidate.lastName}
+              onChange={(e) => onChange({ ...candidate, lastName: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            />
+          </div>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input
+            type="email"
+            value={candidate.email}
+            onChange={(e) => onChange({ ...candidate, email: e.target.value })}
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
+          <input
+            type="tel"
+            value={candidate.phone}
+            onChange={(e) => onChange({ ...candidate, phone: e.target.value })}
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Programme</label>
+            <select
+              value={candidate.program}
+              onChange={(e) => onChange({ ...candidate, program: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            >
+              {PROGRAMS.map(p => (
+                <option key={p.id} value={p.id}>{p.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Source</label>
+            <select
+              value={candidate.source}
+              onChange={(e) => onChange({ ...candidate, source: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            >
+              {SOURCES.map(s => (
+                <option key={s.id} value={s.id}>{s.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Statut</label>
+          <select
+            value={candidate.status}
+            onChange={(e) => onChange({ ...candidate, status: e.target.value })}
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          >
+            {allStatuses.map(s => (
+              <option key={s.id} value={s.id}>{s.label}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+          <textarea
+            value={candidate.notes || ''}
+            onChange={(e) => onChange({ ...candidate, notes: e.target.value })}
+            rows={3}
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          />
+        </div>
+        <div className="flex gap-3 pt-2">
+          <button
+            onClick={onSave}
+            className="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+          >
+            Enregistrer
+          </button>
+          <button
+            onClick={onCancel}
+            className="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            Annuler
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-6">
+        <div className="space-y-4">
+          <div>
+            <label className="text-sm text-gray-500">Contact</label>
+            <div className="mt-1 space-y-2">
+              <a href={`mailto:${candidate.email}`} className="flex items-center gap-2 text-gray-700 hover:text-indigo-600">
+                <Mail size={16} />
+                <span>{candidate.email}</span>
+              </a>
+              <a href={`tel:${candidate.phone}`} className="flex items-center gap-2 text-gray-700 hover:text-indigo-600">
+                <Phone size={16} />
+                <span>{candidate.phone}</span>
+              </a>
+              {candidate.phone && onSendWhatsApp && (
+                <button
+                  onClick={() => onSendWhatsApp(candidate)}
+                  className="flex items-center gap-2 text-gray-700 hover:text-green-600 transition-colors"
+                >
+                  <MessageCircle size={16} />
+                  <span>WhatsApp</span>
+                </button>
+              )}
+            </div>
+          </div>
+          <div>
+            <label className="text-sm text-gray-500">Programme souhaité</label>
+            <p className="mt-1 font-medium text-gray-900">
+              {PROGRAMS.find(p => p.id === candidate.program)?.label}
+            </p>
+          </div>
+        </div>
+        <div className="space-y-4">
+          <div>
+            <label className="text-sm text-gray-500">Source</label>
+            <p className="mt-1 font-medium text-gray-900">
+              {SOURCES.find(s => s.id === candidate.source)?.label}
+            </p>
+          </div>
+          <div>
+            <label className="text-sm text-gray-500">Date de candidature</label>
+            <p className="mt-1 font-medium text-gray-900">
+              {new Date(candidate.appliedAt || candidate.createdAt).toLocaleDateString('fr-FR', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+              })}
+            </p>
+          </div>
+          {candidate.testScore && (
+            <div>
+              <label className="text-sm text-gray-500">Score du test</label>
+              <p className="mt-1 font-medium text-indigo-600 text-lg">{candidate.testScore}%</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {candidate.notes && (
+        <div>
+          <label className="text-sm text-gray-500">Notes</label>
+          <p className="mt-1 text-gray-700 bg-gray-50 p-3 rounded-lg">{candidate.notes}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TestsTab({ candidate, onSendTest }) {
+  const { onlineTests, syncTestResults } = useAdmissionsStore();
+  const candidateTests = onlineTests.filter(t => t.candidateId === candidate.id);
+
+  const handleSendMoodle = () => {
+    const courseId = prompt('ID du cours Moodle:');
+    const quizId = prompt('ID du quiz Moodle:');
+    if (courseId && quizId) {
+      onSendTest(candidate.id, 'moodle', { courseId, quizId });
+    }
+  };
+
+  const handleSendCoderbyte = () => {
+    const assessmentId = prompt('ID de l\'assessment Coderbyte:');
+    if (assessmentId) {
+      onSendTest(candidate.id, 'coderbyte', { assessmentId });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex gap-3">
+        <button
+          onClick={handleSendMoodle}
+          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+        >
+          <GraduationCap className="w-4 h-4" />
+          Envoyer test Moodle
+        </button>
+        <button
+          onClick={handleSendCoderbyte}
+          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+        >
+          <Code className="w-4 h-4" />
+          Envoyer test Coderbyte
+        </button>
+      </div>
+
+      <div className="space-y-3">
+        {candidateTests.map(test => (
+          <div key={test.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-3">
+                <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-semibold">
+                  {test.platform}
+                </span>
+                <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                  test.status === 'completed' ? 'bg-green-100 text-green-700' :
+                  test.status === 'in_progress' ? 'bg-yellow-100 text-yellow-700' :
+                  'bg-gray-100 text-gray-700'
+                }`}>
+                  {test.status}
+                </span>
+              </div>
+              {test.score && (
+                <span className="text-lg font-bold text-indigo-600">{test.score}%</span>
+              )}
+            </div>
+            <p className="text-sm text-gray-600">Envoyé le {new Date(test.sentAt).toLocaleDateString('fr-FR')}</p>
+            {test.testUrl && (
+              <a href={test.testUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:underline mt-2 inline-block">
+                Ouvrir le test
+              </a>
+            )}
+            <button
+              onClick={() => syncTestResults(test.id)}
+              className="ml-4 text-sm text-gray-600 hover:text-gray-900"
+            >
+              <RefreshCw className="w-3 h-3 inline mr-1" />
+              Sync résultat
+            </button>
+          </div>
+        ))}
+
+        {candidateTests.length === 0 && (
+          <div className="text-center py-8 text-gray-500">
+            <Code className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+            <p>Aucun test envoyé</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function InterviewScheduler({ candidate, onClose, onSchedule }) {
+  const [selectedDate, setSelectedDate] = useState('');
+  const [selectedTime, setSelectedTime] = useState('');
+  const [interviewer, setInterviewer] = useState('');
+  const [interviewType, setInterviewType] = useState('video');
+  const [location, setLocation] = useState('');
+
+  // Générer les créneaux disponibles (9h-18h, par tranches de 30min)
+  const timeSlots = [];
+  for (let hour = 9; hour <= 17; hour++) {
+    for (let min = 0; min < 60; min += 30) {
+      const time = `${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
+      timeSlots.push(time);
+    }
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const dateTime = `${selectedDate}T${selectedTime}:00`;
+    onSchedule({
+      dateTime,
+      interviewer,
+      interviewType,
+      location,
+    });
+  };
+
+  // Générer les jours disponibles (prochains 30 jours, excluant weekends)
+  const getAvailableDates = () => {
+    const dates = [];
+    const today = new Date();
+    for (let i = 1; i <= 30; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
+      const dayOfWeek = date.getDay();
+      // Exclure samedi (6) et dimanche (0)
+      if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+        dates.push(date);
+      }
+    }
+    return dates;
+  };
+
+  const availableDates = getAvailableDates();
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-2xl">
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-bold text-gray-900">Planifier un entretien</h3>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
+              <X size={18} />
+            </button>
+          </div>
+          <p className="text-sm text-gray-500 mt-1">
+            {candidate.firstName} {candidate.lastName}
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Type d'entretien</label>
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { id: 'phone', label: 'Téléphone', icon: '📞' },
+                { id: 'video', label: 'Visioconférence', icon: '📹' },
+                { id: 'in_person', label: 'En personne', icon: '🏢' },
+              ].map(type => (
+                <button
+                  key={type.id}
+                  type="button"
+                  onClick={() => setInterviewType(type.id)}
+                  className={`p-3 border-2 rounded-lg transition-all ${
+                    interviewType === type.id
+                      ? 'border-indigo-500 bg-indigo-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  <div className="text-2xl mb-1">{type.icon}</div>
+                  <div className="text-sm font-medium">{type.label}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
+              <select
+                required
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                <option value="">Sélectionner une date</option>
+                {availableDates.map(date => (
+                  <option key={date.toISOString()} value={date.toISOString().split('T')[0]}>
+                    {date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Heure</label>
+              <select
+                required
+                value={selectedTime}
+                onChange={(e) => setSelectedTime(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                <option value="">Sélectionner un créneau</option>
+                {timeSlots.map(time => (
+                  <option key={time} value={time}>{time}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Interviewer</label>
+            <input
+              type="text"
+              required
+              value={interviewer}
+              onChange={(e) => setInterviewer(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              placeholder="Nom de l'interviewer"
+            />
+          </div>
+
+          {interviewType === 'in_person' && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Lieu</label>
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                placeholder="Salle, bureau, adresse..."
+              />
+            </div>
+          )}
+
+          <div className="flex gap-3 pt-4">
+            <button
+              type="submit"
+              className="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+            >
+              Planifier l'entretien
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              Annuler
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function InterviewsTab({ candidate, onSchedule }) {
+  const { interviews } = useAdmissionsStore();
+  const candidateInterviews = interviews.filter(i => i.candidateId === candidate.id);
+  const [showScheduler, setShowScheduler] = useState(false);
+
+  return (
+    <div className="space-y-6">
+      <button
+        onClick={() => setShowScheduler(true)}
+        className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
+      >
+        <Calendar className="w-4 h-4" />
+        Planifier un entretien
+      </button>
+
+      {showScheduler && (
+        <InterviewScheduler
+          candidate={candidate}
+          onClose={() => setShowScheduler(false)}
+          onSchedule={(data) => {
+            onSchedule(candidate.id, data);
+            setShowScheduler(false);
+          }}
+        />
+      )}
+
+      <div className="space-y-3">
+        {candidateInterviews.map(interview => (
+          <div key={interview.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+            <div className="flex items-center justify-between mb-2">
+              <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                interview.status === 'completed' ? 'bg-green-100 text-green-700' :
+                interview.status === 'cancelled' ? 'bg-red-100 text-red-700' :
+                'bg-orange-100 text-orange-700'
+              }`}>
+                {interview.status}
+              </span>
+            </div>
+            <p className="font-medium text-gray-900">
+              {new Date(interview.dateTime).toLocaleString('fr-FR')}
+            </p>
+            <p className="text-sm text-gray-600">Interviewer: {interview.interviewer}</p>
+            {interview.notes && (
+              <p className="text-sm text-gray-700 mt-2 bg-white p-2 rounded">{interview.notes}</p>
+            )}
+          </div>
+        ))}
+
+        {candidateInterviews.length === 0 && (
+          <div className="text-center py-8 text-gray-500">
+            <Calendar className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+            <p>Aucun entretien planifié</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ContractsTab({ candidate, onSend }) {
+  const { contracts } = useAdmissionsStore();
+  const candidateContracts = contracts.filter(c => c.candidateId === candidate.id);
+
+  const handleSend = () => {
+    // Ouvrir la modal SendContractModal
+    onSend(candidate);
+  };
+
+  return (
+    <div className="space-y-6">
+      <button
+        onClick={handleSend}
+        className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+      >
+        <FileSignature className="w-4 h-4" />
+        Envoyer un contrat
+      </button>
+
+      <div className="space-y-3">
+        {candidateContracts.map(contract => {
+          const template = contractTemplates.find(t => t.id === contract.templateId);
+
+          return (
+            <div key={contract.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+              <div className="flex items-center justify-between mb-2">
+                <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                  contract.status === 'signed' || contract.status === 'completed' ? 'bg-green-100 text-green-700' :
+                  contract.status === 'viewed' ? 'bg-yellow-100 text-yellow-700' :
+                  'bg-gray-100 text-gray-700'
+                }`}>
+                  {contract.status}
+                </span>
+              </div>
+              <p className="font-medium text-gray-900">{template?.name || 'Template inconnu'}</p>
+              <p className="text-sm text-gray-600">Envoyé le {new Date(contract.sentAt).toLocaleDateString('fr-FR')}</p>
+              {contract.signedAt && (
+                <p className="text-sm text-green-700">Signé le {new Date(contract.signedAt).toLocaleDateString('fr-FR')}</p>
+              )}
+              {contract.viewUrl && (
+                <a href={contract.viewUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:underline mt-2 inline-block">
+                  <Eye className="w-3 h-3 inline mr-1" />
+                  Voir le contrat
+                </a>
+              )}
+            </div>
+          );
+        })}
+
+        {candidateContracts.length === 0 && (
+          <div className="text-center py-8 text-gray-500">
+            <FileSignature className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+            <p>Aucun contrat envoyé</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function InteractionsTab({ candidate }) {
+  const { getInteractionsByCandidate } = useAdmissionsStore();
+  const interactions = getInteractionsByCandidate(candidate.id);
+
+  const getInteractionIcon = (type) => {
+    switch (type) {
+      case 'status_change': return <TrendingUp className="w-4 h-4" />;
+      case 'test_sent': return <Code className="w-4 h-4" />;
+      case 'interview_scheduled': return <Calendar className="w-4 h-4" />;
+      case 'note_added': return <MessageSquare className="w-4 h-4" />;
+      case 'rejection': return <ThumbsDown className="w-4 h-4" />;
+      case 'validation': return <ThumbsUp className="w-4 h-4" />;
+      default: return <Flag className="w-4 h-4" />;
+    }
+  };
+
+  const getInteractionColor = (type) => {
+    switch (type) {
+      case 'rejection': return 'bg-red-50 border-red-200 text-red-700';
+      case 'validation': return 'bg-green-50 border-green-200 text-green-700';
+      case 'test_sent': return 'bg-purple-50 border-purple-200 text-purple-700';
+      case 'interview_scheduled': return 'bg-orange-50 border-orange-200 text-orange-700';
+      default: return 'bg-gray-50 border-gray-200 text-gray-700';
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 mb-4">
+        <History className="w-5 h-5 text-gray-500" />
+        <h3 className="font-semibold text-gray-900">Historique des interactions</h3>
+        <span className="text-sm text-gray-500">({interactions.length})</span>
+      </div>
+
+      {interactions.length === 0 && (
+        <div className="text-center py-12 text-gray-500">
+          <History className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+          <p>Aucune interaction enregistrée</p>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        {interactions.map((interaction) => (
+          <div
+            key={interaction.id}
+            className={`rounded-lg p-4 border ${getInteractionColor(interaction.type)}`}
+          >
+            <div className="flex items-start gap-3">
+              <div className="mt-1">
+                {getInteractionIcon(interaction.type)}
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-medium">{interaction.action}</span>
+                  <span className="text-xs opacity-75">
+                    {new Date(interaction.createdAt).toLocaleString('fr-FR')}
+                  </span>
+                </div>
+
+                {interaction.reason && (
+                  <div className="mt-2 p-2 bg-white/50 rounded text-sm">
+                    <span className="font-medium">Raison: </span>
+                    {interaction.reason}
+                  </div>
+                )}
+
+                {interaction.notes && (
+                  <div className="mt-2 p-2 bg-white/50 rounded text-sm">
+                    <span className="font-medium">Notes: </span>
+                    {interaction.notes}
+                  </div>
+                )}
+
+                <div className="mt-2 flex items-center gap-4 text-xs opacity-75">
+                  <span>Par: {interaction.userName}</span>
+                  {interaction.fromStatus && interaction.toStatus && (
+                    <span>
+                      {interaction.fromStatus} → {interaction.toStatus}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AddCandidateModal({ onClose, onAdd }) {
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    program: 'tek1',
+    source: 'website',
+    notes: ''
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onAdd(formData);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-lg">
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-gray-900">Nouveau candidat</h2>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <X size={18} className="text-gray-500" />
+            </button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Prénom *</label>
+              <input
+                type="text"
+                required
+                value={formData.firstName}
+                onChange={(e) => setFormData({...formData, firstName: e.target.value})}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
+              <input
+                type="text"
+                required
+                value={formData.lastName}
+                onChange={(e) => setFormData({...formData, lastName: e.target.value})}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+            <input
+              type="email"
+              required
+              value={formData.email}
+              onChange={(e) => setFormData({...formData, email: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
+            <input
+              type="tel"
+              value={formData.phone}
+              onChange={(e) => setFormData({...formData, phone: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              placeholder="+225 XX XX XX XX XX"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Programme *</label>
+              <select
+                required
+                value={formData.program}
+                onChange={(e) => setFormData({...formData, program: e.target.value})}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                {PROGRAMS.map(p => (
+                  <option key={p.id} value={p.id}>{p.label}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Source</label>
+              <select
+                value={formData.source}
+                onChange={(e) => setFormData({...formData, source: e.target.value})}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                {SOURCES.map(s => (
+                  <option key={s.id} value={s.id}>{s.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+            <textarea
+              value={formData.notes}
+              onChange={(e) => setFormData({...formData, notes: e.target.value})}
+              rows={3}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              placeholder="Informations supplémentaires..."
+            />
+          </div>
+
+          <div className="flex gap-3 pt-2">
+            <button
+              type="submit"
+              className="flex-1 bg-indigo-600 text-white py-2.5 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+            >
+              Ajouter le candidat
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              Annuler
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function CampaignDashboard({ campaignId }) {
+  const { candidates, getCampaignProgress, getCampaignById } = useAdmissionsStore();
+  const { promotions } = useAppStore();
+  const campaign = getCampaignById(campaignId);
+  const progress = getCampaignProgress(campaignId);
+
+  if (!campaign) return null;
+
+  const campaignCandidates = candidates.filter(c => c.campaignId === campaignId);
+  const promotion = promotions.find(p => p.id === campaign.promotionId);
+
+  // Conversion funnel
+  const funnelSteps = [
+    { id: 'total', label: 'Total candidats', count: campaignCandidates.length },
+    { id: 'contacted', label: 'Contactés', count: campaignCandidates.filter(c => c.status !== ADMISSION_STATUS.LEAD).length },
+    { id: 'tested', label: 'Testés', count: campaignCandidates.filter(c => c.testScore).length },
+    { id: 'interviewed', label: 'Entretiens', count: campaignCandidates.filter(c => c.status === ADMISSION_STATUS.INTERVIEW || isSuccessStatus(c.status)).length },
+    { id: 'accepted', label: 'Acceptés', count: campaignCandidates.filter(c => isSuccessStatus(c.status)).length },
+  ];
+
+  // Performance par source
+  const sourceStats = SOURCES.map(source => ({
+    ...source,
+    count: campaignCandidates.filter(c => c.source === source.id).length,
+    accepted: campaignCandidates.filter(c => c.source === source.id && isSuccessStatus(c.status)).length,
+  })).filter(s => s.count > 0).sort((a, b) => b.count - a.count);
+
+  // Taux de conversion
+  const conversionRate = campaignCandidates.length > 0
+    ? Math.round((campaignCandidates.filter(c => isSuccessStatus(c.status)).length / campaignCandidates.length) * 100)
+    : 0;
+
+  return (
+    <div className="space-y-6">
+      {/* En-tête */}
+      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white">
+        <div className="flex items-start justify-between mb-4">
+          <div>
+            <h2 className="text-2xl font-bold mb-2">{campaign.name}</h2>
+            <div className="flex items-center gap-4 text-sm">
+              {promotion && (
+                <span className="px-3 py-1 bg-white/20 rounded-lg">{promotion.name}</span>
+              )}
+              <span>{new Date(campaign.startDate).toLocaleDateString('fr-FR')} - {new Date(campaign.endDate).toLocaleDateString('fr-FR')}</span>
+              <span>Budget: {campaign.budget.toLocaleString()} FCFA</span>
+            </div>
+          </div>
+        </div>
+
+        {/* KPIs principaux */}
+        <div className="grid grid-cols-4 gap-4">
+          <div className="bg-white/10 rounded-lg p-4">
+            <p className="text-sm opacity-90">Total candidats</p>
+            <p className="text-3xl font-bold mt-1">{campaignCandidates.length}</p>
+          </div>
+          <div className="bg-white/10 rounded-lg p-4">
+            <p className="text-sm opacity-90">Acceptés</p>
+            <p className="text-3xl font-bold mt-1">{campaignCandidates.filter(c => isSuccessStatus(c.status)).length}</p>
+          </div>
+          <div className="bg-white/10 rounded-lg p-4">
+            <p className="text-sm opacity-90">Taux conversion</p>
+            <p className="text-3xl font-bold mt-1">{conversionRate}%</p>
+          </div>
+          <div className="bg-white/10 rounded-lg p-4">
+            <p className="text-sm opacity-90">En cours</p>
+            <p className="text-3xl font-bold mt-1">{campaignCandidates.filter(c => isActiveStatus(c.status)).length}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-6">
+        {/* Funnel de conversion */}
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <TrendingUp className="w-5 h-5" />
+            Funnel de conversion
+          </h3>
+          <div className="space-y-3">
+            {funnelSteps.map((step, index) => {
+              const percentage = funnelSteps[0].count > 0
+                ? Math.round((step.count / funnelSteps[0].count) * 100)
+                : 0;
+
+              return (
+                <div key={step.id}>
+                  <div className="flex items-center justify-between text-sm mb-1">
+                    <span className="font-medium text-gray-700">{step.label}</span>
+                    <span className="text-gray-600">{step.count} ({percentage}%)</span>
+                  </div>
+                  <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-indigo-500 to-purple-500"
+                      style={{ width: `${percentage}%` }}
+                    />
+                  </div>
+                  {index < funnelSteps.length - 1 && (
+                    <div className="text-xs text-gray-500 mt-1">
+                      Perte: {funnelSteps[index].count - step.count} ({Math.round(((funnelSteps[index].count - step.count) / funnelSteps[index].count) * 100) || 0}%)
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Performance par source */}
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <Megaphone className="w-5 h-5" />
+            Performance par source
+          </h3>
+          <div className="space-y-3">
+            {sourceStats.map(source => {
+              const convRate = source.count > 0 ? Math.round((source.accepted / source.count) * 100) : 0;
+
+              return (
+                <div key={source.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{source.icon}</span>
+                    <div>
+                      <p className="font-medium text-gray-900">{source.label}</p>
+                      <p className="text-xs text-gray-500">Taux conversion: {convRate}%</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-lg font-bold text-gray-900">{source.count}</p>
+                    <p className="text-xs text-green-600">{source.accepted} acceptés</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Objectifs */}
+      {progress && progress.goals && progress.goals.length > 0 && (
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <Target className="w-5 h-5" />
+            Progression des objectifs
+          </h3>
+          <div className="grid grid-cols-2 gap-4">
+            {progress.goals.map(goal => (
+              <div key={goal.id}>
+                <div className="flex items-center justify-between text-sm mb-2">
+                  <span className="font-medium text-gray-700">{goal.name}</span>
+                  <span className="text-gray-600">
+                    {goal.current} / {goal.target}
+                  </span>
+                </div>
+                <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full transition-all ${
+                      goal.progress >= 100 ? 'bg-green-500' :
+                      goal.progress >= 75 ? 'bg-yellow-500' :
+                      'bg-red-500'
+                    }`}
+                    style={{ width: `${Math.min(goal.progress, 100)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Pipeline de cette campagne */}
+      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <h3 className="font-bold text-gray-900 mb-4">Pipeline des candidats</h3>
+        <p className="text-sm text-gray-500 mb-4">Vue détaillée du parcours des candidats de cette campagne</p>
+        {/* Le pipeline sera affiché ici via la vue normale */}
+      </div>
+    </div>
+  );
+}
+
+// Modal WhatsApp avec templates
+function WhatsAppModal({ candidate, onClose }) {
+  const [selectedTemplate, setSelectedTemplate] = useState(WHATSAPP_TEMPLATES[0]);
+  const [message, setMessage] = useState('');
+
+  // Remplacer les variables dans le message
+  const fillTemplate = (template) => {
+    const programLabel = PROGRAMS.find(p => p.id === candidate.program)?.label || candidate.program || 'votre formation';
+
+    return template
+      .replace(/{firstName}/g, candidate.firstName || 'Candidat')
+      .replace(/{lastName}/g, candidate.lastName || '')
+      .replace(/{program}/g, programLabel);
+  };
+
+  // Initialiser le message avec le template sélectionné
+  useEffect(() => {
+    setMessage(fillTemplate(selectedTemplate.message));
+  }, [selectedTemplate]);
+
+  const handleTemplateChange = (templateId) => {
+    const template = WHATSAPP_TEMPLATES.find(t => t.id === templateId);
+    setSelectedTemplate(template);
+    setMessage(fillTemplate(template.message));
+  };
+
+  const handleSendWhatsApp = () => {
+    // Nettoyer le numéro de téléphone
+    let phone = candidate.phone || '';
+    phone = phone.replace(/[^0-9+]/g, '');
+
+    // Ajouter l'indicatif pays si manquant (Côte d'Ivoire par défaut)
+    if (!phone.startsWith('+') && !phone.startsWith('225')) {
+      phone = '+225' + phone;
+    } else if (!phone.startsWith('+')) {
+      phone = '+' + phone;
+    }
+
+    // Encoder le message pour l'URL
+    const encodedMessage = encodeURIComponent(message);
+
+    // Ouvrir WhatsApp Web avec le message pré-rempli
+    const whatsappUrl = `https://wa.me/${phone.replace('+', '')}?text=${encodedMessage}`;
+    window.open(whatsappUrl, '_blank');
+
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center">
+                <MessageCircle className="text-white" size={20} />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Envoyer un message WhatsApp</h2>
+                <p className="text-sm text-gray-500 mt-0.5">
+                  {candidate.firstName} {candidate.lastName} • {candidate.phone || 'Numéro manquant'}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={onClose}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <X size={20} />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          {!candidate.phone && (
+            <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+              <AlertCircle className="text-red-600 flex-shrink-0" size={20} />
+              <div>
+                <p className="font-medium text-red-900">Numéro de téléphone manquant</p>
+                <p className="text-sm text-red-700 mt-1">
+                  Veuillez ajouter un numéro de téléphone au candidat avant d'envoyer un message WhatsApp.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Template de message
+            </label>
+            <select
+              value={selectedTemplate.id}
+              onChange={(e) => handleTemplateChange(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            >
+              {WHATSAPP_TEMPLATES.map(template => (
+                <option key={template.id} value={template.id}>
+                  {template.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Message
+            </label>
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              rows={12}
+              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent font-mono text-sm"
+              placeholder="Écrivez votre message..."
+            />
+            <p className="text-xs text-gray-500 mt-2">
+              {message.length} caractères
+            </p>
+          </div>
+
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <p className="text-sm text-blue-900">
+              <strong>💡 Astuce :</strong> Le message sera ouvert dans WhatsApp Web. Vous pourrez encore le modifier avant de l'envoyer.
+            </p>
+          </div>
+        </div>
+
+        <div className="p-6 border-t border-gray-100 flex gap-3">
+          <button
+            onClick={onClose}
+            className="flex-1 px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+          >
+            Annuler
+          </button>
+          <button
+            onClick={handleSendWhatsApp}
+            disabled={!candidate.phone}
+            className="flex-1 bg-green-500 text-white py-2.5 rounded-xl hover:bg-green-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            <MessageCircle size={18} />
+            Ouvrir dans WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Modal de gestion des rendez-vous
+function AppointmentModal({ appointment, candidate, onClose, onSave }) {
+  const [formData, setFormData] = useState({
+    date: appointment?.date || '',
+    time: appointment?.time || '',
+    type: appointment?.type || 'interview', // interview, test, visit, other
+    location: appointment?.location || 'Campus Epitech Africa',
+    notes: appointment?.notes || '',
+    status: appointment?.status || 'scheduled', // scheduled, confirmed, attended, no_show, cancelled
+    attendanceNotes: appointment?.attendanceNotes || '',
+    outcome: appointment?.outcome || '', // positive, neutral, negative
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({
+      ...appointment,
+      ...formData,
+      candidateId: candidate?.id,
+      candidateName: `${candidate?.firstName || ''} ${candidate?.lastName || ''}`.trim(),
+      candidateEmail: candidate?.email,
+    });
+    onClose();
+  };
+
+  const sendEmailConfirmation = () => {
+    const subject = `Confirmation RDV - Admission Epitech Africa`;
+    const body = `Bonjour ${candidate?.firstName || 'Candidat'},
+
+Votre rendez-vous d'admission est confirmé :
+
+📅 Date : ${formData.date ? new Date(formData.date).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : '[Date]'}
+🕐 Heure : ${formData.time || '[Heure]'}
+📍 Lieu : ${formData.location}
+📝 Type : ${formData.type === 'interview' ? 'Entretien' : formData.type === 'test' ? 'Test' : formData.type === 'visit' ? 'Visite' : 'Autre'}
+
+Merci de confirmer votre présence en répondant à cet email.
+
+À bientôt !
+L'équipe Epitech Africa`;
+
+    window.location.href = `mailto:${candidate?.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const generateCalendarInvite = () => {
+    // Générer un fichier .ics pour Google Calendar / Outlook
+    const startDateTime = `${formData.date}T${formData.time}:00`;
+    const endDateTime = new Date(new Date(startDateTime).getTime() + 60 * 60 * 1000).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const startFormatted = new Date(startDateTime).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+    const icsContent = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Epitech Africa//Admissions//FR
+BEGIN:VEVENT
+UID:${Date.now()}@epitech.ci
+DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z
+DTSTART:${startFormatted}
+DTEND:${endDateTime}
+SUMMARY:RDV Admission Epitech - ${candidate?.firstName} ${candidate?.lastName}
+DESCRIPTION:Type: ${formData.type}\\nNotes: ${formData.notes}
+LOCATION:${formData.location}
+STATUS:CONFIRMED
+SEQUENCE:0
+END:VEVENT
+END:VCALENDAR`;
+
+    const blob = new Blob([icsContent], { type: 'text/calendar' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `rdv-${candidate?.lastName}-${formData.date}.ics`;
+    link.click();
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
+        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold">
+                {appointment ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous'}
+              </h2>
+              {candidate && (
+                <p className="text-indigo-100 mt-1">
+                  {candidate.firstName} {candidate.lastName} • {candidate.email}
+                </p>
+              )}
+            </div>
+            <button
+              onClick={onClose}
+              className="hover:bg-white/20 p-2 rounded-lg transition-colors"
+            >
+              <X size={24} />
+            </button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+          {/* Date et Heure */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Date <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="date"
+                value={formData.date}
+                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Heure <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="time"
+                value={formData.time}
+                onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                required
+              />
+            </div>
+          </div>
+
+          {/* Type et Lieu */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Type de RDV <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={formData.type}
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              >
+                <option value="interview">Entretien</option>
+                <option value="test">Test technique</option>
+                <option value="visit">Visite campus</option>
+                <option value="other">Autre</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Lieu
+              </label>
+              <input
+                type="text"
+                value={formData.location}
+                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                placeholder="Campus Epitech Africa"
+              />
+            </div>
+          </div>
+
+          {/* Statut */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Statut
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { value: 'scheduled', label: 'Programmé', color: 'bg-blue-100 text-blue-700' },
+                { value: 'confirmed', label: 'Confirmé', color: 'bg-green-100 text-green-700' },
+                { value: 'attended', label: 'Effectué', color: 'bg-emerald-100 text-emerald-700' },
+                { value: 'no_show', label: 'Absent', color: 'bg-red-100 text-red-700' },
+                { value: 'cancelled', label: 'Annulé', color: 'bg-gray-100 text-gray-700' },
+                { value: 'rescheduled', label: 'Reporté', color: 'bg-amber-100 text-amber-700' },
+              ].map((status) => (
+                <button
+                  key={status.value}
+                  type="button"
+                  onClick={() => setFormData({ ...formData, status: status.value })}
+                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                    formData.status === status.value
+                      ? status.color + ' ring-2 ring-offset-2 ring-indigo-500'
+                      : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  {status.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Notes RDV */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Notes / Instructions
+            </label>
+            <textarea
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              rows="3"
+              placeholder="Documents à apporter, préparation, etc."
+            />
+          </div>
+
+          {/* Section post-RDV (si statut = attended ou no_show) */}
+          {(formData.status === 'attended' || formData.status === 'no_show') && (
+            <>
+              <div className="border-t pt-4">
+                <h3 className="font-semibold text-gray-900 mb-3">Compte-rendu du RDV</h3>
+
+                {formData.status === 'attended' && (
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Résultat
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { value: 'positive', label: '👍 Positif', color: 'bg-green-100 text-green-700' },
+                        { value: 'neutral', label: '😐 Neutre', color: 'bg-gray-100 text-gray-700' },
+                        { value: 'negative', label: '👎 Négatif', color: 'bg-red-100 text-red-700' },
+                      ].map((outcome) => (
+                        <button
+                          key={outcome.value}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, outcome: outcome.value })}
+                          className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                            formData.outcome === outcome.value
+                              ? outcome.color + ' ring-2 ring-offset-2 ring-indigo-500'
+                              : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                          }`}
+                        >
+                          {outcome.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Notes du RDV
+                  </label>
+                  <textarea
+                    value={formData.attendanceNotes}
+                    onChange={(e) => setFormData({ ...formData, attendanceNotes: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    rows="4"
+                    placeholder="Comment s'est passé le rendez-vous ? Points discutés, prochaines étapes..."
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Actions email/calendrier */}
+          {formData.date && formData.time && candidate?.email && (
+            <div className="bg-indigo-50 rounded-xl p-4 space-y-2">
+              <p className="text-sm font-medium text-indigo-900 mb-2">Actions rapides</p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={sendEmailConfirmation}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-white border border-indigo-200 text-indigo-700 rounded-lg hover:bg-indigo-50 transition-colors text-sm font-medium"
+                >
+                  <Mail size={16} />
+                  Envoyer confirmation email
+                </button>
+                <button
+                  type="button"
+                  onClick={generateCalendarInvite}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-white border border-indigo-200 text-indigo-700 rounded-lg hover:bg-indigo-50 transition-colors text-sm font-medium"
+                >
+                  <Calendar size={16} />
+                  Télécharger invitation (.ics)
+                </button>
+              </div>
+            </div>
+          )}
+        </form>
+
+        {/* Footer avec boutons */}
+        <div className="border-t bg-gray-50 px-6 py-4 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            Annuler
+          </button>
+          <button
+            onClick={handleSubmit}
+            className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+          >
+            {appointment ? 'Mettre à jour' : 'Créer le rendez-vous'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Vue Planning des rendez-vous
+function PlanningView({ appointments, candidates, onNewAppointment, onEditAppointment }) {
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [viewMode, setViewMode] = useState('week'); // 'day', 'week', 'month'
+
+  // Get appointments for selected week
+  const getWeekAppointments = () => {
+    const currentDate = new Date(selectedDate);
+    const startOfWeek = new Date(currentDate);
+    startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+    return appointments.filter(apt => {
+      const aptDate = new Date(apt.date);
+      return aptDate >= startOfWeek && aptDate <= endOfWeek;
+    }).sort((a, b) => {
+      const dateCompare = new Date(a.date) - new Date(b.date);
+      if (dateCompare !== 0) return dateCompare;
+      return a.time.localeCompare(b.time);
+    });
+  };
+
+  const weekAppointments = getWeekAppointments();
+
+  // Get dates for current week
+  const getWeekDates = () => {
+    const currentDate = new Date(selectedDate);
+    const startOfWeek = new Date(currentDate);
+    startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+
+    const dates = [];
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(startOfWeek);
+      date.setDate(startOfWeek.getDate() + i);
+      dates.push(date);
+    }
+    return dates;
+  };
+
+  const weekDates = getWeekDates();
+
+  const getStatusColor = (status) => {
+    const colors = {
+      scheduled: 'bg-blue-100 text-blue-700 border-blue-300',
+      confirmed: 'bg-green-100 text-green-700 border-green-300',
+      attended: 'bg-emerald-100 text-emerald-700 border-emerald-300',
+      no_show: 'bg-red-100 text-red-700 border-red-300',
+      cancelled: 'bg-gray-100 text-gray-700 border-gray-300',
+      rescheduled: 'bg-amber-100 text-amber-700 border-amber-300',
+    };
+    return colors[status] || 'bg-gray-100 text-gray-700 border-gray-300';
+  };
+
+  const getStatusLabel = (status) => {
+    const labels = {
+      scheduled: 'Programmé',
+      confirmed: 'Confirmé',
+      attended: 'Effectué',
+      no_show: 'Absent',
+      cancelled: 'Annulé',
+      rescheduled: 'Reporté',
+    };
+    return labels[status] || status;
+  };
+
+  const previousWeek = () => {
+    const current = new Date(selectedDate);
+    current.setDate(current.getDate() - 7);
+    setSelectedDate(current.toISOString().split('T')[0]);
+  };
+
+  const nextWeek = () => {
+    const current = new Date(selectedDate);
+    current.setDate(current.getDate() + 7);
+    setSelectedDate(current.toISOString().split('T')[0]);
+  };
+
+  const today = () => {
+    setSelectedDate(new Date().toISOString().split('T')[0]);
+  };
+
+  return (
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 h-full flex flex-col">
+      {/* Header avec navigation */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Planning des rendez-vous</h2>
+          <p className="text-sm text-gray-500 mt-1">
+            {weekAppointments.length} rendez-vous cette semaine
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={today}
+            className="px-3 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            Aujourd'hui
+          </button>
+          <div className="flex items-center gap-2 border border-gray-200 rounded-lg overflow-hidden">
+            <button
+              onClick={previousWeek}
+              className="px-3 py-2 hover:bg-gray-50 transition-colors"
+              title="Semaine précédente"
+            >
+              ‹
+            </button>
+            <div className="px-4 py-2 text-sm font-medium border-x border-gray-200 min-w-[200px] text-center">
+              {weekDates[0].toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} - {weekDates[6].toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+            </div>
+            <button
+              onClick={nextWeek}
+              className="px-3 py-2 hover:bg-gray-50 transition-colors"
+              title="Semaine suivante"
+            >
+              ›
+            </button>
+          </div>
+          <button
+            onClick={() => onNewAppointment(null)}
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+          >
+            <Plus size={16} />
+            Nouveau RDV
+          </button>
+        </div>
+      </div>
+
+      {/* Grille de la semaine */}
+      <div className="flex-1 overflow-auto">
+        <div className="grid grid-cols-7 gap-3">
+          {weekDates.map((date, index) => {
+            const dateStr = date.toISOString().split('T')[0];
+            const dayAppointments = weekAppointments.filter(apt => apt.date === dateStr);
+            const isToday = dateStr === new Date().toISOString().split('T')[0];
+
+            return (
+              <div
+                key={index}
+                className={`border rounded-lg p-3 min-h-[200px] ${
+                  isToday ? 'border-indigo-500 bg-indigo-50/30' : 'border-gray-200'
+                }`}
+              >
+                <div className="text-center mb-3 pb-2 border-b border-gray-200">
+                  <p className="text-xs font-medium text-gray-500 uppercase">
+                    {date.toLocaleDateString('fr-FR', { weekday: 'short' })}
+                  </p>
+                  <p className={`text-lg font-bold ${isToday ? 'text-indigo-600' : 'text-gray-900'}`}>
+                    {date.getDate()}
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  {dayAppointments.map((apt) => {
+                    const candidate = candidates.find(c => c.id === apt.candidateId);
+                    return (
+                      <div
+                        key={apt.id}
+                        onClick={() => onEditAppointment(apt, candidate)}
+                        className={`p-2 rounded-lg border text-xs cursor-pointer hover:shadow-md transition-all ${getStatusColor(apt.status)}`}
+                      >
+                        <div className="font-semibold mb-1">{apt.time}</div>
+                        <div className="font-medium truncate">{apt.candidateName || 'Sans nom'}</div>
+                        <div className="text-xs opacity-75 truncate">
+                          {apt.type === 'interview' ? '💼 Entretien' : apt.type === 'test' ? '📝 Test' : apt.type === 'visit' ? '🏫 Visite' : '📅 Autre'}
+                        </div>
+                        {apt.outcome && (
+                          <div className="mt-1 text-xs">
+                            {apt.outcome === 'positive' && '👍'}
+                            {apt.outcome === 'neutral' && '😐'}
+                            {apt.outcome === 'negative' && '👎'}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Liste des RDV à venir */}
+      <div className="mt-6 pt-6 border-t">
+        <h3 className="font-semibold text-gray-900 mb-3">Rendez-vous à venir (prochains 7 jours)</h3>
+        <div className="grid grid-cols-3 gap-3">
+          {weekAppointments
+            .filter(apt => new Date(apt.date) >= new Date() && ['scheduled', 'confirmed'].includes(apt.status))
+            .slice(0, 6)
+            .map((apt) => {
+              const candidate = candidates.find(c => c.id === apt.candidateId);
+              return (
+                <div
+                  key={apt.id}
+                  onClick={() => onEditAppointment(apt, candidate)}
+                  className={`p-3 rounded-lg border cursor-pointer hover:shadow-md transition-all ${getStatusColor(apt.status)}`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold">
+                      {new Date(apt.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}
+                    </span>
+                    <span className="text-xs">{apt.time}</span>
+                  </div>
+                  <div className="font-medium text-sm truncate">{apt.candidateName || 'Sans nom'}</div>
+                  <div className="text-xs opacity-75 mt-1 truncate">{apt.location}</div>
+                </div>
+              );
+            })}
+        </div>
+        {weekAppointments.filter(apt => new Date(apt.date) >= new Date() && ['scheduled', 'confirmed'].includes(apt.status)).length === 0 && (
+          <p className="text-gray-500 text-sm text-center py-4">Aucun rendez-vous prévu</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function Admissions() {
+  const {
+    candidates,
+    campaigns,
+    admissionProcesses,
+    firstPayments,
+    enrollmentAlerts,
+    enrollmentDeadlines,
+    addCandidate,
+    updateCandidate,
+    deleteCandidate,
+    syncFromAirtable,
+    syncFromFillout,
+    sendMoodleTest,
+    sendCoderbyteChallenge,
+    scheduleInterview,
+    sendDocuSealContract,
+    getAdmissionStats,
+    getCampaignProgress,
+    addCampaign,
+    addAdmissionProcess,
+    updateAdmissionProcess,
+    deleteAdmissionProcess,
+    // Payment methods
+    sendPaymentReminder,
+    uploadPaymentProof,
+    validatePaymentByAccounting,
+    rejectPaymentProof,
+    sendParentPaymentConfirmation,
+    updateEnrollmentDeadlines,
+    // Analytics methods
+    getConversionRateByStage,
+    getAverageTimePerStage,
+    getStatsBySource,
+    getPredictedAcceptances,
+    // Reminders
+    getRemindersByCandidate,
+    scheduleReminder,
+    scheduleDeadlineReminders,
+  } = useAdmissionsStore();
+
+  const { user } = useAuthStore();
+
+  const {
+    appointments,
+    addAppointment,
+    updateAppointment,
+    deleteAppointment,
+    getAppointmentsByCandidate,
+    getAppointmentsByDateRange,
+  } = useAppStore();
+
+  // Hook de traduction pour les labels et descriptions
+  const { getStatusInfo } = useTranslation();
+
+  // Initialiser le pipeline de base avec les traductions
+  const basePipelineStages = getPipelineConfig(getStatusInfo);
+
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showCSVImport, setShowCSVImport] = useState(false);
+  const [showCampaignModal, setShowCampaignModal] = useState(false);
+  const [showProcessModal, setShowProcessModal] = useState(false);
+  const [showAnalyticsDashboard, setShowAnalyticsDashboard] = useState(false);
+  const [showStatsPanel, setShowStatsPanel] = useState(true);
+  const [selectedCampaign, setSelectedCampaign] = useState(null);
+  const [selectedProcess, setSelectedProcess] = useState(null);
+  const [whatsappCandidate, setWhatsappCandidate] = useState(null);
+  const [testCandidate, setTestCandidate] = useState(null); // Pour l'envoi de tests Moodle
+  const [showBulkSendTests, setShowBulkSendTests] = useState(false); // Modal d'envoi en masse
+  const [contractCandidate, setContractCandidate] = useState(null); // Pour l'envoi de contrat DocuSeal
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterProgram, setFilterProgram] = useState('all');
+  const [filterSource, setFilterSource] = useState('all');
+  const [filterCampaign, setFilterCampaign] = useState('all');
+  const [viewMode, setViewMode] = useState('all'); // 'all' ou campaign ID pour vue spécifique
+  const [displayMode, setDisplayMode] = useState('kanban'); // 'kanban', 'list', ou 'planning'
+  const [syncLoading, setSyncLoading] = useState(false);
+
+  // États pour la gestion des rendez-vous
+  const [showAppointmentModal, setShowAppointmentModal] = useState(false);
+  const [selectedAppointment, setSelectedAppointment] = useState(null);
+  const [appointmentCandidate, setAppointmentCandidate] = useState(null);
+
+  // Générer les stages du pipeline en fonction de la campagne sélectionnée
+  const getCurrentPipelineStages = () => {
+    if (viewMode === 'all') {
+      return basePipelineStages;
+    }
+
+    const campaign = campaigns.find(c => c.id === viewMode);
+    if (!campaign || !campaign.processTemplateId) {
+      return basePipelineStages;
+    }
+
+    const process = admissionProcesses.find(p => p.id === campaign.processTemplateId);
+    if (!process || !process.steps || process.steps.length === 0) {
+      return basePipelineStages;
+    }
+
+    // Générer les stages à partir des étapes du process
+    const stages = process.steps.map((step, index) => ({
+      id: step.id.toString(),
+      label: step.label || step.type,
+      ...STAGE_COLORS[index % STAGE_COLORS.length],
+      stepType: step.type,
+      required: step.required,
+    }));
+
+    // Toujours ajouter "Acceptés" et "Refusés" à la fin
+    stages.push(
+      { id: 'accepted', label: 'Acceptés', color: 'bg-emerald-500', lightColor: 'bg-emerald-50', textColor: 'text-emerald-700' },
+      { id: 'rejected', label: 'Refusés', color: 'bg-red-500', lightColor: 'bg-red-50', textColor: 'text-red-700' }
+    );
+
+    return stages;
+  };
+
+  const pipelineStages = getCurrentPipelineStages();
+
+  const filteredCandidates = candidates.filter(c => {
+    const matchesSearch = searchQuery === '' ||
+      `${c.firstName} ${c.lastName}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.email.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesProgram = filterProgram === 'all' || c.program === filterProgram;
+    const matchesSource = filterSource === 'all' || c.source === filterSource;
+    const matchesCampaign = filterCampaign === 'all' || c.campaignId === filterCampaign;
+
+    // Si on est en mode vue campagne, filtrer par cette campagne
+    const matchesViewMode = viewMode === 'all' || c.campaignId === viewMode;
+
+    return matchesSearch && matchesProgram && matchesSource && matchesCampaign && matchesViewMode;
+  });
+
+  const getCandidatesByStage = (stageId) => {
+    const stageCandidates = filteredCandidates.filter(c => c.status === stageId);
+    console.log(`[getCandidatesByStage] Stage "${stageId}":`, stageCandidates.length, 'candidates');
+    stageCandidates.forEach(c => console.log(`  - ${c.id}: ${c.firstName} ${c.lastName} (status: ${c.status})`));
+    return stageCandidates;
+  };
+
+  const handleDragStart = (e, candidate) => {
+    e.dataTransfer.setData('candidateId', String(candidate.id));
+  };
+
+  const handleDrop = (candidateId, newStatus) => {
+    console.log('[Drag&Drop] Moving candidate', candidateId, 'to', newStatus);
+    const candidate = candidates.find(c => String(c.id) === String(candidateId));
+    if (candidate) {
+      if (candidate.status !== newStatus) {
+        console.log('[Drag&Drop] Updating status from', candidate.status, 'to', newStatus);
+        updateCandidate(candidate.id, { status: newStatus });
+      } else {
+        console.log('[Drag&Drop] Candidate already in this status');
+      }
+    } else {
+      console.error('[Drag&Drop] Candidate not found:', candidateId);
+    }
+  };
+
+  const handleSyncAirtable = async () => {
+    // Import du store d'intégrations
+    const { useIntegrationsStore } = await import('../store/integrationsStore');
+    const integrationsStore = useIntegrationsStore.getState();
+
+    console.log('[Sync Airtable] Configuration actuelle:', integrationsStore.airtable);
+
+    // Vérifier si Airtable est configuré (baseId ET apiKey requis)
+    if (!integrationsStore.airtable.baseId || !integrationsStore.airtable.apiKey) {
+      const missing = [];
+      if (!integrationsStore.airtable.baseId) missing.push('Base ID');
+      if (!integrationsStore.airtable.apiKey) missing.push('Personal Access Token');
+
+      alert(`⚠️ Configuration Airtable incomplète.\n\nManquant : ${missing.join(', ')}\n\nAllez dans Paramètres > Intégrations > Airtable pour configurer la connexion.`);
+      return;
+    }
+
+    const tableId = integrationsStore.airtable.tableId || 'Candidates';
+
+    setSyncLoading(true);
+    try {
+      console.log('[Sync Airtable] Démarrage de la synchronisation...');
+      console.log('[Sync Airtable] Base ID:', integrationsStore.airtable.baseId);
+      console.log('[Sync Airtable] Table ID:', tableId);
+
+      const count = await syncFromAirtable(tableId);
+
+      console.log(`✅ ${count} candidat(s) synchronisé(s) depuis Airtable`);
+      alert(`✅ Synchronisation réussie !\n\n${count} candidat(s) importé(s) depuis Airtable.`);
+    } catch (error) {
+      console.error('[Sync Airtable] Erreur:', error);
+      alert(`❌ Erreur de synchronisation :\n\n${error.message}`);
+    } finally {
+      setSyncLoading(false);
+    }
+  };
+
+  const handleSyncFillout = async () => {
+    // Check if Fillout sources are configured
+    const config = localStorage.getItem('integrations_config');
+    if (!config) {
+      console.log('Aucune source Fillout configurée. Allez dans Paramètres > Intégrations.');
+      return;
+    }
+
+    const parsed = JSON.parse(config);
+    const filloutSources = parsed.fillout?.sources || [];
+
+    if (filloutSources.length === 0) {
+      console.log('Aucune source Fillout configurée. Allez dans Paramètres > Intégrations.');
+      return;
+    }
+
+    // If multiple sources, ask which one to sync
+    let sourceToSync = null;
+    if (filloutSources.length > 1) {
+      const choice = prompt(
+        `Quelle source synchroniser ?\n\n${filloutSources.map((s, i) => `${i + 1}. ${s.name}`).join('\n')}\n\nEntrez le numéro:`
+      );
+      const index = parseInt(choice) - 1;
+      if (index >= 0 && index < filloutSources.length) {
+        sourceToSync = filloutSources[index];
+      } else {
+        return;
+      }
+    } else {
+      sourceToSync = filloutSources[0];
+    }
+
+    // If formId is not set in source, ask for it
+    let formId = sourceToSync.formId;
+    if (!formId) {
+      formId = prompt('Entrez l\'ID du formulaire Fillout:');
+      if (!formId) return;
+    }
+
+    setSyncLoading(true);
+    try {
+      // Temporarily set the API config to use this source
+      const { configureIntegrations } = await import('../services/integrations');
+      configureIntegrations({
+        fillout: {
+          apiKey: sourceToSync.apiKey,
+        },
+      });
+
+      const count = await syncFromFillout(formId);
+      console.log(`${count} nouvelles candidatures importées depuis "${sourceToSync.name}"`);
+    } catch (error) {
+      console.log(`Erreur: ${error.message}`);
+    } finally {
+      setSyncLoading(false);
+    }
+  };
+
+  const handleSendTest = async (candidateId, platform, options) => {
+    try {
+      if (platform === 'moodle') {
+        await sendMoodleTest(candidateId, options.courseId, options.quizId);
+      } else if (platform === 'coderbyte') {
+        await sendCoderbyteChallenge(candidateId, options.assessmentId);
+      }
+      console.log('Test envoyé avec succès !');
+    } catch (error) {
+      console.log(`Erreur: ${error.message}`);
+    }
+  };
+
+  const stats = getAdmissionStats();
+  const activeCampaigns = campaigns.filter(c => c.status === 'active');
+
+  return (
+    <div className="h-[calc(100vh-120px)] flex flex-col">
+      {/* Header compact avec stats et filtres */}
+      <div className="bg-white border-b border-gray-200 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-4">
+            <h1 className="text-xl font-bold text-gray-900">Pipeline Admissions</h1>
+
+            {/* Stats inline compactes */}
+            <div className="flex items-center gap-3 pl-4 border-l border-gray-300">
+              <div className="flex items-center gap-1.5">
+                <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                <span className="text-sm font-semibold text-gray-900">{stats.total}</span>
+                <span className="text-xs text-gray-500">total</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                <span className="text-sm font-semibold text-gray-900">{stats.conversionRate}%</span>
+                <span className="text-xs text-gray-500">conversion</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="w-2 h-2 rounded-full bg-orange-500"></div>
+                <span className="text-sm font-semibold text-gray-900">{stats.upcomingInterviews}</span>
+                <span className="text-xs text-gray-500">entretiens</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Actions et filtres */}
+          <div className="flex items-center gap-2">
+            {/* Filtre campagne */}
+            <select
+              value={viewMode}
+              onChange={(e) => setViewMode(e.target.value)}
+              className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            >
+              <option value="all">📊 Toutes les campagnes ({stats.total})</option>
+              {campaigns.map(campaign => (
+                <option key={campaign.id} value={campaign.id}>
+                  {campaign.status === 'active' ? '🟢' : campaign.status === 'planned' ? '🔵' : '⚫'} {campaign.name} ({candidates.filter(c => c.campaignId === campaign.id).length})
+                </option>
+              ))}
+            </select>
+
+            {/* Actions */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowBulkSendTests(true)}
+                disabled={filteredCandidates.length === 0}
+                className="flex items-center gap-1.5 px-3 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Envoyer les tests Moodle"
+              >
+                <Send size={16} />
+                Envoi tests
+              </button>
+
+              <button
+                onClick={() => setShowCSVImport(true)}
+                className="flex items-center gap-1.5 px-3 py-2 bg-gray-600 text-white text-sm rounded-lg hover:bg-gray-700 transition-colors"
+              >
+                <Upload size={16} />
+                Import CSV
+              </button>
+
+              <button
+                onClick={handleSyncAirtable}
+                className="flex items-center gap-1.5 px-3 py-2 bg-orange-600 text-white text-sm rounded-lg hover:bg-orange-700 transition-colors"
+                title="Synchroniser depuis Airtable"
+              >
+                <RefreshCw size={16} />
+                Sync Airtable
+              </button>
+
+              <button
+                onClick={() => setShowAddModal(true)}
+                className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white text-sm rounded-lg hover:bg-emerald-700 transition-colors"
+              >
+                <Plus size={16} />
+                Nouveau
+              </button>
+
+              <button
+                onClick={() => setShowAnalyticsDashboard(true)}
+                className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                title="Analytics"
+              >
+                <BarChart2 size={18} className="text-gray-600" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Filtres secondaires - deuxième ligne */}
+        <div className="bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+              <input
+                type="text"
+                placeholder="Rechercher..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-64 pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              />
+            </div>
+            <select
+              value={filterProgram}
+              onChange={(e) => setFilterProgram(e.target.value)}
+              className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            >
+              <option value="all">Tous les programmes</option>
+              {PROGRAMS.map(p => (
+                <option key={p.id} value={p.id}>{p.label}</option>
+              ))}
+            </select>
+            <select
+              value={filterSource}
+              onChange={(e) => setFilterSource(e.target.value)}
+              className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            >
+              <option value="all">Toutes les sources</option>
+              {SOURCES.map(s => (
+                <option key={s.id} value={s.id}>{s.icon} {s.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Toggle vue */}
+            <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+              <button
+                onClick={() => setDisplayMode('kanban')}
+                  className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 ${
+                    displayMode === 'kanban' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                  }`}
+                  title="Vue Kanban"
+                >
+                  <LayoutGrid size={16} />
+                  Kanban
+                </button>
+                <button
+                  onClick={() => setDisplayMode('list')}
+                  className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
+                    displayMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                  }`}
+                  title="Vue Liste"
+                >
+                  <List size={16} />
+                  Liste
+                </button>
+                <button
+                  onClick={() => setDisplayMode('planning')}
+                  className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
+                    displayMode === 'planning' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                  }`}
+                  title="Planning RDV"
+                >
+                  <Calendar size={16} />
+                  Planning
+                </button>
+                <button
+                  onClick={() => setDisplayMode('payments')}
+                  className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
+                    displayMode === 'payments' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                  }`}
+                  title="Suivi Paiements"
+                >
+                  <DollarSign size={16} />
+                  Paiements
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Alerte compacte - Préinscrits sans test */}
+        {(() => {
+          const preregisteredWithoutTest = filteredCandidates.filter(c =>
+            ['preregistered', 'lead'].includes(c.status) && !c.testsSent
+          );
+
+          if (preregisteredWithoutTest.length === 0) return null;
+
+          return (
+            <div className="bg-amber-50 border-l-4 border-amber-500 px-4 py-2 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="text-amber-600" size={18} />
+                <span className="text-sm font-medium text-amber-900">
+                  {preregisteredWithoutTest.length} candidat{preregisteredWithoutTest.length > 1 ? 's' : ''} sans test envoyé
+                </span>
+              </div>
+              <button
+                onClick={() => setShowBulkSendTests(true)}
+                className="text-sm text-amber-900 underline hover:text-amber-700"
+              >
+                Envoyer les tests
+              </button>
+            </div>
+          );
+        })()}
+
+      {/* Zone Kanban - Plein écran */}
+      <div className="flex-1 overflow-hidden p-4">
+        {displayMode === 'kanban' && (
+          <div className="h-full">
+            <div className="flex gap-3 h-full overflow-x-auto pb-4">
+              {pipelineStages.map(stage => (
+                <PipelineColumn
+                  key={stage.id}
+                  stage={stage}
+                  candidates={getCandidatesByStage(stage.id)}
+                  onCardClick={setSelectedCandidate}
+                  onDragStart={handleDragStart}
+                  onDrop={handleDrop}
+                  onSendTest={setTestCandidate}
+                  onScheduleInterview={scheduleInterview}
+                  onSendContract={setContractCandidate}
+                  pipelineStages={pipelineStages}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Vue Liste */}
+        {displayMode === 'list' && (
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Candidat</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Programme</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Statut</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Source</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Date</th>
+                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {filteredCandidates.map(candidate => {
+                  const stage = pipelineStages.find(s => s.id === candidate.status);
+                  const program = PROGRAMS.find(p => p.id === candidate.program);
+                  const source = SOURCES.find(s => s.id === candidate.source);
+
+                  return (
+                    <tr
+                      key={candidate.id}
+                      onClick={() => setSelectedCandidate(candidate)}
+                      className="hover:bg-gray-50 cursor-pointer transition-colors"
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span className="text-indigo-600 font-semibold text-xs">
+                              {candidate.firstName?.[0]}{candidate.lastName?.[0]}
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-medium text-sm text-gray-900">{candidate.firstName} {candidate.lastName}</p>
+                            <p className="text-xs text-gray-500 truncate">{candidate.email}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="text-sm text-gray-900">{program?.label || candidate.program}</span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${stage?.lightColor} ${stage?.textColor}`}>
+                          {stage?.icon} {stage?.label}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="text-sm text-gray-600">{source?.icon} {source?.label}</span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="text-sm text-gray-600">
+                          {new Date(candidate.appliedAt || candidate.createdAt).toLocaleDateString('fr-FR')}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={(e) => { e.stopPropagation(); setSelectedCandidate(candidate); }}
+                            className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors"
+                            title="Voir détails"
+                          >
+                            <Eye size={16} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Vue Planning */}
+        {displayMode === 'planning' && (
+          <PlanningView
+            appointments={appointments}
+            candidates={candidates}
+            onNewAppointment={(candidate) => {
+              setAppointmentCandidate(candidate);
+              setSelectedAppointment(null);
+              setShowAppointmentModal(true);
+            }}
+            onEditAppointment={(appointment, candidate) => {
+              setSelectedAppointment(appointment);
+              setAppointmentCandidate(candidate);
+              setShowAppointmentModal(true);
+            }}
+          />
+        )}
+
+        {/* Vue Paiements */}
+        {displayMode === 'payments' && (
+          <div className="pb-4">
+              <PaymentTracker
+                payments={firstPayments}
+                alerts={enrollmentAlerts}
+                deadlines={enrollmentDeadlines}
+                userRole={user?.role || 'admissions'}
+                onSendReminder={(payment, method) => {
+                  sendPaymentReminder(payment.id, method);
+                  alert(`Relance ${method} envoyée à ${payment.candidateName}`);
+                }}
+                onRecordPayment={(payment) => {
+                  // TODO: Open modal to record payment details
+                  const amount = prompt(`Montant payé pour ${payment.candidateName}:`, payment.amount);
+                  if (amount) {
+                    const reference = prompt('Référence du paiement:');
+                    const method = prompt('Méthode de paiement (mobile_money, bank_transfer, cash, card):');
+                    // This would normally be handled through a proper modal
+                    alert('Fonctionnalité en cours de développement');
+                  }
+                }}
+                onUpdateDeadline={(program, deadlines) => {
+                  updateEnrollmentDeadlines(program, deadlines);
+                  alert('Délais mis à jour avec succès');
+                }}
+                onUploadProof={(payment) => {
+                  // TODO: Open file upload modal
+                  const fileName = prompt(`Upload preuve de paiement pour ${payment.candidateName}:`);
+                  if (fileName) {
+                    uploadPaymentProof(payment.id, {
+                      fileName: fileName,
+                      fileUrl: `/uploads/payment_proofs/${payment.id}_${fileName}`,
+                      fileType: fileName.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg',
+                    });
+                    alert('Preuve de paiement uploadée avec succès');
+                  }
+                }}
+                onValidatePayment={(payment) => {
+                  if (confirm(`Valider le paiement de ${payment.candidateName} (${payment.amount} CFA)?`)) {
+                    validatePaymentByAccounting(payment.id, user?.id || 'USER-001', user?.name || 'Comptabilité');
+                    alert('Paiement validé avec succès');
+                  }
+                }}
+                onRejectProof={(payment) => {
+                  const reason = prompt(`Raison du rejet de la preuve de paiement pour ${payment.candidateName}:`);
+                  if (reason) {
+                    rejectPaymentProof(payment.id, user?.id || 'USER-001', user?.name || 'Comptabilité', reason);
+                    alert('Preuve de paiement rejetée');
+                  }
+                }}
+                onSendParentConfirmation={(payment) => {
+                  if (confirm(`Envoyer confirmation de paiement aux parents de ${payment.candidateName}?`)) {
+                    sendParentPaymentConfirmation(payment.id, 'email');
+                    alert('Confirmation envoyée aux parents');
+                  }
+                }}
+              />
+            </div>
+        )}
+      </div>
+
+      {/* Panel de stats supprimé pour layout épuré */}
+      {false && (
+        <div className="hidden">
+          {/* Stats Cards */}
+          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="font-bold text-gray-900">Statistiques</h3>
+              <button
+                onClick={() => setShowStatsPanel(false)}
+                className="p-1 hover:bg-gray-100 rounded"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-blue-50 rounded-xl p-3">
+                <p className="text-xs text-blue-600 mb-1">Total</p>
+                <p className="text-xl font-bold text-blue-900">{stats.total}</p>
+              </div>
+              <div className="bg-green-50 rounded-xl p-3">
+                <p className="text-xs text-green-600 mb-1">Conversion</p>
+                <p className="text-xl font-bold text-green-900">{stats.conversionRate}%</p>
+              </div>
+              <div className="bg-purple-50 rounded-xl p-3">
+                <p className="text-xs text-purple-600 mb-1">Tests</p>
+                <p className="text-xl font-bold text-purple-900">{stats.byStatus.test_scheduled}</p>
+              </div>
+              <div className="bg-orange-50 rounded-xl p-3">
+                <p className="text-xs text-orange-600 mb-1">Entretiens</p>
+                <p className="text-xl font-bold text-orange-900">{stats.upcomingInterviews}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Campaign Dashboard */}
+          {viewMode !== 'all' && viewMode.startsWith('CAMPAIGN-') && (
+            <CampaignDashboard campaignId={viewMode} />
+          )}
+        </div>
+      )}
+
+      {/* Modals */}
+      {selectedCandidate && (
+        <CandidateModal
+          candidate={selectedCandidate}
+          onClose={() => setSelectedCandidate(null)}
+          onUpdate={(updated) => {
+            updateCandidate(updated.id, updated);
+            setSelectedCandidate(updated);
+          }}
+          onDelete={deleteCandidate}
+          onSendTest={handleSendTest}
+          onScheduleInterview={scheduleInterview}
+          onSendContract={setContractCandidate}
+          onSendWhatsApp={setWhatsappCandidate}
+        />
+      )}
+
+      {showAddModal && (
+        <AddCandidateModal
+          onClose={() => setShowAddModal(false)}
+          onAdd={addCandidate}
+        />
+      )}
+
+      {showCSVImport && (
+        <CSVCandidateImport
+          onClose={() => setShowCSVImport(false)}
+          onImportComplete={(result) => {
+            console.log('[CSV Import] Completed:', result);
+            setShowCSVImport(false);
+          }}
+        />
+      )}
+
+      {showCampaignModal && (
+        <CampaignModal
+          onClose={() => setShowCampaignModal(false)}
+          onSave={(campaignData) => {
+            addCampaign(campaignData);
+            setShowCampaignModal(false);
+          }}
+        />
+      )}
+
+      {showProcessModal && (
+        <ProcessTemplatesListModal
+          onClose={() => setShowProcessModal(false)}
+        />
+      )}
+
+      {whatsappCandidate && (
+        <WhatsAppModal
+          candidate={whatsappCandidate}
+          onClose={() => setWhatsappCandidate(null)}
+        />
+      )}
+
+      {testCandidate && (
+        <SendTestModal
+          candidate={testCandidate}
+          onClose={() => setTestCandidate(null)}
+          onSuccess={(result) => {
+            console.log('Tests envoyés avec succès:', result);
+            // Mettre à jour le candidat si nécessaire
+            updateCandidate(testCandidate.id, {
+              moodleUserId: result.moodleUserId,
+              testsSent: true,
+              testsSentAt: new Date().toISOString(),
+            });
+          }}
+        />
+      )}
+
+      {showBulkSendTests && (
+        <BulkSendTestModal
+          candidates={filteredCandidates}
+          onClose={() => setShowBulkSendTests(false)}
+          onSuccess={(results) => {
+            console.log(`${results.length} tests envoyés avec succès`);
+            // Mettre à jour les candidats
+            results.forEach(result => {
+              updateCandidate(result.candidate.id, {
+                moodleUserId: result.moodleUserId,
+                testsSent: true,
+                testsSentAt: new Date().toISOString(),
+              });
+            });
+          }}
+        />
+      )}
+
+      {showAnalyticsDashboard && (
+        <AnalyticsDashboardModal
+          onClose={() => setShowAnalyticsDashboard(false)}
+          getConversionRateByStage={getConversionRateByStage}
+          getAverageTimePerStage={getAverageTimePerStage}
+          getStatsBySource={getStatsBySource}
+          getPredictedAcceptances={getPredictedAcceptances}
+          candidates={candidates}
+        />
+      )}
+
+      {showAppointmentModal && (
+        <AppointmentModal
+          appointment={selectedAppointment}
+          candidate={appointmentCandidate}
+          onClose={() => {
+            setShowAppointmentModal(false);
+            setSelectedAppointment(null);
+            setAppointmentCandidate(null);
+          }}
+          onSave={(appointmentData) => {
+            if (selectedAppointment) {
+              // Update existing appointment
+              updateAppointment(selectedAppointment.id, appointmentData);
+            } else {
+              // Create new appointment
+              addAppointment(appointmentData);
+            }
+            setShowAppointmentModal(false);
+            setSelectedAppointment(null);
+            setAppointmentCandidate(null);
+          }}
+        />
+      )}
+
+      {contractCandidate && (
+        <SendContractModal
+          candidate={contractCandidate}
+          onClose={() => setContractCandidate(null)}
+          onSuccess={(result) => {
+            console.log('[Contract Sent] Success:', result);
+            console.log('[Contract Sent] Updating candidate:', contractCandidate.id, 'from status:', contractCandidate.status, 'to enrolled');
+            // Mettre à jour le candidat pour indiquer que le contrat a été envoyé
+            updateCandidate(contractCandidate.id, {
+              contractSent: true,
+              contractSentAt: new Date().toISOString(),
+              status: 'enrolled', // Passer au statut inscrit
+            });
+            console.log('[Contract Sent] Candidate updated to enrolled status');
+            setContractCandidate(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function ProcessTemplatesListModal({ onClose }) {
+  const { admissionProcesses, addAdmissionProcess, updateAdmissionProcess, deleteAdmissionProcess } = useAdmissionsStore();
+  const { promotions } = useAppStore();
+  const [showEditor, setShowEditor] = useState(false);
+  const [editingProcess, setEditingProcess] = useState(null);
+
+  const handleCreate = () => {
+    setEditingProcess(null);
+    setShowEditor(true);
+  };
+
+  const handleEdit = (process) => {
+    setEditingProcess(process);
+    setShowEditor(true);
+  };
+
+  const handleSave = (processData) => {
+    // Convertir 'steps' en 'stages' pour correspondre au format du store
+    const dataToSave = {
+      ...processData,
+      stages: processData.steps || processData.stages,
+    };
+    delete dataToSave.steps; // Supprimer l'ancienne propriété
+
+    if (editingProcess) {
+      updateAdmissionProcess(editingProcess.id, dataToSave);
+    } else {
+      addAdmissionProcess(dataToSave);
+    }
+    setShowEditor(false);
+    setEditingProcess(null);
+  };
+
+  const handleDelete = (processId) => {
+    if (confirm('Voulez-vous vraiment supprimer ce template ?')) {
+      deleteAdmissionProcess(processId);
+    }
+  };
+
+  if (showEditor) {
+    return <ProcessTemplateModal onClose={() => setShowEditor(false)} onSave={handleSave} process={editingProcess} />;
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
+                <Settings className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Templates de processus d'admission</h2>
+                <p className="text-sm text-gray-500">Gérez les différents workflows d'admission</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <X size={18} className="text-gray-500" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex justify-end mb-4">
+            <button
+              onClick={handleCreate}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+            >
+              <Plus size={18} />
+              Nouveau template
+            </button>
+          </div>
+
+          {admissionProcesses.length === 0 ? (
+            <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+              <Settings className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+              <p className="text-gray-600 mb-4">Aucun template de processus</p>
+              <button
+                onClick={handleCreate}
+                className="text-indigo-600 hover:text-indigo-700 font-medium"
+              >
+                Créer votre premier template
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {admissionProcesses.map(process => {
+                const promo = promotions.find(p => p.id === process.promotionId);
+
+                return (
+                  <div key={process.id} className="bg-white border border-gray-200 rounded-lg p-4 hover:border-indigo-200 transition-colors">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h3 className="font-semibold text-gray-900">{process.name}</h3>
+                          {process.isDefault && (
+                            <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-medium rounded">
+                              Par défaut
+                            </span>
+                          )}
+                          {promo && (
+                            <span className="px-2 py-0.5 bg-indigo-100 text-indigo-700 text-xs font-medium rounded">
+                              {promo.name}
+                            </span>
+                          )}
+                        </div>
+                        {process.description && (
+                          <p className="text-sm text-gray-600 mb-3">{process.description}</p>
+                        )}
+                        <div className="flex flex-wrap gap-1">
+                          {process.stages?.map((stage, idx) => (
+                            <span key={stage.id} className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
+                              {idx + 1}. {stage.label}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 ml-4">
+                        <button
+                          onClick={() => handleEdit(process)}
+                          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                          title="Modifier"
+                        >
+                          <Edit size={16} className="text-gray-600" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(process.id)}
+                          className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+                          title="Supprimer"
+                        >
+                          <Trash2 size={16} className="text-red-600" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProcessTemplateModal({ onClose, onSave, process }) {
+  const { promotions } = useAppStore();
+  const isEditing = !!process;
+
+  const [formData, setFormData] = useState({
+    name: process?.name || '',
+    description: process?.description || '',
+    promotionId: process?.promotionId || '',
+    cursusId: process?.cursusId || '',
+    isDefault: process?.isDefault || false,
+    steps: process?.stages || process?.steps || [
+      { id: Date.now(), label: 'Lead', type: 'status', required: true, order: 0, automations: [] },
+    ],
+  });
+
+  const [draggedStepIndex, setDraggedStepIndex] = useState(null);
+  const [editingAutomationStepId, setEditingAutomationStepId] = useState(null);
+  const [showAutomationModal, setShowAutomationModal] = useState(false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave(formData);
+  };
+
+  const stepTypes = [
+    { id: 'status', label: 'Changement de statut', icon: '📊' },
+    { id: 'test_technical', label: 'Test technique', icon: '💻', platforms: ['coderbyte', 'hackerrank', 'custom'] },
+    { id: 'test_english', label: 'Test anglais', icon: '🇬🇧', platforms: ['moodle', 'ef_set', 'custom'] },
+    { id: 'test_logic', label: 'Test logique', icon: '🧠', platforms: ['moodle', 'testgorilla', 'custom'] },
+    { id: 'test_personality', label: 'Test de personnalité', icon: '🎭', platforms: ['testgorilla', 'custom'] },
+    { id: 'interview', label: 'Entretien', icon: '🎤', types: ['phone', 'video', 'in_person'] },
+    { id: 'document', label: 'Envoi document', icon: '📄' },
+    { id: 'contract', label: 'Contrat', icon: '📝', platforms: ['docuseal'] },
+    { id: 'payment', label: 'Paiement', icon: '💳' },
+    { id: 'custom', label: 'Étape personnalisée', icon: '⚙️' },
+  ];
+
+  const addStep = () => {
+    const newStep = {
+      id: Date.now(),
+      label: '',
+      type: 'status',
+      required: true,
+      order: formData.steps.length,
+      platform: null,
+      config: {},
+      automations: [],
+    };
+    setFormData(prev => ({
+      ...prev,
+      steps: [...prev.steps, newStep]
+    }));
+  };
+
+  const removeStep = (stepId) => {
+    setFormData(prev => ({
+      ...prev,
+      steps: prev.steps.filter(s => s.id !== stepId).map((s, idx) => ({ ...s, order: idx }))
+    }));
+  };
+
+  const updateStep = (stepId, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      steps: prev.steps.map(s =>
+        s.id === stepId ? { ...s, [field]: value } : s
+      )
+    }));
+  };
+
+  // Drag and drop handlers
+  const handleStepDragStart = (e, index) => {
+    setDraggedStepIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleStepDragOver = (e, index) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+
+    if (draggedStepIndex !== null && draggedStepIndex !== index) {
+      e.currentTarget.classList.add('border-indigo-500', 'bg-indigo-50');
+    }
+  };
+
+  const handleStepDragLeave = (e) => {
+    e.currentTarget.classList.remove('border-indigo-500', 'bg-indigo-50');
+  };
+
+  const handleStepDrop = (e, dropIndex) => {
+    e.preventDefault();
+    e.currentTarget.classList.remove('border-indigo-500', 'bg-indigo-50');
+
+    if (draggedStepIndex === null || draggedStepIndex === dropIndex) {
+      return;
+    }
+
+    const newSteps = [...formData.steps];
+    const draggedStep = newSteps[draggedStepIndex];
+
+    // Remove from old position
+    newSteps.splice(draggedStepIndex, 1);
+    // Insert at new position
+    newSteps.splice(dropIndex, 0, draggedStep);
+
+    // Update order for all steps
+    newSteps.forEach((step, idx) => {
+      step.order = idx;
+    });
+
+    setFormData(prev => ({ ...prev, steps: newSteps }));
+  };
+
+  const handleStepDragEnd = () => {
+    setDraggedStepIndex(null);
+  };
+
+  // Automation handlers
+  const openAutomationModal = (stepId) => {
+    setEditingAutomationStepId(stepId);
+    setShowAutomationModal(true);
+  };
+
+  const addAutomationToStep = (stepId, automation) => {
+    setFormData(prev => ({
+      ...prev,
+      steps: prev.steps.map(s =>
+        s.id === stepId
+          ? { ...s, automations: [...(s.automations || []), automation] }
+          : s
+      )
+    }));
+  };
+
+  const removeAutomationFromStep = (stepId, automationIndex) => {
+    setFormData(prev => ({
+      ...prev,
+      steps: prev.steps.map(s =>
+        s.id === stepId
+          ? { ...s, automations: s.automations.filter((_, idx) => idx !== automationIndex) }
+          : s
+      )
+    }));
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
+                <Settings className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  {isEditing ? 'Modifier le template' : 'Nouveau template de processus'}
+                </h2>
+                <p className="text-sm text-gray-500">Définissez les étapes du parcours d'admission</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <X size={18} className="text-gray-500" />
+            </button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          {/* Informations générales */}
+          <div className="space-y-4">
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+              <FileText className="w-5 h-5" />
+              Informations générales
+            </h3>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Nom du template *</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                  placeholder="Ex: Processus Tek1 Standard"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Promotion cible</label>
+                <select
+                  value={formData.promotionId}
+                  onChange={(e) => setFormData({...formData, promotionId: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                >
+                  <option value="">Aucune (template général)</option>
+                  {promotions.map(promo => (
+                    <option key={promo.id} value={promo.id}>
+                      {promo.name} - {promo.program} ({promo.year})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+              <textarea
+                value={formData.description}
+                onChange={(e) => setFormData({...formData, description: e.target.value})}
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                placeholder="Décrivez ce processus d'admission..."
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="isDefault"
+                checked={formData.isDefault}
+                onChange={(e) => setFormData({...formData, isDefault: e.target.checked})}
+                className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+              />
+              <label htmlFor="isDefault" className="text-sm text-gray-700">
+                Définir comme template par défaut
+              </label>
+            </div>
+          </div>
+
+          {/* Étapes du processus */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5" />
+                Étapes du processus
+              </h3>
+              <button
+                type="button"
+                onClick={addStep}
+                className="flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors text-sm font-medium"
+              >
+                <Plus className="w-4 h-4" />
+                Ajouter une étape
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {formData.steps.map((step, index) => {
+                const stepTypeInfo = stepTypes.find(t => t.id === step.type);
+
+                return (
+                  <div
+                    key={step.id}
+                    draggable
+                    onDragStart={(e) => handleStepDragStart(e, index)}
+                    onDragOver={(e) => handleStepDragOver(e, index)}
+                    onDragLeave={handleStepDragLeave}
+                    onDrop={(e) => handleStepDrop(e, index)}
+                    onDragEnd={handleStepDragEnd}
+                    className={`flex items-start gap-3 p-4 bg-gray-50 rounded-lg border-2 border-gray-200 hover:shadow-sm transition-all cursor-move ${
+                      draggedStepIndex === index ? 'opacity-50 scale-95' : ''
+                    }`}
+                  >
+                    {/* Drag Handle */}
+                    <div className="flex items-center justify-center w-8 flex-shrink-0 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing pt-8">
+                      <GripVertical size={20} />
+                    </div>
+
+                    {/* Numéro d'ordre */}
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex-shrink-0 mt-7">
+                      {index + 1}
+                    </div>
+
+                    {/* Contenu de l'étape */}
+                    <div className="flex-1 space-y-3">
+                      <div className="grid grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">Nom de l'étape</label>
+                          <input
+                            type="text"
+                            value={step.label}
+                            onChange={(e) => updateStep(step.id, 'label', e.target.value)}
+                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            placeholder="Ex: Entretien RH"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">Type d'étape</label>
+                          <select
+                            value={step.type}
+                            onChange={(e) => updateStep(step.id, 'type', e.target.value)}
+                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          >
+                            {stepTypes.map(type => (
+                              <option key={type.id} value={type.id}>
+                                {type.icon} {type.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">Obligatoire</label>
+                          <select
+                            value={step.required ? 'yes' : 'no'}
+                            onChange={(e) => updateStep(step.id, 'required', e.target.value === 'yes')}
+                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          >
+                            <option value="yes">Oui</option>
+                            <option value="no">Non</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Configuration spécifique selon le type */}
+                      {stepTypeInfo?.platforms && (
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">Plateforme</label>
+                          <select
+                            value={step.platform || ''}
+                            onChange={(e) => updateStep(step.id, 'platform', e.target.value)}
+                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          >
+                            <option value="">Sélectionner...</option>
+                            {stepTypeInfo.platforms.map(platform => (
+                              <option key={platform} value={platform}>
+                                {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      {step.type === 'interview' && stepTypeInfo?.types && (
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">Type d'entretien</label>
+                          <select
+                            value={step.interviewType || ''}
+                            onChange={(e) => updateStep(step.id, 'interviewType', e.target.value)}
+                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          >
+                            <option value="">Sélectionner...</option>
+                            {stepTypeInfo.types.map(type => (
+                              <option key={type} value={type}>
+                                {type === 'phone' ? 'Téléphone' : type === 'video' ? 'Visio' : 'En personne'}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      {/* NOUVELLE FONCTIONNALITÉ: Deadline configurable par étape */}
+                      <div className="grid grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            <Clock className="w-3 h-3 inline mr-1" />
+                            Deadline
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={step.deadline?.value || ''}
+                            onChange={(e) => updateStep(step.id, 'deadline', {
+                              ...(step.deadline || {}),
+                              value: parseInt(e.target.value) || 0
+                            })}
+                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            placeholder="Ex: 48"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">Unité</label>
+                          <select
+                            value={step.deadline?.unit || 'hours'}
+                            onChange={(e) => updateStep(step.id, 'deadline', {
+                              ...(step.deadline || {}),
+                              unit: e.target.value
+                            })}
+                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          >
+                            <option value="hours">Heures</option>
+                            <option value="days">Jours</option>
+                            <option value="weeks">Semaines</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">Type</label>
+                          <select
+                            value={step.deadline?.type || 'soft'}
+                            onChange={(e) => updateStep(step.id, 'deadline', {
+                              ...(step.deadline || {}),
+                              type: e.target.value
+                            })}
+                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            title={step.deadline?.type === 'hard' ? 'Bloquant: empêche le passage à l\'étape suivante' : 'Non bloquant: simple alerte'}
+                          >
+                            <option value="soft">Soft (alerte)</option>
+                            <option value="hard">Hard (bloquant)</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Automatisations */}
+                      <div className="mt-3 pt-3 border-t border-gray-200">
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-medium text-gray-700 flex items-center gap-1">
+                            <Zap className="w-3.5 h-3.5 text-amber-500" />
+                            Actions automatiques
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => openAutomationModal(step.id)}
+                            className="text-xs px-2 py-1 bg-amber-50 text-amber-700 rounded hover:bg-amber-100 transition-colors flex items-center gap-1"
+                          >
+                            <Plus className="w-3 h-3" />
+                            Ajouter
+                          </button>
+                        </div>
+
+                        {step.automations && step.automations.length > 0 ? (
+                          <div className="space-y-1.5">
+                            {step.automations.map((automation, autoIdx) => {
+                              const actionType = ACTION_TYPES[automation.type];
+                              return (
+                                <div key={autoIdx} className="flex items-center justify-between gap-2 px-2 py-1.5 bg-white border border-gray-200 rounded text-xs">
+                                  <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                                    <span className="text-sm">{actionType?.icon || '⚡'}</span>
+                                    <span className="font-medium text-gray-700 truncate">{actionType?.label || automation.type}</span>
+                                    {automation.delay > 0 && (
+                                      <span className="text-gray-500">({automation.delay}min)</span>
+                                    )}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => removeAutomationFromStep(step.id, autoIdx)}
+                                    className="p-0.5 text-red-600 hover:bg-red-50 rounded"
+                                    title="Supprimer"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <p className="text-xs text-gray-400 italic">Aucune action automatique</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Supprimer */}
+                    <button
+                      type="button"
+                      onClick={() => removeStep(step.id)}
+                      className="mt-6 p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                      title="Supprimer cette étape"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
+
+              {formData.steps.length === 0 && (
+                <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+                  <Settings className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                  <p className="text-sm">Aucune étape définie</p>
+                  <button
+                    type="button"
+                    onClick={addStep}
+                    className="mt-2 text-sm text-indigo-600 hover:text-indigo-700 font-medium"
+                  >
+                    Ajouter votre première étape
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <button
+              type="submit"
+              className="flex-1 bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+            >
+              {isEditing ? 'Mettre à jour le template' : 'Créer le template'}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-6 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              Annuler
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Automation Modal */}
+      {showAutomationModal && editingAutomationStepId && (
+        <AutomationConfigModal
+          onClose={() => {
+            setShowAutomationModal(false);
+            setEditingAutomationStepId(null);
+          }}
+          onSave={(automation) => {
+            addAutomationToStep(editingAutomationStepId, automation);
+            setShowAutomationModal(false);
+            setEditingAutomationStepId(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+// Modal pour configurer une automatisation
+function AutomationConfigModal({ onClose, onSave }) {
+  const [selectedActionType, setSelectedActionType] = useState('');
+  const [delay, setDelay] = useState(0);
+  const [config, setConfig] = useState({});
+
+  const actionType = selectedActionType ? ACTION_TYPES[selectedActionType] : null;
+
+  const handleSave = () => {
+    if (!selectedActionType) return;
+
+    const automation = {
+      id: `auto_${Date.now()}`,
+      type: selectedActionType,
+      delay: parseInt(delay) || 0,
+      config: config,
+      enabled: true,
+    };
+
+    onSave(automation);
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[60] p-4">
+      <div className="bg-white rounded-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto">
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+                <Zap className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">Nouvelle automatisation</h3>
+                <p className="text-sm text-gray-500">Configurer une action automatique</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <X size={18} className="text-gray-500" />
+            </button>
+          </div>
+        </div>
+
+        <div className="p-6 space-y-5">
+          {/* Type d'action */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Type d'action *</label>
+            <div className="grid grid-cols-2 gap-2">
+              {Object.values(ACTION_TYPES).map((action) => (
+                <button
+                  key={action.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedActionType(action.id);
+                    setConfig({});
+                  }}
+                  className={`p-3 rounded-lg border-2 transition-all text-left ${
+                    selectedActionType === action.id
+                      ? 'border-amber-500 bg-amber-50'
+                      : 'border-gray-200 hover:border-gray-300 bg-white'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl">{action.icon}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium text-sm text-gray-900 truncate">{action.label}</div>
+                      <div className="text-xs text-gray-500 truncate">{action.description}</div>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Configuration spécifique */}
+          {actionType && (
+            <>
+              <div className="pt-4 border-t border-gray-200">
+                <h4 className="text-sm font-semibold text-gray-900 mb-3">Configuration</h4>
+                <div className="space-y-3">
+                  {/* Recipients (pour email, WhatsApp, SMS) */}
+                  {(actionType.fields?.includes('recipients')) && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Destinataires *</label>
+                      <select
+                        value={config.recipients || ''}
+                        onChange={(e) => setConfig({...config, recipients: e.target.value})}
+                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
+                      >
+                        <option value="">Sélectionner...</option>
+                        <option value="candidate">Candidat</option>
+                        <option value="parents">Parents</option>
+                        <option value="team">Équipe admission</option>
+                        <option value="custom">Email personnalisé</option>
+                      </select>
+                    </div>
+                  )}
+
+                  {/* Template ID */}
+                  {(actionType.fields?.includes('templateId')) && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Template *</label>
+                      <input
+                        type="text"
+                        value={config.templateId || ''}
+                        onChange={(e) => setConfig({...config, templateId: e.target.value})}
+                        placeholder="ID du template"
+                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                  )}
+
+                  {/* Subject (pour email) */}
+                  {(actionType.fields?.includes('subject')) && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Sujet</label>
+                      <input
+                        type="text"
+                        value={config.subject || ''}
+                        onChange={(e) => setConfig({...config, subject: e.target.value})}
+                        placeholder="Sujet de l'email"
+                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
+                      />
+                      <p className="text-xs text-gray-500 mt-1">
+                        Variables disponibles: {Object.values(CONTEXT_VARIABLES).slice(0, 4).map(v => v.key).join(', ')}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Platform (pour documents) */}
+                  {(actionType.platforms) && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Plateforme *</label>
+                      <select
+                        value={config.platform || ''}
+                        onChange={(e) => setConfig({...config, platform: e.target.value})}
+                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
+                      >
+                        <option value="">Sélectionner...</option>
+                        {actionType.platforms.map(platform => (
+                          <option key={platform} value={platform}>
+                            {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {/* Assignee (pour tâches) */}
+                  {(actionType.fields?.includes('assignee')) && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Assigné à *</label>
+                      <input
+                        type="text"
+                        value={config.assignee || ''}
+                        onChange={(e) => setConfig({...config, assignee: e.target.value})}
+                        placeholder="Email du membre de l'équipe"
+                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                  )}
+
+                  {/* Title (pour tâches) */}
+                  {(actionType.fields?.includes('title')) && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Titre *</label>
+                      <input
+                        type="text"
+                        value={config.title || ''}
+                        onChange={(e) => setConfig({...config, title: e.target.value})}
+                        placeholder="Titre de la tâche"
+                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                  )}
+
+                  {/* New Status (pour update_status) */}
+                  {(actionType.fields?.includes('newStatus')) && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Nouveau statut *</label>
+                      <input
+                        type="text"
+                        value={config.newStatus || ''}
+                        onChange={(e) => setConfig({...config, newStatus: e.target.value})}
+                        placeholder="Statut cible"
+                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Délai */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Délai d'exécution</label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="number"
+                    min="0"
+                    value={delay}
+                    onChange={(e) => setDelay(e.target.value)}
+                    className="w-32 px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
+                  />
+                  <span className="text-sm text-gray-600">minutes après le déclenchement</span>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Laisser à 0 pour exécuter immédiatement
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="p-6 border-t border-gray-100 flex gap-3">
+          <button
+            onClick={handleSave}
+            disabled={!selectedActionType}
+            className="flex-1 bg-amber-600 text-white py-2.5 rounded-lg hover:bg-amber-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Ajouter l'automatisation
+          </button>
+          <button
+            onClick={onClose}
+            className="px-6 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            Annuler
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CampaignModal({ onClose, onSave }) {
+  const { promotions } = useAppStore();
+  const { admissionProcesses } = useAdmissionsStore();
+  const [formData, setFormData] = useState({
+    name: '',
+    promotionId: '',
+    processTemplateId: '',
+    startDate: '',
+    endDate: '',
+    goals: [
+      { id: 1, name: 'Total de candidats', type: 'number', target: 100, metric: 'totalCandidates' },
+      { id: 2, name: '% Femmes', type: 'percentage', target: 30, metric: 'femalePercentage' },
+      { id: 3, name: '% Moins de 25 ans', type: 'percentage', target: 70, metric: 'under25Percentage' },
+      { id: 4, name: 'Candidats acceptés', type: 'number', target: 30, metric: 'acceptedCandidates' },
+    ],
+    channels: [],
+    budget: 0,
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({
+      ...formData,
+      status: 'active',
+    });
+  };
+
+  const toggleChannel = (channel) => {
+    setFormData(prev => ({
+      ...prev,
+      channels: prev.channels.includes(channel)
+        ? prev.channels.filter(c => c !== channel)
+        : [...prev.channels, channel]
+    }));
+  };
+
+  const addGoal = () => {
+    const newGoal = {
+      id: Date.now(),
+      name: '',
+      type: 'number',
+      target: 0,
+      metric: 'custom',
+    };
+    setFormData(prev => ({
+      ...prev,
+      goals: [...prev.goals, newGoal]
+    }));
+  };
+
+  const removeGoal = (goalId) => {
+    setFormData(prev => ({
+      ...prev,
+      goals: prev.goals.filter(g => g.id !== goalId)
+    }));
+  };
+
+  const updateGoal = (goalId, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      goals: prev.goals.map(g =>
+        g.id === goalId ? { ...g, [field]: value } : g
+      )
+    }));
+  };
+
+  const channels = [
+    { id: 'linkedin', label: 'LinkedIn', icon: '💼' },
+    { id: 'facebook', label: 'Facebook', icon: '👥' },
+    { id: 'instagram', label: 'Instagram', icon: '📸' },
+    { id: 'website', label: 'Site web', icon: '🌐' },
+    { id: 'events', label: 'Événements', icon: '🎪' },
+    { id: 'referral', label: 'Parrainage', icon: '🤝' },
+  ];
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                <Megaphone className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Nouvelle campagne d'admission</h2>
+                <p className="text-sm text-gray-500">Définissez les objectifs et canaux de communication</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <X size={18} className="text-gray-500" />
+            </button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+          {/* Informations générales */}
+          <div className="space-y-4">
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+              <Target className="w-5 h-5" />
+              Informations générales
+            </h3>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Nom de la campagne *</label>
+              <input
+                type="text"
+                required
+                value={formData.name}
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                placeholder="Ex: Rentrée Septembre 2025"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Promotion cible *</label>
+                <select
+                  required
+                  value={formData.promotionId}
+                  onChange={(e) => setFormData({...formData, promotionId: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                >
+                  <option value="">Sélectionner une promotion</option>
+                  {promotions.map(promo => (
+                    <option key={promo.id} value={promo.id}>
+                      {promo.name} - {promo.program} ({promo.year})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Template de processus</label>
+                <select
+                  value={formData.processTemplateId}
+                  onChange={(e) => setFormData({...formData, processTemplateId: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                >
+                  <option value="">Par défaut</option>
+                  {admissionProcesses.map(process => (
+                    <option key={process.id} value={process.id}>
+                      {process.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Date de début</label>
+                <input
+                  type="date"
+                  value={formData.startDate}
+                  onChange={(e) => setFormData({...formData, startDate: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Date de fin</label>
+                <input
+                  type="date"
+                  value={formData.endDate}
+                  onChange={(e) => setFormData({...formData, endDate: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Budget (FCFA)</label>
+              <input
+                type="number"
+                value={formData.budget}
+                onChange={(e) => setFormData({...formData, budget: parseInt(e.target.value) || 0})}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          {/* Objectifs */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5" />
+                Objectifs de la campagne
+              </h3>
+              <button
+                type="button"
+                onClick={addGoal}
+                className="flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors text-sm font-medium"
+              >
+                <Plus className="w-4 h-4" />
+                Ajouter un objectif
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {formData.goals.map((goal, index) => (
+                <div key={goal.id} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                  <div className="flex-1 grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Nom de l'objectif</label>
+                      <input
+                        type="text"
+                        value={goal.name}
+                        onChange={(e) => updateGoal(goal.id, 'name', e.target.value)}
+                        className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        placeholder="Ex: Total candidats"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Type</label>
+                      <select
+                        value={goal.type}
+                        onChange={(e) => updateGoal(goal.id, 'type', e.target.value)}
+                        className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                      >
+                        <option value="number">Nombre</option>
+                        <option value="percentage">Pourcentage</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">
+                        Cible {goal.type === 'percentage' && '(%)'}
+                      </label>
+                      <input
+                        type="number"
+                        value={goal.target}
+                        onChange={(e) => updateGoal(goal.id, 'target', parseInt(e.target.value) || 0)}
+                        min="0"
+                        max={goal.type === 'percentage' ? 100 : undefined}
+                        className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeGoal(goal.id)}
+                    className="mt-6 p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                    title="Supprimer cet objectif"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+
+              {formData.goals.length === 0 && (
+                <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+                  <Target className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                  <p className="text-sm">Aucun objectif défini</p>
+                  <button
+                    type="button"
+                    onClick={addGoal}
+                    className="mt-2 text-sm text-indigo-600 hover:text-indigo-700 font-medium"
+                  >
+                    Ajouter votre premier objectif
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Canaux de communication */}
+          <div className="space-y-4">
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+              <Megaphone className="w-5 h-5" />
+              Canaux de communication
+            </h3>
+
+            <div className="grid grid-cols-3 gap-3">
+              {channels.map(channel => (
+                <button
+                  key={channel.id}
+                  type="button"
+                  onClick={() => toggleChannel(channel.id)}
+                  className={`p-3 border-2 rounded-lg transition-all ${
+                    formData.channels.includes(channel.id)
+                      ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  <div className="text-2xl mb-1">{channel.icon}</div>
+                  <div className="text-sm font-medium">{channel.label}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <button
+              type="submit"
+              className="flex-1 bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+            >
+              Créer la campagne
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-6 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              Annuler
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// NOUVEAU COMPOSANT: Analytics Dashboard Modal
+function AnalyticsDashboardModal({ onClose, getConversionRateByStage, getAverageTimePerStage, getStatsBySource, getPredictedAcceptances, candidates }) {
+  const conversionByStage = getConversionRateByStage();
+  const averageTime = getAverageTimePerStage();
+  const statsBySource = getStatsBySource();
+
+  // Prédictions pour dans 30 jours
+  const futureDate = new Date();
+  futureDate.setDate(futureDate.getDate() + 30);
+  const predictions = getPredictedAcceptances(futureDate.toISOString());
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-6xl max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                <BarChart2 className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Analytics Dashboard</h2>
+                <p className="text-sm text-gray-500">Statistiques avancées et prédictions</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <X size={18} className="text-gray-500" />
+            </button>
+          </div>
+        </div>
+
+        <div className="p-6 space-y-6">
+          {/* Taux de conversion par étape */}
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-indigo-600" />
+              Taux de conversion par étape
+            </h3>
+            <div className="grid grid-cols-3 gap-4">
+              {Object.entries(conversionByStage).map(([stage, stats]) => (
+                <div key={stage} className="bg-gray-50 rounded-lg p-4">
+                  <h4 className="text-sm font-medium text-gray-700 mb-2 capitalize">{stage.replace(/_/g, ' ')}</h4>
+                  <div className="flex items-end gap-3">
+                    <div className="text-3xl font-bold text-indigo-600">{stats.rate}%</div>
+                    <div className="text-sm text-gray-500 pb-1">
+                      {stats.converted}/{stats.count}
+                    </div>
+                  </div>
+                  <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-indigo-500 transition-all"
+                      style={{ width: `${stats.rate}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Temps moyen par étape */}
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <Clock className="w-5 h-5 text-purple-600" />
+              Temps moyen par étape (en jours)
+            </h3>
+            <div className="grid grid-cols-4 gap-4">
+              {Object.entries(averageTime).map(([stage, days]) => (
+                <div key={stage} className="bg-purple-50 rounded-lg p-4 text-center">
+                  <div className="text-xs text-gray-600 mb-1 capitalize">{stage.replace(/_/g, ' ')}</div>
+                  <div className="text-2xl font-bold text-purple-600">{days}</div>
+                  <div className="text-xs text-gray-500 mt-1">jours</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Stats par source */}
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <Target className="w-5 h-5 text-emerald-600" />
+              Performance par source de candidature
+            </h3>
+            <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+              <table className="w-full">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Source</th>
+                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Total</th>
+                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Acceptés</th>
+                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Refusés</th>
+                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Taux conversion</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {Object.entries(statsBySource).map(([source, stats]) => (
+                    <tr key={source} className="hover:bg-gray-50">
+                      <td className="px-4 py-3 text-sm font-medium text-gray-900 capitalize">{source}</td>
+                      <td className="px-4 py-3 text-sm text-center text-gray-700">{stats.total}</td>
+                      <td className="px-4 py-3 text-sm text-center">
+                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
+                          {stats.accepted}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-center">
+                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">
+                          {stats.rejected}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-center">
+                        <div className="flex items-center justify-center gap-2">
+                          <span className="font-semibold text-indigo-600">{stats.conversionRate}%</span>
+                          <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-indigo-500"
+                              style={{ width: `${stats.conversionRate}%` }}
+                            />
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Prédictions */}
+          <div>
+            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <Zap className="w-5 h-5 text-amber-600" />
+              Prédictions (30 prochains jours)
+            </h3>
+            <div className="grid grid-cols-4 gap-4">
+              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4">
+                <div className="text-xs text-blue-700 font-medium mb-1">Actuellement acceptés</div>
+                <div className="text-3xl font-bold text-blue-600">{predictions.currentAccepted}</div>
+              </div>
+              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-4">
+                <div className="text-xs text-purple-700 font-medium mb-1">En cours de traitement</div>
+                <div className="text-3xl font-bold text-purple-600">{predictions.inProgress}</div>
+              </div>
+              <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-4">
+                <div className="text-xs text-emerald-700 font-medium mb-1">Acceptations prévues</div>
+                <div className="text-3xl font-bold text-emerald-600">+{predictions.predicted}</div>
+              </div>
+              <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-4">
+                <div className="text-xs text-indigo-700 font-medium mb-1">Total estimé</div>
+                <div className="text-3xl font-bold text-indigo-600">{predictions.estimatedTotal}</div>
+              </div>
+            </div>
+            <div className="mt-4 bg-amber-50 border border-amber-200 rounded-lg p-4">
+              <div className="flex gap-2">
+                <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                <div className="text-sm text-amber-800">
+                  <p className="font-medium mb-1">Note sur les prédictions</p>
+                  <p>Ces estimations sont basées sur l'historique des conversions et le temps moyen par étape. Les chiffres réels peuvent varier en fonction des actions marketing et de la qualité des leads.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 border-t border-gray-100 bg-gray-50">
+          <button
+            onClick={onClose}
+            className="w-full px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+          >
+            Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,212 @@
+import React, { useState, useEffect } from 'react';
+import { useAuthStore } from './store/authStore';
+import { useAppStore } from './store/appStore';
+import { Sidebar, Header } from './components/Layout';
+import { initSecurityProgram } from './utils/initSecurityProgram';
+import { configureIntegrations } from './services/integrations';
+import {
+  Login,
+  Dashboard,
+  Students,
+  Attendance,
+  Grades,
+  Finance,
+  StudentPortal,
+  Admissions,
+  Promotions,
+  Events,
+  Settings,
+  Reports,
+  Inventory,
+  Career,
+  Modules,
+  Alumni,
+  PedagogicalTeam,
+  Teachers,
+  Planning,
+  Rooms,
+  RetroPlanning,
+  TeamDashboard,
+  TemplateEditor,
+  Templates,
+  CRM,
+  Projects,
+  Achievements
+} from './pages';
+
+const MODULE_LABELS = {
+  dashboard: 'Tableau de bord',
+  students: 'Gestion des Étudiants',
+  promotions: 'Promotions',
+  modules: 'Modules & Cursus',
+  projects: 'Projets Étudiants',
+  grades: 'Notation',
+  attendance: 'Assiduité',
+  'pedagogical-team': 'Équipe Pédagogique',
+  teachers: 'Gestion des Enseignants',
+  planning: 'Planning & Planification',
+  'retro-planning': 'Rétro Planning',
+  'team-dashboard': 'Dashboard Équipe',
+  'template-editor': 'Templates de Rétro Planning',
+  admissions: 'Admissions',
+  templates: 'Templates Messages',
+  crm: 'CRM & Documents',
+  events: 'Événements',
+  rooms: 'Gestion des Salles',
+  inventory: 'Inventaire',
+  'career-center': 'Career Center',
+  alumni: 'Réseau Alumni',
+  achievements: 'Achievements & Gamification',
+  finance: 'Finance',
+  reports: 'Rapports',
+  settings: 'Paramètres',
+  'integrations-settings': 'Intégrations',
+};
+
+function MainApp() {
+  const { user } = useAuthStore();
+  const store = useAppStore();
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [activeModule, setActiveModule] = useState('dashboard');
+  const [expandedSections, setExpandedSections] = useState(['academic', 'admissions-section']);
+
+  // Initialize security program data on first load
+  useEffect(() => {
+    const isInitialized = localStorage.getItem('security_program_initialized');
+    if (!isInitialized) {
+      initSecurityProgram(store);
+      localStorage.setItem('security_program_initialized', 'true');
+    }
+  }, [store]);
+
+  // Load integrations configuration on app startup
+  useEffect(() => {
+    const saved = localStorage.getItem('integrations_config');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        configureIntegrations(parsed);
+        console.log('Configurations des intégrations chargées');
+      } catch (error) {
+        console.error('Erreur de chargement des configurations:', error);
+      }
+    }
+  }, []);
+
+  const toggleSection = (sectionId) => {
+    setExpandedSections(prev =>
+      prev.includes(sectionId)
+        ? prev.filter(id => id !== sectionId)
+        : [...prev, sectionId]
+    );
+  };
+
+  // If user is a student, show the student portal
+  if (user?.role === 'student') {
+    return <StudentPortal />;
+  }
+
+  // Render the active module content
+  const renderContent = () => {
+    switch (activeModule) {
+      case 'dashboard':
+        return <Dashboard />;
+      case 'students':
+        return <Students />;
+      case 'attendance':
+        return <Attendance />;
+      case 'grades':
+        return <Grades />;
+      case 'finance':
+        return <Finance />;
+      case 'admissions':
+        return <Admissions />;
+      case 'templates':
+        return <Templates />;
+      case 'crm':
+        return <CRM />;
+      case 'promotions':
+        return <Promotions />;
+      case 'projects':
+        return <Projects />;
+      case 'pedagogical-team':
+        return <PedagogicalTeam />;
+      case 'teachers':
+        return <Teachers />;
+      case 'planning':
+        return <Planning />;
+      case 'retro-planning':
+        return <RetroPlanning />;
+      case 'team-dashboard':
+        return <TeamDashboard />;
+      case 'template-editor':
+        return <TemplateEditor />;
+      case 'events':
+        return <Events />;
+      case 'rooms':
+        return <Rooms />;
+      case 'settings':
+        return <Settings />;
+      case 'integrations-settings':
+        return <Settings />;
+      case 'reports':
+        return <Reports />;
+      case 'inventory':
+        return <Inventory />;
+      case 'career-center':
+        return <Career />;
+      case 'modules':
+        return <Modules />;
+      case 'alumni':
+        return <Alumni />;
+      case 'achievements':
+        return <Achievements />;
+      default:
+        return (
+          <div className="flex items-center justify-center h-96">
+            <div className="text-center">
+              <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-2xl flex items-center justify-center">
+                <span className="text-2xl">🚧</span>
+              </div>
+              <h2 className="text-xl font-bold text-gray-900 mb-2">Module en développement</h2>
+              <p className="text-gray-500">Cette section sera bientôt disponible.</p>
+            </div>
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <Sidebar
+        isOpen={sidebarOpen}
+        activeModule={activeModule}
+        setActiveModule={setActiveModule}
+        expandedSections={expandedSections}
+        toggleSection={toggleSection}
+      />
+      <div className={`transition-all duration-300 ${sidebarOpen ? 'ml-64' : 'ml-20'}`}>
+        <Header
+          sidebarOpen={sidebarOpen}
+          setSidebarOpen={setSidebarOpen}
+          activeModuleLabel={MODULE_LABELS[activeModule] || activeModule}
+        />
+        <main className="p-6">
+          {renderContent()}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const { isAuthenticated } = useAuthStore();
+
+  if (!isAuthenticated) {
+    return <Login />;
+  }
+
+  return <MainApp />;
+}
+
+export default App;
