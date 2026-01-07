@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Users, GraduationCap, Calendar, DollarSign, TrendingUp,
   TrendingDown, UserPlus, ClipboardCheck, Heart, FileText,
   AlertTriangle, CheckCircle, Clock, Briefcase, ArrowRight
 } from 'lucide-react';
+import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 import { useAuthStore } from '../store/authStore';
 
@@ -154,7 +155,24 @@ function EventCard({ event }) {
 
 export default function Dashboard() {
   const { user } = useAuthStore();
-  const { dashboardStats, promotions, events, students, setActiveModule } = useAppStore();
+
+  // API Store for data
+  const {
+    students,
+    promotions,
+    fetchStudents,
+    fetchPromotions,
+    loading
+  } = useApiStore();
+
+  // Legacy store for other data
+  const { dashboardStats, events, setActiveModule } = useAppStore();
+
+  // Load data from API on mount
+  useEffect(() => {
+    fetchStudents();
+    fetchPromotions();
+  }, []);
 
   const recentActivities = [
     { icon: UserPlus, action: 'Nouvelle inscription', detail: 'Kofi Mensah - Tek1', time: '10:32', color: 'green' },

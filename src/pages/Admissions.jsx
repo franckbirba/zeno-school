@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useApiStore } from '../store/apiStore';
 import { useAdmissionsStore } from '../store/admissionsStore';
 import { useAuthStore } from '../store/authStore';
 import { useAppStore } from '../store/appStore';
@@ -2283,8 +2284,17 @@ function PlanningView({ appointments, candidates, onNewAppointment, onEditAppoin
 }
 
 export default function Admissions() {
+  // API Store for candidates data
   const {
-    candidates,
+    candidates: apiCandidates,
+    fetchCandidates,
+    loading: apiLoading,
+    errors: apiErrors,
+  } = useApiStore();
+
+  // Use API candidates if available, fallback to legacy
+  const {
+    candidates: legacyCandidates,
     campaigns,
     admissionProcesses,
     firstPayments,
