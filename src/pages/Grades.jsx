@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Search, Filter, Plus, Download, Eye, Edit2, Check,
   ChevronDown, BookOpen, Users, Award, TrendingUp,
-  BarChart3, FileText, X
+  BarChart3, FileText, X, AlertTriangle
 } from 'lucide-react';
+import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 
 function GradeBadge({ grade, type = 'numeric' }) {
@@ -38,9 +39,9 @@ function GradeBadge({ grade, type = 'numeric' }) {
 }
 
 function ModuleCard({ module, grades, students, onClick }) {
-  const moduleGrades = grades.filter(g => g.moduleId === module.id);
+  const moduleGrades = grades.filter(g => g.moduleId === (module._id || module.id));
   const avgGrade = moduleGrades.length > 0
-    ? moduleGrades.reduce((sum, g) => sum + g.grade, 0) / moduleGrades.length
+    ? moduleGrades.reduce((sum, g) => sum + (g.percentage || g.grade), 0) / moduleGrades.length
     : null;
 
   return (
@@ -638,16 +639,41 @@ function StudentGradesView({ student, grades, modules, onClose }) {
 }
 
 export default function Grades() {
-  const { students, modules, grades, promotions, addGrade } = useAppStore();
+  // API Store - Primary data source
+  const {
+    students,
+    modules,
+    grades,
+    promotions,
+    loading,
+    errors,
+    fetchStudents,
+    fetchModules,
+    fetchGrades,
+    fetchPromotions,
+    addGrade: apiAddGrade,
+  } = useApiStore();
+
+  // Legacy store - For non-migrated features (cursus)
+  const { cursus } = useAppStore();
+
   const [activeView, setActiveView] = useState('modules');
   const [selectedModule, setSelectedModule] = useState(null);
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterPromo, setFilterPromo] = useState('all');
 
+  // Fetch data on mount
+  useEffect(() => {
+    fetchStudents();
+    fetchModules();
+    fetchGrades();
+    fetchPromotions();
+  }, []);
+
   // Filter grades to only include those with valid module IDs
   const validGrades = useMemo(() => {
-    const moduleIds = new Set(modules.map(m => m.id));
+    const moduleIds = new Set(modules.map(m => m._id || m.id));
     return grades.filter(g => moduleIds.has(g.moduleId));
   }, [grades, modules]);
 
@@ -664,16 +690,59 @@ export default function Grades() {
     if (filterPromo === 'all') {
       return modules;
     }
-    const selectedPromo = promotions.find(p => p.id === filterPromo);
+    const selectedPromo = promotions.find(p => (p._id || p.id) === filterPromo);
     if (!selectedPromo?.cursusId) {
       return modules;
     }
     return modules.filter(m => m.cursusId === selectedPromo.cursusId);
   }, [modules, filterPromo, promotions]);
 
-  const handleSaveGrades = (newGrades) => {
-    newGrades.forEach(grade => addGrade(grade));
+  const handleSaveGrades = async (newGrades) => {
+    try {
+      await Promise.all(newGrades.map(grade => apiAddGrade(grade)));
+    } catch (error) {
+      console.error('Error saving grades:', error);
+      alert(`Erreur lors de l'enregistrement: ${error.message}`);
+    }
   };
+
+  // Loading state
+  if (loading.students || loading.modules || loading.grades || loading.promotions) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+          <p className="text-gray-500">Chargement des notes...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (errors.students || errors.modules || errors.grades || errors.promotions) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <p className="text-gray-900 font-medium mb-2">Erreur de chargement</p>
+          <p className="text-gray-500 text-sm mb-4">
+            {errors.students || errors.modules || errors.grades || errors.promotions}
+          </p>
+          <button
+            onClick={() => {
+              fetchStudents();
+              fetchModules();
+              fetchGrades();
+              fetchPromotions();
+            }}
+            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          >
+            Réessayer
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const views = [
     { id: 'modules', label: 'Par Module', icon: BookOpen },

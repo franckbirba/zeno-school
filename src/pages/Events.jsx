@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useAppStore } from '../store/appStore';
+import React, { useState, useEffect } from 'react';
+import { useApiStore } from '../store/apiStore';
 import {
   Calendar,
   Plus,
@@ -36,7 +36,7 @@ const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
 function EventCard({ event, onClick }) {
   const eventType = EVENT_TYPES.find(t => t.id === event.type) || EVENT_TYPES[0];
-  const eventDate = new Date(event.date);
+  const eventDate = new Date(event.startDate || event.date);
   const isUpcoming = eventDate >= new Date();
   const isPast = eventDate < new Date();
 
@@ -59,7 +59,7 @@ function EventCard({ event, onClick }) {
                 {eventType.label}
               </span>
               <h3 className="font-semibold text-gray-900 mt-1 group-hover:text-primary-600 transition-colors">
-                {event.title}
+                {event.name || event.title}
               </h3>
             </div>
           </div>
@@ -447,7 +447,15 @@ function AddEventModal({ onClose, onAdd }) {
 }
 
 export default function Events() {
-  const { events, addEvent, deleteEvent } = useAppStore();
+  const {
+    events,
+    loading,
+    errors,
+    fetchEvents,
+    addEvent: apiAddEvent,
+    deleteEvent: apiDeleteEvent,
+  } = useApiStore();
+
   const [view, setView] = useState('grid'); // 'grid' | 'calendar' | 'list'
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -455,30 +463,67 @@ export default function Events() {
   const [filterType, setFilterType] = useState('all');
   const [currentDate, setCurrentDate] = useState(new Date());
 
+  // Fetch events on mount
+  useEffect(() => {
+    fetchEvents();
+  }, []);
+
   const filteredEvents = events.filter(e => {
     const matchesSearch = searchQuery === '' ||
-      e.title.toLowerCase().includes(searchQuery.toLowerCase());
+      e.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      e.title?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = filterType === 'all' || e.type === filterType;
     return matchesSearch && matchesType;
   });
 
   const upcomingEvents = filteredEvents
-    .filter(e => new Date(e.date) >= new Date())
-    .sort((a, b) => new Date(a.date) - new Date(b.date));
+    .filter(e => new Date(e.startDate || e.date) >= new Date())
+    .sort((a, b) => new Date(a.startDate || a.date) - new Date(b.startDate || b.date));
 
   const pastEvents = filteredEvents
-    .filter(e => new Date(e.date) < new Date())
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
+    .filter(e => new Date(e.startDate || e.date) < new Date())
+    .sort((a, b) => new Date(b.startDate || b.date) - new Date(a.startDate || a.date));
 
   const stats = {
     total: events.length,
-    upcoming: events.filter(e => new Date(e.date) >= new Date()).length,
+    upcoming: events.filter(e => new Date(e.startDate || e.date) >= new Date()).length,
     thisMonth: events.filter(e => {
-      const eventDate = new Date(e.date);
+      const eventDate = new Date(e.startDate || e.date);
       const now = new Date();
       return eventDate.getMonth() === now.getMonth() && eventDate.getFullYear() === now.getFullYear();
     }).length,
   };
+
+  // Loading state
+  if (loading.events && events.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+          <p className="text-gray-500">Chargement des événements...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (errors.events) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <p className="text-gray-900 font-medium mb-2">Erreur de chargement</p>
+          <p className="text-gray-500 text-sm mb-4">{errors.events}</p>
+          <button
+            onClick={() => fetchEvents()}
+            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          >
+            Réessayer
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

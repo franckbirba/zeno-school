@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ChevronLeft, ChevronRight, Calendar, Check, X, Clock,
   AlertTriangle, CheckCircle, Download, Search, Filter,
   BarChart3, FileText, Save
 } from 'lucide-react';
+import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 
 const STATUS_CONFIG = {
@@ -138,13 +139,33 @@ function CalendarCell({ status, day, isToday, isWeekend, onClick }) {
 }
 
 export default function Attendance() {
-  const { students, promotions, attendance, updateAttendance } = useAppStore();
+  // API Store - Primary data source
+  const {
+    students,
+    promotions,
+    attendance,
+    loading,
+    errors,
+    fetchStudents,
+    fetchPromotions,
+    fetchAttendance,
+    addAttendance,
+    updateAttendance: apiUpdateAttendance,
+  } = useApiStore();
+
   const [activeView, setActiveView] = useState('call');
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedPromo, setSelectedPromo] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+
+  // Fetch data on mount
+  useEffect(() => {
+    fetchStudents();
+    fetchPromotions();
+    fetchAttendance();
+  }, []);
 
   const filteredStudents = students.filter(s => {
     const matchSearch = `${s.firstName} ${s.lastName} ${s.matricule}`
@@ -162,19 +183,50 @@ export default function Attendance() {
 
   // Calculate today's stats
   const todayStats = useMemo(() => {
+    const statusMap = { present: 'P', absent: 'A', late: 'R', excused: 'J' };
     const result = { P: 0, A: 0, J: 0, R: 0, total: 0 };
     filteredStudents.forEach(s => {
-      const status = getAttendanceStatus(s.id, selectedDate);
-      if (status && result[status] !== undefined) {
-        result[status]++;
-        result.total++;
+      const studentId = s._id || s.id;
+      const record = attendance.find(a => a.studentId === studentId && new Date(a.date).toISOString().split('T')[0] === selectedDate);
+      if (record && record.status) {
+        const mappedStatus = statusMap[record.status] || record.status;
+        if (result[mappedStatus] !== undefined) {
+          result[mappedStatus]++;
+          result.total++;
+        }
       }
     });
     return result;
   }, [filteredStudents, attendance, selectedDate]);
 
-  const handleStatusChange = (studentId, date, status) => {
-    updateAttendance(studentId, date, status);
+  const handleStatusChange = async (studentId, date, status) => {
+    const statusMap = { P: 'present', A: 'absent', R: 'late', J: 'excused' };
+    const apiStatus = statusMap[status] || status;
+
+    const student = students.find(s => (s._id || s.id) === studentId);
+    if (!student) return;
+
+    const attendanceData = {
+      studentId,
+      studentName: `${student.firstName} ${student.lastName}`,
+      promotionId: student.promotionId,
+      date: new Date(date),
+      status: apiStatus,
+      checkInTime: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+    };
+
+    try {
+      const existingRecord = attendance.find(a => a.studentId === studentId && new Date(a.date).toISOString().split('T')[0] === date);
+
+      if (existingRecord) {
+        await apiUpdateAttendance(existingRecord._id || existingRecord.id, attendanceData);
+      } else {
+        await addAttendance(attendanceData);
+      }
+    } catch (error) {
+      console.error('Error updating attendance:', error);
+      alert(`Erreur lors de la mise à jour: ${error.message}`);
+    }
   };
 
   const isWeekend = (year, month, day) => {
@@ -193,6 +245,43 @@ export default function Attendance() {
     { id: 'calendar', label: 'Calendrier', icon: Calendar },
     { id: 'stats', label: 'Statistiques', icon: BarChart3 },
   ];
+
+  // Loading state
+  if (loading.students || loading.attendance || loading.promotions) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+          <p className="text-gray-500">Chargement des données de présence...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (errors.students || errors.attendance || errors.promotions) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <p className="text-gray-900 font-medium mb-2">Erreur de chargement</p>
+          <p className="text-gray-500 text-sm mb-4">
+            {errors.students || errors.attendance || errors.promotions}
+          </p>
+          <button
+            onClick={() => {
+              fetchStudents();
+              fetchAttendance();
+              fetchPromotions();
+            }}
+            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+          >
+            Réessayer
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
