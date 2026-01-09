@@ -5,7 +5,7 @@ import {
   ChevronDown, ChevronRight, UserCircle, Heart, Package,
   Users2, Network, BarChart3, LogOut, Zap, UserCheck, CalendarClock,
   GanttChartSquare, Target, FileEdit, Plug, FileText, MessageSquare, Mail,
-  Trophy, UserCog
+  Trophy, UserCog, Database
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 
@@ -47,10 +47,15 @@ const MODULES = [
     ]
   },
   {
-    id: 'crm',
+    id: 'crm-section',
     label: 'CRM & Documents',
     icon: FileText,
     color: 'purple',
+    children: [
+      { id: 'crm', label: 'Contacts', icon: Users },
+      { id: 'documents', label: 'Documents & Templates', icon: FileText },
+      { id: 'template-builder', label: 'PDF Template Builder', icon: FileEdit },
+    ]
   },
   {
     id: 'campus',
@@ -85,6 +90,12 @@ const MODULES = [
     label: 'Rapports',
     icon: BarChart3,
     color: 'slate',
+  },
+  {
+    id: 'data-import',
+    label: 'Import/Export',
+    icon: Database,
+    color: 'cyan',
   },
   {
     id: 'settings',

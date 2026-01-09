@@ -11,6 +11,10 @@ import {
 // Gestion des contacts (étudiants, parents, partenaires, entreprises)
 // et des documents (contrats, conventions, etc.)
 
+// Compteurs pour garantir l'unicité des IDs lors d'imports massifs
+let contactIdCounter = 0;
+let documentIdCounter = 0;
+
 export const useCrmStore = create(
   persist(
     (set, get) => ({
@@ -23,8 +27,9 @@ export const useCrmStore = create(
   // ===== CONTACTS =====
 
   addContact: (contactData) => {
+    contactIdCounter++;
     const contact = {
-      id: `CONTACT-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `CONTACT-${Date.now()}-${contactIdCounter}-${Math.random().toString(36).substr(2, 9)}`,
       createdAt: new Date().toISOString(),
       tags: [],
       notes: '',
@@ -140,6 +145,25 @@ export const useCrmStore = create(
     );
   },
 
+  // Mettre à jour la configuration d'un template
+  updateTemplate: (templateId, updates) => {
+    set((state) => ({
+      templates: state.templates.map(t => {
+        const templateIdStr = String(templateId);
+        const isMatch = String(t.id) === templateIdStr ||
+                       String(t.docusealId) === templateIdStr;
+
+        if (isMatch) {
+          console.log('[crmStore] Updating template:', t.id, 'with:', updates);
+          return { ...t, ...updates, updatedAt: new Date().toISOString() };
+        }
+        return t;
+      }),
+    }));
+
+    console.log('[crmStore] Template updated. New templates:', get().templates);
+  },
+
   // ===== DOCUMENTS =====
 
   // Synchroniser les documents depuis DocuSeal
@@ -185,8 +209,9 @@ export const useCrmStore = create(
           console.log('Contact found:', contact);
 
           if (contact && template) {
+            documentIdCounter++;
             const document = {
-              id: `DOC-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+              id: `DOC-${Date.now()}-${documentIdCounter}-${Math.random().toString(36).substr(2, 9)}`,
               contactId: contact.id,
               templateId: template.id,
               templateName: template.name,
@@ -265,8 +290,9 @@ export const useCrmStore = create(
       );
 
       // Créer le document dans notre store
+      documentIdCounter++;
       const document = {
-        id: `DOC-${Date.now()}`,
+        id: `DOC-${Date.now()}-${documentIdCounter}`,
         contactId,
         templateId,
         templateName: template.name,
@@ -621,7 +647,8 @@ export const useCrmStore = create(
   // Importer des contacts depuis les étudiants
   importStudentsAsContacts: (students) => {
     let importedCount = 0;
-    let updatedCount = 0;
+    let autoUpdatedCount = 0;
+    const conflicts = [];
 
     students.forEach(student => {
       // Chercher un contact existant par email ET type
@@ -630,15 +657,56 @@ export const useCrmStore = create(
       );
 
       if (existing) {
-        // Mettre à jour le contact existant
-        get().updateContact(existing.id, {
-          firstName: student.firstName,
-          lastName: student.lastName,
-          phone: student.phone,
-          program: student.program,
-          studentId: student.id,
+        // Détecter les champs à mettre à jour
+        const updates = {};
+        const fieldConflicts = [];
+
+        const fieldsToCheck = [
+          { key: 'firstName', label: 'Prénom' },
+          { key: 'lastName', label: 'Nom' },
+          { key: 'phone', label: 'Téléphone' },
+          { key: 'program', label: 'Programme' },
+        ];
+
+        fieldsToCheck.forEach(({ key, label }) => {
+          const existingValue = existing[key];
+          const newValue = student[key];
+
+          // Si le champ existe dans les nouvelles données
+          if (newValue !== undefined && newValue !== null && newValue !== '') {
+            // Si le champ était vide, mise à jour automatique
+            if (!existingValue || existingValue === '') {
+              updates[key] = newValue;
+            }
+            // Si les valeurs sont différentes, conflit
+            else if (existingValue !== newValue) {
+              fieldConflicts.push({
+                field: key,
+                label,
+                oldValue: existingValue,
+                newValue: newValue,
+              });
+            }
+          }
         });
-        updatedCount++;
+
+        // S'il y a des conflits, les enregistrer
+        if (fieldConflicts.length > 0) {
+          conflicts.push({
+            contactId: existing.id,
+            contactName: `${existing.firstName} ${existing.lastName}`,
+            email: existing.email,
+            type: 'student',
+            conflicts: fieldConflicts,
+            autoUpdates: updates,
+          });
+        }
+
+        // Appliquer les mises à jour automatiques (champs vides seulement)
+        if (Object.keys(updates).length > 0) {
+          get().updateContact(existing.id, { ...updates, studentId: student.id });
+          autoUpdatedCount++;
+        }
       } else {
         // Vérifier une dernière fois avant d'ajouter (évite race conditions)
         const doubleCheck = get().contacts.find(c =>
@@ -662,8 +730,108 @@ export const useCrmStore = create(
       }
     });
 
-    console.log(`Import terminé: ${importedCount} nouveaux, ${updatedCount} mis à jour`);
-    return importedCount;
+    console.log(`Import étudiants terminé: ${importedCount} nouveaux, ${autoUpdatedCount} mis à jour auto, ${conflicts.length} conflits`);
+    return {
+      imported: importedCount,
+      autoUpdated: autoUpdatedCount,
+      conflicts: conflicts
+    };
+  },
+
+  // Importer des contacts depuis les candidats
+  importCandidatesAsContacts: (candidates) => {
+    let importedCount = 0;
+    let autoUpdatedCount = 0;
+    const conflicts = [];
+
+    candidates.forEach(candidate => {
+      // Chercher un contact existant par email ET type
+      const existing = get().contacts.find(c =>
+        c.email === candidate.email && c.type === 'candidate'
+      );
+
+      if (existing) {
+        // Détecter les champs à mettre à jour
+        const updates = {};
+        const fieldConflicts = [];
+
+        const fieldsToCheck = [
+          { key: 'firstName', label: 'Prénom' },
+          { key: 'lastName', label: 'Nom' },
+          { key: 'phone', label: 'Téléphone' },
+          { key: 'program', label: 'Programme' },
+          { key: 'status', label: 'Statut' },
+        ];
+
+        fieldsToCheck.forEach(({ key, label }) => {
+          const existingValue = existing[key];
+          const newValue = candidate[key];
+
+          // Si le champ existe dans les nouvelles données
+          if (newValue !== undefined && newValue !== null && newValue !== '') {
+            // Si le champ était vide, mise à jour automatique
+            if (!existingValue || existingValue === '') {
+              updates[key] = newValue;
+            }
+            // Si les valeurs sont différentes, conflit
+            else if (existingValue !== newValue) {
+              fieldConflicts.push({
+                field: key,
+                label,
+                oldValue: existingValue,
+                newValue: newValue,
+              });
+            }
+          }
+        });
+
+        // S'il y a des conflits, les enregistrer
+        if (fieldConflicts.length > 0) {
+          conflicts.push({
+            contactId: existing.id,
+            contactName: `${existing.firstName} ${existing.lastName}`,
+            email: existing.email,
+            type: 'candidate',
+            conflicts: fieldConflicts,
+            autoUpdates: updates,
+          });
+        }
+
+        // Appliquer les mises à jour automatiques (champs vides seulement)
+        if (Object.keys(updates).length > 0) {
+          get().updateContact(existing.id, { ...updates, candidateId: candidate.id });
+          autoUpdatedCount++;
+        }
+      } else {
+        // Vérifier une dernière fois avant d'ajouter (évite race conditions)
+        const doubleCheck = get().contacts.find(c =>
+          c.email === candidate.email && c.type === 'candidate'
+        );
+
+        if (!doubleCheck) {
+          // Créer un nouveau contact uniquement s'il n'existe vraiment pas
+          get().addContact({
+            type: 'candidate',
+            firstName: candidate.firstName,
+            lastName: candidate.lastName,
+            email: candidate.email,
+            phone: candidate.phone,
+            program: candidate.program,
+            status: candidate.status,
+            candidateId: candidate.id,
+            tags: ['candidate', candidate.program, candidate.status].filter(Boolean),
+          });
+          importedCount++;
+        }
+      }
+    });
+
+    console.log(`Import candidats terminé: ${importedCount} nouveaux, ${autoUpdatedCount} mis à jour auto, ${conflicts.length} conflits`);
+    return {
+      imported: importedCount,
+      autoUpdated: autoUpdatedCount,
+      conflicts: conflicts
+    };
   },
     }),
     {

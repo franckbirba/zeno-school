@@ -4,6 +4,7 @@ import { useAppStore } from './store/appStore';
 import { Sidebar, Header } from './components/Layout';
 import { initSecurityProgram } from './utils/initSecurityProgram';
 import { configureIntegrations } from './services/integrations';
+import './utils/migrateLocalStorage'; // Load migration utilities
 import {
   Login,
   Dashboard,
@@ -30,8 +31,11 @@ import {
   TemplateEditor,
   Templates,
   CRM,
+  Documents,
+  TemplateBuilder,
   Projects,
-  Achievements
+  Achievements,
+  DataImport
 } from './pages';
 
 const MODULE_LABELS = {
@@ -50,7 +54,9 @@ const MODULE_LABELS = {
   'template-editor': 'Templates de Rétro Planning',
   admissions: 'Admissions',
   templates: 'Templates Messages',
-  crm: 'CRM & Documents',
+  crm: 'Contacts',
+  documents: 'Documents & Templates',
+  'template-builder': 'PDF Template Builder',
   events: 'Événements',
   rooms: 'Gestion des Salles',
   inventory: 'Inventaire',
@@ -61,6 +67,7 @@ const MODULE_LABELS = {
   reports: 'Rapports',
   settings: 'Paramètres',
   'integrations-settings': 'Intégrations',
+  'data-import': 'Import/Export de Données',
 };
 
 function MainApp() {
@@ -125,6 +132,10 @@ function MainApp() {
         return <Templates />;
       case 'crm':
         return <CRM />;
+      case 'documents':
+        return <Documents />;
+      case 'template-builder':
+        return <TemplateBuilder />;
       case 'promotions':
         return <Promotions />;
       case 'projects':
@@ -161,6 +172,8 @@ function MainApp() {
         return <Alumni />;
       case 'achievements':
         return <Achievements />;
+      case 'data-import':
+        return <DataImport />;
       default:
         return (
           <div className="flex items-center justify-center h-96">

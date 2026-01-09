@@ -23,5 +23,8 @@ export { default as TeamDashboard } from './TeamDashboard';
 export { default as TemplateEditor } from './TemplateEditor';
 export { default as Templates } from './Templates';
 export { default as CRM } from './CRM';
+export { default as Documents } from './Documents';
+export { default as TemplateBuilder } from './TemplateBuilder';
 export { default as Projects } from './Projects';
 export { default as Achievements } from './Achievements';
+export { default as DataImport } from './DataImport';
