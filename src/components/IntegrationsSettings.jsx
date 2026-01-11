@@ -6,6 +6,7 @@ import {
   Code,
   FileText,
   FileSignature,
+  Mail,
   Check,
   X,
   AlertCircle,
@@ -23,13 +24,15 @@ export default function IntegrationsSettings() {
     airtable,
     moodle,
     coderbyte,
-    fillout,
+    formbricks,
     docuseal,
+    mailchimp,
     updateAirtableConfig,
     updateMoodleConfig,
     updateCoderbyteConfig,
-    updateFilloutConfig,
+    updateFormbricksConfig,
     updateDocuSealConfig,
+    updateMailchimpConfig,
     getIntegrationsStatus,
   } = useIntegrationsStore();
 
@@ -146,12 +149,12 @@ export default function IntegrationsSettings() {
       configured: coderbyte.configured,
     },
     {
-      id: 'fillout',
-      label: 'Fillout',
+      id: 'formbricks',
+      label: 'Formbricks',
       icon: FileText,
       color: 'text-purple-600',
       bgColor: 'bg-purple-50',
-      configured: fillout.configured,
+      configured: formbricks.configured,
     },
     {
       id: 'docuseal',
@@ -160,6 +163,14 @@ export default function IntegrationsSettings() {
       color: 'text-green-600',
       bgColor: 'bg-green-50',
       configured: docuseal.configured,
+    },
+    {
+      id: 'mailchimp',
+      label: 'Mailchimp',
+      icon: Mail,
+      color: 'text-yellow-600',
+      bgColor: 'bg-yellow-50',
+      configured: mailchimp.configured,
     },
   ];
 
@@ -197,14 +208,14 @@ export default function IntegrationsSettings() {
                 <AlertCircle size={18} />
               )}
               <span className="font-medium">
-                {integrationStatus.totalConfigured}/5 configurées
+                {integrationStatus.totalConfigured}/6 configurées
               </span>
             </div>
           </div>
         </div>
 
         {/* Status grid */}
-        <div className="mt-6 grid grid-cols-5 gap-3">
+        <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {sections.map(section => (
             <div
               key={section.id}
@@ -562,59 +573,156 @@ export default function IntegrationsSettings() {
           </div>
         )}
 
-        {/* FILLOUT */}
-        {activeSection === 'fillout' && (
+        {/* FORMBRICKS */}
+        {activeSection === 'formbricks' && (
           <div className="space-y-6">
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 <FileText className="text-purple-600" size={24} />
-                Fillout
+                Formbricks
               </h3>
               <p className="text-sm text-gray-600">
-                Connectez Fillout pour récupérer automatiquement les soumissions de formulaires.
+                Plateforme de formulaires et sondages intégrée. Créez vos formulaires dans Formbricks et affichez-les directement dans l'application.
               </p>
+              <div className="mt-3 p-3 bg-purple-50 border border-purple-200 rounded-lg">
+                <p className="text-xs text-purple-800">
+                  <strong>Comment obtenir vos credentials:</strong><br />
+                  1. Accédez à Formbricks: <a href="http://localhost:3002" target="_blank" className="underline">http://localhost:3002</a><br />
+                  2. Allez dans Settings → API Keys<br />
+                  3. Copiez l'Environment ID et créez une API Key<br />
+                  4. Créez vos surveys et copiez leurs IDs
+                </p>
+              </div>
             </div>
 
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  API Key
+                  URL de base Formbricks
                 </label>
-                <div className="relative">
-                  <input
-                    type={showTokens.fillout ? 'text' : 'password'}
-                    value={fillout.apiKey}
-                    onChange={(e) => {
-                      updateFilloutConfig({ apiKey: e.target.value });
-                      handleSave();
-                    }}
-                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder="Votre clé API Fillout"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => toggleTokenVisibility('fillout')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    {showTokens.fillout ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
+                <input
+                  type="url"
+                  value={formbricks.baseUrl}
+                  onChange={(e) => {
+                    updateFormbricksConfig({ baseUrl: e.target.value });
+                    handleSave();
+                  }}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  placeholder="http://localhost:3002"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  URL de votre instance Formbricks self-hosted
+                </p>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Form ID
+                  Environment ID *
                 </label>
                 <input
                   type="text"
-                  value={fillout.formId}
+                  value={formbricks.environmentId}
                   onChange={(e) => {
-                    updateFilloutConfig({ formId: e.target.value });
+                    updateFormbricksConfig({ environmentId: e.target.value });
                     handleSave();
                   }}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  placeholder="ID de votre formulaire d'admission"
+                  placeholder="cmk7hnesz0009mr017rm5utdk"
                 />
+                <p className="text-xs text-gray-500 mt-1">
+                  Trouvez-le dans Settings → API Keys de Formbricks
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  API Key *
+                </label>
+                <div className="relative">
+                  <input
+                    type={showTokens.formbricks ? 'text' : 'password'}
+                    value={formbricks.apiKey}
+                    onChange={(e) => {
+                      updateFormbricksConfig({ apiKey: e.target.value });
+                      handleSave();
+                    }}
+                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    placeholder="Générez une API Key dans Formbricks"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => toggleTokenVisibility('formbricks')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    {showTokens.formbricks ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Utilisée pour récupérer les réponses via l'API
+                </p>
+              </div>
+
+              <div className="border-t pt-4">
+                <h4 className="text-sm font-semibold text-gray-900 mb-3">Survey IDs (optionnel)</h4>
+                <p className="text-xs text-gray-600 mb-3">
+                  Mappez vos surveys Formbricks aux différents cas d'usage dans l'application.
+                </p>
+
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Formulaire d'admission
+                    </label>
+                    <input
+                      type="text"
+                      value={formbricks.surveyIds?.admission || ''}
+                      onChange={(e) => {
+                        updateFormbricksConfig({
+                          surveyIds: { ...formbricks.surveyIds, admission: e.target.value }
+                        });
+                        handleSave();
+                      }}
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      placeholder="ID du survey pour les candidatures"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Satisfaction étudiants
+                    </label>
+                    <input
+                      type="text"
+                      value={formbricks.surveyIds?.satisfaction || ''}
+                      onChange={(e) => {
+                        updateFormbricksConfig({
+                          surveyIds: { ...formbricks.surveyIds, satisfaction: e.target.value }
+                        });
+                        handleSave();
+                      }}
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      placeholder="ID du survey de satisfaction"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Feedback général
+                    </label>
+                    <input
+                      type="text"
+                      value={formbricks.surveyIds?.feedback || ''}
+                      onChange={(e) => {
+                        updateFormbricksConfig({
+                          surveyIds: { ...formbricks.surveyIds, feedback: e.target.value }
+                        });
+                        handleSave();
+                      }}
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      placeholder="ID du survey de feedback"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -676,6 +784,99 @@ export default function IntegrationsSettings() {
                     {showTokens.docuseal ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* MAILCHIMP */}
+        {activeSection === 'mailchimp' && (
+          <div className="space-y-6">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                <Mail className="text-yellow-600" size={24} />
+                Mailchimp
+              </h3>
+              <p className="text-sm text-gray-600">
+                Connectez Mailchimp pour envoyer des emails en masse aux candidats et étudiants.
+              </p>
+              <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-xs text-yellow-800">
+                  <strong>Comment obtenir vos credentials:</strong><br />
+                  1. Connectez-vous à <a href="https://mailchimp.com" target="_blank" rel="noopener noreferrer" className="underline">mailchimp.com</a><br />
+                  2. Allez dans Profile → Extras → API Keys<br />
+                  3. Créez une nouvelle API Key<br />
+                  4. Le Server Prefix se trouve dans l'URL (ex: us1, us2, etc.)<br />
+                  5. L'Audience ID se trouve dans Audience → Settings → Audience name and defaults
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  API Key *
+                </label>
+                <div className="relative">
+                  <input
+                    type={showTokens.mailchimp ? 'text' : 'password'}
+                    value={mailchimp.apiKey}
+                    onChange={(e) => {
+                      updateMailchimpConfig({ apiKey: e.target.value });
+                      handleSave();
+                    }}
+                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    placeholder="Votre clé API Mailchimp"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => toggleTokenVisibility('mailchimp')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    {showTokens.mailchimp ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Créez une API Key dans Profile → Extras → API Keys
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Server Prefix *
+                </label>
+                <input
+                  type="text"
+                  value={mailchimp.serverPrefix}
+                  onChange={(e) => {
+                    updateMailchimpConfig({ serverPrefix: e.target.value });
+                    handleSave();
+                  }}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  placeholder="us1"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Trouvez-le dans l'URL de votre compte Mailchimp (ex: us1, us2, us19, etc.)
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Audience ID *
+                </label>
+                <input
+                  type="text"
+                  value={mailchimp.audienceId}
+                  onChange={(e) => {
+                    updateMailchimpConfig({ audienceId: e.target.value });
+                    handleSave();
+                  }}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  placeholder="a1b2c3d4e5"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Trouvez-le dans Audience → Settings → Audience name and defaults
+                </p>
               </div>
             </div>
           </div>

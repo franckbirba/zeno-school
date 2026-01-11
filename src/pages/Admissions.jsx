@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useApiStore } from '../store/apiStore';
 import { useAdmissionsStore } from '../store/admissionsStore';
 import { useAuthStore } from '../store/authStore';
@@ -10,8 +10,11 @@ import TestRemindersButton from '../components/TestRemindersButton';
 import SendTestModal from '../components/SendTestModal';
 import BulkSendTestModal from '../components/BulkSendTestModal';
 import SendContractModal from '../components/SendContractModal';
+import PipelineColumn from '../components/PipelineColumn';
+import CandidateCard from '../components/CandidateCard';
 import { ACTION_TYPES, TRIGGER_TYPES, CONTEXT_VARIABLES } from '../services/automations';
 import { ADMISSION_STATUS, isSuccessStatus, isActiveStatus } from '../constants/admissionStatus';
+import { PROGRAMS, SOURCES } from '../constants/admissionsConstants';
 import { useTranslation } from '../i18n';
 import {
   Users,
@@ -30,6 +33,7 @@ import {
   AlertCircle,
   XCircle,
   Eye,
+  EyeOff,
   Edit,
   Trash2,
   X,
@@ -47,6 +51,7 @@ import {
   Megaphone,
   BarChart2,
   ChevronRight,
+  ChevronLeft,
   MessageCircle,
   LayoutGrid,
   List,
@@ -55,6 +60,7 @@ import {
   Zap,
   PlayCircle,
   ChevronDown,
+  Filter,
 } from 'lucide-react';
 
 // Templates de messages WhatsApp
@@ -230,6 +236,16 @@ const getPipelineConfig = (getStatusInfo) => [
     actions: ['schedule_interview', 'whatsapp']
   },
   {
+    id: 'tests_failed',
+    label: 'Tests échoués',
+    icon: '❌',
+    description: 'Candidats ayant échoué aux tests',
+    color: 'bg-orange-500',
+    lightColor: 'bg-orange-50',
+    textColor: 'text-orange-700',
+    actions: ['retry', 'reject']
+  },
+  {
     id: ADMISSION_STATUS.INTERVIEW,
     ...getStatusInfo(ADMISSION_STATUS.INTERVIEW),
     color: 'bg-amber-500',
@@ -253,6 +269,16 @@ const getPipelineConfig = (getStatusInfo) => [
     textColor: 'text-green-700',
     actions: ['view']
   },
+  {
+    id: 'rejected',
+    label: 'Refusés',
+    icon: '🚫',
+    description: 'Candidats refusés ou perdus',
+    color: 'bg-red-500',
+    lightColor: 'bg-red-50',
+    textColor: 'text-red-700',
+    actions: ['view']
+  },
 ];
 
 // PIPELINE_STAGES sera initialisé dans le composant avec les traductions
@@ -271,239 +297,6 @@ const STAGE_COLORS = [
   { color: 'bg-red-500', lightColor: 'bg-red-50', textColor: 'text-red-700' },
 ];
 
-const PROGRAMS = [
-  { id: 'tek1', label: 'Tek1 - Première année' },
-  { id: 'tek2', label: 'Tek2 - Deuxième année' },
-  { id: 'tek3', label: 'Tek3 - Troisième année' },
-  { id: 'msc', label: 'MSc - Master' },
-];
-
-const SOURCES = [
-  { id: 'website', label: 'Site web', icon: '🌐' },
-  { id: 'referral', label: 'Parrainage', icon: '👥' },
-  { id: 'event', label: 'Événement', icon: '📅' },
-  { id: 'social', label: 'Réseaux sociaux', icon: '📱' },
-  { id: 'partner', label: 'Partenaire', icon: '🤝' },
-  { id: 'fillout', label: 'Formulaire Fillout', icon: '📋' },
-  { id: 'airtable', label: 'Import Airtable', icon: '🗂️' },
-];
-
-function CandidateCard({ candidate, onClick, onDragStart, onSendTest, onScheduleInterview, onSendContract, pipelineStages }) {
-  const stage = pipelineStages.find(s => s.id === candidate.status);
-  const getSourceIcon = (source) => SOURCES.find(s => s.id === source)?.icon || '📋';
-
-  // Détermine si le candidat peut recevoir des tests
-  const canSendTests = () => {
-    return [ADMISSION_STATUS.LEAD, ADMISSION_STATUS.PREREGISTERED].includes(candidate.status) && !candidate.testsSent;
-  };
-
-  // Détermine si on peut relancer pour les tests
-  const canRemindTests = () => {
-    return candidate.status === ADMISSION_STATUS.TESTS_SENT && !candidate.testScore;
-  };
-
-  // Détermine si on peut planifier un entretien
-  const canScheduleInterview = () => {
-    return candidate.status === ADMISSION_STATUS.TESTS_PASSED && !candidate.interviewDate;
-  };
-
-  // Détermine si on peut envoyer un contrat
-  const canSendContract = () => {
-    return candidate.status === ADMISSION_STATUS.ADMITTED && !candidate.contractSent;
-  };
-
-  // Indicateur visuel selon l'étape
-  const getIndicator = () => {
-    if (candidate.testScore) {
-      return (
-        <div className="flex items-center gap-1 text-xs font-medium text-violet-700 bg-violet-100 px-2 py-1 rounded-md">
-          <Code size={12} />
-          {candidate.testScore}%
-        </div>
-      );
-    }
-    if (candidate.testDeadline && candidate.status === ADMISSION_STATUS.TESTS_SENT) {
-      const daysLeft = Math.ceil((new Date(candidate.testDeadline) - new Date()) / (1000 * 60 * 60 * 24));
-      return (
-        <div className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md ${
-          daysLeft < 3 ? 'text-red-700 bg-red-100' : 'text-orange-700 bg-orange-100'
-        }`}>
-          <Clock size={12} />
-          {daysLeft}j
-        </div>
-      );
-    }
-    if (candidate.interviewDate) {
-      return (
-        <div className="flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-100 px-2 py-1 rounded-md">
-          <Calendar size={12} />
-          {new Date(candidate.interviewDate).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}
-        </div>
-      );
-    }
-    return null;
-  };
-
-  return (
-    <div
-      draggable
-      onDragStart={(e) => onDragStart(e, candidate)}
-      onClick={() => onClick(candidate)}
-      className="bg-white rounded-lg p-3 shadow-sm border border-gray-200 cursor-pointer hover:shadow-md hover:border-indigo-300 transition-all group"
-    >
-      {/* Header */}
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-xs flex-shrink-0">
-            {candidate.firstName?.[0]}{candidate.lastName?.[0]}
-          </div>
-          <div className="min-w-0 flex-1">
-            <h4 className="font-semibold text-sm text-gray-900 truncate">
-              {candidate.firstName} {candidate.lastName}
-            </h4>
-            <p className="text-xs text-gray-500 truncate">{candidate.email}</p>
-          </div>
-        </div>
-        <span className="text-base flex-shrink-0" title={SOURCES.find(s => s.id === candidate.source)?.label}>
-          {getSourceIcon(candidate.source)}
-        </span>
-      </div>
-
-      {/* Indicator */}
-      {getIndicator() && (
-        <div className="mb-2">
-          {getIndicator()}
-        </div>
-      )}
-
-      {/* Programme */}
-      <div className="flex items-center gap-1 text-xs text-gray-600 mb-2">
-        <GraduationCap size={12} />
-        <span className="truncate">{PROGRAMS.find(p => p.id === candidate.program)?.label || candidate.program}</span>
-      </div>
-
-      {/* Actions contextuelles - apparaissent sur hover */}
-      <div className="flex gap-1 mt-2 pt-2 border-t border-gray-100 opacity-0 group-hover:opacity-100 transition-opacity">
-        {canSendTests() && onSendTest && (
-          <button
-            onClick={(e) => { e.stopPropagation(); onSendTest(candidate); }}
-            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-indigo-600 text-white text-xs rounded-md hover:bg-indigo-700 transition-colors"
-            title="Envoyer les tests"
-          >
-            <Send size={12} />
-            Tests
-          </button>
-        )}
-        {canRemindTests() && (
-          <button
-            onClick={(e) => { e.stopPropagation(); /* TODO: relance */ }}
-            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-orange-600 text-white text-xs rounded-md hover:bg-orange-700 transition-colors"
-            title="Relancer"
-          >
-            <AlertCircle size={12} />
-            Relancer
-          </button>
-        )}
-        {canScheduleInterview() && onScheduleInterview && (
-          <button
-            onClick={(e) => { e.stopPropagation(); onScheduleInterview(candidate); }}
-            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-amber-600 text-white text-xs rounded-md hover:bg-amber-700 transition-colors"
-            title="Planifier entretien"
-          >
-            <Calendar size={12} />
-            Entretien
-          </button>
-        )}
-        {canSendContract() && onSendContract && (
-          <button
-            onClick={(e) => { e.stopPropagation(); onSendContract(candidate); }}
-            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-emerald-600 text-white text-xs rounded-md hover:bg-emerald-700 transition-colors"
-            title="Envoyer contrat"
-          >
-            <FileSignature size={12} />
-            Contrat
-          </button>
-        )}
-        {/* Bouton détails toujours visible */}
-        <button
-          onClick={(e) => { e.stopPropagation(); onClick(candidate); }}
-          className="flex items-center justify-center gap-1 px-2 py-1.5 border border-gray-300 text-gray-700 text-xs rounded-md hover:bg-gray-50 transition-colors"
-          title="Voir détails"
-        >
-          <Eye size={12} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function PipelineColumn({ stage, candidates, onCardClick, onDragStart, onDrop, onSendTest, onScheduleInterview, onSendContract, pipelineStages }) {
-  const [isDragOver, setIsDragOver] = useState(false);
-
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    setIsDragOver(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragOver(false);
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    const candidateId = e.dataTransfer.getData('candidateId');
-    onDrop(candidateId, stage.id);
-  };
-
-  return (
-    <div
-      className={`flex-1 min-w-[260px] max-w-[300px] flex flex-col ${
-        isDragOver ? 'ring-2 ring-indigo-400 ring-offset-2 rounded-xl' : ''
-      }`}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-    >
-      {/* Header avec icône et description */}
-      <div className={`${stage.lightColor} rounded-t-xl px-3 py-2.5`}>
-        <div className="flex items-center justify-between mb-1">
-          <div className="flex items-center gap-2">
-            <span className="text-lg">{stage.icon}</span>
-            <h3 className={`font-bold text-sm ${stage.textColor}`}>{stage.label}</h3>
-          </div>
-          <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${stage.color} text-white`}>
-            {candidates.length}
-          </span>
-        </div>
-        <p className="text-xs text-gray-600 pl-7">{stage.description}</p>
-      </div>
-
-      {/* Liste des candidats */}
-      <div className="flex-1 bg-gray-50 rounded-b-xl p-2 space-y-2 overflow-y-auto min-h-[300px] max-h-[calc(100vh-300px)]">
-        {candidates.length > 0 ? (
-          candidates.map(candidate => (
-            <CandidateCard
-              key={candidate.id}
-              candidate={candidate}
-              onClick={onCardClick}
-              onDragStart={onDragStart}
-              onSendTest={onSendTest}
-              onScheduleInterview={onScheduleInterview}
-              onSendContract={onSendContract}
-              pipelineStages={pipelineStages}
-            />
-          ))
-        ) : (
-          <div className="flex flex-col items-center justify-center h-full text-gray-400 py-8">
-            <Users size={28} className="mb-2 opacity-40" />
-            <p className="text-xs">Aucun candidat</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, onScheduleInterview, onSendContract, onSendWhatsApp }) {
   const [isEditing, setIsEditing] = useState(false);
@@ -512,7 +305,8 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
 
   // Hook de traduction pour obtenir les infos du statut
   const { getStatusInfo } = useTranslation();
-  const stage = getStatusInfo(candidate.status);
+  const candidateStage = candidate.stage || candidate.status;
+  const stage = getStatusInfo(candidateStage);
 
   const handleSave = () => {
     onUpdate(editedCandidate);
@@ -617,7 +411,7 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
         </div>
 
         {/* Footer Actions */}
-        {candidate.status !== ADMISSION_STATUS.REJECTED && !isSuccessStatus(candidate.status) && (
+        {candidateStage !== ADMISSION_STATUS.REJECTED && !isSuccessStatus(candidateStage) && (
           <div className="p-4 border-t border-gray-100 flex gap-3">
             <button
               onClick={() => {
@@ -742,8 +536,17 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Statut</label>
           <select
-            value={candidate.status}
-            onChange={(e) => onChange({ ...candidate, status: e.target.value })}
+            value={candidate.stage || candidate.status}
+            onChange={(e) => {
+              const updatedCandidate = { ...candidate };
+              // Update both fields to maintain compatibility
+              if (candidate._id) {
+                updatedCandidate.stage = e.target.value;
+              } else {
+                updatedCandidate.status = e.target.value;
+              }
+              onChange(updatedCandidate);
+            }}
             className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
           >
             {allStatuses.map(s => (
@@ -754,7 +557,11 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
           <textarea
-            value={candidate.notes || ''}
+            value={
+              Array.isArray(candidate.notes)
+                ? candidate.notes.map(n => n.content).join('\n\n')
+                : (candidate.notes || '')
+            }
             onChange={(e) => onChange({ ...candidate, notes: e.target.value })}
             rows={3}
             className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
@@ -840,7 +647,20 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
       {candidate.notes && (
         <div>
           <label className="text-sm text-gray-500">Notes</label>
-          <p className="mt-1 text-gray-700 bg-gray-50 p-3 rounded-lg">{candidate.notes}</p>
+          <div className="mt-1 space-y-2">
+            {Array.isArray(candidate.notes) ? (
+              candidate.notes.map((note, idx) => (
+                <div key={note._id || idx} className="bg-gray-50 p-3 rounded-lg">
+                  <p className="text-gray-700">{note.content}</p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {note.author} - {new Date(note.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">{candidate.notes}</p>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -1103,15 +923,87 @@ function InterviewsTab({ candidate, onSchedule }) {
   const candidateInterviews = interviews.filter(i => i.candidateId === candidate.id);
   const [showScheduler, setShowScheduler] = useState(false);
 
+  // Debug: afficher les valeurs pour comprendre
+  console.log('[InterviewsTab] Candidate data:', {
+    stage: candidate.stage,
+    status: candidate.status,
+    decision: candidate.decision,
+    interviewLink: candidate.interviewLink,
+    testDate: candidate.testDate
+  });
+
+  // Vérifier si le candidat est refusé ou inscrit (statuts finaux)
+  const isRejected = (candidate.stage || candidate.status) === 'rejected' ||
+                     candidate.decision === 'Non admis' ||
+                     candidate.decision === 'Perdu';
+  const isEnrolled = (candidate.stage || candidate.status) === 'enrolled' ||
+                     candidate.decision === 'Inscrit';
+  const hasInterviewLink = candidate.interviewLink;
+  const hasTestDate = candidate.testDate;
+
   return (
     <div className="space-y-6">
-      <button
-        onClick={() => setShowScheduler(true)}
-        className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
-      >
-        <Calendar className="w-4 h-4" />
-        Planifier un entretien
-      </button>
+      {/* Informations Airtable - Affichées pour tous les candidats */}
+      {(hasTestDate || hasInterviewLink) && (
+        <div className={`rounded-lg p-4 border ${isRejected ? 'bg-red-50 border-red-200' : 'bg-blue-50 border-blue-200'}`}>
+          {isRejected && (
+            <div className="flex items-center gap-2 mb-4">
+              <AlertCircle className="w-5 h-5 text-red-600" />
+              <h4 className="font-semibold text-red-900">Candidat refusé</h4>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            {/* Date du test si disponible */}
+            {hasTestDate && (
+              <div className="bg-white rounded-lg p-3 border">
+                <p className="text-xs text-gray-600 mb-1">Date du test passé</p>
+                <p className="text-sm font-medium text-gray-900">
+                  {new Date(candidate.testDate).toLocaleDateString('fr-FR', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}
+                </p>
+              </div>
+            )}
+
+            {/* Lien vers le formulaire d'entretien si disponible */}
+            {hasInterviewLink && (
+              <div>
+                <p className="text-sm text-gray-700 mb-2">
+                  Formulaire d'entretien rempli par le pédagogue :
+                </p>
+                <a
+                  href={candidate.interviewLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-2 px-4 py-2 text-white rounded-lg transition-colors ${
+                    isRejected ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
+                  }`}
+                >
+                  <FileText className="w-4 h-4" />
+                  Voir le formulaire d'entretien
+                  <ChevronRight className="w-4 h-4" />
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Bouton planifier - Seulement si pas de lien RDV et pas refusé/inscrit */}
+      {!hasInterviewLink && !isRejected && !isEnrolled && (
+        <button
+          onClick={() => setShowScheduler(true)}
+          className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
+        >
+          <Calendar className="w-4 h-4" />
+          Planifier un entretien
+        </button>
+      )}
 
       {showScheduler && (
         <InterviewScheduler
@@ -2304,7 +2196,7 @@ export default function Admissions() {
     updateCandidate,
     deleteCandidate,
     syncFromAirtable,
-    syncFromFillout,
+    syncFromFormio,
     sendMoodleTest,
     sendCoderbyteChallenge,
     scheduleInterview,
@@ -2342,7 +2234,22 @@ export default function Admissions() {
     deleteAppointment,
     getAppointmentsByCandidate,
     getAppointmentsByDateRange,
+    promotions,
   } = useAppStore();
+
+  // Use API candidates directly (no more legacy store)
+  const candidates = apiCandidates;
+
+  // Fetch candidates on mount
+  useEffect(() => {
+    fetchCandidates();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Debug: log candidates count
+  useEffect(() => {
+    console.log('[Admissions] Candidates in state:', candidates.length);
+  }, [candidates]);
 
   // Hook de traduction pour les labels et descriptions
   const { getStatusInfo } = useTranslation();
@@ -2367,9 +2274,32 @@ export default function Admissions() {
   const [filterProgram, setFilterProgram] = useState('all');
   const [filterSource, setFilterSource] = useState('all');
   const [filterCampaign, setFilterCampaign] = useState('all');
+  const [filterDecision, setFilterDecision] = useState('all');
+  const [filterGender, setFilterGender] = useState('all');
+  const [filterCountry, setFilterCountry] = useState('all');
+  const [filterAge, setFilterAge] = useState('all');
+  const [selectedIntake, setSelectedIntake] = useState('all'); // Nouvelle promo sélectionnée
   const [viewMode, setViewMode] = useState('all'); // 'all' ou campaign ID pour vue spécifique
   const [displayMode, setDisplayMode] = useState('kanban'); // 'kanban', 'list', ou 'planning'
   const [syncLoading, setSyncLoading] = useState(false);
+  const [showFilters, setShowFilters] = useState(false); // Afficher/masquer les filtres avancés
+  const [hiddenColumns, setHiddenColumns] = useState([]); // Colonnes masquées du kanban
+  const [showColumnPicker, setShowColumnPicker] = useState(false); // Afficher le sélecteur de colonnes
+  const [currentPage, setCurrentPage] = useState(1); // Page actuelle pour la pagination
+  const [itemsPerPage, setItemsPerPage] = useState(50); // Nombre d'éléments par page
+
+  // Configuration: Utilise la table Airtable principale configurée dans les paramètres
+  const INTAKE_AIRTABLE_CONFIG = useMemo(() => {
+    // Utilise la table configurée dans le store d'intégrations
+    return {
+      'default': {
+        tableId: 'tbl0nMwHqrgWB1y0u', // Table par défaut (tous les candidats)
+        label: 'Tous les candidats',
+        promotionId: null,
+        year: null
+      }
+    };
+  }, []);
 
   // États pour la gestion des rendez-vous
   const [showAppointmentModal, setShowAppointmentModal] = useState(false);
@@ -2411,48 +2341,136 @@ export default function Admissions() {
   };
 
   const pipelineStages = getCurrentPipelineStages();
+  console.log('[Admissions] Pipeline stages:', pipelineStages.map(s => s.id));
 
   const filteredCandidates = candidates.filter(c => {
     const matchesSearch = searchQuery === '' ||
       `${c.firstName} ${c.lastName}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.email.toLowerCase().includes(searchQuery.toLowerCase());
+      c.email?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesProgram = filterProgram === 'all' || c.program === filterProgram;
     const matchesSource = filterSource === 'all' || c.source === filterSource;
     const matchesCampaign = filterCampaign === 'all' || c.campaignId === filterCampaign;
+    const matchesDecision = filterDecision === 'all' || c.decision === filterDecision;
+    const matchesGender = filterGender === 'all' || c.gender === filterGender;
+    const matchesCountry = filterCountry === 'all' || c.country === filterCountry;
+    const matchesAge = filterAge === 'all' ||
+      (filterAge === '<20' && c.age < 20) ||
+      (filterAge === '20-25' && c.age >= 20 && c.age <= 25) ||
+      (filterAge === '26-30' && c.age >= 26 && c.age <= 30) ||
+      (filterAge === '>30' && c.age > 30);
+    const matchesIntake = selectedIntake === 'all' || c.intake === selectedIntake;
 
     // Si on est en mode vue campagne, filtrer par cette campagne
     const matchesViewMode = viewMode === 'all' || c.campaignId === viewMode;
 
-    return matchesSearch && matchesProgram && matchesSource && matchesCampaign && matchesViewMode;
+    return matchesSearch && matchesProgram && matchesSource && matchesCampaign &&
+           matchesDecision && matchesGender && matchesCountry && matchesAge && matchesIntake && matchesViewMode;
   });
 
+  console.log('[Admissions] Filtered candidates:', filteredCandidates.length, '/', candidates.length);
+
+  // Debug: show stages distribution
+  const stagesCount = {};
+  filteredCandidates.forEach(c => {
+    const stage = c.stage || c.status || 'undefined';
+    stagesCount[stage] = (stagesCount[stage] || 0) + 1;
+  });
+  console.log('[Admissions] Stages distribution:', stagesCount);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, filterProgram, filterSource, filterCampaign, filterDecision, filterGender, filterCountry, filterAge, selectedIntake, viewMode]);
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredCandidates.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedCandidates = filteredCandidates.slice(startIndex, endIndex);
+
   const getCandidatesByStage = (stageId) => {
-    const stageCandidates = filteredCandidates.filter(c => c.status === stageId);
-    console.log(`[getCandidatesByStage] Stage "${stageId}":`, stageCandidates.length, 'candidates');
-    stageCandidates.forEach(c => console.log(`  - ${c.id}: ${c.firstName} ${c.lastName} (status: ${c.status})`));
+    const stageCandidates = filteredCandidates.filter(c => (c.stage || c.status) === stageId);
     return stageCandidates;
   };
 
   const handleDragStart = (e, candidate) => {
-    e.dataTransfer.setData('candidateId', String(candidate.id));
+    e.dataTransfer.setData('candidateId', String(candidate._id || candidate.id));
   };
 
-  const handleDrop = (candidateId, newStatus) => {
-    console.log('[Drag&Drop] Moving candidate', candidateId, 'to', newStatus);
-    const candidate = candidates.find(c => String(c.id) === String(candidateId));
+  const handleDrop = (candidateId, newStage) => {
+    const candidate = candidates.find(c => String(c._id || c.id) === String(candidateId));
     if (candidate) {
-      if (candidate.status !== newStatus) {
-        console.log('[Drag&Drop] Updating status from', candidate.status, 'to', newStatus);
-        updateCandidate(candidate.id, { status: newStatus });
-      } else {
-        console.log('[Drag&Drop] Candidate already in this status');
+      const currentStage = candidate.stage || candidate.status;
+      if (currentStage !== newStage) {
+        // Update via API if it's a MongoDB candidate
+        if (candidate._id) {
+          useApiStore.getState().updateCandidate(candidate._id, { stage: newStage });
+        } else {
+          updateCandidate(candidate.id, { status: newStage });
+        }
       }
     } else {
       console.error('[Drag&Drop] Candidate not found:', candidateId);
     }
   };
 
+  const handleBulkAction = (actionId, stageId, candidates) => {
+    console.log(`[Bulk Action] ${actionId} for ${candidates.length} candidates in stage ${stageId}`);
+
+    switch (actionId) {
+      case 'send_tests':
+        setBulkTestCandidates(candidates);
+        setShowBulkSendTests(true);
+        break;
+
+      case 'send_email':
+        alert(`Envoi d'email pour ${candidates.length} candidat(s)\n\nCette fonctionnalité sera bientôt disponible.`);
+        break;
+
+      case 'send_whatsapp':
+        alert(`Message WhatsApp pour ${candidates.length} candidat(s)\n\nCette fonctionnalité sera bientôt disponible.`);
+        break;
+
+      case 'remind_tests':
+        alert(`Relance pour ${candidates.length} candidat(s)\n\nCette fonctionnalité sera bientôt disponible.`);
+        break;
+
+      case 'schedule_interviews':
+        alert(`Planification d'entretiens pour ${candidates.length} candidat(s)\n\nCette fonctionnalité sera bientôt disponible.`);
+        break;
+
+      case 'admit_all':
+        if (confirm(`Voulez-vous admettre ${candidates.length} candidat(s) ?`)) {
+          candidates.forEach(candidate => {
+            if (candidate._id) {
+              useApiStore.getState().updateCandidate(candidate._id, { stage: ADMISSION_STATUS.ADMITTED });
+            } else {
+              updateCandidate(candidate.id, { status: ADMISSION_STATUS.ADMITTED });
+            }
+          });
+        }
+        break;
+
+      case 'send_contracts':
+        alert(`Envoi de contrats pour ${candidates.length} candidat(s)\n\nCette fonctionnalité sera bientôt disponible.`);
+        break;
+
+      case 'send_payment_link':
+        alert(`Envoi de lien de paiement pour ${candidates.length} candidat(s)\n\nCette fonctionnalité sera bientôt disponible.`);
+        break;
+
+      case 'send_confirmation':
+        alert(`Confirmation d'inscription pour ${candidates.length} candidat(s)\n\nCette fonctionnalité sera bientôt disponible.`);
+        break;
+
+      default:
+        console.warn(`[Bulk Action] Unknown action: ${actionId}`);
+    }
+  };
+
   const handleSyncAirtable = async () => {
+    console.log('[Sync Airtable] ========== DÉBUT ==========');
+
     // Import du store d'intégrations
     const { useIntegrationsStore } = await import('../store/integrationsStore');
     const integrationsStore = useIntegrationsStore.getState();
@@ -2469,18 +2487,299 @@ export default function Admissions() {
       return;
     }
 
-    const tableId = integrationsStore.airtable.tableId || 'Candidates';
-
     setSyncLoading(true);
     try {
-      console.log('[Sync Airtable] Démarrage de la synchronisation...');
-      console.log('[Sync Airtable] Base ID:', integrationsStore.airtable.baseId);
-      console.log('[Sync Airtable] Table ID:', tableId);
+      const { fetchCandidatesFromAirtable } = await import('../services/integrations');
 
-      const count = await syncFromAirtable(tableId);
+      // Refresh candidates from API to get current state
+      await fetchCandidates();
+      // Get fresh candidates list after fetch
+      let currentCandidates = useApiStore.getState().candidates;
+      console.log(`[Sync Airtable] ${currentCandidates.length} candidats existants dans MongoDB`);
 
-      console.log(`✅ ${count} candidat(s) synchronisé(s) depuis Airtable`);
-      alert(`✅ Synchronisation réussie !\n\n${count} candidat(s) importé(s) depuis Airtable.`);
+      // Determine which intake(s) to sync
+      const intakesToSync = selectedIntake === 'all'
+        ? Object.keys(INTAKE_AIRTABLE_CONFIG)
+        : [selectedIntake];
+
+      console.log(`[Sync Airtable] selectedIntake: ${selectedIntake}`);
+      console.log(`[Sync Airtable] intakesToSync:`, intakesToSync);
+      console.log(`[Sync Airtable] INTAKE_AIRTABLE_CONFIG:`, INTAKE_AIRTABLE_CONFIG);
+
+      let totalCandidates = 0;
+      let totalSynced = 0;
+      let totalUpdated = 0;
+
+      // Sync each intake
+      for (const intakeKey of intakesToSync) {
+        const intakeConfig = INTAKE_AIRTABLE_CONFIG[intakeKey];
+        if (!intakeConfig) continue;
+
+        console.log(`[Sync Airtable] Synchronisation de ${intakeConfig.label} (${intakeConfig.tableId})...`);
+
+        // Fetch from this specific Airtable tab/table
+        const airtableCandidates = await fetchCandidatesFromAirtable(intakeConfig.tableId);
+        totalCandidates += airtableCandidates.length;
+
+      // Sync to MongoDB via API
+      let syncedToMongo = 0;
+
+      // Helper function to transform Airtable data to MongoDB schema
+      const transformCandidateForMongo = (candidate) => {
+        const transformed = { ...candidate };
+
+        // Map source values from Airtable to MongoDB enum
+        const sourceMapping = {
+          'Site web': 'website',
+          'Recommandation': 'referral',
+          'Événement': 'event',
+          'Réseaux sociaux': 'social',
+          'Réseaux sociaux (Facebook, WhatsApp)': 'social',
+          'Partenaire': 'partner',
+          'Journée portes ouvertes d\'Epitech Africa': 'event',
+          'Séance d\'information dans votre lycée/établissement': 'event',
+        };
+
+        if (transformed.source) {
+          const matchedSource = Object.keys(sourceMapping).find(key =>
+            transformed.source.toLowerCase().includes(key.toLowerCase())
+          );
+          transformed.source = matchedSource ? sourceMapping[matchedSource] : 'other';
+        } else {
+          transformed.source = 'other';
+        }
+
+        // Transform notes to array of objects
+        if (transformed.notes) {
+          if (typeof transformed.notes === 'string') {
+            // String -> array of objects
+            transformed.notes = [{
+              content: transformed.notes,
+              author: 'Airtable Import',
+              createdAt: new Date()
+            }];
+          } else if (Array.isArray(transformed.notes)) {
+            // Array of strings -> array of objects
+            transformed.notes = transformed.notes.map(note => {
+              if (typeof note === 'string') {
+                return {
+                  content: note,
+                  author: 'Airtable Import',
+                  createdAt: new Date()
+                };
+              }
+              // If already an object, keep it
+              return note;
+            });
+          } else {
+            // Other type -> convert to array of objects
+            transformed.notes = [{
+              content: String(transformed.notes),
+              author: 'Airtable Import',
+              createdAt: new Date()
+            }];
+          }
+        } else {
+          transformed.notes = [];
+        }
+
+        // Ensure firstName and lastName are present
+        if (!transformed.firstName && transformed.lastName) {
+          // If only lastName, try to split it
+          const parts = transformed.lastName.trim().split(' ');
+          if (parts.length > 1) {
+            transformed.firstName = parts[0];
+            transformed.lastName = parts.slice(1).join(' ');
+          } else {
+            transformed.firstName = transformed.lastName;
+            transformed.lastName = '';
+          }
+        } else if (!transformed.firstName) {
+          transformed.firstName = 'Prénom';
+        }
+        if (!transformed.lastName) {
+          transformed.lastName = 'Nom';
+        }
+
+        // Ensure phone is present
+        if (!transformed.phone) {
+          transformed.phone = 'Non renseigné';
+        }
+
+        // Map Airtable workflow status to MongoDB stage
+        // Match with existing Kanban columns: lead, preregistered, tests_sent, tests_passed, interview, admitted, enrolled
+        let stage = 'lead'; // default
+
+        // Priority 1: Check inscription first
+        if (transformed.inscription === 'Inscrit' || transformed.inscription === true) {
+          stage = 'enrolled';
+        }
+        // Priority 2: Check decision
+        else if (transformed.decision) {
+          const decision = transformed.decision.toLowerCase();
+          if (decision.includes('admis') && !decision.includes('non')) {
+            stage = 'admitted';
+          } else if (decision.includes('non admis') || decision.includes('refus') || decision.includes('perdu') || decision.includes('abandon')) {
+            stage = 'rejected';
+          }
+        }
+        // Priority 3: Check workflow stages
+        else if (transformed.workflow) {
+          const workflow = transformed.workflow.toUpperCase();
+
+          if (workflow.includes('ÉTAPE 3') || workflow.includes('ETAPE 3') || workflow.includes('ADMISSION')) {
+            stage = 'admitted';
+          } else if (workflow.includes('ÉTAPE 2') || workflow.includes('ETAPE 2') || workflow.includes('ENTRETIEN')) {
+            stage = 'interview';
+          } else if (workflow.includes('ÉTAPE 1') || workflow.includes('ETAPE 1') || workflow.includes('TEST')) {
+            // Check if test completed successfully
+            if (transformed.testStatus && transformed.testStatus.toLowerCase().includes('succès')) {
+              stage = 'tests_passed';
+            } else if (transformed.testStatus && (transformed.testStatus.toLowerCase().includes('échec') || transformed.testStatus.toLowerCase().includes('echoué'))) {
+              stage = 'tests_failed';
+            } else {
+              // Tests not yet done
+              stage = 'tests_sent';
+            }
+          }
+        }
+        // Priority 4: Use recruitment status
+        else if (transformed.recruitmentStatus) {
+          if (transformed.recruitmentStatus.toLowerCase() === 'done') {
+            stage = 'preregistered';
+          } else {
+            stage = 'lead';
+          }
+        }
+
+        transformed.stage = stage;
+
+        // Keep decision for filtering
+        transformed.decision = candidate.decision;
+
+        // Keep Airtable-specific fields for rejected candidates
+        transformed.testDate = candidate.testDate;
+        transformed.interviewLink = candidate.interviewLink;
+        transformed.testLink = candidate.testLink;
+        transformed.interviewDate = candidate.interviewDate;
+
+        // Map status to stage if provided and stage not already set
+        if (transformed.status && !transformed.stage) {
+          transformed.stage = transformed.status;
+        }
+
+        // Remove fields not in MongoDB schema
+        delete transformed.id;
+        delete transformed.status;
+        delete transformed.workflow;
+        delete transformed.testStatus;
+        delete transformed.inscription;
+        delete transformed.recruitmentStatus;
+
+        return transformed;
+      };
+
+        let updatedCount = 0;
+
+        for (const candidate of airtableCandidates) {
+          try {
+            const transformedCandidate = transformCandidateForMongo(candidate);
+
+            // Add intake field to identify which promo this candidate belongs to
+            transformedCandidate.intake = intakeKey;
+
+            // Generate contactId: simple hash based on email (for linking multiple applications)
+            const candidateEmail = (transformedCandidate.email || '').toLowerCase().trim();
+            const contactId = candidateEmail || `${transformedCandidate.firstName}_${transformedCandidate.lastName}`.toLowerCase();
+            transformedCandidate.contactId = contactId;
+
+            // Check if this EXACT application exists (same contact + same program)
+            const existingApplication = currentCandidates.find(c => {
+              // Priority 1: Exact airtableId match
+              if (candidate.airtableId && c.airtableId === candidate.airtableId) {
+                return true;
+              }
+              // Priority 2: Same contact (email) AND same program
+              const existingEmail = (c.email || '').toLowerCase().trim();
+              if (candidateEmail && existingEmail === candidateEmail && c.program === transformedCandidate.program) {
+                return true;
+              }
+              return false;
+            });
+
+            // Find all applications from this contact (for updating programs list)
+            const contactApplications = candidateEmail
+              ? currentCandidates.filter(c => (c.email || '').toLowerCase().trim() === candidateEmail)
+              : [];
+
+            // Collect all programs this contact has applied to
+            const allPrograms = new Set(contactApplications.map(c => c.program).filter(Boolean));
+            if (transformedCandidate.program) {
+              allPrograms.add(transformedCandidate.program);
+            }
+            transformedCandidate.programs = Array.from(allPrograms);
+
+            if (existingApplication) {
+              // Update existing application for this program
+              console.log(`[Sync Airtable] Mise à jour: ${transformedCandidate.firstName} ${transformedCandidate.lastName} (${transformedCandidate.email})`);
+
+              const stageOrder = ['lead', 'preregistered', 'tests_sent', 'tests_passed', 'tests_failed', 'interview', 'admitted', 'enrolled', 'rejected'];
+              const existingStageIndex = stageOrder.indexOf(existingApplication.stage);
+              const newStageIndex = stageOrder.indexOf(transformedCandidate.stage);
+
+              // Only update if new stage is more advanced (rejected and tests_failed don't progress further)
+              const finalStage = (existingApplication.stage === 'rejected' || existingApplication.stage === 'tests_failed')
+                ? existingApplication.stage
+                : (newStageIndex > existingStageIndex ? transformedCandidate.stage : existingApplication.stage);
+
+              await useApiStore.getState().updateCandidate(existingApplication._id, {
+                stage: finalStage,
+                programs: transformedCandidate.programs,
+                contactId: contactId,
+                decision: transformedCandidate.decision,
+                intake: intakeKey,
+                // Champs Airtable pour les candidats refusés
+                testDate: transformedCandidate.testDate,
+                interviewLink: transformedCandidate.interviewLink,
+                testLink: transformedCandidate.testLink,
+                interviewDate: transformedCandidate.interviewDate,
+                airtableId: transformedCandidate.airtableId
+              });
+              updatedCount++;
+
+              // Update local list
+              currentCandidates = useApiStore.getState().candidates;
+            } else {
+              // New application (either new contact or same contact applying to different program)
+              console.log(`[Sync Airtable] Nouveau: ${transformedCandidate.firstName} ${transformedCandidate.lastName} (${transformedCandidate.email})`);
+
+              await useApiStore.getState().addCandidate(transformedCandidate);
+              syncedToMongo++;
+
+              // Update local list
+              currentCandidates = useApiStore.getState().candidates;
+
+              // If this contact has other applications, update their programs list too
+              for (const app of contactApplications) {
+                await useApiStore.getState().updateCandidate(app._id, {
+                  programs: transformedCandidate.programs,
+                  contactId: contactId
+                });
+              }
+            }
+        } catch (error) {
+          console.error(`[Sync Airtable] Erreur pour ${candidate.firstName || ''} ${candidate.lastName || ''}:`, error);
+        }
+      }
+
+      totalSynced += syncedToMongo;
+      totalUpdated += updatedCount;
+    }
+
+    // Refresh candidates from API after all intakes synced
+    await fetchCandidates();
+
+    alert(`✅ Synchronisation réussie !\n\n${totalCandidates} candidat(s) importé(s) depuis Airtable\n${totalSynced} nouveau(x) candidat(s) ajouté(s)\n${totalUpdated} candidat(s) mis à jour`);
     } catch (error) {
       console.error('[Sync Airtable] Erreur:', error);
       alert(`❌ Erreur de synchronisation :\n\n${error.message}`);
@@ -2538,7 +2837,7 @@ export default function Admissions() {
         },
       });
 
-      const count = await syncFromFillout(formId);
+      const count = await syncFromFormio(formId);
       console.log(`${count} nouvelles candidatures importées depuis "${sourceToSync.name}"`);
     } catch (error) {
       console.log(`Erreur: ${error.message}`);
@@ -2591,21 +2890,111 @@ export default function Admissions() {
             </div>
           </div>
 
-          {/* Actions et filtres */}
-          <div className="flex items-center gap-2">
-            {/* Filtre campagne */}
-            <select
-              value={viewMode}
-              onChange={(e) => setViewMode(e.target.value)}
-              className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-            >
-              <option value="all">📊 Toutes les campagnes ({stats.total})</option>
-              {campaigns.map(campaign => (
-                <option key={campaign.id} value={campaign.id}>
-                  {campaign.status === 'active' ? '🟢' : campaign.status === 'planned' ? '🔵' : '⚫'} {campaign.name} ({candidates.filter(c => c.campaignId === campaign.id).length})
-                </option>
-              ))}
-            </select>
+          {/* Actions et vue */}
+          <div className="flex items-center gap-3">
+            {/* Toggle vue Kanban/Liste/Planning/Paiements */}
+            <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+              <button
+                onClick={() => setDisplayMode('kanban')}
+                className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 ${
+                  displayMode === 'kanban' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+                title="Vue Kanban"
+              >
+                <LayoutGrid size={16} />
+                Kanban
+              </button>
+              <button
+                onClick={() => setDisplayMode('list')}
+                className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
+                  displayMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+                title="Vue Liste"
+              >
+                <List size={16} />
+                Liste
+              </button>
+              <button
+                onClick={() => setDisplayMode('planning')}
+                className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
+                  displayMode === 'planning' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+                title="Planning RDV"
+              >
+                <Calendar size={16} />
+                Planning
+              </button>
+              <button
+                onClick={() => setDisplayMode('payments')}
+                className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
+                  displayMode === 'payments' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+                title="Suivi Paiements"
+              >
+                <DollarSign size={16} />
+                Paiements
+              </button>
+            </div>
+
+            {/* Column picker pour Kanban */}
+            {displayMode === 'kanban' && (
+              <div className="relative">
+                <button
+                  onClick={() => setShowColumnPicker(!showColumnPicker)}
+                  className="flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm"
+                  title="Colonnes"
+                >
+                  <Eye size={16} className="text-gray-600" />
+                  Colonnes
+                </button>
+                {showColumnPicker && (
+                  <div className="absolute right-0 top-full mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-64 z-50">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-semibold text-gray-900">Afficher les colonnes</span>
+                      <button
+                        onClick={() => setShowColumnPicker(false)}
+                        className="text-gray-400 hover:text-gray-600"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                    <div className="space-y-2 max-h-96 overflow-y-auto">
+                      {pipelineStages.map(stage => {
+                        const isHidden = hiddenColumns.includes(stage.id);
+                        return (
+                          <label key={stage.id} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
+                            <input
+                              type="checkbox"
+                              checked={!isHidden}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setHiddenColumns(hiddenColumns.filter(id => id !== stage.id));
+                                } else {
+                                  setHiddenColumns([...hiddenColumns, stage.id]);
+                                }
+                              }}
+                              className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                            />
+                            <span className="text-sm text-gray-700">{stage.label}</span>
+                            <span className="ml-auto text-xs text-gray-500">
+                              ({getCandidatesByStage(stage.id).length})
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <div className="mt-3 pt-3 border-t border-gray-200">
+                      <button
+                        onClick={() => setHiddenColumns([])}
+                        className="text-xs text-indigo-600 hover:text-indigo-700 font-medium"
+                      >
+                        Tout afficher
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Actions */}
             <div className="flex items-center gap-2">
@@ -2616,15 +3005,14 @@ export default function Admissions() {
                 title="Envoyer les tests Moodle"
               >
                 <Send size={16} />
-                Envoi tests
               </button>
 
               <button
                 onClick={() => setShowCSVImport(true)}
                 className="flex items-center gap-1.5 px-3 py-2 bg-gray-600 text-white text-sm rounded-lg hover:bg-gray-700 transition-colors"
+                title="Import CSV"
               >
                 <Upload size={16} />
-                Import CSV
               </button>
 
               <button
@@ -2633,15 +3021,14 @@ export default function Admissions() {
                 title="Synchroniser depuis Airtable"
               >
                 <RefreshCw size={16} />
-                Sync Airtable
               </button>
 
               <button
                 onClick={() => setShowAddModal(true)}
                 className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white text-sm rounded-lg hover:bg-emerald-700 transition-colors"
+                title="Nouveau candidat"
               >
                 <Plus size={16} />
-                Nouveau
               </button>
 
               <button
@@ -2655,87 +3042,120 @@ export default function Admissions() {
           </div>
         </div>
 
-        {/* Filtres secondaires - deuxième ligne */}
-        <div className="bg-white border-b border-gray-200 px-4 py-2 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-              <input
-                type="text"
-                placeholder="Rechercher..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-64 pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              />
+        {/* Filtres et recherche */}
+        <div className="border-t border-gray-200 px-4 py-2">
+          <div className="flex items-center justify-between gap-3">
+            {/* Recherche et filtres principaux */}
+            <div className="flex items-center gap-2 flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                <input
+                  type="text"
+                  placeholder="Rechercher..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-64 pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                />
+              </div>
+
+              {/* Filtre campagne */}
+              <select
+                value={viewMode}
+                onChange={(e) => setViewMode(e.target.value)}
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                <option value="all">📊 Toutes les campagnes ({stats.total})</option>
+                {campaigns.map(campaign => (
+                  <option key={campaign.id} value={campaign.id}>
+                    {campaign.status === 'active' ? '🟢' : campaign.status === 'planned' ? '🔵' : '⚫'} {campaign.name} ({candidates.filter(c => c.campaignId === campaign.id).length})
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={filterProgram}
+                onChange={(e) => setFilterProgram(e.target.value)}
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                <option value="all">Tous les programmes</option>
+                {PROGRAMS.map(p => (
+                  <option key={p.id} value={p.id}>{p.label}</option>
+                ))}
+              </select>
             </div>
-            <select
-              value={filterProgram}
-              onChange={(e) => setFilterProgram(e.target.value)}
-              className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+
+            {/* Bouton filtres avancés */}
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm border rounded-lg transition-colors ${
+                showFilters ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+              }`}
             >
-              <option value="all">Tous les programmes</option>
-              {PROGRAMS.map(p => (
-                <option key={p.id} value={p.id}>{p.label}</option>
-              ))}
-            </select>
-            <select
-              value={filterSource}
-              onChange={(e) => setFilterSource(e.target.value)}
-              className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-            >
-              <option value="all">Toutes les sources</option>
-              {SOURCES.map(s => (
-                <option key={s.id} value={s.id}>{s.icon} {s.label}</option>
-              ))}
-            </select>
+              <Filter size={16} />
+              Filtres
+              {(filterSource !== 'all' || filterDecision !== 'all' || filterGender !== 'all' || filterCountry !== 'all' || filterAge !== 'all') && (
+                <span className="ml-1 px-1.5 py-0.5 bg-indigo-600 text-white text-xs rounded-full">
+                  {[filterSource, filterDecision, filterGender, filterCountry, filterAge].filter(f => f !== 'all').length}
+                </span>
+              )}
+            </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Toggle vue */}
-            <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
-              <button
-                onClick={() => setDisplayMode('kanban')}
-                  className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 ${
-                    displayMode === 'kanban' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                  title="Vue Kanban"
-                >
-                  <LayoutGrid size={16} />
-                  Kanban
-                </button>
-                <button
-                  onClick={() => setDisplayMode('list')}
-                  className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
-                    displayMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                  title="Vue Liste"
-                >
-                  <List size={16} />
-                  Liste
-                </button>
-                <button
-                  onClick={() => setDisplayMode('planning')}
-                  className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
-                    displayMode === 'planning' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                  title="Planning RDV"
-                >
-                  <Calendar size={16} />
-                  Planning
-                </button>
-                <button
-                  onClick={() => setDisplayMode('payments')}
-                  className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
-                    displayMode === 'payments' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                  title="Suivi Paiements"
-                >
-                  <DollarSign size={16} />
-                  Paiements
-                </button>
-              </div>
+          {/* Filtres avancés - ligne pliable */}
+          {showFilters && (
+            <div className="mt-2 pt-2 border-t border-gray-200 flex flex-wrap items-center gap-2">
+              <select
+                value={filterSource}
+                onChange={(e) => setFilterSource(e.target.value)}
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                <option value="all">Toutes les sources</option>
+                {SOURCES.map(s => (
+                  <option key={s.id} value={s.id}>{s.icon} {s.label}</option>
+                ))}
+              </select>
+              <select
+                value={filterDecision}
+                onChange={(e) => setFilterDecision(e.target.value)}
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                <option value="all">Toutes les décisions</option>
+                <option value="Admis">Admis</option>
+                <option value="Non admis">Non admis</option>
+                <option value="Perdu">Perdu</option>
+              </select>
+              <select
+                value={filterGender}
+                onChange={(e) => setFilterGender(e.target.value)}
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                <option value="all">Tous les genres</option>
+                <option value="Homme">Homme</option>
+                <option value="Femme">Femme</option>
+              </select>
+              <select
+                value={filterCountry}
+                onChange={(e) => setFilterCountry(e.target.value)}
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                <option value="all">Tous les pays</option>
+                {[...new Set(candidates.map(c => c.country).filter(Boolean))].sort().map(country => (
+                  <option key={country} value={country}>{country}</option>
+                ))}
+              </select>
+              <select
+                value={filterAge}
+                onChange={(e) => setFilterAge(e.target.value)}
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              >
+                <option value="all">Tous les âges</option>
+                <option value="<20">Moins de 20 ans</option>
+                <option value="20-25">20-25 ans</option>
+                <option value="26-30">26-30 ans</option>
+                <option value=">30">Plus de 30 ans</option>
+              </select>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Alerte compacte - Préinscrits sans test */}
@@ -2763,101 +3183,181 @@ export default function Admissions() {
             </div>
           );
         })()}
+      </div>
 
       {/* Zone Kanban - Plein écran */}
       <div className="flex-1 overflow-hidden p-4">
         {displayMode === 'kanban' && (
           <div className="h-full">
             <div className="flex gap-3 h-full overflow-x-auto pb-4">
-              {pipelineStages.map(stage => (
-                <PipelineColumn
-                  key={stage.id}
-                  stage={stage}
-                  candidates={getCandidatesByStage(stage.id)}
-                  onCardClick={setSelectedCandidate}
-                  onDragStart={handleDragStart}
-                  onDrop={handleDrop}
-                  onSendTest={setTestCandidate}
-                  onScheduleInterview={scheduleInterview}
-                  onSendContract={setContractCandidate}
-                  pipelineStages={pipelineStages}
-                />
-              ))}
+              {pipelineStages
+                .filter(stage => !hiddenColumns.includes(stage.id))
+                .map(stage => (
+                  <PipelineColumn
+                    key={stage.id}
+                    stage={stage}
+                    candidates={getCandidatesByStage(stage.id)}
+                    onCardClick={setSelectedCandidate}
+                    onDragStart={handleDragStart}
+                    onDrop={handleDrop}
+                    onSendTest={setTestCandidate}
+                    onScheduleInterview={scheduleInterview}
+                    onSendContract={setContractCandidate}
+                    pipelineStages={pipelineStages}
+                    onBulkAction={handleBulkAction}
+                  />
+                ))}
             </div>
           </div>
         )}
 
         {/* Vue Liste */}
         {displayMode === 'list' && (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Candidat</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Programme</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Statut</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Source</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Date</th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {filteredCandidates.map(candidate => {
-                  const stage = pipelineStages.find(s => s.id === candidate.status);
-                  const program = PROGRAMS.find(p => p.id === candidate.program);
-                  const source = SOURCES.find(s => s.id === candidate.source);
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col h-full">
+            <div className="flex-1 overflow-auto">
+              <table className="w-full">
+                <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+                  <tr>
+                    <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Candidat</th>
+                    <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Programme</th>
+                    <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Statut</th>
+                    <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Source</th>
+                    <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Date</th>
+                    <th className="px-4 py-2.5 text-left text-xs font-medium text-gray-600 uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {paginatedCandidates.map(candidate => {
+                    const candidateStage = candidate.stage || candidate.status;
+                    const stage = pipelineStages.find(s => s.id === candidateStage);
+                    const program = PROGRAMS.find(p => p.id === candidate.program);
+                    const source = SOURCES.find(s => s.id === candidate.source);
 
-                  return (
-                    <tr
-                      key={candidate.id}
-                      onClick={() => setSelectedCandidate(candidate)}
-                      className="hover:bg-gray-50 cursor-pointer transition-colors"
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
-                            <span className="text-indigo-600 font-semibold text-xs">
-                              {candidate.firstName?.[0]}{candidate.lastName?.[0]}
-                            </span>
+                    return (
+                      <tr
+                        key={candidate._id || candidate.id}
+                        onClick={() => setSelectedCandidate(candidate)}
+                        className="hover:bg-gray-50 cursor-pointer transition-colors"
+                      >
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
+                              <span className="text-indigo-600 font-semibold text-xs">
+                                {candidate.firstName?.[0]}{candidate.lastName?.[0]}
+                              </span>
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-medium text-sm text-gray-900">{candidate.firstName} {candidate.lastName}</p>
+                              <p className="text-xs text-gray-500 truncate">{candidate.email}</p>
+                            </div>
                           </div>
-                          <div className="min-w-0">
-                            <p className="font-medium text-sm text-gray-900">{candidate.firstName} {candidate.lastName}</p>
-                            <p className="text-xs text-gray-500 truncate">{candidate.email}</p>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="text-sm text-gray-900">{program?.label || candidate.program}</span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${stage?.lightColor} ${stage?.textColor}`}>
+                            {stage?.icon} {stage?.label}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="text-sm text-gray-600">{source?.icon} {source?.label}</span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="text-sm text-gray-600">
+                            {new Date(candidate.appliedAt || candidate.createdAt).toLocaleDateString('fr-FR')}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={(e) => { e.stopPropagation(); setSelectedCandidate(candidate); }}
+                              className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors"
+                              title="Voir détails"
+                            >
+                              <Eye size={16} />
+                            </button>
                           </div>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="text-sm text-gray-900">{program?.label || candidate.program}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${stage?.lightColor} ${stage?.textColor}`}>
-                          {stage?.icon} {stage?.label}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="text-sm text-gray-600">{source?.icon} {source?.label}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="text-sm text-gray-600">
-                          {new Date(candidate.appliedAt || candidate.createdAt).toLocaleDateString('fr-FR')}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-1">
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200">
+                <div className="flex items-center gap-4">
+                  <p className="text-sm text-gray-600">
+                    Affichage de <span className="font-medium">{startIndex + 1}</span> à{' '}
+                    <span className="font-medium">{Math.min(endIndex, filteredCandidates.length)}</span> sur{' '}
+                    <span className="font-medium">{filteredCandidates.length}</span> candidats
+                  </p>
+                  <select
+                    value={itemsPerPage}
+                    onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                    className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm"
+                  >
+                    <option value={25}>25 par page</option>
+                    <option value={50}>50 par page</option>
+                    <option value={100}>100 par page</option>
+                    <option value={200}>200 par page</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setCurrentPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+
+                  {/* Page numbers */}
+                  <div className="flex items-center gap-1">
+                    {(() => {
+                      const pages = [];
+                      const maxVisible = 5;
+                      let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+                      let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+                      if (endPage - startPage < maxVisible - 1) {
+                        startPage = Math.max(1, endPage - maxVisible + 1);
+                      }
+
+                      for (let i = startPage; i <= endPage; i++) {
+                        pages.push(
                           <button
-                            onClick={(e) => { e.stopPropagation(); setSelectedCandidate(candidate); }}
-                            className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors"
-                            title="Voir détails"
+                            key={i}
+                            onClick={() => setCurrentPage(i)}
+                            className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
+                              i === currentPage
+                                ? 'bg-indigo-600 text-white'
+                                : 'border border-gray-300 hover:bg-gray-50'
+                            }`}
                           >
-                            <Eye size={16} />
+                            {i}
                           </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        );
+                      }
+
+                      return pages;
+                    })()}
+                  </div>
+
+                  <button
+                    onClick={() => setCurrentPage(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -4510,3 +5010,4 @@ function AnalyticsDashboardModal({ onClose, getConversionRateByStage, getAverage
     </div>
   );
 }
+
