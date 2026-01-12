@@ -25,6 +25,7 @@ jobs:
         port: 22
         source: "app.tar.gz,docker-compose.yml"
         target: "/opt/epitech-app/"
+        debug: true
         
     - name: Deploy on VPS
       uses: appleboy/ssh-action@v1.0.3
