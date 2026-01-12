@@ -17,7 +17,11 @@ jobs:
     - name: Build and save Docker images
       run: |
         docker compose build
+<<<<<<< HEAD
         docker save -o app.tar $(docker compose config --services | xargs -I {} echo "zeno-{}")
+=======
+        docker save zeno-epitech-app zeno-epitech-api zeno-moodle zeno-docuseal > app.tar
+>>>>>>> 4c0f809 (docker save problem solved)
     
     - name: Copy files to VPS
       uses: appleboy/scp-action@v0.1.7
@@ -36,6 +40,10 @@ jobs:
         key: ${{ secrets.VPS_SSH_KEY }}
         script: |
           cd /opt/epitech-app
+<<<<<<< HEAD
           docker load -i app.tar
+=======
+          docker load < app.tar
+>>>>>>> 4c0f809 (docker save problem solved)
           docker compose down
           docker compose up -d
