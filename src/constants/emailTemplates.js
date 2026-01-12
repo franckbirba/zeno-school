@@ -22,7 +22,7 @@ L'équipe Epitech Africa
   {
     id: 'test_invitation',
     name: 'Invitation aux tests',
-    subject: 'Vos tests d'admission Epitech Africa',
+    subject: "Vos tests d'admission Epitech Africa",
     body: `Bonjour {firstName},
 
 Merci pour votre candidature au programme {program} !
@@ -49,7 +49,7 @@ L'équipe Epitech Africa`,
   {
     id: 'test_reminder',
     name: 'Relance - Tests en attente',
-    subject: 'Rappel : Vos tests d'admission vous attendent',
+    subject: "Rappel : Vos tests d'admission vous attendent",
     body: `Bonjour {firstName},
 
 Nous avons remarqué que vous n'avez pas encore complété vos tests d'admission pour le programme {program}.
@@ -89,7 +89,7 @@ L'équipe Epitech Africa`,
   {
     id: 'interview_invitation',
     name: 'Invitation entretien',
-    subject: 'Invitation à votre entretien d'admission',
+    subject: "Invitation à votre entretien d'admission",
     body: `Bonjour {firstName},
 
 Suite à vos excellents résultats aux tests, nous avons le plaisir de vous inviter à un entretien d'admission.
@@ -174,7 +174,7 @@ L'équipe Epitech Africa`,
   {
     id: 'contract_signature',
     name: 'Signature du contrat',
-    subject: 'Contrat d'étude - Signature requise',
+    subject: "Contrat d'étude - Signature requise",
     body: `Bonjour {firstName},
 
 Votre contrat d'étude pour le programme {program} est prêt pour signature.
@@ -199,7 +199,7 @@ L'équipe Epitech Africa`,
   {
     id: 'payment_reminder',
     name: 'Rappel de paiement',
-    subject: 'Rappel : Frais d'inscription',
+    subject: "Rappel : Frais d'inscription",
     body: `Bonjour {firstName},
 
 Nous vous rappelons que les frais d'inscription pour le programme {program} sont à régler avant le {paymentDeadline}.

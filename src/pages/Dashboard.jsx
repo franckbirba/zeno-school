@@ -86,7 +86,7 @@ function QuickActionButton({ icon: Icon, label, color, onClick }) {
   );
 }
 
-function PromotionCard({ promo }) {
+function PromotionCard({ promo, studentCount }) {
   const statusColors = {
     active: 'bg-emerald-100 text-emerald-700',
     inactive: 'bg-gray-100 text-gray-700',
@@ -95,24 +95,26 @@ function PromotionCard({ promo }) {
   return (
     <div className="p-4 rounded-2xl border border-gray-100 hover:shadow-md transition-all">
       <div className="flex items-center justify-between mb-3">
-        <div className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[promo.status]}`}>
-          {promo.status === 'active' ? 'Active' : 'Inactive'}
+        <div className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[promo.status || 'active']}`}>
+          {promo.status === 'active' || !promo.status ? 'Active' : 'Inactive'}
         </div>
-        <span className="text-sm text-gray-500">{promo.students} étudiants</span>
+        <span className="text-sm text-gray-500">{studentCount || promo.enrolled || 0} étudiants</span>
       </div>
       <h4 className="font-semibold text-gray-900">{promo.name}</h4>
       <p className="text-sm text-gray-500">{promo.program}</p>
       <div className="grid grid-cols-3 gap-2 mt-4">
         <div className="text-center p-2 bg-gray-50 rounded-xl">
-          <p className="text-lg font-bold text-primary-600">{promo.gpaAverage.toFixed(2)}</p>
+          <p className="text-lg font-bold text-primary-600">
+            {promo.gpaAverage ? promo.gpaAverage.toFixed(2) : '0.00'}
+          </p>
           <p className="text-xs text-gray-500">GPA moy.</p>
         </div>
         <div className="text-center p-2 bg-gray-50 rounded-xl">
-          <p className="text-lg font-bold text-emerald-600">{promo.attendanceRate}%</p>
+          <p className="text-lg font-bold text-emerald-600">{promo.attendanceRate || 0}%</p>
           <p className="text-xs text-gray-500">Présence</p>
         </div>
         <div className="text-center p-2 bg-gray-50 rounded-xl">
-          <p className="text-lg font-bold text-amber-600">Année {promo.year}</p>
+          <p className="text-lg font-bold text-amber-600">Année {promo.year || new Date().getFullYear()}</p>
           <p className="text-xs text-gray-500">Niveau</p>
         </div>
       </div>
@@ -297,9 +299,16 @@ export default function Dashboard() {
             </button>
           </div>
           <div className="space-y-4">
-            {promotions.map(promo => (
-              <PromotionCard key={promo.id} promo={promo} />
-            ))}
+            {promotions.map(promo => {
+              const studentCount = students.filter(s => s.promotionId === (promo._id || promo.id)).length;
+              return (
+                <PromotionCard
+                  key={promo._id || promo.id}
+                  promo={promo}
+                  studentCount={studentCount}
+                />
+              );
+            })}
           </div>
         </div>
 

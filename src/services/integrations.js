@@ -1,5 +1,5 @@
 // ===== INTEGRATIONS API =====
-// Gestion des intégrations avec Moodle, Coderbyte, Fillout, Airtable, DocuSeal
+// Gestion des intégrations avec Moodle, Coderbyte, Formbricks, Airtable, DocuSeal
 
 import { useIntegrationsStore } from '../store/integrationsStore';
 
@@ -16,9 +16,12 @@ const getAPIConfig = () => {
       baseId: store.airtable.baseId,
       apiKey: store.airtable.apiKey,
     },
-    fillout: {
-      baseUrl: 'https://api.fillout.com/v1',
-      apiKey: store.fillout.apiKey,
+    formbricks: {
+      baseUrl: store.formbricks.baseUrl,
+      email: store.formbricks.email,
+      password: store.formbricks.password,
+      projectId: store.formbricks.projectId,
+      formId: store.formbricks.formId,
     },
     moodle: {
       baseUrl: store.moodle.baseUrl,
@@ -48,64 +51,90 @@ export const API_CONFIG = getAPIConfig();
  * @param {object} filters - Filtres optionnels
  */
 export async function fetchCandidatesFromAirtable(tableId = 'Candidates', filters = {}) {
+  console.log(`[fetchCandidatesFromAirtable] Fetching from table: ${tableId}`);
+
   const API_CONFIG = getAPIConfig();
   const { baseId, apiKey } = API_CONFIG.airtable;
+
+  console.log(`[fetchCandidatesFromAirtable] BaseId: ${baseId}, ApiKey: ${apiKey ? 'present' : 'missing'}`);
 
   if (!baseId || !apiKey) {
     throw new Error('Airtable non configuré. Veuillez configurer les credentials dans Settings.');
   }
 
-  const url = new URL(`${API_CONFIG.airtable.baseUrl}/${baseId}/${tableId}`);
+  // Fetch all pages from Airtable (pagination support)
+  let allRecords = [];
+  let offset = null;
+  let pageCount = 0;
 
-  // Ajouter des filtres si nécessaire
-  if (filters.view) {
-    url.searchParams.append('view', filters.view);
-  }
-  if (filters.filterByFormula) {
-    url.searchParams.append('filterByFormula', filters.filterByFormula);
-  }
+  do {
+    pageCount++;
+    console.log(`[fetchCandidatesFromAirtable] Fetching page ${pageCount}...`);
 
-  const response = await fetch(url, {
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-  });
+    const url = new URL(`${API_CONFIG.airtable.baseUrl}/${baseId}/${tableId}`);
 
-  if (!response.ok) {
-    let errorMessage = `Airtable API error: ${response.status} ${response.statusText}`;
+    // Ajouter des filtres si nécessaire
+    if (filters.view) {
+      url.searchParams.append('view', filters.view);
+    }
+    if (filters.filterByFormula) {
+      url.searchParams.append('filterByFormula', filters.filterByFormula);
+    }
+    if (offset) {
+      url.searchParams.append('offset', offset);
+    }
 
-    try {
-      const errorData = await response.json();
-      if (errorData.error) {
-        errorMessage += ` - ${errorData.error.type}: ${errorData.error.message}`;
+    const response = await fetch(url, {
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    console.log(`[fetchCandidatesFromAirtable] Response status: ${response.status} ${response.statusText}`);
+
+    if (!response.ok) {
+      let errorMessage = `Airtable API error: ${response.status} ${response.statusText}`;
+
+      try {
+        const errorData = await response.json();
+        if (errorData.error) {
+          errorMessage += ` - ${errorData.error.type}: ${errorData.error.message}`;
+        }
+      } catch (e) {
+        // Impossible de parser la réponse d'erreur
       }
-    } catch (e) {
-      // Impossible de parser la réponse d'erreur
+
+      if (response.status === 403) {
+        errorMessage += '\n\n⚠️ Vérifiez que votre Personal Access Token a :\n1. Le scope "data.records:read"\n2. L\'accès à la base ' + baseId;
+      } else if (response.status === 401) {
+        errorMessage += '\n\n⚠️ Token invalide ou expiré. Créez un nouveau token sur airtable.com/create/tokens';
+      } else if (response.status === 404) {
+        errorMessage += '\n\n⚠️ Table "' + tableId + '" introuvable dans la base ' + baseId;
+      }
+
+      throw new Error(errorMessage);
     }
 
-    if (response.status === 403) {
-      errorMessage += '\n\n⚠️ Vérifiez que votre Personal Access Token a :\n1. Le scope "data.records:read"\n2. L\'accès à la base ' + baseId;
-    } else if (response.status === 401) {
-      errorMessage += '\n\n⚠️ Token invalide ou expiré. Créez un nouveau token sur airtable.com/create/tokens';
-    } else if (response.status === 404) {
-      errorMessage += '\n\n⚠️ Table "' + tableId + '" introuvable dans la base ' + baseId;
-    }
+    const data = await response.json();
+    console.log(`[fetchCandidatesFromAirtable] Page ${pageCount} fetched: ${data.records.length} records`);
+    allRecords = allRecords.concat(data.records);
+    offset = data.offset; // Si offset existe, il y a une autre page
 
-    throw new Error(errorMessage);
-  }
+  } while (offset);
 
-  const data = await response.json();
+  console.log(`[fetchCandidatesFromAirtable] Total records fetched: ${allRecords.length}`);
 
   // Mapper les données Airtable vers notre format
-  return data.records.map(record => {
+  return allRecords.map((record, index) => {
     const fields = record.fields;
 
-    // Extraire prénom et nom du champ "Nom" (format: "Prénom NOM")
-    const fullName = fields['Nom'] || '';
-    const nameParts = fullName.trim().split(' ');
-    const lastName = nameParts.length > 0 ? nameParts[nameParts.length - 1] : '';
-    const firstName = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : '';
+    // Extraire prénom: ID student contient "Prénom NOM", Nom contient "NOM"
+    // firstName = ID student - Nom
+    const studentId = (fields['ID student'] || '').trim();
+    const lastName = (fields['Nom'] || '').trim();
+    const firstName = lastName ? studentId.replace(lastName, '').trim() : studentId;
+    const fullName = studentId;
 
     return {
       airtableId: record.id,
@@ -185,43 +214,79 @@ export async function syncCandidateToAirtable(candidate, tableId = 'Candidates')
   return await response.json();
 }
 
-// ===== FILLOUT =====
+// ===== FORMBRICKS =====
 
 /**
- * Récupère les soumissions de formulaire depuis Fillout
- * @param {string} formId - ID du formulaire Fillout
+ * Authentifie et récupère un token JWT Formbricks
  */
-export async function fetchFilloutSubmissions(formId) {
+async function getFormioToken() {
   const API_CONFIG = getAPIConfig();
-  const { apiKey } = API_CONFIG.fillout;
+  const { baseUrl, email, password } = API_CONFIG.formbricks;
 
-  if (!apiKey) {
-    throw new Error('Fillout non configuré.');
+  if (!baseUrl || !email || !password) {
+    throw new Error('Formbricks non configuré.');
   }
 
-  const response = await fetch(`${API_CONFIG.fillout.baseUrl}/forms/${formId}/submissions`, {
+  const response = await fetch(`${baseUrl}/user/login`, {
+    method: 'POST',
     headers: {
-      'Authorization': `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ data: { email, password } }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Formbricks authentication error: ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return data['x-jwt-token'] || data.token;
+}
+
+/**
+ * Récupère les soumissions de formulaire depuis Formbricks
+ * @param {string} formId - ID du formulaire Formbricks (optionnel, utilise la config si non fourni)
+ */
+export async function fetchFormioSubmissions(formId) {
+  const API_CONFIG = getAPIConfig();
+  const { baseUrl, projectId } = API_CONFIG.formbricks;
+  const actualFormId = formId || API_CONFIG.formbricks.formId;
+
+  if (!baseUrl || !actualFormId) {
+    throw new Error('Formbricks non configuré ou formId manquant.');
+  }
+
+  const token = await getFormioToken();
+
+  // Construire l'URL : /project/{projectId}/form/{formId}/submission
+  // Si pas de projectId, utiliser directement /form/{formId}/submission
+  const url = projectId
+    ? `${baseUrl}/project/${projectId}/form/${actualFormId}/submission`
+    : `${baseUrl}/form/${actualFormId}/submission`;
+
+  const response = await fetch(url, {
+    headers: {
+      'x-jwt-token': token,
       'Content-Type': 'application/json',
     },
   });
 
   if (!response.ok) {
-    throw new Error(`Fillout API error: ${response.statusText}`);
+    throw new Error(`Formbricks API error: ${response.statusText}`);
   }
 
-  const data = await response.json();
+  const submissions = await response.json();
 
-  // Mapper vers notre format (adapter selon vos champs Fillout)
-  return data.responses.map(response => ({
-    filloutId: response.submissionId,
-    firstName: response.questions.find(q => q.name === 'firstName')?.value,
-    lastName: response.questions.find(q => q.name === 'lastName')?.value,
-    email: response.questions.find(q => q.name === 'email')?.value,
-    phone: response.questions.find(q => q.name === 'phone')?.value,
-    program: response.questions.find(q => q.name === 'program')?.value,
-    source: 'fillout',
-    appliedAt: response.submittedAt,
+  // Mapper vers notre format (adapter selon vos champs Formbricks)
+  return (Array.isArray(submissions) ? submissions : []).map(submission => ({
+    formbricksId: submission._id,
+    firstName: submission.data?.firstName || submission.data?.prenom,
+    lastName: submission.data?.lastName || submission.data?.nom,
+    email: submission.data?.email,
+    phone: submission.data?.phone || submission.data?.telephone,
+    program: submission.data?.program || submission.data?.programme,
+    source: 'formbricks',
+    appliedAt: submission.created,
   }));
 }
 
@@ -788,8 +853,8 @@ export function configureIntegrations(config) {
   if (config.airtable) {
     API_CONFIG.airtable = { ...API_CONFIG.airtable, ...config.airtable };
   }
-  if (config.fillout) {
-    API_CONFIG.fillout = { ...API_CONFIG.fillout, ...config.fillout };
+  if (config.formbricks) {
+    API_CONFIG.formbricks = { ...API_CONFIG.formbricks, ...config.formbricks };
   }
   if (config.moodle) {
     API_CONFIG.moodle = { ...API_CONFIG.moodle, ...config.moodle };

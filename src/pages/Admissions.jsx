@@ -10,6 +10,7 @@ import TestRemindersButton from '../components/TestRemindersButton';
 import SendTestModal from '../components/SendTestModal';
 import BulkSendTestModal from '../components/BulkSendTestModal';
 import SendContractModal from '../components/SendContractModal';
+import SendEmailModal from '../components/SendEmailModal';
 import PipelineColumn from '../components/PipelineColumn';
 import CandidateCard from '../components/CandidateCard';
 import { ACTION_TYPES, TRIGGER_TYPES, CONTEXT_VARIABLES } from '../services/automations';
@@ -2270,6 +2271,7 @@ export default function Admissions() {
   const [testCandidate, setTestCandidate] = useState(null); // Pour l'envoi de tests Moodle
   const [showBulkSendTests, setShowBulkSendTests] = useState(false); // Modal d'envoi en masse
   const [contractCandidate, setContractCandidate] = useState(null); // Pour l'envoi de contrat DocuSeal
+  const [emailCandidate, setEmailCandidate] = useState(null); // Pour l'envoi d'email Mailchimp
   const [searchQuery, setSearchQuery] = useState('');
   const [filterProgram, setFilterProgram] = useState('all');
   const [filterSource, setFilterSource] = useState('all');
@@ -3203,6 +3205,7 @@ export default function Admissions() {
                     onSendTest={setTestCandidate}
                     onScheduleInterview={scheduleInterview}
                     onSendContract={setContractCandidate}
+                    onSendEmail={setEmailCandidate}
                     pipelineStages={pipelineStages}
                     onBulkAction={handleBulkAction}
                   />
@@ -3624,6 +3627,22 @@ export default function Admissions() {
             });
             console.log('[Contract Sent] Candidate updated to enrolled status');
             setContractCandidate(null);
+          }}
+        />
+      )}
+
+      {emailCandidate && (
+        <SendEmailModal
+          candidate={emailCandidate}
+          onClose={() => setEmailCandidate(null)}
+          onSend={(emailData) => {
+            console.log('[Email Sent] Success:', emailData);
+            // Optionnellement, mettre à jour le candidat pour suivre les emails envoyés
+            updateCandidate(emailCandidate.id, {
+              lastEmailSent: emailData.sentAt,
+              lastEmailTemplate: emailData.templateId,
+            });
+            setEmailCandidate(null);
           }}
         />
       )}

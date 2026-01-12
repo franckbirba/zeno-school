@@ -1,0 +1,261 @@
+import express from 'express';
+import multer from 'multer';
+import Student from '../models/Student.js';
+import Candidate from '../models/Candidate.js';
+
+const router = express.Router();
+
+// Configuration Multer pour upload
+const storage = multer.memoryStorage();
+const upload = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB max
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Type de fichier non autorisé. Utilisez JPG, PNG ou PDF.'));
+    }
+  },
+});
+
+/**
+ * Upload document pour un candidat
+ * POST /api/documents/candidate/:candidateId/upload
+ */
+router.post('/candidate/:candidateId/upload', upload.single('file'), async (req, res) => {
+  try {
+    const { candidateId } = req.params;
+    const { type, name } = req.body;
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({ error: 'Aucun fichier fourni' });
+    }
+
+    if (!type) {
+      return res.status(400).json({ error: 'Type de document requis' });
+    }
+
+    const candidate = await Candidate.findById(candidateId);
+    if (!candidate) {
+      return res.status(404).json({ error: 'Candidat non trouvé' });
+    }
+
+    // Simuler upload S3 (à implémenter avec AWS SDK)
+    const s3Key = `candidates/${candidateId}/${type}/${Date.now()}_${file.originalname}`;
+    const url = `/uploads/${s3Key}`; // URL temporaire
+
+    // Ajouter le document
+    candidate.documents.push({
+      type,
+      name: name || file.originalname,
+      url,
+      s3Key,
+      status: 'pending',
+    });
+
+    await candidate.save();
+
+    // TODO: Envoyer email aux admissions pour validation
+    console.log(`[Documents] Document uploaded for candidate ${candidateId}: ${type}`);
+
+    res.json({
+      success: true,
+      message: 'Document téléversé avec succès',
+      document: candidate.documents[candidate.documents.length - 1],
+    });
+
+  } catch (error) {
+    console.error('[Documents] Upload error:', error);
+    res.status(500).json({ error: 'Erreur lors du téléversement du document' });
+  }
+});
+
+/**
+ * Upload document pour un étudiant
+ * POST /api/documents/student/:studentId/upload
+ */
+router.post('/student/:studentId/upload', upload.single('file'), async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const { type, name } = req.body;
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({ error: 'Aucun fichier fourni' });
+    }
+
+    if (!type) {
+      return res.status(400).json({ error: 'Type de document requis' });
+    }
+
+    const student = await Student.findById(studentId);
+    if (!student) {
+      return res.status(404).json({ error: 'Étudiant non trouvé' });
+    }
+
+    // Simuler upload S3
+    const s3Key = `students/${studentId}/${type}/${Date.now()}_${file.originalname}`;
+    const url = `/uploads/${s3Key}`;
+
+    // Ajouter le document
+    student.documents.push({
+      type,
+      name: name || file.originalname,
+      url,
+      s3Key,
+      status: 'pending',
+    });
+
+    await student.save();
+
+    // TODO: Envoyer email au service scolarité pour validation
+    console.log(`[Documents] Document uploaded for student ${studentId}: ${type}`);
+
+    res.json({
+      success: true,
+      message: 'Document téléversé avec succès',
+      document: student.documents[student.documents.length - 1],
+    });
+
+  } catch (error) {
+    console.error('[Documents] Upload error:', error);
+    res.status(500).json({ error: 'Erreur lors du téléversement du document' });
+  }
+});
+
+/**
+ * Valider un document (candidat)
+ * PUT /api/documents/candidate/:candidateId/:documentId/validate
+ */
+router.put('/candidate/:candidateId/:documentId/validate', async (req, res) => {
+  try {
+    const { candidateId, documentId } = req.params;
+    const { status, rejectionReason, validatedBy } = req.body;
+
+    if (!['approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: 'Statut invalide' });
+    }
+
+    const candidate = await Candidate.findById(candidateId);
+    if (!candidate) {
+      return res.status(404).json({ error: 'Candidat non trouvé' });
+    }
+
+    const doc = candidate.documents.id(documentId);
+    if (!doc) {
+      return res.status(404).json({ error: 'Document non trouvé' });
+    }
+
+    doc.status = status;
+    doc.validatedBy = validatedBy;
+    doc.validatedAt = new Date();
+    if (status === 'rejected' && rejectionReason) {
+      doc.rejectionReason = rejectionReason;
+    }
+
+    await candidate.save();
+
+    // TODO: Envoyer email au candidat pour l'informer
+    console.log(`[Documents] Document ${documentId} validated as ${status}`);
+
+    res.json({
+      success: true,
+      message: `Document ${status === 'approved' ? 'approuvé' : 'rejeté'}`,
+      document: doc,
+    });
+
+  } catch (error) {
+    console.error('[Documents] Validation error:', error);
+    res.status(500).json({ error: 'Erreur lors de la validation du document' });
+  }
+});
+
+/**
+ * Valider un document (étudiant)
+ * PUT /api/documents/student/:studentId/:documentId/validate
+ */
+router.put('/student/:studentId/:documentId/validate', async (req, res) => {
+  try {
+    const { studentId, documentId } = req.params;
+    const { status, rejectionReason, validatedBy } = req.body;
+
+    if (!['approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: 'Statut invalide' });
+    }
+
+    const student = await Student.findById(studentId);
+    if (!student) {
+      return res.status(404).json({ error: 'Étudiant non trouvé' });
+    }
+
+    const doc = student.documents.id(documentId);
+    if (!doc) {
+      return res.status(404).json({ error: 'Document non trouvé' });
+    }
+
+    doc.status = status;
+    doc.validatedBy = validatedBy;
+    doc.validatedAt = new Date();
+    if (status === 'rejected' && rejectionReason) {
+      doc.rejectionReason = rejectionReason;
+    }
+
+    await student.save();
+
+    // TODO: Envoyer email à l'étudiant pour l'informer
+    console.log(`[Documents] Document ${documentId} validated as ${status}`);
+
+    res.json({
+      success: true,
+      message: `Document ${status === 'approved' ? 'approuvé' : 'rejeté'}`,
+      document: doc,
+    });
+
+  } catch (error) {
+    console.error('[Documents] Validation error:', error);
+    res.status(500).json({ error: 'Erreur lors de la validation du document' });
+  }
+});
+
+/**
+ * Récupérer tous les documents en attente de validation
+ * GET /api/documents/pending
+ */
+router.get('/pending', async (req, res) => {
+  try {
+    const candidates = await Candidate.find({
+      'documents.status': 'pending',
+    }).select('firstName lastName email documents');
+
+    const students = await Student.find({
+      'documents.status': 'pending',
+    }).select('firstName lastName email matricule documents');
+
+    const pendingCandidates = candidates.map(c => ({
+      ...c.toObject(),
+      type: 'candidate',
+      documents: c.documents.filter(d => d.status === 'pending'),
+    }));
+
+    const pendingStudents = students.map(s => ({
+      ...s.toObject(),
+      type: 'student',
+      documents: s.documents.filter(d => d.status === 'pending'),
+    }));
+
+    res.json({
+      success: true,
+      pending: [...pendingCandidates, ...pendingStudents],
+      count: pendingCandidates.length + pendingStudents.length,
+    });
+
+  } catch (error) {
+    console.error('[Documents] Get pending error:', error);
+    res.status(500).json({ error: 'Erreur lors de la récupération des documents' });
+  }
+});
+
+export default router;

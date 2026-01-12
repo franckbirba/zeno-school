@@ -1,6 +1,12 @@
 import mongoose from 'mongoose';
 
 const promotionSchema = new mongoose.Schema({
+  code: {
+    type: String,
+    unique: true,
+    sparse: true,
+    index: true,
+  },
   name: {
     type: String,
     required: true,
@@ -36,6 +42,7 @@ const promotionSchema = new mongoose.Schema({
   },
   coordinator: String,
   description: String,
+  airtableTableId: String, // ID de la table Airtable pour l'import de candidats
 }, {
   timestamps: true,
 });

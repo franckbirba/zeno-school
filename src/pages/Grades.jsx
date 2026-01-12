@@ -697,6 +697,11 @@ export default function Grades() {
     return modules.filter(m => m.cursusId === selectedPromo.cursusId);
   }, [modules, filterPromo, promotions]);
 
+  // Calculate rankings (must be before early returns to satisfy hooks rules)
+  const rankings = useMemo(() => {
+    return [...filteredStudents].sort((a, b) => b.gpa - a.gpa);
+  }, [filteredStudents]);
+
   const handleSaveGrades = async (newGrades) => {
     try {
       await Promise.all(newGrades.map(grade => apiAddGrade(grade)));
@@ -750,11 +755,6 @@ export default function Grades() {
     { id: 'rankings', label: 'Classement', icon: Award },
   ];
 
-  // Calculate rankings
-  const rankings = useMemo(() => {
-    return [...filteredStudents].sort((a, b) => b.gpa - a.gpa);
-  }, [filteredStudents]);
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -807,7 +807,7 @@ export default function Grades() {
           >
             <option value="all">Toutes les promotions</option>
             {promotions.map(p => (
-              <option key={p.id} value={p.id}>{p.name}</option>
+              <option key={p._id || p.id} value={p._id || p.id}>{p.name}</option>
             ))}
           </select>
         </div>
@@ -818,7 +818,7 @@ export default function Grades() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredModules.map(module => (
             <ModuleCard
-              key={module.id}
+              key={module._id || module.id}
               module={module}
               grades={validGrades}
               students={filteredStudents}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuthStore } from './store/authStore';
 import { useAppStore } from './store/appStore';
+import { initializeIntegrationsStore } from './store/integrationsStore';
 import { Sidebar, Header } from './components/Layout';
 import { initSecurityProgram } from './utils/initSecurityProgram';
 import { configureIntegrations } from './services/integrations';
@@ -35,8 +36,13 @@ import {
   TemplateBuilder,
   Projects,
   Achievements,
-  DataImport
+  DataImport,
+  FormsManager,
+  DocumentValidation,
+  PedagogicalAnalytics
 } from './pages';
+import CandidateSignup from './pages/CandidateSignup';
+import CandidatePortal from './pages/CandidatePortal';
 
 const MODULE_LABELS = {
   dashboard: 'Tableau de bord',
@@ -68,6 +74,9 @@ const MODULE_LABELS = {
   settings: 'Paramètres',
   'integrations-settings': 'Intégrations',
   'data-import': 'Import/Export de Données',
+  'forms-manager': 'Gestion des Formulaires',
+  'document-validation': 'Validation Documents',
+  'pedagogical-analytics': 'Analytics Pédagogiques',
 };
 
 function MainApp() {
@@ -98,6 +107,11 @@ function MainApp() {
         console.error('Erreur de chargement des configurations:', error);
       }
     }
+  }, []);
+
+  // Load integrations from MongoDB on app startup
+  useEffect(() => {
+    initializeIntegrationsStore();
   }, []);
 
   const toggleSection = (sectionId) => {
@@ -174,6 +188,12 @@ function MainApp() {
         return <Achievements />;
       case 'data-import':
         return <DataImport />;
+      case 'forms-manager':
+        return <FormsManager />;
+      case 'document-validation':
+        return <DocumentValidation />;
+      case 'pedagogical-analytics':
+        return <PedagogicalAnalytics />;
       default:
         return (
           <div className="flex items-center justify-center h-96">
@@ -213,12 +233,32 @@ function MainApp() {
 }
 
 function App() {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
 
+  // Vérifier le chemin actuel
+  const currentPath = window.location.pathname;
+
+  // Route pour l'inscription des candidats (accessible sans authentification)
+  if (currentPath === '/signup') {
+    return <CandidateSignup />;
+  }
+
+  // Si non authentifié, afficher la page de connexion
   if (!isAuthenticated) {
     return <Login />;
   }
 
+  // Si authentifié en tant que candidat, rediriger vers le portail candidat
+  if (user?.role === 'candidate') {
+    return <CandidatePortal />;
+  }
+
+  // Si authentifié en tant que student, afficher le portail étudiant
+  if (user?.role === 'student') {
+    return <StudentPortal />;
+  }
+
+  // Sinon, afficher l'application principale (staff/admin)
   return <MainApp />;
 }
 

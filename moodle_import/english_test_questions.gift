@@ -1,0 +1,82 @@
+// English Placement Test - 10 Questions
+// Format: GIFT (Moodle Question Import)
+
+::Q1 Elementary Grammar:: What ___ your name?
+{
+=is
+~are
+~am
+~be
+}
+
+::Q2 Elementary Vocabulary:: I ___ to school every day.
+{
+=go
+~goes
+~going
+~went
+}
+
+::Q3 Pre-Intermediate Tense:: She ___ in Paris for three years.
+{
+~lives
+=has lived
+~is living
+~lived
+}
+
+::Q4 Pre-Intermediate Vocabulary:: The meeting was ___ because the manager was sick.
+{
+~prolonged
+=postponed
+~promoted
+~proposed
+}
+
+::Q5 Intermediate Conditional:: If I ___ more time, I would learn Spanish.
+{
+~have
+~will have
+=had
+~would have
+}
+
+::Q6 Intermediate Phrasal Verb:: The project was ___ due to lack of funding.
+{
+~put up
+~put on
+=put off
+~put down
+}
+
+::Q7 Upper-Intermediate Grammar:: By next year, I ___ here for five years.
+{
+~work
+~am working
+~have worked
+=will have been working
+}
+
+::Q8 Upper-Intermediate Vocabulary:: The company's new policy is ___ to both employees and management.
+{
+~beneficial
+~beneficiary
+=mutually beneficial
+~benefit
+}
+
+::Q9 Advanced Grammar:: ___ the weather, we decided to proceed with the outdoor event.
+{
+~Although
+~Despite of
+=Notwithstanding
+~However
+}
+
+::Q10 Advanced Comprehension:: Which sentence demonstrates correct usage of subjunctive mood?
+{
+~If he was here, he would help us.
+=Were he here, he would help us.
+~If he is here, he would help us.
+~Should he was here, he would help us.
+}

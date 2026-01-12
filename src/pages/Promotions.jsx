@@ -53,7 +53,7 @@ function StatCard({ icon: Icon, label, value, subValue, color }) {
 }
 
 function PromotionCard({ promotion, students, cursus, onView, onEdit, onGeneratePlanning, onResetPlanning, planningEventsCount }) {
-  const promotionStudents = students.filter(s => s.promotionId === promotion.id);
+  const promotionStudents = students.filter(s => s.promotionId === (promotion.code || promotion.id));
   const activeStudents = promotionStudents.filter(s => s.status === 'active');
   const averageCredits = promotionStudents.length > 0
     ? Math.round(promotionStudents.reduce((sum, s) => sum + s.credits, 0) / promotionStudents.length)
@@ -401,7 +401,7 @@ John Doe students +33123456789 john.doe@example.com FR"
 }
 
 function PromotionDetailModal({ promotion, students, cursus, onClose, onEdit, onDelete, onImportStudents }) {
-  const promotionStudents = students.filter(s => s.promotionId === promotion.id);
+  const promotionStudents = students.filter(s => s.promotionId === (promotion.code || promotion.id));
   const promotionCursus = cursus.find(c => c.id === promotion.cursusId);
   const [activeTab, setActiveTab] = useState('overview');
   const [showImportModal, setShowImportModal] = useState(false);
@@ -624,7 +624,7 @@ function PromotionDetailModal({ promotion, students, cursus, onClose, onEdit, on
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {paginatedStudents.map((student, idx) => (
-                      <tr key={student.id} className="hover:bg-gray-50">
+                      <tr key={student._id || student.id} className="hover:bg-gray-50">
                         <td className="py-2.5 px-4 text-sm text-gray-500">
                           {startIndex + idx + 1}
                         </td>
@@ -758,7 +758,8 @@ function AddEditPromotionModal({ promotion, onClose, onSave, cursus }) {
     endDate: promotion?.endDate || '',
     totalCredits: promotion?.totalCredits || 60,
     status: promotion?.status || 'upcoming',
-    cursusId: promotion?.cursusId || ''
+    cursusId: promotion?.cursusId || '',
+    airtableTableId: promotion?.airtableTableId || ''
   });
 
   const handleSubmit = (e) => {
@@ -866,6 +867,22 @@ function AddEditPromotionModal({ promotion, onClose, onSave, cursus }) {
               <option value="active">En cours</option>
               <option value="completed">Terminée</option>
             </select>
+          </div>
+
+          <div className="border-t border-gray-200 pt-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Airtable Table ID (pour l'import de candidats)
+            </label>
+            <input
+              type="text"
+              value={formData.airtableTableId}
+              onChange={(e) => setFormData({...formData, airtableTableId: e.target.value})}
+              placeholder="Ex: tbl0nMwHqrgWB1y0u"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent font-mono text-sm"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              L'ID de la table Airtable contenant les candidats pour cette promotion (optionnel)
+            </p>
           </div>
 
           <div className="flex gap-3 pt-2">
@@ -1152,7 +1169,7 @@ export default function Promotions() {
 
           return (
             <PromotionCard
-              key={promotion.id}
+              key={promotion._id || promotion.id}
               promotion={promotion}
               students={students}
               cursus={cursus}

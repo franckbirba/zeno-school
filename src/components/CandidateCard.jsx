@@ -11,7 +11,7 @@ import {
 import { ADMISSION_STATUS } from '../constants/admissionStatus';
 import { PROGRAMS, SOURCES } from '../constants/admissionsConstants';
 
-export default function CandidateCard({ candidate, onClick, onDragStart, onSendTest, onScheduleInterview, onSendContract, pipelineStages }) {
+export default function CandidateCard({ candidate, onClick, onDragStart, onSendTest, onScheduleInterview, onSendContract, onSendEmail, pipelineStages }) {
   const candidateStage = candidate.stage || candidate.status;
   const stage = pipelineStages.find(s => s.id === candidateStage);
   const getSourceIcon = (source) => SOURCES.find(s => s.id === source)?.icon || '📋';
@@ -146,6 +146,16 @@ export default function CandidateCard({ candidate, onClick, onDragStart, onSendT
           >
             <FileSignature size={12} />
             Contrat
+          </button>
+        )}
+        {/* Bouton email - toujours visible */}
+        {onSendEmail && candidate.email && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onSendEmail(candidate); }}
+            className="flex items-center justify-center gap-1 px-2 py-1.5 bg-blue-600 text-white text-xs rounded-md hover:bg-blue-700 transition-colors"
+            title="Envoyer un email"
+          >
+            <Send size={12} />
           </button>
         )}
         {/* Bouton détails toujours visible */}

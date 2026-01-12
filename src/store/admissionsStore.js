@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import {
   fetchCandidatesFromAirtable,
   syncCandidateToAirtable,
-  fetchFilloutSubmissions,
+  fetchFormioSubmissions,
   createMoodleUser,
   enrollCandidateInMoodleQuiz,
   getMoodleQuizGrade,
@@ -435,22 +435,22 @@ export const useAdmissionsStore = create(
     }
   },
 
-  // Sync from Fillout
-  syncFromFillout: async (formId) => {
+  // Sync from Formbricks
+  syncFromFormio: async (formId) => {
     try {
-      const filloutSubmissions = await fetchFilloutSubmissions(formId);
+      const formbricksSubmissions = await fetchFormioSubmissions(formId);
 
-      filloutSubmissions.forEach(submission => {
-        const existing = get().candidates.find(c => c.filloutId === submission.filloutId);
+      formbricksSubmissions.forEach(submission => {
+        const existing = get().candidates.find(c => c.formbricksId === submission.formbricksId);
 
         if (!existing) {
           get().addCandidate(submission);
         }
       });
 
-      return filloutSubmissions.length;
+      return formbricksSubmissions.length;
     } catch (error) {
-      console.error('Fillout sync error:', error);
+      console.error('Formbricks sync error:', error);
       throw error;
     }
   },
@@ -1654,7 +1654,17 @@ export const useAdmissionsStore = create(
 }),
     {
       name: 'epitech-admissions-storage',
-      version: 2, // Incrémenté pour forcer la réinitialisation après fix des IDs dupliqués
+      version: 3, // Incrémenté après ajout du partialize pour gérer le quota localStorage
+      partialize: (state) => {
+        // Exclure les candidates/applications de la persistance (trop volumineux pour localStorage)
+        // Ils seront re-synchronisés depuis Airtable au chargement
+        const { candidates, applications, people, ...rest } = state;
+
+        console.log('[admissionsStore] Persisting state WITHOUT candidates to avoid localStorage quota');
+        console.log(`[admissionsStore] Excluded ${candidates?.length || 0} candidates, ${applications?.length || 0} applications, ${people?.length || 0} people`);
+
+        return rest;
+      },
     }
   )
 );

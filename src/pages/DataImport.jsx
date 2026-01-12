@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import {
   Upload, Download, Database, Users, GraduationCap, Calendar,
   DollarSign, CheckCircle, AlertCircle, FileText, BookOpen,
-  Briefcase, Award, Building, UserPlus, X, Loader, Info
+  Briefcase, Award, Building, UserPlus, X, Loader, Info, XCircle
 } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
+import apiService from '../services/apiService';
 
 /**
  * DataImport - Comprehensive bulk import/export hub for all entities
@@ -23,19 +24,17 @@ export default function DataImport() {
       label: 'Étudiants',
       color: 'blue',
       fields: [
-        { key: 'studentId', label: 'ID Étudiant', required: true },
-        { key: 'firstName', label: 'Prénom', required: true },
-        { key: 'lastName', label: 'Nom', required: true },
-        { key: 'email', label: 'Email', required: true },
-        { key: 'phone', label: 'Téléphone', required: false },
-        { key: 'dateOfBirth', label: 'Date de naissance (YYYY-MM-DD)', required: false },
-        { key: 'gender', label: 'Genre (M/F/Other)', required: false },
-        { key: 'promotionId', label: 'ID Promotion', required: true },
-        { key: 'enrollmentDate', label: 'Date d\'inscription (YYYY-MM-DD)', required: true },
-        { key: 'status', label: 'Statut (active/suspended/graduated)', required: true },
-        { key: 'address', label: 'Adresse', required: false },
-        { key: 'city', label: 'Ville', required: false },
-        { key: 'country', label: 'Pays', required: false },
+        { key: 'Login', label: 'Login (ID Étudiant)', required: true },
+        { key: 'Prénom', label: 'Prénom', required: true },
+        { key: 'Nom', label: 'Nom', required: true },
+        { key: 'Mail perso', label: 'Mail perso', required: true },
+        { key: 'Tel Port', label: 'Tel Port', required: false },
+        { key: 'Date de naissance', label: 'Date de naissance', required: false },
+        { key: 'Programme', label: 'Programme (ex: Bachelor, Coding)', required: true },
+        { key: "Ville d'étude", label: "Ville d'étude (ex: Cotonou, Abidjan)", required: true },
+        { key: 'Première année', label: 'Première année (format: 2018/2019)', required: true },
+        { key: 'Date de création', label: 'Date de création', required: false },
+        { key: "Statut ADM Fin d'année", label: "Statut ADM", required: false },
       ],
       parser: parseStudents,
     },
@@ -59,6 +58,7 @@ export default function DataImport() {
       icon: BookOpen,
       label: 'Notes',
       color: 'green',
+      description: '⚡ Supporte les exports Epitech Tesseract! Les fichiers avec colonnes "login, grade, instance" seront importés automatiquement.',
       fields: [
         { key: 'studentId', label: 'ID Étudiant', required: true },
         { key: 'moduleId', label: 'ID Module', required: true },
@@ -194,11 +194,16 @@ export default function DataImport() {
         const text = e.target.result;
         const parsed = await currentEntity.parser(text, store);
 
-        if (parsed.errors.length > 0) {
+        const hasErrors = parsed.errors.length > 0;
+        const hasSkipped = parsed.skipped && parsed.skipped.length > 0;
+
+        if (hasErrors || hasSkipped) {
           setResult({
-            success: false,
-            message: 'Erreurs détectées',
+            success: parsed.imported.length > 0,
+            message: hasErrors ? 'Import partiel avec erreurs' : 'Import complété avec doublons ignorés',
             errors: parsed.errors,
+            rejected: parsed.rejected || [],
+            skipped: parsed.skipped || [],
             imported: parsed.imported.length,
           });
         } else {
@@ -365,23 +370,79 @@ export default function DataImport() {
                     {result.message}
                   </h3>
 
-                  {result.errors && result.errors.length > 0 && (
-                    <div className="mt-3">
-                      <p className="text-sm font-medium text-red-900 mb-2">
-                        Erreurs détectées :
+                  {result.imported > 0 && (
+                    <p className="text-sm mt-2 text-gray-700 flex items-center gap-2">
+                      <CheckCircle size={16} className="text-green-600" />
+                      {result.imported} enregistrement(s) importé(s) avec succès
+                    </p>
+                  )}
+
+                  {result.skipped && result.skipped.length > 0 && (
+                    <div className="mt-4">
+                      <p className="text-sm font-medium text-yellow-900 mb-2 flex items-center gap-2">
+                        <Info size={16} />
+                        {result.skipped.length} doublon(s) ignoré(s)
                       </p>
-                      <ul className="text-sm text-red-700 space-y-1 max-h-40 overflow-y-auto">
-                        {result.errors.map((error, i) => (
-                          <li key={i}>• {error}</li>
-                        ))}
-                      </ul>
+                      <div className="bg-yellow-50 rounded-lg border border-yellow-200 p-3 max-h-40 overflow-y-auto">
+                        <ul className="text-sm text-yellow-800 space-y-1">
+                          {result.skipped.map((skip, i) => (
+                            <li key={i}>• {skip.student} - {skip.reason}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
                   )}
 
-                  {result.imported > 0 && (
-                    <p className="text-sm mt-2 text-gray-700">
-                      {result.imported} enregistrement(s) importé(s)
-                    </p>
+                  {result.rejected && result.rejected.length > 0 && (
+                    <div className="mt-4">
+                      <p className="text-sm font-medium text-red-900 mb-2 flex items-center gap-2">
+                        <XCircle size={16} />
+                        {result.rejected.length} ligne(s) rejetée(s)
+                      </p>
+                      <div className="bg-white rounded-lg border border-red-200 overflow-hidden mt-2">
+                        <div className="overflow-x-auto max-h-80 overflow-y-auto">
+                          <table className="min-w-full divide-y divide-red-200">
+                            <thead className="bg-red-100 sticky top-0">
+                              <tr>
+                                <th className="px-3 py-2 text-left text-xs font-semibold text-red-900">
+                                  Ligne
+                                </th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold text-red-900">
+                                  Données
+                                </th>
+                                <th className="px-3 py-2 text-left text-xs font-semibold text-red-900">
+                                  Motif(s) du rejet
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-red-100">
+                              {result.rejected.map((rejected, i) => (
+                                <tr key={i} className="hover:bg-red-50">
+                                  <td className="px-3 py-2 text-sm font-medium text-red-900 whitespace-nowrap">
+                                    {rejected.line}
+                                  </td>
+                                  <td className="px-3 py-2 text-xs text-gray-700">
+                                    <div className="max-w-md truncate">
+                                      {Object.entries(rejected.data)
+                                        .filter(([k, v]) => v)
+                                        .map(([k, v]) => `${k}: ${v}`)
+                                        .join(' | ')}
+                                    </div>
+                                  </td>
+                                  <td className="px-3 py-2 text-sm text-red-700">
+                                    <ul className="list-disc list-inside space-y-1">
+                                      {rejected.errors.map((err, j) => (
+                                        <li key={j}>{err}</li>
+                                      ))}
+                                    </ul>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
                   )}
                 </div>
                 <button
@@ -390,6 +451,17 @@ export default function DataImport() {
                 >
                   <X size={20} />
                 </button>
+              </div>
+            </div>
+          )}
+
+          {/* Special note for grades with Epitech Tesseract support */}
+          {activeTab === 'grades' && currentEntity.description && (
+            <div className="bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-xl p-4 flex gap-3">
+              <Info className="text-emerald-600 flex-shrink-0" size={20} />
+              <div className="text-sm">
+                <p className="font-medium text-emerald-900 mb-1">Import Simplifié</p>
+                <p className="text-emerald-700">{currentEntity.description}</p>
               </div>
             </div>
           )}
@@ -431,11 +503,15 @@ function parseCSV(text) {
     throw new Error('Le fichier CSV doit contenir au moins une ligne de données');
   }
 
-  const headers = lines[0].split(',').map(h => h.trim());
+  // Detect separator: semicolon (;) or comma (,)
+  const firstLine = lines[0];
+  const separator = firstLine.includes(';') ? ';' : ',';
+
+  const headers = firstLine.split(separator).map(h => h.trim().replace(/^\uFEFF/, '')); // Remove BOM
   const rows = [];
 
   for (let i = 1; i < lines.length; i++) {
-    const values = lines[i].split(',').map(v => v.trim());
+    const values = lines[i].split(separator).map(v => v.trim());
     if (values.length !== headers.length) continue;
 
     const row = {};
@@ -448,75 +524,648 @@ function parseCSV(text) {
   return { headers, rows };
 }
 
-function parseStudents(text, store) {
+async function parseStudents(text, store) {
   const { headers, rows } = parseCSV(text);
   const errors = [];
   const imported = [];
+  const rejected = [];
 
-  // Check required fields
-  const required = ['studentId', 'firstName', 'lastName', 'email', 'promotionId', 'enrollmentDate', 'status'];
-  const missing = required.filter(f => !headers.includes(f));
+  // Required columns from the actual CSV
+  const required = {
+    studentId: 'Login',
+    firstName: 'Prénom',
+    lastName: 'Nom',
+    email: 'Mail perso',
+    phone: 'Tel Port',
+    dateOfBirth: 'Date de naissance',
+    programme: 'Programme',
+    city: "Ville d'étude",
+    academicYear: 'Année', // Current academic year (e.g., "2025/2026")
+    firstYear: 'Première année',
+    enrollmentDate: 'Date de création',
+    status: 'Statut ADM Fin d\'année',
+  };
+
+  // Optional columns for extended data
+  const optional = {
+    gender: 'Civilité',
+    nationality: 'Nationalité',
+    birthCity: 'Ville de naissance',
+    country: 'Pays',
+    address: 'Adresse1',
+    section: 'Section',
+    scholarship: 'Boursier',
+    scholarshipAmount: 'Montant bourse',
+    scholarshipInstitution: 'Institution ayant attribué la bourse',
+    dismissalReason: 'Raison de démission',
+    dismissalDate: 'Date de démission',
+    decisionCC: 'Décision CC',
+    pedagogicalStatus: 'Statut péda',
+    afterEpitech: 'Après Epitech',
+    occupation: "Type d'occupation",
+    domain: 'Domaine expertise',
+    sector: "Secteur d'activité",
+    income: 'Revenu',
+    contractType: 'Type de contrat',
+    exitProfile: 'Profil_sortie',
+  };
+
+  // Check if all required columns exist
+  const missing = Object.values(required).filter(col => !headers.includes(col));
   if (missing.length > 0) {
-    throw new Error(`Colonnes manquantes : ${missing.join(', ')}`);
+    throw new Error(`Colonnes manquantes : ${missing.join(', ')}. Colonnes trouvées: ${headers.join(', ')}`);
   }
+
+  // Collect unique promotions to create: Map<promotionId, {program, city, year}>
+  const promotionsToCreate = new Map();
+
+  // Group rows by student (matricule) to preserve academic history
+  const studentsByMatricule = new Map();
 
   rows.forEach((row, idx) => {
     const lineNum = idx + 2;
+    const rowErrors = [];
+
+    // Extract values from CSV columns
+    const studentId = row[required.studentId];
+    const firstName = row[required.firstName];
+    const lastName = row[required.lastName];
+    const email = row[required.email];
+    const phone = row[required.phone];
+    const dateOfBirth = row[required.dateOfBirth];
+    const programme = row[required.programme];
+    const city = row[required.city];
+    const academicYear = row[required.academicYear]; // Current year (2025/2026)
+    const firstYear = row[required.firstYear]; // First enrollment year (2018/2019)
+    const enrollmentDate = row[required.enrollmentDate];
+    const statusRaw = row[required.status];
+
+    // Extract optional fields
+    const genderRaw = row[optional.gender] || '';
+    const nationality = row[optional.nationality] || '';
+    const birthCity = row[optional.birthCity] || '';
+    const country = row[optional.country] || '';
+    const address = row[optional.address] || '';
+    const section = row[optional.section] || '';
+
+    // Debug: Log first 3 sections
+    if (idx < 3) {
+      console.log(`Row ${idx + 2}: section="${section}", academicYear="${academicYear}"`);
+    }
+
+    const scholarshipRaw = row[optional.scholarship] || '';
+    const scholarshipAmount = row[optional.scholarshipAmount] || '0';
+    const scholarshipInstitution = row[optional.scholarshipInstitution] || '';
+    const dismissalReason = row[optional.dismissalReason] || '';
+    const dismissalDate = row[optional.dismissalDate] || '';
+    const decisionCC = row[optional.decisionCC] || '';
+    const pedagogicalStatus = row[optional.pedagogicalStatus] || '';
+    const afterEpitech = row[optional.afterEpitech] || '';
+    const occupation = row[optional.occupation] || '';
+    const domain = row[optional.domain] || '';
+    const sector = row[optional.sector] || '';
+    const incomeRaw = row[optional.income] || '0';
+    const contractType = row[optional.contractType] || '';
+    const exitProfile = row[optional.exitProfile] || '';
 
     // Validate required fields
-    for (const field of required) {
-      if (!row[field]) {
-        errors.push(`Ligne ${lineNum}: ${field} requis`);
-        return;
+    if (!studentId) rowErrors.push('Login manquant');
+    if (!firstName) rowErrors.push('Prénom manquant');
+    if (!lastName) rowErrors.push('Nom manquant');
+    if (!email) rowErrors.push('Email manquant');
+    if (!programme) rowErrors.push('Programme manquant');
+    if (!city) rowErrors.push('Ville d\'étude manquante');
+    if (!firstYear) rowErrors.push('Première année manquante');
+
+    // Validate email
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      rowErrors.push('Email invalide');
+    }
+
+    // Map "Statut ADM Fin d'année" from French to English
+    let status = 'active'; // Default
+    if (statusRaw) {
+      const statusLower = statusRaw.toLowerCase();
+      if (statusLower.includes('inscrit')) {
+        status = 'active';
+      } else if (statusLower.includes('diplômé') || statusLower.includes('diplomé')) {
+        status = 'graduated';
+      } else if (statusLower.includes('mobilité') || statusLower.includes('mobilite')) {
+        status = 'inactive'; // Parti en mobilité (autre campus)
+      } else if (statusLower.includes('exclu')) {
+        status = 'dismissed'; // Exclu
+      } else if (statusLower.includes('abdandon') || statusLower.includes('abandon') || statusLower.includes('démission')) {
+        status = 'dismissed'; // Abandon ou démission
+      } else if (statusLower.includes('sortie') || statusLower.includes('sorti')) {
+        status = 'inactive';
+      } else if (statusLower.includes('suspendu')) {
+        status = 'suspended';
+      }
+      // If it's something else (like a date or unknown value), keep as 'active'
+    }
+
+    // Extract year from "Première année" (format: 2018/2019 → 2018)
+    let startYear = null;
+    let startMonth = null;
+    if (firstYear) {
+      const yearMatch = firstYear.match(/^(\d{4})/);
+      if (yearMatch) {
+        startYear = parseInt(yearMatch[1]);
+      } else {
+        rowErrors.push('Format de "Première année" invalide (attendu: YYYY/YYYY)');
       }
     }
 
-    // Validate email
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) {
-      errors.push(`Ligne ${lineNum}: Email invalide`);
+    // For CODING programs, extract month from enrollmentDate
+    const isCoding = programme && programme.toLowerCase().includes('coding');
+    if (isCoding && enrollmentDate) {
+      // Extract month from enrollmentDate (format: DD/MM/YYYY or YYYY-MM-DD)
+      const dateMatch = enrollmentDate.match(/(?:\d{2}\/)?(\d{2})\/\d{4}|^\d{4}-(\d{2})-\d{2}$/);
+      if (dateMatch) {
+        startMonth = dateMatch[1] || dateMatch[2]; // "01" to "12"
+      }
+    }
+
+    // If errors, add to rejected list
+    if (rowErrors.length > 0) {
+      rejected.push({
+        line: lineNum,
+        data: row,
+        errors: rowErrors,
+      });
+      errors.push(`Ligne ${lineNum}: ${rowErrors.join(', ')}`);
       return;
     }
 
-    // Validate status
-    if (!['active', 'suspended', 'graduated'].includes(row.status)) {
-      errors.push(`Ligne ${lineNum}: Statut invalide (doit être active, suspended ou graduated)`);
-      return;
+    // Generate promotion ID based on FIRST YEAR (not current academic year)
+    // DO NOT include section (level) in promotionId - section is the year level (PGE 1, PGE 2, etc.)
+    // For CODING: CODING_CITY_YEAR_MONTH (ex: CODING_CTN_2023_09)
+    // For others: PROGRAM_CITY_YEAR (ex: BACHELOR_CTN_2018)
+    const programClean = programme.toUpperCase().replace(/\s+/g, '_');
+    const cityClean = city.toUpperCase().replace(/\s+/g, '_');
+    const promotionId = isCoding && startMonth
+      ? `${programClean}_${cityClean}_${startYear}_${startMonth}`
+      : `${programClean}_${cityClean}_${startYear}`;
+
+    // Track promotion for auto-creation
+    if (!promotionsToCreate.has(promotionId)) {
+      // Format month name for display (if applicable)
+      const monthNames = ['JAN', 'FEV', 'MAR', 'AVR', 'MAI', 'JUN', 'JUL', 'AOU', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const displayName = isCoding && startMonth
+        ? `${programme} ${city} ${monthNames[parseInt(startMonth) - 1]} ${startYear}`
+        : `${programme} ${city} ${startYear}`;
+
+      promotionsToCreate.set(promotionId, {
+        code: promotionId,
+        name: displayName,
+        program: programme,
+        city: city,
+        year: startYear,
+      });
     }
 
     // Create student object
-    const student = {
-      id: row.studentId,
-      firstName: row.firstName,
-      lastName: row.lastName,
-      email: row.email,
-      phone: row.phone || '',
-      dateOfBirth: row.dateOfBirth || '',
-      gender: row.gender || '',
-      promotionId: row.promotionId,
-      enrollmentDate: row.enrollmentDate,
-      status: row.status,
-      address: row.address || '',
-      city: row.city || '',
-      country: row.country || '',
-      avatar: `https://ui-avatars.com/api/?name=${row.firstName}+${row.lastName}&background=random`,
-      photo: null,
-    };
+    const displayName = isCoding && startMonth
+      ? `${programme} ${city} ${startMonth}/${startYear}`
+      : `${programme} ${city} ${startYear}`;
 
-    imported.push(student);
+    // Convert date from DD/MM/YYYY to YYYY-MM-DD
+    let birthDateFormatted = null;
+    if (dateOfBirth) {
+      const dateMatch = dateOfBirth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (dateMatch) {
+        const [_, day, month, year] = dateMatch;
+        birthDateFormatted = `${year}-${month}-${day}`;
+      }
+    }
+
+    // Process gender (Civilité: M/M./Mme./Mlle./F → M/F)
+    let gender = '';
+    if (genderRaw) {
+      const genderLower = genderRaw.toLowerCase().trim();
+      // Check for female first (Mme, Mlle, F)
+      if (genderLower.includes('mme') || genderLower.includes('mlle') || genderLower === 'f') {
+        gender = 'F';
+      }
+      // Then check for male (M, M. but not Mme/Mlle)
+      else if ((genderLower === 'm' || genderLower === 'm.') && !genderLower.includes('mme') && !genderLower.includes('mlle')) {
+        gender = 'M';
+      }
+    }
+
+    // Process scholarship
+    const hasScholarship = scholarshipRaw && (scholarshipRaw.toLowerCase() === 'oui' || scholarshipRaw.toLowerCase() === 'yes');
+    const scholarshipAmountNum = parseFloat(scholarshipAmount.replace(/\s/g, '').replace(',', '.')) || 0;
+
+    // Process dismissal date
+    let dismissalDateFormatted = null;
+    if (dismissalDate) {
+      const dateMatch = dismissalDate.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (dateMatch) {
+        const [_, day, month, year] = dateMatch;
+        dismissalDateFormatted = `${year}-${month}-${day}`;
+      }
+    }
+
+    // Process income
+    const income = parseFloat(incomeRaw.replace(/\s/g, '').replace(',', '.')) || 0;
+
+    // Calculate yearLevel from section (PGE 1 → 1, PGE 2 → 2, etc.)
+    let yearLevel = 1;
+    if (section) {
+      const levelMatch = section.match(/(\d+)/);
+      if (levelMatch) {
+        yearLevel = parseInt(levelMatch[1], 10);
+      }
+    }
+
+    // Group by matricule for academic history
+    if (!studentsByMatricule.has(studentId)) {
+      studentsByMatricule.set(studentId, {
+        baseInfo: {
+          matricule: studentId,
+          firstName: firstName,
+          lastName: lastName,
+          email: email,
+          phone: (phone && phone.trim()) || 'N/A',
+          birthDate: birthDateFormatted || null,
+          birthCity: birthCity,
+          city: city,
+          country: country,
+          address: address,
+          nationality: nationality,
+          gender: gender,
+          // Use the first promotion as the student's current promotion
+          promotionId: promotionId,
+          promoName: displayName,
+          section: section,
+          status: status,
+          // Scholarship data
+          scholarship: {
+            hasScholarship: hasScholarship,
+            amount: scholarshipAmountNum,
+            institution: scholarshipInstitution,
+          },
+          // Dismissal data
+          dismissal: {
+            date: dismissalDateFormatted,
+            reason: dismissalReason,
+          },
+        },
+        academicYears: [],
+      });
+    }
+
+    // Add this year's academic record to the student's history
+    const studentData = studentsByMatricule.get(studentId);
+    studentData.academicYears.push({
+      matricule: studentId,
+      academicYear: academicYear, // Current academic year "2025/2026" format
+      yearLevel: yearLevel, // Extracted from section (1, 2, 3, etc.)
+      promotionId: promotionId,
+      promotionName: displayName,
+      section: section,
+      program: programme,
+      city: city,
+      status: status,
+      pedagogicalStatus: pedagogicalStatus,
+      decision: decisionCC,
+      // After Epitech data (for graduated students)
+      afterEpitech: {
+        situation: occupation,
+        domain: domain,
+        sector: sector,
+        income: income,
+        contractType: contractType,
+        exitProfile: exitProfile,
+      },
+    });
+
+    imported.push({ matricule: studentId, year: academicYear });
   });
 
-  // Add to store if no errors
-  if (errors.length === 0) {
-    store.students.push(...imported);
+  // Save to database via API if validation passed
+  if (errors.length === 0 && imported.length > 0) {
+    try {
+      // Step 1: Create promotions if they don't exist
+      const existingPromotions = await apiService.getPromotions();
+      const existingPromoCodes = new Set(existingPromotions.map(p => p.code || p.name));
+
+      for (const [promoId, promoData] of promotionsToCreate) {
+        if (!existingPromoCodes.has(promoId)) {
+          try {
+            // Calculate start and end dates based on year
+            const startDate = new Date(promoData.year, 8, 1); // September 1st
+            const endDate = new Date(promoData.year + 3, 5, 30); // June 30th, 3 years later
+
+            await apiService.createPromotion({
+              code: promoData.code,
+              name: promoData.name,
+              year: promoData.year,
+              program: promoData.program,
+              startDate: startDate.toISOString().split('T')[0],
+              endDate: endDate.toISOString().split('T')[0],
+              status: 'active',
+            });
+          } catch (err) {
+            console.warn(`Promotion ${promoId} création ignorée:`, err.message);
+          }
+        }
+      }
+
+      // Step 2: Import students (unique by matricule) and academic records
+      const importResults = [];
+      const skipped = [];
+      const createdStudents = new Map(); // Map<matricule, studentId from DB>
+
+      // First, check if students exist and create/update accordingly
+      for (const [matricule, studentRecord] of studentsByMatricule) {
+        try {
+          // Determine the student's CURRENT status based on the LATEST academic year
+          // Sort academic years to get the most recent one
+          const sortedYears = [...studentRecord.academicYears].sort((a, b) => {
+            const yearA = parseInt(a.academicYear.split('/')[0]);
+            const yearB = parseInt(b.academicYear.split('/')[0]);
+            return yearB - yearA; // Most recent first
+          });
+
+          const latestYear = sortedYears[0];
+          const totalYears = sortedYears.length;
+          const program = latestYear.program || '';
+
+          // Determine final status based on academic history
+          let finalStatus = 'active';
+
+          // Priority 1: Check "Statut ADM Fin d'année" from latest year (most authoritative)
+          if (latestYear.status) {
+            finalStatus = latestYear.status; // already mapped from CSV
+          }
+
+          // Priority 2: Check "Décision CC" from latest year
+          if (latestYear.decision) {
+            const decisionLower = latestYear.decision.toLowerCase();
+            if (decisionLower.includes('diplômé') || decisionLower.includes('diplomé')) {
+              finalStatus = 'graduated';
+            } else if (decisionLower.includes('démission') || decisionLower.includes('abandon')) {
+              finalStatus = 'dismissed';
+            } else if (decisionLower.includes('suspendu')) {
+              finalStatus = 'suspended';
+            } else if (decisionLower.includes('actif') || decisionLower.includes('admis')) {
+              // Keep as active or check if graduated based on completion
+            }
+          }
+
+          // Priority 3: Check "Statut péda" from latest year
+          if (latestYear.pedagogicalStatus) {
+            const pedagoLower = latestYear.pedagogicalStatus.toLowerCase();
+            if (pedagoLower.includes('diplômé') || pedagoLower.includes('diplomé')) {
+              finalStatus = 'graduated';
+            } else if (pedagoLower.includes('démission')) {
+              finalStatus = 'dismissed';
+            } else if (pedagoLower.includes('suspendu')) {
+              finalStatus = 'suspended';
+            }
+          }
+
+          // Logic based on number of years:
+          // Bachelor/Master expected duration
+          const programLower = program.toLowerCase();
+          let expectedYears = 3; // Default Bachelor
+          if (programLower.includes('master')) {
+            expectedYears = 2;
+          } else if (programLower.includes('msc')) {
+            expectedYears = 2;
+          } else if (programLower.includes('coding')) {
+            expectedYears = 1; // Coding bootcamp
+          }
+
+          // If student has completed expected years and no negative decision, mark as graduated
+          if (totalYears >= expectedYears && finalStatus === 'active') {
+            // Automatically graduate if they completed the expected duration
+            finalStatus = 'graduated';
+          }
+
+          // Also check if last year has explicit "Admis" or positive decision
+          if (finalStatus === 'active' && latestYear.decision) {
+            const decisionLower = latestYear.decision.toLowerCase();
+            if (decisionLower.includes('admis') || decisionLower.includes('validé') || decisionLower.includes('diplôme')) {
+              finalStatus = 'graduated';
+            }
+          }
+
+          // If student has fewer years than expected and it's been more than 1 year since last record
+          // Consider them as inactive/dismissed (unless already marked)
+          const lastYearNum = parseInt(latestYear.academicYear.split('/')[0]);
+          const currentYear = new Date().getFullYear();
+          if (totalYears < expectedYears && (currentYear - lastYearNum) > 1 && finalStatus === 'active') {
+            // They stopped before completing - likely dismissed or inactive
+            if (studentRecord.baseInfo.dismissal?.reason) {
+              finalStatus = 'dismissed';
+            } else {
+              finalStatus = 'inactive';
+            }
+          }
+
+          // Update the student's status with the final determined status
+          studentRecord.baseInfo.status = finalStatus;
+
+          // Check if student already exists
+          const existingStudents = await apiService.getStudents({ matricule });
+
+          if (existingStudents && existingStudents.length > 0) {
+            // Student exists - update with more complete data
+            const existing = existingStudents[0];
+            createdStudents.set(matricule, existing._id);
+
+            // Merge data: keep existing non-empty fields, update with new non-empty fields
+            // DON'T update matricule or email (unique indexes)
+            const updatedData = {};
+            for (const [key, value] of Object.entries(studentRecord.baseInfo)) {
+              // Skip unique fields that can't be changed
+              if (key === 'matricule' || key === 'email' || key === '_id') continue;
+
+              // Update if new value is more complete (not empty/null/N/A)
+              if (value && value !== 'N/A' && value !== '') {
+                updatedData[key] = value;
+              }
+            }
+
+            // Only update if there's something to update
+            if (Object.keys(updatedData).length > 0) {
+              await apiService.updateStudent(existing._id, updatedData);
+            }
+
+            skipped.push({
+              student: `${studentRecord.baseInfo.firstName} ${studentRecord.baseInfo.lastName}`,
+              reason: 'Étudiant existant mis à jour',
+            });
+          } else {
+            // Student doesn't exist - create new
+            try {
+              const createdStudent = await apiService.createStudent(studentRecord.baseInfo);
+              createdStudents.set(matricule, createdStudent._id);
+              importResults.push({ matricule, type: 'student' });
+            } catch (createError) {
+              // If creation fails due to duplicate, try to fetch the existing student
+              if (createError.message && createError.message.includes('duplicate')) {
+                const retryExisting = await apiService.getStudents({ email: studentRecord.baseInfo.email });
+                if (retryExisting && retryExisting.length > 0) {
+                  createdStudents.set(matricule, retryExisting[0]._id);
+                  console.warn(`Student ${matricule} already exists, using existing ID`);
+                } else {
+                  throw createError; // Re-throw if it's a different error
+                }
+              } else {
+                throw createError;
+              }
+            }
+          }
+        } catch (err) {
+          const errorMsg = err.message || String(err);
+          console.warn(`Import error for ${studentRecord.baseInfo.firstName} ${studentRecord.baseInfo.lastName}:`, errorMsg);
+          errors.push(`${studentRecord.baseInfo.firstName} ${studentRecord.baseInfo.lastName}: ${errorMsg}`);
+          rejected.push({
+            line: 'N/A',
+            data: studentRecord.baseInfo,
+            errors: [errorMsg],
+          });
+        }
+      }
+
+      // Step 3: Create academic records for each year
+      const allAcademicRecords = [];
+      for (const [matricule, studentRecord] of studentsByMatricule) {
+        const studentId = createdStudents.get(matricule);
+        if (!studentId) continue; // Skip if student creation failed
+
+        // Calculate year level for each academic year
+        studentRecord.academicYears.sort((a, b) => a.academicYear.localeCompare(b.academicYear));
+
+        for (let i = 0; i < studentRecord.academicYears.length; i++) {
+          const yearData = studentRecord.academicYears[i];
+          const isLastYear = (i === studentRecord.academicYears.length - 1);
+
+          // Determine status for this specific academic year
+          let yearStatus = 'active';
+
+          // Priority 1: Check "Statut ADM Fin d'année" from yearData (most authoritative)
+          if (yearData.status) {
+            yearStatus = yearData.status; // already mapped from CSV
+          }
+
+          // Priority 2: Check "Décision CC" for this year
+          if (yearData.decision) {
+            const decisionLower = yearData.decision.toLowerCase();
+            if (decisionLower.includes('diplômé') || decisionLower.includes('diplomé')) {
+              yearStatus = 'graduated';
+            } else if (decisionLower.includes('passe') || decisionLower.includes('passé')) {
+              // Si "Passe" et que c'est la dernière année du cursus → diplômé
+              if (isLastYear) {
+                const section = yearData.section || '';
+                const program = yearData.program || '';
+                // Bachelor = 3 ans (PGE 3), MSc Pro = 2 ans (MSc Pro 2)
+                if ((program.includes('Bachelor') && section.includes('PGE 3')) ||
+                    (program.includes('MSc') && section.includes('MSc Pro 2')) ||
+                    (yearData.yearLevel >= 3 && program.includes('Bachelor')) ||
+                    (yearData.yearLevel >= 2 && program.includes('MSc'))) {
+                  yearStatus = 'graduated';
+                }
+              }
+            } else if (decisionLower.includes('démission') || decisionLower.includes('abandon')) {
+              yearStatus = 'dismissed';
+            } else if (decisionLower.includes('suspendu')) {
+              yearStatus = 'suspended';
+            } else if (decisionLower.includes('redoublement')) {
+              yearStatus = 'active'; // Repeating year
+            }
+          }
+
+          // Priority 3: Check "Statut péda" for this year
+          if (yearData.pedagogicalStatus) {
+            const pedagoLower = yearData.pedagogicalStatus.toLowerCase();
+            if (pedagoLower.includes('diplômé') || pedagoLower.includes('diplomé')) {
+              yearStatus = 'graduated';
+            } else if (pedagoLower.includes('démission')) {
+              yearStatus = 'dismissed';
+            } else if (pedagoLower.includes('suspendu')) {
+              yearStatus = 'suspended';
+            }
+          }
+
+          allAcademicRecords.push({
+            studentId: studentId,
+            matricule: matricule,
+            academicYear: yearData.academicYear,
+            yearLevel: yearData.yearLevel || (i + 1), // Use yearLevel from CSV or fallback
+            promotionId: yearData.promotionId,
+            promotionName: yearData.promotionName,
+            section: yearData.section || null,
+            program: yearData.program,
+            city: yearData.city,
+            status: yearStatus,
+            pedagogicalStatus: yearData.pedagogicalStatus || null,
+            decision: yearData.decision || null,
+            afterEpitech: yearData.afterEpitech || null,
+          });
+        }
+      }
+
+      // Bulk insert academic records
+      if (allAcademicRecords.length > 0) {
+        // Debug: Log first 3 academic records to verify section is included
+        console.log('📋 First 3 academic records:', allAcademicRecords.slice(0, 3).map(r => ({
+          matricule: r.matricule,
+          academicYear: r.academicYear,
+          section: r.section,
+          program: r.program,
+          status: r.status
+        })));
+
+        try {
+          const recordsResult = await apiService.bulkCreateAcademicRecords(allAcademicRecords);
+          console.log(`✅ Created ${recordsResult.inserted} academic records`);
+
+          // Add to import results
+          for (let i = 0; i < recordsResult.inserted; i++) {
+            importResults.push({ type: 'academic_record' });
+          }
+
+          // Handle partial success (some records already exist)
+          if (recordsResult.errors && recordsResult.errors.length > 0) {
+            for (const error of recordsResult.errors) {
+              if (error.code === 11000) {
+                skipped.push({
+                  student: 'Enregistrement académique',
+                  reason: 'Doublon (année déjà enregistrée)',
+                });
+              }
+            }
+          }
+        } catch (err) {
+          console.error('Error creating academic records:', err);
+          errors.push(`Erreur lors de la création des enregistrements académiques: ${err.message}`);
+        }
+      }
+
+      return {
+        imported: importResults,
+        errors,
+        rejected,
+        skipped: skipped.length > 0 ? skipped : undefined
+      };
+    } catch (err) {
+      throw new Error(`Erreur d'import: ${err.message}`);
+    }
   }
 
-  return { imported, errors };
+  return { imported: [], errors, rejected };
 }
 
 function parsePromotions(text, store) {
   const { headers, rows } = parseCSV(text);
   const errors = [];
   const imported = [];
+  const rejected = [];
 
   const required = ['id', 'name', 'year', 'program', 'startDate', 'endDate', 'status'];
   const missing = required.filter(f => !headers.includes(f));
@@ -526,16 +1175,25 @@ function parsePromotions(text, store) {
 
   rows.forEach((row, idx) => {
     const lineNum = idx + 2;
+    const rowErrors = [];
 
     for (const field of required) {
       if (!row[field]) {
-        errors.push(`Ligne ${lineNum}: ${field} requis`);
-        return;
+        rowErrors.push(`${field} manquant`);
       }
     }
 
-    if (!['upcoming', 'active', 'completed'].includes(row.status)) {
-      errors.push(`Ligne ${lineNum}: Statut invalide`);
+    if (row.status && !['upcoming', 'active', 'completed'].includes(row.status)) {
+      rowErrors.push('Statut invalide (doit être upcoming, active ou completed)');
+    }
+
+    if (rowErrors.length > 0) {
+      rejected.push({
+        line: lineNum,
+        data: row,
+        errors: rowErrors,
+      });
+      errors.push(`Ligne ${lineNum}: ${rowErrors.join(', ')}`);
       return;
     }
 
@@ -558,33 +1216,90 @@ function parsePromotions(text, store) {
     store.promotions.push(...imported);
   }
 
-  return { imported, errors };
+  return { imported, errors, rejected };
 }
 
-function parseGrades(text, store) {
-  const { headers, rows } = parseCSV(text);
+async function parseGrades(text, store) {
+  // Check if this is an Epitech tesseract export (has login, grade, instance columns)
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim());
+
+  const isEpitechExport = headers.includes('login') && headers.includes('grade') && headers.includes('instance');
+
+  if (isEpitechExport) {
+    // Use the API import endpoint for Epitech exports
+    const moduleId = prompt('Entrez l\'ID du module (ex: G-CPE-101):');
+    const moduleName = prompt('Entrez le nom du module:');
+    const promotionId = prompt('Entrez l\'ID de la promotion:');
+    const academicYear = prompt('Entrez l\'année académique (ex: 2024-2025):');
+
+    if (!moduleId || !promotionId) {
+      throw new Error('Module ID et Promotion ID sont requis');
+    }
+
+    try {
+      const response = await fetch('http://localhost:3001/api/grades/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          csvContent: text,
+          moduleId,
+          moduleName,
+          moduleCode: moduleId,
+          promotionId,
+          academicYear,
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Import failed');
+      }
+
+      const result = await response.json();
+      return {
+        imported: result.details.imported,
+        errors: result.details.errors.map(e => `${e.record}: ${e.error}`),
+      };
+    } catch (error) {
+      throw new Error(`Erreur d'import: ${error.message}`);
+    }
+  }
+
+  // Otherwise, use the simple format
+  const { headers: csvHeaders, rows } = parseCSV(text);
   const errors = [];
   const imported = [];
+  const rejected = [];
 
   const required = ['studentId', 'moduleId', 'type', 'name', 'grade', 'date'];
-  const missing = required.filter(f => !headers.includes(f));
+  const missing = required.filter(f => !csvHeaders.includes(f));
   if (missing.length > 0) {
     throw new Error(`Colonnes manquantes : ${missing.join(', ')}`);
   }
 
   rows.forEach((row, idx) => {
     const lineNum = idx + 2;
+    const rowErrors = [];
 
     for (const field of required) {
       if (!row[field]) {
-        errors.push(`Ligne ${lineNum}: ${field} requis`);
-        return;
+        rowErrors.push(`${field} manquant`);
       }
     }
 
     const grade = parseFloat(row.grade);
-    if (isNaN(grade) || grade < 0 || grade > 20) {
-      errors.push(`Ligne ${lineNum}: Note invalide (doit être entre 0 et 20)`);
+    if (row.grade && (isNaN(grade) || grade < 0 || grade > 20)) {
+      rowErrors.push('Note invalide (doit être entre 0 et 20)');
+    }
+
+    if (rowErrors.length > 0) {
+      rejected.push({
+        line: lineNum,
+        data: row,
+        errors: rowErrors,
+      });
+      errors.push(`Ligne ${lineNum}: ${rowErrors.join(', ')}`);
       return;
     }
 
@@ -607,13 +1322,14 @@ function parseGrades(text, store) {
     store.grades.push(...imported);
   }
 
-  return { imported, errors };
+  return { imported, errors, rejected };
 }
 
 function parseAttendance(text, store) {
   const { headers, rows } = parseCSV(text);
   const errors = [];
   const imported = [];
+  const rejected = [];
 
   const required = ['studentId', 'date', 'status'];
   const missing = required.filter(f => !headers.includes(f));
@@ -623,16 +1339,25 @@ function parseAttendance(text, store) {
 
   rows.forEach((row, idx) => {
     const lineNum = idx + 2;
+    const rowErrors = [];
 
     for (const field of required) {
       if (!row[field]) {
-        errors.push(`Ligne ${lineNum}: ${field} requis`);
-        return;
+        rowErrors.push(`${field} manquant`);
       }
     }
 
-    if (!['present', 'absent', 'late', 'excused'].includes(row.status)) {
-      errors.push(`Ligne ${lineNum}: Statut invalide`);
+    if (row.status && !['present', 'absent', 'late', 'excused'].includes(row.status)) {
+      rowErrors.push('Statut invalide (doit être present, absent, late ou excused)');
+    }
+
+    if (rowErrors.length > 0) {
+      rejected.push({
+        line: lineNum,
+        data: row,
+        errors: rowErrors,
+      });
+      errors.push(`Ligne ${lineNum}: ${rowErrors.join(', ')}`);
       return;
     }
 
@@ -653,13 +1378,14 @@ function parseAttendance(text, store) {
     store.attendance.push(...imported);
   }
 
-  return { imported, errors };
+  return { imported, errors, rejected };
 }
 
 function parsePayments(text, store) {
   const { headers, rows } = parseCSV(text);
   const errors = [];
   const imported = [];
+  const rejected = [];
 
   const required = ['studentId', 'amount', 'type', 'method', 'status', 'date'];
   const missing = required.filter(f => !headers.includes(f));
@@ -669,17 +1395,26 @@ function parsePayments(text, store) {
 
   rows.forEach((row, idx) => {
     const lineNum = idx + 2;
+    const rowErrors = [];
 
     for (const field of required) {
       if (!row[field]) {
-        errors.push(`Ligne ${lineNum}: ${field} requis`);
-        return;
+        rowErrors.push(`${field} manquant`);
       }
     }
 
     const amount = parseFloat(row.amount);
-    if (isNaN(amount) || amount <= 0) {
-      errors.push(`Ligne ${lineNum}: Montant invalide`);
+    if (row.amount && (isNaN(amount) || amount <= 0)) {
+      rowErrors.push('Montant invalide (doit être un nombre positif)');
+    }
+
+    if (rowErrors.length > 0) {
+      rejected.push({
+        line: lineNum,
+        data: row,
+        errors: rowErrors,
+      });
+      errors.push(`Ligne ${lineNum}: ${rowErrors.join(', ')}`);
       return;
     }
 
@@ -702,13 +1437,14 @@ function parsePayments(text, store) {
     store.payments.push(...imported);
   }
 
-  return { imported, errors };
+  return { imported, errors, rejected };
 }
 
 function parseTeachers(text, store) {
   const { headers, rows } = parseCSV(text);
   const errors = [];
   const imported = [];
+  const rejected = [];
 
   const required = ['id', 'firstName', 'lastName', 'email', 'type', 'status'];
   const missing = required.filter(f => !headers.includes(f));
@@ -718,16 +1454,25 @@ function parseTeachers(text, store) {
 
   rows.forEach((row, idx) => {
     const lineNum = idx + 2;
+    const rowErrors = [];
 
     for (const field of required) {
       if (!row[field]) {
-        errors.push(`Ligne ${lineNum}: ${field} requis`);
-        return;
+        rowErrors.push(`${field} manquant`);
       }
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) {
-      errors.push(`Ligne ${lineNum}: Email invalide`);
+    if (row.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) {
+      rowErrors.push('Email invalide');
+    }
+
+    if (rowErrors.length > 0) {
+      rejected.push({
+        line: lineNum,
+        data: row,
+        errors: rowErrors,
+      });
+      errors.push(`Ligne ${lineNum}: ${rowErrors.join(', ')}`);
       return;
     }
 
@@ -750,13 +1495,14 @@ function parseTeachers(text, store) {
     store.teachers.push(...imported);
   }
 
-  return { imported, errors };
+  return { imported, errors, rejected };
 }
 
 function parseEvents(text, store) {
   const { headers, rows } = parseCSV(text);
   const errors = [];
   const imported = [];
+  const rejected = [];
 
   const required = ['title', 'type', 'date'];
   const missing = required.filter(f => !headers.includes(f));
@@ -766,12 +1512,22 @@ function parseEvents(text, store) {
 
   rows.forEach((row, idx) => {
     const lineNum = idx + 2;
+    const rowErrors = [];
 
     for (const field of required) {
       if (!row[field]) {
-        errors.push(`Ligne ${lineNum}: ${field} requis`);
-        return;
+        rowErrors.push(`${field} manquant`);
       }
+    }
+
+    if (rowErrors.length > 0) {
+      rejected.push({
+        line: lineNum,
+        data: row,
+        errors: rowErrors,
+      });
+      errors.push(`Ligne ${lineNum}: ${rowErrors.join(', ')}`);
+      return;
     }
 
     const event = {
@@ -794,5 +1550,5 @@ function parseEvents(text, store) {
     store.events.push(...imported);
   }
 
-  return { imported, errors };
+  return { imported, errors, rejected };
 }

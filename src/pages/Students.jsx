@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import {
   Search, Filter, Plus, Download, Eye, Edit2, MoreVertical,
   GraduationCap, Mail, Phone, MapPin, Calendar, DollarSign,
-  TrendingUp, Award, AlertTriangle, CheckCircle, X, ChevronRight, Target
+  TrendingUp, Award, AlertTriangle, CheckCircle, X, ChevronRight, Target,
+  BookOpen, ExternalLink
 } from 'lucide-react';
 import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 import { exportStudentsToExcel } from '../utils/exportUtils';
+import PedagogicalRecord from './PedagogicalRecord';
 
 function StatusBadge({ status }) {
   const styles = {
@@ -272,7 +274,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                   >
                     <option value="">Sélectionner une promotion</option>
                     {promotions.map(p => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
+                      <option key={p._id || p.id} value={p._id || p.id}>{p.name}</option>
                     ))}
                   </select>
                 </div>
@@ -402,6 +404,7 @@ function StudentDetailModal({ student, onClose, onEdit }) {
   const tabs = [
     { id: 'overview', label: 'Vue d\'ensemble', icon: Eye },
     { id: 'projects', label: 'Projets', icon: Target, count: studentProjects.length },
+    { id: 'pedagogical', label: 'Carnet Pédagogique', icon: BookOpen },
   ];
 
   return (
@@ -671,6 +674,15 @@ function StudentDetailModal({ student, onClose, onEdit }) {
               )}
             </div>
           )}
+
+          {activeTab === 'pedagogical' && (
+            <div>
+              <PedagogicalRecord
+                studentId={student._id || student.id}
+                studentName={`${student.firstName} ${student.lastName}`}
+              />
+            </div>
+          )}
         </div>
 
         {/* Footer */}
@@ -682,6 +694,19 @@ function StudentDetailModal({ student, onClose, onEdit }) {
             Fermer
           </button>
           <div className="flex gap-2">
+            {student.candidateId && (
+              <button
+                onClick={() => {
+                  // TODO: Navigate to CRM page with candidate pre-selected
+                  console.log('View CRM record:', student.candidateId);
+                }}
+                className="px-4 py-2 bg-violet-100 text-violet-700 rounded-xl font-medium hover:bg-violet-200 transition-colors flex items-center gap-2"
+                title="Voir la fiche CRM de ce candidat"
+              >
+                <ExternalLink size={16} />
+                Voir CRM
+              </button>
+            )}
             <button
               onClick={onEdit}
               className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors"
@@ -855,7 +880,7 @@ export default function Students() {
           >
             <option value="all">Toutes les promotions</option>
             {promotions.map(p => (
-              <option key={p.id} value={p.id}>{p.name}</option>
+              <option key={p._id || p.id} value={p._id || p.id}>{p.name}</option>
             ))}
           </select>
           <select
@@ -937,7 +962,7 @@ export default function Students() {
               <tbody className="divide-y divide-gray-100">
                 {paginatedStudents.map(student => (
                   <StudentRow
-                    key={student.id}
+                    key={student._id || student.id}
                     student={student}
                     onClick={setSelectedStudent}
                   />
@@ -955,7 +980,7 @@ export default function Students() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {paginatedStudents.map(student => (
             <StudentCard
-              key={student.id}
+              key={student._id || student.id}
               student={student}
               onClick={setSelectedStudent}
             />

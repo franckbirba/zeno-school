@@ -5,7 +5,7 @@ import {
   ChevronDown, ChevronRight, UserCircle, Heart, Package,
   Users2, Network, BarChart3, LogOut, Zap, UserCheck, CalendarClock,
   GanttChartSquare, Target, FileEdit, Plug, FileText, MessageSquare, Mail,
-  Trophy, UserCog, Database
+  Trophy, UserCog, Database, CheckCircle
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 
@@ -55,6 +55,7 @@ const MODULES = [
       { id: 'crm', label: 'Contacts', icon: Users },
       { id: 'documents', label: 'Documents & Templates', icon: FileText },
       { id: 'template-builder', label: 'PDF Template Builder', icon: FileEdit },
+      { id: 'document-validation', label: 'Validation Documents', icon: CheckCircle },
     ]
   },
   {
@@ -92,10 +93,22 @@ const MODULES = [
     color: 'slate',
   },
   {
+    id: 'pedagogical-analytics',
+    label: 'Analytics Pédago',
+    icon: BarChart3,
+    color: 'indigo',
+  },
+  {
     id: 'data-import',
     label: 'Import/Export',
     icon: Database,
     color: 'cyan',
+  },
+  {
+    id: 'forms-manager',
+    label: 'Formulaires',
+    icon: FileText,
+    color: 'purple',
   },
   {
     id: 'settings',

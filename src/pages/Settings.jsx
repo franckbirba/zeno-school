@@ -2,7 +2,9 @@ import React, { useState, useRef } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useAppStore } from '../store/appStore';
 import { validateCurriculumData, importCurriculumToStore, exportCurriculumFromStore } from '../utils/importCurriculum';
+import { exportAllData, importAllData, clearAllData } from '../utils/dataManager';
 import IntegrationsSettings from '../components/IntegrationsSettings';
+import MigrationPanel from '../components/MigrationPanel';
 import {
   Settings as SettingsIcon,
   Users,
@@ -49,6 +51,7 @@ const TABS = [
   { id: 'users', label: 'Utilisateurs', icon: Users },
   { id: 'roles', label: 'Rôles & Permissions', icon: Shield },
   { id: 'integrations', label: 'Intégrations', icon: Plug },
+  { id: 'migration', label: 'Migration MongoDB', icon: Database },
   { id: 'import-export', label: 'Import / Export', icon: FileJson },
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'appearance', label: 'Apparence', icon: Palette },
@@ -525,10 +528,29 @@ function AppearanceTab() {
 function ImportExportTab() {
   const store = useAppStore();
   const fileInputRef = useRef(null);
+  const dataImportRef = useRef(null);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
   const [importError, setImportError] = useState(null);
   const [selectedCursusForExport, setSelectedCursusForExport] = useState('');
+  const [dataImportSuccess, setDataImportSuccess] = useState(false);
+
+  // Import/Export de toutes les données (localStorage)
+  const handleDataImport = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      await importAllData(file);
+      setDataImportSuccess(true);
+      setTimeout(() => {
+        alert('✅ Données importées avec succès ! La page va se recharger.');
+        window.location.reload();
+      }, 500);
+    } catch (error) {
+      alert(`❌ Erreur d'import: ${error.message}`);
+    }
+  };
 
   const handleFileSelect = async (event) => {
     const file = event.target.files?.[0];
@@ -598,6 +620,68 @@ function ImportExportTab() {
         <p className="text-primary-100">
           Importez des cursus complets au format JSON ou exportez vos cursus existants
         </p>
+      </div>
+
+      {/* Sauvegarde Complète des Données */}
+      <div className="bg-white rounded-2xl border border-gray-100 p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-violet-100 rounded-xl flex items-center justify-center">
+            <Database size={20} className="text-violet-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-gray-900">Sauvegarde Complète</h3>
+            <p className="text-sm text-gray-500">Exportez ou importez toutes les données de l'application (comptes, configs, formulaires)</p>
+          </div>
+        </div>
+
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
+          <div className="flex items-start gap-3">
+            <AlertCircle size={20} className="text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="text-sm text-amber-800">
+              <p className="font-semibold mb-1">Synchronisation entre navigateurs</p>
+              <p>Les données sont stockées localement dans votre navigateur. Utilisez cette fonction pour synchroniser vos configurations entre Chrome, Safari, etc.</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <button
+            onClick={exportAllData}
+            className="flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-medium transition-colors"
+          >
+            <Download size={18} />
+            Exporter toutes les données
+          </button>
+
+          <label className="flex items-center justify-center gap-2 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-medium transition-colors cursor-pointer">
+            <Upload size={18} />
+            Importer les données
+            <input
+              type="file"
+              ref={dataImportRef}
+              accept=".json"
+              onChange={handleDataImport}
+              className="hidden"
+            />
+          </label>
+
+          <button
+            onClick={clearAllData}
+            className="flex items-center justify-center gap-2 px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium transition-colors"
+          >
+            <Trash2 size={18} />
+            Effacer toutes les données
+          </button>
+        </div>
+
+        {dataImportSuccess && (
+          <div className="mt-4 bg-green-50 border border-green-200 rounded-xl p-4">
+            <div className="flex items-center gap-2 text-green-800">
+              <CheckCircle size={20} />
+              <span className="font-medium">Import réussi ! La page va se recharger...</span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Import Section */}
@@ -902,6 +986,8 @@ export default function Settings() {
         return <RolesTab />;
       case 'integrations':
         return <IntegrationsSettings />;
+      case 'migration':
+        return <MigrationPanel />;
       case 'import-export':
         return <ImportExportTab />;
       case 'notifications':

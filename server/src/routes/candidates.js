@@ -73,7 +73,20 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE candidate
+// DELETE all candidates
+router.delete('/', async (req, res) => {
+  try {
+    const result = await Candidate.deleteMany({});
+    res.json({
+      message: `${result.deletedCount} candidate(s) deleted successfully`,
+      deletedCount: result.deletedCount
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// DELETE candidate by ID
 router.delete('/:id', async (req, res) => {
   try {
     const candidate = await Candidate.findByIdAndDelete(req.params.id);

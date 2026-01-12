@@ -27,6 +27,7 @@ export default function PipelineColumn({
   onSendTest,
   onScheduleInterview,
   onSendContract,
+  onSendEmail,
   pipelineStages,
   onBulkAction,
 }) {
@@ -264,6 +265,7 @@ export default function PipelineColumn({
               onSendTest={onSendTest}
               onScheduleInterview={onScheduleInterview}
               onSendContract={onSendContract}
+              onSendEmail={onSendEmail}
               pipelineStages={pipelineStages}
             />
           ))

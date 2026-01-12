@@ -26,14 +26,22 @@ const candidateSchema = new mongoose.Schema({
   country: String,
   stage: {
     type: String,
-    enum: ['lead', 'prospect', 'applicant', 'test', 'interview', 'offer', 'inscrit', 'rejected', 'abandoned'],
+    enum: ['lead', 'preregistered', 'tests_sent', 'tests_passed', 'tests_failed', 'interview', 'admitted', 'enrolled', 'rejected'],
     default: 'lead',
   },
+  gender: String,
+  age: Number,
+  previousSchool: String,
+  englishLevel: String,
+  decision: String,
+  intake: String, // e.g. '2025-mars', '2025-sept', '2026-mars'
+  contactId: String, // ID unique pour regrouper plusieurs candidatures d'une même personne
   source: {
     type: String,
     enum: ['website', 'referral', 'event', 'social', 'partner', 'other'],
   },
-  program: String,
+  program: String, // Programme pour CETTE candidature (ex: 'coding-fullstack', 'security', etc.)
+  programs: [String], // Liste de tous les programmes pour lesquels la personne a candidaté
   year: Number,
   score: {
     type: Number,
@@ -77,15 +85,73 @@ const candidateSchema = new mongoose.Schema({
       score: Number,
     },
   ],
-  documents: [
-    {
-      name: String,
-      url: String,
+  documents: [{
+    type: {
       type: String,
-      uploadedAt: { type: Date, default: Date.now },
+      enum: ['id_card', 'birth_certificate', 'photo', 'diploma', 'transcript', 'motivation_letter', 'cv', 'other'],
+      required: true,
     },
-  ],
+    name: String,
+    url: String,
+    s3Key: String,
+    uploadedAt: { type: Date, default: Date.now },
+    status: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'pending',
+    },
+    validatedBy: String,
+    validatedAt: Date,
+    rejectionReason: String,
+  }],
   moodleUserId: String,
+  // Champs Airtable pour les liens de RDV
+  testDate: Date,
+  interviewDate: Date,
+  testLink: String,
+  interviewLink: String,
+  airtableId: String, // ID du record Airtable
+
+  // Authentication fields
+  password: String, // Hashed password for candidate portal login
+  invitationToken: String, // Token from invitation email
+  role: {
+    type: String,
+    default: 'candidate',
+  },
+  status: {
+    type: String,
+    enum: ['pending', 'active', 'inactive', 'converted'],
+    default: 'pending',
+  },
+
+  // Candidate portal completion tracking
+  completedSteps: {
+    registration: { type: Boolean, default: false },
+    form: { type: Boolean, default: false },
+    test: { type: Boolean, default: false },
+    submission: { type: Boolean, default: false },
+  },
+
+  // Form responses tracking
+  formResponses: [{
+    formId: String,
+    surveyId: String,
+    responseId: String,
+    completedAt: Date,
+    data: mongoose.Schema.Types.Mixed,
+  }],
+
+  // Quiz results tracking
+  quizResults: [{
+    quizId: String,
+    moodleQuizId: Number,
+    completedAt: Date,
+    score: Number,
+    maxScore: Number,
+    passed: Boolean,
+    data: mongoose.Schema.Types.Mixed,
+  }],
 }, {
   timestamps: true,
 });

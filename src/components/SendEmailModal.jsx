@@ -62,16 +62,27 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
     setSending(true);
 
     try {
-      // TODO: Implémenter l'envoi via Mailchimp API
-      // Pour l'instant, on simule l'envoi
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
-      console.log('[SendEmail] Email sent:', {
-        to: candidate.email,
-        subject,
-        body,
-        template: selectedTemplate.id,
+      const response = await fetch('http://localhost:3001/api/mailchimp/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          to: candidate.email,
+          subject,
+          body,
+          templateId: selectedTemplate.id,
+          candidateId: candidate.id,
+        }),
       });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Erreur lors de l\'envoi de l\'email');
+      }
+
+      console.log('[SendEmail] Email sent:', data);
 
       if (onSend) {
         onSend({
@@ -81,6 +92,8 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
           body,
           templateId: selectedTemplate.id,
           sentAt: new Date().toISOString(),
+          messageId: data.data.messageId,
+          status: data.data.status,
         });
       }
 
@@ -88,7 +101,7 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
       onClose();
     } catch (error) {
       console.error('[SendEmail] Error:', error);
-      alert('Erreur lors de l\'envoi de l\'email. Veuillez réessayer.');
+      alert(`Erreur lors de l'envoi de l'email: ${error.message}`);
     } finally {
       setSending(false);
     }

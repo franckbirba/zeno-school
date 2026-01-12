@@ -25,7 +25,11 @@ class ApiService {
 
       return data;
     } catch (error) {
-      console.error(`API Error [${endpoint}]:`, error);
+      // Only log non-duplicate errors to avoid console spam
+      const isDuplicate = error.message && (error.message.includes('E11000') || error.message.includes('duplicate'));
+      if (!isDuplicate) {
+        console.error(`API Error [${endpoint}]:`, error);
+      }
       throw error;
     }
   }
@@ -306,6 +310,43 @@ class ApiService {
   async markEventAttendance(eventId, studentId) {
     return this.request(`/events/${eventId}/attend/${studentId}`, {
       method: 'POST',
+    });
+  }
+
+  // Academic Records
+  async getAcademicRecords(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/academic-records${query ? `?${query}` : ''}`);
+  }
+
+  async getStudentAcademicHistory(matricule) {
+    return this.request(`/academic-records/student/${matricule}`);
+  }
+
+  async createAcademicRecord(data) {
+    return this.request('/academic-records', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async bulkCreateAcademicRecords(records) {
+    return this.request('/academic-records/bulk', {
+      method: 'POST',
+      body: JSON.stringify({ records }),
+    });
+  }
+
+  async updateAcademicRecord(id, data) {
+    return this.request(`/academic-records/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteAcademicRecord(id) {
+    return this.request(`/academic-records/${id}`, {
+      method: 'DELETE',
     });
   }
 }

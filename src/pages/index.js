@@ -28,3 +28,7 @@ export { default as TemplateBuilder } from './TemplateBuilder';
 export { default as Projects } from './Projects';
 export { default as Achievements } from './Achievements';
 export { default as DataImport } from './DataImport';
+export { default as FormsManager } from './FormsManager';
+export { default as DocumentValidation } from './DocumentValidation';
+export { default as PedagogicalRecord } from './PedagogicalRecord';
+export { default as PedagogicalAnalytics } from './PedagogicalAnalytics';

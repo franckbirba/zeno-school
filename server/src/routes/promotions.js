@@ -1,5 +1,6 @@
 import express from 'express';
 import Promotion from '../models/Promotion.js';
+import Student from '../models/Student.js';
 
 const router = express.Router();
 
@@ -27,7 +28,30 @@ router.get('/:id', async (req, res) => {
     if (!promotion) {
       return res.status(404).json({ error: 'Promotion not found' });
     }
-    res.json(promotion);
+
+    // Get students for this promotion
+    const students = await Student.find({ promotionId: promotion.code || promotion.name });
+
+    res.json({
+      ...promotion.toObject(),
+      students,
+      enrolled: students.length,
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET students in a promotion
+router.get('/:id/students', async (req, res) => {
+  try {
+    const promotion = await Promotion.findById(req.params.id);
+    if (!promotion) {
+      return res.status(404).json({ error: 'Promotion not found' });
+    }
+
+    const students = await Student.find({ promotionId: promotion.code || promotion.name });
+    res.json(students);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

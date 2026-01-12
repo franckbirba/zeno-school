@@ -16,6 +16,7 @@ export const useApiStore = create((set, get) => ({
     grades: false,
     payments: false,
     events: false,
+    academicRecords: false,
   },
 
   // Errors
@@ -28,6 +29,7 @@ export const useApiStore = create((set, get) => ({
     grades: null,
     payments: null,
     events: null,
+    academicRecords: null,
   },
 
   // Data
@@ -39,6 +41,7 @@ export const useApiStore = create((set, get) => ({
   grades: [],
   payments: [],
   events: [],
+  academicRecords: [],
 
   // Generic loading state setter
   setLoading: (entity, isLoading) =>
@@ -231,6 +234,7 @@ export const useApiStore = create((set, get) => ({
 
     try {
       const candidates = await apiService.getCandidates(params);
+      console.log('[apiStore] Fetched', candidates.length, 'candidates from API');
       set({ candidates });
       return candidates;
     } catch (error) {
@@ -609,6 +613,84 @@ export const useApiStore = create((set, get) => ({
       return updated;
     } catch (error) {
       console.error('Error marking event attendance:', error);
+      throw error;
+    }
+  },
+
+  // ========== ACADEMIC RECORDS ==========
+  fetchAcademicRecords: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('academicRecords', true);
+    setError('academicRecords', null);
+
+    try {
+      const academicRecords = await apiService.getAcademicRecords(params);
+      set({ academicRecords });
+      return academicRecords;
+    } catch (error) {
+      setError('academicRecords', error.message);
+      console.error('Error fetching academic records:', error);
+      throw error;
+    } finally {
+      setLoading('academicRecords', false);
+    }
+  },
+
+  getStudentAcademicHistory: async (matricule) => {
+    try {
+      return await apiService.getStudentAcademicHistory(matricule);
+    } catch (error) {
+      console.error('Error fetching student academic history:', error);
+      throw error;
+    }
+  },
+
+  addAcademicRecord: async (recordData) => {
+    try {
+      const newRecord = await apiService.createAcademicRecord(recordData);
+      set((state) => ({ academicRecords: [...state.academicRecords, newRecord] }));
+      return newRecord;
+    } catch (error) {
+      console.error('Error adding academic record:', error);
+      throw error;
+    }
+  },
+
+  bulkCreateAcademicRecords: async (records) => {
+    try {
+      const result = await apiService.bulkCreateAcademicRecords(records);
+      // Refresh all records after bulk insert
+      get().fetchAcademicRecords();
+      return result;
+    } catch (error) {
+      console.error('Error bulk creating academic records:', error);
+      throw error;
+    }
+  },
+
+  updateAcademicRecord: async (id, updates) => {
+    try {
+      const updated = await apiService.updateAcademicRecord(id, updates);
+      set((state) => ({
+        academicRecords: state.academicRecords.map((r) =>
+          r._id === id || r.id === id ? { ...r, ...updated } : r
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating academic record:', error);
+      throw error;
+    }
+  },
+
+  deleteAcademicRecord: async (id) => {
+    try {
+      await apiService.deleteAcademicRecord(id);
+      set((state) => ({
+        academicRecords: state.academicRecords.filter((r) => r._id !== id && r.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting academic record:', error);
       throw error;
     }
   },

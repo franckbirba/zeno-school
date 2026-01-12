@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Home, BookOpen, Calendar, Award, DollarSign, User,
   Bell, Settings, LogOut, ChevronRight, Clock, CheckCircle,
@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useAppStore } from '../store/appStore';
+import DocumentUpload from '../components/DocumentUpload';
 
 function ProgressRing({ value, max, size = 120, strokeWidth = 10, color = 'text-primary-500' }) {
   const radius = (size - strokeWidth) / 2;
@@ -170,9 +171,29 @@ export default function StudentPortal() {
   const { user, logout } = useAuthStore();
   const { students, modules, grades, attendance, events, payments } = useAppStore();
   const [activeTab, setActiveTab] = useState('overview');
+  const [studentData, setStudentData] = useState(null);
 
   // Get current student data
   const student = students.find(s => s.id === user?.studentId) || students[0];
+
+  // Fetch student data with documents
+  useEffect(() => {
+    if (student?.id) {
+      fetchStudentData();
+    }
+  }, [student?.id]);
+
+  const fetchStudentData = async () => {
+    try {
+      const response = await fetch(`http://localhost:3001/api/students/${student.id}`);
+      if (response.ok) {
+        const data = await response.json();
+        setStudentData(data);
+      }
+    } catch (error) {
+      console.error('Error fetching student data:', error);
+    }
+  };
 
   // Get student's grades and attendance
   const studentGrades = grades.filter(g => g.studentId === student?.id);
@@ -203,6 +224,7 @@ export default function StudentPortal() {
     { id: 'modules', label: 'Modules', icon: BookOpen },
     { id: 'grades', label: 'Notes', icon: Award },
     { id: 'attendance', label: 'Assiduité', icon: Calendar },
+    { id: 'documents', label: 'Documents', icon: FileText },
     { id: 'finance', label: 'Finances', icon: DollarSign },
   ];
 
@@ -539,6 +561,28 @@ export default function StudentPortal() {
                   <Calendar size={48} />
                 </div>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Documents Tab */}
+        {activeTab === 'documents' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-2xl border border-gray-100 p-6">
+              <h3 className="font-bold text-gray-900 mb-4">Mes Documents administratifs</h3>
+              <p className="text-gray-600 mb-6">
+                Téléversez et gérez vos documents administratifs requis pour votre dossier étudiant.
+              </p>
+
+              {studentData && (
+                <DocumentUpload
+                  entityId={student?.id}
+                  entityType="student"
+                  documents={studentData.documents || []}
+                  onUpload={() => fetchStudentData()}
+                  onRefresh={fetchStudentData}
+                />
+              )}
             </div>
           </div>
         )}

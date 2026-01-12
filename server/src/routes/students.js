@@ -6,11 +6,12 @@ const router = express.Router();
 // GET all students
 router.get('/', async (req, res) => {
   try {
-    const { promotionId, status, search } = req.query;
+    const { promotionId, status, search, matricule } = req.query;
 
     const filter = {};
     if (promotionId) filter.promotionId = promotionId;
     if (status) filter.status = status;
+    if (matricule) filter.matricule = matricule;
 
     let query = Student.find(filter);
 

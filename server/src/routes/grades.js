@@ -1,4 +1,5 @@
 import express from 'express';
+import { parse } from 'csv-parse/sync';
 import Grade from '../models/Grade.js';
 
 const router = express.Router();
@@ -43,6 +44,142 @@ router.post('/', async (req, res) => {
   }
 });
 
+// POST import grades from CSV
+router.post('/import', async (req, res) => {
+  try {
+    const { csvContent, moduleId, moduleName, moduleCode, promotionId, academicYear } = req.body;
+
+    if (!csvContent || !moduleId || !promotionId) {
+      return res.status(400).json({
+        error: 'CSV content, moduleId, and promotionId are required'
+      });
+    }
+
+    // Parse CSV
+    const records = parse(csvContent, {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+    });
+
+    const imported = [];
+    const errors = [];
+
+    for (const record of records) {
+      try {
+        // Extract student email/login
+        const studentId = record.login || record.email;
+        if (!studentId) {
+          errors.push({ record, error: 'Missing student login/email' });
+          continue;
+        }
+
+        // Extract letter grade
+        const letterGrade = record.grade || 'N/A';
+
+        // Calculate numerical grade from letter grade
+        let score = 0;
+        let isPassed = false;
+        switch (letterGrade) {
+          case 'A': score = 18; isPassed = true; break;
+          case 'B': score = 15; isPassed = true; break;
+          case 'C': score = 12; isPassed = true; break;
+          case 'D': score = 10; isPassed = true; break;
+          case 'Echec': score = 5; isPassed = false; break;
+          default: score = 0; isPassed = false;
+        }
+
+        // Extract skills
+        const skills = {};
+        let skillsValidated = 0;
+
+        // Parse all skill-related columns
+        for (const [key, value] of Object.entries(record)) {
+          if (key.includes('skills validated')) {
+            // This is a count column
+            if (key.includes('Total')) {
+              skillsValidated = parseInt(value) || 0;
+            }
+          } else if (!['login', 'instance', 'grade', 'delivery', 'bttf', 'provisional',
+                       'uploaded', 'medal', 'remarkable', 'difficulty', 'ghost'].includes(key)) {
+            // This might be a skill column
+            if (value && value !== '0' && value !== 'false') {
+              const validated = value === 'true' || value === '1';
+              skills[key] = {
+                validated,
+                value: validated ? 'true' : value
+              };
+              if (validated) skillsValidated++;
+            }
+          }
+        }
+
+        // Create grade object
+        const gradeData = {
+          studentId,
+          promotionId,
+          moduleId,
+          moduleName: moduleName || moduleCode,
+          moduleCode,
+          instance: record.instance,
+          evaluationType: 'project',
+          evaluationName: moduleName || moduleCode,
+          score,
+          maxScore: 20,
+          percentage: (score / 20) * 100,
+          letterGrade,
+          finalGrade: score.toString(),
+          isPassed,
+          academicYear,
+          skills,
+          skillsValidated,
+          delivery: {
+            uploaded: record.uploaded === 'true' || record.uploaded === '1',
+            bttf: record.bttf === 'true' || record.bttf === '1',
+            provisional: record.provisional === 'true' || record.provisional === '1',
+          },
+          medals: parseInt(record.medal) || 0,
+          remarkable: parseInt(record.remarkable) || 0,
+          difficulty: record.difficulty,
+          ghost: record.ghost === 'true' || record.ghost === '1',
+        };
+
+        // Check if grade already exists
+        const existing = await Grade.findOne({
+          studentId,
+          moduleId,
+          instance: record.instance
+        });
+
+        if (existing) {
+          // Update existing grade
+          await Grade.findByIdAndUpdate(existing._id, gradeData);
+          imported.push({ studentId, action: 'updated' });
+        } else {
+          // Create new grade
+          const grade = new Grade(gradeData);
+          await grade.save();
+          imported.push({ studentId, action: 'created' });
+        }
+      } catch (error) {
+        errors.push({
+          record: record.login || 'unknown',
+          error: error.message
+        });
+      }
+    }
+
+    res.json({
+      success: true,
+      imported: imported.length,
+      errors: errors.length,
+      details: { imported, errors }
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // PUT update grade
 router.put('/:id', async (req, res) => {
   try {
@@ -72,6 +209,23 @@ router.delete('/:id', async (req, res) => {
     }
 
     res.json({ message: 'Grade deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET grades for a specific student
+router.get('/student/:studentId', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const grades = await Grade.find({ studentId }).sort({ date: -1 });
+
+    res.json({
+      success: true,
+      studentId,
+      grades,
+      count: grades.length,
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

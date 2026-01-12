@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import compression from 'compression';
 import dotenv from 'dotenv';
 import connectDB from './config/database.js';
+import authRoutes from './routes/auth.js';
+import userRoutes from './routes/users.js';
 import studentRoutes from './routes/students.js';
 import promotionRoutes from './routes/promotions.js';
 import moduleRoutes from './routes/modules.js';
@@ -12,6 +14,15 @@ import attendanceRoutes from './routes/attendance.js';
 import gradeRoutes from './routes/grades.js';
 import paymentRoutes from './routes/payments.js';
 import eventRoutes from './routes/events.js';
+import contactRoutes from './routes/contacts.js';
+import docusealRoutes from './routes/docuseal.js';
+import formRoutes from './routes/forms.js';
+import formResponseRoutes from './routes/form-responses.js';
+import integrationRoutes from './routes/integrations.js';
+import mailchimpRoutes from './routes/mailchimp.js';
+import documentRoutes from './routes/documents.js';
+import pedagogicalRecordRoutes from './routes/pedagogical-records.js';
+import academicRecordRoutes from './routes/academic-records.js';
 
 dotenv.config();
 
@@ -47,14 +58,25 @@ app.get('/health', (req, res) => {
 });
 
 // API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/promotions', promotionRoutes);
 app.use('/api/modules', moduleRoutes);
 app.use('/api/candidates', candidateRoutes);
+app.use('/api/contacts', contactRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/grades', gradeRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/events', eventRoutes);
+app.use('/api/docuseal', docusealRoutes);
+app.use('/api/forms', formRoutes);
+app.use('/api/form-responses', formResponseRoutes);
+app.use('/api/integrations', integrationRoutes);
+app.use('/api/mailchimp', mailchimpRoutes);
+app.use('/api/documents', documentRoutes);
+app.use('/api/pedagogical-records', pedagogicalRecordRoutes);
+app.use('/api/academic-records', academicRecordRoutes);
 
 // 404 handler
 app.use((req, res) => {

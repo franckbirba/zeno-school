@@ -239,9 +239,13 @@ function StatCard({ icon: Icon, label, value, color }) {
 
 function ModuleCard({ module, onView, onEdit, onDelete }) {
   // Handle both old and new module format
-  if (!module || !module.category || !module.objectives) return null;
+  if (!module) return null;
 
-  const category = MODULE_CATEGORIES.find(c => c.id === module.category);
+  // Provide default values for missing fields
+  const moduleCategory = module.category || 'programming';
+  const moduleObjectives = module.objectives || [];
+
+  const category = MODULE_CATEGORIES.find(c => c.id === moduleCategory);
   const CategoryIcon = category?.icon || BookOpen;
 
   const statusConfig = {
@@ -278,7 +282,7 @@ function ModuleCard({ module, onView, onEdit, onDelete }) {
           <p className="text-xs text-gray-500">Crédits</p>
         </div>
         <div className="text-center p-2 bg-gray-50 rounded-lg">
-          <p className="text-lg font-bold text-gray-900">{module.hours || 0}h</p>
+          <p className="text-lg font-bold text-gray-900">{typeof module.hours === 'number' ? module.hours : 0}h</p>
           <p className="text-xs text-gray-500">Heures</p>
         </div>
         <div className="text-center p-2 bg-gray-50 rounded-lg">
@@ -362,7 +366,7 @@ function ModuleDetailModal({ module, onClose }) {
             </div>
             <div className="text-center p-4 bg-blue-50 rounded-xl">
               <Clock className="mx-auto text-blue-600 mb-2" size={24} />
-              <p className="text-2xl font-bold text-blue-600">{module.hours || 0}h</p>
+              <p className="text-2xl font-bold text-blue-600">{typeof module.hours === 'number' ? module.hours : 0}h</p>
               <p className="text-xs text-gray-500">Volume horaire</p>
             </div>
             <div className="text-center p-4 bg-green-50 rounded-xl">
@@ -2118,8 +2122,8 @@ export default function Modules() {
     cursus: cursus.length,
     total: statsModules.length,
     active: statsModules.filter(m => m.status === 'active').length,
-    totalCredits: statsModules.reduce((sum, m) => sum + m.credits, 0),
-    totalHours: statsModules.reduce((sum, m) => sum + m.hours, 0),
+    totalCredits: statsModules.reduce((sum, m) => sum + (Number(m.credits) || 0), 0),
+    totalHours: statsModules.reduce((sum, m) => sum + (Number(m.hours) || 0), 0),
   };
 
   return (
@@ -2378,7 +2382,7 @@ export default function Modules() {
                         <span>•</span>
                         <span>{module.credits} crédits</span>
                         <span>•</span>
-                        <span>{module.hours}h</span>
+                        <span>{typeof module.hours === 'number' ? module.hours : 0}h</span>
                         {module.phases && (
                           <>
                             <span>•</span>

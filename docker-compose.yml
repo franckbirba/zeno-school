@@ -128,6 +128,95 @@ services:
     entrypoint: ["/bin/bash"]
     command: ["/moodle-init.sh"]
 
+  # PostgreSQL pour Formbricks
+  formbricks-postgres:
+    image: pgvector/pgvector:pg17
+    container_name: epitech-formbricks-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${FORMBRICKS_DB_PASSWORD:-formbricks_password}
+      POSTGRES_USER: formbricks
+      POSTGRES_DB: formbricks
+    volumes:
+      - formbricks_postgres:/var/lib/postgresql/data
+    networks:
+      - epitech-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U formbricks"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MinIO - S3-compatible storage for Formbricks file uploads
+  minio:
+    image: minio/minio:latest
+    container_name: epitech-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    volumes:
+      - minio_data:/data
+    networks:
+      - epitech-network
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Formbricks - Open Source Form & Survey Platform (remplace Fillout)
+  # https://github.com/formbricks/formbricks (AGPL-3.0)
+  formbricks:
+    image: ghcr.io/formbricks/formbricks:latest
+    container_name: epitech-formbricks
+    restart: unless-stopped
+    ports:
+      - "3002:3000"
+    environment:
+      DATABASE_URL: "postgresql://formbricks:${FORMBRICKS_DB_PASSWORD:-formbricks_password}@formbricks-postgres:5432/formbricks?schema=public"
+      NEXTAUTH_SECRET: ${FORMBRICKS_NEXTAUTH_SECRET:-a0cab4a564dcedad8c443eb18f50aa110f93af9d6bd443d0d91f3fb60573cea2}
+      NEXTAUTH_URL: http://localhost:3002
+      ENCRYPTION_KEY: ${FORMBRICKS_ENCRYPTION_KEY:-fa6185ccf56216f045b84ce6fcbf130e0a539167a75fb87bce8a52015c59874e}
+      CRON_SECRET: ${FORMBRICKS_CRON_SECRET:-511c65c0e3f62e15e113b38acbebf1af3829f8c641b6be544002783bec2fc8d7}
+      REDIS_URL: redis://redis:6379
+      EMAIL_VERIFICATION_DISABLED: 1
+      PASSWORD_RESET_DISABLED: 0
+      WEBAPP_URL: http://localhost:3002
+      SHORT_URL_BASE: http://localhost:3002
+      PRIVACY_URL: ""
+      TERMS_URL: ""
+      IMPRINT_URL: ""
+      SIGNUP_DISABLED: "0"
+      INVITE_DISABLED: "0"
+      # S3-compatible storage (MinIO) for file uploads
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin123
+      S3_REGION: us-east-1
+      S3_BUCKET_NAME: formbricks
+      S3_ENDPOINT_URL: http://minio:9000
+    volumes:
+      - formbricks_uploads:/home/nextjs/uploads
+    networks:
+      - epitech-network
+    depends_on:
+      formbricks-postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
   # DocuSeal - Signature électronique
   docuseal:
     image: docuseal/docuseal:latest
@@ -248,6 +337,12 @@ volumes:
   mongodb_data:
     driver: local
   postgres_data:
+    driver: local
+  formbricks_postgres:
+    driver: local
+  formbricks_uploads:
+    driver: local
+  minio_data:
     driver: local
   mariadb_data:
     driver: local

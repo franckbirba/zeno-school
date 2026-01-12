@@ -17,6 +17,7 @@ const gradeSchema = new mongoose.Schema({
   },
   moduleName: String,
   moduleCode: String,
+  instance: String, // e.g., "COT-1-1"
   evaluationType: {
     type: String,
     enum: ['exam', 'project', 'quiz', 'homework', 'presentation', 'practical', 'other'],
@@ -32,7 +33,11 @@ const gradeSchema = new mongoose.Schema({
     default: 20,
   },
   percentage: Number,
-  letterGrade: String,
+  letterGrade: {
+    type: String,
+    enum: ['A', 'B', 'C', 'D', 'Echec', 'N/A'],
+  },
+  finalGrade: String, // The numerical final grade as string (e.g., "15.5")
   credits: {
     type: Number,
     default: 0,
@@ -54,6 +59,21 @@ const gradeSchema = new mongoose.Schema({
     type: Number,
     default: 1,
   },
+  // Epitech-specific fields
+  skills: {
+    type: Map,
+    of: mongoose.Schema.Types.Mixed, // Each skill can have { validated: Boolean, value: String/Number }
+  },
+  skillsValidated: Number, // Total number of skills validated
+  delivery: {
+    uploaded: Boolean,
+    bttf: Boolean,
+    provisional: Boolean,
+  },
+  medals: Number,
+  remarkable: Number,
+  difficulty: String,
+  ghost: Boolean,
 }, {
   timestamps: true,
 });

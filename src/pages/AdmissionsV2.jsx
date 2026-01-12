@@ -38,7 +38,7 @@ export default function AdmissionsV2() {
     contractTemplates,
     getAdmissionStats,
     syncFromAirtable,
-    syncFromFillout,
+    syncFromFormio,
     sendMoodleTest,
     sendCoderbyteChallenge,
     syncTestResults,
@@ -68,7 +68,7 @@ export default function AdmissionsV2() {
       const formId = prompt('Entrez l\'ID du formulaire Fillout:');
       if (!formId) return;
 
-      const count = await syncFromFillout(formId);
+      const count = await syncFromFormio(formId);
       console.log(`${count} nouvelles soumissions importées depuis Fillout`);
     } catch (error) {
       console.log(`Erreur de synchronisation: ${error.message}`);
