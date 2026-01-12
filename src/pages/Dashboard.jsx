@@ -328,7 +328,7 @@ export default function Dashboard() {
               </div>
               <div className="space-y-2">
                 {studentsAtRisk.slice(0, 3).map(student => (
-                  <div key={student.id} className="flex items-center justify-between p-3 bg-white rounded-xl">
+                  <div key={student._id || student.id} className="flex items-center justify-between p-3 bg-white rounded-xl">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center text-red-600 text-sm font-medium">
                         {student.firstName[0]}{student.lastName[0]}

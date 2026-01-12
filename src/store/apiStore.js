@@ -11,6 +11,7 @@ export const useApiStore = create((set, get) => ({
     students: false,
     promotions: false,
     modules: false,
+    cursus: false,
     candidates: false,
     attendance: false,
     grades: false,
@@ -24,6 +25,7 @@ export const useApiStore = create((set, get) => ({
     students: null,
     promotions: null,
     modules: null,
+    cursus: null,
     candidates: null,
     attendance: null,
     grades: null,
@@ -36,6 +38,7 @@ export const useApiStore = create((set, get) => ({
   students: [],
   promotions: [],
   modules: [],
+  cursus: [],
   candidates: [],
   attendance: [],
   grades: [],
@@ -222,6 +225,63 @@ export const useApiStore = create((set, get) => ({
       }));
     } catch (error) {
       console.error('Error deleting module:', error);
+      throw error;
+    }
+  },
+
+  // ========== CURSUS ==========
+  fetchCursus: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('cursus', true);
+    setError('cursus', null);
+
+    try {
+      const cursus = await apiService.getCursus(params);
+      set({ cursus });
+      return cursus;
+    } catch (error) {
+      setError('cursus', error.message);
+      console.error('Error fetching cursus:', error);
+      throw error;
+    } finally {
+      setLoading('cursus', false);
+    }
+  },
+
+  addCursus: async (cursusData) => {
+    try {
+      const newCursus = await apiService.createCursus(cursusData);
+      set((state) => ({ cursus: [...state.cursus, newCursus] }));
+      return newCursus;
+    } catch (error) {
+      console.error('Error adding cursus:', error);
+      throw error;
+    }
+  },
+
+  updateCursus: async (id, updates) => {
+    try {
+      const updated = await apiService.updateCursus(id, updates);
+      set((state) => ({
+        cursus: state.cursus.map((c) =>
+          c._id === id || c.id === id ? { ...c, ...updated } : c
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating cursus:', error);
+      throw error;
+    }
+  },
+
+  deleteCursus: async (id) => {
+    try {
+      await apiService.deleteCursus(id);
+      set((state) => ({
+        cursus: state.cursus.filter((c) => c._id !== id && c.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting cursus:', error);
       throw error;
     }
   },

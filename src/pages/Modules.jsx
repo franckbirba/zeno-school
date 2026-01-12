@@ -58,6 +58,14 @@ const SEMESTERS = [
   { id: 'S6', label: 'Semestre 6' },
 ];
 
+const ICON_MAP = {
+  'Code': Code,
+  'GraduationCap': GraduationCap,
+  'Award': Award,
+  'BookOpen': BookOpen,
+  'FolderTree': FolderTree,
+};
+
 const initialCursus = [
   {
     id: 'CUR-CODING',
@@ -66,7 +74,7 @@ const initialCursus = [
     duration: '12 mois',
     level: 'Foundation',
     color: 'bg-blue-500',
-    icon: Code,
+    icon: 'Code',
   },
   {
     id: 'CUR-BACHELOR',
@@ -75,7 +83,7 @@ const initialCursus = [
     duration: '3 ans',
     level: 'Undergraduate',
     color: 'bg-green-500',
-    icon: GraduationCap,
+    icon: 'GraduationCap',
   },
   {
     id: 'CUR-MASTER',
@@ -84,7 +92,7 @@ const initialCursus = [
     duration: '2 ans',
     level: 'Graduate',
     color: 'bg-purple-500',
-    icon: Award,
+    icon: 'Award',
   },
 ];
 
@@ -1695,11 +1703,11 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
   ];
 
   const CURSUS_ICONS = [
-    { id: Code, label: 'Code' },
-    { id: GraduationCap, label: 'Diplôme' },
-    { id: Award, label: 'Trophée' },
-    { id: BookOpen, label: 'Livre' },
-    { id: FolderTree, label: 'Dossier' },
+    { icon: Code, iconName: 'Code', label: 'Code' },
+    { icon: GraduationCap, iconName: 'GraduationCap', label: 'Diplôme' },
+    { icon: Award, iconName: 'Award', label: 'Trophée' },
+    { icon: BookOpen, iconName: 'BookOpen', label: 'Livre' },
+    { icon: FolderTree, iconName: 'FolderTree', label: 'Dossier' },
   ];
 
   const [formData, setFormData] = useState(editCursus || {
@@ -1708,7 +1716,7 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
     duration: '',
     level: 'Foundation',
     color: 'bg-blue-500',
-    icon: Code,
+    icon: 'Code',
   });
 
   const handleSubmit = (e) => {
@@ -1808,14 +1816,14 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
             <label className="block text-sm font-medium text-gray-700 mb-2">Icône *</label>
             <div className="grid grid-cols-5 gap-3">
               {CURSUS_ICONS.map(iconData => {
-                const IconComponent = iconData.id;
+                const IconComponent = iconData.icon;
                 return (
                   <button
                     key={iconData.label}
                     type="button"
-                    onClick={() => setFormData({...formData, icon: iconData.id})}
+                    onClick={() => setFormData({...formData, icon: iconData.iconName})}
                     className={`p-4 rounded-lg border-2 transition-all ${
-                      formData.icon === iconData.id
+                      formData.icon === iconData.iconName
                         ? 'border-primary-500 ring-2 ring-primary-200 bg-primary-50'
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
@@ -1931,23 +1939,24 @@ function DuplicateModuleModal({ module, cursus, currentCursusId, onClose, onDupl
 }
 
 export default function Modules() {
-  // API Store for modules
+  // API Store for modules and cursus
   const {
     modules,
+    cursus,
     loading,
     errors,
     fetchModules,
+    fetchCursus,
     addModule: apiAddModule,
     updateModule: apiUpdateModule,
-    deleteModule: apiDeleteModule
-  } = useApiStore();
-
-  // Legacy store for cursus (will be migrated later)
-  const {
-    cursus,
+    deleteModule: apiDeleteModule,
     addCursus,
     updateCursus,
-    deleteCursus,
+    deleteCursus
+  } = useApiStore();
+
+  // Legacy store only for duplicateModule
+  const {
     duplicateModule
   } = useAppStore();
 
@@ -1965,31 +1974,17 @@ export default function Modules() {
   const [filterSemester, setFilterSemester] = useState('all');
   const [draggedModuleIndex, setDraggedModuleIndex] = useState(null);
 
-  // Load modules from API on mount
+  // Load modules and cursus from API on mount
   useEffect(() => {
     fetchModules();
-  }, []);
+    fetchCursus();
+  }, [fetchModules, fetchCursus]);
 
-  // Initialize cursus and modules if store is empty
-  const initRef = React.useRef(false);
-
-  React.useEffect(() => {
-    // Only run once
-    if (initRef.current) return;
-    initRef.current = true;
-
-    // Initialize cursus if empty
-    if (cursus.length === 0) {
-      console.log('Initializing cursus...');
-      initialCursus.forEach(cur => addCursus(cur));
-    }
-
-    // Only initialize cursus, modules are already loaded from API
-  }, []); // Empty deps - only run once on mount
+  // No initialization needed - data comes from API
 
   // Filter modules by selected cursus
   const displayModules = selectedCursus
-    ? modules.filter(m => m.cursusId === selectedCursus.id)
+    ? modules.filter(m => m.cursusId === (selectedCursus._id || selectedCursus.id))
     : modules;
 
   const filteredModules = displayModules.filter(m => {
@@ -2210,11 +2205,12 @@ export default function Modules() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {cursus.map(cur => {
-              const curModules = modules.filter(m => m.cursusId === cur.id);
-              const CursusIcon = cur.icon || FolderTree;
+              const cursusId = cur._id || cur.id;
+              const curModules = modules.filter(m => m.cursusId === cursusId);
+              const CursusIcon = ICON_MAP[cur.icon] || FolderTree;
               return (
                 <div
-                  key={cur.id}
+                  key={cursusId}
                   className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow cursor-pointer"
                   onClick={() => { setSelectedCursus(cur); setActiveView('modules'); }}
                 >
@@ -2230,7 +2226,7 @@ export default function Modules() {
                         <Edit2 size={16} />
                       </button>
                       <button
-                        onClick={(e) => { e.stopPropagation(); handleDeleteCursus(cur.id); }}
+                        onClick={(e) => { e.stopPropagation(); handleDeleteCursus(cursusId); }}
                         className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                       >
                         <Trash2 size={16} />

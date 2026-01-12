@@ -9,6 +9,7 @@ import userRoutes from './routes/users.js';
 import studentRoutes from './routes/students.js';
 import promotionRoutes from './routes/promotions.js';
 import moduleRoutes from './routes/modules.js';
+import cursusRoutes from './routes/cursus.js';
 import candidateRoutes from './routes/candidates.js';
 import attendanceRoutes from './routes/attendance.js';
 import gradeRoutes from './routes/grades.js';
@@ -35,10 +36,26 @@ connectDB();
 // Middleware
 app.use(helmet());
 app.use(compression());
+
+// CORS Configuration - Support multiple origins
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
+  : ['http://localhost:5173'];
+
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl)
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
 }));
+
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -63,6 +80,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/promotions', promotionRoutes);
 app.use('/api/modules', moduleRoutes);
+app.use('/api/cursus', cursusRoutes);
 app.use('/api/candidates', candidateRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/attendance', attendanceRoutes);

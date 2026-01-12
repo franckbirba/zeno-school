@@ -128,6 +128,36 @@ class ApiService {
     });
   }
 
+  // Cursus
+  async getCursus(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/cursus${query ? `?${query}` : ''}`);
+  }
+
+  async getCursusById(id) {
+    return this.request(`/cursus/${id}`);
+  }
+
+  async createCursus(data) {
+    return this.request('/cursus', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateCursus(id, data) {
+    return this.request(`/cursus/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteCursus(id) {
+    return this.request(`/cursus/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
   // Candidates
   async getCandidates(params = {}) {
     const query = new URLSearchParams(params).toString();
