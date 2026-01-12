@@ -81,7 +81,7 @@ services:
     container_name: epitech-moodle
     restart: unless-stopped
     ports:
-      - "8082:80"
+      - "8083:80"
     environment:
       # Database connection
       MOODLE_DB_HOST: mariadb
@@ -90,7 +90,7 @@ services:
       MOODLE_DB_PASSWORD: ${MYSQL_PASSWORD:-moodle_password}
       MOODLE_DB_TYPE: mariadb
       # Site config
-      MOODLE_URL: http://localhost:8082
+      MOODLE_URL: http://localhost:8083
       MOODLE_ADMIN: admin
       MOODLE_ADMIN_PASSWORD: ${MOODLE_ADMIN_PASSWORD:-Admin123!}
       MOODLE_ADMIN_EMAIL: admin@epitech.ci
@@ -176,18 +176,18 @@ services:
     container_name: epitech-formbricks
     restart: unless-stopped
     ports:
-      - "3002:3000"
+      - "3003:3000"
     environment:
       DATABASE_URL: "postgresql://formbricks:${FORMBRICKS_DB_PASSWORD:-formbricks_password}@formbricks-postgres:5432/formbricks?schema=public"
       NEXTAUTH_SECRET: ${FORMBRICKS_NEXTAUTH_SECRET:-a0cab4a564dcedad8c443eb18f50aa110f93af9d6bd443d0d91f3fb60573cea2}
-      NEXTAUTH_URL: http://localhost:3002
+      NEXTAUTH_URL: http://localhost:3003
       ENCRYPTION_KEY: ${FORMBRICKS_ENCRYPTION_KEY:-fa6185ccf56216f045b84ce6fcbf130e0a539167a75fb87bce8a52015c59874e}
       CRON_SECRET: ${FORMBRICKS_CRON_SECRET:-511c65c0e3f62e15e113b38acbebf1af3829f8c641b6be544002783bec2fc8d7}
       REDIS_URL: redis://redis:6379
       EMAIL_VERIFICATION_DISABLED: 1
       PASSWORD_RESET_DISABLED: 0
-      WEBAPP_URL: http://localhost:3002
-      SHORT_URL_BASE: http://localhost:3002
+      WEBAPP_URL: http://localhost:3003
+      SHORT_URL_BASE: http://localhost:3003
       PRIVACY_URL: ""
       TERMS_URL: ""
       IMPRINT_URL: ""
@@ -223,16 +223,16 @@ services:
     container_name: epitech-docuseal
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "3001:3000"
     environment:
       DATABASE_URL: postgresql://docuseal:docuseal_password@postgres:5432/docuseal
       REDIS_URL: redis://redis:6379/0
       SECRET_KEY_BASE: ${DOCUSEAL_SECRET_KEY:-change_me_in_production_please_use_random_string}
       # Configuration de l'URL publique
-      HOST: ${DOCUSEAL_HOST:-localhost:3000}
+      HOST: ${DOCUSEAL_HOST:-localhost:3001}
       FORCE_SSL: "false"
       # CORS Configuration - Autoriser les requêtes depuis l'app en dev et production
-      CORS_ALLOWED_ORIGINS: "http://localhost:5173,http://localhost:8081,http://localhost:3000"
+      CORS_ALLOWED_ORIGINS: "http://localhost:5173,http://localhost:8084,http://localhost:3001"
       # Email (optionnel - pour les notifications)
       SMTP_ADDRESS: ${SMTP_ADDRESS:-}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -285,12 +285,12 @@ services:
     container_name: epitech-api
     restart: unless-stopped
     ports:
-      - "3001:3001"
+      - "3002:3001"
     environment:
       NODE_ENV: production
       PORT: 3001
       MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASSWORD:-admin_password}@mongodb:27017/epitech_school?authSource=admin
-      CORS_ORIGIN: http://localhost:8081,http://localhost:5173
+      CORS_ORIGIN: http://localhost:8084,http://localhost:5173
     networks:
       - epitech-network
     depends_on:
@@ -311,13 +311,13 @@ services:
     container_name: epitech-app
     restart: unless-stopped
     ports:
-      - "8081:80"
+      - "8084:80"
     environment:
       # Variables d'environnement pour l'app (si nécessaire)
       NODE_ENV: production
-      VITE_DOCUSEAL_URL: http://localhost:3000
-      VITE_MOODLE_URL: http://localhost:8082
-      VITE_MOODLE_API_URL: http://localhost:8082/webservice/rest/server.php
+      VITE_DOCUSEAL_URL: http://localhost:3001
+      VITE_MOODLE_URL: http://localhost:8083
+      VITE_MOODLE_API_URL: http://localhost:8083/webservice/rest/server.php
     networks:
       - epitech-network
     depends_on:
