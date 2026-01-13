@@ -395,6 +395,62 @@ class ApiService {
       method: 'DELETE',
     });
   }
+
+  // Contacts (CRM)
+  async getUnifiedContacts(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/contacts/unified${query ? `?${query}` : ''}`);
+  }
+
+  async getContacts(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/contacts${query ? `?${query}` : ''}`);
+  }
+
+  async getContact(id) {
+    return this.request(`/contacts/${id}`);
+  }
+
+  async createContact(data) {
+    return this.request('/contacts', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateContact(id, data) {
+    return this.request(`/contacts/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteContact(id) {
+    return this.request(`/contacts/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async addContactNote(id, note) {
+    return this.request(`/contacts/${id}/notes`, {
+      method: 'POST',
+      body: JSON.stringify(note),
+    });
+  }
+
+  async addContactCommunication(id, communication) {
+    return this.request(`/contacts/${id}/communications`, {
+      method: 'POST',
+      body: JSON.stringify(communication),
+    });
+  }
+
+  async addContactDocument(id, document) {
+    return this.request(`/contacts/${id}/documents`, {
+      method: 'POST',
+      body: JSON.stringify(document),
+    });
+  }
 }
 
 export const apiService = new ApiService();

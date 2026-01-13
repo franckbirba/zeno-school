@@ -6,6 +6,7 @@ import {
   sendDocuSealContract,
   getDocuSealContractStatus,
 } from '../services/integrations';
+import apiService from '../services/apiService';
 
 // ===== CRM STORE =====
 // Gestion des contacts (étudiants, parents, partenaires, entreprises)
@@ -99,6 +100,58 @@ export const useCrmStore = create(
       c.company?.toLowerCase().includes(lowerQuery) ||
       c.tags?.some(tag => tag.toLowerCase().includes(lowerQuery))
     );
+  },
+
+  // Load unified contacts from API (students + candidates + contacts)
+  loadUnifiedContacts: async () => {
+    try {
+      console.log('📥 Loading unified contacts from API...');
+      const response = await apiService.getUnifiedContacts();
+
+      if (response && response.data) {
+        // Transform API contacts to match CRM store format
+        const transformedContacts = response.data.map(contact => ({
+          id: contact._id || contact.id,
+          firstName: contact.firstName,
+          lastName: contact.lastName,
+          email: contact.email,
+          phone: contact.phone,
+          type: contact.type,
+          status: contact.status,
+          studentNumber: contact.studentNumber,
+          company: contact.company || '',
+          position: contact.position || '',
+          address: contact.address || {},
+          birthDate: contact.birthDate,
+          birthPlace: contact.birthPlace,
+          nationality: contact.nationality,
+          gender: contact.gender,
+          legalGuardian: contact.legalGuardian || {},
+          financialGuardian: contact.financialGuardian || {},
+          tags: contact.tags || [contact.type].filter(Boolean),
+          notes: contact.notes || '',
+          source: contact.source,
+          sourceId: contact.sourceId,
+          linkedTo: contact.linkedTo || {},
+          createdAt: contact.createdAt,
+          updatedAt: contact.updatedAt,
+        }));
+
+        set({ contacts: transformedContacts });
+
+        console.log(`✅ Loaded ${transformedContacts.length} unified contacts (${response.sources.students} students, ${response.sources.candidates} candidates, ${response.sources.contacts} contacts)`);
+
+        return {
+          total: transformedContacts.length,
+          sources: response.sources,
+        };
+      }
+
+      return { total: 0, sources: {} };
+    } catch (error) {
+      console.error('Error loading unified contacts:', error);
+      throw error;
+    }
   },
 
   // ===== TEMPLATES =====

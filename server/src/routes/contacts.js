@@ -1,5 +1,7 @@
 import express from 'express';
 import Contact from '../models/Contact.js';
+import Student from '../models/Student.js';
+import Candidate from '../models/Candidate.js';
 
 const router = express.Router();
 
@@ -107,6 +109,110 @@ router.post('/bulk-import', async (req, res) => {
       error: error.message,
       inserted: error.insertedDocs?.length || 0,
     });
+  }
+});
+
+// GET unified contacts from all sources (students + candidates + contacts)
+router.get('/unified', async (req, res) => {
+  try {
+    const { type, status, search } = req.query;
+
+    // Fetch all contacts from Contact collection
+    const contacts = await Contact.find().lean();
+
+    // Fetch all students and transform to contact format
+    const students = await Student.find().lean();
+    const studentContacts = students.map(student => ({
+      _id: `student_${student._id}`,
+      sourceId: student._id,
+      source: 'students',
+      type: 'student',
+      firstName: student.firstName,
+      lastName: student.lastName,
+      email: student.email,
+      phone: student.phone,
+      status: student.status,
+      studentNumber: student.matricule,
+      company: student.company || '',
+      position: student.position || '',
+      address: student.address || {},
+      birthDate: student.birthDate,
+      birthPlace: student.birthPlace,
+      nationality: student.nationality,
+      gender: student.gender,
+      legalGuardian: student.legalGuardian || {},
+      financialGuardian: student.financialGuardian || {},
+      linkedTo: {
+        studentId: student._id,
+      },
+      createdAt: student.createdAt,
+      updatedAt: student.updatedAt,
+    }));
+
+    // Fetch all candidates and transform to contact format
+    const candidates = await Candidate.find().lean();
+    const candidateContacts = candidates.map(candidate => ({
+      _id: `candidate_${candidate._id}`,
+      sourceId: candidate._id,
+      source: 'candidates',
+      type: 'candidate',
+      firstName: candidate.firstName,
+      lastName: candidate.lastName,
+      email: candidate.email,
+      phone: candidate.phone,
+      status: candidate.stage,
+      address: candidate.address || {},
+      birthDate: candidate.birthDate,
+      birthPlace: candidate.birthPlace,
+      nationality: candidate.nationality,
+      gender: candidate.gender,
+      legalGuardian: candidate.legalGuardian || {},
+      financialGuardian: candidate.financialGuardian || {},
+      linkedTo: {
+        candidateId: candidate._id,
+      },
+      createdAt: candidate.createdAt,
+      updatedAt: candidate.updatedAt,
+    }));
+
+    // Merge all contacts
+    let allContacts = [
+      ...contacts.map(c => ({ ...c, source: 'contacts', sourceId: c._id })),
+      ...studentContacts,
+      ...candidateContacts,
+    ];
+
+    // Apply filters
+    if (type) {
+      allContacts = allContacts.filter(c => c.type === type);
+    }
+    if (status) {
+      allContacts = allContacts.filter(c => c.status === status);
+    }
+    if (search) {
+      const searchLower = search.toLowerCase();
+      allContacts = allContacts.filter(c =>
+        c.firstName?.toLowerCase().includes(searchLower) ||
+        c.lastName?.toLowerCase().includes(searchLower) ||
+        c.email?.toLowerCase().includes(searchLower)
+      );
+    }
+
+    // Sort by creation date (newest first)
+    allContacts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    res.json({
+      total: allContacts.length,
+      sources: {
+        contacts: contacts.length,
+        students: studentContacts.length,
+        candidates: candidateContacts.length,
+      },
+      data: allContacts,
+    });
+  } catch (error) {
+    console.error('Error fetching unified contacts:', error);
+    res.status(500).json({ message: 'Error fetching unified contacts', error: error.message });
   }
 });
 

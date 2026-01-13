@@ -38,12 +38,8 @@ export default function CRM() {
     getCommunicationsByContact,
     getCrmStats,
     searchContacts,
-    importStudentsAsContacts,
-    importCandidatesAsContacts,
+    loadUnifiedContacts,
   } = useCrmStore();
-
-  const { students } = useAppStore();
-  const { candidates: apiCandidates, fetchCandidates } = useApiStore();
 
   const [selectedContact, setSelectedContact] = useState(null);
   const [showContactModal, setShowContactModal] = useState(false);
@@ -61,15 +57,15 @@ export default function CRM() {
 
   const stats = getCrmStats();
 
-  // Charger les templates et synchroniser les documents au montage
+  // Charger les templates, contacts unifiés et synchroniser les documents au montage
   useEffect(() => {
     const initCRM = async () => {
       setSyncing(true);
       try {
-        // Charger les candidats depuis l'API d'abord
-        console.log('🔄 Chargement des candidats depuis API...');
-        await fetchCandidates();
-        console.log(`✅ Candidats chargés depuis API`);
+        // Load unified contacts from API (students + candidates + contacts)
+        console.log('🔄 Chargement des contacts unifiés depuis API...');
+        const contactsResult = await loadUnifiedContacts();
+        console.log(`✅ ${contactsResult.total} contacts chargés (${contactsResult.sources.students} étudiants, ${contactsResult.sources.candidates} candidats, ${contactsResult.sources.contacts} contacts)`);
 
         // Sync templates
         const templateCount = await syncTemplates();
@@ -86,37 +82,7 @@ export default function CRM() {
     };
 
     initCRM();
-  }, [fetchCandidates, syncTemplates, syncDocumentsFromDocuSeal]);
-
-  // Importer automatiquement les étudiants comme contacts
-  useEffect(() => {
-    if (students.length > 0) {
-      const result = importStudentsAsContacts(students);
-      if (result.imported > 0 || result.autoUpdated > 0) {
-        console.log(`Étudiants: ${result.imported} nouveaux, ${result.autoUpdated} mis à jour`);
-      }
-      if (result.conflicts && result.conflicts.length > 0) {
-        setSyncConflicts(prev => [...prev, ...result.conflicts]);
-        setShowConflictsModal(true);
-      }
-    }
-  }, [students, importStudentsAsContacts]);
-
-  // Importer automatiquement les candidats comme contacts
-  useEffect(() => {
-    if (apiCandidates.length > 0) {
-      console.log(`📊 [CRM] Import de ${apiCandidates.length} candidats vers contacts CRM...`);
-      const result = importCandidatesAsContacts(apiCandidates);
-      console.log(`✅ [CRM] Résultat import: ${result.imported} nouveaux, ${result.autoUpdated} mis à jour auto, ${result.conflicts?.length || 0} conflits`);
-      if (result.imported > 0 || result.autoUpdated > 0) {
-        console.log(`Candidats: ${result.imported} nouveaux, ${result.autoUpdated} mis à jour`);
-      }
-      if (result.conflicts && result.conflicts.length > 0) {
-        setSyncConflicts(prev => [...prev, ...result.conflicts]);
-        setShowConflictsModal(true);
-      }
-    }
-  }, [apiCandidates, importCandidatesAsContacts]);
+  }, [loadUnifiedContacts, syncTemplates, syncDocumentsFromDocuSeal]);
 
   // Fonction pour resynchroniser manuellement les templates
   const handleSyncTemplates = async () => {
@@ -126,6 +92,19 @@ export default function CRM() {
       console.log(`${count} templates synchronisés`);
     } catch (error) {
       console.error('Erreur de synchronisation:', error);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  // Fonction pour recharger les contacts depuis l'API
+  const handleRefreshContacts = async () => {
+    setSyncing(true);
+    try {
+      const result = await loadUnifiedContacts();
+      console.log(`✅ ${result.total} contacts rechargés`);
+    } catch (error) {
+      console.error('Erreur de rechargement des contacts:', error);
     } finally {
       setSyncing(false);
     }
@@ -254,21 +233,13 @@ export default function CRM() {
             </div>
           )}
           <button
-            onClick={() => {
-              console.log(`📊 Debug: ${apiCandidates.length} candidats dans le store API`);
-              console.log(`📊 Debug: ${contacts.length} contacts dans le CRM`);
-              const result = importCandidatesAsContacts(apiCandidates);
-              console.log(`✅ Import résultat:`, result);
-              if (result.conflicts && result.conflicts.length > 0) {
-                setSyncConflicts(result.conflicts);
-                setShowConflictsModal(true);
-              }
-            }}
-            className="flex items-center gap-2 px-3 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-sm"
-            title="Importer les candidats depuis l'API vers le CRM"
+            onClick={handleRefreshContacts}
+            disabled={syncing}
+            className="flex items-center gap-2 px-3 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Recharger tous les contacts (étudiants, candidats, contacts)"
           >
-            <RefreshCw size={16} />
-            Importer Candidats
+            <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} />
+            Rafraîchir Contacts
           </button>
           <button
             onClick={() => setShowAddContactModal(true)}
