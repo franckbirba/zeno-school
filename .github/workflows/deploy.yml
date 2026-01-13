@@ -19,11 +19,15 @@ jobs:
         echo "${{ secrets.VPS_SSH_KEY }}" > ssh_key
         chmod 600 ssh_key
         
-        scp -o StrictHostKeyChecking=no -i ssh_key app.tar.gz docker-compose.yml ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }}:/opt/epitech-app/
-        
+        scp -o StrictHostKeyChecking=no -i ssh_key app.tar.gz docker-compose.yml nginx-epitech.conf ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }}:/opt/epitech-app/
+
         ssh -o StrictHostKeyChecking=no -i ssh_key ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} '
           cd /opt/epitech-app
           gunzip -c app.tar.gz | docker load
           docker compose down || true
           docker compose up -d
+
+          # Copier la config nginx et recharger
+          sudo cp /opt/epitech-app/nginx-epitech.conf /etc/nginx/sites-available/zeno.epitools.bj
+          sudo systemctl reload nginx
         '
