@@ -6,11 +6,12 @@ const router = express.Router();
 // GET all modules
 router.get('/', async (req, res) => {
   try {
-    const { type, isAdmissionTest } = req.query;
+    const { type, isAdmissionTest, cursusId } = req.query;
 
     const filter = {};
     if (type) filter.type = type;
     if (isAdmissionTest !== undefined) filter.isAdmissionTest = isAdmissionTest === 'true';
+    if (cursusId) filter.cursusId = cursusId;
 
     const modules = await Module.find(filter).sort({ code: 1 });
     res.json(modules);

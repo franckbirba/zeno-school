@@ -43,6 +43,7 @@ import {
 } from './pages';
 import CandidateSignup from './pages/CandidateSignup';
 import CandidatePortal from './pages/CandidatePortal';
+import EpitechActivitiesGrading from './pages/EpitechActivitiesGrading';
 
 const MODULE_LABELS = {
   dashboard: 'Tableau de bord',
@@ -51,6 +52,7 @@ const MODULE_LABELS = {
   modules: 'Modules & Cursus',
   projects: 'Projets Étudiants',
   grades: 'Notation',
+  'epitech-grading': 'Notation Epitech',
   attendance: 'Assiduité',
   'pedagogical-team': 'Équipe Pédagogique',
   teachers: 'Gestion des Enseignants',
@@ -138,6 +140,8 @@ function MainApp() {
         return <Attendance />;
       case 'grades':
         return <Grades />;
+      case 'epitech-grading':
+        return <EpitechActivitiesGrading />;
       case 'finance':
         return <Finance />;
       case 'admissions':

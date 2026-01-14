@@ -36,7 +36,11 @@ import {
   School,
   Monitor,
   XCircle,
-  GripVertical
+  GripVertical,
+  Folder,
+  FolderOpen,
+  Wrench,
+  Zap
 } from 'lucide-react';
 
 const MODULE_CATEGORIES = [
@@ -452,7 +456,12 @@ const PHASE_TYPES = [
   { id: 'bootcamp', label: 'Bootcamp', icon: School },
   { id: 'course', label: 'Cours', icon: FileText },
   { id: 'tp', label: 'TP', icon: Monitor },
-  { id: 'defense', label: 'Soutenance', icon: Award },
+  { id: 'project', label: 'Project', icon: Folder },
+  { id: 'mini-project', label: 'Mini-project', icon: FolderOpen },
+  { id: 'workshop', label: 'Workshop', icon: Wrench },
+  { id: 'bttf', label: 'BTTF (Back To The Future)', icon: Clock },
+  { id: 'rush', label: 'Rush', icon: Zap },
+  { id: 'defense', label: 'Defense (Soutenance)', icon: Award },
   { id: 'exam', label: 'Examen', icon: FileText },
   { id: 'meeting', label: 'Réunion', icon: Users },
   { id: 'other', label: 'Autre', icon: Calendar },
@@ -492,6 +501,8 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
   const [availableQuizzes, setAvailableQuizzes] = useState([]);
   const [loadingQuizzes, setLoadingQuizzes] = useState(false);
   const [quizzesError, setQuizzesError] = useState(null);
+  const [gradingTemplates, setGradingTemplates] = useState([]);
+  const [loadingTemplates, setLoadingTemplates] = useState(false);
 
   // Merge editModule with default values to ensure all properties exist
   const initialFormData = editModule ? (() => {
@@ -519,6 +530,9 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
     return {
       code: editModule.code || '',
       name: editModule.name || '',
+      title: editModule.title || '', // NEW: Full title (e.g., "G1 - Unix System Programming")
+      section: editModule.section || 'bachelor', // NEW: bachelor/master/foundation
+      defaultGradingTemplate: editModule.defaultGradingTemplate || '', // NEW: Template name
       category: editModule.category || 'programming',
       semester: editModule.semester || 'S1',
       credits: editModule.credits || 4,
@@ -540,6 +554,9 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
   })() : {
     code: '',
     name: '',
+    title: '', // NEW
+    section: 'bachelor', // NEW
+    defaultGradingTemplate: '', // NEW
     category: 'programming',
     semester: 'S1',
     credits: 4,
@@ -605,6 +622,29 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
 
     loadQuizzes();
   }, []); // Charger une seule fois au montage
+
+  // Charger les templates de notation disponibles
+  useEffect(() => {
+    const loadGradingTemplates = async () => {
+      setLoadingTemplates(true);
+      try {
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+        const response = await fetch(`${API_URL}/grading-templates`);
+        if (!response.ok) {
+          throw new Error('Failed to load grading templates');
+        }
+        const templates = await response.json();
+        setGradingTemplates(templates);
+        console.log(`[Modules] ${templates.length} templates de notation chargés`);
+      } catch (error) {
+        console.error('[Modules] Erreur chargement templates:', error);
+      } finally {
+        setLoadingTemplates(false);
+      }
+    };
+
+    loadGradingTemplates();
+  }, []);
 
   // Drag & Drop handlers for phases
   const handlePhaseDragStart = (e, index) => {
@@ -931,6 +971,58 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   placeholder="Ex: Programmation C"
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 />
+              </div>
+
+              {/* Nouveaux champs Epitech */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Titre complet (Epitech)</label>
+                <input
+                  type="text"
+                  value={formData.title}
+                  onChange={(e) => setFormData({...formData, title: e.target.value})}
+                  placeholder="Ex: G1 - Unix System Programming"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                />
+                <p className="text-xs text-gray-500 mt-1">Titre complet incluant le code et la description</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Section (Epitech)</label>
+                  <select
+                    value={formData.section}
+                    onChange={(e) => setFormData({...formData, section: e.target.value})}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  >
+                    <option value="bachelor">Bachelor</option>
+                    <option value="master">Master</option>
+                    <option value="foundation">Foundation</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Template de notation</label>
+                  {loadingTemplates ? (
+                    <div className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-500">
+                      Chargement...
+                    </div>
+                  ) : (
+                    <select
+                      value={formData.defaultGradingTemplate}
+                      onChange={(e) => setFormData({...formData, defaultGradingTemplate: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
+                    >
+                      <option value="">Aucun (défaut)</option>
+                      {gradingTemplates.map(template => (
+                        <option key={template.name} value={template.name}>
+                          {template.name} ({template.sourceModule || 'N/A'})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <p className="text-xs text-gray-500 mt-1">
+                    Template de critères et compétences Epitech
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -1269,7 +1361,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                 </div>
 
                 {/* Work Mode - For TPs, defenses, exams, projects */}
-                {(newPhase.type === 'tp' || newPhase.type === 'defense' || newPhase.type === 'exam' || newPhase.type === 'kickoff' || newPhase.type === 'bootcamp') && (
+                {(newPhase.type === 'tp' || newPhase.type === 'defense' || newPhase.type === 'exam' || newPhase.type === 'project' || newPhase.type === 'mini-project' || newPhase.type === 'workshop' || newPhase.type === 'bttf' || newPhase.type === 'rush' || newPhase.type === 'kickoff' || newPhase.type === 'bootcamp') && (
                   <div className="mb-4 p-3 bg-purple-50 border border-purple-200 rounded-lg">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Mode de travail
@@ -1573,9 +1665,30 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
           {/* Onglet Barème */}
           {activeTab === 'grading' && (
             <div className="space-y-4">
+              {/* Epitech Template Info */}
+              {formData.defaultGradingTemplate && (
+                <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle className="text-green-600 flex-shrink-0 mt-0.5" size={18} />
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-green-900 text-sm mb-1">
+                        Template Epitech actif : {formData.defaultGradingTemplate}
+                      </h4>
+                      <p className="text-xs text-green-700">
+                        Ce module utilise un template de notation Epitech avec critères et compétences définis.
+                        Vous pouvez aussi ajouter des éléments de barème personnalisés ci-dessous.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Info barème personnalisé */}
               <div className="p-4 bg-blue-50 rounded-xl">
                 <p className="text-sm text-blue-800">
-                  Définissez le barème de notation du module. Le total doit faire 100%.
+                  {formData.defaultGradingTemplate
+                    ? "Complétez avec un barème personnalisé (optionnel). Le total doit faire 100%."
+                    : "Définissez le barème de notation du module. Le total doit faire 100%."}
                 </p>
               </div>
 
@@ -1603,9 +1716,14 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   className="col-span-2 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
                 >
                   <option value="tp">TP</option>
-                  <option value="defense">Soutenance</option>
-                  <option value="project">Projet</option>
-                  <option value="exam">Examen</option>
+                  <option value="project">Project</option>
+                  <option value="mini-project">Mini-project</option>
+                  <option value="defense">Defense</option>
+                  <option value="workshop">Workshop</option>
+                  <option value="bttf">BTTF</option>
+                  <option value="rush">Rush</option>
+                  <option value="exam">Exam</option>
+                  <option value="other">Autre</option>
                 </select>
                 <button
                   type="button"
@@ -1717,6 +1835,9 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
     level: 'Foundation',
     color: 'bg-blue-500',
     icon: 'Code',
+    structure: null, // NEW: Epitech curriculum structure
+    importedFrom: '', // NEW: Source of import
+    importedAt: null, // NEW: Import timestamp
   });
 
   const handleSubmit = (e) => {
@@ -1833,6 +1954,51 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Epitech Import Section */}
+          <div className="border-t border-gray-100 pt-6">
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">Import de structure (Epitech)</h3>
+            <div className="bg-gray-50 rounded-lg p-4">
+              <p className="text-sm text-gray-600 mb-2">
+                {formData.structure ? (
+                  <span className="text-green-600 font-medium">
+                    ✓ Structure importée {formData.importedAt && `le ${new Date(formData.importedAt).toLocaleDateString()}`}
+                  </span>
+                ) : (
+                  'Aucune structure importée'
+                )}
+              </p>
+              {formData.importedFrom && (
+                <p className="text-xs text-gray-500">Source: {formData.importedFrom}</p>
+              )}
+              <input
+                type="file"
+                accept=".json"
+                onChange={(e) => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                      try {
+                        const structure = JSON.parse(event.target.result);
+                        setFormData({
+                          ...formData,
+                          structure,
+                          importedFrom: file.name,
+                          importedAt: new Date().toISOString(),
+                        });
+                      } catch (error) {
+                        alert('Erreur lors de la lecture du fichier JSON');
+                      }
+                    };
+                    reader.readAsText(file);
+                  }
+                }}
+                className="mt-2 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100"
+              />
+              <p className="text-xs text-gray-500 mt-2">Importer un fichier JSON de structure de cursus (ex: cursus-with-grading.json)</p>
             </div>
           </div>
 

@@ -1,0 +1,5208 @@
+{
+  "bachelor": {
+    "year1": [
+      {
+        "code": "C-DAT-100",
+        "title": "C - Data & Go - Python for Data Science",
+        "instances": [
+          {
+            "id": 51199,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-10-17",
+            "end": "2025-10-31",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 2,
+        "period": {
+          "begin": "2025-10-17",
+          "end": "2025-10-31"
+        }
+      },
+      {
+        "code": "C-DEV-001",
+        "title": "C - Dev & Go - Coaching",
+        "instances": [
+          {
+            "id": 51144,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-07-14",
+            "end": "2025-11-30",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-07-14",
+          "end": "2025-11-30"
+        }
+      },
+      {
+        "code": "C-DEV-110",
+        "title": "C - Dev & Go - Devops",
+        "instances": [
+          {
+            "id": 51145,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-07-31",
+            "end": "2025-10-01",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 1,
+        "period": {
+          "begin": "2025-07-31",
+          "end": "2025-10-01"
+        }
+      },
+      {
+        "code": "C-DEV-111",
+        "title": "C - Dev & Go - Piscine PHP",
+        "instances": [
+          {
+            "id": 51150,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-08-04",
+            "end": "2025-08-29",
+            "credits": 4,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-08-04",
+          "end": "2025-08-29"
+        }
+      },
+      {
+        "code": "C-DEV-112",
+        "title": "C - Dev & Go - SQL",
+        "instances": [
+          {
+            "id": 51153,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-08-04",
+            "end": "2025-09-01",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 1,
+        "period": {
+          "begin": "2025-08-04",
+          "end": "2025-09-01"
+        }
+      },
+      {
+        "code": "C-DEV-113",
+        "title": "C - Dev & Go - HTML & CSS",
+        "instances": [
+          {
+            "id": 51146,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-08-14",
+            "end": "2025-08-31",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 2,
+        "period": {
+          "begin": "2025-08-14",
+          "end": "2025-08-31"
+        }
+      },
+      {
+        "code": "C-DEV-114",
+        "title": "C - Dev & Go - Web fundamentals",
+        "instances": [
+          {
+            "id": 51154,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-08-18",
+            "end": "2025-09-08",
+            "credits": 4,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-08-18",
+          "end": "2025-09-08"
+        }
+      },
+      {
+        "code": "C-DEV-115",
+        "title": "C - Dev & Go - Javascript",
+        "instances": [
+          {
+            "id": 51147,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-01",
+            "end": "2025-09-26",
+            "credits": 3,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 3,
+        "period": {
+          "begin": "2025-09-01",
+          "end": "2025-09-26"
+        }
+      },
+      {
+        "code": "C-DEV-120",
+        "title": "C - Dev & Go - MVC frameworks",
+        "instances": [
+          {
+            "id": 51148,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-08-25",
+            "end": "2025-09-19",
+            "credits": 6,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 6,
+        "period": {
+          "begin": "2025-08-25",
+          "end": "2025-09-19"
+        }
+      },
+      {
+        "code": "C-DEV-121",
+        "title": "C - Dev & Go - MVVM frameworks",
+        "instances": [
+          {
+            "id": 51149,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-08",
+            "end": "2025-10-03",
+            "credits": 5,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 5,
+        "period": {
+          "begin": "2025-09-08",
+          "end": "2025-10-03"
+        }
+      },
+      {
+        "code": "C-DEV-140",
+        "title": "C - Dev & Go - Seminars",
+        "instances": [
+          {
+            "id": 51152,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-07-11",
+            "end": "2025-09-04",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-07-11",
+          "end": "2025-09-04"
+        }
+      },
+      {
+        "code": "C-DEV-150",
+        "title": "C - Dev & Go - Projet professionnel",
+        "instances": [
+          {
+            "id": 51151,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-22",
+            "end": "2026-03-22",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "67",
+            "open": true
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-09-22",
+          "end": "2026-03-22"
+        }
+      },
+      {
+        "code": "C-DEV-160",
+        "title": "C - Dev & Go - YOWL",
+        "instances": [
+          {
+            "id": 51155,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-18",
+            "end": "2025-10-17",
+            "credits": 10,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 10,
+        "period": {
+          "begin": "2025-09-18",
+          "end": "2025-10-17"
+        }
+      },
+      {
+        "code": "G-ADM-100",
+        "title": "G1 - Administrative Meetings",
+        "instances": [
+          {
+            "id": 47996,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-09-02",
+            "end": "2025-05-31",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51396,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-01",
+            "end": "2026-02-08",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "129",
+            "open": false
+          },
+          {
+            "id": 51469,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-01-05",
+            "end": "2026-06-14",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 50234,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-01-06",
+            "end": "2025-06-15",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-06-14"
+        }
+      },
+      {
+        "code": "G-BOO-100",
+        "title": "G1 - Bootcamp Rebirth",
+        "instances": [
+          {
+            "id": 54324,
+            "codeinstance": "COT-1-1",
+            "begin": "2026-02-02",
+            "end": "2026-02-08",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 48068,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-01-27",
+            "end": "2025-02-16",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 50367,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-06-02",
+            "end": "2025-06-22",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-01-27",
+          "end": "2026-02-08"
+        }
+      },
+      {
+        "code": "G-BOO-101",
+        "title": "G1 - Bootcamp Phoenix",
+        "instances": [
+          {
+            "id": 51472,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-12-08",
+            "end": "2025-12-15",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 48051,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-12-16",
+            "end": "2025-01-05",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 50366,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-04-21",
+            "end": "2025-05-11",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51659,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-04-13",
+            "end": "2026-04-26",
+            "credits": 0,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-12-16",
+          "end": "2026-04-26"
+        }
+      },
+      {
+        "code": "G-CPE-100",
+        "title": "G1 - Unix & C Lab Seminar (Part I)",
+        "instances": [
+          {
+            "id": 48012,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-09-09",
+            "end": "2024-11-03",
+            "credits": 4,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51412,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-08",
+            "end": "2025-10-26",
+            "credits": 4,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51470,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-01-12",
+            "end": "2026-03-01",
+            "credits": 4,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 50235,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-01-13",
+            "end": "2025-03-09",
+            "credits": 4,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 16,
+        "period": {
+          "begin": "2024-09-09",
+          "end": "2026-03-01"
+        }
+      },
+      {
+        "code": "G-CPE-101",
+        "title": "G1 - Unix & C Lab Seminar (Part II)",
+        "instances": [
+          {
+            "id": 48028,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-09-09",
+            "end": "2024-11-17",
+            "credits": 3,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51428,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-08",
+            "end": "2025-11-09",
+            "credits": 3,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "1",
+            "open": false
+          },
+          {
+            "id": 51471,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-01-12",
+            "end": "2026-03-15",
+            "credits": 3,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 50236,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-01-13",
+            "end": "2025-03-23",
+            "credits": 3,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 12,
+        "period": {
+          "begin": "2024-09-09",
+          "end": "2026-03-15"
+        }
+      },
+      {
+        "code": "G-CPE-110",
+        "title": "G1 - Elementary Programming in C",
+        "instances": [
+          {
+            "id": 47884,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-10-07",
+            "end": "2025-01-26",
+            "credits": 5,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51506,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-29",
+            "end": "2026-02-08",
+            "credits": 5,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "131",
+            "open": false
+          },
+          {
+            "id": 50369,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-02-10",
+            "end": "2025-06-01",
+            "credits": 5,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51661,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-02-02",
+            "end": "2026-06-14",
+            "credits": 5,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 20,
+        "period": {
+          "begin": "2024-10-07",
+          "end": "2026-06-14"
+        }
+      },
+      {
+        "code": "G-CUS-100",
+        "title": "G1 - KYT/CAT - IT Fundamentals",
+        "instances": [
+          {
+            "id": 48468,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-10-07",
+            "end": "2024-12-29",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51574,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-29",
+            "end": "2025-12-14",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 50372,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-02-10",
+            "end": "2025-05-04",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51665,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-02-02",
+            "end": "2026-04-19",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-10-07",
+          "end": "2026-04-19"
+        }
+      },
+      {
+        "code": "G-CUS-101",
+        "title": "G1 - KYT/CAT - Professional skills",
+        "instances": [
+          {
+            "id": 48451,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-10-07",
+            "end": "2025-02-16",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51591,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-10-06",
+            "end": "2026-02-15",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "129",
+            "open": false
+          },
+          {
+            "id": 50373,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-02-10",
+            "end": "2025-06-22",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51666,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-02-09",
+            "end": "2026-06-21",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-10-07",
+          "end": "2026-06-21"
+        }
+      },
+      {
+        "code": "G-ENG-000",
+        "title": "G0 - English",
+        "instances": [
+          {
+            "id": 54019,
+            "codeinstance": "COT-0-1",
+            "begin": "2025-09-01",
+            "end": "2026-07-18",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2025,
+            "waiting_grades": "242",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-09-01",
+          "end": "2026-07-18"
+        }
+      },
+      {
+        "code": "G-ENG-001",
+        "title": "G0 - English - TEPitech",
+        "instances": [
+          {
+            "id": 47777,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-10-04",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "8",
+            "open": false
+          },
+          {
+            "id": 51708,
+            "codeinstance": "COT-0-1",
+            "begin": "2025-09-01",
+            "end": "2026-07-18",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2025,
+            "waiting_grades": "222",
+            "open": true
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-07-18"
+        }
+      },
+      {
+        "code": "G-ENG-010",
+        "title": "G0 - English - Fundamentals",
+        "instances": [
+          {
+            "id": 47758,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-10-31",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "167",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2025-10-31"
+        }
+      },
+      {
+        "code": "G-ENG-199",
+        "title": "G1 - English - Practical",
+        "instances": [
+          {
+            "id": 47900,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-10-07",
+            "end": "2025-02-09",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 50370,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-02-10",
+            "end": "2025-06-15",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-10-07",
+          "end": "2025-06-15"
+        }
+      },
+      {
+        "code": "G-EPI-001",
+        "title": "G0 - School Life",
+        "instances": [
+          {
+            "id": 48181,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-08-03",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "210",
+            "open": false
+          },
+          {
+            "id": 51784,
+            "codeinstance": "COT-0-1",
+            "begin": "2025-09-01",
+            "end": "2026-08-02",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2025,
+            "waiting_grades": "212",
+            "open": true
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-08-02"
+        }
+      },
+      {
+        "code": "G-EPI-004",
+        "title": "G0 - Networking & Communication",
+        "instances": [
+          {
+            "id": 51765,
+            "codeinstance": "COT-0-1",
+            "begin": "2025-09-01",
+            "end": "2026-06-21",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2025,
+            "waiting_grades": "210",
+            "open": true
+          },
+          {
+            "id": 47834,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-06-22",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "137",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-06-21"
+        }
+      },
+      {
+        "code": "G-EPI-010",
+        "title": "G0 - Extra Curricular Engagement",
+        "instances": [
+          {
+            "id": 51727,
+            "codeinstance": "COT-0-1",
+            "begin": "2025-09-01",
+            "end": "2026-06-21",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2025,
+            "waiting_grades": "234",
+            "open": true
+          },
+          {
+            "id": 47796,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-06-22",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "69",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-06-21"
+        }
+      },
+      {
+        "code": "G-GPR-000",
+        "title": "G0 - Free Coaching",
+        "instances": [
+          {
+            "id": 47815,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-06-29",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "93",
+            "open": false
+          },
+          {
+            "id": 51452,
+            "codeinstance": "COT-0-1",
+            "begin": "2025-09-01",
+            "end": "2026-06-28",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2025,
+            "waiting_grades": "180",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-06-28"
+        }
+      },
+      {
+        "code": "G-INN-001",
+        "title": "G0 - Discovery",
+        "instances": [
+          {
+            "id": 52109,
+            "codeinstance": "COT-0-1",
+            "begin": "2025-09-01",
+            "end": "2026-06-21",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2025,
+            "waiting_grades": "232",
+            "open": true
+          },
+          {
+            "id": 48200,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-06-22",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "165",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-06-21"
+        }
+      },
+      {
+        "code": "G-INN-010",
+        "title": "G0 - Hackathon",
+        "instances": [
+          {
+            "id": 52147,
+            "codeinstance": "COT-0-1",
+            "begin": "2025-09-01",
+            "end": "2026-06-21",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2025,
+            "waiting_grades": "236",
+            "open": true
+          },
+          {
+            "id": 48124,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-06-22",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "101",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-06-21"
+        }
+      },
+      {
+        "code": "G-INN-020",
+        "title": "G0 - Free Projects",
+        "instances": [
+          {
+            "id": 52128,
+            "codeinstance": "COT-0-1",
+            "begin": "2025-09-01",
+            "end": "2026-06-21",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2025,
+            "waiting_grades": "209",
+            "open": true
+          },
+          {
+            "id": 48105,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-10-31",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "145",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-06-21"
+        }
+      },
+      {
+        "code": "G-INN-030",
+        "title": "G0 - User Groups",
+        "instances": [
+          {
+            "id": 48219,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-06-22",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "151",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2025-06-22"
+        }
+      },
+      {
+        "code": "G-MAT-100",
+        "title": "G1 - Mathematics",
+        "instances": [
+          {
+            "id": 47932,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-10-07",
+            "end": "2025-01-26",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51608,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-29",
+            "end": "2026-01-31",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "131",
+            "open": false
+          },
+          {
+            "id": 50374,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-02-10",
+            "end": "2025-06-01",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51667,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-02-02",
+            "end": "2026-06-06",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-10-07",
+          "end": "2026-06-06"
+        }
+      },
+      {
+        "code": "G-MUL-100",
+        "title": "G1 - C Graphical Programming",
+        "instances": [
+          {
+            "id": 51489,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-29",
+            "end": "2026-01-18",
+            "credits": 4,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "131",
+            "open": false
+          },
+          {
+            "id": 47868,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-10-07",
+            "end": "2025-01-12",
+            "credits": 4,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 50368,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-02-10",
+            "end": "2025-05-18",
+            "credits": 4,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51660,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-02-02",
+            "end": "2026-05-24",
+            "credits": 4,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 16,
+        "period": {
+          "begin": "2024-10-07",
+          "end": "2026-05-24"
+        }
+      },
+      {
+        "code": "G-NSA-100",
+        "title": "G1 - Fundamentals of System Installation",
+        "instances": [
+          {
+            "id": 51540,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-29",
+            "end": "2026-01-31",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "130",
+            "open": false
+          },
+          {
+            "id": 47948,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-10-07",
+            "end": "2025-02-02",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51663,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-02-02",
+            "end": "2026-06-06",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 50375,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-02-10",
+            "end": "2025-06-08",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-10-07",
+          "end": "2026-06-06"
+        }
+      },
+      {
+        "code": "G-PCP-000",
+        "title": "G0 - PC Development",
+        "instances": [
+          {
+            "id": 48143,
+            "codeinstance": "COT-0-1",
+            "begin": "2024-09-02",
+            "end": "2025-10-11",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2024,
+            "waiting_grades": "109",
+            "open": false
+          },
+          {
+            "id": 51746,
+            "codeinstance": "COT-0-1",
+            "begin": "2025-09-01",
+            "end": "2026-07-12",
+            "credits": 0,
+            "semester": 0,
+            "scolaryear": 2025,
+            "waiting_grades": "348",
+            "open": true
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-07-12"
+        }
+      },
+      {
+        "code": "G-PMP-100",
+        "title": "G1 - Introduction to Project Management",
+        "instances": [
+          {
+            "id": 47916,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-09-09",
+            "end": "2025-02-09",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51557,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-08",
+            "end": "2026-02-08",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "127",
+            "open": true
+          },
+          {
+            "id": 50371,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-01-13",
+            "end": "2025-06-15",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51664,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-01-12",
+            "end": "2026-06-14",
+            "credits": 1,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-09-09",
+          "end": "2026-06-14"
+        }
+      },
+      {
+        "code": "G-PRO-100",
+        "title": "G1 - Professional Communication",
+        "instances": [
+          {
+            "id": 47964,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-10-07",
+            "end": "2025-01-26",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51625,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-29",
+            "end": "2026-01-31",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "129",
+            "open": false
+          },
+          {
+            "id": 50376,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-02-10",
+            "end": "2025-06-01",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51668,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-02-02",
+            "end": "2026-06-06",
+            "credits": 2,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-10-07",
+          "end": "2026-06-06"
+        }
+      },
+      {
+        "code": "G-PSU-100",
+        "title": "G1 - Unix System Programming",
+        "instances": [
+          {
+            "id": 47980,
+            "codeinstance": "COT-1-1",
+            "begin": "2024-10-07",
+            "end": "2025-02-02",
+            "credits": 5,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51642,
+            "codeinstance": "COT-1-1",
+            "begin": "2025-09-29",
+            "end": "2026-02-01",
+            "credits": 5,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "131",
+            "open": false
+          },
+          {
+            "id": 50377,
+            "codeinstance": "COT-1-2",
+            "begin": "2025-02-10",
+            "end": "2025-06-08",
+            "credits": 5,
+            "semester": 1,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51669,
+            "codeinstance": "COT-1-2",
+            "begin": "2026-02-02",
+            "end": "2026-06-07",
+            "credits": 5,
+            "semester": 1,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 20,
+        "period": {
+          "begin": "2024-10-07",
+          "end": "2026-06-07"
+        }
+      }
+    ],
+    "year2": [
+      {
+        "code": "C-COD-201",
+        "title": "C - Code & Go - Administrative meetings",
+        "instances": [
+          {
+            "id": 51213,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-09-22",
+            "end": "2025-11-28",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "47",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-09-22",
+          "end": "2025-11-28"
+        }
+      },
+      {
+        "code": "C-COD-211",
+        "title": "C - Code & Go - Seminars",
+        "instances": [
+          {
+            "id": 51223,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-09-29",
+            "end": "2025-11-30",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-09-29",
+          "end": "2025-11-30"
+        }
+      },
+      {
+        "code": "C-COD-230",
+        "title": "C - Code & Go - Professional project",
+        "instances": [
+          {
+            "id": 51220,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-11-27",
+            "end": "2026-05-27",
+            "credits": 10,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 10,
+        "period": {
+          "begin": "2025-11-27",
+          "end": "2026-05-27"
+        }
+      },
+      {
+        "code": "C-COD-240",
+        "title": "C - Code & Go - Python",
+        "instances": [
+          {
+            "id": 51221,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-10-17",
+            "end": "2025-10-25",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-10-17",
+          "end": "2025-10-25"
+        }
+      },
+      {
+        "code": "C-COD-241",
+        "title": "C - Code & Go - Ruby",
+        "instances": [
+          {
+            "id": 51222,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-09-29",
+            "end": "2025-10-06",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-09-29",
+          "end": "2025-10-06"
+        }
+      },
+      {
+        "code": "C-COD-242",
+        "title": "C - Code & Go - Java",
+        "instances": [
+          {
+            "id": 51216,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-09-29",
+            "end": "2025-11-28",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-09-29",
+          "end": "2025-11-28"
+        }
+      },
+      {
+        "code": "C-COD-250",
+        "title": "C - Code & Go - JS server",
+        "instances": [
+          {
+            "id": 51217,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-10-06",
+            "end": "2025-10-31",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-10-06",
+          "end": "2025-10-31"
+        }
+      },
+      {
+        "code": "C-COD-260",
+        "title": "C - Code & Go - End Course Project",
+        "instances": [
+          {
+            "id": 51215,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-11-24",
+            "end": "2025-12-31",
+            "credits": 7,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 7,
+        "period": {
+          "begin": "2025-11-24",
+          "end": "2025-12-31"
+        }
+      },
+      {
+        "code": "C-COD-270",
+        "title": "C - Code & Go - Server side rendering",
+        "instances": [
+          {
+            "id": 51224,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-10-27",
+            "end": "2025-11-03",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-10-27",
+          "end": "2025-11-03"
+        }
+      },
+      {
+        "code": "C-COD-280",
+        "title": "C - Code & Go - Micro Service",
+        "instances": [
+          {
+            "id": 51218,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-10-20",
+            "end": "2025-10-27",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-10-20",
+          "end": "2025-10-27"
+        }
+      },
+      {
+        "code": "C-COD-290",
+        "title": "C - Code & Go - Mobile",
+        "instances": [
+          {
+            "id": 51219,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-11-03",
+            "end": "2025-11-10",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-11-03",
+          "end": "2025-11-10"
+        }
+      },
+      {
+        "code": "C-COD-299",
+        "title": "C - Code & Go - Coaching",
+        "instances": [
+          {
+            "id": 51214,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-09-29",
+            "end": "2025-11-28",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-09-29",
+          "end": "2025-11-28"
+        }
+      },
+      {
+        "code": "C-DAT-200",
+        "title": "C - Data & Go - Data Analysis",
+        "instances": [
+          {
+            "id": 51193,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-10-26",
+            "end": "2025-10-31",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "1",
+            "open": false
+          }
+        ],
+        "totalCredits": 2,
+        "period": {
+          "begin": "2025-10-26",
+          "end": "2025-10-31"
+        }
+      },
+      {
+        "code": "G-ADM-200",
+        "title": "G2 - Administrative meetings",
+        "instances": [
+          {
+            "id": 49569,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-08",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52709,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-06-07",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "100",
+            "open": true
+          },
+          {
+            "id": 53287,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-11",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51037,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-12",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "44",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-11"
+        }
+      },
+      {
+        "code": "G-AIA-200",
+        "title": "G2 - Discovery of Data Analysis",
+        "instances": [
+          {
+            "id": 52743,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-04-05",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "97",
+            "open": true
+          },
+          {
+            "id": 49605,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-03-30",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53289,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-08-09",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51039,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-08-03",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-08-09"
+        }
+      },
+      {
+        "code": "G-AIA-210",
+        "title": "G2 - Introduction to Data Analysis",
+        "instances": [
+          {
+            "id": 49767,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52913,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "85",
+            "open": true
+          },
+          {
+            "id": 53299,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51049,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 16,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-ANG-200",
+        "title": "G2 - English - Level of attainment",
+        "instances": [
+          {
+            "id": 52794,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-29",
+            "end": "2026-06-14",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 49659,
+            "codeinstance": "COT-2-1",
+            "begin": "2023-12-31",
+            "end": "2025-06-15",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53292,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-04",
+            "end": "2026-10-18",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51042,
+            "codeinstance": "COT-2-2",
+            "begin": "2024-05-05",
+            "end": "2025-10-19",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2023-12-31",
+          "end": "2026-10-18"
+        }
+      },
+      {
+        "code": "G-CPE-200",
+        "title": "G2 - Elementary programming in C",
+        "instances": [
+          {
+            "id": 52777,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-24",
+            "credits": 8,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "103",
+            "open": true
+          },
+          {
+            "id": 49641,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 8,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53291,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-09-27",
+            "credits": 8,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51041,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 8,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 32,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-09-27"
+        }
+      },
+      {
+        "code": "G-CPE-210",
+        "title": "G2 - Stumpers",
+        "instances": [
+          {
+            "id": 50091,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-10-07",
+            "end": "2025-05-18",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51670,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-09-29",
+            "end": "2026-05-17",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "129",
+            "open": false
+          },
+          {
+            "id": 51066,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-02-10",
+            "end": "2025-10-17",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51687,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-02-02",
+            "end": "2026-09-20",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-10-07",
+          "end": "2026-09-20"
+        }
+      },
+      {
+        "code": "G-CUS-200",
+        "title": "G2 - KYT/CAT - Fundamentals of Artificial intelligence",
+        "instances": [
+          {
+            "id": 53015,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-03-29",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "104",
+            "open": true
+          },
+          {
+            "id": 49857,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-03-30",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53305,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-08-02",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51054,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-08-03",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-08-02"
+        }
+      },
+      {
+        "code": "G-CUS-210",
+        "title": "G2 - KYT/CAT - Fundamentals of Cybersecurity",
+        "instances": [
+          {
+            "id": 53032,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-10",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "105",
+            "open": true
+          },
+          {
+            "id": 49875,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-10",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53306,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-09-13",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51055,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-09-14",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-05-05",
+          "end": "2026-09-13"
+        }
+      },
+      {
+        "code": "G-DOP-200",
+        "title": "G2 - Introduction to DevOps",
+        "instances": [
+          {
+            "id": 49785,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-04-20",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52930,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-04-19",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "84",
+            "open": true
+          },
+          {
+            "id": 53300,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-08-23",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51050,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-08-24",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-08-23"
+        }
+      },
+      {
+        "code": "G-ENG-200",
+        "title": "G2 - English - Practical",
+        "instances": [
+          {
+            "id": 49677,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52811,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "91",
+            "open": true
+          },
+          {
+            "id": 53293,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51043,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-EPI-200",
+        "title": "G2 - Roadblock - Technical Foundation",
+        "instances": [
+          {
+            "id": 53151,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "109",
+            "open": true
+          },
+          {
+            "id": 48828,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53313,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51062,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "36",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-EPI-201",
+        "title": "G2 - Roadblock - Technical Supplement",
+        "instances": [
+          {
+            "id": 53185,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "104",
+            "open": true
+          },
+          {
+            "id": 48862,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53315,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51064,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "38",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-EPI-202",
+        "title": "G2 - Roadblock - Technical Mastery",
+        "instances": [
+          {
+            "id": 53168,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "109",
+            "open": true
+          },
+          {
+            "id": 48845,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53314,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51063,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "38",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-EPI-204",
+        "title": "G2 - Networking & Communication",
+        "instances": [
+          {
+            "id": 53100,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "88",
+            "open": true
+          },
+          {
+            "id": 50238,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53310,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51059,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-EPI-210",
+        "title": "G2 - Roadblock - Personal and Collective Development",
+        "instances": [
+          {
+            "id": 53134,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "110",
+            "open": true
+          },
+          {
+            "id": 48811,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53312,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51061,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "38",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-EPI-220",
+        "title": "G2 - Roadblock - Innovation & Acculturation",
+        "instances": [
+          {
+            "id": 53117,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "112",
+            "open": true
+          },
+          {
+            "id": 48794,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53311,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51060,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "36",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-EPI-230",
+        "title": "G2 - Final jury credits",
+        "instances": [
+          {
+            "id": 49695,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-06-02",
+            "end": "2025-06-27",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "15",
+            "open": false
+          },
+          {
+            "id": 52845,
+            "codeinstance": "COT-2-1",
+            "begin": "2026-06-01",
+            "end": "2026-06-26",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53295,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-10-05",
+            "end": "2026-10-30",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51045,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-10-06",
+            "end": "2025-10-31",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-06-02",
+          "end": "2026-10-30"
+        }
+      },
+      {
+        "code": "G-EPI-240",
+        "title": "G2 - Extra Curricular Engagement",
+        "instances": [
+          {
+            "id": 50257,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52828,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "67",
+            "open": true
+          },
+          {
+            "id": 53294,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51044,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-ING-200",
+        "title": "G2 - Discovery of Software Engineering",
+        "instances": [
+          {
+            "id": 52760,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-03-22",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "91",
+            "open": true
+          },
+          {
+            "id": 49623,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-03-16",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53290,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-07-26",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51040,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-08-03",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-07-26"
+        }
+      },
+      {
+        "code": "G-ING-210",
+        "title": "G2 - Introduction to Software Engineering",
+        "instances": [
+          {
+            "id": 49821,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52981,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "87",
+            "open": true
+          },
+          {
+            "id": 53303,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51052,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 16,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-INN-201",
+        "title": "G2 - Discovery",
+        "instances": [
+          {
+            "id": 53236,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "100",
+            "open": true
+          },
+          {
+            "id": 50055,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53317,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51067,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 1,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-INN-210",
+        "title": "G2 - Hackathon",
+        "instances": [
+          {
+            "id": 49731,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52879,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "75",
+            "open": true
+          },
+          {
+            "id": 53297,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51047,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-INN-220",
+        "title": "G2 - Free projects",
+        "instances": [
+          {
+            "id": 49713,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52862,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "54",
+            "open": true
+          },
+          {
+            "id": 53296,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51046,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 0,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-INN-230",
+        "title": "G2 - User Groups",
+        "instances": [
+          {
+            "id": 53253,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "94",
+            "open": true
+          },
+          {
+            "id": 50073,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53318,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51068,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 16,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-MAT-200",
+        "title": "G2 - Mathematics",
+        "instances": [
+          {
+            "id": 53049,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-10",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "104",
+            "open": true
+          },
+          {
+            "id": 49893,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-05-04",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53307,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-09-13",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51056,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-09-07",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-09-13"
+        }
+      },
+      {
+        "code": "G-NSA-200",
+        "title": "G2 - Introduction to Networks and Systems Administration",
+        "instances": [
+          {
+            "id": 52947,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-09-29",
+            "end": "2026-05-10",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "85",
+            "open": true
+          },
+          {
+            "id": 53301,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-02-02",
+            "end": "2026-09-13",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-09-29",
+          "end": "2026-09-13"
+        }
+      },
+      {
+        "code": "G-PCP-200",
+        "title": "G2 - PC Development",
+        "instances": [
+          {
+            "id": 53066,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "84",
+            "open": true
+          },
+          {
+            "id": 48777,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53308,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51057,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-PMP-200",
+        "title": "G2 - Introduction to Project Management",
+        "instances": [
+          {
+            "id": 49803,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52964,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "87",
+            "open": true
+          },
+          {
+            "id": 53302,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51051,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-PRO-200",
+        "title": "G2 - Professional Communication",
+        "instances": [
+          {
+            "id": 49929,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-04-13",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "1",
+            "open": false
+          },
+          {
+            "id": 53083,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "94",
+            "open": true
+          },
+          {
+            "id": 53309,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51058,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-08-17",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-PSU-200",
+        "title": "G2 - Shell Programming",
+        "instances": [
+          {
+            "id": 50037,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-05-25",
+            "credits": 8,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53202,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-24",
+            "credits": 8,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "100",
+            "open": true
+          },
+          {
+            "id": 53316,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-09-27",
+            "credits": 8,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51065,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-09-28",
+            "credits": 8,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 32,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-09-27"
+        }
+      },
+      {
+        "code": "G-SEC-200",
+        "title": "G2 - Discovery of Cyber Security",
+        "instances": [
+          {
+            "id": 49587,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-04-20",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52726,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-04-19",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "102",
+            "open": true
+          },
+          {
+            "id": 53288,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-08-23",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51038,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-08-03",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-08-23"
+        }
+      },
+      {
+        "code": "G-SEC-210",
+        "title": "G2 - Introduction to Cyber Security",
+        "instances": [
+          {
+            "id": 49749,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52896,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-31",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "91",
+            "open": true
+          },
+          {
+            "id": 53298,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-10-04",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51048,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 16,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-10-04"
+        }
+      },
+      {
+        "code": "G-WEB-200",
+        "title": "G2 - Introduction to Web Development",
+        "instances": [
+          {
+            "id": 52998,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-12-29",
+            "end": "2026-05-21",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "88",
+            "open": true
+          },
+          {
+            "id": 49839,
+            "codeinstance": "COT-2-1",
+            "begin": "2024-12-30",
+            "end": "2025-06-01",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53304,
+            "codeinstance": "COT-2-2",
+            "begin": "2026-05-04",
+            "end": "2026-09-24",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51053,
+            "codeinstance": "COT-2-2",
+            "begin": "2025-05-05",
+            "end": "2025-10-05",
+            "credits": 2,
+            "semester": 2,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-12-30",
+          "end": "2026-09-24"
+        }
+      }
+    ],
+    "year3": [
+      {
+        "code": "C-DAT-300",
+        "title": "C - Data & Go - Machine Learning Project",
+        "instances": [
+          {
+            "id": 51196,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-11-16",
+            "end": "2025-11-21",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-11-16",
+          "end": "2025-11-21"
+        }
+      },
+      {
+        "code": "G-ADM-300",
+        "title": "G3 - Administrative meetings",
+        "instances": [
+          {
+            "id": 51245,
+            "codeinstance": "COT-3-1",
+            "begin": "2025-09-01",
+            "end": "2026-02-01",
+            "credits": 0,
+            "semester": 3,
+            "scolaryear": 2025,
+            "waiting_grades": "150",
+            "open": false
+          },
+          {
+            "id": 48955,
+            "codeinstance": "COT-3-1",
+            "begin": "2024-09-02",
+            "end": "2025-02-02",
+            "credits": 0,
+            "semester": 3,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-02-01"
+        }
+      },
+      {
+        "code": "G-EPI-300",
+        "title": "G3 - IONIS Project Week",
+        "instances": [
+          {
+            "id": 53270,
+            "codeinstance": "COT-3-1",
+            "begin": "2025-09-01",
+            "end": "2026-02-01",
+            "credits": 2,
+            "semester": 3,
+            "scolaryear": 2025,
+            "waiting_grades": "140",
+            "open": false
+          },
+          {
+            "id": 49006,
+            "codeinstance": "COT-3-1",
+            "begin": "2024-09-02",
+            "end": "2025-02-02",
+            "credits": 2,
+            "semester": 3,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-02-01"
+        }
+      },
+      {
+        "code": "G-PDG-300",
+        "title": "G3 - Paradigms Seminar",
+        "instances": [
+          {
+            "id": 48972,
+            "codeinstance": "COT-3-1",
+            "begin": "2024-09-02",
+            "end": "2025-02-09",
+            "credits": 5,
+            "semester": 3,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 54201,
+            "codeinstance": "COT-3-1",
+            "begin": "2025-09-01",
+            "end": "2026-02-08",
+            "credits": 5,
+            "semester": 3,
+            "scolaryear": 2025,
+            "waiting_grades": "143",
+            "open": false
+          }
+        ],
+        "totalCredits": 10,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-02-08"
+        }
+      },
+      {
+        "code": "G-PRO-300",
+        "title": "G3 - Internship",
+        "instances": [
+          {
+            "id": 47407,
+            "codeinstance": "COT-3-1",
+            "begin": "2024-06-03",
+            "end": "2025-02-14",
+            "credits": 20,
+            "semester": 3,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51262,
+            "codeinstance": "COT-3-1",
+            "begin": "2025-06-02",
+            "end": "2026-02-01",
+            "credits": 20,
+            "semester": 3,
+            "scolaryear": 2025,
+            "waiting_grades": "141",
+            "open": false
+          }
+        ],
+        "totalCredits": 40,
+        "period": {
+          "begin": "2024-06-03",
+          "end": "2026-02-01"
+        }
+      }
+    ]
+  },
+  "master": {
+    "year4": [
+      {
+        "code": "G-ADM-400",
+        "title": "G4 - Administrative Meetings",
+        "instances": [
+          {
+            "id": 53319,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-07-12",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 49110,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-07-13",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-07-12"
+        }
+      },
+      {
+        "code": "G-AIA-400",
+        "title": "G4 - Machine Learning",
+        "instances": [
+          {
+            "id": 54255,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-04-12",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 3,
+        "period": {
+          "begin": "2026-01-12",
+          "end": "2026-04-12"
+        }
+      },
+      {
+        "code": "G-AIA-401",
+        "title": "G4 - Reinforcement Learning",
+        "instances": [
+          {
+            "id": 54272,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-05-31",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 3,
+        "period": {
+          "begin": "2026-01-12",
+          "end": "2026-05-31"
+        }
+      },
+      {
+        "code": "G-AIA-410",
+        "title": "G4 - Prompt Engineering",
+        "instances": [
+          {
+            "id": 53557,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-21",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 3,
+        "period": {
+          "begin": "2026-01-12",
+          "end": "2026-06-21"
+        }
+      },
+      {
+        "code": "G-ANG-400",
+        "title": "G4 - English - Level of attainment",
+        "instances": [
+          {
+            "id": 49178,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-07-13",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53387,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-07-12",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-07-12"
+        }
+      },
+      {
+        "code": "G-CCP-400",
+        "title": "G4 - Concurrent Programming",
+        "instances": [
+          {
+            "id": 53353,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-14",
+            "credits": 4,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 49144,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-07",
+            "credits": 4,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-14"
+        }
+      },
+      {
+        "code": "G-CNA-400",
+        "title": "G4 - Computer Numerical Analysis",
+        "instances": [
+          {
+            "id": 53595,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-21",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 49127,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-05-25",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 6,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-21"
+        }
+      },
+      {
+        "code": "G-CUS-400",
+        "title": "G4 - KYT/CAT - Network & Communication",
+        "instances": [
+          {
+            "id": 49297,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-04-13",
+            "credits": 1,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 54552,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-04-12",
+            "credits": 1,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 2,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-04-12"
+        }
+      },
+      {
+        "code": "G-CUS-410",
+        "title": "G4 - KYT/CAT - Agile Fundamentals",
+        "instances": [
+          {
+            "id": 54550,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-02-12",
+            "end": "2026-05-24",
+            "credits": 1,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 1,
+        "period": {
+          "begin": "2026-02-12",
+          "end": "2026-05-24"
+        }
+      },
+      {
+        "code": "G-DOP-400",
+        "title": "G4 - DevOps",
+        "instances": [
+          {
+            "id": 49161,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-04-27",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53370,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-21",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 6,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-21"
+        }
+      },
+      {
+        "code": "G-ENG-400",
+        "title": "G4 - English",
+        "instances": [
+          {
+            "id": 54548,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-28",
+            "credits": 2,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 49195,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-16",
+            "credits": 2,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-28"
+        }
+      },
+      {
+        "code": "G-EPI-400",
+        "title": "G4 - Networking & Communication",
+        "instances": [
+          {
+            "id": 53540,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-28",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 49416,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-28"
+        }
+      },
+      {
+        "code": "G-EPI-401",
+        "title": "G4 - Roadblock - Technical Supplement",
+        "instances": [
+          {
+            "id": 49484,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2025-06-29"
+        }
+      },
+      {
+        "code": "G-EPI-404",
+        "title": "G4 - Roadblock - Technical Foundation",
+        "instances": [
+          {
+            "id": 49467,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2025-06-29"
+        }
+      },
+      {
+        "code": "G-EPI-410",
+        "title": "G4 - Roadblock - Personal and Collective Development",
+        "instances": [
+          {
+            "id": 49450,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2025-06-29"
+        }
+      },
+      {
+        "code": "G-EPI-420",
+        "title": "G4 - Roadblock - Innovation & Acculturation",
+        "instances": [
+          {
+            "id": 49433,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2025-06-29"
+        }
+      },
+      {
+        "code": "G-EPI-430",
+        "title": "G4 - Final jury credits",
+        "instances": [
+          {
+            "id": 49229,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-06-30",
+            "end": "2025-07-25",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53438,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-06-29",
+            "end": "2026-07-24",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-06-30",
+          "end": "2026-07-24"
+        }
+      },
+      {
+        "code": "G-EPI-440",
+        "title": "G4 - Extra Curricular Engagement",
+        "instances": [
+          {
+            "id": 49212,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53421,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-28",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-28"
+        }
+      },
+      {
+        "code": "G-ING-400",
+        "title": "G4 - Legacy Code",
+        "instances": [
+          {
+            "id": 54238,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-04-12",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 3,
+        "period": {
+          "begin": "2026-01-12",
+          "end": "2026-04-12"
+        }
+      },
+      {
+        "code": "G-ING-401",
+        "title": "G4 - Embedded Computing",
+        "instances": [
+          {
+            "id": 54221,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-04-12",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 3,
+        "period": {
+          "begin": "2026-01-12",
+          "end": "2026-04-12"
+        }
+      },
+      {
+        "code": "G-INN-401",
+        "title": "G4 - Discovery",
+        "instances": [
+          {
+            "id": 54480,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-28",
+            "credits": 1,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 50109,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 1,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 2,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-28"
+        }
+      },
+      {
+        "code": "G-INN-410",
+        "title": "G4 - Hackathon",
+        "instances": [
+          {
+            "id": 49280,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 54514,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-28",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 6,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-28"
+        }
+      },
+      {
+        "code": "G-INN-420",
+        "title": "G4 - Free Projects",
+        "instances": [
+          {
+            "id": 49246,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 54497,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-28",
+            "credits": 0,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-28"
+        }
+      },
+      {
+        "code": "G-INN-430",
+        "title": "G4 - User Groups",
+        "instances": [
+          {
+            "id": 54531,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-28",
+            "credits": 6,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 49518,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 6,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 12,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-28"
+        }
+      },
+      {
+        "code": "G-NWP-400",
+        "title": "G4 - Network Programming",
+        "instances": [
+          {
+            "id": 49331,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-04-27",
+            "credits": 5,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53455,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-03-03",
+            "credits": 5,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 10,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-03-03"
+        }
+      },
+      {
+        "code": "G-OOP-400",
+        "title": "G4 - Object-Oriented Programming",
+        "instances": [
+          {
+            "id": 49348,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-05-25",
+            "credits": 6,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53472,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-05-31",
+            "credits": 6,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 12,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-05-31"
+        }
+      },
+      {
+        "code": "G-PCP-400",
+        "title": "G4 - PC Development",
+        "instances": [
+          {
+            "id": 49365,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-29",
+            "credits": 2,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 53489,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-06-28",
+            "credits": 2,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-06-28"
+        }
+      },
+      {
+        "code": "G-PMP-400",
+        "title": "G4 - Project Management",
+        "instances": [
+          {
+            "id": 53523,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-07-05",
+            "credits": 2,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 49399,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-07-06",
+            "credits": 2,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-07-05"
+        }
+      },
+      {
+        "code": "G-PRO-400",
+        "title": "G4 - Professional Communication",
+        "instances": [
+          {
+            "id": 53506,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-07-05",
+            "credits": 2,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 49382,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-08",
+            "credits": 2,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-07-05"
+        }
+      },
+      {
+        "code": "G-SEC-400",
+        "title": "G4  - Cyber Security",
+        "instances": [
+          {
+            "id": 49093,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-06-08",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 54359,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-04-12",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 6,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-04-12"
+        }
+      },
+      {
+        "code": "G-SEC-401",
+        "title": "G4 - Reverse Engineering",
+        "instances": [
+          {
+            "id": 54342,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2025-05-31",
+            "credits": 3,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 3,
+        "period": {
+          "begin": "2026-01-12",
+          "end": "2025-05-31"
+        }
+      },
+      {
+        "code": "G-YEP-400",
+        "title": "G4 - Year-End-Project - Zappy",
+        "instances": [
+          {
+            "id": 53574,
+            "codeinstance": "COT-4-1",
+            "begin": "2026-01-12",
+            "end": "2026-07-05",
+            "credits": 5,
+            "semester": 4,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          },
+          {
+            "id": 49552,
+            "codeinstance": "COT-4-1",
+            "begin": "2025-01-13",
+            "end": "2025-07-06",
+            "credits": 5,
+            "semester": 4,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 10,
+        "period": {
+          "begin": "2025-01-13",
+          "end": "2026-07-05"
+        }
+      }
+    ],
+    "year5": [
+      {
+        "code": "C-DAT-500",
+        "title": "C - Data & Go - N.L.P.",
+        "instances": [
+          {
+            "id": 51197,
+            "codeinstance": "COT-2-1",
+            "begin": "2025-11-01",
+            "end": "2026-11-07",
+            "credits": 4,
+            "semester": 2,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": true
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2025-11-01",
+          "end": "2026-11-07"
+        }
+      },
+      {
+        "code": "G-ADM-500",
+        "title": "G5 - Administrative Meetings",
+        "instances": [
+          {
+            "id": 51802,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2026-02-01",
+            "credits": 0,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "108",
+            "open": false
+          },
+          {
+            "id": 47536,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2025-02-02",
+            "credits": 0,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 0,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-02-01"
+        }
+      },
+      {
+        "code": "G-AIA-500",
+        "title": "G5 - Artificial Intelligence",
+        "instances": [
+          {
+            "id": 47621,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2024-12-08",
+            "credits": 3,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51887,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2026-01-19",
+            "credits": 3,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "90",
+            "open": false
+          }
+        ],
+        "totalCredits": 6,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-01-19"
+        }
+      },
+      {
+        "code": "G-CNA-500",
+        "title": "G5 - Computer Numerical Analysis",
+        "instances": [
+          {
+            "id": 47638,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2024-12-31",
+            "credits": 3,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51904,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2026-01-12",
+            "credits": 3,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "96",
+            "open": false
+          }
+        ],
+        "totalCredits": 6,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-01-12"
+        }
+      },
+      {
+        "code": "G-CPP-500",
+        "title": "G5 - Advanced C++",
+        "instances": [
+          {
+            "id": 51819,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2025-11-16",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 47553,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2024-11-17",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52057,
+            "codeinstance": "COT-5-2",
+            "begin": "2025-09-01",
+            "end": "2026-01-25",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 47706,
+            "codeinstance": "COT-5-2",
+            "begin": "2025-09-01",
+            "end": "2026-01-25",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 28,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-01-25"
+        }
+      },
+      {
+        "code": "G-CUS-500",
+        "title": "G5 - KYT/CAT - Algorithms",
+        "instances": [
+          {
+            "id": 48415,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2024-12-22",
+            "credits": 1,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51955,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2025-11-09",
+            "credits": 1,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 2,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2025-11-09"
+        }
+      },
+      {
+        "code": "G-CUS-501",
+        "title": "G5 - KYT/CAT - Fundamentals of Cybersecurity",
+        "instances": [
+          {
+            "id": 51972,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2026-01-12",
+            "credits": 1,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "103",
+            "open": false
+          },
+          {
+            "id": 48433,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2025-01-05",
+            "credits": 1,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 2,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-01-12"
+        }
+      },
+      {
+        "code": "G-DEV-500",
+        "title": "G5 - Application Development",
+        "instances": [
+          {
+            "id": 51870,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2025-11-16",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 47604,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2024-11-17",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52074,
+            "codeinstance": "COT-5-2",
+            "begin": "2025-09-01",
+            "end": "2026-01-25",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "82",
+            "open": false
+          },
+          {
+            "id": 47723,
+            "codeinstance": "COT-5-2",
+            "begin": "2025-09-01",
+            "end": "2026-01-25",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 28,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-01-25"
+        }
+      },
+      {
+        "code": "G-DOP-500",
+        "title": "G5 - Advanced DevOps",
+        "instances": [
+          {
+            "id": 48397,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2024-12-29",
+            "credits": 3,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51836,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2025-11-16",
+            "credits": 3,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 6,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2025-11-16"
+        }
+      },
+      {
+        "code": "G-ENG-500",
+        "title": "G5 - English",
+        "instances": [
+          {
+            "id": 54036,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2026-01-18",
+            "credits": 2,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "109",
+            "open": false
+          },
+          {
+            "id": 47655,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2025-01-19",
+            "credits": 2,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-01-18"
+        }
+      },
+      {
+        "code": "G-FUN-500",
+        "title": "G5 - Functional Programming",
+        "instances": [
+          {
+            "id": 47672,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2024-11-17",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 51938,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2025-11-16",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 52091,
+            "codeinstance": "COT-5-2",
+            "begin": "2025-09-01",
+            "end": "2026-01-25",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "26",
+            "open": false
+          },
+          {
+            "id": 47740,
+            "codeinstance": "COT-5-2",
+            "begin": "2025-09-01",
+            "end": "2026-01-25",
+            "credits": 7,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 28,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-01-25"
+        }
+      },
+      {
+        "code": "G-PCP-500",
+        "title": "G5 - PC Development",
+        "instances": [
+          {
+            "id": 51989,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-15",
+            "end": "2026-03-28",
+            "credits": 2,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "108",
+            "open": false
+          },
+          {
+            "id": 48879,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-16",
+            "end": "2025-02-17",
+            "credits": 2,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-09-16",
+          "end": "2026-03-28"
+        }
+      },
+      {
+        "code": "G-PRO-500",
+        "title": "G5 - Practical Work Experience",
+        "instances": [
+          {
+            "id": 52006,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2026-03-08",
+            "credits": 8,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "108",
+            "open": false
+          },
+          {
+            "id": 48246,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2025-03-09",
+            "credits": 8,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 16,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-03-08"
+        }
+      },
+      {
+        "code": "G-PRO-510",
+        "title": "G5 - Professional Communication",
+        "instances": [
+          {
+            "id": 52023,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2026-01-18",
+            "credits": 2,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "108",
+            "open": false
+          },
+          {
+            "id": 47519,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2025-01-05",
+            "credits": 2,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 4,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2026-01-18"
+        }
+      },
+      {
+        "code": "G-SEC-500",
+        "title": "G5 - Advanced Security",
+        "instances": [
+          {
+            "id": 51853,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2025-12-21",
+            "credits": 3,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 47587,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2024-12-08",
+            "credits": 3,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 6,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2025-12-21"
+        }
+      },
+      {
+        "code": "G-SVR-500",
+        "title": "G5 - Survivor Seminar",
+        "instances": [
+          {
+            "id": 52040,
+            "codeinstance": "COT-5-1",
+            "begin": "2025-09-01",
+            "end": "2025-09-28",
+            "credits": 4,
+            "semester": 5,
+            "scolaryear": 2025,
+            "waiting_grades": "0",
+            "open": false
+          },
+          {
+            "id": 47689,
+            "codeinstance": "COT-5-1",
+            "begin": "2024-09-02",
+            "end": "2024-09-29",
+            "credits": 4,
+            "semester": 5,
+            "scolaryear": 2024,
+            "waiting_grades": "0",
+            "open": false
+          }
+        ],
+        "totalCredits": 8,
+        "period": {
+          "begin": "2024-09-02",
+          "end": "2025-09-28"
+        }
+      }
+    ]
+  }
+}

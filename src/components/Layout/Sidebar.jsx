@@ -5,7 +5,7 @@ import {
   ChevronDown, ChevronRight, UserCircle, Heart, Package,
   Users2, Network, BarChart3, LogOut, Zap, UserCheck, CalendarClock,
   GanttChartSquare, Target, FileEdit, Plug, FileText, MessageSquare, Mail,
-  Trophy, UserCog, Database, CheckCircle
+  Trophy, UserCog, Database, CheckCircle, Cpu
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 
@@ -27,6 +27,7 @@ const MODULES = [
       { id: 'modules', label: 'Modules & Cursus', icon: BookOpen },
       { id: 'projects', label: 'Projets Étudiants', icon: Target },
       { id: 'grades', label: 'Notation', icon: ClipboardCheck },
+      { id: 'epitech-grading', label: 'Notation Epitech', icon: Cpu },
       { id: 'attendance', label: 'Assiduité', icon: Calendar },
       { id: 'pedagogical-team', label: 'Équipe Pédagogique', icon: UserCheck },
       { id: 'teachers', label: 'Enseignants / RH', icon: UserCog },

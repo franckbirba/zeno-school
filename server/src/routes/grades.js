@@ -263,4 +263,127 @@ router.get('/gpa/:studentId', async (req, res) => {
   }
 });
 
+// ===== EPITECH GRADING ENDPOINTS =====
+
+// GET grades for a specific activity
+router.get('/activity/:activityId', async (req, res) => {
+  try {
+    const { activityId } = req.params;
+    const grades = await Grade.find({ activityId }).sort({ gradedAt: -1 });
+
+    res.json({
+      success: true,
+      activityId,
+      grades,
+      count: grades.length,
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET grade for a specific student on a specific activity
+router.get('/activity/:activityId/student/:studentId', async (req, res) => {
+  try {
+    const { activityId, studentId } = req.params;
+    const grade = await Grade.findOne({ activityId, studentId });
+
+    if (!grade) {
+      return res.status(404).json({ error: 'Grade not found' });
+    }
+
+    res.json(grade);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// POST/PUT Epitech criteria-based grade
+router.post('/epitech', async (req, res) => {
+  try {
+    const {
+      studentId,
+      activityId,
+      activityName,
+      moduleId,
+      moduleName,
+      promotionId,
+      criteriaScores,
+      skillsScores,
+      letterGrade,
+      gradingSchema,
+      comments,
+      gradedAt,
+      status,
+    } = req.body;
+
+    // Check if grade already exists
+    const existing = await Grade.findOne({ studentId, activityId });
+
+    const gradeData = {
+      studentId,
+      activityId,
+      activityName,
+      moduleId,
+      moduleName,
+      promotionId,
+      evaluationType: 'project',
+      evaluationName: activityName,
+      criteriaScores,
+      skillsScores,
+      letterGrade,
+      gradingSchema,
+      comments,
+      gradedAt: gradedAt || new Date().toISOString(),
+      status: status || 'validated',
+      // Calculate score from letter grade
+      score: letterGrade === 'A' ? 18 : letterGrade === 'B' ? 15 : letterGrade === 'C' ? 12 : letterGrade === 'D' ? 10 : 5,
+      maxScore: 20,
+      isPassed: ['A', 'B', 'C', 'D'].includes(letterGrade),
+    };
+
+    gradeData.percentage = (gradeData.score / gradeData.maxScore) * 100;
+
+    if (existing) {
+      // Update existing grade
+      const updated = await Grade.findByIdAndUpdate(
+        existing._id,
+        gradeData,
+        { new: true, runValidators: true }
+      );
+      res.json({ success: true, grade: updated, action: 'updated' });
+    } else {
+      // Create new grade
+      const grade = new Grade(gradeData);
+      await grade.save();
+      res.status(201).json({ success: true, grade, action: 'created' });
+    }
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// GET all Epitech grades for a promotion
+router.get('/epitech/promotion/:promotionId', async (req, res) => {
+  try {
+    const { promotionId } = req.params;
+    const { moduleId, activityId } = req.query;
+
+    const filter = { promotionId, activityId: { $exists: true } };
+    if (moduleId) filter.moduleId = moduleId;
+    if (activityId) filter.activityId = activityId;
+
+    const grades = await Grade.find(filter).sort({ gradedAt: -1 });
+
+    res.json({
+      success: true,
+      promotionId,
+      grades,
+      count: grades.length,
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 export default router;

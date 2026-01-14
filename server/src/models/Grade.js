@@ -74,6 +74,31 @@ const gradeSchema = new mongoose.Schema({
   remarkable: Number,
   difficulty: String,
   ghost: Boolean,
+  // Epitech Tesseract grading fields
+  activityId: {
+    type: String,
+    index: true,
+  },
+  activityName: String,
+  criteriaScores: {
+    type: Map,
+    of: mongoose.Schema.Types.Mixed, // Each criterion: { validated: Boolean, value: Number }
+  },
+  skillsScores: {
+    type: Map,
+    of: mongoose.Schema.Types.Mixed, // Each skill: { validated: Boolean, value: String/Number }
+  },
+  gradingSchema: {
+    templateName: String,
+    sourceModule: String,
+  },
+  comments: String,
+  gradedAt: Date,
+  status: {
+    type: String,
+    enum: ['pending', 'validated', 'rejected'],
+    default: 'pending',
+  },
 }, {
   timestamps: true,
 });

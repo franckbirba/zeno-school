@@ -24,6 +24,7 @@ import mailchimpRoutes from './routes/mailchimp.js';
 import documentRoutes from './routes/documents.js';
 import pedagogicalRecordRoutes from './routes/pedagogical-records.js';
 import academicRecordRoutes from './routes/academic-records.js';
+import gradingTemplateRoutes from './routes/grading-templates.js';
 
 dotenv.config();
 
@@ -95,6 +96,7 @@ app.use('/api/mailchimp', mailchimpRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/pedagogical-records', pedagogicalRecordRoutes);
 app.use('/api/academic-records', academicRecordRoutes);
+app.use('/api/grading-templates', gradingTemplateRoutes);
 
 // 404 handler
 app.use((req, res) => {

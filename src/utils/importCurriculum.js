@@ -18,6 +18,15 @@ const VALID_CATEGORIES = [
 
 const VALID_GRADING_TYPES = ['tp', 'project', 'exam', 'defense', 'participation'];
 
+const VALID_CRITERION_CATEGORIES = [
+  'basic', 'intermediate', 'advanced', 'bonus', 'defense',
+  'code_quality', 'robustness', 'functional'
+];
+
+const VALID_GRADING_SYSTEMS = [
+  'epitech_tesseract', 'simple_percentage', 'weighted_criteria', 'pass_fail'
+];
+
 /**
  * Valide et nettoie le JSON importé
  * @param {Object} data - Données JSON importées
@@ -119,6 +128,11 @@ export const validateCurriculumData = (data) => {
           if (phase.startDate && !isValidDate(phase.startDate)) {
             errors.push(`${phasePrefix}.startDate doit être au format YYYY-MM-DD (ou omis pour calcul automatique)`);
           }
+
+          // Validation du gradingSchema (si présent)
+          if (phase.gradingSchema) {
+            validateGradingSchema(phase.gradingSchema, `${phasePrefix}.gradingSchema`, errors);
+          }
         });
       }
     });
@@ -140,6 +154,58 @@ const isValidDate = (dateString) => {
 
   const date = new Date(dateString);
   return !isNaN(date.getTime());
+};
+
+/**
+ * Valide un gradingSchema (barème Epitech avec critères et compétences)
+ * @param {Object} gradingSchema - Schema de notation à valider
+ * @param {string} prefix - Préfixe pour les messages d'erreur
+ * @param {Array} errors - Tableau pour collecter les erreurs
+ */
+const validateGradingSchema = (gradingSchema, prefix, errors) => {
+  if (!gradingSchema) return;
+
+  // Validation du système de notation
+  if (gradingSchema.gradingSystem) {
+    const { type } = gradingSchema.gradingSystem;
+    if (type && !VALID_GRADING_SYSTEMS.includes(type)) {
+      errors.push(`${prefix}.gradingSystem.type doit être une des valeurs: ${VALID_GRADING_SYSTEMS.join(', ')}`);
+    }
+  }
+
+  // Validation des critères
+  if (gradingSchema.criteria && Array.isArray(gradingSchema.criteria)) {
+    gradingSchema.criteria.forEach((criterion, idx) => {
+      const critPrefix = `${prefix}.criteria[${idx}]`;
+
+      if (!criterion.name) {
+        errors.push(`${critPrefix}.name est requis`);
+      }
+
+      if (criterion.category && !VALID_CRITERION_CATEGORIES.includes(criterion.category)) {
+        errors.push(`${critPrefix}.category doit être une des valeurs: ${VALID_CRITERION_CATEGORIES.join(', ')}`);
+      }
+
+      if (typeof criterion.requiresValidation !== 'boolean') {
+        errors.push(`${critPrefix}.requiresValidation doit être un booléen`);
+      }
+
+      if (typeof criterion.requiresValue !== 'boolean') {
+        errors.push(`${critPrefix}.requiresValue doit être un booléen`);
+      }
+    });
+  }
+
+  // Validation des compétences
+  if (gradingSchema.skills && Array.isArray(gradingSchema.skills)) {
+    gradingSchema.skills.forEach((skill, idx) => {
+      const skillPrefix = `${prefix}.skills[${idx}]`;
+
+      if (!skill.name) {
+        errors.push(`${skillPrefix}.name est requis`);
+      }
+    });
+  }
 };
 
 /**

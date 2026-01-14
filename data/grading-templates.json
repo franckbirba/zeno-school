@@ -1,0 +1,708 @@
+{
+  "generatedAt": "2026-01-14T01:50:31.214Z",
+  "sourceFiles": [
+    "tesseract_2025_G-PSU-100_14_01_2026.csv",
+    "tesseract_2022_B-CPE-300_14_01_2026.csv",
+    "tesseract_2022_B-PSU-400_14_01_2026.csv",
+    "tesseract_2023_G-DEV-500_14_01_2026.csv",
+    "tesseract_2023_G-SEC-500_14_01_2026.csv"
+  ],
+  "templates": {
+    "unix_programming_2025": {
+      "name": "unix_programming_2025",
+      "description": "Grading template for G-PSU-100 (2025)",
+      "sourceModule": "G-PSU-100",
+      "sourceYear": 2025,
+      "structure": {
+        "hasCriteria": true,
+        "hasSkills": true,
+        "criteriaCount": 22,
+        "skillsCount": 11
+      },
+      "criteria": [
+        {
+          "name": "ghost projects",
+          "requiresValidation": false,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "myls basic",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "basic"
+        },
+        {
+          "name": "myls -l option",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "myls Advanced",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "advanced"
+        },
+        {
+          "name": "myls -R -t option",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "myls Combining options -lR -l-R",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "my_top basic",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "basic"
+        },
+        {
+          "name": "my_top intermediate",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "intermediate"
+        },
+        {
+          "name": "my_top advanced",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "advanced"
+        },
+        {
+          "name": "my_top System CPU MEM",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "my_top Process CPU MEM",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "my_top Parameters",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "my_top Ncurses",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "my_top Signals",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "my_top stable",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "my_top coding style",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "code_quality"
+        },
+        {
+          "name": "my_top bonus",
+          "requiresValidation": false,
+          "requiresValue": true,
+          "category": "bonus"
+        },
+        {
+          "name": "sudo basic cmd defense",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "basic"
+        },
+        {
+          "name": "sudo TA user tests",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "robustness"
+        },
+        {
+          "name": "sudo error handling",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "robustness"
+        },
+        {
+          "name": "sudo flags -u -g",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "sudo bonus flags -s -E",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "bonus"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Total",
+          "category": "technical"
+        },
+        {
+          "name": "my_ls",
+          "category": "technical"
+        },
+        {
+          "name": "unix",
+          "category": "technical"
+        },
+        {
+          "name": "basic",
+          "category": "technical"
+        },
+        {
+          "name": "intermediate",
+          "category": "technical"
+        },
+        {
+          "name": "advanced",
+          "category": "technical"
+        },
+        {
+          "name": "algo_parsing",
+          "category": "technical"
+        },
+        {
+          "name": "my_top",
+          "category": "technical"
+        },
+        {
+          "name": "unix_miscellaneous",
+          "category": "technical"
+        },
+        {
+          "name": "rigor_appsec",
+          "category": "technical"
+        },
+        {
+          "name": "bonus",
+          "category": "technical"
+        }
+      ],
+      "applicableTo": {
+        "modulePattern": "G-PSU-1XX",
+        "activityTypes": [
+          "Project",
+          "Mini-project",
+          "BTTF",
+          "Defense"
+        ]
+      }
+    },
+    "c_programming_2022": {
+      "name": "c_programming_2022",
+      "description": "Grading template for B-CPE-300 (2022)",
+      "sourceModule": "B-CPE-300",
+      "sourceYear": 2022,
+      "structure": {
+        "hasCriteria": true,
+        "hasSkills": true,
+        "criteriaCount": 10,
+        "skillsCount": 3
+      },
+      "criteria": [
+        {
+          "name": "Sorting - Basic",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "basic"
+        },
+        {
+          "name": "Sorting - Average",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Optimization",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Pathfinding - Basic",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "basic"
+        },
+        {
+          "name": "Pathfinding - Average",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Parsing",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Stable projects",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Projects without style errors",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "code_quality"
+        },
+        {
+          "name": "Ghost Projects",
+          "requiresValidation": false,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Perfect Projects",
+          "requiresValidation": false,
+          "requiresValue": true,
+          "category": "functional"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Total",
+          "category": "technical"
+        },
+        {
+          "name": "Technical",
+          "category": "technical"
+        },
+        {
+          "name": "Rigor",
+          "category": "technical"
+        }
+      ],
+      "applicableTo": {
+        "modulePattern": "B-CPE-3XX",
+        "activityTypes": [
+          "Project",
+          "Mini-project",
+          "Defense",
+          "TP"
+        ]
+      }
+    },
+    "unix_programming_2022": {
+      "name": "unix_programming_2022",
+      "description": "Grading template for B-PSU-400 (2022)",
+      "sourceModule": "B-PSU-400",
+      "sourceYear": 2022,
+      "structure": {
+        "hasCriteria": true,
+        "hasSkills": true,
+        "criteriaCount": 11,
+        "skillsCount": 5
+      },
+      "criteria": [
+        {
+          "name": "ELF basic",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "basic"
+        },
+        {
+          "name": "ELF advanced",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "advanced"
+        },
+        {
+          "name": "nm/objdump - full compliance",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Basic syscalls info",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "basic"
+        },
+        {
+          "name": "Advanced syscalls info",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "advanced"
+        },
+        {
+          "name": "Basic functions info",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "basic"
+        },
+        {
+          "name": "Advanced functions info",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "advanced"
+        },
+        {
+          "name": "Parameters handling",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Error handling",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "robustness"
+        },
+        {
+          "name": "nb projects stable",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Nb projects delivered",
+          "requiresValidation": false,
+          "requiresValue": true,
+          "category": "functional"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Total",
+          "category": "technical"
+        },
+        {
+          "name": "technical",
+          "category": "technical"
+        },
+        {
+          "name": "nm/objdump",
+          "category": "technical"
+        },
+        {
+          "name": "strace",
+          "category": "technical"
+        },
+        {
+          "name": "rigor",
+          "category": "technical"
+        }
+      ],
+      "applicableTo": {
+        "modulePattern": "B-PSU-4XX",
+        "activityTypes": [
+          "Project",
+          "Mini-project",
+          "BTTF",
+          "Defense"
+        ]
+      }
+    },
+    "development_2023": {
+      "name": "development_2023",
+      "description": "Grading template for G-DEV-500 (2023)",
+      "sourceModule": "G-DEV-500",
+      "sourceYear": 2023,
+      "structure": {
+        "hasCriteria": true,
+        "hasSkills": true,
+        "criteriaCount": 20,
+        "skillsCount": 7
+      },
+      "criteria": [
+        {
+          "name": "Nb defense completed",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "defense"
+        },
+        {
+          "name": "Credits - Defense 1 - Plan",
+          "requiresValidation": true,
+          "requiresValue": false,
+          "category": "defense"
+        },
+        {
+          "name": "Credits - Defense 2 - Orga. & Plan",
+          "requiresValidation": true,
+          "requiresValue": false,
+          "category": "defense"
+        },
+        {
+          "name": "Credits - Defense 2 - MVP",
+          "requiresValidation": true,
+          "requiresValue": false,
+          "category": "defense"
+        },
+        {
+          "name": "Credits - Defense 3 - Plan",
+          "requiresValidation": true,
+          "requiresValue": false,
+          "category": "defense"
+        },
+        {
+          "name": "Credits - Defense 3 - Development",
+          "requiresValidation": true,
+          "requiresValue": false,
+          "category": "defense"
+        },
+        {
+          "name": "Credits - Defense 3 - Deployment",
+          "requiresValidation": true,
+          "requiresValue": false,
+          "category": "defense"
+        },
+        {
+          "name": "Technological choice",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Team organization",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Initial plan",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Plan update",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Post-mortem",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Minimum Viable Product",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Docker usage",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Project architecture",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Feature complete",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Services and A/Rea",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "User eXperience",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Abstraction",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Quality Assurance",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Total",
+          "category": "technical"
+        },
+        {
+          "name": "credits",
+          "category": "technical"
+        },
+        {
+          "name": "skill",
+          "category": "technical"
+        },
+        {
+          "name": "organization",
+          "category": "technical"
+        },
+        {
+          "name": "planning",
+          "category": "technical"
+        },
+        {
+          "name": "technical",
+          "category": "technical"
+        },
+        {
+          "name": "design",
+          "category": "technical"
+        }
+      ],
+      "applicableTo": {
+        "modulePattern": "G-DEV-5XX",
+        "activityTypes": [
+          "Project",
+          "Workshop",
+          "TP",
+          "Defense"
+        ]
+      }
+    },
+    "security_2023": {
+      "name": "security_2023",
+      "description": "Grading template for G-SEC-500 (2023)",
+      "sourceModule": "G-SEC-500",
+      "sourceYear": 2023,
+      "structure": {
+        "hasCriteria": true,
+        "hasSkills": true,
+        "criteriaCount": 13,
+        "skillsCount": 2
+      },
+      "criteria": [
+        {
+          "name": "Fun with Functional - Room",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Musa Troglodytarum - Room",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "TekPedago - Room",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "The Binding Of Cyber - Room",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "The Many-Faced-God - Room",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Un Pepene - Room",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Silence - Room",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Trickster - Room",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Patience - Room",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Force - Room",
+          "requiresValidation": true,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Enumeration",
+          "requiresValidation": false,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Privilege Escalation",
+          "requiresValidation": false,
+          "requiresValue": true,
+          "category": "functional"
+        },
+        {
+          "name": "Defense",
+          "requiresValidation": false,
+          "requiresValue": true,
+          "category": "defense"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Total",
+          "category": "technical"
+        },
+        {
+          "name": "room_validated",
+          "category": "technical"
+        }
+      ],
+      "applicableTo": {
+        "modulePattern": "G-SEC-5XX",
+        "activityTypes": [
+          "Project",
+          "Workshop",
+          "Defense"
+        ]
+      }
+    }
+  },
+  "metadata": {
+    "totalTemplates": 5,
+    "totalSourceModules": 5
+  }
+}

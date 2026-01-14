@@ -5,9 +5,10 @@ const getApiUrl = () => {
     return import.meta.env.VITE_API_URL;
   }
 
-  // In production (not localhost), use relative URL (nginx will route /api to backend)
+  // In production (not localhost), use /api/api workaround
+  // Nginx strips first /api/, leaving /api/ which backend expects
   if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
-    return '/api';
+    return '/api/api';
   }
 
   // In development, use localhost

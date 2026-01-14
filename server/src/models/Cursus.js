@@ -31,7 +31,15 @@ const cursusSchema = new mongoose.Schema({
     type: String,
     enum: ['active', 'inactive', 'archived'],
     default: 'active'
-  }
+  },
+  // Epitech curriculum structure
+  structure: {
+    type: mongoose.Schema.Types.Mixed, // Stores { bachelor: { year1: [...modules], year2: [...] }, master: { ... } }
+  },
+  importedFrom: {
+    type: String, // e.g., 'ics', 'json', 'manual'
+  },
+  importedAt: Date,
 }, {
   timestamps: true
 });

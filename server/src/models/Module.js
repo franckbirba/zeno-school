@@ -1,5 +1,58 @@
 import mongoose from 'mongoose';
 
+// Grading criterion schema
+const gradingCriterionSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  category: {
+    type: String,
+    enum: ['basic', 'intermediate', 'advanced', 'bonus', 'defense', 'code_quality', 'robustness', 'functional'],
+  },
+  requiresValidation: { type: Boolean, default: false },
+  requiresValue: { type: Boolean, default: false },
+  maxValue: { type: Number, default: 1 },
+  weight: { type: Number, default: 1 },
+}, { _id: false });
+
+// Skill schema
+const skillSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  domain: String,
+}, { _id: false });
+
+// Grading schema
+const gradingSchemaSchema = new mongoose.Schema({
+  templateName: String,
+  sourceModule: String,
+  sourceYear: String,
+  criteria: [gradingCriterionSchema],
+  skills: [skillSchema],
+  gradingSystem: {
+    type: {
+      type: String,
+      enum: ['epitech_tesseract', 'simple_percentage', 'weighted_criteria', 'pass_fail'],
+    },
+    letterGrades: [String],
+    hasCriteriaValidation: Boolean,
+    hasNumericScores: Boolean,
+    hasSkillsTracking: Boolean,
+    hasMoulinette: Boolean,
+    moulinetteCriteria: [String],
+  },
+}, { _id: false });
+
+// Activity/Phase schema (e.g., projects, defenses, TPs)
+const activitySchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  type: {
+    type: String,
+    enum: ['Project', 'Mini-project', 'Defense', 'Workshop', 'TP', 'Kick-off', 'Bootstrap', 'Follow-up', 'Day', 'Rush', 'Exam'],
+  },
+  startDate: Date,
+  endDate: Date,
+  duration: Number, // in days
+  gradingSchema: gradingSchemaSchema,
+}, { _id: true });
+
 const moduleSchema = new mongoose.Schema({
   code: {
     type: String,
@@ -10,6 +63,7 @@ const moduleSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  title: String, // Full title (e.g., "G1 - Unix System Programming")
   description: String,
   credits: {
     type: Number,
@@ -17,6 +71,10 @@ const moduleSchema = new mongoose.Schema({
   },
   semester: Number,
   year: Number,
+  section: {
+    type: String,
+    enum: ['bachelor', 'master', 'foundation'],
+  },
   type: {
     type: String,
     enum: ['core', 'elective', 'project', 'internship'],
@@ -39,12 +97,23 @@ const moduleSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  // Epitech-specific fields
+  cursusId: String, // Reference to the cursus this module belongs to
+  defaultGradingTemplate: String,
+  phases: [activitySchema], // Activities/phases within the module
+  planning: {
+    startDate: Date,
+    endDate: Date,
+    totalDuration: Number, // in days
+    activities: [activitySchema],
+  },
 }, {
   timestamps: true,
 });
 
 moduleSchema.index({ code: 1 });
 moduleSchema.index({ isAdmissionTest: 1 });
+moduleSchema.index({ section: 1, year: 1 });
 
 const Module = mongoose.model('Module', moduleSchema);
 

@@ -1,7 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { useAppStore } from '../store/appStore';
-import { validateCurriculumData, importCurriculumToStore, exportCurriculumFromStore } from '../utils/importCurriculum';
+import { validateCurriculumData } from '../utils/importCurriculum';
+import { importCurriculumToAPI, exportCurriculumFromAPI, fetchAllCursus } from '../utils/importCurriculumAPI';
 import { exportAllData, importAllData, clearAllData } from '../utils/dataManager';
 import IntegrationsSettings from '../components/IntegrationsSettings';
 import MigrationPanel from '../components/MigrationPanel';
@@ -534,6 +535,16 @@ function ImportExportTab() {
   const [importError, setImportError] = useState(null);
   const [selectedCursusForExport, setSelectedCursusForExport] = useState('');
   const [dataImportSuccess, setDataImportSuccess] = useState(false);
+  const [cursusList, setCursusList] = useState([]);
+
+  // Load cursus list from API for export dropdown
+  useEffect(() => {
+    const loadCursus = async () => {
+      const cursus = await fetchAllCursus();
+      setCursusList(cursus);
+    };
+    loadCursus();
+  }, [importResult]); // Reload after successful import
 
   // Import/Export de toutes les données (localStorage)
   const handleDataImport = async (event) => {
@@ -567,10 +578,15 @@ function ImportExportTab() {
       // Valider les données
       const validatedData = validateCurriculumData(data);
 
-      // Importer dans le store
-      const result = importCurriculumToStore(store, validatedData);
+      // Importer via API (MongoDB)
+      const result = await importCurriculumToAPI(validatedData);
 
       setImportResult(result);
+
+      // Afficher avertissement si erreurs partielles
+      if (result.errors && result.errors.length > 0) {
+        console.warn('Certains modules n\'ont pas pu être importés:', result.errors);
+      }
 
       // Réinitialiser l'input
       if (fileInputRef.current) {
@@ -584,21 +600,23 @@ function ImportExportTab() {
     }
   };
 
-  const handleExport = () => {
+  const handleExport = async () => {
     if (!selectedCursusForExport) {
       console.warn('Veuillez sélectionner un cursus à exporter');
       return;
     }
 
     try {
-      const data = exportCurriculumFromStore(store, selectedCursusForExport);
+      // Export via API (MongoDB)
+      const data = await exportCurriculumFromAPI(selectedCursusForExport);
 
       // Créer un fichier JSON et le télécharger
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${data.cursus.code}_curriculum.json`;
+      const filename = data.cursus.name?.replace(/\s+/g, '_') || 'cursus';
+      a.download = `${filename}_curriculum.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -692,7 +710,7 @@ function ImportExportTab() {
           </div>
           <div>
             <h3 className="text-lg font-bold text-gray-900">Importer un cursus</h3>
-            <p className="text-sm text-gray-500">Importez un cursus complet avec ses modules et phases depuis un fichier JSON</p>
+            <p className="text-sm text-gray-500">Importez un cursus complet avec ses modules et phases depuis un fichier JSON (persisté dans MongoDB)</p>
           </div>
         </div>
 
@@ -812,7 +830,7 @@ function ImportExportTab() {
           </div>
           <div>
             <h3 className="text-lg font-bold text-gray-900">Exporter un cursus</h3>
-            <p className="text-sm text-gray-500">Exportez un cursus existant au format JSON pour sauvegarde ou partage</p>
+            <p className="text-sm text-gray-500">Exportez un cursus existant depuis MongoDB au format JSON pour sauvegarde ou partage</p>
           </div>
         </div>
 
@@ -827,9 +845,9 @@ function ImportExportTab() {
               className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
             >
               <option value="">-- Choisir un cursus --</option>
-              {store.cursus.map(c => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.code})
+              {cursusList.map(c => (
+                <option key={c._id} value={c._id}>
+                  {c.name} ({c.level || 'N/A'})
                 </option>
               ))}
             </select>
