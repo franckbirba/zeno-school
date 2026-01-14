@@ -1,0 +1,69 @@
+# Dockerfile Moodle avec Nginx + PHP-FPM
+FROM php:8.1-fpm
+
+# Configuration de l'environnement
+ENV MOODLE_VERSION=404 \
+    MOODLE_DB_TYPE=mariadb \
+    DEBIAN_FRONTEND=noninteractive
+
+# Installation des dépendances système + nginx
+RUN apt-get update && apt-get install -y \
+    nginx \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libxml2-dev \
+    libzip-dev \
+    libicu-dev \
+    git \
+    curl \
+    unzip \
+    cron \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) \
+        gd \
+        mysqli \
+        pdo \
+        pdo_mysql \
+        opcache \
+        intl \
+        zip \
+        xml \
+        soap \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Télécharger et installer Moodle
+WORKDIR /var/www/html
+RUN curl -fSL "https://download.moodle.org/download.php/direct/stable404/moodle-4.4.3.tgz" -o moodle.tgz \
+    && tar -xzf moodle.tgz --strip-components=1 \
+    && rm moodle.tgz \
+    && chown -R www-data:www-data /var/www/html
+
+# Créer le répertoire moodledata
+RUN mkdir -p /var/moodledata \
+    && chown -R www-data:www-data /var/moodledata \
+    && chmod 777 /var/moodledata
+
+# Configuration PHP
+RUN { \
+    echo 'file_uploads = On'; \
+    echo 'memory_limit = 256M'; \
+    echo 'upload_max_filesize = 64M'; \
+    echo 'post_max_size = 64M'; \
+    echo 'max_execution_time = 600'; \
+    echo 'max_input_vars = 5000'; \
+    } > /usr/local/etc/php/conf.d/moodle.ini
+
+# Configuration Nginx
+RUN rm /etc/nginx/sites-enabled/default
+COPY moodle-nginx.conf /etc/nginx/sites-available/moodle
+RUN ln -s /etc/nginx/sites-available/moodle /etc/nginx/sites-enabled/moodle
+
+# Script d'entrypoint
+COPY moodle-entrypoint-nginx.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/moodle-entrypoint-nginx.sh
+
+EXPOSE 80
+
+ENTRYPOINT ["/usr/local/bin/moodle-entrypoint-nginx.sh"]
