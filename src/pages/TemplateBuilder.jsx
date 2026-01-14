@@ -102,46 +102,42 @@ export default function TemplateBuilder() {
    */
   const loadCrmFields = async () => {
     try {
-      // Mock CRM fields - replace with actual API call
-      const mockFields = [
-        // Base Contact Fields
-        { id: 'firstName', name: 'First Name', category: 'base', type: 'text', required: true },
-        { id: 'lastName', name: 'Last Name', category: 'base', type: 'text', required: true },
-        { id: 'email', name: 'Email', category: 'base', type: 'text', required: true },
-        { id: 'phone', name: 'Phone', category: 'base', type: 'text', required: false },
+      setLoading(true);
 
-        // Personal Information
-        { id: 'dateOfBirth', name: 'Date of Birth', category: 'personal', type: 'date', required: false },
-        { id: 'placeOfBirth', name: 'Place of Birth', category: 'personal', type: 'text', required: false },
-        { id: 'nationality', name: 'Nationality', category: 'personal', type: 'text', required: false },
-        { id: 'gender', name: 'Gender', category: 'personal', type: 'text', required: false },
+      // Fetch real CRM fields from API
+      const response = await apiService.getContactFields();
 
-        // Address Fields
-        { id: 'address', name: 'Address', category: 'address', type: 'text', required: false },
-        { id: 'city', name: 'City', category: 'address', type: 'text', required: false },
-        { id: 'postalCode', name: 'Postal Code', category: 'address', type: 'text', required: false },
-        { id: 'country', name: 'Country', category: 'address', type: 'text', required: false },
+      if (response && response.fields) {
+        // Transform API fields to match component format
+        const transformedFields = response.fields.map(field => ({
+          id: field.name,
+          name: field.label,
+          category: field.category,
+          type: field.type === 'signature' ? 'signature' :
+                field.type === 'date' ? 'date' :
+                field.type === 'boolean' ? 'checkbox' : 'text',
+          required: false,
+        }));
 
-        // Guardian Information
-        { id: 'guardianName', name: 'Guardian Name', category: 'guardian', type: 'text', required: false },
-        { id: 'guardianEmail', name: 'Guardian Email', category: 'guardian', type: 'text', required: false },
-        { id: 'guardianPhone', name: 'Guardian Phone', category: 'guardian', type: 'text', required: false },
-
-        // Academic Fields
-        { id: 'program', name: 'Program', category: 'academic', type: 'text', required: false },
-        { id: 'promotion', name: 'Promotion', category: 'academic', type: 'text', required: false },
-        { id: 'studentId', name: 'Student ID', category: 'academic', type: 'text', required: false },
-        { id: 'enrollmentDate', name: 'Enrollment Date', category: 'academic', type: 'date', required: false },
-
-        // Signature Fields
-        { id: 'signature', name: 'Signature', category: 'signature', type: 'signature', required: false },
-        { id: 'signatureDate', name: 'Signature Date', category: 'signature', type: 'date', required: false },
-      ];
-
-      setCrmFields(mockFields);
+        setCrmFields(transformedFields);
+        console.log(`✅ Loaded ${transformedFields.length} CRM fields from API`);
+      } else {
+        throw new Error('Invalid response format from API');
+      }
     } catch (err) {
       console.error('Error loading CRM fields:', err);
-      setError('Failed to load CRM fields');
+      setError('Failed to load CRM fields from API');
+
+      // Fallback to minimal fields if API fails
+      const fallbackFields = [
+        { id: 'firstName', name: 'Prénom', category: 'base', type: 'text', required: true },
+        { id: 'lastName', name: 'Nom', category: 'base', type: 'text', required: true },
+        { id: 'email', name: 'Email', category: 'base', type: 'text', required: true },
+        { id: 'phone', name: 'Téléphone', category: 'base', type: 'text', required: false },
+      ];
+      setCrmFields(fallbackFields);
+    } finally {
+      setLoading(false);
     }
   };
 

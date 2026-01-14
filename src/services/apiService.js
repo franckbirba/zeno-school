@@ -412,6 +412,10 @@ class ApiService {
     return this.request(`/contacts/${id}`);
   }
 
+  async getContactFields() {
+    return this.request('/contacts/fields');
+  }
+
   async createContact(data) {
     return this.request('/contacts', {
       method: 'POST',
