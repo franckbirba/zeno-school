@@ -43,13 +43,23 @@ const gradingSchemaSchema = new mongoose.Schema({
 // Activity/Phase schema (e.g., projects, defenses, TPs)
 const activitySchema = new mongoose.Schema({
   name: { type: String, required: true },
-  type: {
-    type: String,
-    enum: ['Project', 'Mini-project', 'Defense', 'Workshop', 'TP', 'Kick-off', 'Bootstrap', 'Follow-up', 'Day', 'Rush', 'Exam'],
-  },
+  type: String, // Allow any activity type for flexibility
   startDate: Date,
   endDate: Date,
   duration: Number, // in days
+  hours: Number, // Duration in hours (alternative to days)
+  recurrence: {
+    type: String,
+    enum: ['once', 'daily', 'weekly', 'biweekly', 'monthly'],
+    default: 'once',
+  },
+  workMode: {
+    type: String,
+    enum: ['individual', 'pair', 'small_group', 'large_group'],
+  },
+  location: String,
+  resources: [String],
+  description: String,
   gradingSchema: gradingSchemaSchema,
 }, { _id: true });
 

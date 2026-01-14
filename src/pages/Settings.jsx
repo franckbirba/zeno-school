@@ -572,29 +572,35 @@ function ImportExportTab() {
     setImportError(null);
 
     try {
+      console.log('📖 Reading file:', file.name);
       const text = await file.text();
+      console.log('✅ File read, size:', text.length);
+
+      console.log('🔍 Parsing JSON...');
       const data = JSON.parse(text);
+      console.log('✅ JSON parsed successfully');
 
-      // Valider les données
+      console.log('🔧 Starting validation...');
       const validatedData = validateCurriculumData(data);
+      console.log('✅ Validation complete');
 
-      // Importer via API (MongoDB)
+      console.log('📤 Importing to API...');
       const result = await importCurriculumToAPI(validatedData);
+      console.log('✅ Import successful:', result);
 
       setImportResult(result);
 
-      // Afficher avertissement si erreurs partielles
       if (result.errors && result.errors.length > 0) {
-        console.warn('Certains modules n\'ont pas pu être importés:', result.errors);
+        console.warn('⚠️ Certains modules n\'ont pas pu être importés:', result.errors);
       }
 
-      // Réinitialiser l'input
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
     } catch (error) {
+      console.error('❌ ERROR in handleFileSelect:', error);
+      console.error('Stack trace:', error.stack);
       setImportError(error.message);
-      console.error('Erreur d\'import:', error);
     } finally {
       setImporting(false);
     }

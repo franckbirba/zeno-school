@@ -56,28 +56,27 @@ require_once($CFG->dirroot.'/webservice/lib.php');
 // Créer le service
 $webservicemanager = new webservice();
 
-// Vérifier si le service existe déjà
-$services = $webservicemanager->get_external_services(array('name' => 'Epitech Admissions API'));
+// Vérifier si le service existe déjà (utiliser DB direct, pas de méthode get_external_services())
+$service = $DB->get_record('external_services', array('shortname' => 'epitech_api'));
 
-if (empty($services)) {
+if (empty($service)) {
     echo "Création du service...\n";
 
-    $service = new stdClass();
-    $service->name = 'Epitech Admissions API';
-    $service->enabled = 1;
-    $service->requiredcapability = '';
-    $service->restrictedusers = 1;
-    $service->component = 'webservice';
-    $service->timecreated = time();
-    $service->timemodified = time();
-    $service->shortname = 'epitech_api';
-    $service->downloadfiles = 0;
-    $service->uploadfiles = 0;
+    $serviceobj = new stdClass();
+    $serviceobj->name = 'Epitech Admissions API';
+    $serviceobj->enabled = 1;
+    $serviceobj->requiredcapability = '';
+    $serviceobj->restrictedusers = 1;
+    $serviceobj->component = 'webservice';
+    $serviceobj->timecreated = time();
+    $serviceobj->timemodified = time();
+    $serviceobj->shortname = 'epitech_api';
+    $serviceobj->downloadfiles = 0;
+    $serviceobj->uploadfiles = 0;
 
-    $serviceid = $webservicemanager->add_external_service($service);
+    $serviceid = $webservicemanager->add_external_service($serviceobj);
     echo "✅ Service créé avec ID: $serviceid\n";
 } else {
-    $service = reset($services);
     $serviceid = $service->id;
     echo "ℹ️  Service existe déjà avec ID: $serviceid\n";
 }

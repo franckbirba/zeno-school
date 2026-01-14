@@ -36,21 +36,26 @@ const VALID_GRADING_SYSTEMS = [
 export const validateCurriculumData = (data) => {
   const errors = [];
 
-  // Validation du cursus
-  if (!data.cursus) {
-    errors.push('Le champ "cursus" est requis');
-  } else {
-    if (!data.cursus.id) errors.push('cursus.id est requis');
-    if (!data.cursus.code) errors.push('cursus.code est requis');
-    if (!data.cursus.name) errors.push('cursus.name est requis');
-  }
+  try {
+    console.log('Validation: checking cursus field...');
+    // Validation du cursus
+    if (!data.cursus) {
+      errors.push('Le champ "cursus" est requis');
+    } else {
+      if (!data.cursus.id) errors.push('cursus.id est requis');
+      if (!data.cursus.code) errors.push('cursus.code est requis');
+      if (!data.cursus.name) errors.push('cursus.name est requis');
+    }
+    console.log('Validation: cursus OK');
 
-  // Validation des modules
-  if (!data.modules || !Array.isArray(data.modules)) {
-    errors.push('Le champ "modules" doit être un tableau');
-  } else if (data.modules.length === 0) {
-    errors.push('Au moins un module est requis');
-  } else {
+    console.log('Validation: checking modules field...');
+    // Validation des modules
+    if (!data.modules || !Array.isArray(data.modules)) {
+      errors.push('Le champ "modules" doit être un tableau');
+    } else if (data.modules.length === 0) {
+      errors.push('Au moins un module est requis');
+    } else {
+      console.log(`Validation: found ${data.modules.length} modules`);
     data.modules.forEach((module, idx) => {
       const prefix = `modules[${idx}]`;
 
@@ -138,11 +143,23 @@ export const validateCurriculumData = (data) => {
     });
   }
 
-  if (errors.length > 0) {
-    throw new Error(`Validation échouée:\n${errors.map(e => `- ${e}`).join('\n')}`);
-  }
+    console.log('Validation: modules checked');
 
-  return cleanData(data);
+    if (errors.length > 0) {
+      throw new Error(`Validation échouée:\n${errors.map(e => `- ${e}`).join('\n')}`);
+    }
+
+    console.log('Validation: cleaning data...');
+    const cleaned = cleanData(data);
+    console.log('Validation: complete!');
+    return cleaned;
+  } catch (err) {
+    console.error('Validation error:', err);
+    if (err.message.startsWith('Validation échouée')) {
+      throw err;
+    }
+    throw new Error(`Erreur de validation: ${err.message}`);
+  }
 };
 
 /**
@@ -212,23 +229,28 @@ const validateGradingSchema = (gradingSchema, prefix, errors) => {
  * Nettoie les données en supprimant les champs de documentation
  */
 const cleanData = (data) => {
-  const cleaned = JSON.parse(JSON.stringify(data));
+  try {
+    const cleaned = JSON.parse(JSON.stringify(data));
 
-  // Supprimer les champs de documentation (préfixés par _)
-  const removeDocFields = (obj) => {
-    if (typeof obj !== 'object' || obj === null) return;
+    // Supprimer les champs de documentation (préfixés par _)
+    const removeDocFields = (obj) => {
+      if (typeof obj !== 'object' || obj === null) return;
 
-    Object.keys(obj).forEach(key => {
-      if (key.startsWith('_')) {
-        delete obj[key];
-      } else if (typeof obj[key] === 'object') {
-        removeDocFields(obj[key]);
-      }
-    });
-  };
+      Object.keys(obj).forEach(key => {
+        if (key.startsWith('_')) {
+          delete obj[key];
+        } else if (typeof obj[key] === 'object' && obj[key] !== null) {
+          removeDocFields(obj[key]);
+        }
+      });
+    };
 
-  removeDocFields(cleaned);
-  return cleaned;
+    removeDocFields(cleaned);
+    return cleaned;
+  } catch (err) {
+    console.error('Error in cleanData:', err);
+    throw new Error(`Erreur lors du nettoyage des données: ${err.message}`);
+  }
 };
 
 /**

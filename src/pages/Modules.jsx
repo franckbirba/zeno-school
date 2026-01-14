@@ -60,7 +60,24 @@ const SEMESTERS = [
   { id: 'S4', label: 'Semestre 4' },
   { id: 'S5', label: 'Semestre 5' },
   { id: 'S6', label: 'Semestre 6' },
+  { id: 'S7', label: 'Semestre 7' },
+  { id: 'S8', label: 'Semestre 8' },
+  { id: 'S9', label: 'Semestre 9' },
+  { id: 'S10', label: 'Semestre 10' },
 ];
+
+// Helper function to calculate total hours from phases
+const calculateModuleHours = (module) => {
+  if (!module.phases || module.phases.length === 0) {
+    return module.hours || 0; // Fallback to direct hours field if no phases
+  }
+  const totalHours = module.phases.reduce((sum, phase) => {
+    const phaseHours = phase.hours || 0;
+    const occurrences = phase.recurrence === 'once' ? 1 : (phase.recurrencePattern?.occurrences || 1);
+    return sum + (phaseHours * occurrences);
+  }, 0);
+  return Math.ceil(totalHours); // Round up to nearest integer
+};
 
 const ICON_MAP = {
   'Code': Code,
@@ -294,7 +311,7 @@ function ModuleCard({ module, onView, onEdit, onDelete }) {
           <p className="text-xs text-gray-500">Crédits</p>
         </div>
         <div className="text-center p-2 bg-gray-50 rounded-lg">
-          <p className="text-lg font-bold text-gray-900">{typeof module.hours === 'number' ? module.hours : 0}h</p>
+          <p className="text-lg font-bold text-gray-900">{calculateModuleHours(module)}h</p>
           <p className="text-xs text-gray-500">Heures</p>
         </div>
         <div className="text-center p-2 bg-gray-50 rounded-lg">
@@ -378,7 +395,7 @@ function ModuleDetailModal({ module, onClose }) {
             </div>
             <div className="text-center p-4 bg-blue-50 rounded-xl">
               <Clock className="mx-auto text-blue-600 mb-2" size={24} />
-              <p className="text-2xl font-bold text-blue-600">{typeof module.hours === 'number' ? module.hours : 0}h</p>
+              <p className="text-2xl font-bold text-blue-600">{calculateModuleHours(module)}h</p>
               <p className="text-xs text-gray-500">Volume horaire</p>
             </div>
             <div className="text-center p-4 bg-green-50 rounded-xl">
@@ -2544,7 +2561,7 @@ export default function Modules() {
                         <span>•</span>
                         <span>{module.credits} crédits</span>
                         <span>•</span>
-                        <span>{typeof module.hours === 'number' ? module.hours : 0}h</span>
+                        <span>{calculateModuleHours(module)}h</span>
                         {module.phases && (
                           <>
                             <span>•</span>

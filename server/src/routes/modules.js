@@ -13,7 +13,7 @@ router.get('/', async (req, res) => {
     if (isAdmissionTest !== undefined) filter.isAdmissionTest = isAdmissionTest === 'true';
     if (cursusId) filter.cursusId = cursusId;
 
-    const modules = await Module.find(filter).sort({ code: 1 });
+    const modules = await Module.find(filter).sort({ year: 1, semester: 1, code: 1 });
     res.json(modules);
   } catch (error) {
     res.status(500).json({ error: error.message });
