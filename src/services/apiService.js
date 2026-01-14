@@ -413,7 +413,92 @@ class ApiService {
   }
 
   async getContactFields() {
-    return this.request('/contacts/fields');
+    try {
+      return await this.request('/contacts/fields');
+    } catch (error) {
+      // Fallback to mock data if API is unavailable
+      console.warn('API unavailable, using mock CRM fields');
+      return {
+        fields: [
+          // Base
+          { name: 'firstName', label: 'Prénom', type: 'string', category: 'base' },
+          { name: 'lastName', label: 'Nom', type: 'string', category: 'base' },
+          { name: 'preferredName', label: 'Prénom préféré', type: 'string', category: 'base' },
+          { name: 'email', label: 'Email', type: 'email', category: 'base' },
+          { name: 'phone', label: 'Téléphone', type: 'phone', category: 'base' },
+          { name: 'alternatePhone', label: 'Téléphone alternatif', type: 'phone', category: 'base' },
+          { name: 'whatsapp', label: 'WhatsApp', type: 'phone', category: 'base' },
+
+          // Personal
+          { name: 'birthDate', label: 'Date de naissance', type: 'date', category: 'personal' },
+          { name: 'birthPlace', label: 'Lieu de naissance', type: 'string', category: 'personal' },
+          { name: 'nationality', label: 'Nationalité', type: 'string', category: 'personal' },
+          { name: 'gender', label: 'Genre', type: 'string', category: 'personal' },
+
+          // Education - Baccalauréat
+          { name: 'bac.type', label: 'Type de Bac', type: 'string', category: 'education' },
+          { name: 'bac.series', label: 'Série du Bac', type: 'string', category: 'education' },
+          { name: 'bac.specialty', label: 'Spécialité du Bac', type: 'string', category: 'education' },
+          { name: 'bac.number', label: 'Numéro d\'inscription Bac', type: 'string', category: 'education' },
+          { name: 'bac.year', label: 'Année d\'obtention du Bac', type: 'string', category: 'education' },
+          { name: 'bac.nationality', label: 'Nationalité du Bac', type: 'string', category: 'education' },
+          { name: 'bac.highSchool.name', label: 'Nom du lycée', type: 'string', category: 'education' },
+          { name: 'bac.highSchool.city', label: 'Ville du lycée', type: 'string', category: 'education' },
+          { name: 'bac.highSchool.country', label: 'Pays du lycée', type: 'string', category: 'education' },
+
+          // Education - Higher Education
+          { name: 'higherEducation.hasStudies', label: 'A suivi des études supérieures', type: 'boolean', category: 'education' },
+          { name: 'higherEducation.program', label: 'Programme universitaire', type: 'string', category: 'education' },
+          { name: 'higherEducation.diploma', label: 'Diplôme obtenu', type: 'string', category: 'education' },
+          { name: 'higherEducation.university.name', label: 'Nom de l\'université', type: 'string', category: 'education' },
+          { name: 'higherEducation.university.city', label: 'Ville de l\'université', type: 'string', category: 'education' },
+          { name: 'higherEducation.university.country', label: 'Pays de l\'université', type: 'string', category: 'education' },
+
+          // Health
+          { name: 'allergies', label: 'Allergies', type: 'string', category: 'health' },
+          { name: 'sportsPreference', label: 'Préférence sportive', type: 'string', category: 'health' },
+
+          // Address
+          { name: 'address.street', label: 'Rue', type: 'string', category: 'address' },
+          { name: 'address.city', label: 'Ville', type: 'string', category: 'address' },
+          { name: 'address.country', label: 'Pays', type: 'string', category: 'address' },
+          { name: 'address.postalCode', label: 'Code postal', type: 'string', category: 'address' },
+
+          // Legal Guardian
+          { name: 'legalGuardian.name', label: 'Nom complet du référent pédagogique', type: 'string', category: 'guardian' },
+          { name: 'legalGuardian.firstName', label: 'Prénom du représentant légal', type: 'string', category: 'guardian' },
+          { name: 'legalGuardian.lastName', label: 'Nom du représentant légal', type: 'string', category: 'guardian' },
+          { name: 'legalGuardian.relation', label: 'Relation', type: 'string', category: 'guardian' },
+          { name: 'legalGuardian.job', label: 'Emploi/Fonction', type: 'string', category: 'guardian' },
+          { name: 'legalGuardian.email', label: 'Email du représentant légal', type: 'email', category: 'guardian' },
+          { name: 'legalGuardian.phone', label: 'Téléphone du représentant légal', type: 'phone', category: 'guardian' },
+
+          // Financial Guardian
+          { name: 'financialGuardian.name', label: 'Nom complet du référent financier', type: 'string', category: 'financial' },
+          { name: 'financialGuardian.firstName', label: 'Prénom du représentant financier', type: 'string', category: 'financial' },
+          { name: 'financialGuardian.lastName', label: 'Nom du représentant financier', type: 'string', category: 'financial' },
+          { name: 'financialGuardian.relation', label: 'Relation', type: 'string', category: 'financial' },
+          { name: 'financialGuardian.job', label: 'Emploi/Fonction', type: 'string', category: 'financial' },
+          { name: 'financialGuardian.email', label: 'Email du représentant financier', type: 'email', category: 'financial' },
+          { name: 'financialGuardian.phone', label: 'Téléphone du représentant financier', type: 'phone', category: 'financial' },
+
+          // Fillout Metadata
+          { name: 'fillout.submissionId', label: 'Fillout Submission ID', type: 'string', category: 'fillout' },
+          { name: 'fillout.status', label: 'Fillout statut', type: 'string', category: 'fillout' },
+          { name: 'fillout.airtableRecordId', label: 'Airtable Record ID', type: 'string', category: 'fillout' },
+        ],
+        categories: {
+          base: 'Informations de base',
+          personal: 'Informations personnelles',
+          education: 'Éducation et formation',
+          health: 'Santé et préférences',
+          address: 'Adresse',
+          guardian: 'Représentant légal / pédagogique',
+          financial: 'Représentant financier',
+          fillout: 'Métadonnées Fillout',
+        }
+      };
+    }
   }
 
   async createContact(data) {

@@ -719,6 +719,20 @@ export const useCrmStore = create(
       'tel': contact.phone || '',
       'student_phone': contact.phone || '',
       'numero_telephone': contact.phone || '',
+      'phone_1': contact.phone || '',
+      'telephone_1': contact.phone || '',
+
+      // Téléphone alternatif
+      'alternate_phone': contact.alternatePhone || '',
+      'phone_2': contact.alternatePhone || '',
+      'telephone_2': contact.alternatePhone || '',
+      'portable': contact.alternatePhone || '',
+      'mobile': contact.alternatePhone || '',
+      'telephone_alternatif': contact.alternatePhone || '',
+
+      // WhatsApp
+      'whatsapp': contact.whatsapp || contact.phone || '',
+      'numero_whatsapp': contact.whatsapp || contact.phone || '',
 
       // Date de naissance
       'birth_date': contact.birthDate || '',
@@ -800,6 +814,10 @@ export const useCrmStore = create(
       'financial_guardian_name': contact.financialGuardian?.name || '',
       'referent_financier': contact.financialGuardian?.name || '',
       'nom_referent_financier': contact.financialGuardian?.name || '',
+      'financial_guardian_first_name': contact.financialGuardian?.firstName || '',
+      'prenom_referent_financier': contact.financialGuardian?.firstName || '',
+      'financial_guardian_last_name': contact.financialGuardian?.lastName || '',
+      'nom_famille_referent_financier': contact.financialGuardian?.lastName || '',
       'financial_guardian_relation': contact.financialGuardian?.relation || '',
       'relation_referent_financier': contact.financialGuardian?.relation || '',
       'financial_guardian_job': contact.financialGuardian?.job || '',
@@ -816,6 +834,10 @@ export const useCrmStore = create(
       'legal_guardian_name': contact.legalGuardian?.name || '',
       'referent_pedagogique': contact.legalGuardian?.name || '',
       'nom_referent_pedagogique': contact.legalGuardian?.name || '',
+      'legal_guardian_first_name': contact.legalGuardian?.firstName || '',
+      'prenom_referent_pedagogique': contact.legalGuardian?.firstName || '',
+      'legal_guardian_last_name': contact.legalGuardian?.lastName || '',
+      'nom_famille_referent_pedagogique': contact.legalGuardian?.lastName || '',
       'legal_guardian_relation': contact.legalGuardian?.relation || '',
       'relation_referent_pedagogique': contact.legalGuardian?.relation || '',
       'legal_guardian_job': contact.legalGuardian?.job || '',
