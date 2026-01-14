@@ -10,6 +10,7 @@ const contactSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  preferredName: String, // Prénom préféré / Surnom
   email: {
     type: String,
     required: true,
@@ -29,7 +30,7 @@ const contactSchema = new mongoose.Schema({
   // Informations personnelles (pour étudiants principalement)
   gender: {
     type: String,
-    enum: ['M', 'F', 'other'],
+    enum: ['M', 'F', 'Masculin', 'Féminin', 'other'],
   },
   birthDate: Date,
   birthPlace: String,
@@ -39,6 +40,42 @@ const contactSchema = new mongoose.Schema({
     type: String,
     enum: ['single', 'married', 'divorced', 'widowed'],
   },
+
+  // Baccalauréat / Diplôme d'entrée
+  bac: {
+    type: {
+      type: String, // Bac, Équivalent, etc.
+    },
+    series: String, // A1, D, Générale, etc.
+    specialty: String, // Spécialité
+    number: String, // Numéro d'inscription ou de table
+    year: String, // Année d'obtention
+    nationality: String, // Nationalité du bac (Ivoirienne, Française, etc.)
+    highSchool: {
+      name: String,
+      city: String,
+      country: String,
+    },
+  },
+
+  // Études supérieures antérieures
+  higherEducation: {
+    hasStudies: {
+      type: Boolean,
+      default: false,
+    },
+    program: String, // Dénomination de la formation
+    diploma: String, // Diplôme obtenu
+    university: {
+      name: String,
+      city: String,
+      country: String,
+    },
+  },
+
+  // Santé & Préférences
+  allergies: String, // Allergies particulières
+  sportsPreference: String, // Préférence pour activités sportives
 
   // Statut
   status: {
@@ -152,11 +189,15 @@ const contactSchema = new mongoose.Schema({
     }],
   },
 
-  // Représentant légal
+  // Représentant légal / pédagogique
   legalGuardian: {
+    name: String, // Nom complet (pour compatibilité Fillout)
     firstName: String,
     lastName: String,
-    relationship: String, // père, mère, tuteur, etc.
+    relation: String, // Pour compatibilité Fillout (père, mère, tuteur, etc.)
+    relationship: String, // Alias de relation
+    job: String, // Pour compatibilité Fillout
+    occupation: String, // Alias de job
     email: String,
     phone: String,
     whatsapp: String,
@@ -166,14 +207,17 @@ const contactSchema = new mongoose.Schema({
       country: String,
       postalCode: String,
     },
-    occupation: String,
   },
 
   // Représentant financier (peut être différent du représentant légal)
   financialGuardian: {
+    name: String, // Nom complet (pour compatibilité Fillout)
     firstName: String,
     lastName: String,
-    relationship: String,
+    relation: String, // Pour compatibilité Fillout
+    relationship: String, // Alias de relation
+    job: String, // Pour compatibilité Fillout
+    occupation: String, // Alias de job
     email: String,
     phone: String,
     whatsapp: String,
@@ -183,7 +227,16 @@ const contactSchema = new mongoose.Schema({
       country: String,
       postalCode: String,
     },
-    occupation: String,
+  },
+
+  // Métadonnées Fillout (pour traçabilité)
+  fillout: {
+    submissionId: String,
+    lastUpdated: Date,
+    status: String,
+    airtableRecordId: String,
+    url: String, // URL de la soumission Fillout
+    networkId: String,
   },
 
   // Métadonnées

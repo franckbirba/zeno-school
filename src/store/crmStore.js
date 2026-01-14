@@ -34,6 +34,63 @@ export const useCrmStore = create(
       createdAt: new Date().toISOString(),
       tags: [],
       notes: '',
+      preferredName: '',
+
+      // Baccalauréat / Diplôme
+      bac: {
+        type: '',
+        series: '',
+        specialty: '',
+        number: '',
+        year: '',
+        nationality: '',
+        highSchool: {
+          name: '',
+          city: '',
+          country: ''
+        }
+      },
+
+      // Études supérieures
+      higherEducation: {
+        hasStudies: false,
+        program: '',
+        diploma: '',
+        university: {
+          name: '',
+          city: '',
+          country: ''
+        }
+      },
+
+      // Santé & Préférences
+      allergies: '',
+      sportsPreference: '',
+
+      // Référents (structure complète)
+      legalGuardian: {
+        name: '',
+        relation: '',
+        job: '',
+        phone: '',
+        email: ''
+      },
+      financialGuardian: {
+        name: '',
+        relation: '',
+        job: '',
+        phone: '',
+        email: ''
+      },
+
+      // Métadonnées Fillout
+      fillout: {
+        submissionId: '',
+        lastUpdated: '',
+        status: '',
+        airtableRecordId: ''
+      },
+
       ...contactData,
     };
 
@@ -114,6 +171,7 @@ export const useCrmStore = create(
           id: contact._id || contact.id,
           firstName: contact.firstName,
           lastName: contact.lastName,
+          preferredName: contact.preferredName || '',
           email: contact.email,
           phone: contact.phone,
           type: contact.type,
@@ -126,8 +184,62 @@ export const useCrmStore = create(
           birthPlace: contact.birthPlace,
           nationality: contact.nationality,
           gender: contact.gender,
-          legalGuardian: contact.legalGuardian || {},
-          financialGuardian: contact.financialGuardian || {},
+
+          // Baccalauréat / Diplôme
+          bac: contact.bac || {
+            type: '',
+            series: '',
+            specialty: '',
+            number: '',
+            year: '',
+            nationality: '',
+            highSchool: {
+              name: '',
+              city: '',
+              country: ''
+            }
+          },
+
+          // Études supérieures
+          higherEducation: contact.higherEducation || {
+            hasStudies: false,
+            program: '',
+            diploma: '',
+            university: {
+              name: '',
+              city: '',
+              country: ''
+            }
+          },
+
+          // Santé & Préférences
+          allergies: contact.allergies || '',
+          sportsPreference: contact.sportsPreference || '',
+
+          // Référents
+          legalGuardian: contact.legalGuardian || {
+            name: '',
+            relation: '',
+            job: '',
+            phone: '',
+            email: ''
+          },
+          financialGuardian: contact.financialGuardian || {
+            name: '',
+            relation: '',
+            job: '',
+            phone: '',
+            email: ''
+          },
+
+          // Métadonnées Fillout
+          fillout: contact.fillout || {
+            submissionId: '',
+            lastUpdated: '',
+            status: '',
+            airtableRecordId: ''
+          },
+
           tags: contact.tags || [contact.type].filter(Boolean),
           notes: contact.notes || '',
           source: contact.source,
@@ -574,29 +686,147 @@ export const useCrmStore = create(
       'name': `${contact.firstName} ${contact.lastName}`,
       'full_name': `${contact.firstName} ${contact.lastName}`,
       'student_name': `${contact.firstName} ${contact.lastName}`,
-      'nom': `${contact.firstName} ${contact.lastName}`,
+      'nom': contact.lastName || '',
       'nom_prenom': `${contact.firstName} ${contact.lastName}`,
+      'noms_prenoms': `${contact.lastName} ${contact.firstName}`,
 
       // Prénom
-      'first_name': contact.firstName,
-      'firstname': contact.firstName,
-      'prenom': contact.firstName,
+      'first_name': contact.firstName || '',
+      'firstname': contact.firstName || '',
+      'prenom': contact.firstName || '',
+      'prenoms': contact.firstName || '',
 
       // Nom
-      'last_name': contact.lastName,
-      'lastname': contact.lastName,
-      'nom_famille': contact.lastName,
+      'last_name': contact.lastName || '',
+      'lastname': contact.lastName || '',
+      'nom_famille': contact.lastName || '',
+
+      // Prénom préféré
+      'preferred_name': contact.preferredName || contact.firstName || '',
+      'prenom_prefere': contact.preferredName || contact.firstName || '',
+      'surnom': contact.preferredName || '',
 
       // Email
-      'email': contact.email,
-      'student_email': contact.email,
-      'mail': contact.email,
+      'email': contact.email || '',
+      'student_email': contact.email || '',
+      'mail': contact.email || '',
+      'adresse_mail': contact.email || '',
+      'adresse_mail_personnelle': contact.email || '',
 
       // Téléphone
       'phone': contact.phone || '',
       'telephone': contact.phone || '',
       'tel': contact.phone || '',
       'student_phone': contact.phone || '',
+      'numero_telephone': contact.phone || '',
+
+      // Date de naissance
+      'birth_date': contact.birthDate || '',
+      'date_naissance': contact.birthDate || '',
+      'dob': contact.birthDate || '',
+
+      // Lieu de naissance
+      'birth_place': contact.birthPlace || '',
+      'lieu_naissance': contact.birthPlace || '',
+
+      // Nationalité
+      'nationality': contact.nationality || '',
+      'nationalite': contact.nationality || '',
+
+      // Genre
+      'gender': contact.gender || '',
+      'genre': contact.gender || '',
+      'sexe': contact.gender || '',
+
+      // Adresse
+      'address': contact.address?.street || '',
+      'adresse': contact.address?.street || '',
+      'adresse_residence': contact.address?.street || '',
+      'city': contact.address?.city || '',
+      'ville': contact.address?.city || '',
+      'ville_residence': contact.address?.city || '',
+      'country': contact.address?.country || '',
+      'pays': contact.address?.country || '',
+      'pays_residence': contact.address?.country || '',
+
+      // Baccalauréat
+      'bac_type': contact.bac?.type || '',
+      'type_bac': contact.bac?.type || '',
+      'diplome_bac': contact.bac?.type || '',
+      'bac_series': contact.bac?.series || '',
+      'serie_bac': contact.bac?.series || '',
+      'bac_specialty': contact.bac?.specialty || '',
+      'specialite_bac': contact.bac?.specialty || '',
+      'bac_number': contact.bac?.number || '',
+      'numero_table': contact.bac?.number || '',
+      'numero_inscription_bac': contact.bac?.number || '',
+      'bac_year': contact.bac?.year || '',
+      'annee_obtention_bac': contact.bac?.year || '',
+      'annee_bac': contact.bac?.year || '',
+      'bac_nationality': contact.bac?.nationality || '',
+      'nationalite_bac': contact.bac?.nationality || '',
+      'high_school': contact.bac?.highSchool?.name || '',
+      'lycee': contact.bac?.highSchool?.name || '',
+      'nom_lycee': contact.bac?.highSchool?.name || '',
+      'high_school_city': contact.bac?.highSchool?.city || '',
+      'ville_lycee': contact.bac?.highSchool?.city || '',
+      'high_school_country': contact.bac?.highSchool?.country || '',
+      'pays_lycee': contact.bac?.highSchool?.country || '',
+
+      // Études supérieures
+      'has_university': contact.higherEducation?.hasStudies ? 'Oui' : 'Non',
+      'etudes_superieures': contact.higherEducation?.hasStudies ? 'Oui' : 'Non',
+      'university_program': contact.higherEducation?.program || '',
+      'formation_universitaire': contact.higherEducation?.program || '',
+      'denomination_formation': contact.higherEducation?.program || '',
+      'university_diploma': contact.higherEducation?.diploma || '',
+      'diplome_obtenu': contact.higherEducation?.diploma || '',
+      'university': contact.higherEducation?.university?.name || '',
+      'universite': contact.higherEducation?.university?.name || '',
+      'nom_universite': contact.higherEducation?.university?.name || '',
+      'university_city': contact.higherEducation?.university?.city || '',
+      'ville_universite': contact.higherEducation?.university?.city || '',
+      'university_country': contact.higherEducation?.university?.country || '',
+      'pays_universite': contact.higherEducation?.university?.country || '',
+
+      // Santé & Préférences
+      'allergies': contact.allergies || '',
+      'allergie': contact.allergies || '',
+      'sports_preference': contact.sportsPreference || '',
+      'sport': contact.sportsPreference || '',
+      'activite_sportive': contact.sportsPreference || '',
+
+      // Référent financier
+      'financial_guardian_name': contact.financialGuardian?.name || '',
+      'referent_financier': contact.financialGuardian?.name || '',
+      'nom_referent_financier': contact.financialGuardian?.name || '',
+      'financial_guardian_relation': contact.financialGuardian?.relation || '',
+      'relation_referent_financier': contact.financialGuardian?.relation || '',
+      'financial_guardian_job': contact.financialGuardian?.job || '',
+      'emploi_referent_financier': contact.financialGuardian?.job || '',
+      'fonction_referent_financier': contact.financialGuardian?.job || '',
+      'financial_guardian_phone': contact.financialGuardian?.phone || '',
+      'tel_referent_financier': contact.financialGuardian?.phone || '',
+      'telephone_referent_financier': contact.financialGuardian?.phone || '',
+      'financial_guardian_email': contact.financialGuardian?.email || '',
+      'mail_referent_financier': contact.financialGuardian?.email || '',
+      'email_referent_financier': contact.financialGuardian?.email || '',
+
+      // Référent pédagogique
+      'legal_guardian_name': contact.legalGuardian?.name || '',
+      'referent_pedagogique': contact.legalGuardian?.name || '',
+      'nom_referent_pedagogique': contact.legalGuardian?.name || '',
+      'legal_guardian_relation': contact.legalGuardian?.relation || '',
+      'relation_referent_pedagogique': contact.legalGuardian?.relation || '',
+      'legal_guardian_job': contact.legalGuardian?.job || '',
+      'emploi_referent_pedagogique': contact.legalGuardian?.job || '',
+      'fonction_referent_pedagogique': contact.legalGuardian?.job || '',
+      'legal_guardian_phone': contact.legalGuardian?.phone || '',
+      'tel_referent_pedagogique': contact.legalGuardian?.phone || '',
+      'telephone_referent_pedagogique': contact.legalGuardian?.phone || '',
+      'legal_guardian_email': contact.legalGuardian?.email || '',
+      'mail_referent_pedagogique': contact.legalGuardian?.email || '',
+      'email_referent_pedagogique': contact.legalGuardian?.email || '',
 
       // Programme
       'program': contact.program || '',

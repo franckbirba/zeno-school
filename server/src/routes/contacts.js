@@ -12,6 +12,7 @@ router.get('/fields', async (req, res) => {
       // Informations de base
       { name: 'firstName', label: 'Prénom', type: 'string', category: 'base' },
       { name: 'lastName', label: 'Nom', type: 'string', category: 'base' },
+      { name: 'preferredName', label: 'Prénom préféré', type: 'string', category: 'base' },
       { name: 'email', label: 'Email', type: 'email', category: 'base' },
       { name: 'phone', label: 'Téléphone', type: 'phone', category: 'base' },
       { name: 'alternatePhone', label: 'Téléphone alternatif', type: 'phone', category: 'base' },
@@ -25,6 +26,29 @@ router.get('/fields', async (req, res) => {
       { name: 'studentNumber', label: 'Numéro étudiant', type: 'string', category: 'personal' },
       { name: 'maritalStatus', label: 'Situation matrimoniale', type: 'string', category: 'personal' },
 
+      // Baccalauréat
+      { name: 'bac.type', label: 'Type de Bac', type: 'string', category: 'education' },
+      { name: 'bac.series', label: 'Série du Bac', type: 'string', category: 'education' },
+      { name: 'bac.specialty', label: 'Spécialité du Bac', type: 'string', category: 'education' },
+      { name: 'bac.number', label: 'Numéro d\'inscription Bac', type: 'string', category: 'education' },
+      { name: 'bac.year', label: 'Année d\'obtention du Bac', type: 'string', category: 'education' },
+      { name: 'bac.nationality', label: 'Nationalité du Bac', type: 'string', category: 'education' },
+      { name: 'bac.highSchool.name', label: 'Nom du lycée', type: 'string', category: 'education' },
+      { name: 'bac.highSchool.city', label: 'Ville du lycée', type: 'string', category: 'education' },
+      { name: 'bac.highSchool.country', label: 'Pays du lycée', type: 'string', category: 'education' },
+
+      // Études supérieures
+      { name: 'higherEducation.hasStudies', label: 'A suivi des études supérieures', type: 'boolean', category: 'education' },
+      { name: 'higherEducation.program', label: 'Programme universitaire', type: 'string', category: 'education' },
+      { name: 'higherEducation.diploma', label: 'Diplôme obtenu', type: 'string', category: 'education' },
+      { name: 'higherEducation.university.name', label: 'Nom de l\'université', type: 'string', category: 'education' },
+      { name: 'higherEducation.university.city', label: 'Ville de l\'université', type: 'string', category: 'education' },
+      { name: 'higherEducation.university.country', label: 'Pays de l\'université', type: 'string', category: 'education' },
+
+      // Santé & Préférences
+      { name: 'allergies', label: 'Allergies', type: 'string', category: 'health' },
+      { name: 'sportsPreference', label: 'Préférence sportive', type: 'string', category: 'health' },
+
       // Adresse
       { name: 'address.street', label: 'Rue', type: 'string', category: 'address' },
       { name: 'address.city', label: 'Ville', type: 'string', category: 'address' },
@@ -35,31 +59,45 @@ router.get('/fields', async (req, res) => {
       { name: 'company', label: 'Entreprise', type: 'string', category: 'professional' },
       { name: 'position', label: 'Poste', type: 'string', category: 'professional' },
 
-      // Représentant légal
+      // Représentant légal / pédagogique
+      { name: 'legalGuardian.name', label: 'Nom complet du référent pédagogique', type: 'string', category: 'guardian' },
       { name: 'legalGuardian.firstName', label: 'Prénom du représentant légal', type: 'string', category: 'guardian' },
       { name: 'legalGuardian.lastName', label: 'Nom du représentant légal', type: 'string', category: 'guardian' },
+      { name: 'legalGuardian.relation', label: 'Relation (Fillout)', type: 'string', category: 'guardian' },
       { name: 'legalGuardian.relationship', label: 'Lien de parenté', type: 'string', category: 'guardian' },
+      { name: 'legalGuardian.job', label: 'Emploi/Fonction (Fillout)', type: 'string', category: 'guardian' },
+      { name: 'legalGuardian.occupation', label: 'Profession du représentant légal', type: 'string', category: 'guardian' },
       { name: 'legalGuardian.email', label: 'Email du représentant légal', type: 'email', category: 'guardian' },
       { name: 'legalGuardian.phone', label: 'Téléphone du représentant légal', type: 'phone', category: 'guardian' },
       { name: 'legalGuardian.whatsapp', label: 'WhatsApp du représentant légal', type: 'phone', category: 'guardian' },
-      { name: 'legalGuardian.occupation', label: 'Profession du représentant légal', type: 'string', category: 'guardian' },
       { name: 'legalGuardian.address.street', label: 'Rue du représentant légal', type: 'string', category: 'guardian' },
       { name: 'legalGuardian.address.city', label: 'Ville du représentant légal', type: 'string', category: 'guardian' },
       { name: 'legalGuardian.address.country', label: 'Pays du représentant légal', type: 'string', category: 'guardian' },
       { name: 'legalGuardian.address.postalCode', label: 'Code postal du représentant légal', type: 'string', category: 'guardian' },
 
       // Représentant financier
+      { name: 'financialGuardian.name', label: 'Nom complet du référent financier', type: 'string', category: 'financial' },
       { name: 'financialGuardian.firstName', label: 'Prénom du représentant financier', type: 'string', category: 'financial' },
       { name: 'financialGuardian.lastName', label: 'Nom du représentant financier', type: 'string', category: 'financial' },
+      { name: 'financialGuardian.relation', label: 'Relation (Fillout)', type: 'string', category: 'financial' },
       { name: 'financialGuardian.relationship', label: 'Lien de parenté (financier)', type: 'string', category: 'financial' },
+      { name: 'financialGuardian.job', label: 'Emploi/Fonction (Fillout)', type: 'string', category: 'financial' },
+      { name: 'financialGuardian.occupation', label: 'Profession du représentant financier', type: 'string', category: 'financial' },
       { name: 'financialGuardian.email', label: 'Email du représentant financier', type: 'email', category: 'financial' },
       { name: 'financialGuardian.phone', label: 'Téléphone du représentant financier', type: 'phone', category: 'financial' },
       { name: 'financialGuardian.whatsapp', label: 'WhatsApp du représentant financier', type: 'phone', category: 'financial' },
-      { name: 'financialGuardian.occupation', label: 'Profession du représentant financier', type: 'string', category: 'financial' },
       { name: 'financialGuardian.address.street', label: 'Rue du représentant financier', type: 'string', category: 'financial' },
       { name: 'financialGuardian.address.city', label: 'Ville du représentant financier', type: 'string', category: 'financial' },
       { name: 'financialGuardian.address.country', label: 'Pays du représentant financier', type: 'string', category: 'financial' },
       { name: 'financialGuardian.address.postalCode', label: 'Code postal du représentant financier', type: 'string', category: 'financial' },
+
+      // Métadonnées Fillout
+      { name: 'fillout.submissionId', label: 'Fillout Submission ID', type: 'string', category: 'fillout' },
+      { name: 'fillout.lastUpdated', label: 'Fillout dernière mise à jour', type: 'date', category: 'fillout' },
+      { name: 'fillout.status', label: 'Fillout statut', type: 'string', category: 'fillout' },
+      { name: 'fillout.airtableRecordId', label: 'Airtable Record ID', type: 'string', category: 'fillout' },
+      { name: 'fillout.url', label: 'URL Fillout', type: 'string', category: 'fillout' },
+      { name: 'fillout.networkId', label: 'Network ID', type: 'string', category: 'fillout' },
 
       // Métadonnées
       { name: 'type', label: 'Type de contact', type: 'string', category: 'metadata' },
@@ -73,10 +111,13 @@ router.get('/fields', async (req, res) => {
       categories: {
         base: 'Informations de base',
         personal: 'Informations personnelles',
+        education: 'Éducation et formation',
+        health: 'Santé et préférences',
         address: 'Adresse',
         professional: 'Informations professionnelles',
-        guardian: 'Représentant légal',
+        guardian: 'Représentant légal / pédagogique',
         financial: 'Représentant financier',
+        fillout: 'Métadonnées Fillout',
         metadata: 'Métadonnées',
       },
     });
@@ -129,6 +170,7 @@ router.get('/unified', async (req, res) => {
       type: 'student',
       firstName: student.firstName,
       lastName: student.lastName,
+      preferredName: student.preferredName,
       email: student.email,
       phone: student.phone,
       status: student.status,
@@ -140,8 +182,13 @@ router.get('/unified', async (req, res) => {
       birthPlace: student.birthPlace,
       nationality: student.nationality,
       gender: student.gender,
+      bac: student.bac || {},
+      higherEducation: student.higherEducation || {},
+      allergies: student.allergies,
+      sportsPreference: student.sportsPreference,
       legalGuardian: student.legalGuardian || {},
       financialGuardian: student.financialGuardian || {},
+      fillout: student.fillout || {},
       linkedTo: {
         studentId: student._id,
       },
@@ -158,6 +205,7 @@ router.get('/unified', async (req, res) => {
       type: 'candidate',
       firstName: candidate.firstName,
       lastName: candidate.lastName,
+      preferredName: candidate.preferredName,
       email: candidate.email,
       phone: candidate.phone,
       status: candidate.stage,
@@ -166,8 +214,13 @@ router.get('/unified', async (req, res) => {
       birthPlace: candidate.birthPlace,
       nationality: candidate.nationality,
       gender: candidate.gender,
+      bac: candidate.bac || {},
+      higherEducation: candidate.higherEducation || {},
+      allergies: candidate.allergies,
+      sportsPreference: candidate.sportsPreference,
       legalGuardian: candidate.legalGuardian || {},
       financialGuardian: candidate.financialGuardian || {},
+      fillout: candidate.fillout || {},
       linkedTo: {
         candidateId: candidate._id,
       },

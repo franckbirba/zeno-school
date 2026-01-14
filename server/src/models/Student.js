@@ -14,6 +14,7 @@ const studentSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  preferredName: String, // Prénom préféré
   email: {
     type: String,
     required: true,
@@ -27,14 +28,49 @@ const studentSchema = new mongoose.Schema({
   address: String,
   birthDate: Date,
   birthCity: String,
+  birthPlace: String, // Alias de birthCity pour compatibilité
   city: String, // Ville actuelle
   country: String, // Pays
   nationality: String,
   gender: {
     type: String,
-    enum: ['M', 'F', 'Other', ''],
+    enum: ['M', 'F', 'Masculin', 'Féminin', 'Other', ''],
     default: '',
   },
+
+  // Baccalauréat / Diplôme d'entrée
+  bac: {
+    type: String, // Bac, Équivalent, etc.
+    series: String, // A1, D, Générale, etc.
+    specialty: String,
+    number: String, // Numéro d'inscription ou de table
+    year: String,
+    nationality: String,
+    highSchool: {
+      name: String,
+      city: String,
+      country: String,
+    },
+  },
+
+  // Études supérieures antérieures
+  higherEducation: {
+    hasStudies: {
+      type: Boolean,
+      default: false,
+    },
+    program: String,
+    diploma: String,
+    university: {
+      name: String,
+      city: String,
+      country: String,
+    },
+  },
+
+  // Santé & Préférences
+  allergies: String,
+  sportsPreference: String,
   promotionId: {
     type: String,
     required: true,
@@ -99,6 +135,42 @@ const studentSchema = new mongoose.Schema({
     default: 'late',
   },
   emergencyContact: String,
+
+  // Représentant légal / pédagogique
+  legalGuardian: {
+    name: String,
+    firstName: String,
+    lastName: String,
+    relation: String,
+    relationship: String,
+    job: String,
+    occupation: String,
+    email: String,
+    phone: String,
+  },
+
+  // Représentant financier
+  financialGuardian: {
+    name: String,
+    firstName: String,
+    lastName: String,
+    relation: String,
+    relationship: String,
+    job: String,
+    occupation: String,
+    email: String,
+    phone: String,
+  },
+
+  // Métadonnées Fillout (traçabilité de l'inscription)
+  fillout: {
+    submissionId: String,
+    lastUpdated: Date,
+    status: String,
+    airtableRecordId: String,
+    url: String,
+    networkId: String,
+  },
 
   // Lien vers la fiche CRM (Candidate)
   candidateId: {

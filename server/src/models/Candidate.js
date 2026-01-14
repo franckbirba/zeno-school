@@ -9,6 +9,7 @@ const candidateSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  preferredName: String, // Prénom préféré
   email: {
     type: String,
     required: true,
@@ -20,6 +21,7 @@ const candidateSchema = new mongoose.Schema({
     required: true,
   },
   birthDate: Date,
+  birthPlace: String, // Lieu de naissance
   nationality: String,
   address: String,
   city: String,
@@ -29,13 +31,86 @@ const candidateSchema = new mongoose.Schema({
     enum: ['lead', 'preregistered', 'tests_sent', 'tests_passed', 'tests_failed', 'interview', 'admitted', 'enrolled', 'rejected'],
     default: 'lead',
   },
-  gender: String,
+  gender: {
+    type: String,
+    enum: ['M', 'F', 'Masculin', 'Féminin', 'other', ''],
+  },
   age: Number,
   previousSchool: String,
   englishLevel: String,
   decision: String,
   intake: String, // e.g. '2025-mars', '2025-sept', '2026-mars'
   contactId: String, // ID unique pour regrouper plusieurs candidatures d'une même personne
+
+  // Baccalauréat / Diplôme d'entrée
+  bac: {
+    type: String,
+    series: String,
+    specialty: String,
+    number: String,
+    year: String,
+    nationality: String,
+    highSchool: {
+      name: String,
+      city: String,
+      country: String,
+    },
+  },
+
+  // Études supérieures antérieures
+  higherEducation: {
+    hasStudies: {
+      type: Boolean,
+      default: false,
+    },
+    program: String,
+    diploma: String,
+    university: {
+      name: String,
+      city: String,
+      country: String,
+    },
+  },
+
+  // Santé & Préférences
+  allergies: String,
+  sportsPreference: String,
+
+  // Référent légal / pédagogique
+  legalGuardian: {
+    name: String,
+    firstName: String,
+    lastName: String,
+    relation: String,
+    relationship: String,
+    job: String,
+    occupation: String,
+    email: String,
+    phone: String,
+  },
+
+  // Référent financier
+  financialGuardian: {
+    name: String,
+    firstName: String,
+    lastName: String,
+    relation: String,
+    relationship: String,
+    job: String,
+    occupation: String,
+    email: String,
+    phone: String,
+  },
+
+  // Métadonnées Fillout
+  fillout: {
+    submissionId: String,
+    lastUpdated: Date,
+    status: String,
+    airtableRecordId: String,
+    url: String,
+    networkId: String,
+  },
   source: {
     type: String,
     enum: ['website', 'referral', 'event', 'social', 'partner', 'other'],
