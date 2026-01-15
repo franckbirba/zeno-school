@@ -9,7 +9,20 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: true,
+    required: function() {
+      return this.authMethod !== 'microsoft';
+    },
+  },
+  // Authentication
+  authMethod: {
+    type: String,
+    enum: ['password', 'microsoft'],
+    default: 'password',
+  },
+  microsoftId: {
+    type: String,
+    sparse: true, // Allow multiple null values
+    unique: true, // But unique when not null
   },
   firstName: {
     type: String,

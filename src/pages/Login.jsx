@@ -1,12 +1,32 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Eye, EyeOff, Zap, AlertCircle, Loader2 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 
+// Microsoft logo SVG
+const MicrosoftLogo = () => (
+  <svg viewBox="0 0 21 21" width="20" height="20">
+    <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+    <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+    <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+    <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+  </svg>
+);
+
 export default function Login() {
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const { login, isLoading, error, clearError } = useAuthStore();
+  const { login, loginWithMicrosoft, isLoading, error, clearError } = useAuthStore();
+
+  // Handle OAuth error from location state
+  useEffect(() => {
+    if (location.state?.error) {
+      // Show error temporarily
+      setTimeout(() => clearError(), 5000);
+    }
+  }, [location.state, clearError]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -118,6 +138,33 @@ export default function Login() {
                 'Se connecter'
               )}
             </button>
+
+            {/* Divider */}
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-white/10"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-4 bg-transparent text-slate-400">
+                  ou
+                </span>
+              </div>
+            </div>
+
+            {/* Microsoft OAuth Button */}
+            <button
+              type="button"
+              onClick={loginWithMicrosoft}
+              disabled={isLoading}
+              className="w-full py-3 bg-white/10 border border-white/20 text-white rounded-xl font-semibold hover:bg-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+            >
+              <MicrosoftLogo />
+              Continuer avec Microsoft 365
+            </button>
+
+            <p className="text-xs text-slate-400 text-center">
+              Pour les étudiants et le personnel Epitech
+            </p>
           </form>
 
           {/* Demo accounts */}

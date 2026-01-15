@@ -1,133 +1,312 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { users, roles } from '../data/mockData';
+import { roles } from '../data/mockData';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 export const useAuthStore = create(
   persist(
     (set, get) => ({
       user: null,
+      token: null,
       isAuthenticated: false,
       isLoading: false,
       error: null,
-      candidates: [], // Store des candidats inscrits
 
+      // ==================== LOGIN/PASSWORD ====================
       login: async (email, password) => {
         set({ isLoading: true, error: null });
 
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 500));
+        try {
+          const response = await fetch(`${API_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email, password }),
+          });
 
-        // Vérifier d'abord dans les utilisateurs staff
-        let user = users.find(u => u.email === email && u.password === password);
+          const data = await response.json();
 
-        // Si non trouvé, vérifier dans les candidats
-        if (!user) {
-          const candidates = get().candidates;
-          const candidate = candidates.find(c => c.email === email && c.password === password);
-
-          if (candidate) {
-            user = {
-              ...candidate,
-              role: 'candidate',
-            };
+          if (!response.ok) {
+            throw new Error(data.error || 'Erreur de connexion');
           }
-        }
 
-        if (user) {
-          const { password: _, ...userWithoutPassword } = user;
+          // Store token and user
           set({
+            token: data.token,
             user: {
-              ...userWithoutPassword,
-              roleInfo: user.role === 'candidate'
-                ? { name: 'Candidat', color: 'violet' }
-                : roles[user.role],
+              ...data.user,
+              roleInfo: roles[data.user.role] || { name: data.user.role, color: 'gray' },
             },
             isAuthenticated: true,
             isLoading: false,
+            error: null,
           });
+
           return true;
-        } else {
+        } catch (error) {
           set({
-            error: 'Email ou mot de passe incorrect',
+            error: error.message,
             isLoading: false,
           });
           return false;
         }
       },
 
+      // ==================== MICROSOFT OAUTH ====================
+      loginWithMicrosoft: async () => {
+        set({ isLoading: true, error: null });
+
+        try {
+          // Get OAuth URL from backend
+          const response = await fetch(`${API_URL}/api/auth/microsoft`);
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Erreur d\'initialisation OAuth');
+          }
+
+          // Redirect to Microsoft login
+          window.location.href = data.authUrl;
+        } catch (error) {
+          set({
+            error: error.message,
+            isLoading: false,
+          });
+        }
+      },
+
+      // Handle OAuth callback (called from callback route)
+      handleOAuthCallback: (token, userData) => {
+        set({
+          token,
+          user: {
+            ...userData,
+            roleInfo: roles[userData.role] || { name: userData.role, color: 'gray' },
+          },
+          isAuthenticated: true,
+          isLoading: false,
+          error: null,
+        });
+      },
+
+      // ==================== REGISTRATION ====================
       registerCandidate: async (candidateData) => {
         set({ isLoading: true, error: null });
 
-        // Simulate API call delay
-        await new Promise(resolve => setTimeout(resolve, 800));
+        try {
+          const response = await fetch(`${API_URL}/api/auth/register/candidate`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(candidateData),
+          });
 
-        const candidates = get().candidates;
+          const data = await response.json();
 
-        // Vérifier si l'email existe déjà
-        const existingCandidate = candidates.find(c => c.email === candidateData.email);
-        if (existingCandidate) {
+          if (!response.ok) {
+            throw new Error(data.error || 'Erreur d\'inscription');
+          }
+
+          // Auto-login after registration
           set({
-            error: 'Un compte existe déjà avec cet email',
+            token: data.token,
+            user: {
+              ...data.candidate,
+              roleInfo: { name: 'Candidat', color: 'violet' },
+            },
+            isAuthenticated: true,
+            isLoading: false,
+            error: null,
+          });
+
+          return true;
+        } catch (error) {
+          set({
+            error: error.message,
             isLoading: false,
           });
           return false;
         }
-
-        // Créer le nouveau candidat
-        const newCandidate = {
-          id: `candidate_${Date.now()}`,
-          firstName: candidateData.firstName,
-          lastName: candidateData.lastName,
-          email: candidateData.email,
-          phone: candidateData.phone,
-          password: candidateData.password,
-          invitationToken: candidateData.invitationToken,
-          createdAt: new Date().toISOString(),
-          status: 'pending', // pending, submitted, accepted, rejected
-          completedSteps: {
-            registration: true,
-            form: false,
-            test: false,
-            submission: false,
-          },
-        };
-
-        // Ajouter aux candidats
-        set(state => ({
-          candidates: [...state.candidates, newCandidate],
-          isLoading: false,
-        }));
-
-        // Auto-login après inscription
-        const { password: _, ...candidateWithoutPassword } = newCandidate;
-        set({
-          user: {
-            ...candidateWithoutPassword,
-            role: 'candidate',
-            roleInfo: { name: 'Candidat', color: 'violet' },
-          },
-          isAuthenticated: true,
-        });
-
-        return true;
       },
 
-      logout: () => {
+      registerParent: async (parentData) => {
+        set({ isLoading: true, error: null });
+
+        try {
+          const response = await fetch(`${API_URL}/api/auth/register/parent`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(parentData),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Erreur d\'inscription');
+          }
+
+          // Auto-login after registration
+          set({
+            token: data.token,
+            user: {
+              ...data.parent,
+              roleInfo: { name: 'Parent', color: 'green' },
+            },
+            isAuthenticated: true,
+            isLoading: false,
+            error: null,
+          });
+
+          return true;
+        } catch (error) {
+          set({
+            error: error.message,
+            isLoading: false,
+          });
+          return false;
+        }
+      },
+
+      registerPartner: async (partnerData) => {
+        set({ isLoading: true, error: null });
+
+        try {
+          const response = await fetch(`${API_URL}/api/auth/register/partner`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(partnerData),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Erreur d\'inscription');
+          }
+
+          set({
+            isLoading: false,
+            error: null,
+          });
+
+          // Don't auto-login for partners (pending approval)
+          return { success: true, message: data.message };
+        } catch (error) {
+          set({
+            error: error.message,
+            isLoading: false,
+          });
+          return { success: false, error: error.message };
+        }
+      },
+
+      // ==================== LOGOUT ====================
+      logout: async () => {
+        const token = get().token;
+
+        if (token) {
+          try {
+            await fetch(`${API_URL}/api/auth/logout`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+              },
+            });
+          } catch (error) {
+            console.error('Logout error:', error);
+          }
+        }
+
         set({
           user: null,
+          token: null,
           isAuthenticated: false,
           error: null,
         });
       },
 
+      // ==================== TOKEN MANAGEMENT ====================
+      refreshToken: async () => {
+        const token = get().token;
+
+        if (!token) return false;
+
+        try {
+          const response = await fetch(`${API_URL}/api/auth/refresh-token`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error('Token refresh failed');
+          }
+
+          set({ token: data.token });
+          return true;
+        } catch (error) {
+          // Token expired, logout
+          get().logout();
+          return false;
+        }
+      },
+
+      // Fetch current user (validate token)
+      fetchCurrentUser: async () => {
+        const token = get().token;
+
+        if (!token) {
+          set({ isAuthenticated: false, user: null });
+          return false;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/api/auth/me`, {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error('Invalid token');
+          }
+
+          const data = await response.json();
+
+          set({
+            user: {
+              ...data.user,
+              roleInfo: roles[data.user.role] || { name: data.user.role, color: 'gray' },
+            },
+            isAuthenticated: true,
+          });
+
+          return true;
+        } catch (error) {
+          // Invalid token, logout
+          get().logout();
+          return false;
+        }
+      },
+
+      // ==================== PERMISSIONS ====================
       clearError: () => set({ error: null }),
 
       hasPermission: (permission) => {
         const user = get().user;
         if (!user) return false;
-        if (user.role === 'candidate') return false; // Candidats n'ont pas de permissions
-        if (user.permissions.includes('all')) return true;
-        return user.permissions.includes(permission);
+        if (user.role === 'candidate' || user.role === 'parent' || user.role === 'partner') return false;
+        if (user.permissions?.includes('all')) return true;
+        return user.permissions?.includes(permission) || false;
       },
 
       isRole: (role) => {
@@ -135,13 +314,19 @@ export const useAuthStore = create(
         if (!user) return false;
         return user.role === role;
       },
+
+      // Get authorization header for API calls
+      getAuthHeader: () => {
+        const token = get().token;
+        return token ? { 'Authorization': `Bearer ${token}` } : {};
+      },
     }),
     {
       name: 'auth-storage',
       partialize: (state) => ({
         user: state.user,
+        token: state.token,
         isAuthenticated: state.isAuthenticated,
-        candidates: state.candidates, // Persister les candidats
       }),
     }
   )
