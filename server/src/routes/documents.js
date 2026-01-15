@@ -2,8 +2,12 @@ import express from 'express';
 import multer from 'multer';
 import Student from '../models/Student.js';
 import Candidate from '../models/Candidate.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// All document routes require authentication
+router.use(authenticateToken);
 
 // Configuration Multer pour upload
 const storage = multer.memoryStorage();
@@ -23,10 +27,16 @@ const upload = multer({
 /**
  * Upload document pour un candidat
  * POST /api/documents/candidate/:candidateId/upload
+ * Candidates can upload their own documents, staff can upload for anyone
  */
 router.post('/candidate/:candidateId/upload', upload.single('file'), async (req, res) => {
   try {
     const { candidateId } = req.params;
+
+    // Candidates can only upload their own documents
+    if (req.user.type === 'candidate' && req.user.id !== candidateId) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
     const { type, name } = req.body;
     const file = req.file;
 
@@ -76,10 +86,16 @@ router.post('/candidate/:candidateId/upload', upload.single('file'), async (req,
 /**
  * Upload document pour un étudiant
  * POST /api/documents/student/:studentId/upload
+ * Students can upload their own documents, staff can upload for anyone
  */
 router.post('/student/:studentId/upload', upload.single('file'), async (req, res) => {
   try {
     const { studentId } = req.params;
+
+    // Students can only upload their own documents
+    if (req.user.role === 'student' && req.user.id !== studentId) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
     const { type, name } = req.body;
     const file = req.file;
 
@@ -129,8 +145,9 @@ router.post('/student/:studentId/upload', upload.single('file'), async (req, res
 /**
  * Valider un document (candidat)
  * PUT /api/documents/candidate/:candidateId/:documentId/validate
+ * Staff only
  */
-router.put('/candidate/:candidateId/:documentId/validate', async (req, res) => {
+router.put('/candidate/:candidateId/:documentId/validate', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const { candidateId, documentId } = req.params;
     const { status, rejectionReason, validatedBy } = req.body;
@@ -176,8 +193,9 @@ router.put('/candidate/:candidateId/:documentId/validate', async (req, res) => {
 /**
  * Valider un document (étudiant)
  * PUT /api/documents/student/:studentId/:documentId/validate
+ * Staff only
  */
-router.put('/student/:studentId/:documentId/validate', async (req, res) => {
+router.put('/student/:studentId/:documentId/validate', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const { studentId, documentId } = req.params;
     const { status, rejectionReason, validatedBy } = req.body;
@@ -223,8 +241,9 @@ router.put('/student/:studentId/:documentId/validate', async (req, res) => {
 /**
  * Récupérer tous les documents en attente de validation
  * GET /api/documents/pending
+ * Staff only
  */
-router.get('/pending', async (req, res) => {
+router.get('/pending', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const candidates = await Candidate.find({
       'documents.status': 'pending',

@@ -1,7 +1,12 @@
 import express from 'express';
 import MessageTemplate from '../models/MessageTemplate.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// All message template routes require authentication and admin/staff roles
+router.use(authenticateToken);
+router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
 
 // GET - List all templates (with optional filters)
 router.get('/', async (req, res) => {

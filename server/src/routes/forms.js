@@ -1,18 +1,27 @@
 import express from 'express';
 import Form from '../models/Form.js';
 import FormResponse from '../models/FormResponse.js';
+import { authenticateToken, requireRole, optionalAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// GET all forms
-router.get('/', async (req, res) => {
+// GET all forms (public can view active forms, staff can view all)
+router.get('/', optionalAuth, async (req, res) => {
   try {
     const { context, targetRole, active, search } = req.query;
 
     const filter = {};
+
+    // Non-authenticated users can only see active forms
+    if (!req.user) {
+      filter.active = true;
+    } else {
+      // Authenticated users can filter by active status
+      if (active !== undefined) filter.active = active === 'true';
+    }
+
     if (context) filter.context = context;
     if (targetRole) filter.targetRole = targetRole;
-    if (active !== undefined) filter.active = active === 'true';
 
     let query = Form.find(filter);
 
@@ -30,8 +39,8 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET form by ID
-router.get('/:id', async (req, res) => {
+// GET form by ID (public for active forms)
+router.get('/:id', optionalAuth, async (req, res) => {
   try {
     const form = await Form.findById(req.params.id);
     if (!form) {
@@ -43,8 +52,8 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// POST create form
-router.post('/', async (req, res) => {
+// POST create form (admin/staff only)
+router.post('/', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const form = new Form(req.body);
     await form.save();
@@ -54,8 +63,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT update form
-router.put('/:id', async (req, res) => {
+// PUT update form (admin/staff only)
+router.put('/:id', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const form = await Form.findByIdAndUpdate(
       req.params.id,
@@ -73,8 +82,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE form
-router.delete('/:id', async (req, res) => {
+// DELETE form (admin only)
+router.delete('/:id', authenticateToken, requireRole('admin', 'director'), async (req, res) => {
   try {
     const form = await Form.findByIdAndDelete(req.params.id);
 
@@ -88,8 +97,8 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-// PATCH toggle form active status
-router.patch('/:id/toggle', async (req, res) => {
+// PATCH toggle form active status (admin/staff only)
+router.patch('/:id/toggle', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const form = await Form.findById(req.params.id);
     if (!form) {

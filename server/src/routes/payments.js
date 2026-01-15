@@ -1,15 +1,29 @@
 import express from 'express';
 import Payment from '../models/Payment.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// GET all payments
+// All payment routes require authentication
+router.use(authenticateToken);
+
+// GET all payments (DAF/admin only for all, students/parents for their own)
 router.get('/', async (req, res) => {
   try {
     const { studentId, status, type, startDate, endDate } = req.query;
 
     const filter = {};
-    if (studentId) filter.studentId = studentId;
+
+    // Students/parents can only see their own payments
+    if (req.user.role === 'student' || req.user.role === 'parent') {
+      filter.studentId = req.user.id;
+    } else if (!['admin', 'director', 'daf'].includes(req.user.role)) {
+      return res.status(403).json({ error: 'Access denied' });
+    } else {
+      // Staff can filter by studentId
+      if (studentId) filter.studentId = studentId;
+    }
+
     if (status) filter.status = status;
     if (type) filter.type = type;
     if (startDate || endDate) {
@@ -25,8 +39,8 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST create payment
-router.post('/', async (req, res) => {
+// POST create payment (DAF/admin only)
+router.post('/', requireRole('admin', 'director', 'daf'), async (req, res) => {
   try {
     // Generate reference if not provided
     if (!req.body.reference) {
@@ -41,8 +55,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT update payment
-router.put('/:id', async (req, res) => {
+// PUT update payment (DAF/admin only)
+router.put('/:id', requireRole('admin', 'director', 'daf'), async (req, res) => {
   try {
     const payment = await Payment.findByIdAndUpdate(
       req.params.id,
@@ -60,8 +74,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// POST validate payment
-router.post('/:id/validate', async (req, res) => {
+// POST validate payment (DAF/admin only)
+router.post('/:id/validate', requireRole('admin', 'director', 'daf'), async (req, res) => {
   try {
     const payment = await Payment.findByIdAndUpdate(
       req.params.id,
@@ -83,8 +97,8 @@ router.post('/:id/validate', async (req, res) => {
   }
 });
 
-// POST reject payment
-router.post('/:id/reject', async (req, res) => {
+// POST reject payment (DAF/admin only)
+router.post('/:id/reject', requireRole('admin', 'director', 'daf'), async (req, res) => {
   try {
     const payment = await Payment.findByIdAndUpdate(
       req.params.id,
@@ -105,10 +119,15 @@ router.post('/:id/reject', async (req, res) => {
   }
 });
 
-// GET payment stats for a student
+// GET payment stats for a student (students can view their own, staff can view all)
 router.get('/stats/:studentId', async (req, res) => {
   try {
     const { studentId } = req.params;
+
+    // Students/parents can only view their own stats
+    if ((req.user.role === 'student' || req.user.role === 'parent') && req.user.id !== studentId) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
 
     const result = await Payment.aggregate([
       { $match: { studentId } },

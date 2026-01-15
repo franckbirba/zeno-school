@@ -1,10 +1,14 @@
 import express from 'express';
 import Student from '../models/Student.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// GET all students
-router.get('/', async (req, res) => {
+// All student routes require authentication
+router.use(authenticateToken);
+
+// GET all students (staff only)
+router.get('/', requireRole('admin', 'director', 'daf', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const { promotionId, status, search, matricule } = req.query;
 
@@ -31,21 +35,27 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET student by ID
+// GET student by ID (staff can view all, students can view their own)
 router.get('/:id', async (req, res) => {
   try {
     const student = await Student.findById(req.params.id);
     if (!student) {
       return res.status(404).json({ error: 'Student not found' });
     }
+
+    // Students can only view their own data
+    if (req.user.role === 'student' && req.user.id !== req.params.id) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
     res.json(student);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-// POST create student
-router.post('/', async (req, res) => {
+// POST create student (staff only)
+router.post('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const student = new Student(req.body);
     await student.save();
@@ -55,8 +65,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT update student
-router.put('/:id', async (req, res) => {
+// PUT update student (staff only)
+router.put('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const student = await Student.findByIdAndUpdate(
       req.params.id,
@@ -74,8 +84,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE student
-router.delete('/:id', async (req, res) => {
+// DELETE student (admin only)
+router.delete('/:id', requireRole('admin', 'director'), async (req, res) => {
   try {
     const student = await Student.findByIdAndDelete(req.params.id);
 
@@ -89,8 +99,8 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-// GET student statistics
-router.get('/stats/overview', async (req, res) => {
+// GET student statistics (staff only)
+router.get('/stats/overview', requireRole('admin', 'director', 'daf', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const total = await Student.countDocuments();
     const active = await Student.countDocuments({ status: 'active' });

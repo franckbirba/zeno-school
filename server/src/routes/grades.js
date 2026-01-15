@@ -1,11 +1,15 @@
 import express from 'express';
 import { parse } from 'csv-parse/sync';
 import Grade from '../models/Grade.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// GET all grades
-router.get('/', async (req, res) => {
+// All grade routes require authentication
+router.use(authenticateToken);
+
+// GET all grades (staff only)
+router.get('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const { studentId, promotionId, moduleId, semester, year } = req.query;
 
@@ -23,8 +27,8 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST create grade
-router.post('/', async (req, res) => {
+// POST create grade (staff only)
+router.post('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     // Calculate percentage if not provided
     if (!req.body.percentage && req.body.score && req.body.maxScore) {
@@ -44,8 +48,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// POST import grades from CSV
-router.post('/import', async (req, res) => {
+// POST import grades from CSV (staff only)
+router.post('/import', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const { csvContent, moduleId, moduleName, moduleCode, promotionId, academicYear } = req.body;
 
@@ -180,8 +184,8 @@ router.post('/import', async (req, res) => {
   }
 });
 
-// PUT update grade
-router.put('/:id', async (req, res) => {
+// PUT update grade (staff only)
+router.put('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const grade = await Grade.findByIdAndUpdate(
       req.params.id,
@@ -199,8 +203,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE grade
-router.delete('/:id', async (req, res) => {
+// DELETE grade (staff only)
+router.delete('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const grade = await Grade.findByIdAndDelete(req.params.id);
 
@@ -214,10 +218,16 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-// GET grades for a specific student
+// GET grades for a specific student (staff can view all, students can view their own)
 router.get('/student/:studentId', async (req, res) => {
   try {
     const { studentId } = req.params;
+
+    // Students can only view their own grades
+    if (req.user.role === 'student' && req.user.id !== studentId) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
     const grades = await Grade.find({ studentId }).sort({ date: -1 });
 
     res.json({
@@ -231,10 +241,15 @@ router.get('/student/:studentId', async (req, res) => {
   }
 });
 
-// GET student GPA
+// GET student GPA (staff can view all, students can view their own)
 router.get('/gpa/:studentId', async (req, res) => {
   try {
     const { studentId } = req.params;
+
+    // Students can only view their own GPA
+    if (req.user.role === 'student' && req.user.id !== studentId) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
 
     const result = await Grade.aggregate([
       { $match: { studentId, isPassed: true } },
@@ -265,8 +280,8 @@ router.get('/gpa/:studentId', async (req, res) => {
 
 // ===== EPITECH GRADING ENDPOINTS =====
 
-// GET grades for a specific activity
-router.get('/activity/:activityId', async (req, res) => {
+// GET grades for a specific activity (staff only)
+router.get('/activity/:activityId', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const { activityId } = req.params;
     const grades = await Grade.find({ activityId }).sort({ gradedAt: -1 });
@@ -282,10 +297,16 @@ router.get('/activity/:activityId', async (req, res) => {
   }
 });
 
-// GET grade for a specific student on a specific activity
+// GET grade for a specific student on a specific activity (staff can view all, students can view their own)
 router.get('/activity/:activityId/student/:studentId', async (req, res) => {
   try {
     const { activityId, studentId } = req.params;
+
+    // Students can only view their own grades
+    if (req.user.role === 'student' && req.user.id !== studentId) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
     const grade = await Grade.findOne({ activityId, studentId });
 
     if (!grade) {
@@ -298,8 +319,8 @@ router.get('/activity/:activityId/student/:studentId', async (req, res) => {
   }
 });
 
-// POST/PUT Epitech criteria-based grade
-router.post('/epitech', async (req, res) => {
+// POST/PUT Epitech criteria-based grade (staff only)
+router.post('/epitech', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const {
       studentId,
@@ -363,8 +384,8 @@ router.post('/epitech', async (req, res) => {
   }
 });
 
-// GET all Epitech grades for a promotion
-router.get('/epitech/promotion/:promotionId', async (req, res) => {
+// GET all Epitech grades for a promotion (staff only)
+router.get('/epitech/promotion/:promotionId', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const { promotionId } = req.params;
     const { moduleId, activityId } = req.query;

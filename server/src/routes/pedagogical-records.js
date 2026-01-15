@@ -1,8 +1,13 @@
 import express from 'express';
 import PedagogicalRecord from '../models/PedagogicalRecord.js';
 import Student from '../models/Student.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// All pedagogical record routes require authentication and staff roles
+router.use(authenticateToken);
+router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
 
 /**
  * Récupérer le carnet pédagogique d'un étudiant

@@ -1,7 +1,12 @@
 import express from 'express';
 import IntegrationConfig from '../models/IntegrationConfig.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// All integration routes require authentication and admin roles
+router.use(authenticateToken);
+router.use(requireRole('admin', 'director'));
 
 // GET all integrations
 router.get('/', async (req, res) => {

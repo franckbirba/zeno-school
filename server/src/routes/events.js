@@ -1,9 +1,13 @@
 import express from 'express';
 import Event from '../models/Event.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// GET all events
+// All event routes require authentication
+router.use(authenticateToken);
+
+// GET all events (authenticated users can view)
 router.get('/', async (req, res) => {
   try {
     const { status, type, upcoming } = req.query;
@@ -35,8 +39,8 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// POST create event
-router.post('/', async (req, res) => {
+// POST create event (staff only)
+router.post('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const event = new Event(req.body);
     await event.save();
@@ -46,8 +50,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT update event
-router.put('/:id', async (req, res) => {
+// PUT update event (staff only)
+router.put('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const event = await Event.findByIdAndUpdate(
       req.params.id,
@@ -65,8 +69,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE event
-router.delete('/:id', async (req, res) => {
+// DELETE event (admin/director only)
+router.delete('/:id', requireRole('admin', 'director'), async (req, res) => {
   try {
     const event = await Event.findByIdAndDelete(req.params.id);
 
@@ -107,8 +111,8 @@ router.post('/:id/register', async (req, res) => {
   }
 });
 
-// POST mark attendance
-router.post('/:id/attend/:studentId', async (req, res) => {
+// POST mark attendance (staff only)
+router.post('/:id/attend/:studentId', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
 

@@ -1,7 +1,12 @@
 import express from 'express';
 import Cursus from '../models/Cursus.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// All cursus routes require authentication and staff roles
+router.use(authenticateToken);
+router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
 
 // GET all cursus
 router.get('/', async (req, res) => {

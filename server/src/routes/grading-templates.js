@@ -2,6 +2,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -10,6 +11,10 @@ const __dirname = path.dirname(__filename);
 
 // Path to grading templates JSON file
 const TEMPLATES_PATH = path.join(__dirname, '../../..', 'data', 'grading-templates.json');
+
+// All grading template routes require authentication and staff roles
+router.use(authenticateToken);
+router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
 
 // GET all grading templates
 router.get('/', async (req, res) => {

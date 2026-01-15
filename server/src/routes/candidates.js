@@ -1,10 +1,11 @@
 import express from 'express';
 import Candidate from '../models/Candidate.js';
+import { authenticateToken, requireRole, optionalAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// GET all candidates
-router.get('/', async (req, res) => {
+// GET all candidates (staff only)
+router.get('/', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const { stage, program, year, search } = req.query;
 
@@ -30,8 +31,8 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET candidate by ID
-router.get('/:id', async (req, res) => {
+// GET candidate by ID (staff only)
+router.get('/:id', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const candidate = await Candidate.findById(req.params.id);
     if (!candidate) {
@@ -43,8 +44,8 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// POST create candidate
-router.post('/', async (req, res) => {
+// POST create candidate (public for registration, but we'll track it)
+router.post('/', optionalAuth, async (req, res) => {
   try {
     const candidate = new Candidate(req.body);
     await candidate.save();
@@ -54,8 +55,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT update candidate
-router.put('/:id', async (req, res) => {
+// PUT update candidate (staff only)
+router.put('/:id', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const candidate = await Candidate.findByIdAndUpdate(
       req.params.id,
@@ -73,8 +74,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE all candidates
-router.delete('/', async (req, res) => {
+// DELETE all candidates (admin only)
+router.delete('/', authenticateToken, requireRole('admin'), async (req, res) => {
   try {
     const result = await Candidate.deleteMany({});
     res.json({
@@ -86,8 +87,8 @@ router.delete('/', async (req, res) => {
   }
 });
 
-// DELETE candidate by ID
-router.delete('/:id', async (req, res) => {
+// DELETE candidate by ID (admin/director only)
+router.delete('/:id', authenticateToken, requireRole('admin', 'director'), async (req, res) => {
   try {
     const candidate = await Candidate.findByIdAndDelete(req.params.id);
 
@@ -101,8 +102,8 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-// POST add note to candidate
-router.post('/:id/notes', async (req, res) => {
+// POST add note to candidate (staff only)
+router.post('/:id/notes', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const candidate = await Candidate.findById(req.params.id);
     if (!candidate) {
@@ -118,8 +119,8 @@ router.post('/:id/notes', async (req, res) => {
   }
 });
 
-// POST add test to candidate
-router.post('/:id/tests', async (req, res) => {
+// POST add test to candidate (staff only)
+router.post('/:id/tests', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const candidate = await Candidate.findById(req.params.id);
     if (!candidate) {

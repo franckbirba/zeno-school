@@ -1,8 +1,13 @@
 import express from 'express';
 import Promotion from '../models/Promotion.js';
 import Student from '../models/Student.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// All promotion routes require authentication and staff roles
+router.use(authenticateToken);
+router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
 
 // GET all promotions
 router.get('/', async (req, res) => {

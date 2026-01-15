@@ -1,11 +1,15 @@
 import express from 'express';
 import AcademicRecord from '../models/AcademicRecord.js';
 import Student from '../models/Student.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// GET all academic records (with filters)
-router.get('/', async (req, res) => {
+// All academic record routes require authentication
+router.use(authenticateToken);
+
+// GET all academic records (with filters) - staff only
+router.get('/', requireRole('admin', 'director', 'pedagogy', 'staff', 'daf'), async (req, res) => {
   try {
     const { studentId, matricule, promotionId, academicYear, status } = req.query;
 
@@ -26,9 +30,18 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET academic records for a specific student
+// GET academic records for a specific student (students can view their own, staff can view all)
 router.get('/student/:matricule', async (req, res) => {
   try {
+    // Students can only view their own records
+    if (req.user.role === 'student') {
+      // Need to find the student's matricule from their ID
+      const student = await Student.findById(req.user.id);
+      if (!student || student.matricule !== req.params.matricule) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+    }
+
     const records = await AcademicRecord.find({ matricule: req.params.matricule })
       .sort({ academicYear: 1, yearLevel: 1 });
 
@@ -38,8 +51,8 @@ router.get('/student/:matricule', async (req, res) => {
   }
 });
 
-// POST create academic record
-router.post('/', async (req, res) => {
+// POST create academic record (staff only)
+router.post('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const record = new AcademicRecord(req.body);
     await record.save();
@@ -49,8 +62,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// POST bulk create academic records
-router.post('/bulk', async (req, res) => {
+// POST bulk create academic records (admin only)
+router.post('/bulk', requireRole('admin', 'director'), async (req, res) => {
   try {
     const { records } = req.body;
 
@@ -89,8 +102,8 @@ router.post('/bulk', async (req, res) => {
   }
 });
 
-// PUT update academic record
-router.put('/:id', async (req, res) => {
+// PUT update academic record (staff only)
+router.put('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const record = await AcademicRecord.findByIdAndUpdate(
       req.params.id,
@@ -108,8 +121,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE academic record
-router.delete('/:id', async (req, res) => {
+// DELETE academic record (admin only)
+router.delete('/:id', requireRole('admin', 'director'), async (req, res) => {
   try {
     const record = await AcademicRecord.findByIdAndDelete(req.params.id);
 
