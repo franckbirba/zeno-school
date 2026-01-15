@@ -27,12 +27,14 @@ export default function IntegrationsSettings() {
     formbricks,
     docuseal,
     mailchimp,
+    resend,
     updateAirtableConfig,
     updateMoodleConfig,
     updateCoderbyteConfig,
     updateFormbricksConfig,
     updateDocuSealConfig,
     updateMailchimpConfig,
+    updateResendConfig,
     getIntegrationsStatus,
   } = useIntegrationsStore();
 
@@ -171,6 +173,14 @@ export default function IntegrationsSettings() {
       color: 'text-yellow-600',
       bgColor: 'bg-yellow-50',
       configured: mailchimp.configured,
+    },
+    {
+      id: 'resend',
+      label: 'Resend',
+      icon: Mail,
+      color: 'text-purple-600',
+      bgColor: 'bg-purple-50',
+      configured: resend.configured,
     },
   ];
 
@@ -877,6 +887,110 @@ export default function IntegrationsSettings() {
                 <p className="text-xs text-gray-500 mt-1">
                   Trouvez-le dans Audience → Settings → Audience name and defaults
                 </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Resend Configuration */}
+        {activeSection === 'resend' && (
+          <div className="space-y-6">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                <Mail className="text-purple-600" size={24} />
+                Resend
+              </h3>
+              <p className="text-sm text-gray-600">
+                Connectez Resend pour envoyer des emails transactionnels (invitations de signature, notifications, etc.).
+              </p>
+              <div className="mt-3 p-3 bg-purple-50 border border-purple-200 rounded-lg">
+                <p className="text-xs text-purple-800">
+                  <strong>Comment obtenir votre API Key:</strong><br />
+                  1. Connectez-vous à <a href="https://resend.com" target="_blank" rel="noopener noreferrer" className="underline">resend.com</a><br />
+                  2. Allez dans API Keys dans le menu de gauche<br />
+                  3. Créez une nouvelle API Key<br />
+                  4. Copiez la clé (elle ne sera affichée qu'une seule fois)<br />
+                  <br />
+                  <strong>Note:</strong> Les domaines d'envoi sont configurés directement dans Resend et seront récupérés automatiquement lors de l'envoi d'emails.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  API Key *
+                </label>
+                <div className="relative">
+                  <input
+                    type={showTokens.resend ? 'text' : 'password'}
+                    value={resend.apiKey}
+                    onChange={(e) => {
+                      updateResendConfig({ apiKey: e.target.value });
+                      handleSave();
+                    }}
+                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    placeholder="re_xxxxxxxxxxxxxxxxxxxx"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => toggleTokenVisibility('resend')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    {showTokens.resend ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Créez une API Key dans votre dashboard Resend
+                </p>
+              </div>
+
+              {/* Test Connection Button */}
+              <div className="flex items-center gap-3 pt-2">
+                <button
+                  onClick={async () => {
+                    if (!resend.apiKey) {
+                      alert('Veuillez entrer une API Key');
+                      return;
+                    }
+                    setIsTesting(true);
+                    setTestResult(null);
+                    try {
+                      const response = await fetch('http://localhost:3001/api/resend/domains');
+                      const data = await response.json();
+                      if (data.success && data.domains.length > 0) {
+                        setTestResult({
+                          success: true,
+                          message: `Connexion réussie! ${data.domains.length} domaine(s) vérifié(s) trouvé(s): ${data.domains.map(d => d.name).join(', ')}`,
+                        });
+                      } else {
+                        setTestResult({
+                          success: false,
+                          message: 'Aucun domaine vérifié trouvé. Veuillez configurer un domaine dans Resend.',
+                        });
+                      }
+                    } catch (error) {
+                      setTestResult({
+                        success: false,
+                        message: `Erreur: ${error.message}`,
+                      });
+                    } finally {
+                      setIsTesting(false);
+                    }
+                  }}
+                  disabled={!resend.apiKey || isTesting}
+                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                >
+                  <TestTube size={16} />
+                  {isTesting ? 'Test en cours...' : 'Tester la connexion'}
+                </button>
+
+                {testResult && (
+                  <div className={`flex items-center gap-2 ${testResult.success ? 'text-green-600' : 'text-red-600'}`}>
+                    {testResult.success ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
+                    <span className="text-sm">{testResult.message}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -17,6 +17,7 @@ import paymentRoutes from './routes/payments.js';
 import eventRoutes from './routes/events.js';
 import contactRoutes from './routes/contacts.js';
 import docusealRoutes from './routes/docuseal.js';
+import resendRoutes from './routes/resend.js';
 import formRoutes from './routes/forms.js';
 import formResponseRoutes from './routes/form-responses.js';
 import integrationRoutes from './routes/integrations.js';
@@ -25,6 +26,7 @@ import documentRoutes from './routes/documents.js';
 import pedagogicalRecordRoutes from './routes/pedagogical-records.js';
 import academicRecordRoutes from './routes/academic-records.js';
 import gradingTemplateRoutes from './routes/grading-templates.js';
+import messageTemplateRoutes from './routes/message-templates.js';
 
 dotenv.config();
 
@@ -89,6 +91,7 @@ app.use('/api/grades', gradeRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/docuseal', docusealRoutes);
+app.use('/api/resend', resendRoutes);
 app.use('/api/forms', formRoutes);
 app.use('/api/form-responses', formResponseRoutes);
 app.use('/api/integrations', integrationRoutes);
@@ -96,6 +99,7 @@ app.use('/api/mailchimp', mailchimpRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/pedagogical-records', pedagogicalRecordRoutes);
 app.use('/api/academic-records', academicRecordRoutes);
+app.use('/api/message-templates', messageTemplateRoutes);
 app.use('/api/grading-templates', gradingTemplateRoutes);
 
 // 404 handler

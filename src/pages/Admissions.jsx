@@ -64,140 +64,7 @@ import {
   Filter,
 } from 'lucide-react';
 
-// Templates de messages WhatsApp
-const WHATSAPP_TEMPLATES = [
-  {
-    id: 'test_reminder',
-    name: 'Relance - Test en attente',
-    message: `Bonjour {firstName},
-
-Nous avons bien reçu votre préinscription à Epitech Africa pour la formation {program}.
-
-Pour finaliser votre dossier, nous vous invitons à compléter les tests d'admission dès que possible.
-
-Besoin d'aide ? N'hésitez pas à nous contacter.
-
-L'équipe Epitech Africa`,
-  },
-  {
-    id: 'interview_invitation',
-    name: 'Invitation - Entretien',
-    message: `Bonjour {firstName},
-
-Félicitations ! Vous avez validé les tests d'admission pour {program}.
-
-Nous souhaitons vous rencontrer pour un entretien. Quand seriez-vous disponible cette semaine ?
-
-L'équipe Epitech Africa`,
-  },
-  {
-    id: 'interview_confirmation',
-    name: 'Confirmation de RDV',
-    message: `Bonjour {firstName},
-
-✅ Votre entretien d'admission est confirmé :
-
-📅 Date : [à remplir]
-🕐 Heure : [à remplir]
-📍 Lieu : [Campus Epitech Africa / Visioconférence]
-
-Merci de confirmer votre présence en répondant à ce message.
-
-À bientôt !
-L'équipe Epitech Africa`,
-  },
-  {
-    id: 'document_sent',
-    name: 'Envoi de document',
-    message: `Bonjour {firstName},
-
-📎 Nous vous avons envoyé par email les documents suivants :
-
-• [Document 1]
-• [Document 2]
-• [Document 3]
-
-Veuillez vérifier vos emails (y compris les spams) et nous confirmer bonne réception.
-
-Si vous ne les recevez pas, répondez à ce message.
-
-L'équipe Epitech Africa`,
-  },
-  {
-    id: 'email_reminder',
-    name: 'Rappel email envoyé',
-    message: `Bonjour {firstName},
-
-📧 Un email important vous a été envoyé concernant votre candidature pour {program}.
-
-Objet : [à préciser]
-
-Merci de le consulter et d'y répondre dès que possible.
-
-Si vous ne l'avez pas reçu, vérifiez vos spams ou répondez à ce message.
-
-L'équipe Epitech Africa`,
-  },
-  {
-    id: 'info_request',
-    name: 'Demande d\'informations',
-    message: `Bonjour {firstName},
-
-Nous revenons vers vous concernant votre candidature à Epitech Africa.
-
-Pouvez-vous nous confirmer votre intérêt pour la formation {program} ?
-
-Cordialement,
-L'équipe Epitech Africa`,
-  },
-  {
-    id: 'documentation',
-    name: 'Envoi de documentation',
-    message: `Bonjour {firstName},
-
-Suite à votre demande, voici les informations sur la formation {program} :
-
-📚 Brochure : [lien]
-💰 Tarifs : [lien]
-📅 Dates de rentrée : [lien]
-
-Besoin de plus d\'informations ? Répondez à ce message !
-
-L'équipe Epitech Africa`,
-  },
-  {
-    id: 'payment_reminder',
-    name: 'Rappel paiement',
-    message: `Bonjour {firstName},
-
-Ce message pour vous rappeler l'échéance de paiement de vos frais de formation {program}.
-
-Montant : [à préciser]
-Date limite : [à préciser]
-
-Pour toute question, n'hésitez pas à nous contacter.
-
-L'équipe Epitech Africa`,
-  },
-  {
-    id: 'welcome',
-    name: 'Bienvenue - Inscription validée',
-    message: `🎉 Félicitations {firstName} !
-
-Votre inscription à Epitech Africa est confirmée pour la formation {program}.
-
-Les prochaines étapes vous seront communiquées par email.
-
-Bienvenue dans la famille Epitech Africa ! 🎓
-
-L'équipe Epitech Africa`,
-  },
-  {
-    id: 'custom',
-    name: 'Message personnalisé',
-    message: 'Bonjour {firstName},\n\n',
-  },
-];
+// Templates WhatsApp chargés dynamiquement depuis l'API
 
 /**
  * Configuration du pipeline d'admission
@@ -1515,14 +1382,35 @@ function CampaignDashboard({ campaignId }) {
 
 // Modal WhatsApp avec templates
 function WhatsAppModal({ candidate, onClose }) {
-  const [selectedTemplate, setSelectedTemplate] = useState(WHATSAPP_TEMPLATES[0]);
+  const [whatsappTemplates, setWhatsappTemplates] = useState([]);
+  const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [message, setMessage] = useState('');
 
+  // Charger les templates WhatsApp depuis l'API
+  useEffect(() => {
+    const loadTemplates = async () => {
+      try {
+        const response = await fetch('http://localhost:3001/api/message-templates?type=whatsapp&active=true');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.templates.length > 0) {
+            setWhatsappTemplates(data.templates);
+            // Sélectionner le premier template par défaut
+            setSelectedTemplate(data.templates[0]);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading WhatsApp templates:', error);
+      }
+    };
+    loadTemplates();
+  }, []);
+
   // Remplacer les variables dans le message
-  const fillTemplate = (template) => {
+  const fillTemplate = (templateBody) => {
     const programLabel = PROGRAMS.find(p => p.id === candidate.program)?.label || candidate.program || 'votre formation';
 
-    return template
+    return templateBody
       .replace(/{firstName}/g, candidate.firstName || 'Candidat')
       .replace(/{lastName}/g, candidate.lastName || '')
       .replace(/{program}/g, programLabel);
@@ -1530,13 +1418,17 @@ function WhatsAppModal({ candidate, onClose }) {
 
   // Initialiser le message avec le template sélectionné
   useEffect(() => {
-    setMessage(fillTemplate(selectedTemplate.message));
+    if (selectedTemplate && selectedTemplate.body) {
+      setMessage(fillTemplate(selectedTemplate.body));
+    }
   }, [selectedTemplate]);
 
   const handleTemplateChange = (templateId) => {
-    const template = WHATSAPP_TEMPLATES.find(t => t.id === templateId);
-    setSelectedTemplate(template);
-    setMessage(fillTemplate(template.message));
+    const template = whatsappTemplates.find(t => t.id === templateId);
+    if (template) {
+      setSelectedTemplate(template);
+      setMessage(fillTemplate(template.body));
+    }
   };
 
   const handleSendWhatsApp = () => {
@@ -1604,15 +1496,20 @@ function WhatsAppModal({ candidate, onClose }) {
               Template de message
             </label>
             <select
-              value={selectedTemplate.id}
+              value={selectedTemplate?.id || ''}
               onChange={(e) => handleTemplateChange(e.target.value)}
               className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              disabled={whatsappTemplates.length === 0}
             >
-              {WHATSAPP_TEMPLATES.map(template => (
-                <option key={template.id} value={template.id}>
-                  {template.name}
-                </option>
-              ))}
+              {whatsappTemplates.length === 0 ? (
+                <option value="">Chargement des templates...</option>
+              ) : (
+                whatsappTemplates.map(template => (
+                  <option key={template.id} value={template.id}>
+                    {template.name}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 

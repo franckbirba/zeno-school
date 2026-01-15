@@ -128,8 +128,19 @@ export default function TemplateBuilder() {
           required: false,
         }));
 
-        setCrmFields(transformedFields);
-        console.log(`✅ Loaded ${transformedFields.length} CRM fields from API`);
+        // Add template-specific signature fields (managed by PDF builder, not CRM)
+        const signatureFields = [
+          { id: 'signature_student', name: 'Signature Étudiant', category: 'signatures', type: 'signature', required: false },
+          { id: 'signature_legal_guardian', name: 'Signature Représentant Légal', category: 'signatures', type: 'signature', required: false },
+          { id: 'signature_financial_guardian', name: 'Signature Représentant Financier', category: 'signatures', type: 'signature', required: false },
+          { id: 'signature_director', name: 'Signature Directeur', category: 'signatures', type: 'signature', required: false },
+          { id: 'signature_partner', name: 'Signature Partenaire', category: 'signatures', type: 'signature', required: false },
+          { id: 'date_signature', name: 'Date de Signature', category: 'signatures', type: 'date', required: false },
+        ];
+
+        const allFields = [...transformedFields, ...signatureFields];
+        setCrmFields(allFields);
+        console.log(`✅ Loaded ${transformedFields.length} CRM fields + ${signatureFields.length} signature fields`);
       } else {
         throw new Error('Invalid response format from API');
       }
@@ -652,19 +663,34 @@ export default function TemplateBuilder() {
     setError(null);
 
     try {
+      // Déterminer quels signataires ont effectivement des champs assignés
+      const usedSignerIds = new Set(placedFields.map(f => f.signerId).filter(Boolean));
+
+      // Ne garder que les signataires utilisés
+      const activeSigners = signers
+        .filter(signer => usedSignerIds.has(signer.id))
+        .map(signer => ({
+          id: signer.id,
+          name: signer.name,
+          emailField: signer.emailField,
+        }));
+
+      // Si aucun signataire n'est assigné, utiliser le premier par défaut
+      const finalSigners = activeSigners.length > 0 ? activeSigners : [{
+        id: signers[0].id,
+        name: signers[0].name,
+        emailField: signers[0].emailField,
+      }];
+
       // Prepare template data for DocuSeal with signers
       const templateData = {
         name: templateName,
         pdfBase64: pdfBase64,
-        signers: signers.map(signer => ({
-          id: signer.id,
-          name: signer.name,
-          emailField: signer.emailField,
-        })),
+        signers: finalSigners,
         fields: placedFields.map(field => ({
           name: field.crmFieldId,
           type: field.type === 'signature' ? 'signature' : 'text',
-          signerId: field.signerId, // Include signer assignment
+          signerId: field.signerId || finalSigners[0].id, // Assigner au premier signataire si non défini
           page: field.page - 1, // DocuSeal uses 0-indexed pages
           x: field.x,
           y: field.y,

@@ -5,7 +5,7 @@ const integrationConfigSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
-    enum: ['moodle', 'formbricks', 'docuseal', 'odoo', 'fillout', 'airtable', 'smtp'],
+    enum: ['moodle', 'formbricks', 'docuseal', 'odoo', 'fillout', 'airtable', 'smtp', 'resend'],
   },
   name: {
     type: String,
@@ -35,6 +35,7 @@ const integrationConfigSchema = new mongoose.Schema({
   // Fillout: { apiKey, formId }
   // Airtable: { apiKey, baseId, tableId }
   // SMTP: { host, port, secure, user, pass }
+  // Resend: { apiKey, fromEmail, fromName }
 
   // Last sync/test info
   lastTested: Date,

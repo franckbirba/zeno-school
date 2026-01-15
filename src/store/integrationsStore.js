@@ -17,6 +17,7 @@ export const useIntegrationsStore = create(
       formbricks: { baseUrl: 'http://localhost:3002', apiKey: '', environmentId: '', surveyIds: { admission: '', satisfaction: '', feedback: '' }, configured: false },
       docuseal: { baseUrl: '', apiKey: '', configured: false },
       mailchimp: { apiKey: '', serverPrefix: '', audienceId: '', configured: false },
+      resend: { apiKey: '', configured: false },
 
       loading: false,
       error: null,
@@ -244,6 +245,26 @@ export const useIntegrationsStore = create(
       },
 
       /**
+       * Met à jour la configuration Resend (API Key seulement)
+       */
+      updateResendConfig: async (config) => {
+        const newResend = {
+          ...get().resend,
+          ...config,
+          configured: Boolean(config.apiKey || get().resend.apiKey),
+        };
+
+        set({ resend: newResend });
+
+        try {
+          await get().saveIntegrationToAPI('resend', newResend);
+          console.log('[integrationsStore] Resend saved to API');
+        } catch (error) {
+          console.error('[integrationsStore] Failed to save Resend to API:', error);
+        }
+      },
+
+      /**
        * Retourne le statut global des intégrations
        */
       getIntegrationsStatus: () => {
@@ -255,6 +276,7 @@ export const useIntegrationsStore = create(
           formbricks: state.formbricks.configured,
           docuseal: state.docuseal.configured,
           mailchimp: state.mailchimp.configured,
+          resend: state.resend.configured,
           totalConfigured: [
             state.airtable.configured,
             state.moodle.configured,
@@ -262,6 +284,7 @@ export const useIntegrationsStore = create(
             state.formbricks.configured,
             state.docuseal.configured,
             state.mailchimp.configured,
+            state.resend.configured,
           ].filter(Boolean).length,
         };
       },

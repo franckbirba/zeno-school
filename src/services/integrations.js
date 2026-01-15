@@ -530,7 +530,7 @@ export async function uploadDocuSealTemplate(file, templateName) {
 /**
  * Envoie un contrat DocuSeal à un candidat
  */
-export async function sendDocuSealContract(candidate, templateId, customFields = {}) {
+export async function sendDocuSealContract(candidate, templateId, customFields = {}, template = null) {
   const API_CONFIG = getAPIConfig();
   const { baseUrl, apiKey } = API_CONFIG.docuseal;
 
@@ -558,21 +558,72 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
     Object.entries(customFields).filter(([name, value]) => name && name.trim() !== '')
   );
 
-  // Selon la doc DocuSeal, le format correct est:
-  // submitters[0].fields avec {name, value} (pas default_value)
-  const payload = {
-    template_id: templateId,
-    send_email: true,
-    submitters: [{
+  // Préparer les champs pré-remplis pour l'API
+  const preparedFields = Object.entries(customFields)
+    .filter(([name, value]) => name && name.trim() !== '')
+    .map(([name, value]) => ({
+      name: name,
+      value: String(value || ''),
+    }));
+
+  // Préparer les submitters en fonction du template
+  const submitters = [];
+
+  if (template && template.submitters && template.submitters.length > 0) {
+    // Utiliser les submitters du template (récupérés depuis DocuSeal)
+    template.submitters.forEach((submitter, index) => {
+      const submitterRole = submitter.name || submitter.role;
+
+      // Mapper les rôles du template aux données du contact
+      if (submitterRole.toLowerCase().includes('étudiant') || submitterRole.toLowerCase().includes('student') || index === 0) {
+        submitters.push({
+          role: submitterRole,
+          email: candidate.email,
+          name: `${candidate.firstName} ${candidate.lastName}`,
+          fields: index === 0 ? preparedFields : [], // Champs pré-remplis sur le premier submitter
+        });
+      } else if (submitterRole.toLowerCase().includes('légal') || submitterRole.toLowerCase().includes('legal')) {
+        if (candidate.legalGuardian?.email) {
+          submitters.push({
+            role: submitterRole,
+            email: candidate.legalGuardian.email,
+            name: candidate.legalGuardian.name || `${candidate.legalGuardian.firstName} ${candidate.legalGuardian.lastName}`,
+          });
+        }
+      } else if (submitterRole.toLowerCase().includes('financier') || submitterRole.toLowerCase().includes('financial')) {
+        if (candidate.financialGuardian?.email && candidate.financialGuardian.email !== candidate.legalGuardian?.email) {
+          submitters.push({
+            role: submitterRole,
+            email: candidate.financialGuardian.email,
+            name: candidate.financialGuardian.name || `${candidate.financialGuardian.firstName} ${candidate.financialGuardian.lastName}`,
+          });
+        }
+      } else {
+        // Rôle inconnu - utiliser l'étudiant comme fallback
+        submitters.push({
+          role: submitterRole,
+          email: candidate.email,
+          name: `${candidate.firstName} ${candidate.lastName}`,
+        });
+      }
+    });
+  } else {
+    // Fallback: créer un seul submitter si le template n'a pas de submitters définis
+    submitters.push({
+      role: 'Signer',
       email: candidate.email,
       name: `${candidate.firstName} ${candidate.lastName}`,
-      fields: Object.entries(customFields)
-        .filter(([name, value]) => name && name.trim() !== '')
-        .map(([name, value]) => ({
-          name: name,
-          value: String(value || ''), // 'value' au lieu de 'default_value'
-        })),
-    }],
+      fields: preparedFields,
+    });
+  }
+
+  // Selon la doc DocuSeal, le format correct est:
+  // submitters[].fields avec {name, value} (pas default_value)
+  // IMPORTANT: send_email: false car on gère l'envoi nous-mêmes via Resend
+  const payload = {
+    template_id: templateId,
+    send_email: false, // On envoie nos propres emails via Resend
+    submitters: submitters,
   };
 
   console.log('Sending to DocuSeal:', JSON.stringify(payload, null, 2));
@@ -600,14 +651,30 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
   const data = await response.json();
   console.log('DocuSeal send response:', data);
 
-  // Utiliser le slug du submitter pour avoir l'URL de consultation
+  // Déterminer l'environnement pour les URLs (réutiliser isDev déjà défini au début de la fonction)
+  const docusealBaseUrl = isDev ? 'http://localhost:3000' : 'https://zeno.epitools.bj/docuseal';
+
+  // Récupérer les URLs de visualisation pour tous les submitters
+  const submitterUrls = (data.submitters || []).map(sub => ({
+    name: sub.name,
+    email: sub.email,
+    role: sub.role,
+    slug: sub.slug,
+    url: sub.slug ? `${docusealBaseUrl}/s/${sub.slug}` : null,
+  }));
+
+  // Note: Email sending is handled separately by sendDocumentInvitationEmails
+  // Called externally with the email template selected by the user
+
+  // URL principale (premier submitter)
   const viewSlug = data.submitters?.[0]?.slug;
-  const viewUrl = viewSlug ? `http://localhost:3000/s/${viewSlug}` : data.submission_url;
+  const viewUrl = viewSlug ? `${docusealBaseUrl}/s/${viewSlug}` : data.submission_url;
 
   return {
     submissionId: data.id,
     status: data.status,
     viewUrl: viewUrl,
+    submitterUrls: submitterUrls,
     sentAt: data.created_at,
   };
 }
@@ -831,8 +898,111 @@ export async function listDocuSealTemplates() {
       createdAt: template.created_at,
       schema: template.schema,
       fields: fields, // Champs extraits
+      submitters: template.submitters || [], // Submitters du template
     };
   });
+}
+
+/**
+ * Envoie des emails d'invitation de signature via Resend
+ * @param {object} contact - Contact/candidat concerné
+ * @param {array} submitterUrls - Liste des submitters avec leurs URLs de signature
+ * @param {object} docusealTemplate - Template DocuSeal utilisé
+ * @param {string} emailTemplateId - ID du template email à utiliser (depuis EMAIL_TEMPLATES)
+ * @param {object} emailOptions - Options email (from, fromName)
+ */
+export async function sendDocumentInvitationEmails(contact, submitterUrls, docusealTemplate, emailTemplateId = 'document_signature', emailOptions = {}) {
+  try {
+    // Récupérer le template email depuis l'API
+    const response = await fetch(`http://localhost:3001/api/message-templates/${emailTemplateId}`);
+    if (!response.ok) {
+      throw new Error(`Email template not found: ${emailTemplateId}`);
+    }
+
+    const { template: emailTemplate } = await response.json();
+
+    if (!emailTemplate || !emailTemplate.active) {
+      throw new Error(`Email template "${emailTemplateId}" is not available`);
+    }
+
+    // Fonction pour remplacer les variables dans le template
+    const fillTemplate = (text, vars) => {
+      let filled = text;
+      Object.entries(vars).forEach(([key, value]) => {
+        const regex = new RegExp(`\\{${key}\\}`, 'g');
+        filled = filled.replace(regex, value || '');
+      });
+      return filled;
+    };
+
+    // Envoyer un email à chaque submitter
+    const emailPromises = submitterUrls.map(async (submitter) => {
+      if (!submitter.email || !submitter.url) {
+        console.warn('Skipping submitter - missing email or URL:', submitter);
+        return null;
+      }
+
+      // Variables pour le template email
+      const templateVars = {
+        firstName: submitter.name?.split(' ')[0] || contact.firstName || 'Candidat',
+        lastName: submitter.name?.split(' ').slice(1).join(' ') || contact.lastName || '',
+        documentName: docusealTemplate?.name || 'Document',
+        signerRole: submitter.role || 'Signataire',
+        signatureLink: submitter.url,
+        program: contact.program || '',
+      };
+
+      const subject = fillTemplate(emailTemplate.subject, templateVars);
+      const htmlBody = fillTemplate(emailTemplate.body, templateVars)
+        .replace(/\n/g, '<br>') // Convert newlines to HTML breaks
+        .replace(/• /g, '&bull; '); // Convert bullet points
+
+      // Envoyer via l'API Resend
+      const response = await fetch('http://localhost:3001/api/resend/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          to: submitter.email,
+          from: emailOptions.from || 'noreply@epitech.africa',
+          fromName: emailOptions.fromName || 'Epitech Africa',
+          subject: subject,
+          html: htmlBody,
+          text: fillTemplate(emailTemplate.body, templateVars),
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(`Failed to send email to ${submitter.email}: ${error.message}`);
+      }
+
+      const data = await response.json();
+      console.log(`Email sent to ${submitter.email}:`, data);
+
+      return {
+        email: submitter.email,
+        emailId: data.emailId,
+        success: true,
+      };
+    });
+
+    const results = await Promise.allSettled(emailPromises);
+    const successful = results.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value);
+    const failed = results.filter(r => r.status === 'rejected');
+
+    console.log(`Document invitation emails sent: ${successful.length} successful, ${failed.length} failed`);
+
+    return {
+      sent: successful.length,
+      failed: failed.length,
+      results: successful,
+    };
+  } catch (error) {
+    console.error('Error sending document invitation emails:', error);
+    throw error;
+  }
 }
 
 // ===== UTILITIES =====

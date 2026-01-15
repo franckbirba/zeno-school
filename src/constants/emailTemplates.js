@@ -254,6 +254,34 @@ Bienvenue dans la famille Epitech Africa ! Nous sommes impatients de commencer c
 L'équipe Epitech Africa`,
   },
   {
+    id: 'document_signature',
+    name: 'Signature de document',
+    subject: "Document à signer - {documentName}",
+    body: `Bonjour {firstName},
+
+Un document nécessite votre signature électronique.
+
+📄 Document : {documentName}
+👤 Votre rôle : {signerRole}
+
+🔗 Lien de signature : {signatureLink}
+
+⏰ Merci de signer ce document dans les meilleurs délais.
+
+📋 Instructions :
+1. Cliquez sur le lien ci-dessus
+2. Vérifiez les informations pré-remplies
+3. Signez électroniquement le document
+4. Vous recevrez une copie par email automatiquement
+
+Pour toute question, n'hésitez pas à nous contacter.
+
+Cordialement,
+L'équipe Epitech Africa
+📧 admissions@epitech.africa
+📞 +225 XX XX XX XX XX`,
+  },
+  {
     id: 'admission_rejected',
     name: 'Candidature non retenue',
     subject: 'Suite de votre candidature',

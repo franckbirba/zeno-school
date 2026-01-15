@@ -359,13 +359,19 @@ export default function CRM() {
             setShowSendDocModal(false);
             setSelectedContact(null);
           }}
-          onSend={async (templateId, customFields) => {
+          onSend={async (templateId, customFields, emailTemplateId, emailOptions) => {
             try {
               await sendDocument(selectedContact.id, templateId, {
                 type: 'contract',
                 customFields,
+                emailTemplateId: emailTemplateId || undefined, // Only pass if not empty
+                emailOptions: emailOptions || undefined, // Pass from/fromName
               });
               console.log('Document envoyé avec succès!');
+              if (emailTemplateId) {
+                console.log('Email d\'invitation envoyé avec le template:', emailTemplateId);
+                console.log('From:', emailOptions?.from, emailOptions?.fromName);
+              }
               setShowSendDocModal(false);
               setSelectedContact(null);
             } catch (error) {
@@ -1530,7 +1536,16 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                           className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       ) : (
-                        <p className="font-medium text-gray-900">{contact.legalGuardian?.address || '-'}</p>
+                        <p className="font-medium text-gray-900">
+                          {contact.legalGuardian?.address
+                            ? [
+                                contact.legalGuardian.address.street,
+                                contact.legalGuardian.address.city,
+                                contact.legalGuardian.address.postalCode,
+                                contact.legalGuardian.address.country
+                              ].filter(Boolean).join(', ')
+                            : '-'}
+                        </p>
                       )}
                     </div>
 
@@ -1677,7 +1692,16 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                           className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       ) : (
-                        <p className="font-medium text-gray-900">{contact.financialGuardian?.address || '-'}</p>
+                        <p className="font-medium text-gray-900">
+                          {contact.financialGuardian?.address
+                            ? [
+                                contact.financialGuardian.address.street,
+                                contact.financialGuardian.address.city,
+                                contact.financialGuardian.address.postalCode,
+                                contact.financialGuardian.address.country
+                              ].filter(Boolean).join(', ')
+                            : '-'}
+                        </p>
                       )}
                     </div>
 
@@ -2284,10 +2308,57 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
 
 function SendDocumentModal({ contact, templates, onClose, onSend }) {
   const [selectedTemplate, setSelectedTemplate] = useState('');
+  const [selectedEmailTemplate, setSelectedEmailTemplate] = useState('document_signature');
+  const [selectedFromEmail, setSelectedFromEmail] = useState('');
+  const [fromName, setFromName] = useState('Epitech Africa');
+  const [resendDomains, setResendDomains] = useState([]);
+  const [emailTemplates, setEmailTemplates] = useState([]);
   const [customFields, setCustomFields] = useState({});
   const { autoMapContactToFields } = useCrmStore();
 
   const template = templates.find(t => t.id === selectedTemplate);
+
+  // Charger les domaines Resend et les templates email au montage du composant
+  React.useEffect(() => {
+    const loadResendDomains = async () => {
+      try {
+        const response = await fetch('http://localhost:3001/api/resend/domains');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.domains.length > 0) {
+            setResendDomains(data.domains);
+            setSelectedFromEmail(`noreply@${data.domains[0].name}`);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading Resend domains:', error);
+      }
+    };
+
+    const loadEmailTemplates = async () => {
+      try {
+        const response = await fetch('http://localhost:3001/api/message-templates?type=email&active=true');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.templates.length > 0) {
+            setEmailTemplates(data.templates);
+            // Auto-sélectionner le template 'document_signature' s'il existe
+            const docSignTemplate = data.templates.find(t => t.id === 'document_signature');
+            if (docSignTemplate) {
+              setSelectedEmailTemplate('document_signature');
+            } else if (data.templates.length > 0) {
+              setSelectedEmailTemplate(data.templates[0].id);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error loading email templates:', error);
+      }
+    };
+
+    loadResendDomains();
+    loadEmailTemplates();
+  }, []);
 
   // Auto-remplir les champs quand le template change
   React.useEffect(() => {
@@ -2342,6 +2413,65 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
               ))}
             </select>
           </div>
+
+          {/* Email Template Selection */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Template d'Email d'Invitation
+            </label>
+            <select
+              value={selectedEmailTemplate}
+              onChange={(e) => setSelectedEmailTemplate(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="">Ne pas envoyer d'email</option>
+              {emailTemplates.map(template => (
+                <option key={template.id} value={template.id}>
+                  {template.name}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-gray-500 mt-1">
+              {emailTemplates.length === 0 ?
+                'Chargement des templates...' :
+                'Les signataires recevront un email avec le lien pour signer le document'
+              }
+            </p>
+          </div>
+
+          {/* From Email Selection - Only show if email template is selected */}
+          {selectedEmailTemplate && resendDomains.length > 0 && (
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Email d'envoi
+                </label>
+                <select
+                  value={selectedFromEmail}
+                  onChange={(e) => setSelectedFromEmail(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
+                >
+                  {resendDomains.map(domain => (
+                    <option key={domain.id} value={`noreply@${domain.name}`}>
+                      noreply@{domain.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Nom d'affichage
+                </label>
+                <input
+                  type="text"
+                  value={fromName}
+                  onChange={(e) => setFromName(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  placeholder="Epitech Africa"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Custom Fields */}
           {template && template.fields && template.fields.length > 0 && (
@@ -2408,14 +2538,19 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
               onClick={() => {
                 if (selectedTemplate) {
                   console.log('Sending with templateId:', selectedTemplate);
+                  console.log('Email template:', selectedEmailTemplate);
+                  console.log('From:', selectedFromEmail, fromName);
                   console.log('Available templates:', templates);
-                  onSend(selectedTemplate, customFields);
+                  onSend(selectedTemplate, customFields, selectedEmailTemplate, {
+                    from: selectedFromEmail,
+                    fromName: fromName,
+                  });
                 }
               }}
               disabled={!selectedTemplate}
               className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Envoyer par Email
+              Envoyer {selectedEmailTemplate ? 'avec Email' : 'sans Email'}
             </button>
           </div>
         </div>

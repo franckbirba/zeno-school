@@ -38,6 +38,8 @@ services:
     image: postgres:15-alpine
     container_name: epitech-postgres
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:5433:5432"
     environment:
       POSTGRES_USER: docuseal
       POSTGRES_PASSWORD: docuseal_password
@@ -218,6 +220,7 @@ services:
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_DOMAIN: ${SMTP_DOMAIN:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@epitech.local}
       # Stockage
       STORAGE: local
     volumes:

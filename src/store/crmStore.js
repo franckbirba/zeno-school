@@ -283,6 +283,7 @@ export const useCrmStore = create(
           createdAt: t.createdAt,
           schema: t.schema,
           fields: t.fields || [], // Les champs sont déjà extraits par listDocuSealTemplates
+          submitters: t.submitters || [], // Récupérer les submitters du template
           source: 'docuseal',
         })),
       });
@@ -447,12 +448,31 @@ export const useCrmStore = create(
       console.log('Auto-mapped fields:', autoMappedFields);
       console.log('Final fields:', customFields);
 
-      // Envoyer via DocuSeal
+      // Envoyer via DocuSeal avec les informations du template
       const docusealData = await sendDocuSealContract(
         contact,
         template.docusealId,
-        customFields
+        customFields,
+        template // Passer le template pour accéder aux submitters
       );
+
+      // Envoyer les emails d'invitation si un template email est fourni
+      if (documentData.emailTemplateId && docusealData.submitterUrls) {
+        try {
+          const { sendDocumentInvitationEmails } = await import('../services/integrations.js');
+          await sendDocumentInvitationEmails(
+            contact,
+            docusealData.submitterUrls,
+            template,
+            documentData.emailTemplateId,
+            documentData.emailOptions // Passer from/fromName
+          );
+          console.log('Document invitation emails sent successfully');
+        } catch (emailError) {
+          console.error('Error sending invitation emails:', emailError);
+          // Ne pas bloquer l'envoi du document si l'email échoue
+        }
+      }
 
       // Créer le document dans notre store
       documentIdCounter++;
@@ -465,9 +485,11 @@ export const useCrmStore = create(
         status: 'sent', // sent → viewed → signed → completed → declined
         docusealSubmissionId: docusealData.submissionId,
         viewUrl: docusealData.viewUrl,
+        submitterUrls: docusealData.submitterUrls, // Stocker les URLs des submitters
         sentAt: new Date().toISOString(),
         sentBy: documentData.sentBy || 'system',
         customFields,
+        emailTemplateId: documentData.emailTemplateId, // Stocker le template email utilisé
         ...documentData,
       };
 
@@ -735,9 +757,11 @@ export const useCrmStore = create(
       'numero_whatsapp': contact.whatsapp || contact.phone || '',
 
       // Date de naissance
-      'birth_date': contact.birthDate || '',
-      'date_naissance': contact.birthDate || '',
-      'dob': contact.birthDate || '',
+      'birth_date': contact.birthDate ? new Date(contact.birthDate).toLocaleDateString('fr-FR') : '',
+      'date_naissance': contact.birthDate ? new Date(contact.birthDate).toLocaleDateString('fr-FR') : '',
+      'date de naissance': contact.birthDate ? new Date(contact.birthDate).toLocaleDateString('fr-FR') : '',
+      'dob': contact.birthDate ? new Date(contact.birthDate).toLocaleDateString('fr-FR') : '',
+      'date_de_naissance': contact.birthDate ? new Date(contact.birthDate).toLocaleDateString('fr-FR') : '',
 
       // Lieu de naissance
       'birth_place': contact.birthPlace || '',
@@ -830,10 +854,10 @@ export const useCrmStore = create(
       'mail_referent_financier': contact.financialGuardian?.email || '',
       'email_referent_financier': contact.financialGuardian?.email || '',
 
-      // Référent pédagogique
-      'legal_guardian_name': contact.legalGuardian?.name || '',
-      'referent_pedagogique': contact.legalGuardian?.name || '',
-      'nom_referent_pedagogique': contact.legalGuardian?.name || '',
+      // Référent pédagogique / Tuteur légal
+      'legal_guardian_name': contact.legalGuardian?.name || `${contact.legalGuardian?.firstName || ''} ${contact.legalGuardian?.lastName || ''}`.trim(),
+      'referent_pedagogique': contact.legalGuardian?.name || `${contact.legalGuardian?.firstName || ''} ${contact.legalGuardian?.lastName || ''}`.trim(),
+      'nom_referent_pedagogique': contact.legalGuardian?.name || `${contact.legalGuardian?.firstName || ''} ${contact.legalGuardian?.lastName || ''}`.trim(),
       'legal_guardian_first_name': contact.legalGuardian?.firstName || '',
       'prenom_referent_pedagogique': contact.legalGuardian?.firstName || '',
       'legal_guardian_last_name': contact.legalGuardian?.lastName || '',
@@ -850,6 +874,19 @@ export const useCrmStore = create(
       'mail_referent_pedagogique': contact.legalGuardian?.email || '',
       'email_referent_pedagogique': contact.legalGuardian?.email || '',
 
+      // Tuteur (alias pour référent pédagogique/légal)
+      'nom_du_tuteur': contact.legalGuardian?.lastName || '',
+      'prenom_du_tuteur': contact.legalGuardian?.firstName || '',
+      'telephone_du_tuteur': contact.legalGuardian?.phone || '',
+      'portable_du_tuteur': contact.legalGuardian?.whatsapp || contact.legalGuardian?.phone || '',
+      'email_du_tuteur': contact.legalGuardian?.email || '',
+      'adresse_du_tuteur': contact.legalGuardian?.address ? [
+        contact.legalGuardian.address.street,
+        contact.legalGuardian.address.city,
+        contact.legalGuardian.address.postalCode,
+        contact.legalGuardian.address.country
+      ].filter(Boolean).join(', ') : '',
+
       // Programme
       'program': contact.program || '',
       'programme': contact.program || '',
@@ -865,6 +902,8 @@ export const useCrmStore = create(
       // Dates
       'date': new Date().toLocaleDateString('fr-FR'),
       'today': new Date().toLocaleDateString('fr-FR'),
+      'date_du_jour': new Date().toLocaleDateString('fr-FR'),
+      'date_signature': new Date().toLocaleDateString('fr-FR'),
       'academic_year': new Date().getFullYear(),
       'annee_academique': new Date().getFullYear(),
       'year': new Date().getFullYear(),
@@ -875,23 +914,39 @@ export const useCrmStore = create(
       namedFields.forEach(field => {
         const fieldName = field.name;
         const fieldNameLower = fieldName.toLowerCase();
+        // Normaliser: remplacer les espaces/underscores/tirets par rien pour le matching
+        const fieldNameNormalized = fieldNameLower.replace(/[\s_-]/g, '');
 
-        // Chercher une correspondance exacte (insensible à la casse)
+        // 1. Chercher une correspondance exacte (insensible à la casse)
         const exactMatch = Object.keys(fieldMapping).find(
           key => key.toLowerCase() === fieldNameLower
         );
 
         if (exactMatch) {
           mappedFields[fieldName] = fieldMapping[exactMatch];
-        } else {
-          // Chercher une correspondance partielle
-          const partialMatch = Object.keys(fieldMapping).find(
-            key => fieldNameLower.includes(key.toLowerCase()) || key.toLowerCase().includes(fieldNameLower)
-          );
+          return;
+        }
 
-          if (partialMatch) {
-            mappedFields[fieldName] = fieldMapping[partialMatch];
-          }
+        // 2. Chercher une correspondance exacte normalisée (sans espaces/underscores)
+        const normalizedMatch = Object.keys(fieldMapping).find(
+          key => key.toLowerCase().replace(/[\s_-]/g, '') === fieldNameNormalized
+        );
+
+        if (normalizedMatch) {
+          mappedFields[fieldName] = fieldMapping[normalizedMatch];
+          return;
+        }
+
+        // 3. Chercher une correspondance partielle (la plus longue en priorité)
+        const partialMatches = Object.keys(fieldMapping)
+          .filter(key =>
+            fieldNameLower.includes(key.toLowerCase()) ||
+            key.toLowerCase().includes(fieldNameLower)
+          )
+          .sort((a, b) => b.length - a.length); // Trier par longueur décroissante
+
+        if (partialMatches.length > 0) {
+          mappedFields[fieldName] = fieldMapping[partialMatches[0]];
         }
       });
     }
