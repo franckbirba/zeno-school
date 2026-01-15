@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useCrmStore } from '../store/crmStore';
 import { useAppStore } from '../store/appStore';
 import { useApiStore } from '../store/apiStore';
+import FilloutCSVImporter from '../components/FilloutCSVImporter';
 import {
   Users, FileText, Send, Eye, CheckCircle, XCircle,
   Clock, Download, RefreshCw, Plus, Search, Filter,
@@ -45,6 +46,7 @@ export default function CRM() {
   const [showContactModal, setShowContactModal] = useState(false);
   const [showSendDocModal, setShowSendDocModal] = useState(false);
   const [showAddContactModal, setShowAddContactModal] = useState(false);
+  const [showCSVImporter, setShowCSVImporter] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
   const [syncing, setSyncing] = useState(false);
@@ -241,13 +243,22 @@ export default function CRM() {
             <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} />
             Rafraîchir Contacts
           </button>
-          <button
-            onClick={() => setShowAddContactModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors"
-          >
-            <UserPlus size={18} />
-            Ajouter un Contact
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowCSVImporter(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors"
+            >
+              <Upload size={18} />
+              Importer CSV Fillout
+            </button>
+            <button
+              onClick={() => setShowAddContactModal(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors"
+            >
+              <UserPlus size={18} />
+              Ajouter un Contact
+            </button>
+          </div>
         </div>
       </div>
 
@@ -371,6 +382,21 @@ export default function CRM() {
           onSave={(newContact) => {
             addContact(newContact);
             setShowAddContactModal(false);
+          }}
+        />
+      )}
+
+      {/* CSV Importer Modal */}
+      {showCSVImporter && (
+        <FilloutCSVImporter
+          onClose={() => setShowCSVImporter(false)}
+          onImportComplete={(result) => {
+            console.log('Import completed:', result);
+            setShowCSVImporter(false);
+            // Rafraîchir la liste des contacts
+            setTimeout(() => {
+              window.location.reload();
+            }, 500);
           }}
         />
       )}
