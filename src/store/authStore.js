@@ -77,6 +77,29 @@ export const useAuthStore = create(
         }
       },
 
+      // ==================== GOOGLE OAUTH ====================
+      loginWithGoogle: async () => {
+        set({ isLoading: true, error: null });
+
+        try {
+          // Get OAuth URL from backend
+          const response = await fetch(`${API_URL}/api/auth/google`);
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Erreur d\'initialisation OAuth');
+          }
+
+          // Redirect to Google login
+          window.location.href = data.authUrl;
+        } catch (error) {
+          set({
+            error: error.message,
+            isLoading: false,
+          });
+        }
+      },
+
       // Handle OAuth callback (called from callback route)
       handleOAuthCallback: (token, userData) => {
         set({

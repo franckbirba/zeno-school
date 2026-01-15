@@ -8,6 +8,7 @@ import Parent from '../models/Parent.js';
 import Partner from '../models/Partner.js';
 import { generateToken, authenticateToken } from '../middleware/auth.js';
 import { getAuthUrl, acquireTokenByCode, getUserInfo } from '../config/microsoft.js';
+import { getGoogleAuthUrl, getGoogleTokens, getGoogleUserInfo } from '../config/google.js';
 
 const router = express.Router();
 
@@ -208,6 +209,106 @@ router.get('/microsoft/callback', async (req, res) => {
     res.redirect(`${frontendUrl}/auth/callback?token=${token}&user=${encodeURIComponent(JSON.stringify(userData))}`);
   } catch (error) {
     console.error('Microsoft OAuth callback error:', error);
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    res.redirect(`${frontendUrl}/login?error=${encodeURIComponent(error.message)}`);
+  }
+});
+
+// ==================== GOOGLE OAUTH (CANDIDATES + PARENTS) ====================
+
+// GET /api/auth/google - Initiate Google OAuth flow
+router.get('/google', async (req, res) => {
+  try {
+    const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+    const state = randomBytes(16).toString('hex');
+
+    const authUrl = getGoogleAuthUrl(redirectUri, state);
+
+    res.json({
+      success: true,
+      authUrl,
+      state,
+    });
+  } catch (error) {
+    console.error('Google OAuth init error:', error);
+    res.status(500).json({
+      error: 'Erreur lors de l\'initialisation de l\'authentification Google',
+      details: error.message
+    });
+  }
+});
+
+// GET /api/auth/google/callback - Handle Google OAuth callback
+router.get('/google/callback', async (req, res) => {
+  try {
+    const { code, state } = req.query;
+
+    if (!code) {
+      return res.status(400).json({ error: 'Code d\'autorisation manquant' });
+    }
+
+    const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+
+    // Exchange code for tokens
+    const tokens = await getGoogleTokens(code, redirectUri);
+    const accessToken = tokens.access_token;
+
+    // Get user info from Google
+    const googleUser = await getGoogleUserInfo(accessToken);
+
+    const email = googleUser.email;
+
+    // Check if candidate already exists (by email or Google ID)
+    let candidate = await Candidate.findOne({
+      $or: [
+        { email: email },
+        { googleId: googleUser.id }
+      ]
+    });
+
+    if (!candidate) {
+      // First-time Google login - create new candidate
+      candidate = new Candidate({
+        firstName: googleUser.given_name,
+        lastName: googleUser.family_name,
+        email: email,
+        googleId: googleUser.id,
+        authMethod: 'google',
+        status: 'active',
+        stage: 'lead', // Start as lead, will progress to candidate when they apply
+      });
+      await candidate.save();
+
+      console.log(`✅ New Google candidate created: ${email} (stage: lead)`);
+    }
+
+    // Update Google ID and last login
+    if (!candidate.googleId) {
+      candidate.googleId = googleUser.id;
+    }
+    candidate.lastLogin = new Date();
+    if (candidate.loginCount !== undefined) {
+      candidate.loginCount += 1;
+    }
+    await candidate.save();
+
+    // Generate JWT token
+    const token = generateToken({
+      _id: candidate._id,
+      email: candidate.email,
+      role: 'candidate',
+      type: 'candidate',
+    });
+
+    // Return candidate data
+    const candidateData = candidate.toObject();
+    delete candidateData.password;
+
+    // Redirect to frontend with token
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    res.redirect(`${frontendUrl}/auth/callback?token=${token}&user=${encodeURIComponent(JSON.stringify(candidateData))}`);
+  } catch (error) {
+    console.error('Google OAuth callback error:', error);
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
     res.redirect(`${frontendUrl}/login?error=${encodeURIComponent(error.message)}`);
   }

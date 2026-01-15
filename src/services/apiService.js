@@ -19,14 +19,21 @@ const API_URL = getApiUrl();
 
 class ApiService {
   constructor() {
-    this.baseURL = API_URL;
+    // Add /api to base URL since all routes are under /api
+    this.baseURL = `${API_URL}/api`;
   }
 
   async request(endpoint, options = {}) {
     const url = `${this.baseURL}${endpoint}`;
+
+    // Get token from localStorage (Zustand persist stores it there)
+    const authStorage = localStorage.getItem('auth-storage');
+    const token = authStorage ? JSON.parse(authStorage).state?.token : null;
+
     const config = {
       headers: {
         'Content-Type': 'application/json',
+        ...(token && { 'Authorization': `Bearer ${token}` }),
         ...options.headers,
       },
       ...options,

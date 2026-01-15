@@ -188,7 +188,17 @@ const candidateSchema = new mongoose.Schema({
   airtableId: String, // ID du record Airtable
 
   // Authentication fields
-  password: String, // Hashed password for candidate portal login
+  authMethod: {
+    type: String,
+    enum: ['google', 'password', null],
+    default: null,
+  },
+  googleId: {
+    type: String,
+    sparse: true,
+    unique: true,
+  },
+  password: String, // Hashed password for candidate portal login (only for password auth)
   invitationToken: String, // Token from invitation email
   role: {
     type: String,
