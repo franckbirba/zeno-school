@@ -121,7 +121,7 @@ const moduleSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-moduleSchema.index({ code: 1 });
+// Note: code already has unique: true in schema (no need for duplicate index)
 moduleSchema.index({ isAdmissionTest: 1 });
 moduleSchema.index({ section: 1, year: 1 });
 

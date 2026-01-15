@@ -203,10 +203,9 @@ const studentSchema = new mongoose.Schema({
 });
 
 // Indexes pour optimiser les recherches
+// Note: email and matricule already have unique: true in schema (no need for duplicate index)
 studentSchema.index({ promotionId: 1 });
 studentSchema.index({ status: 1 });
-studentSchema.index({ email: 1 });
-studentSchema.index({ matricule: 1 });
 
 const Student = mongoose.model('Student', studentSchema);
 

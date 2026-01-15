@@ -231,7 +231,7 @@ const candidateSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-candidateSchema.index({ email: 1 });
+// Note: email already has unique: true in schema (no need for duplicate index)
 candidateSchema.index({ stage: 1 });
 candidateSchema.index({ program: 1, year: 1 });
 

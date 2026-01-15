@@ -54,7 +54,7 @@ const integrationConfigSchema = new mongoose.Schema({
 });
 
 // Indexes
-integrationConfigSchema.index({ key: 1 });
+// Note: key already has unique: true in schema (no need for duplicate index)
 integrationConfigSchema.index({ configured: 1, active: 1 });
 
 const IntegrationConfig = mongoose.model('IntegrationConfig', integrationConfigSchema);

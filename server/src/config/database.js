@@ -2,10 +2,9 @@ import mongoose from 'mongoose';
 
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb://mongodb:27017/epitech_school', {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    // Remove deprecated options (useNewUrlParser, useUnifiedTopology)
+    // They have no effect since MongoDB Node.js Driver v4.0.0
+    const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb://mongodb:27017/epitech_school');
 
     console.log(`✅ MongoDB connected: ${conn.connection.host}`);
     return conn;

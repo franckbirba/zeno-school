@@ -63,7 +63,7 @@ const userSchema = new mongoose.Schema({
 });
 
 // Indexes
-userSchema.index({ email: 1 });
+// Note: email already has unique: true in schema (no need for duplicate index)
 userSchema.index({ role: 1 });
 userSchema.index({ status: 1 });
 userSchema.index({ studentId: 1 });
