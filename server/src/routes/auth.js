@@ -154,58 +154,31 @@ router.get('/microsoft/callback', async (req, res) => {
     // Get user info from Microsoft Graph
     const msUser = await getUserInfo(accessToken);
 
-    // Determine if user is student or staff based on email domain
     const email = msUser.mail || msUser.userPrincipalName;
-    const emailDomain = email.split('@')[1];
 
-    let user = null;
-    let userType = null;
+    // Check if user already exists (by email or Microsoft ID)
+    let user = await User.findOne({
+      $or: [
+        { email: email },
+        { microsoftId: msUser.id }
+      ]
+    });
 
-    // Check if it's a student
-    const student = await Student.findOne({ email });
-    if (student) {
-      // Create or update user account for student
-      user = await User.findOne({ studentId: student._id });
-      if (!user) {
-        // Create new user account for student
-        user = new User({
-          firstName: msUser.givenName || student.firstName,
-          lastName: msUser.surname || student.lastName,
-          email: email,
-          role: 'student',
-          studentId: student._id,
-          microsoftId: msUser.id,
-          authMethod: 'microsoft',
-          status: 'active',
-        });
-        await user.save();
-      }
-      userType = 'student';
-    } else {
-      // Check if it's staff
-      user = await User.findOne({ email });
-      if (!user) {
-        // If user doesn't exist and email domain is allowed, create staff account
-        // You can add domain whitelist in env: ALLOWED_STAFF_DOMAINS=epitech.africa,epitech.bj
-        const allowedDomains = process.env.ALLOWED_STAFF_DOMAINS?.split(',') || [];
-        if (allowedDomains.includes(emailDomain)) {
-          user = new User({
-            firstName: msUser.givenName,
-            lastName: msUser.surname,
-            email: email,
-            role: 'staff', // Default role, admin can change later
-            microsoftId: msUser.id,
-            authMethod: 'microsoft',
-            status: 'active',
-          });
-          await user.save();
-        } else {
-          return res.status(403).json({
-            error: 'Accès non autorisé. Votre domaine email n\'est pas autorisé.'
-          });
-        }
-      }
-      userType = user.role === 'student' ? 'student' : 'staff';
+    if (!user) {
+      // First-time Microsoft login - create new user with default role 'candidate'
+      // Admins can change the role later via the user management interface
+      user = new User({
+        firstName: msUser.givenName,
+        lastName: msUser.surname,
+        email: email,
+        role: 'candidate', // Default role - admin will adjust permissions
+        microsoftId: msUser.id,
+        authMethod: 'microsoft',
+        status: 'active', // Account is active by default
+      });
+      await user.save();
+
+      console.log(`✅ New Microsoft user created: ${email} (role: candidate)`);
     }
 
     // Update Microsoft ID and last login
@@ -223,7 +196,7 @@ router.get('/microsoft/callback', async (req, res) => {
       _id: user._id,
       email: user.email,
       role: user.role,
-      type: userType,
+      type: 'user', // All Microsoft users are in User collection
     });
 
     // Return user data
@@ -236,7 +209,7 @@ router.get('/microsoft/callback', async (req, res) => {
   } catch (error) {
     console.error('Microsoft OAuth callback error:', error);
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-    res.redirect(`${frontendUrl}/auth/error?message=${encodeURIComponent(error.message)}`);
+    res.redirect(`${frontendUrl}/login?error=${encodeURIComponent(error.message)}`);
   }
 });
 

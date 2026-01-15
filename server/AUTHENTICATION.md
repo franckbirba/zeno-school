@@ -7,8 +7,9 @@ Ce document décrit l'architecture d'authentification de la plateforme Epitech A
 Le système supporte **deux méthodes d'authentification** pour différents types d'utilisateurs:
 
 ### 1. **Microsoft OAuth (SSO)**
-- ✅ **Étudiants**: Authentification via leur compte Microsoft 365 institutionnel
-- ✅ **Staff**: Tout le personnel utilise Microsoft OAuth
+- ✅ **Tout compte Microsoft**: N'importe quel compte Microsoft peut se connecter
+- ✅ **Création automatique**: Première connexion = création d'un compte avec rôle "candidate"
+- ✅ **Gestion des rôles**: Les administrateurs ajustent les rôles via l'interface de gestion
 
 ### 2. **Login/Password Classique**
 - ✅ **Administrateurs**: Gestion des comptes admin locaux
@@ -98,7 +99,7 @@ Response:
 
 #### 2. L'utilisateur est redirigé vers Microsoft
 
-L'utilisateur se connecte avec son compte Microsoft institutionnel (@epitech.africa, @epitech.bj, etc.)
+L'utilisateur se connecte avec **n'importe quel compte Microsoft** personnel ou professionnel.
 
 #### 3. Microsoft redirige vers le callback
 
@@ -109,14 +110,17 @@ GET /api/auth/microsoft/callback?code=xxx&state=xxx
 Le serveur:
 1. Échange le code contre un access token
 2. Récupère les infos utilisateur depuis Microsoft Graph
-3. Vérifie si c'est un étudiant (via Student collection) ou staff (via domaine email)
-4. Crée ou met à jour le compte User
-5. Génère un JWT token
-6. Redirige vers le frontend avec le token
+3. Vérifie si l'utilisateur existe déjà (par email ou Microsoft ID)
+4. Si nouveau: crée un compte User avec rôle **"candidate"** par défaut
+5. Si existant: met à jour les informations et last login
+6. Génère un JWT token
+7. Redirige vers le frontend avec le token
 
 ```
 Redirect to: http://localhost:5173/auth/callback?token=xxx&user=xxx
 ```
+
+**Note importante**: Les nouveaux comptes Microsoft reçoivent automatiquement le rôle "candidate". Les administrateurs doivent ensuite ajuster les rôles via l'interface de gestion des utilisateurs selon les besoins réels (étudiant, staff, etc.).
 
 ## 🛡️ Sécurité
 
@@ -138,13 +142,21 @@ Redirect to: http://localhost:5173/auth/callback?token=xxx&user=xxx
 - Parameter `state` généré aléatoirement lors de l'init OAuth
 - Vérifié lors du callback (à implémenter la validation complète)
 
-### Domaines autorisés pour Staff
+### ⚠️ Gestion des rôles Microsoft OAuth
 
-```env
-ALLOWED_STAFF_DOMAINS=epitech.africa,epitech.bj,epitech.ci
-```
+Depuis la simplification du système OAuth, **tout compte Microsoft peut se connecter** et reçoit le rôle "candidate" par défaut.
 
-Seuls les emails de ces domaines peuvent créer un compte staff via Microsoft OAuth.
+**Workflow recommandé**:
+1. L'utilisateur se connecte via Microsoft pour la première fois
+2. Un compte est créé avec le rôle "candidate"
+3. L'administrateur consulte la liste des nouveaux utilisateurs
+4. L'administrateur ajuste le rôle selon le profil réel:
+   - `student` pour les étudiants inscrits
+   - `staff` pour le personnel pédagogique
+   - `admin` pour les administrateurs
+   - `director`, `daf`, `pedagogy` pour les rôles de direction
+
+**Note**: La variable `ALLOWED_STAFF_DOMAINS` n'est plus utilisée dans ce système simplifié.
 
 ## 📡 Routes API
 
