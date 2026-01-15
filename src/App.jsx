@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import { useAppStore } from './store/appStore';
 import { initializeIntegrationsStore } from './store/integrationsStore';
@@ -8,6 +9,7 @@ import { configureIntegrations } from './services/integrations';
 import './utils/migrateLocalStorage'; // Load migration utilities
 import {
   Login,
+  AuthCallback,
   Dashboard,
   Students,
   Attendance,
@@ -236,34 +238,80 @@ function MainApp() {
   );
 }
 
+// Protected Route Component
+function ProtectedRoute({ children, allowedRoles }) {
+  const { isAuthenticated, user } = useAuthStore();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user?.role)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
+
 function App() {
   const { isAuthenticated, user } = useAuthStore();
 
-  // Vérifier le chemin actuel
-  const currentPath = window.location.pathname;
+  return (
+    <Routes>
+      {/* Public routes */}
+      <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" replace />} />
+      <Route path="/signup" element={<CandidateSignup />} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
 
-  // Route pour l'inscription des candidats (accessible sans authentification)
-  if (currentPath === '/signup') {
-    return <CandidateSignup />;
-  }
+      {/* Protected routes - Candidate portal */}
+      <Route
+        path="/candidate"
+        element={
+          <ProtectedRoute allowedRoles={['candidate']}>
+            <CandidatePortal />
+          </ProtectedRoute>
+        }
+      />
 
-  // Si non authentifié, afficher la page de connexion
-  if (!isAuthenticated) {
-    return <Login />;
-  }
+      {/* Protected routes - Student portal */}
+      <Route
+        path="/student"
+        element={
+          <ProtectedRoute allowedRoles={['student']}>
+            <StudentPortal />
+          </ProtectedRoute>
+        }
+      />
 
-  // Si authentifié en tant que candidat, rediriger vers le portail candidat
-  if (user?.role === 'candidate') {
-    return <CandidatePortal />;
-  }
+      {/* Protected routes - Staff/Admin main app */}
+      <Route
+        path="/*"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'director', 'daf', 'pedagogy', 'staff']}>
+            <MainApp />
+          </ProtectedRoute>
+        }
+      />
 
-  // Si authentifié en tant que student, afficher le portail étudiant
-  if (user?.role === 'student') {
-    return <StudentPortal />;
-  }
-
-  // Sinon, afficher l'application principale (staff/admin)
-  return <MainApp />;
+      {/* Default redirect based on role */}
+      <Route
+        path="/"
+        element={
+          isAuthenticated ? (
+            user?.role === 'candidate' ? (
+              <Navigate to="/candidate" replace />
+            ) : user?.role === 'student' ? (
+              <Navigate to="/student" replace />
+            ) : (
+              <MainApp />
+            )
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+    </Routes>
+  );
 }
 
 export default App;
