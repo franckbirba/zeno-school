@@ -165,20 +165,20 @@ router.get('/microsoft/callback', async (req, res) => {
     });
 
     if (!user) {
-      // First-time Microsoft login - create new user with default role 'candidate'
+      // First-time Microsoft login - create new user with default role 'staff'
       // Admins can change the role later via the user management interface
       user = new User({
         firstName: msUser.givenName,
         lastName: msUser.surname,
         email: email,
-        role: 'candidate', // Default role - admin will adjust permissions
+        role: 'staff', // Default role - admin will adjust permissions
         microsoftId: msUser.id,
         authMethod: 'microsoft',
         status: 'active', // Account is active by default
       });
       await user.save();
 
-      console.log(`✅ New Microsoft user created: ${email} (role: candidate)`);
+      console.log(`✅ New Microsoft user created: ${email} (role: staff)`);
     }
 
     // Update Microsoft ID and last login

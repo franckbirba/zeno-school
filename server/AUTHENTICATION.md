@@ -8,7 +8,7 @@ Le système supporte **deux méthodes d'authentification** pour différents type
 
 ### 1. **Microsoft OAuth (SSO)**
 - ✅ **Tout compte Microsoft**: N'importe quel compte Microsoft peut se connecter
-- ✅ **Création automatique**: Première connexion = création d'un compte avec rôle "candidate"
+- ✅ **Création automatique**: Première connexion = création d'un compte avec rôle "staff"
 - ✅ **Gestion des rôles**: Les administrateurs ajustent les rôles via l'interface de gestion
 
 ### 2. **Login/Password Classique**
@@ -111,7 +111,7 @@ Le serveur:
 1. Échange le code contre un access token
 2. Récupère les infos utilisateur depuis Microsoft Graph
 3. Vérifie si l'utilisateur existe déjà (par email ou Microsoft ID)
-4. Si nouveau: crée un compte User avec rôle **"candidate"** par défaut
+4. Si nouveau: crée un compte User avec rôle **"staff"** par défaut
 5. Si existant: met à jour les informations et last login
 6. Génère un JWT token
 7. Redirige vers le frontend avec le token
@@ -120,7 +120,11 @@ Le serveur:
 Redirect to: http://localhost:5173/auth/callback?token=xxx&user=xxx
 ```
 
-**Note importante**: Les nouveaux comptes Microsoft reçoivent automatiquement le rôle "candidate". Les administrateurs doivent ensuite ajuster les rôles via l'interface de gestion des utilisateurs selon les besoins réels (étudiant, staff, etc.).
+**Note importante**: Les nouveaux comptes Microsoft reçoivent automatiquement le rôle "staff" (personnel général avec accès de base). Les administrateurs doivent ensuite ajuster les rôles via l'interface de gestion des utilisateurs selon les besoins réels:
+- `student` pour les étudiants
+- `admin` pour les administrateurs
+- `director` pour la direction
+- `pedagogical_manager`, `academic_advisor`, etc. pour les rôles spécifiques
 
 ## 🛡️ Sécurité
 
@@ -144,17 +148,28 @@ Redirect to: http://localhost:5173/auth/callback?token=xxx&user=xxx
 
 ### ⚠️ Gestion des rôles Microsoft OAuth
 
-Depuis la simplification du système OAuth, **tout compte Microsoft peut se connecter** et reçoit le rôle "candidate" par défaut.
+Depuis la simplification du système OAuth, **tout compte Microsoft peut se connecter** et reçoit le rôle "staff" par défaut.
 
 **Workflow recommandé**:
 1. L'utilisateur se connecte via Microsoft pour la première fois
-2. Un compte est créé avec le rôle "candidate"
+2. Un compte est créé avec le rôle "staff" (accès de base)
 3. L'administrateur consulte la liste des nouveaux utilisateurs
 4. L'administrateur ajuste le rôle selon le profil réel:
    - `student` pour les étudiants inscrits
-   - `staff` pour le personnel pédagogique
-   - `admin` pour les administrateurs
-   - `director`, `daf`, `pedagogy` pour les rôles de direction
+   - `admin` pour les administrateurs système
+   - `director` pour la direction du campus
+   - `pedagogical_manager` pour le responsable pédagogique
+   - `academic_advisor` pour les conseillers académiques
+   - `admissions_manager` pour les admissions
+   - `finance_manager` (daf) pour la direction financière
+   - etc.
+
+**Rôles disponibles dans le modèle User**:
+- `admin`, `director`
+- `pedagogical_manager`, `academic_advisor`, `admissions_manager`
+- `finance_manager`, `hr_manager`, `operations_manager`
+- `staff` (défaut)
+- `student`
 
 **Note**: La variable `ALLOWED_STAFF_DOMAINS` n'est plus utilisée dans ce système simplifié.
 
