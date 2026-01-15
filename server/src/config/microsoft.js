@@ -1,4 +1,4 @@
-import msal from '@azure/msal-node';
+import * as msal from '@azure/msal-node';
 
 // Microsoft Azure AD Configuration
 const msalConfig = {
