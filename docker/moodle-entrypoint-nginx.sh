@@ -33,8 +33,11 @@ if [ ! -f "/var/www/html/config.php" ]; then
         --agree-license \
         --non-interactive
 
-    # Ajouter sslproxy pour reverse proxy HTTPS
-    echo "\$CFG->sslproxy = true;" >> /var/www/html/config.php
+    # Ajouter sslproxy uniquement si l'URL est en HTTPS
+    if [[ "${MOODLE_URL}" == https://* ]]; then
+        echo "\$CFG->sslproxy = true;" >> /var/www/html/config.php
+        echo "✅ [Moodle] sslproxy activé pour HTTPS"
+    fi
 
     echo "✅ [Moodle] Installation terminée !"
 else

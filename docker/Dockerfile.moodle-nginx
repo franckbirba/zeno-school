@@ -2,7 +2,7 @@
 FROM php:8.1-fpm
 
 # Configuration de l'environnement
-ENV MOODLE_VERSION=404 \
+ENV MOODLE_VERSION=401 \
     MOODLE_DB_TYPE=mariadb \
     DEBIAN_FRONTEND=noninteractive
 
@@ -35,7 +35,7 @@ RUN apt-get update && apt-get install -y \
 
 # Télécharger et installer Moodle
 WORKDIR /var/www/html
-RUN curl -fSL "https://download.moodle.org/download.php/direct/stable404/moodle-4.4.3.tgz" -o moodle.tgz \
+RUN curl -fSL "https://download.moodle.org/download.php/direct/stable401/moodle-4.1.14.tgz" -o moodle.tgz \
     && tar -xzf moodle.tgz --strip-components=1 \
     && rm moodle.tgz \
     && chown -R www-data:www-data /var/www/html

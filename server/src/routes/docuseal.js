@@ -5,13 +5,13 @@ import FormData from 'form-data';
 const router = express.Router();
 
 // Configuration DocuSeal (à mettre dans .env en production)
-const DOCUSEAL_API_URL = process.env.DOCUSEAL_API_URL || 'https://api.docuseal.co';
+const DOCUSEAL_API_URL = process.env.DOCUSEAL_URL || process.env.DOCUSEAL_API_URL || 'http://localhost:3000';
 const DOCUSEAL_API_KEY = process.env.DOCUSEAL_API_KEY || '';
 
 // POST - Create template with fields
 router.post('/templates', async (req, res) => {
   try {
-    const { name, pdfBase64, fields } = req.body;
+    const { name, pdfBase64, signers, fields } = req.body;
 
     if (!name || !pdfBase64 || !fields) {
       return res.status(400).json({
@@ -27,22 +27,27 @@ router.post('/templates', async (req, res) => {
     formData.append('name', name);
     formData.append('file', pdfBuffer, { filename: `${name}.pdf`, contentType: 'application/pdf' });
 
-    // Build schema for DocuSeal
-    const schema = [{
-      name: 'Signer',
-      fields: fields.map(field => ({
-        name: field.name,
-        type: field.type || 'text',
-        required: field.required !== false,
-        areas: [{
-          x: field.x,
-          y: field.y,
-          w: field.w,
-          h: field.h,
-          page: field.page || 0
-        }]
-      }))
-    }];
+    // Build schema for DocuSeal with multiple signers
+    const signersList = signers && signers.length > 0 ? signers : [{ id: 1, name: 'Signer' }];
+
+    // Group fields by signer
+    const schema = signersList.map(signer => ({
+      name: signer.name,
+      fields: fields
+        .filter(field => !field.signerId || field.signerId === signer.id)
+        .map(field => ({
+          name: field.name,
+          type: field.type || 'text',
+          required: field.required !== false,
+          areas: [{
+            x: field.x,
+            y: field.y,
+            w: field.w,
+            h: field.h,
+            page: field.page || 0
+          }]
+        }))
+    })).filter(signer => signer.fields.length > 0); // Only include signers with fields
 
     formData.append('schema', JSON.stringify(schema));
 

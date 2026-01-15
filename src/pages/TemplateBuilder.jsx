@@ -37,6 +37,15 @@ export default function TemplateBuilder() {
   const [hoveredField, setHoveredField] = useState(null);
   const [selectedPlacedField, setSelectedPlacedField] = useState(null);
 
+  // Signataires State
+  const [signers, setSigners] = useState([
+    { id: 1, name: 'Étudiant', color: '#3b82f6', emailField: 'email' },
+    { id: 2, name: 'Représentant Légal', color: '#10b981', emailField: 'legalGuardian.email' },
+    { id: 3, name: 'Représentant Financier', color: '#f59e0b', emailField: 'financialGuardian.email' },
+  ]);
+  const [selectedSigner, setSelectedSigner] = useState(1);
+  const [showSignerModal, setShowSignerModal] = useState(false);
+
   // Drawing State
   const [isDrawing, setIsDrawing] = useState(false);
   const [drawStart, setDrawStart] = useState(null);
@@ -599,6 +608,7 @@ export default function TemplateBuilder() {
       crmFieldId: selectedCrmField.id,
       name: selectedCrmField.name,
       type: selectedCrmField.type,
+      signerId: selectedSigner, // Assign to current selected signer
       page: currentPage,
       x: relativeX,
       y: relativeY,
@@ -642,13 +652,19 @@ export default function TemplateBuilder() {
     setError(null);
 
     try {
-      // Prepare template data for DocuSeal
+      // Prepare template data for DocuSeal with signers
       const templateData = {
         name: templateName,
         pdfBase64: pdfBase64,
+        signers: signers.map(signer => ({
+          id: signer.id,
+          name: signer.name,
+          emailField: signer.emailField,
+        })),
         fields: placedFields.map(field => ({
           name: field.crmFieldId,
           type: field.type === 'signature' ? 'signature' : 'text',
+          signerId: field.signerId, // Include signer assignment
           page: field.page - 1, // DocuSeal uses 0-indexed pages
           x: field.x,
           y: field.y,
