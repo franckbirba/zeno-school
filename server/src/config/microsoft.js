@@ -1,25 +1,5 @@
 import * as msal from '@azure/msal-node';
 
-// Microsoft Azure AD Configuration
-const msalConfig = {
-  auth: {
-    clientId: process.env.MICROSOFT_CLIENT_ID || '',
-    authority: process.env.MICROSOFT_AUTHORITY || 'https://login.microsoftonline.com/common',
-    clientSecret: process.env.MICROSOFT_CLIENT_SECRET || '',
-  },
-  system: {
-    loggerOptions: {
-      loggerCallback(loglevel, message, containsPii) {
-        if (process.env.NODE_ENV === 'development') {
-          console.log('[MSAL]', message);
-        }
-      },
-      piiLoggingEnabled: false,
-      logLevel: process.env.NODE_ENV === 'development' ? msal.LogLevel.Verbose : msal.LogLevel.Warning,
-    }
-  }
-};
-
 // Create MSAL client
 let confidentialClientApplication = null;
 
@@ -29,7 +9,29 @@ export function getMsalClient() {
       console.warn('⚠️  Microsoft OAuth is not configured. Set MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET in .env');
       return null;
     }
+
+    // Create config dynamically to ensure env vars are loaded
+    const msalConfig = {
+      auth: {
+        clientId: process.env.MICROSOFT_CLIENT_ID,
+        authority: process.env.MICROSOFT_AUTHORITY || 'https://login.microsoftonline.com/common',
+        clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
+      },
+      system: {
+        loggerOptions: {
+          loggerCallback(loglevel, message, containsPii) {
+            if (process.env.NODE_ENV === 'development') {
+              console.log('[MSAL]', message);
+            }
+          },
+          piiLoggingEnabled: false,
+          logLevel: process.env.NODE_ENV === 'development' ? msal.LogLevel.Verbose : msal.LogLevel.Warning,
+        }
+      }
+    };
+
     confidentialClientApplication = new msal.ConfidentialClientApplication(msalConfig);
+    console.log('✅ Microsoft OAuth client initialized');
   }
   return confidentialClientApplication;
 }
