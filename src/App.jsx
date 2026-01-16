@@ -41,7 +41,8 @@ import {
   DataImport,
   FormsManager,
   DocumentValidation,
-  PedagogicalAnalytics
+  PedagogicalAnalytics,
+  QuizManagement
 } from './pages';
 import CandidateSignup from './pages/CandidateSignup';
 import CandidatePortal from './pages/CandidatePortal';
@@ -81,6 +82,7 @@ const MODULE_LABELS = {
   'forms-manager': 'Gestion des Formulaires',
   'document-validation': 'Validation Documents',
   'pedagogical-analytics': 'Analytics Pédagogiques',
+  'quiz-management': 'Gestion des QCM',
 };
 
 function MainApp() {
@@ -200,6 +202,8 @@ function MainApp() {
         return <DocumentValidation />;
       case 'pedagogical-analytics':
         return <PedagogicalAnalytics />;
+      case 'quiz-management':
+        return <QuizManagement />;
       default:
         return (
           <div className="flex items-center justify-center h-96">

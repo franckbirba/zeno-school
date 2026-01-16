@@ -33,3 +33,4 @@ export { default as FormsManager } from './FormsManager';
 export { default as DocumentValidation } from './DocumentValidation';
 export { default as PedagogicalRecord } from './PedagogicalRecord';
 export { default as PedagogicalAnalytics } from './PedagogicalAnalytics';
+export { default as QuizManagement } from './QuizManagement';
