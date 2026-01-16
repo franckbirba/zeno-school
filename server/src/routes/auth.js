@@ -156,8 +156,9 @@ router.get('/microsoft/callback', async (req, res) => {
     const msUser = await getUserInfo(accessToken);
 
     const email = msUser.mail || msUser.userPrincipalName;
+    const defaultAdminEmail = process.env.DEFAULT_ADMIN_EMAIL;
 
-    // Check if user already exists (by email or Microsoft ID)
+    // Check if user exists in User collection (staff/admin)
     let user = await User.findOne({
       $or: [
         { email: email },
@@ -165,21 +166,52 @@ router.get('/microsoft/callback', async (req, res) => {
       ]
     });
 
-    if (!user) {
-      // First-time Microsoft login - create new user with default role 'staff'
-      // Admins can change the role later via the user management interface
-      user = new User({
-        firstName: msUser.givenName,
-        lastName: msUser.surname,
-        email: email,
-        role: 'staff', // Default role - admin will adjust permissions
-        microsoftId: msUser.id,
-        authMethod: 'microsoft',
-        status: 'active', // Account is active by default
-      });
-      await user.save();
+    let userType = 'user';
+    let userRole = null;
 
-      console.log(`✅ New Microsoft user created: ${email} (role: staff)`);
+    // If not found in User collection, check Student collection
+    if (!user) {
+      user = await Student.findOne({
+        $or: [
+          { email: email },
+          { microsoftId: msUser.id }
+        ]
+      });
+
+      if (user) {
+        userType = 'student';
+        userRole = 'student';
+      }
+    } else {
+      userRole = user.role;
+    }
+
+    // If not found in either collection
+    if (!user) {
+      // Check if this is the default admin account
+      if (email.toLowerCase() === defaultAdminEmail?.toLowerCase()) {
+        // Create default admin account in User collection
+        user = new User({
+          firstName: msUser.givenName,
+          lastName: msUser.surname,
+          email: email,
+          role: 'admin',
+          microsoftId: msUser.id,
+          authMethod: 'microsoft',
+          status: 'active',
+          permissions: ['all'], // Full permissions for admin
+        });
+        await user.save();
+        userType = 'user';
+        userRole = 'admin';
+
+        console.log(`✅ Default admin account created: ${email}`);
+      } else {
+        // User not registered - deny access
+        console.warn(`⚠️  Microsoft OAuth denied: User not registered - ${email}`);
+        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+        return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent('Compte non enregistré. Veuillez contacter l\'administration.')}`);
+      }
     }
 
     // Update Microsoft ID and last login
@@ -196,8 +228,8 @@ router.get('/microsoft/callback', async (req, res) => {
     const token = generateToken({
       _id: user._id,
       email: user.email,
-      role: user.role,
-      type: 'user', // All Microsoft users are in User collection
+      role: userRole,
+      type: userType, // 'user' for staff/admin, 'student' for students
     });
 
     // Return user data

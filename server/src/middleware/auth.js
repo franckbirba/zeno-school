@@ -46,19 +46,31 @@ export async function authenticateToken(req, res, next) {
 
 // Role-based access control middleware
 export function requireRole(...allowedRoles) {
+  // Support both array and variadic arguments
+  const roles = Array.isArray(allowedRoles[0]) ? allowedRoles[0] : allowedRoles;
+
   return (req, res, next) => {
     if (!req.user) {
+      console.log('❌ requireRole: No user in request');
       return res.status(401).json({ error: 'Non authentifié' });
     }
 
-    if (!allowedRoles.includes(req.user.role)) {
+    console.log('🔐 requireRole check:', {
+      userRole: req.user.role,
+      allowedRoles: roles,
+      isAllowed: roles.includes(req.user.role)
+    });
+
+    if (!roles.includes(req.user.role)) {
+      console.log('❌ Access denied:', req.user.role, 'not in', roles);
       return res.status(403).json({
         error: 'Accès non autorisé',
-        required: allowedRoles,
+        required: roles,
         current: req.user.role
       });
     }
 
+    console.log('✅ Access granted for role:', req.user.role);
     next();
   };
 }
