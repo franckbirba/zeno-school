@@ -1,9 +1,12 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
-import dotenv from 'dotenv';
 import connectDB from './config/database.js';
+import { initializeMinio } from './config/minio.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
 import studentRoutes from './routes/students.js';
@@ -27,14 +30,17 @@ import pedagogicalRecordRoutes from './routes/pedagogical-records.js';
 import academicRecordRoutes from './routes/academic-records.js';
 import gradingTemplateRoutes from './routes/grading-templates.js';
 import messageTemplateRoutes from './routes/message-templates.js';
-
-dotenv.config();
+import quizRoutes from './routes/quizzes.js';
+import settingsRoutes from './routes/settings.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Connect to MongoDB
 connectDB();
+
+// Initialize MinIO
+initializeMinio();
 
 // Middleware
 app.use(helmet());
@@ -101,6 +107,8 @@ app.use('/api/pedagogical-records', pedagogicalRecordRoutes);
 app.use('/api/academic-records', academicRecordRoutes);
 app.use('/api/message-templates', messageTemplateRoutes);
 app.use('/api/grading-templates', gradingTemplateRoutes);
+app.use('/api', quizRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // 404 handler
 app.use((req, res) => {
