@@ -1,12 +1,32 @@
 import express from 'express';
 import MessageTemplate from '../models/MessageTemplate.js';
 import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { getCommonTemplateVariables } from '../utils/templateUtils.js';
 
 const router = express.Router();
 
 // All message template routes require authentication and admin/staff roles
 router.use(authenticateToken);
 router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
+
+// GET - Get available template variables
+router.get('/variables', async (req, res) => {
+  try {
+    const variables = getCommonTemplateVariables();
+
+    res.json({
+      success: true,
+      variables,
+    });
+  } catch (error) {
+    console.error('Error fetching template variables:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error fetching template variables',
+      error: error.message,
+    });
+  }
+});
 
 // GET - List all templates (with optional filters)
 router.get('/', async (req, res) => {
