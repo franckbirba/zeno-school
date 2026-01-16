@@ -51,6 +51,7 @@ const ROLES = [
 const TABS = [
   { id: 'users', label: 'Utilisateurs', icon: Users },
   { id: 'roles', label: 'Rôles & Permissions', icon: Shield },
+  { id: 'admission', label: 'Admission', icon: User },
   { id: 'integrations', label: 'Intégrations', icon: Plug },
   { id: 'migration', label: 'Migration MongoDB', icon: Database },
   { id: 'import-export', label: 'Import / Export', icon: FileJson },
@@ -873,6 +874,435 @@ function ImportExportTab() {
   );
 }
 
+function AdmissionTab() {
+  const [quizzes, setQuizzes] = useState([]);
+  const [cursus, setCursus] = useState([]);
+  const [settings, setAppSettings] = useState(null);
+  const [englishQuizId, setEnglishQuizId] = useState('');
+  const [technicalQuizzes, setTechnicalQuizzes] = useState([]);
+  const [emailTemplates, setEmailTemplates] = useState([]);
+  const [submissionEmailTemplateId, setSubmissionEmailTemplateId] = useState('');
+  const [resendFromEmail, setResendFromEmail] = useState('');
+  const [resendDomains, setResendDomains] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const { token } = useAuthStore();
+
+  useEffect(() => {
+    loadQuizzes();
+    loadCursus();
+    loadSettings();
+    loadEmailTemplates();
+    loadResendDomains();
+  }, []);
+
+  const loadQuizzes = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/api/quizzes', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setQuizzes(Array.isArray(data) ? data : []);
+      }
+    } catch (error) {
+      console.error('Error loading quizzes:', error);
+    }
+  };
+
+  const loadCursus = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/api/cursus/public');
+      if (response.ok) {
+        const data = await response.json();
+        setCursus(Array.isArray(data) ? data : []);
+      }
+    } catch (error) {
+      console.error('Error loading cursus:', error);
+    }
+  };
+
+  const loadSettings = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/api/settings');
+      if (response.ok) {
+        const data = await response.json();
+        setAppSettings(data);
+        setEnglishQuizId(data.admission?.englishQuizId?._id || data.admission?.englishQuizId || '');
+        setTechnicalQuizzes(data.admission?.technicalQuizzes || []);
+        setSubmissionEmailTemplateId(data.admission?.submissionEmailTemplateId?._id || data.admission?.submissionEmailTemplateId || '');
+        setResendFromEmail(data.admission?.resendFromEmail || '');
+      }
+    } catch (error) {
+      console.error('Error loading settings:', error);
+    }
+  };
+
+  const loadEmailTemplates = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/api/message-templates', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        console.log('[Settings] Raw templates response:', data);
+        const templates = data.templates || data;
+        console.log('[Settings] Extracted templates:', templates);
+        // Show ALL email templates (active or not) for selection
+        const emailTemplates = Array.isArray(templates) ? templates.filter(t => t.type === 'email') : [];
+        console.log('[Settings] Filtered email templates:', emailTemplates);
+        setEmailTemplates(emailTemplates);
+      } else {
+        console.error('[Settings] Failed to load templates, status:', response.status);
+      }
+    } catch (error) {
+      console.error('Error loading email templates:', error);
+    }
+  };
+
+  const loadResendDomains = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/api/resend/domains', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setResendDomains(data.domains || []);
+      }
+    } catch (error) {
+      console.error('Error loading Resend domains:', error);
+    }
+  };
+
+  const handleSaveEnglishQuiz = async () => {
+    setSaving(true);
+    setSaveSuccess(false);
+    try {
+      const response = await fetch('http://localhost:3001/api/settings/admission/english-quiz', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ quizId: englishQuizId })
+      });
+
+      if (response.ok) {
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 3000);
+        await loadSettings();
+      } else {
+        alert('Erreur lors de la sauvegarde');
+      }
+    } catch (error) {
+      console.error('Error saving:', error);
+      alert('Erreur lors de la sauvegarde');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveEmailTemplate = async () => {
+    setSaving(true);
+    setSaveSuccess(false);
+    try {
+      const response = await fetch('http://localhost:3001/api/settings', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          admission: {
+            ...settings?.admission,
+            submissionEmailTemplateId,
+            resendFromEmail
+          }
+        })
+      });
+
+      if (response.ok) {
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 3000);
+        await loadSettings();
+      } else {
+        alert('Erreur lors de la sauvegarde');
+      }
+    } catch (error) {
+      console.error('Error saving:', error);
+      alert('Erreur lors de la sauvegarde');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddTechnicalQuiz = () => {
+    setTechnicalQuizzes([...technicalQuizzes, { program: '', quizId: '' }]);
+  };
+
+  const handleUpdateTechnicalQuiz = (index, field, value) => {
+    const updated = [...technicalQuizzes];
+    updated[index][field] = value;
+    setTechnicalQuizzes(updated);
+  };
+
+  const handleRemoveTechnicalQuiz = (index) => {
+    setTechnicalQuizzes(technicalQuizzes.filter((_, i) => i !== index));
+  };
+
+  const handleSaveTechnicalQuiz = async (index) => {
+    const quiz = technicalQuizzes[index];
+    if (!quiz.program || !quiz.quizId) {
+      alert('Veuillez sélectionner un programme et un quiz');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const response = await fetch('http://localhost:3001/api/settings/admission/technical-quiz', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ program: quiz.program, quizId: quiz.quizId._id || quiz.quizId })
+      });
+
+      if (response.ok) {
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 3000);
+        await loadSettings();
+      } else {
+        alert('Erreur lors de la sauvegarde');
+      }
+    } catch (error) {
+      console.error('Error saving:', error);
+      alert('Erreur lors de la sauvegarde');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const publishedQuizzes = quizzes.filter(q => q.status === 'published');
+
+  return (
+    <div className="space-y-6">
+      {saveSuccess && (
+        <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+          <div className="flex items-center gap-2 text-green-800">
+            <CheckCircle size={20} />
+            <span className="font-medium">Configuration enregistrée avec succès !</span>
+          </div>
+        </div>
+      )}
+
+      {/* Quiz d'anglais */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+            <Globe size={20} className="text-blue-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-gray-900">Quiz d'anglais</h3>
+            <p className="text-sm text-gray-500">Quiz obligatoire pour tous les candidats</p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Sélectionner le quiz d'anglais
+            </label>
+            <select
+              value={englishQuizId}
+              onChange={(e) => setEnglishQuizId(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="">-- Aucun quiz sélectionné --</option>
+              {publishedQuizzes.map(q => (
+                <option key={q._id} value={q._id}>
+                  {q.name} ({q.type}) - {q.questionCount || 0} questions
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            onClick={handleSaveEnglishQuiz}
+            disabled={saving || !englishQuizId}
+            className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {saving ? <RefreshCw size={18} className="animate-spin" /> : <Save size={18} />}
+            Enregistrer le quiz d'anglais
+          </button>
+        </div>
+      </div>
+
+      {/* Email de confirmation de soumission */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+            <Mail size={20} className="text-emerald-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-gray-900">Email de confirmation</h3>
+            <p className="text-sm text-gray-500">Email envoyé après soumission du dossier</p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Sélectionner le template email
+            </label>
+            <select
+              value={submissionEmailTemplateId}
+              onChange={(e) => setSubmissionEmailTemplateId(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="">-- Aucun template sélectionné --</option>
+              {emailTemplates.map(t => (
+                <option key={t._id} value={t._id}>
+                  {t.name} {t.subject ? `- ${t.subject}` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Email d'expéditeur (From)
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={resendFromEmail?.split('@')[0] || ''}
+                onChange={(e) => {
+                  const localPart = e.target.value;
+                  const domain = resendFromEmail?.split('@')[1] || resendDomains[0]?.name || '';
+                  setResendFromEmail(localPart + '@' + domain);
+                }}
+                placeholder="admission"
+                className="flex-1 px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              />
+              <select
+                value={resendFromEmail?.split('@')[1] || ''}
+                onChange={(e) => {
+                  const localPart = resendFromEmail?.split('@')[0] || 'admission';
+                  setResendFromEmail(localPart + '@' + e.target.value);
+                }}
+                className="w-1/2 px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              >
+                <option value="">-- Sélectionner un domaine --</option>
+                {resendDomains.map(domain => (
+                  <option key={domain.id} value={domain.name}>
+                    {domain.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="text-xs text-gray-500 mt-1">
+              Email d'expéditeur pour les emails d'admission
+            </p>
+          </div>
+
+          <button
+            onClick={handleSaveEmailTemplate}
+            disabled={saving || !submissionEmailTemplateId}
+            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {saving ? <RefreshCw size={18} className="animate-spin" /> : <Save size={18} />}
+            Enregistrer la configuration email
+          </button>
+        </div>
+      </div>
+
+      {/* Quiz techniques */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-violet-100 rounded-xl flex items-center justify-center">
+              <SettingsIcon size={20} className="text-violet-600" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-gray-900">Quiz techniques</h3>
+              <p className="text-sm text-gray-500">Configuration des quiz par programme</p>
+            </div>
+          </div>
+          <button
+            onClick={handleAddTechnicalQuiz}
+            className="flex items-center gap-2 px-3 py-2 bg-violet-600 text-white rounded-xl hover:bg-violet-700 transition-colors text-sm font-medium"
+          >
+            <Plus size={16} />
+            Ajouter
+          </button>
+        </div>
+
+        <div className="space-y-3">
+          {technicalQuizzes.map((tq, index) => (
+            <div key={index} className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
+              <div className="flex-1 grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Programme</label>
+                  <select
+                    value={tq.program}
+                    onChange={(e) => handleUpdateTechnicalQuiz(index, 'program', e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                  >
+                    <option value="">-- Sélectionner --</option>
+                    {cursus.map(c => (
+                      <option key={c._id} value={c.name}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Quiz</label>
+                  <select
+                    value={tq.quizId._id || tq.quizId || ''}
+                    onChange={(e) => handleUpdateTechnicalQuiz(index, 'quizId', e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                  >
+                    <option value="">-- Sélectionner --</option>
+                    {publishedQuizzes.map(q => (
+                      <option key={q._id} value={q._id}>
+                        {q.name} ({q.type})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="flex gap-1">
+                <button
+                  onClick={() => handleSaveTechnicalQuiz(index)}
+                  disabled={saving}
+                  className="p-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                  title="Enregistrer"
+                >
+                  <Save size={16} />
+                </button>
+                <button
+                  onClick={() => handleRemoveTechnicalQuiz(index)}
+                  className="p-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                  title="Supprimer"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            </div>
+          ))}
+
+          {technicalQuizzes.length === 0 && (
+            <div className="text-center py-8 text-gray-400">
+              <p className="text-sm">Aucun quiz technique configuré</p>
+              <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function GeneralTab() {
   const [settings, setSettings] = useState({
     schoolName: 'Epitech Abidjan',
@@ -1008,6 +1438,8 @@ export default function Settings() {
         return <UsersTab />;
       case 'roles':
         return <RolesTab />;
+      case 'admission':
+        return <AdmissionTab />;
       case 'integrations':
         return <IntegrationsSettings />;
       case 'migration':

@@ -16,19 +16,18 @@ const candidateSchema = new mongoose.Schema({
     unique: true,
     lowercase: true,
   },
-  phone: {
-    type: String,
-    required: true,
-  },
+  phone: String, // Not required - will be collected during application completion
   birthDate: Date,
+  dateOfBirth: Date, // Alias for birthDate
   birthPlace: String, // Lieu de naissance
   nationality: String,
   address: String,
   city: String,
   country: String,
+  postalCode: String,
   stage: {
     type: String,
-    enum: ['lead', 'preregistered', 'tests_sent', 'tests_passed', 'tests_failed', 'interview', 'admitted', 'enrolled', 'rejected'],
+    enum: ['lead', 'new', 'form-completed', 'preregistered', 'tests_sent', 'tests_passed', 'tests_failed', 'interview', 'admitted', 'enrolled', 'rejected'],
     default: 'lead',
   },
   gender: {
@@ -37,6 +36,11 @@ const candidateSchema = new mongoose.Schema({
   },
   age: Number,
   previousSchool: String,
+  lastSchool: String, // Alias for previousSchool
+  lastDiploma: String,
+  graduationYear: String,
+  motivation: String,
+  currentSituation: String,
   englishLevel: String,
   decision: String,
   intake: String, // e.g. '2025-mars', '2025-sept', '2026-mars'
@@ -44,7 +48,7 @@ const candidateSchema = new mongoose.Schema({
 
   // Baccalauréat / Diplôme d'entrée
   bac: {
-    type: String,
+    bacType: String,  // type du bac (Bac, Licence, etc.) - renamed to avoid conflict
     series: String,
     specialty: String,
     number: String,
@@ -88,6 +92,11 @@ const candidateSchema = new mongoose.Schema({
     email: String,
     phone: String,
   },
+
+  // Parent/Tuteur (simplified fields for admission form)
+  parentName: String,
+  parentPhone: String,
+  parentEmail: String,
 
   // Référent financier
   financialGuardian: {
@@ -235,6 +244,7 @@ const candidateSchema = new mongoose.Schema({
     score: Number,
     maxScore: Number,
     passed: Boolean,
+    timeSpent: Number, // Temps passé en secondes
     data: mongoose.Schema.Types.Mixed,
   }],
 }, {

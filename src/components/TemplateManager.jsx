@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Mail,
   MessageCircle,
@@ -14,6 +14,7 @@ import {
   ChevronDown,
   AtSign,
 } from 'lucide-react';
+import { useAuthStore } from '../store/authStore';
 
 // Categories for templates
 const TEMPLATE_CATEGORIES = [
@@ -28,25 +29,16 @@ const TEMPLATE_CATEGORIES = [
   { id: 'custom', label: 'Personnalisé', color: 'gray' },
 ];
 
-// Available variables for templates
-const TEMPLATE_VARIABLES = [
-  { id: '{firstName}', label: 'Prénom', example: 'Marie' },
-  { id: '{lastName}', label: 'Nom', example: 'KOUASSI' },
-  { id: '{email}', label: 'Email', example: 'marie.kouassi@email.com' },
-  { id: '{phone}', label: 'Téléphone', example: '+225 07 XX XX XX XX' },
-  { id: '{program}', label: 'Programme', example: 'Bachelor Info' },
-  { id: '{date}', label: 'Date', example: '16/12/2025' },
-  { id: '{time}', label: 'Heure', example: '14:00' },
-  { id: '{location}', label: 'Lieu', example: 'Campus Epitech Africa' },
-];
-
 export default function TemplateManager({ templates, onSave, onDelete, onDuplicate }) {
+  const { token } = useAuthStore();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedType, setSelectedType] = useState('all'); // whatsapp, email, all
   const [isEditing, setIsEditing] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [templateVariables, setTemplateVariables] = useState([]);
+  const [lastFocusedField, setLastFocusedField] = useState('message'); // Track last focused field
 
   // Form state for creating/editing templates
   const [formData, setFormData] = useState({
@@ -57,10 +49,34 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
     message: '',
   });
 
+  // Load available variables from API
+  useEffect(() => {
+    const loadVariables = async () => {
+      try {
+        const response = await fetch('http://localhost:3001/api/message-templates/variables', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success && data.variables) {
+            setTemplateVariables(data.variables);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading template variables:', error);
+      }
+    };
+
+    if (token) {
+      loadVariables();
+    }
+  }, [token]);
+
   // Filter templates
   const filteredTemplates = templates.filter((template) => {
+    const body = template.body || template.message || '';
     const matchesSearch = template.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         template.message.toLowerCase().includes(searchTerm.toLowerCase());
+                         body.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || template.category === selectedCategory;
     const matchesType = selectedType === 'all' || template.type === selectedType;
     return matchesSearch && matchesCategory && matchesType;
@@ -88,7 +104,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
       type: template.type || 'whatsapp',
       category: template.category || 'custom',
       subject: template.subject || '',
-      message: template.message,
+      message: template.body || template.message || '',
     });
   };
 
@@ -96,6 +112,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
   const handleSave = () => {
     const templateData = {
       ...formData,
+      body: formData.message, // API expects 'body', not 'message'
       id: editingTemplate?.id || `template_${Date.now()}`,
       updatedAt: new Date().toISOString(),
     };
@@ -113,28 +130,47 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
     setFormData({ name: '', type: 'whatsapp', category: 'custom', subject: '', message: '' });
   };
 
-  // Insert variable into message
-  const insertVariable = (variable) => {
-    const textarea = document.getElementById('template-message');
-    const cursorPos = textarea.selectionStart;
-    const textBefore = formData.message.substring(0, cursorPos);
-    const textAfter = formData.message.substring(cursorPos);
-    setFormData({
-      ...formData,
-      message: textBefore + variable + textAfter,
-    });
-    // Set cursor position after inserted variable
-    setTimeout(() => {
-      textarea.focus();
-      textarea.setSelectionRange(cursorPos + variable.length, cursorPos + variable.length);
-    }, 0);
+  // Insert variable into message or subject
+  const insertVariable = (variable, targetField = null) => {
+    // Use explicit targetField or fall back to lastFocusedField
+    const field = targetField || lastFocusedField;
+
+    if (field === 'subject') {
+      const input = document.getElementById('template-subject');
+      const cursorPos = input.selectionStart || formData.subject.length;
+      const textBefore = formData.subject.substring(0, cursorPos);
+      const textAfter = formData.subject.substring(cursorPos);
+      setFormData({
+        ...formData,
+        subject: textBefore + variable + textAfter,
+      });
+      setTimeout(() => {
+        input.focus();
+        input.setSelectionRange(cursorPos + variable.length, cursorPos + variable.length);
+      }, 0);
+    } else {
+      const textarea = document.getElementById('template-message');
+      const cursorPos = textarea.selectionStart;
+      const textBefore = formData.message.substring(0, cursorPos);
+      const textAfter = formData.message.substring(cursorPos);
+      setFormData({
+        ...formData,
+        message: textBefore + variable + textAfter,
+      });
+      setTimeout(() => {
+        textarea.focus();
+        textarea.setSelectionRange(cursorPos + variable.length, cursorPos + variable.length);
+      }, 0);
+    }
   };
 
   // Preview template with example data
   const previewTemplate = () => {
     let preview = formData.message;
-    TEMPLATE_VARIABLES.forEach(variable => {
-      preview = preview.replaceAll(variable.id, variable.example);
+    // Use sample values for preview
+    templateVariables.forEach(variable => {
+      const sampleValue = variable.label; // Use label as sample for now
+      preview = preview.replaceAll(variable.id, sampleValue);
     });
     return preview;
   };
@@ -296,13 +332,28 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
               {/* Email Subject (only for email type) */}
               {formData.type === 'email' && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Objet de l'email *
-                  </label>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="block text-sm font-medium text-gray-700">
+                      Objet de l'email *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const input = document.getElementById('template-subject');
+                        input.focus();
+                      }}
+                      className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                    >
+                      <AtSign className="w-3 h-3" />
+                      Cliquez une variable ci-dessous pour l'insérer
+                    </button>
+                  </div>
                   <input
+                    id="template-subject"
                     type="text"
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                    onFocus={() => setLastFocusedField('subject')}
                     placeholder="Ex: Finalisez votre inscription - Epitech Africa"
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
@@ -313,20 +364,35 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <AtSign className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm font-medium text-blue-900">Variables disponibles</span>
+                  <span className="text-sm font-medium text-blue-900">Variables disponibles ({templateVariables.length})</span>
+                  <span className="text-xs text-blue-600 ml-auto">Cliquez pour insérer</span>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {TEMPLATE_VARIABLES.map(variable => (
-                    <button
-                      key={variable.id}
-                      onClick={() => insertVariable(variable.id)}
-                      className="px-3 py-1 bg-white border border-blue-300 text-blue-700 rounded-md text-xs hover:bg-blue-100 transition-colors"
-                      title={`Exemple: ${variable.example}`}
-                    >
-                      {variable.label}
-                    </button>
-                  ))}
-                </div>
+
+                {/* Group by category */}
+                {Object.entries(
+                  templateVariables.reduce((acc, variable) => {
+                    const cat = variable.category || 'Autre';
+                    if (!acc[cat]) acc[cat] = [];
+                    acc[cat].push(variable);
+                    return acc;
+                  }, {})
+                ).map(([category, variables]) => (
+                  <div key={category} className="mb-3 last:mb-0">
+                    <div className="text-xs font-semibold text-blue-800 mb-1.5">{category}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {variables.map(variable => (
+                        <button
+                          key={variable.id}
+                          onClick={() => insertVariable(variable.id)}
+                          className="px-2.5 py-1 bg-white border border-blue-300 text-blue-700 rounded-md text-xs hover:bg-blue-100 transition-colors"
+                          title={`Insère: ${variable.id}`}
+                        >
+                          {variable.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
 
               {/* Message Content */}
@@ -338,6 +404,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                   id="template-message"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  onFocus={() => setLastFocusedField('message')}
                   placeholder="Tapez votre message ici. Utilisez les variables ci-dessus pour personnaliser."
                   rows={12}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
@@ -364,7 +431,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                     <div className="mb-3 pb-3 border-b border-gray-300">
                       <span className="text-xs text-gray-500">Objet:</span>
                       <div className="text-sm font-medium text-gray-900 mt-1">
-                        {formData.subject.replace('{firstName}', 'Marie').replace('{program}', 'Bachelor Info')}
+                        {templateVariables.reduce((text, v) => text.replaceAll(v.id, v.label), formData.subject)}
                       </div>
                     </div>
                   )}
@@ -476,17 +543,17 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                     {/* Message Preview */}
                     <div className="bg-gray-50 rounded-lg p-3">
                       <p className="text-sm text-gray-700 whitespace-pre-wrap line-clamp-4">
-                        {template.message}
+                        {template.body || template.message || ''}
                       </p>
                     </div>
 
                     {/* Footer */}
                     <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
                       <span>
-                        Variables: {(template.message.match(/\{[a-zA-Z]+\}/g) || []).length}
+                        Variables: {((template.body || template.message || '').match(/\{\{[a-zA-Z0-9_.]+\}\}/g) || []).length}
                       </span>
                       <span>
-                        {template.message.length} caractères
+                        {(template.body || template.message || '').length} caractères
                       </span>
                     </div>
                   </div>

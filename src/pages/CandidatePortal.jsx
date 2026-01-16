@@ -3,12 +3,33 @@ import { LogOut, User, CheckCircle, Circle, Clock, FileText, GraduationCap, Send
 import { useAuthStore } from '../store/authStore';
 import { useIntegrationsStore } from '../store/integrationsStore';
 import { useFormsStore } from '../store/formsStore';
-import FormbricksForm from '../components/FormbricksForm';
-import MoodleEmbed from '../components/MoodleEmbed';
+import AdmissionForm from '../components/AdmissionForm';
+import CandidateQuizTaker from '../components/CandidateQuizTaker';
 import DocumentUpload from '../components/DocumentUpload';
 
+// Fonction pour formater le temps en minutes et secondes
+const formatTimeSpent = (seconds) => {
+  if (!seconds && seconds !== 0) return 'N/A';
+  const minutes = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${minutes}min ${secs}s`;
+};
+
+// Fonction pour extraire le temps passé (supporte ancien et nouveau format)
+const getTimeSpent = (quizResult) => {
+  // Nouveau format : timeSpent directement dans l'objet
+  if (quizResult.timeSpent !== undefined) {
+    return quizResult.timeSpent;
+  }
+  // Ancien format : timeSpent dans data
+  if (quizResult.data?.timeSpent !== undefined) {
+    return quizResult.data.timeSpent;
+  }
+  return null;
+};
+
 export default function CandidatePortal() {
-  const { user, logout } = useAuthStore();
+  const { user, logout, token } = useAuthStore();
   const { formbricks } = useIntegrationsStore();
   const { getFormsByContext } = useFormsStore();
 
@@ -20,27 +41,158 @@ export default function CandidatePortal() {
   const [currentStep, setCurrentStep] = useState(1);
   const [completedSteps, setCompletedSteps] = useState({
     1: false, // Formulaire de préinscription
-    2: false, // Test d'évaluation Moodle
-    3: false, // Documents administratifs
-    4: false, // Soumission finale
+    2: false, // Test d'anglais
+    3: false, // Test technique
+    4: false, // Documents administratifs
+    5: false, // Soumission finale
   });
   const [candidateData, setCandidateData] = useState(null);
+  const [englishQuizId, setEnglishQuizId] = useState(null);
+  const [technicalQuizId, setTechnicalQuizId] = useState(null);
+  const [appSettings, setAppSettings] = useState(null);
+  const [cursus, setCursus] = useState([]);
+  const [hasRedirected, setHasRedirected] = useState(false);
 
   useEffect(() => {
-    if (user?.id) {
+    fetchSettings();
+    fetchCursus();
+  }, []);
+
+  useEffect(() => {
+    if (user?.email) {
+      console.log('🔍 Fetching candidate data for:', user.email);
       fetchCandidateData();
     }
   }, [user]);
 
+  useEffect(() => {
+    if (appSettings) {
+      // Charger le quiz d'anglais depuis les settings
+      if (appSettings.admission?.englishQuizId) {
+        const quizId = appSettings.admission.englishQuizId._id || appSettings.admission.englishQuizId;
+        // Convertir en string si c'est un objet
+        const quizIdString = typeof quizId === 'object' ? quizId.toString() : quizId;
+        setEnglishQuizId(quizIdString);
+        console.log('✅ English quiz ID set to:', quizIdString);
+      }
+    }
+  }, [appSettings]);
+
+  useEffect(() => {
+    if (candidateData && cursus.length > 0) {
+      // Charger le quiz technique depuis le cursus choisi
+      if (candidateData.program) {
+        const selectedCursus = cursus.find(c => c.name === candidateData.program);
+        if (selectedCursus && selectedCursus.admissionQuizId) {
+          const quizId = selectedCursus.admissionQuizId._id || selectedCursus.admissionQuizId;
+          // Convertir en string si c'est un objet
+          const quizIdString = typeof quizId === 'object' ? quizId.toString() : quizId;
+          setTechnicalQuizId(quizIdString);
+          console.log('✅ Technical quiz loaded from cursus:', quizIdString);
+        } else {
+          setTechnicalQuizId(null);
+          console.log('⚠️ No technical quiz configured for cursus:', candidateData.program);
+        }
+      }
+    }
+  }, [candidateData, cursus]);
+
+  // Détecter les étapes complétées et rediriger vers la première incomplète
+  useEffect(() => {
+    if (!candidateData || !appSettings || cursus.length === 0) return;
+
+    const newCompletedSteps = { ...completedSteps };
+
+    // Étape 1: Formulaire complété si des données essentielles sont présentes
+    if (candidateData.firstName && candidateData.lastName && candidateData.program) {
+      newCompletedSteps[1] = true;
+    }
+
+    // Étape 2: Test d'anglais complété
+    const englishQuizId = appSettings.admission?.englishQuizId?._id || appSettings.admission?.englishQuizId;
+    const englishQuizCompleted = candidateData.quizResults?.some(qr => qr.quizId === englishQuizId);
+    if (englishQuizCompleted) {
+      newCompletedSteps[2] = true;
+    }
+
+    // Étape 3: Test technique complété
+    const selectedCursus = cursus.find(c => c.name === candidateData.program);
+    const technicalQuizId = selectedCursus?.admissionQuizId?._id || selectedCursus?.admissionQuizId;
+    const technicalQuizCompleted = candidateData.quizResults?.some(qr => qr.quizId === technicalQuizId);
+    if (technicalQuizCompleted) {
+      newCompletedSteps[3] = true;
+    }
+
+    // Étape 4 et 5: Si le dossier est préinscrit, marquer documents et validation comme complétés
+    if (candidateData.stage === 'preregistered') {
+      newCompletedSteps[4] = true; // Documents uploaded
+      newCompletedSteps[5] = true; // Final submission completed
+    }
+
+    setCompletedSteps(newCompletedSteps);
+    console.log('✅ Completed steps detected:', newCompletedSteps);
+
+    // Redirection : uniquement au premier chargement
+    if (!hasRedirected) {
+      if (candidateData.stage === 'preregistered') {
+        // Si le dossier est préinscrit, aller à l'étape 5
+        console.log('📍 Redirecting to step 5 (application submitted)');
+        setCurrentStep(5);
+        setHasRedirected(true);
+      } else {
+        // Rediriger vers la première étape non complétée pour les dossiers en cours
+        const firstIncompleteStep = [1, 2, 3, 4, 5].find(stepId => !newCompletedSteps[stepId]);
+        if (firstIncompleteStep && currentStep !== firstIncompleteStep) {
+          console.log('📍 Redirecting to first incomplete step:', firstIncompleteStep);
+          setCurrentStep(firstIncompleteStep);
+          setHasRedirected(true);
+        }
+      }
+    }
+  }, [candidateData, appSettings, cursus]);
+
   const fetchCandidateData = async () => {
     try {
-      const response = await fetch(`http://localhost:3001/api/candidates/${user.id}`);
+      // Chercher par email car le user.id peut ne pas correspondre au _id du candidat
+      const response = await fetch(`http://localhost:3001/api/candidates?search=${user.email}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       if (response.ok) {
-        const data = await response.json();
-        setCandidateData(data);
+        const candidates = await response.json();
+        if (candidates.length > 0) {
+          const data = candidates[0];
+          setCandidateData(data);
+          console.log('✅ Candidate data loaded:', data.email);
+        }
       }
     } catch (error) {
       console.error('Error fetching candidate:', error);
+    }
+  };
+
+  const fetchCursus = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/api/cursus/public');
+      if (response.ok) {
+        const data = await response.json();
+        setCursus(data);
+        console.log('✅ Cursus loaded:', data);
+      }
+    } catch (error) {
+      console.error('Error fetching cursus:', error);
+    }
+  };
+
+  const fetchSettings = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/api/settings');
+      if (response.ok) {
+        const settings = await response.json();
+        setAppSettings(settings);
+        console.log('✅ App settings loaded:', settings);
+      }
+    } catch (error) {
+      console.error('Error fetching settings:', error);
     }
   };
 
@@ -50,24 +202,31 @@ export default function CandidatePortal() {
       title: 'Formulaire de préinscription',
       description: 'Complétez votre dossier de candidature',
       icon: FileText,
-      component: 'formbricks',
+      component: 'form',
     },
     {
       id: 2,
-      title: 'Test d\'évaluation',
-      description: 'Passez le test technique sur Moodle',
+      title: 'Test d\'anglais',
+      description: 'Évaluez votre niveau d\'anglais',
       icon: GraduationCap,
-      component: 'moodle',
+      component: 'english-quiz',
     },
     {
       id: 3,
+      title: 'Test technique',
+      description: 'Évaluez vos compétences techniques',
+      icon: GraduationCap,
+      component: 'technical-quiz',
+    },
+    {
+      id: 4,
       title: 'Documents',
       description: 'Téléversez vos pièces justificatives',
       icon: FileText,
       component: 'documents',
     },
     {
-      id: 4,
+      id: 5,
       title: 'Validation',
       description: 'Soumettez votre candidature',
       icon: Send,
@@ -78,6 +237,8 @@ export default function CandidatePortal() {
   const handleFormComplete = (response) => {
     console.log('Formulaire complété:', response);
     setCompletedSteps(prev => ({ ...prev, 1: true }));
+    // Recharger les données du candidat
+    fetchCandidateData();
     // Auto-passage à l'étape suivante après 2 secondes
     setTimeout(() => {
       setCurrentStep(2);
@@ -86,22 +247,65 @@ export default function CandidatePortal() {
 
   const handleQuizComplete = (data) => {
     console.log('Test complété:', data);
-    setCompletedSteps(prev => ({ ...prev, 2: true }));
-    setTimeout(() => {
-      setCurrentStep(3);
-    }, 2000);
+    const { quizType } = data;
+
+    if (quizType === 'english') {
+      setCompletedSteps(prev => ({ ...prev, 2: true }));
+      // Recharger les données du candidat pour mettre à jour le stage
+      fetchCandidateData();
+      setTimeout(() => {
+        setCurrentStep(3); // Passer au test technique
+      }, 3000);
+    } else if (quizType === 'technical') {
+      setCompletedSteps(prev => ({ ...prev, 3: true }));
+      // Recharger les données du candidat
+      fetchCandidateData();
+      setTimeout(() => {
+        setCurrentStep(4); // Passer aux documents
+      }, 3000);
+    }
   };
 
   const handleDocumentsComplete = () => {
-    setCompletedSteps(prev => ({ ...prev, 3: true }));
+    setCompletedSteps(prev => ({ ...prev, 4: true }));
     setTimeout(() => {
-      setCurrentStep(4);
+      setCurrentStep(5);
     }, 1000);
   };
 
-  const handleFinalSubmit = () => {
-    setCompletedSteps(prev => ({ ...prev, 4: true }));
-    alert('Votre candidature a été soumise avec succès ! Vous recevrez un email de confirmation.');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  const handleFinalSubmit = async () => {
+    setSubmitting(true);
+
+    try {
+      const response = await fetch(`http://localhost:3001/api/candidates/${candidateData._id}/submit`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Erreur lors de la soumission');
+      }
+
+      setCompletedSteps(prev => ({ ...prev, 5: true }));
+      setSubmitSuccess(true);
+
+      // Refresh candidate data to get updated stage
+      fetchCandidateData();
+
+    } catch (error) {
+      console.error('Error submitting application:', error);
+      alert('Erreur lors de la soumission de votre candidature. Veuillez réessayer.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const getStepStatus = (stepId) => {
@@ -116,6 +320,7 @@ export default function CandidatePortal() {
     if (stepId === 2) return completedSteps[1];
     if (stepId === 3) return completedSteps[1] && completedSteps[2];
     if (stepId === 4) return completedSteps[1] && completedSteps[2] && completedSteps[3];
+    if (stepId === 5) return completedSteps[1] && completedSteps[2] && completedSteps[3] && completedSteps[4];
     return false;
   };
 
@@ -192,13 +397,13 @@ export default function CandidatePortal() {
                     stroke="white"
                     strokeWidth="8"
                     fill="none"
-                    strokeDasharray={`${(Object.values(completedSteps).filter(Boolean).length / 4) * 251.2} 251.2`}
+                    strokeDasharray={`${(Object.values(completedSteps).filter(Boolean).length / 5) * 251.2} 251.2`}
                     className="transition-all duration-500"
                   />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
                   <span className="text-2xl font-bold">
-                    {Math.round((Object.values(completedSteps).filter(Boolean).length / 4) * 100)}%
+                    {Math.round((Object.values(completedSteps).filter(Boolean).length / 5) * 100)}%
                   </span>
                 </div>
               </div>
@@ -289,7 +494,29 @@ export default function CandidatePortal() {
 
         {/* Content Area */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
-          {/* Step 1: Formbricks Form */}
+          {/* Application Already Submitted - Show status banner */}
+          {candidateData?.stage === 'preregistered' && (
+            <div className="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-6">
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Clock size={24} className="text-blue-600" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-gray-900 mb-1">Dossier en cours d'examen</h3>
+                  <p className="text-sm text-gray-600 mb-3">
+                    {candidateData.submittedAt
+                      ? `Candidature soumise le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                      : 'Candidature soumise'}
+                  </p>
+                  <p className="text-sm text-gray-700">
+                    Votre dossier est actuellement examiné par notre équipe d'admission. Vous pouvez consulter vos informations ci-dessous.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 1: Admission Form */}
           {currentStep === 1 && (
             <div>
               <div className="mb-6">
@@ -301,102 +528,245 @@ export default function CandidatePortal() {
                 </p>
               </div>
 
-              {admissionForm?.surveyId ? (
-                <FormbricksForm
-                  surveyId={admissionForm.surveyId}
-                  userId={user?.id}
-                  attributes={{
-                    email: user?.email,
-                    firstName: user?.firstName,
-                    lastName: user?.lastName,
-                    phone: user?.phone,
-                    source: 'candidate_portal',
-                  }}
-                  onComplete={handleFormComplete}
-                />
-              ) : (
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
-                  <p className="text-amber-900 font-medium mb-2">
-                    Configuration requise
-                  </p>
-                  <p className="text-sm text-amber-700">
-                    Le formulaire de préinscription n'est pas encore configuré. Veuillez contacter l'administration à{' '}
-                    <a href="mailto:admissions@aeig.ci" className="underline font-medium">
-                      admissions@aeig.ci
-                    </a>
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Step 2: Moodle Quiz */}
-          {currentStep === 2 && (
-            <div>
-              <div className="mb-6">
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                  🎓 Test d'évaluation technique
-                </h3>
-                <p className="text-gray-600 mb-4">
-                  Passez le test d'évaluation pour démontrer vos compétences. Vous avez 30 minutes pour compléter le test.
-                </p>
-                <div className="flex items-center gap-4 text-sm">
-                  <div className="flex items-center gap-2 text-gray-700">
-                    <Clock size={16} />
-                    Durée : ~30 minutes
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-700">
-                    <FileText size={16} />
-                    Questions à choix multiples
-                  </div>
-                </div>
-              </div>
-
-              <MoodleEmbed
-                quizId={admissionForm?.moodleQuizId || 2}
+              <AdmissionForm
                 userId={user?.id}
-                onComplete={handleQuizComplete}
+                userEmail={user?.email}
+                initialData={candidateData}
+                onComplete={handleFormComplete}
               />
             </div>
           )}
 
-          {/* Step 3: Documents */}
+          {/* Step 2: English Quiz */}
+          {currentStep === 2 && (
+            <div>
+              <div className="mb-6">
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                  🇬🇧 Test d'anglais
+                </h3>
+                {candidateData?.stage === 'preregistered' ? (
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6">
+                    <div className="flex items-start gap-3 mb-4">
+                      <CheckCircle size={24} className="text-emerald-600 flex-shrink-0 mt-1" />
+                      <div>
+                        <h4 className="font-semibold text-emerald-900 mb-2">Test complété</h4>
+                        {candidateData.quizResults?.find(qr => qr.quizId === englishQuizId) && (
+                          <div className="text-sm text-emerald-800 space-y-1">
+                            <p>
+                              <strong>Date :</strong>{' '}
+                              {new Date(candidateData.quizResults.find(qr => qr.quizId === englishQuizId).completedAt).toLocaleDateString('fr-FR', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                            <p>
+                              <strong>Temps passé :</strong> {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === englishQuizId)))}
+                            </p>
+                            <p>
+                              <strong>Résultat :</strong>{' '}
+                              <span className="text-emerald-600 font-medium">
+                                {candidateData.quizResults.find(qr => qr.quizId === englishQuizId).passed ? 'Réussi ✓' : 'Complété'}
+                              </span>
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-gray-600 mb-4">
+                      Passez le test d'anglais pour évaluer votre niveau. Ce test est obligatoire pour tous les candidats.
+                    </p>
+                    <div className="flex items-center gap-4 text-sm mb-6">
+                      <div className="flex items-center gap-2 text-gray-700">
+                        <Clock size={16} />
+                        Durée : 15 minutes
+                      </div>
+                      <div className="flex items-center gap-2 text-gray-700">
+                        <FileText size={16} />
+                        Questions à choix multiples
+                      </div>
+                    </div>
+
+                    {englishQuizId ? (
+                      <CandidateQuizTaker
+                        quizId={englishQuizId}
+                        quizType="english"
+                        onComplete={handleQuizComplete}
+                      />
+                    ) : (
+                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
+                        <p className="text-amber-900 font-medium mb-2">
+                          ⚙️ Configuration requise
+                        </p>
+                        <p className="text-sm text-amber-700 mb-3">
+                          Le quiz d'anglais n'est pas configuré. Un administrateur doit configurer le quiz dans les paramètres de l'application.
+                        </p>
+                        <p className="text-xs text-amber-600 bg-amber-100 p-3 rounded">
+                          <strong>Pour l'admin :</strong> Allez dans Paramètres → Admission → Configurer le quiz d'anglais
+                        </p>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Technical Quiz */}
           {currentStep === 3 && (
+            <div>
+              <div className="mb-6">
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                  💻 Test technique
+                </h3>
+                {candidateData?.stage === 'preregistered' ? (
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6">
+                    <div className="flex items-start gap-3 mb-4">
+                      <CheckCircle size={24} className="text-emerald-600 flex-shrink-0 mt-1" />
+                      <div>
+                        <h4 className="font-semibold text-emerald-900 mb-2">Test complété</h4>
+                        {(() => {
+                          console.log('🔍 Looking for technical quiz:', technicalQuizId);
+                          console.log('🔍 Quiz results:', candidateData.quizResults);
+                          const result = candidateData.quizResults?.find(qr => qr.quizId === technicalQuizId);
+                          console.log('🔍 Found result:', result);
+                          return result;
+                        })() && (
+                          <div className="text-sm text-emerald-800 space-y-1">
+                            <p>
+                              <strong>Programme :</strong> {candidateData.program}
+                            </p>
+                            <p>
+                              <strong>Date :</strong>{' '}
+                              {new Date(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).completedAt).toLocaleDateString('fr-FR', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                            <p>
+                              <strong>Temps passé :</strong> {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId)))}
+                            </p>
+                            <p>
+                              <strong>Résultat :</strong>{' '}
+                              <span className="text-emerald-600 font-medium">
+                                {candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).passed ? 'Réussi ✓' : 'Complété'}
+                              </span>
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-gray-600 mb-4">
+                      Passez le test technique correspondant à la spécialité choisie : {candidateData?.program || 'Non défini'}.
+                    </p>
+                    <div className="flex items-center gap-4 text-sm mb-6">
+                      <div className="flex items-center gap-2 text-gray-700">
+                        <Clock size={16} />
+                        Durée : selon le test
+                      </div>
+                      <div className="flex items-center gap-2 text-gray-700">
+                        <FileText size={16} />
+                        Questions techniques
+                      </div>
+                    </div>
+
+                    {technicalQuizId ? (
+                      <CandidateQuizTaker
+                        quizId={technicalQuizId}
+                        quizType="technical"
+                        onComplete={handleQuizComplete}
+                      />
+                    ) : (
+                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-6">
+                        <p className="text-amber-900 font-medium mb-2">
+                          Aucun test technique disponible
+                        </p>
+                        <p className="text-sm text-amber-700">
+                          Aucun test technique n'est configuré pour votre spécialité ({candidateData?.program}).
+                          Veuillez contacter l'administration.
+                        </p>
+                        <button
+                          onClick={() => setCurrentStep(4)}
+                          className="mt-4 px-6 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700"
+                        >
+                          Passer aux documents
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Step 4: Documents */}
+          {currentStep === 4 && (
             <div>
               <div className="mb-6">
                 <h3 className="text-2xl font-bold text-gray-900 mb-2">
                   📄 Documents administratifs
                 </h3>
                 <p className="text-gray-600">
-                  Téléversez vos pièces justificatives. Documents requis : carte d'identité, acte de naissance, et photo d'identité.
+                  {candidateData?.program && cursus.find(c => c.name === candidateData.program)?.requiredDiploma
+                    ? `Documents requis : carte d'identité et justificatif de diplôme.`
+                    : 'Document requis : carte d\'identité uniquement.'}
                 </p>
               </div>
 
               {candidateData && (
                 <DocumentUpload
-                  entityId={user?.id}
+                  entityId={candidateData._id}
                   entityType="candidate"
                   documents={candidateData.documents || []}
                   onUpload={() => fetchCandidateData()}
                   onRefresh={fetchCandidateData}
+                  requiredDiploma={cursus.find(c => c.name === candidateData.program)?.requiredDiploma}
+                  readOnly={candidateData.stage === 'preregistered'}
                 />
               )}
 
-              <div className="mt-6 flex justify-end">
-                <button
-                  onClick={handleDocumentsComplete}
-                  className="px-6 py-3 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-violet-700 transition-all"
-                >
-                  Continuer vers la validation
-                </button>
-              </div>
+              {candidateData?.stage !== 'preregistered' && (
+                <div className="mt-6 flex justify-end">
+                  <button
+                    onClick={handleDocumentsComplete}
+                    className="px-6 py-3 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-violet-700 transition-all"
+                  >
+                    Continuer vers la validation
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Step 4: Final Submission */}
-          {currentStep === 4 && (
+          {/* Step 5: Final Submission */}
+          {currentStep === 5 && (
             <div className="text-center py-12">
-              {!completedSteps[4] ? (
+              {candidateData?.stage === 'preregistered' ? (
+                <div>
+                  <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <CheckCircle size={40} className="text-emerald-600" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                    Candidature déjà soumise
+                  </h3>
+                  <p className="text-gray-600 mb-8 max-w-2xl mx-auto">
+                    {candidateData.submittedAt
+                      ? `Votre dossier a été soumis le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Notre équipe l'examine actuellement.`
+                      : 'Votre dossier a été soumis. Notre équipe l\'examine actuellement.'}
+                  </p>
+                </div>
+              ) : !submitSuccess ? (
                 <>
                   <div className="w-20 h-20 bg-gradient-to-br from-primary-500 to-violet-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-primary-500/30">
                     <Send className="text-white" size={40} />
@@ -417,7 +787,11 @@ export default function CandidatePortal() {
                         <CheckCircle className="text-emerald-600" size={18} />
                       </div>
                       <div className="flex items-center justify-between py-2 border-b border-primary-200">
-                        <span className="text-gray-700">Test d'évaluation technique</span>
+                        <span className="text-gray-700">Test d'anglais</span>
+                        <CheckCircle className="text-emerald-600" size={18} />
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-primary-200">
+                        <span className="text-gray-700">Test technique</span>
                         <CheckCircle className="text-emerald-600" size={18} />
                       </div>
                       <div className="flex items-center justify-between py-2 border-b border-primary-200">
@@ -433,10 +807,20 @@ export default function CandidatePortal() {
 
                   <button
                     onClick={handleFinalSubmit}
-                    className="px-8 py-4 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-violet-700 transition-all shadow-lg shadow-primary-500/25 inline-flex items-center gap-3"
+                    disabled={submitting}
+                    className="px-8 py-4 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-violet-700 transition-all shadow-lg shadow-primary-500/25 inline-flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Send size={20} />
-                    Soumettre ma candidature
+                    {submitting ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
+                        Envoi en cours...
+                      </>
+                    ) : (
+                      <>
+                        <Send size={20} />
+                        Soumettre ma candidature
+                      </>
+                    )}
                   </button>
                 </>
               ) : (

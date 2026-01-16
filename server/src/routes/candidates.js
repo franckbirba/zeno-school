@@ -1,13 +1,32 @@
 import express from 'express';
 import Candidate from '../models/Candidate.js';
+import MessageTemplate from '../models/MessageTemplate.js';
+import IntegrationConfig from '../models/IntegrationConfig.js';
+import AppSettings from '../models/AppSettings.js';
 import { authenticateToken, requireRole, optionalAuth } from '../middleware/auth.js';
+import { replaceTemplateVariables } from '../utils/templateUtils.js';
 
 const router = express.Router();
 
-// GET all candidates (staff only)
-router.get('/', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
+// GET all candidates
+router.get('/', authenticateToken, async (req, res) => {
   try {
     const { stage, program, year, search } = req.query;
+    const userRole = req.user.role;
+
+    // Si c'est un candidat, ne retourner que ses propres données
+    if (userRole === 'candidate') {
+      const candidate = await Candidate.findOne({ email: req.user.email });
+      if (!candidate) {
+        return res.status(404).json({ error: 'Candidate not found' });
+      }
+      return res.json([candidate]); // Retourner un array pour cohérence avec l'interface
+    }
+
+    // Pour staff et admin, retourner tous les candidats avec filtres
+    if (!['admin', 'director', 'pedagogy', 'staff'].includes(userRole)) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
 
     const filter = {};
     if (stage) filter.stage = stage;
@@ -133,6 +152,229 @@ router.post('/:id/tests', authenticateToken, requireRole('admin', 'director', 'p
     res.json(candidate);
   } catch (error) {
     res.status(400).json({ error: error.message });
+  }
+});
+
+// POST update candidate after quiz completion (candidate portal)
+router.post('/quiz-completed', async (req, res) => {
+  try {
+    const { email, quizType, quizId, score, passed, resultId, timeSpent } = req.body;
+
+    // Trouver le candidat par email
+    const candidate = await Candidate.findOne({ email });
+
+    if (!candidate) {
+      return res.status(404).json({ error: 'Candidat non trouvé' });
+    }
+
+    // Ajouter le résultat du quiz
+    candidate.quizResults.push({
+      quizId,
+      completedAt: new Date(),
+      score,
+      passed,
+      timeSpent: timeSpent || 0,
+      data: { quizType, resultId }
+    });
+
+    // Mettre à jour le stage selon le type de test et le résultat
+    if (quizType === 'english') {
+      if (passed) {
+        // Anglais réussi -> passer au test technique
+        candidate.stage = 'tests_sent'; // En attente du test technique
+        candidate.englishLevel = score >= 90 ? 'advanced' : score >= 70 ? 'intermediate' : 'basic';
+      } else {
+        // Anglais échoué
+        candidate.stage = 'tests_failed';
+      }
+    } else if (quizType === 'technical') {
+      if (passed) {
+        // Test technique réussi -> passer à l'entretien
+        candidate.stage = 'tests_passed';
+      } else {
+        // Test technique échoué
+        candidate.stage = 'tests_failed';
+      }
+    }
+
+    await candidate.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Résultat enregistré',
+      candidate: {
+        id: candidate._id,
+        email: candidate.email,
+        stage: candidate.stage,
+      },
+    });
+  } catch (error) {
+    console.error('Error updating candidate after quiz:', error);
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// POST admission form submission (candidate portal)
+router.post('/admission-form', async (req, res) => {
+  try {
+    const candidateData = req.body;
+
+    // Check if candidate already exists with this email
+    let candidate = await Candidate.findOne({ email: candidateData.email });
+
+    if (candidate) {
+      // Update existing candidate with form data
+      Object.assign(candidate, {
+        firstName: candidateData.firstName,
+        lastName: candidateData.lastName,
+        preferredName: candidateData.preferredName,
+        dateOfBirth: candidateData.dateOfBirth,
+        birthPlace: candidateData.birthPlace,
+        nationality: candidateData.nationality,
+        gender: candidateData.gender,
+        age: candidateData.age,
+        phone: candidateData.phone,
+        address: candidateData.address,
+        city: candidateData.city,
+        country: candidateData.country,
+        bac: candidateData.bac,
+        higherEducation: candidateData.higherEducation,
+        allergies: candidateData.allergies,
+        sportsPreference: candidateData.sportsPreference,
+        program: candidateData.program,
+        financialGuardian: candidateData.financialGuardian,
+        legalGuardian: candidateData.legalGuardian,
+      });
+
+      // Stage reste "lead" après le formulaire
+      if (!candidate.stage || candidate.stage === 'new') {
+        candidate.stage = 'lead';
+      }
+    } else {
+      // Create new candidate
+      candidate = new Candidate({
+        ...candidateData,
+        stage: 'lead', // Lead après le formulaire
+        source: 'candidate_portal',
+        year: new Date().getFullYear(),
+      });
+    }
+
+    await candidate.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Formulaire enregistré avec succès',
+      candidate: {
+        id: candidate._id,
+        email: candidate.email,
+        stage: candidate.stage,
+      },
+    });
+  } catch (error) {
+    console.error('Error saving admission form:', error);
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// POST - Submit candidate application (with email notification)
+router.post('/:id/submit', authenticateToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Only the candidate can submit their own application
+    const candidate = await Candidate.findById(id);
+    if (!candidate) {
+      return res.status(404).json({ error: 'Candidat non trouvé' });
+    }
+
+    if (req.user.type === 'candidate' && req.user.id !== id) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
+
+    // Update candidate stage to "preregistered" (application submitted and complete)
+    candidate.stage = 'preregistered';
+    candidate.submittedAt = new Date();
+    await candidate.save();
+
+    // Send confirmation email via template
+    try {
+      // Get template ID from settings
+      const settings = await AppSettings.findOne({ key: 'default' });
+      const templateId = settings?.admission?.submissionEmailTemplateId;
+
+      if (!templateId) {
+        console.warn('[Candidate Submit] No submission email template configured in settings');
+      } else {
+        // Get the email template
+        const template = await MessageTemplate.findById(templateId);
+
+        if (!template || !template.active) {
+          console.warn('[Candidate Submit] Email template not found or inactive');
+        } else {
+        // Get Resend config
+        const resendConfig = await IntegrationConfig.findOne({ key: 'resend', active: true });
+
+        if (!resendConfig || !resendConfig.configured) {
+          console.warn('[Candidate Submit] Resend is not configured');
+        } else {
+          const { apiKey, fromName } = resendConfig.config;
+
+          // Use admission-specific email if configured, otherwise fall back to global fromEmail
+          const fromEmail = settings?.admission?.resendFromEmail || resendConfig.config.fromEmail;
+
+          // Replace template variables using universal template utility
+          // This supports ALL candidate fields including nested objects like bac.year, legalGuardian.name, etc.
+          const subject = replaceTemplateVariables(template.subject, candidate);
+          const body = replaceTemplateVariables(template.body, candidate);
+
+          // Send email via Resend
+          const response = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${apiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              from: fromName ? `${fromName} <${fromEmail}>` : fromEmail,
+              to: [candidate.email],
+              subject,
+              html: body,
+              tags: [
+                { name: 'type', value: 'candidate_submission' },
+                { name: 'candidate_id', value: candidate._id.toString() },
+              ],
+            }),
+          });
+
+          if (response.ok) {
+            const emailData = await response.json();
+            console.log(`[Candidate Submit] Email sent successfully to ${candidate.email}, ID: ${emailData.id}`);
+          } else {
+            const error = await response.json();
+            console.error('[Candidate Submit] Failed to send email:', error);
+          }
+        }
+        }
+      }
+    } catch (emailError) {
+      console.error('[Candidate Submit] Email sending error:', emailError);
+      // Don't fail the whole request if email fails
+    }
+
+    res.json({
+      success: true,
+      message: 'Candidature soumise avec succès',
+      candidate: {
+        id: candidate._id,
+        stage: candidate.stage,
+        submittedAt: candidate.submittedAt,
+      },
+    });
+
+  } catch (error) {
+    console.error('[Candidate Submit] Error:', error);
+    res.status(500).json({ error: error.message });
   }
 });
 
