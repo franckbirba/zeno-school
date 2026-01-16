@@ -3,6 +3,7 @@ import multer from 'multer';
 import Student from '../models/Student.js';
 import Candidate from '../models/Candidate.js';
 import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { uploadToMinio, getPresignedUrl } from '../config/minio.js';
 
 const router = express.Router();
 
@@ -53,9 +54,9 @@ router.post('/candidate/:candidateId/upload', upload.single('file'), async (req,
       return res.status(404).json({ error: 'Candidat non trouvé' });
     }
 
-    // Simuler upload S3 (à implémenter avec AWS SDK)
-    const s3Key = `candidates/${candidateId}/${type}/${Date.now()}_${file.originalname}`;
-    const url = `/uploads/${s3Key}`; // URL temporaire
+    // Upload vers MinIO - un seul dossier par personne (peu importe candidat ou étudiant)
+    const s3Key = `persons/${candidateId}/${type}/${Date.now()}_${file.originalname}`;
+    const url = await uploadToMinio(file.buffer, s3Key, file.mimetype);
 
     // Ajouter le document
     candidate.documents.push({
@@ -112,9 +113,9 @@ router.post('/student/:studentId/upload', upload.single('file'), async (req, res
       return res.status(404).json({ error: 'Étudiant non trouvé' });
     }
 
-    // Simuler upload S3
-    const s3Key = `students/${studentId}/${type}/${Date.now()}_${file.originalname}`;
-    const url = `/uploads/${s3Key}`;
+    // Upload vers MinIO - un seul dossier par personne (peu importe candidat ou étudiant)
+    const s3Key = `persons/${studentId}/${type}/${Date.now()}_${file.originalname}`;
+    const url = await uploadToMinio(file.buffer, s3Key, file.mimetype);
 
     // Ajouter le document
     student.documents.push({
@@ -274,6 +275,80 @@ router.get('/pending', requireRole('admin', 'director', 'pedagogy', 'staff'), as
   } catch (error) {
     console.error('[Documents] Get pending error:', error);
     res.status(500).json({ error: 'Erreur lors de la récupération des documents' });
+  }
+});
+
+/**
+ * Obtenir une URL signée pour voir un document (candidat)
+ * GET /api/documents/candidate/:candidateId/:documentId/view
+ */
+router.get('/candidate/:candidateId/:documentId/view', async (req, res) => {
+  try {
+    const { candidateId, documentId } = req.params;
+
+    // Candidates can only view their own documents
+    if (req.user.type === 'candidate' && req.user.id !== candidateId) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
+
+    const candidate = await Candidate.findById(candidateId);
+    if (!candidate) {
+      return res.status(404).json({ error: 'Candidat non trouvé' });
+    }
+
+    const doc = candidate.documents.id(documentId);
+    if (!doc) {
+      return res.status(404).json({ error: 'Document non trouvé' });
+    }
+
+    // Générer URL signée valide 1 heure
+    const signedUrl = await getPresignedUrl(doc.s3Key, 3600);
+
+    res.json({
+      success: true,
+      url: signedUrl,
+    });
+
+  } catch (error) {
+    console.error('[Documents] Get view URL error:', error);
+    res.status(500).json({ error: 'Erreur lors de la génération de l\'URL' });
+  }
+});
+
+/**
+ * Obtenir une URL signée pour voir un document (étudiant)
+ * GET /api/documents/student/:studentId/:documentId/view
+ */
+router.get('/student/:studentId/:documentId/view', async (req, res) => {
+  try {
+    const { studentId, documentId } = req.params;
+
+    // Students can only view their own documents
+    if (req.user.role === 'student' && req.user.id !== studentId) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
+
+    const student = await Student.findById(studentId);
+    if (!student) {
+      return res.status(404).json({ error: 'Étudiant non trouvé' });
+    }
+
+    const doc = student.documents.id(documentId);
+    if (!doc) {
+      return res.status(404).json({ error: 'Document non trouvé' });
+    }
+
+    // Générer URL signée valide 1 heure
+    const signedUrl = await getPresignedUrl(doc.s3Key, 3600);
+
+    res.json({
+      success: true,
+      url: signedUrl,
+    });
+
+  } catch (error) {
+    console.error('[Documents] Get view URL error:', error);
+    res.status(500).json({ error: 'Erreur lors de la génération de l\'URL' });
   }
 });
 
