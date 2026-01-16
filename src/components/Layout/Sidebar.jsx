@@ -5,7 +5,7 @@ import {
   ChevronDown, ChevronRight, UserCircle, Heart, Package,
   Users2, Network, BarChart3, LogOut, Zap, UserCheck, CalendarClock,
   GanttChartSquare, Target, FileEdit, Plug, FileText, MessageSquare, Mail,
-  Trophy, UserCog, Database, CheckCircle, Cpu
+  Trophy, UserCog, Database, CheckCircle, Cpu, ClipboardList
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 
@@ -44,6 +44,7 @@ const MODULES = [
     color: 'green',
     children: [
       { id: 'admissions', label: 'Pipeline Admissions', icon: UserCircle },
+      { id: 'quiz-management', label: 'QCM & Tests', icon: ClipboardList },
       { id: 'templates', label: 'Templates Messages', icon: MessageSquare },
     ]
   },

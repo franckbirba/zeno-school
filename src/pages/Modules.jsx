@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
+import { useAuthStore } from '../store/authStore';
 import { useMoodleStore } from '../store/moodleStore';
 import { MoodleService } from '../services/moodleService';
 import {
@@ -1826,6 +1827,11 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
 
 // AddCursusModal Component
 function AddCursusModal({ editCursus, onClose, onSave }) {
+  console.log('🎯 AddCursusModal mounted');
+  const { token } = useAuthStore();
+  const [quizzes, setQuizzes] = useState([]);
+  console.log('📝 Initial state - token:', token ? 'present' : 'missing', 'quizzes:', quizzes.length);
+
   const CURSUS_COLORS = [
     { id: 'blue', label: 'Bleu', class: 'bg-blue-500' },
     { id: 'green', label: 'Vert', class: 'bg-green-500' },
@@ -1845,17 +1851,49 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
     { icon: FolderTree, iconName: 'FolderTree', label: 'Dossier' },
   ];
 
-  const [formData, setFormData] = useState(editCursus || {
-    name: '',
-    description: '',
-    duration: '',
-    level: 'Foundation',
-    color: 'bg-blue-500',
-    icon: 'Code',
-    structure: null, // NEW: Epitech curriculum structure
-    importedFrom: '', // NEW: Source of import
-    importedAt: null, // NEW: Import timestamp
+  const [formData, setFormData] = useState({
+    name: editCursus?.name || '',
+    description: editCursus?.description || '',
+    duration: editCursus?.duration || '',
+    level: editCursus?.level || 'Foundation',
+    color: editCursus?.color || 'bg-blue-500',
+    icon: editCursus?.icon || 'Code',
+    admissionQuizId: editCursus?.admissionQuizId?._id || editCursus?.admissionQuizId || '', // Admission technical quiz
+    structure: editCursus?.structure || null, // NEW: Epitech curriculum structure
+    importedFrom: editCursus?.importedFrom || '', // NEW: Source of import
+    importedAt: editCursus?.importedAt || null, // NEW: Import timestamp
   });
+
+  // Load quizzes when token is available
+  useEffect(() => {
+    if (token) {
+      loadQuizzes();
+    }
+  }, [token]);
+
+  const loadQuizzes = async () => {
+    try {
+      console.log('🔄 Loading quizzes with token:', token ? 'present' : 'missing');
+      const response = await fetch('http://localhost:3001/api/quizzes', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      console.log('📡 Quiz response status:', response.status);
+      if (response.ok) {
+        const data = await response.json();
+        console.log('✅ Quizzes loaded:', data.length, 'quizzes');
+        console.log('Quiz data:', data);
+        setQuizzes(data);
+      } else {
+        console.error('❌ Failed to load quizzes:', response.status, response.statusText);
+        const errorData = await response.json();
+        console.error('Error details:', errorData);
+      }
+    } catch (error) {
+      console.error('Error loading quizzes:', error);
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -1927,6 +1965,42 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
                 <option value="Postgraduate">Postgraduate</option>
               </select>
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Quiz technique d'admission</label>
+            <select
+              value={formData.admissionQuizId || ''}
+              onChange={(e) => setFormData({...formData, admissionQuizId: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="">Aucun quiz</option>
+              {quizzes.map(quiz => (
+                <option key={quiz._id} value={quiz._id}>
+                  {quiz.name} ({quiz.questions?.length || 0} questions)
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-gray-500 mt-1">
+              Quiz technique présenté aux candidats après le test d'anglais
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Diplôme requis pour l'admission</label>
+            <select
+              value={formData.requiredDiploma || ''}
+              onChange={(e) => setFormData({...formData, requiredDiploma: e.target.value})}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            >
+              <option value="">Aucun (carte d'identité uniquement)</option>
+              <option value="bac">Baccalauréat</option>
+              <option value="bachelor">Bachelor / Licence</option>
+              <option value="master">Master</option>
+            </select>
+            <p className="text-xs text-gray-500 mt-1">
+              Document académique requis à l'étape administrative du portail candidat
+            </p>
           </div>
 
           <div>
@@ -2215,7 +2289,7 @@ export default function Modules() {
 
   const handleAddOrUpdateCursus = (cursusData) => {
     if (editCursus) {
-      updateCursus(editCursus.id, cursusData);
+      updateCursus(editCursus._id, cursusData);
     } else {
       addCursus(cursusData);
     }

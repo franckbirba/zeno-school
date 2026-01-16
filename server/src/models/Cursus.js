@@ -32,6 +32,17 @@ const cursusSchema = new mongoose.Schema({
     enum: ['active', 'inactive', 'archived'],
     default: 'active'
   },
+  // Admission technical quiz for this cursus
+  admissionQuizId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Quiz',
+  },
+  // Required diploma for admission (null = no diploma required, just ID card)
+  requiredDiploma: {
+    type: String,
+    enum: [null, 'bac', 'bachelor', 'master'],
+    default: null,
+  },
   // Epitech curriculum structure
   structure: {
     type: mongoose.Schema.Types.Mixed, // Stores { bachelor: { year1: [...modules], year2: [...] }, master: { ... } }

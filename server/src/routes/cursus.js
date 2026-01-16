@@ -4,7 +4,20 @@ import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// All cursus routes require authentication and staff roles
+// Public route: GET active cursus for admission form (no auth required)
+router.get('/public', async (req, res) => {
+  try {
+    const cursus = await Cursus.find({ status: 'active' })
+      .select('name description duration level admissionQuizId requiredDiploma')
+      .populate('admissionQuizId', 'name description duration passingScore')
+      .sort({ name: 1 });
+    res.json(cursus);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// All other cursus routes require authentication and staff roles
 router.use(authenticateToken);
 router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
 
@@ -16,7 +29,9 @@ router.get('/', async (req, res) => {
     const filter = {};
     if (status) filter.status = status;
 
-    const cursus = await Cursus.find(filter).sort({ createdAt: -1 });
+    const cursus = await Cursus.find(filter)
+      .populate('admissionQuizId', 'name description duration passingScore')
+      .sort({ createdAt: -1 });
     res.json(cursus);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -26,7 +41,8 @@ router.get('/', async (req, res) => {
 // GET cursus by ID
 router.get('/:id', async (req, res) => {
   try {
-    const cursus = await Cursus.findById(req.params.id);
+    const cursus = await Cursus.findById(req.params.id)
+      .populate('admissionQuizId', 'name description duration passingScore');
     if (!cursus) {
       return res.status(404).json({ error: 'Cursus not found' });
     }
