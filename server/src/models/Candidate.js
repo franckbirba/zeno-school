@@ -227,6 +227,15 @@ const candidateSchema = new mongoose.Schema({
     submission: { type: Boolean, default: false },
   },
 
+  // Interview invitation tracking
+  interviewSlotsAvailable: {
+    type: Boolean,
+    default: false,
+  },
+  interviewInvitedAt: Date,
+  interviewInvitedBy: String,
+  interviewSessionId: String,
+
   // Form responses tracking
   formResponses: [{
     formId: String,

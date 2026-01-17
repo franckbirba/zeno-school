@@ -5,12 +5,12 @@ import { useAuthStore } from '../store/authStore';
 import { useAppStore } from '../store/appStore';
 import PaymentTracker from '../components/PaymentTracker';
 import CSVCandidateImport from '../components/CSVCandidateImport';
-import CandidateTestsView from '../components/CandidateTestsView';
 import TestRemindersButton from '../components/TestRemindersButton';
 import SendTestModal from '../components/SendTestModal';
 import BulkSendTestModal from '../components/BulkSendTestModal';
 import SendContractModal from '../components/SendContractModal';
 import SendEmailModal from '../components/SendEmailModal';
+import SessionInvitationModal from '../components/SessionInvitationModal';
 import PipelineColumn from '../components/PipelineColumn';
 import CandidateCard from '../components/CandidateCard';
 import { ACTION_TYPES, TRIGGER_TYPES, CONTEXT_VARIABLES } from '../services/automations';
@@ -85,23 +85,8 @@ const getPipelineConfig = (getStatusInfo) => [
     color: 'bg-indigo-500',
     lightColor: 'bg-indigo-50',
     textColor: 'text-indigo-700',
-    actions: ['send_tests', 'whatsapp', 'email']
-  },
-  {
-    id: ADMISSION_STATUS.TESTS_SENT,
-    ...getStatusInfo(ADMISSION_STATUS.TESTS_SENT),
-    color: 'bg-purple-500',
-    lightColor: 'bg-purple-50',
-    textColor: 'text-purple-700',
-    actions: ['remind', 'whatsapp']
-  },
-  {
-    id: ADMISSION_STATUS.TESTS_PASSED,
-    ...getStatusInfo(ADMISSION_STATUS.TESTS_PASSED),
-    color: 'bg-violet-500',
-    lightColor: 'bg-violet-50',
-    textColor: 'text-violet-700',
-    actions: ['schedule_interview', 'whatsapp']
+    description: 'Tests passés, en attente d\'entretien',
+    actions: ['invite_interview', 'whatsapp', 'email']
   },
   {
     id: 'tests_failed',
@@ -167,9 +152,25 @@ const STAGE_COLORS = [
 
 
 function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, onScheduleInterview, onSendContract, onSendWhatsApp }) {
+  const { token } = useAuthStore();
   const [isEditing, setIsEditing] = useState(false);
   const [editedCandidate, setEditedCandidate] = useState(candidate);
+  const [currentCandidate, setCurrentCandidate] = useState(candidate);
   const [activeTab, setActiveTab] = useState('info');
+
+  // Fonction pour rafraîchir les données du candidat
+  const refreshCandidate = async () => {
+    try {
+      const response = await fetch(`http://localhost:3001/api/candidates/${candidate._id || candidate.id}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await response.json();
+      setCurrentCandidate(data);
+      setEditedCandidate(data);
+    } catch (error) {
+      console.error('Error refreshing candidate:', error);
+    }
+  };
 
   // Hook de traduction pour obtenir les infos du statut
   const { getStatusInfo } = useTranslation();
@@ -265,10 +266,10 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
             />
           )}
           {activeTab === 'tests' && (
-            <CandidateTestsView candidate={candidate} />
+            <TestsTab candidate={currentCandidate} />
           )}
           {activeTab === 'interviews' && (
-            <InterviewsTab candidate={candidate} onSchedule={onScheduleInterview} />
+            <InterviewsTab candidate={currentCandidate} onSchedule={onScheduleInterview} onRefresh={refreshCandidate} />
           )}
           {activeTab === 'contracts' && (
             <ContractsTab candidate={candidate} onSend={onSendContract} />
@@ -535,87 +536,273 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
   );
 }
 
-function TestsTab({ candidate, onSendTest }) {
-  const { onlineTests, syncTestResults } = useAdmissionsStore();
-  const candidateTests = onlineTests.filter(t => t.candidateId === candidate.id);
+function TestsTab({ candidate, onInviteToInterview }) {
+  const { token } = useAuthStore();
+  const [testResults, setTestResults] = useState([]);
+  const [loadingTests, setLoadingTests] = useState(true);
+  const [selectedResult, setSelectedResult] = useState(null);
+  const [detailedResult, setDetailedResult] = useState(null);
+  const [showInviteModal, setShowInviteModal] = useState(false);
 
-  const handleSendMoodle = () => {
-    const courseId = prompt('ID du cours Moodle:');
-    const quizId = prompt('ID du quiz Moodle:');
-    if (courseId && quizId) {
-      onSendTest(candidate.id, 'moodle', { courseId, quizId });
+  useEffect(() => {
+    fetchTestResults();
+  }, [candidate]);
+
+  const fetchTestResults = async () => {
+    try {
+      setLoadingTests(true);
+      const candidateIdParam = candidate._id || candidate.id;
+      const response = await fetch(`http://localhost:3001/api/tests/results?candidateId=${candidateIdParam}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await response.json();
+      setTestResults(data);
+    } catch (error) {
+      console.error('Error fetching test results:', error);
+    } finally {
+      setLoadingTests(false);
     }
   };
 
-  const handleSendCoderbyte = () => {
-    const assessmentId = prompt('ID de l\'assessment Coderbyte:');
-    if (assessmentId) {
-      onSendTest(candidate.id, 'coderbyte', { assessmentId });
+  const handleViewDetails = async (result) => {
+    try {
+      const response = await fetch(`http://localhost:3001/api/tests/results/${result._id}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await response.json();
+      setDetailedResult(data);
+      setSelectedResult(result);
+    } catch (error) {
+      console.error('Error fetching detailed result:', error);
+      alert('Erreur lors du chargement des détails du test');
     }
+  };
+
+  const getScoreColor = (score) => {
+    if (score >= 90) return 'text-emerald-600 bg-emerald-50';
+    if (score >= 75) return 'text-blue-600 bg-blue-50';
+    if (score >= 60) return 'text-amber-600 bg-amber-50';
+    return 'text-red-600 bg-red-50';
+  };
+
+  const getGradeLetter = (score) => {
+    if (score >= 90) return 'A';
+    if (score >= 80) return 'B';
+    if (score >= 70) return 'C';
+    if (score >= 60) return 'D';
+    return 'F';
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-3">
-        <button
-          onClick={handleSendMoodle}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-        >
-          <GraduationCap className="w-4 h-4" />
-          Envoyer test Moodle
-        </button>
-        <button
-          onClick={handleSendCoderbyte}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
-        >
-          <Code className="w-4 h-4" />
-          Envoyer test Coderbyte
-        </button>
-      </div>
+      {loadingTests ? (
+        <div className="text-center py-8 text-gray-500">
+          <RefreshCw className="w-8 h-8 mx-auto mb-3 animate-spin" />
+          <p>Chargement des résultats...</p>
+        </div>
+      ) : testResults.length === 0 ? (
+        <div className="text-center py-8 text-gray-500">
+          <Code className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+          <p>Aucun test passé</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {testResults.map((result) => (
+            <div key={result._id} className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-md transition-shadow">
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm font-semibold">
+                      {result.quiz?.name || 'Test'}
+                    </span>
+                    <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                      result.passed ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                    }`}>
+                      {result.passed ? '✓ Réussi' : '✗ Échoué'}
+                    </span>
+                    {result.flagged && (
+                      <span className="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs font-semibold">
+                        ⚠ Signalé
+                      </span>
+                    )}
+                  </div>
 
-      <div className="space-y-3">
-        {candidateTests.map(test => (
-          <div key={test.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-3">
-                <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-semibold">
-                  {test.platform}
-                </span>
-                <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                  test.status === 'completed' ? 'bg-green-100 text-green-700' :
-                  test.status === 'in_progress' ? 'bg-yellow-100 text-yellow-700' :
-                  'bg-gray-100 text-gray-700'
-                }`}>
-                  {test.status}
-                </span>
+                  <div className="grid grid-cols-4 gap-4 mb-3">
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">Score</p>
+                      <p className={`text-2xl font-bold ${getScoreColor(result.score).split(' ')[0]}`}>
+                        {result.score}%
+                      </p>
+                      <p className="text-xs text-gray-400">Note: {getGradeLetter(result.score)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">Bonnes réponses</p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        {result.correctAnswers || 0}/{result.totalQuestions || 0}
+                      </p>
+                      {result.totalQuestions === 0 && (
+                        <p className="text-xs text-orange-600">Aucune réponse</p>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">Temps passé</p>
+                      <p className="text-lg font-semibold text-gray-900">
+                        {Math.floor(result.timeSpent / 60)}min {result.timeSpent % 60}s
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">Date</p>
+                      <p className="text-sm font-medium text-gray-900">
+                        {new Date(result.completedAt).toLocaleDateString('fr-FR', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric'
+                        })}
+                      </p>
+                      <p className="text-xs text-gray-400">
+                        {new Date(result.completedAt).toLocaleTimeString('fr-FR', {
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </p>
+                    </div>
+                  </div>
+
+                  {result.categoryBreakdown && result.categoryBreakdown.length > 0 && (
+                    <div className="mb-3">
+                      <p className="text-xs text-gray-500 mb-2">Performance par catégorie</p>
+                      <div className="flex flex-wrap gap-2">
+                        {result.categoryBreakdown.map((cat) => (
+                          <div key={cat.category} className="bg-gray-50 px-3 py-1.5 rounded-lg">
+                            <p className="text-xs font-medium text-gray-700">{cat.category}</p>
+                            <p className="text-sm font-semibold text-gray-900">
+                              {cat.correct}/{cat.total} ({cat.percentage}%)
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {result.suspiciousActivityCount > 0 && (
+                    <div className="flex items-center gap-2 text-xs text-orange-700 bg-orange-50 px-3 py-2 rounded">
+                      <AlertCircle size={14} />
+                      <span>{result.suspiciousActivityCount} activité(s) suspecte(s) détectée(s)</span>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  onClick={() => handleViewDetails(result)}
+                  className="ml-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium flex items-center gap-2"
+                >
+                  <Eye size={16} />
+                  Voir détails
+                </button>
               </div>
-              {test.score && (
-                <span className="text-lg font-bold text-indigo-600">{test.score}%</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Modal détails du test */}
+      {selectedResult && detailedResult && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white border-b border-gray-100 p-6 flex items-center justify-between">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">{detailedResult.quiz?.name}</h3>
+                <p className="text-sm text-gray-500 mt-1">
+                  {candidate.firstName} {candidate.lastName} - {new Date(detailedResult.completedAt).toLocaleDateString('fr-FR')}
+                </p>
+              </div>
+              <button onClick={() => { setSelectedResult(null); setDetailedResult(null); }} className="p-2 hover:bg-gray-100 rounded-lg">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-6">
+              {/* Résumé global */}
+              <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-6">
+                <div className="grid grid-cols-4 gap-6">
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 mb-2">Score final</p>
+                    <p className={`text-4xl font-bold ${getScoreColor(detailedResult.score).split(' ')[0]}`}>
+                      {detailedResult.score}%
+                    </p>
+                    <p className="text-sm text-gray-500 mt-1">Note: {getGradeLetter(detailedResult.score)}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 mb-2">Réussite</p>
+                    <p className={`text-2xl font-bold ${detailedResult.passed ? 'text-green-600' : 'text-red-600'}`}>
+                      {detailedResult.passed ? '✓ Réussi' : '✗ Échoué'}
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 mb-2">Bonnes réponses</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {detailedResult.correctAnswers}/{detailedResult.totalQuestions}
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm text-gray-600 mb-2">Temps</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {Math.floor(detailedResult.timeSpent / 60)}min
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Liste des questions et réponses */}
+              {detailedResult.answers && detailedResult.answers.length > 0 && (
+                <div>
+                  <h4 className="text-lg font-bold text-gray-900 mb-4">Réponses détaillées</h4>
+                  <div className="space-y-4">
+                    {detailedResult.answers.map((answer, index) => (
+                      <div key={index} className={`border rounded-lg p-4 ${
+                        answer.isCorrect ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'
+                      }`}>
+                        <div className="flex items-start justify-between mb-2">
+                          <h5 className="font-semibold text-gray-900">Question {index + 1}</h5>
+                          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                            answer.isCorrect ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'
+                          }`}>
+                            {answer.isCorrect ? '✓ Correct' : '✗ Incorrect'} ({answer.points} pts)
+                          </span>
+                        </div>
+                        {answer.question?.text && (
+                          <p className="text-sm text-gray-700 mb-3">{answer.question.text}</p>
+                        )}
+                        <div className="space-y-2">
+                          {answer.question?.choices?.map((choice) => {
+                            const isSelected = answer.selectedChoices?.includes(choice._id.toString());
+                            const isCorrect = choice.isCorrect;
+                            return (
+                              <div key={choice._id} className={`px-3 py-2 rounded-lg text-sm ${
+                                isSelected && isCorrect ? 'bg-green-100 border border-green-300' :
+                                isSelected && !isCorrect ? 'bg-red-100 border border-red-300' :
+                                !isSelected && isCorrect ? 'bg-blue-50 border border-blue-200' :
+                                'bg-white border border-gray-200'
+                              }`}>
+                                <span className="font-medium">
+                                  {isSelected && '→ '}
+                                  {isCorrect && !isSelected && '✓ '}
+                                  {choice.text}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
-            <p className="text-sm text-gray-600">Envoyé le {new Date(test.sentAt).toLocaleDateString('fr-FR')}</p>
-            {test.testUrl && (
-              <a href={test.testUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-600 hover:underline mt-2 inline-block">
-                Ouvrir le test
-              </a>
-            )}
-            <button
-              onClick={() => syncTestResults(test.id)}
-              className="ml-4 text-sm text-gray-600 hover:text-gray-900"
-            >
-              <RefreshCw className="w-3 h-3 inline mr-1" />
-              Sync résultat
-            </button>
           </div>
-        ))}
+        </div>
+      )}
 
-        {candidateTests.length === 0 && (
-          <div className="text-center py-8 text-gray-500">
-            <Code className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-            <p>Aucun test envoyé</p>
-          </div>
-        )}
-      </div>
     </div>
   );
 }
@@ -786,133 +973,361 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
   );
 }
 
-function InterviewsTab({ candidate, onSchedule }) {
+function InterviewsTab({ candidate, onSchedule, onRefresh }) {
+  const { token } = useAuthStore();
   const { interviews } = useAdmissionsStore();
   const candidateInterviews = interviews.filter(i => i.candidateId === candidate.id);
-  const [showScheduler, setShowScheduler] = useState(false);
-
-  // Debug: afficher les valeurs pour comprendre
-  console.log('[InterviewsTab] Candidate data:', {
-    stage: candidate.stage,
-    status: candidate.status,
-    decision: candidate.decision,
-    interviewLink: candidate.interviewLink,
-    testDate: candidate.testDate
+  const [interviewSlots, setInterviewSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(true);
+  const [editingNotes, setEditingNotes] = useState(null); // ID du slot en cours d'édition
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [sessionInfo, setSessionInfo] = useState(null); // Info de la session d'invitation
+  const [notesForm, setNotesForm] = useState({
+    motivation: '',
+    technicalLevel: '',
+    softSkills: '',
+    decision: '',
+    comments: ''
   });
 
-  // Vérifier si le candidat est refusé ou inscrit (statuts finaux)
-  const isRejected = (candidate.stage || candidate.status) === 'rejected' ||
-                     candidate.decision === 'Non admis' ||
-                     candidate.decision === 'Perdu';
-  const isEnrolled = (candidate.stage || candidate.status) === 'enrolled' ||
-                     candidate.decision === 'Inscrit';
-  const hasInterviewLink = candidate.interviewLink;
-  const hasTestDate = candidate.testDate;
+  // Fetch candidate's interview slots
+  useEffect(() => {
+    const fetchInterviewSlots = async () => {
+      if (!candidate._id && !candidate.id) return;
+
+      try {
+        setLoadingSlots(true);
+        const candidateIdParam = candidate._id || candidate.id;
+        const response = await fetch(`http://localhost:3001/api/interview-slots?candidateId=${candidateIdParam}`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+        const data = await response.json();
+        if (data.success) {
+          setInterviewSlots(data.slots);
+        }
+      } catch (error) {
+        console.error('Error fetching interview slots:', error);
+      } finally {
+        setLoadingSlots(false);
+      }
+    };
+
+    if (token) {
+      fetchInterviewSlots();
+    }
+  }, [candidate, token]);
+
+  // Fetch session info if candidate was invited
+  useEffect(() => {
+    const fetchSessionInfo = async () => {
+      if (!candidate.interviewSessionId || !token) return;
+
+      try {
+        const response = await fetch(`http://localhost:3001/api/interview-sessions/${candidate.interviewSessionId}`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+        const data = await response.json();
+        if (data.success) {
+          setSessionInfo(data.session);
+        }
+      } catch (error) {
+        console.error('Error fetching session info:', error);
+      }
+    };
+
+    fetchSessionInfo();
+  }, [candidate.interviewSessionId, token]);
+
+  const handleSaveNotes = async (slotId) => {
+    try {
+      const response = await fetch(`http://localhost:3001/api/interview-slots/${slotId}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          interviewNotes: notesForm,
+          status: 'completed'
+        }),
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        alert('✅ Notes enregistrées avec succès');
+        setEditingNotes(null);
+        // Refresh slots
+        const refreshResponse = await fetch(`http://localhost:3001/api/interview-slots?candidateId=${candidate._id || candidate.id}`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+        const refreshData = await refreshResponse.json();
+        if (refreshData.success) {
+          setInterviewSlots(refreshData.slots);
+        }
+      } else {
+        alert(`❌ Erreur: ${data.error}`);
+      }
+    } catch (error) {
+      console.error('Error saving notes:', error);
+      alert('Erreur lors de l\'enregistrement des notes');
+    }
+  };
+
+  const startEditing = (slot) => {
+    setEditingNotes(slot._id);
+    setNotesForm(slot.interviewNotes || {
+      motivation: '',
+      technicalLevel: '',
+      softSkills: '',
+      decision: '',
+      comments: ''
+    });
+  };
 
   return (
     <div className="space-y-6">
-      {/* Informations Airtable - Affichées pour tous les candidats */}
-      {(hasTestDate || hasInterviewLink) && (
-        <div className={`rounded-lg p-4 border ${isRejected ? 'bg-red-50 border-red-200' : 'bg-blue-50 border-blue-200'}`}>
-          {isRejected && (
-            <div className="flex items-center gap-2 mb-4">
-              <AlertCircle className="w-5 h-5 text-red-600" />
-              <h4 className="font-semibold text-red-900">Candidat refusé</h4>
-            </div>
-          )}
-
-          <div className="space-y-3">
-            {/* Date du test si disponible */}
-            {hasTestDate && (
-              <div className="bg-white rounded-lg p-3 border">
-                <p className="text-xs text-gray-600 mb-1">Date du test passé</p>
-                <p className="text-sm font-medium text-gray-900">
-                  {new Date(candidate.testDate).toLocaleDateString('fr-FR', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                  })}
-                </p>
+      {/* Créneaux d'entretien réservés */}
+      {loadingSlots ? (
+        <div className="text-center py-8">
+          <div className="animate-spin w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full mx-auto"></div>
+          <p className="text-gray-500 mt-2">Chargement...</p>
+        </div>
+      ) : interviewSlots.length > 0 ? (
+        <div className="space-y-4">
+          {interviewSlots.map(slot => (
+            <div key={slot._id} className="bg-white rounded-lg p-4 border border-gray-200">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h4 className="font-semibold text-gray-900">{slot.title}</h4>
+                  <p className="text-sm text-gray-600">
+                    {new Date(slot.date).toLocaleDateString('fr-FR')} à {slot.startTime} - {slot.endTime}
+                  </p>
+                  <p className="text-xs text-gray-500">{slot.location}</p>
+                </div>
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  slot.status === 'booked' ? 'bg-blue-100 text-blue-700' :
+                  slot.status === 'completed' ? 'bg-green-100 text-green-700' :
+                  'bg-gray-100 text-gray-700'
+                }`}>
+                  {slot.status === 'booked' ? 'Planifié' :
+                   slot.status === 'completed' ? 'Effectué' : slot.status}
+                </span>
               </div>
-            )}
 
-            {/* Lien vers le formulaire d'entretien si disponible */}
-            {hasInterviewLink && (
-              <div>
-                <p className="text-sm text-gray-700 mb-2">
-                  Formulaire d'entretien rempli par le pédagogue :
-                </p>
-                <a
-                  href={candidate.interviewLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-2 px-4 py-2 text-white rounded-lg transition-colors ${
-                    isRejected ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
-                  }`}
+              {/* Formulaire de saisie des notes */}
+              {editingNotes === slot._id ? (
+                <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                  <h5 className="font-semibold text-gray-900">Saisie des notes d'entretien</h5>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Motivation</label>
+                    <textarea
+                      value={notesForm.motivation}
+                      onChange={(e) => setNotesForm({...notesForm, motivation: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      rows={2}
+                      placeholder="Niveau de motivation du candidat..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Niveau technique</label>
+                    <textarea
+                      value={notesForm.technicalLevel}
+                      onChange={(e) => setNotesForm({...notesForm, technicalLevel: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      rows={2}
+                      placeholder="Compétences techniques observées..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Soft Skills</label>
+                    <textarea
+                      value={notesForm.softSkills}
+                      onChange={(e) => setNotesForm({...notesForm, softSkills: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      rows={2}
+                      placeholder="Communication, esprit d'équipe..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Décision</label>
+                    <select
+                      value={notesForm.decision}
+                      onChange={(e) => setNotesForm({...notesForm, decision: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                    >
+                      <option value="">Sélectionner...</option>
+                      <option value="accepted">Accepté</option>
+                      <option value="rejected">Refusé</option>
+                      <option value="pending">En attente</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Commentaires</label>
+                    <textarea
+                      value={notesForm.comments}
+                      onChange={(e) => setNotesForm({...notesForm, comments: e.target.value})}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      rows={3}
+                      placeholder="Remarques supplémentaires..."
+                    />
+                  </div>
+
+                  <div className="flex gap-2 pt-2">
+                    <button
+                      onClick={() => handleSaveNotes(slot._id)}
+                      className="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+                    >
+                      Enregistrer
+                    </button>
+                    <button
+                      onClick={() => setEditingNotes(null)}
+                      className="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                    >
+                      Annuler
+                    </button>
+                  </div>
+                </div>
+              ) : slot.interviewNotes ? (
+                <div className="bg-gray-50 rounded-lg p-4 space-y-2">
+                  <h5 className="font-semibold text-gray-900">Notes d'entretien</h5>
+                  {slot.interviewNotes.motivation && (
+                    <div>
+                      <p className="text-xs font-medium text-gray-600">Motivation</p>
+                      <p className="text-sm text-gray-900">{slot.interviewNotes.motivation}</p>
+                    </div>
+                  )}
+                  {slot.interviewNotes.technicalLevel && (
+                    <div>
+                      <p className="text-xs font-medium text-gray-600">Niveau technique</p>
+                      <p className="text-sm text-gray-900">{slot.interviewNotes.technicalLevel}</p>
+                    </div>
+                  )}
+                  {slot.interviewNotes.softSkills && (
+                    <div>
+                      <p className="text-xs font-medium text-gray-600">Soft Skills</p>
+                      <p className="text-sm text-gray-900">{slot.interviewNotes.softSkills}</p>
+                    </div>
+                  )}
+                  {slot.interviewNotes.decision && (
+                    <div>
+                      <p className="text-xs font-medium text-gray-600">Décision</p>
+                      <span className={`inline-block px-2 py-1 rounded text-xs font-semibold ${
+                        slot.interviewNotes.decision === 'accepted' ? 'bg-green-100 text-green-700' :
+                        slot.interviewNotes.decision === 'rejected' ? 'bg-red-100 text-red-700' :
+                        'bg-yellow-100 text-yellow-700'
+                      }`}>
+                        {slot.interviewNotes.decision === 'accepted' ? 'Accepté' :
+                         slot.interviewNotes.decision === 'rejected' ? 'Refusé' : 'En attente'}
+                      </span>
+                    </div>
+                  )}
+                  {slot.interviewNotes.comments && (
+                    <div>
+                      <p className="text-xs font-medium text-gray-600">Commentaires</p>
+                      <p className="text-sm text-gray-900">{slot.interviewNotes.comments}</p>
+                    </div>
+                  )}
+                  <button
+                    onClick={() => startEditing(slot)}
+                    className="mt-2 text-sm text-indigo-600 hover:text-indigo-700 font-medium"
+                  >
+                    Modifier les notes
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => startEditing(slot)}
+                  className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors font-medium"
                 >
                   <FileText className="w-4 h-4" />
-                  Voir le formulaire d'entretien
-                  <ChevronRight className="w-4 h-4" />
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Bouton planifier - Seulement si pas de lien RDV et pas refusé/inscrit */}
-      {!hasInterviewLink && !isRejected && !isEnrolled && (
-        <button
-          onClick={() => setShowScheduler(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
-        >
-          <Calendar className="w-4 h-4" />
-          Planifier un entretien
-        </button>
-      )}
-
-      {showScheduler && (
-        <InterviewScheduler
-          candidate={candidate}
-          onClose={() => setShowScheduler(false)}
-          onSchedule={(data) => {
-            onSchedule(candidate.id, data);
-            setShowScheduler(false);
-          }}
-        />
-      )}
-
-      <div className="space-y-3">
-        {candidateInterviews.map(interview => (
-          <div key={interview.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-            <div className="flex items-center justify-between mb-2">
-              <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                interview.status === 'completed' ? 'bg-green-100 text-green-700' :
-                interview.status === 'cancelled' ? 'bg-red-100 text-red-700' :
-                'bg-orange-100 text-orange-700'
-              }`}>
-                {interview.status}
-              </span>
+                  Saisir les notes d'entretien
+                </button>
+              )}
             </div>
-            <p className="font-medium text-gray-900">
-              {new Date(interview.dateTime).toLocaleString('fr-FR')}
-            </p>
-            <p className="text-sm text-gray-600">Interviewer: {interview.interviewer}</p>
-            {interview.notes && (
-              <p className="text-sm text-gray-700 mt-2 bg-white p-2 rounded">{interview.notes}</p>
-            )}
+          ))}
+        </div>
+      ) : candidate.interviewInvitedAt ? (
+        <div className="space-y-4">
+          {/* Invitation envoyée */}
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center">
+                <Calendar className="w-5 h-5 text-emerald-600" />
+              </div>
+              <div className="flex-1">
+                <h4 className="font-semibold text-gray-900">Invitation envoyée</h4>
+                <p className="text-sm text-gray-600">
+                  Invitation envoyée le {new Date(candidate.interviewInvitedAt).toLocaleDateString('fr-FR')}
+                  {candidate.interviewInvitedBy && ` par ${candidate.interviewInvitedBy}`}
+                </p>
+                {sessionInfo && (
+                  <p className="text-sm font-medium text-indigo-700 mt-1">
+                    Session : {sessionInfo.title}
+                  </p>
+                )}
+                <p className="text-xs text-gray-500 mt-1">
+                  Le candidat peut maintenant réserver un créneau d'entretien
+                </p>
+              </div>
+            </div>
           </div>
-        ))}
 
-        {candidateInterviews.length === 0 && (
+          {/* Renvoyer invitation */}
+          <button
+            onClick={() => setShowInviteModal(true)}
+            className="w-full px-4 py-2 bg-white border border-indigo-200 text-indigo-700 rounded-lg hover:bg-indigo-50 transition-colors flex items-center justify-center gap-2"
+          >
+            <Calendar size={18} />
+            Renvoyer l'invitation
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4">
           <div className="text-center py-8 text-gray-500">
             <Calendar className="w-12 h-12 mx-auto mb-3 text-gray-400" />
             <p>Aucun entretien planifié</p>
           </div>
-        )}
-      </div>
+
+          {/* Bouton invitation à entretien */}
+          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-1">Inviter à un entretien</h4>
+                <p className="text-sm text-gray-600">
+                  Invitez le candidat à réserver un créneau d'entretien
+                </p>
+              </div>
+              <button
+                onClick={() => setShowInviteModal(true)}
+                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center gap-2 whitespace-nowrap"
+              >
+                <Calendar size={18} />
+                Inviter à un entretien
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal d'invitation */}
+      {showInviteModal && (
+        <SessionInvitationModal
+          candidates={[candidate]}
+          onClose={() => setShowInviteModal(false)}
+          onSuccess={async () => {
+            setShowInviteModal(false);
+            // Refresh the candidate data to get updated interviewInvitedAt
+            if (onRefresh) {
+              await onRefresh();
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -1856,29 +2271,55 @@ END:VCALENDAR`;
 }
 
 // Vue Planning des rendez-vous
-function PlanningView({ appointments, candidates, onNewAppointment, onEditAppointment }) {
+function PlanningView({ candidates, onEditSlot }) {
+  const { token } = useAuthStore();
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
-  const [viewMode, setViewMode] = useState('week'); // 'day', 'week', 'month'
+  const [interviewSlots, setInterviewSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(true);
 
-  // Get appointments for selected week
-  const getWeekAppointments = () => {
+  // Fetch interview slots from API
+  const fetchInterviewSlots = async () => {
+    try {
+      setLoadingSlots(true);
+      const response = await fetch('http://localhost:3001/api/interview-slots', {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (data.success) {
+        setInterviewSlots(data.slots);
+      }
+    } catch (error) {
+      console.error('Error fetching interview slots:', error);
+    } finally {
+      setLoadingSlots(false);
+    }
+  };
+
+  useEffect(() => {
+    if (token) {
+      fetchInterviewSlots();
+    }
+  }, [token]);
+
+  // Get slots for selected week
+  const getWeekSlots = () => {
     const currentDate = new Date(selectedDate);
     const startOfWeek = new Date(currentDate);
     startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
     const endOfWeek = new Date(startOfWeek);
     endOfWeek.setDate(startOfWeek.getDate() + 6);
 
-    return appointments.filter(apt => {
-      const aptDate = new Date(apt.date);
-      return aptDate >= startOfWeek && aptDate <= endOfWeek;
+    return interviewSlots.filter(slot => {
+      const slotDate = new Date(slot.date);
+      return slotDate >= startOfWeek && slotDate <= endOfWeek;
     }).sort((a, b) => {
       const dateCompare = new Date(a.date) - new Date(b.date);
       if (dateCompare !== 0) return dateCompare;
-      return a.time.localeCompare(b.time);
+      return a.startTime.localeCompare(b.startTime);
     });
   };
 
-  const weekAppointments = getWeekAppointments();
+  const weekSlots = getWeekSlots();
 
   // Get dates for current week
   const getWeekDates = () => {
@@ -1905,6 +2346,7 @@ function PlanningView({ appointments, candidates, onNewAppointment, onEditAppoin
       no_show: 'bg-red-100 text-red-700 border-red-300',
       cancelled: 'bg-gray-100 text-gray-700 border-gray-300',
       rescheduled: 'bg-amber-100 text-amber-700 border-amber-300',
+      available: 'bg-indigo-50 text-indigo-600 border-indigo-200',
     };
     return colors[status] || 'bg-gray-100 text-gray-700 border-gray-300';
   };
@@ -1917,6 +2359,7 @@ function PlanningView({ appointments, candidates, onNewAppointment, onEditAppoin
       no_show: 'Absent',
       cancelled: 'Annulé',
       rescheduled: 'Reporté',
+      available: 'Disponible',
     };
     return labels[status] || status;
   };
@@ -1942,9 +2385,9 @@ function PlanningView({ appointments, candidates, onNewAppointment, onEditAppoin
       {/* Header avec navigation */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Planning des rendez-vous</h2>
+          <h2 className="text-2xl font-bold text-gray-900">Planning des créneaux d'entretien</h2>
           <p className="text-sm text-gray-500 mt-1">
-            {weekAppointments.length} rendez-vous cette semaine
+            {weekSlots.length} créneaux cette semaine
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -1973,13 +2416,6 @@ function PlanningView({ appointments, candidates, onNewAppointment, onEditAppoin
               ›
             </button>
           </div>
-          <button
-            onClick={() => onNewAppointment(null)}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
-          >
-            <Plus size={16} />
-            Nouveau RDV
-          </button>
         </div>
       </div>
 
@@ -1988,7 +2424,7 @@ function PlanningView({ appointments, candidates, onNewAppointment, onEditAppoin
         <div className="grid grid-cols-7 gap-3">
           {weekDates.map((date, index) => {
             const dateStr = date.toISOString().split('T')[0];
-            const dayAppointments = weekAppointments.filter(apt => apt.date === dateStr);
+            const daySlots = weekSlots.filter(slot => new Date(slot.date).toISOString().split('T')[0] === dateStr);
             const isToday = dateStr === new Date().toISOString().split('T')[0];
 
             return (
@@ -2008,24 +2444,23 @@ function PlanningView({ appointments, candidates, onNewAppointment, onEditAppoin
                 </div>
 
                 <div className="space-y-2">
-                  {dayAppointments.map((apt) => {
-                    const candidate = candidates.find(c => c.id === apt.candidateId);
+                  {daySlots.map((slot) => {
+                    const candidate = candidates.find(c => (c._id || c.id) === slot.candidateId);
+                    const slotStatus = slot.status === 'booked' ? 'confirmed' : slot.status === 'completed' ? 'attended' : 'available';
                     return (
                       <div
-                        key={apt.id}
-                        onClick={() => onEditAppointment(apt, candidate)}
-                        className={`p-2 rounded-lg border text-xs cursor-pointer hover:shadow-md transition-all ${getStatusColor(apt.status)}`}
+                        key={slot._id}
+                        onClick={() => onEditSlot && onEditSlot(slot, candidate)}
+                        className={`p-2 rounded-lg border text-xs cursor-pointer hover:shadow-md transition-all ${getStatusColor(slotStatus)}`}
                       >
-                        <div className="font-semibold mb-1">{apt.time}</div>
-                        <div className="font-medium truncate">{apt.candidateName || 'Sans nom'}</div>
-                        <div className="text-xs opacity-75 truncate">
-                          {apt.type === 'interview' ? '💼 Entretien' : apt.type === 'test' ? '📝 Test' : apt.type === 'visit' ? '🏫 Visite' : '📅 Autre'}
-                        </div>
-                        {apt.outcome && (
+                        <div className="font-semibold mb-1">{slot.startTime} - {slot.endTime}</div>
+                        <div className="font-medium truncate">{slot.candidateName || 'Disponible'}</div>
+                        <div className="text-xs opacity-75 truncate">{slot.location}</div>
+                        {slot.interviewNotes?.decision && (
                           <div className="mt-1 text-xs">
-                            {apt.outcome === 'positive' && '👍'}
-                            {apt.outcome === 'neutral' && '😐'}
-                            {apt.outcome === 'negative' && '👎'}
+                            {slot.interviewNotes.decision === 'accepted' && '✅ Accepté'}
+                            {slot.interviewNotes.decision === 'rejected' && '❌ Refusé'}
+                            {slot.interviewNotes.decision === 'pending' && '⏳ En attente'}
                           </div>
                         )}
                       </div>
@@ -2038,35 +2473,35 @@ function PlanningView({ appointments, candidates, onNewAppointment, onEditAppoin
         </div>
       </div>
 
-      {/* Liste des RDV à venir */}
+      {/* Liste des créneaux à venir */}
       <div className="mt-6 pt-6 border-t">
-        <h3 className="font-semibold text-gray-900 mb-3">Rendez-vous à venir (prochains 7 jours)</h3>
+        <h3 className="font-semibold text-gray-900 mb-3">Créneaux réservés à venir (prochains 7 jours)</h3>
         <div className="grid grid-cols-3 gap-3">
-          {weekAppointments
-            .filter(apt => new Date(apt.date) >= new Date() && ['scheduled', 'confirmed'].includes(apt.status))
+          {weekSlots
+            .filter(slot => new Date(slot.date) >= new Date() && slot.status === 'booked')
             .slice(0, 6)
-            .map((apt) => {
-              const candidate = candidates.find(c => c.id === apt.candidateId);
+            .map((slot) => {
+              const candidate = candidates.find(c => (c._id || c.id) === slot.candidateId);
               return (
                 <div
-                  key={apt.id}
-                  onClick={() => onEditAppointment(apt, candidate)}
-                  className={`p-3 rounded-lg border cursor-pointer hover:shadow-md transition-all ${getStatusColor(apt.status)}`}
+                  key={slot._id}
+                  onClick={() => onEditSlot && onEditSlot(slot, candidate)}
+                  className="p-3 rounded-lg border border-green-200 bg-green-50 cursor-pointer hover:shadow-md transition-all"
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold">
-                      {new Date(apt.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}
+                    <span className="text-xs font-semibold text-green-700">
+                      {new Date(slot.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}
                     </span>
-                    <span className="text-xs">{apt.time}</span>
+                    <span className="text-xs text-green-600">{slot.startTime}</span>
                   </div>
-                  <div className="font-medium text-sm truncate">{apt.candidateName || 'Sans nom'}</div>
-                  <div className="text-xs opacity-75 mt-1 truncate">{apt.location}</div>
+                  <div className="font-medium text-sm text-green-900 truncate">{slot.candidateName || 'Sans nom'}</div>
+                  <div className="text-xs text-green-600 mt-1 truncate">{slot.location}</div>
                 </div>
               );
             })}
         </div>
-        {weekAppointments.filter(apt => new Date(apt.date) >= new Date() && ['scheduled', 'confirmed'].includes(apt.status)).length === 0 && (
-          <p className="text-gray-500 text-sm text-center py-4">Aucun rendez-vous prévu</p>
+        {weekSlots.filter(slot => new Date(slot.date) >= new Date() && slot.status === 'booked').length === 0 && (
+          <p className="text-gray-500 text-sm text-center py-4">Aucun créneau réservé</p>
         )}
       </div>
     </div>
@@ -2126,12 +2561,6 @@ export default function Admissions() {
   const { user } = useAuthStore();
 
   const {
-    appointments,
-    addAppointment,
-    updateAppointment,
-    deleteAppointment,
-    getAppointmentsByCandidate,
-    getAppointmentsByDateRange,
     promotions,
   } = useAppStore();
 
@@ -2167,6 +2596,8 @@ export default function Admissions() {
   const [whatsappCandidate, setWhatsappCandidate] = useState(null);
   const [testCandidate, setTestCandidate] = useState(null); // Pour l'envoi de tests Moodle
   const [showBulkSendTests, setShowBulkSendTests] = useState(false); // Modal d'envoi en masse
+  const [showSessionInvitation, setShowSessionInvitation] = useState(false); // Modal d'invitation à un créneau
+  const [sessionInvitationCandidates, setSessionInvitationCandidates] = useState([]); // Candidats à inviter
   const [contractCandidate, setContractCandidate] = useState(null); // Pour l'envoi de contrat DocuSeal
   const [emailCandidate, setEmailCandidate] = useState(null); // Pour l'envoi d'email Mailchimp
   const [searchQuery, setSearchQuery] = useState('');
@@ -2199,11 +2630,6 @@ export default function Admissions() {
       }
     };
   }, []);
-
-  // États pour la gestion des rendez-vous
-  const [showAppointmentModal, setShowAppointmentModal] = useState(false);
-  const [selectedAppointment, setSelectedAppointment] = useState(null);
-  const [appointmentCandidate, setAppointmentCandidate] = useState(null);
 
   // Générer les stages du pipeline en fonction de la campagne sélectionnée
   const getCurrentPipelineStages = () => {
@@ -2313,6 +2739,12 @@ export default function Admissions() {
     }
   };
 
+  const handleInviteToInterview = async (candidates) => {
+    // Open the session invitation modal
+    setSessionInvitationCandidates(candidates);
+    setShowSessionInvitation(true);
+  };
+
   const handleBulkAction = (actionId, stageId, candidates) => {
     console.log(`[Bulk Action] ${actionId} for ${candidates.length} candidates in stage ${stageId}`);
 
@@ -2334,8 +2766,8 @@ export default function Admissions() {
         alert(`Relance pour ${candidates.length} candidat(s)\n\nCette fonctionnalité sera bientôt disponible.`);
         break;
 
-      case 'schedule_interviews':
-        alert(`Planification d'entretiens pour ${candidates.length} candidat(s)\n\nCette fonctionnalité sera bientôt disponible.`);
+      case 'invite_interview':
+        handleInviteToInterview(candidates);
         break;
 
       case 'admit_all':
@@ -3264,17 +3696,10 @@ export default function Admissions() {
         {/* Vue Planning */}
         {displayMode === 'planning' && (
           <PlanningView
-            appointments={appointments}
             candidates={candidates}
-            onNewAppointment={(candidate) => {
-              setAppointmentCandidate(candidate);
-              setSelectedAppointment(null);
-              setShowAppointmentModal(true);
-            }}
-            onEditAppointment={(appointment, candidate) => {
-              setSelectedAppointment(appointment);
-              setAppointmentCandidate(candidate);
-              setShowAppointmentModal(true);
+            onEditSlot={(slot, candidate) => {
+              // Ouvrir la fiche candidat avec l'onglet Entretiens
+              setSelectedCandidate(candidate);
             }}
           />
         )}
@@ -3485,30 +3910,6 @@ export default function Admissions() {
         />
       )}
 
-      {showAppointmentModal && (
-        <AppointmentModal
-          appointment={selectedAppointment}
-          candidate={appointmentCandidate}
-          onClose={() => {
-            setShowAppointmentModal(false);
-            setSelectedAppointment(null);
-            setAppointmentCandidate(null);
-          }}
-          onSave={(appointmentData) => {
-            if (selectedAppointment) {
-              // Update existing appointment
-              updateAppointment(selectedAppointment.id, appointmentData);
-            } else {
-              // Create new appointment
-              addAppointment(appointmentData);
-            }
-            setShowAppointmentModal(false);
-            setSelectedAppointment(null);
-            setAppointmentCandidate(null);
-          }}
-        />
-      )}
-
       {contractCandidate && (
         <SendContractModal
           candidate={contractCandidate}
@@ -3540,6 +3941,20 @@ export default function Admissions() {
               lastEmailTemplate: emailData.templateId,
             });
             setEmailCandidate(null);
+          }}
+        />
+      )}
+
+      {/* Session Invitation Modal */}
+      {showSessionInvitation && (
+        <SessionInvitationModal
+          candidates={sessionInvitationCandidates}
+          onClose={() => {
+            setShowSessionInvitation(false);
+            setSessionInvitationCandidates([]);
+          }}
+          onSuccess={async () => {
+            await fetchCandidates();
           }}
         />
       )}

@@ -5,6 +5,7 @@ import IntegrationConfig from '../models/IntegrationConfig.js';
 import AppSettings from '../models/AppSettings.js';
 import { authenticateToken, requireRole, optionalAuth } from '../middleware/auth.js';
 import { replaceTemplateVariables } from '../utils/templateUtils.js';
+import { sendEmailWithTemplate } from '../utils/emailService.js';
 
 const router = express.Router();
 
@@ -374,6 +375,88 @@ router.post('/:id/submit', authenticateToken, async (req, res) => {
 
   } catch (error) {
     console.error('[Candidate Submit] Error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// POST - Invite candidates to interview slots (admin/staff)
+router.post('/invite-to-interview', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
+  try {
+    const { candidateIds, sessionId, emailTemplateId, emailOptions } = req.body;
+
+    if (!candidateIds || !Array.isArray(candidateIds) || candidateIds.length === 0) {
+      return res.status(400).json({ error: 'candidateIds array is required' });
+    }
+
+    const results = {
+      success: [],
+      failed: [],
+    };
+
+    // Use provided templateId or fall back to settings
+    let templateId = emailTemplateId;
+    if (!templateId) {
+      const settings = await AppSettings.findOne({ key: 'default' });
+      templateId = settings?.admission?.interviewInvitationTemplateId;
+    }
+
+    for (const candidateId of candidateIds) {
+      try {
+        const candidate = await Candidate.findById(candidateId);
+
+        if (!candidate) {
+          results.failed.push({ candidateId, error: 'Candidate not found' });
+          continue;
+        }
+
+        // Mettre à jour le candidat pour débloquer l'étape 6
+        candidate.interviewSlotsAvailable = true;
+        candidate.interviewInvitedAt = new Date();
+        candidate.interviewInvitedBy = req.user.email || req.user.username;
+
+        // Si une session est fournie, l'associer
+        if (sessionId) {
+          candidate.interviewSessionId = sessionId;
+        }
+
+        await candidate.save();
+
+        results.success.push({
+          candidateId: candidate._id,
+          email: candidate.email,
+          name: `${candidate.firstName} ${candidate.lastName}`,
+        });
+
+        // Envoyer l'email d'invitation avec le nouvel utilitaire
+        if (templateId) {
+          const emailResult = await sendEmailWithTemplate({
+            templateId,
+            to: candidate.email,
+            variables: candidate,
+            from: emailOptions?.from,
+            fromName: emailOptions?.fromName,
+            tags: [
+              { name: 'type', value: 'interview_invitation' },
+              { name: 'candidate', value: candidate._id.toString().replace(/[^a-zA-Z0-9_-]/g, '') },
+            ]
+          });
+
+          if (!emailResult.success) {
+            console.warn(`[Interview Invitation] Email failed for ${candidate.email}:`, emailResult.error);
+          }
+        }
+      } catch (error) {
+        results.failed.push({ candidateId, error: error.message });
+      }
+    }
+
+    res.json({
+      success: true,
+      message: `${results.success.length} candidate(s) invited to interview`,
+      results,
+    });
+  } catch (error) {
+    console.error('[Invite to Interview] Error:', error);
     res.status(500).json({ error: error.message });
   }
 });
