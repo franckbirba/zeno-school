@@ -11,12 +11,14 @@ import BulkSendTestModal from '../components/BulkSendTestModal';
 import SendContractModal from '../components/SendContractModal';
 import SendEmailModal from '../components/SendEmailModal';
 import SessionInvitationModal from '../components/SessionInvitationModal';
+import InterviewSlotModal from '../components/InterviewSlotModal';
 import PipelineColumn from '../components/PipelineColumn';
 import CandidateCard from '../components/CandidateCard';
 import { ACTION_TYPES, TRIGGER_TYPES, CONTEXT_VARIABLES } from '../services/automations';
 import { ADMISSION_STATUS, isSuccessStatus, isActiveStatus } from '../constants/admissionStatus';
 import { PROGRAMS, SOURCES } from '../constants/admissionsConstants';
 import { useTranslation } from '../i18n';
+import { apiUrl } from '../config/api';
 import {
   Users,
   Plus,
@@ -62,6 +64,9 @@ import {
   PlayCircle,
   ChevronDown,
   Filter,
+  MapPin,
+  Video,
+  User,
 } from 'lucide-react';
 
 // Templates WhatsApp chargés dynamiquement depuis l'API
@@ -161,7 +166,7 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
   // Fonction pour rafraîchir les données du candidat
   const refreshCandidate = async () => {
     try {
-      const response = await fetch(`http://localhost:3001/api/candidates/${candidate._id || candidate.id}`, {
+      const response = await fetch(apiUrl(`api/candidates/${candidate._id || candidate.id}`), {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       const data = await response.json();
@@ -278,54 +283,6 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
             <InteractionsTab candidate={candidate} />
           )}
         </div>
-
-        {/* Footer Actions */}
-        {candidateStage !== ADMISSION_STATUS.REJECTED && !isSuccessStatus(candidateStage) && (
-          <div className="p-4 border-t border-gray-100 flex gap-3">
-            <button
-              onClick={() => {
-                const reason = prompt('Raison du refus:');
-                if (reason) {
-                  const { rejectCandidate } = useAdmissionsStore.getState();
-                  const { currentUser } = useAuthStore.getState();
-                  rejectCandidate(
-                    candidate.id,
-                    reason,
-                    null,
-                    currentUser?.id || 'ADMIN',
-                    currentUser?.name || 'Admin'
-                  );
-                  onClose();
-                }
-              }}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-            >
-              <ThumbsDown size={18} />
-              Refuser
-            </button>
-            <button
-              onClick={() => {
-                const reason = prompt('Raison de l\'acceptation:');
-                if (reason) {
-                  const { acceptCandidate } = useAdmissionsStore.getState();
-                  const { currentUser } = useAuthStore.getState();
-                  acceptCandidate(
-                    candidate.id,
-                    reason,
-                    null,
-                    currentUser?.id || 'ADMIN',
-                    currentUser?.name || 'Admin'
-                  );
-                  onClose();
-                }
-              }}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-            >
-              <ThumbsUp size={18} />
-              Accepter
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -483,7 +440,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
           <div>
             <label className="text-sm text-gray-500">Programme souhaité</label>
             <p className="mt-1 font-medium text-gray-900">
-              {PROGRAMS.find(p => p.id === candidate.program)?.label}
+              {PROGRAMS.find(p => p.id === candidate.program)?.label || candidate.program || 'Non spécifié'}
             </p>
           </div>
         </div>
@@ -552,7 +509,7 @@ function TestsTab({ candidate, onInviteToInterview }) {
     try {
       setLoadingTests(true);
       const candidateIdParam = candidate._id || candidate.id;
-      const response = await fetch(`http://localhost:3001/api/tests/results?candidateId=${candidateIdParam}`, {
+      const response = await fetch(apiUrl(`api/tests/results?candidateId=${candidateIdParam}`), {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       const data = await response.json();
@@ -566,7 +523,7 @@ function TestsTab({ candidate, onInviteToInterview }) {
 
   const handleViewDetails = async (result) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/tests/results/${result._id}`, {
+      const response = await fetch(apiUrl(`api/tests/results/${result._id}`), {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       const data = await response.json();
@@ -982,13 +939,24 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
   const [editingNotes, setEditingNotes] = useState(null); // ID du slot en cours d'édition
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [sessionInfo, setSessionInfo] = useState(null); // Info de la session d'invitation
+  const [notification, setNotification] = useState(null); // { type: 'success' | 'error', message: '' }
   const [notesForm, setNotesForm] = useState({
-    motivation: '',
-    technicalLevel: '',
-    softSkills: '',
+    motivation: { comments: '', score: '' },
+    presentation: { comments: '', score: '' },
+    softSkills: { comments: '', score: '' },
     decision: '',
     comments: ''
   });
+
+  // Auto-hide notification after 3 seconds
+  useEffect(() => {
+    if (notification) {
+      const timer = setTimeout(() => {
+        setNotification(null);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [notification]);
 
   // Fetch candidate's interview slots
   useEffect(() => {
@@ -998,7 +966,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
       try {
         setLoadingSlots(true);
         const candidateIdParam = candidate._id || candidate.id;
-        const response = await fetch(`http://localhost:3001/api/interview-slots?candidateId=${candidateIdParam}`, {
+        const response = await fetch(apiUrl(`api/interview-slots?candidateId=${candidateIdParam}`), {
           headers: { 'Authorization': `Bearer ${token}` },
         });
         const data = await response.json();
@@ -1023,7 +991,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
       if (!candidate.interviewSessionId || !token) return;
 
       try {
-        const response = await fetch(`http://localhost:3001/api/interview-sessions/${candidate.interviewSessionId}`, {
+        const response = await fetch(apiUrl(`api/interview-sessions/${candidate.interviewSessionId}`), {
           headers: { 'Authorization': `Bearer ${token}` },
         });
         const data = await response.json();
@@ -1040,7 +1008,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
 
   const handleSaveNotes = async (slotId) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/interview-slots/${slotId}`, {
+      const response = await fetch(apiUrl(`api/interview-slots/${slotId}`), {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -1054,38 +1022,70 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
 
       const data = await response.json();
       if (data.success) {
-        alert('✅ Notes enregistrées avec succès');
+        setNotification({ type: 'success', message: 'Notes enregistrées avec succès' });
         setEditingNotes(null);
         // Refresh slots
-        const refreshResponse = await fetch(`http://localhost:3001/api/interview-slots?candidateId=${candidate._id || candidate.id}`, {
+        const refreshResponse = await fetch(apiUrl(`api/interview-slots?candidateId=${candidate._id || candidate.id}`), {
           headers: { 'Authorization': `Bearer ${token}` },
         });
         const refreshData = await refreshResponse.json();
+        console.log('🔄 Refreshed slots:', refreshData.slots);
         if (refreshData.success) {
           setInterviewSlots(refreshData.slots);
         }
+        // Also trigger parent refresh if available
+        if (onRefresh) {
+          onRefresh();
+        }
       } else {
-        alert(`❌ Erreur: ${data.error}`);
+        setNotification({ type: 'error', message: `Erreur: ${data.error}` });
       }
     } catch (error) {
       console.error('Error saving notes:', error);
-      alert('Erreur lors de l\'enregistrement des notes');
+      setNotification({ type: 'error', message: 'Erreur lors de l\'enregistrement des notes' });
     }
   };
 
   const startEditing = (slot) => {
     setEditingNotes(slot._id);
-    setNotesForm(slot.interviewNotes || {
-      motivation: '',
-      technicalLevel: '',
-      softSkills: '',
-      decision: '',
-      comments: ''
+    const notes = slot.interviewNotes || {};
+    setNotesForm({
+      motivation: notes.motivation || { comments: '', score: '' },
+      presentation: notes.presentation || { comments: '', score: '' },
+      softSkills: notes.softSkills || { comments: '', score: '' },
+      decision: notes.decision || '',
+      comments: notes.comments || ''
     });
   };
 
   return (
     <div className="space-y-6">
+      {/* Toast Notification */}
+      {notification && (
+        <div className={`fixed top-20 right-6 z-50 animate-slide-in-right ${
+          notification.type === 'success'
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            : 'bg-red-50 border-red-200 text-red-800'
+        } border rounded-xl shadow-lg p-4 flex items-start gap-3 max-w-md`}>
+          <div className="flex-shrink-0 mt-0.5">
+            {notification.type === 'success' ? (
+              <CheckCircle className="w-5 h-5 text-emerald-600" />
+            ) : (
+              <XCircle className="w-5 h-5 text-red-600" />
+            )}
+          </div>
+          <div className="flex-1">
+            <p className="font-medium text-sm">{notification.message}</p>
+          </div>
+          <button
+            onClick={() => setNotification(null)}
+            className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Créneaux d'entretien réservés */}
       {loadingSlots ? (
         <div className="text-center py-8">
@@ -1094,7 +1094,9 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
         </div>
       ) : interviewSlots.length > 0 ? (
         <div className="space-y-4">
-          {interviewSlots.map(slot => (
+          {interviewSlots.map(slot => {
+            console.log('📝 Slot:', slot._id, 'has interviewNotes:', slot.interviewNotes);
+            return (
             <div key={slot._id} className="bg-white rounded-lg p-4 border border-gray-200">
               <div className="flex items-center justify-between mb-3">
                 <div>
@@ -1119,37 +1121,87 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
                 <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                   <h5 className="font-semibold text-gray-900">Saisie des notes d'entretien</h5>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Motivation</label>
+                  {/* Motivation / 7 */}
+                  <div className="border-l-4 border-indigo-500 pl-3">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Motivation <span className="text-indigo-600 font-semibold">/7</span></label>
+                    <div className="flex gap-2 mb-2">
+                      <input
+                        type="number"
+                        min="0"
+                        max="7"
+                        step="0.5"
+                        value={notesForm.motivation.score}
+                        onChange={(e) => setNotesForm({...notesForm, motivation: {...notesForm.motivation, score: e.target.value}})}
+                        className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                        placeholder="0"
+                      />
+                      <span className="flex items-center text-gray-500 text-sm">/ 7</span>
+                    </div>
                     <textarea
-                      value={notesForm.motivation}
-                      onChange={(e) => setNotesForm({...notesForm, motivation: e.target.value})}
+                      value={notesForm.motivation.comments}
+                      onChange={(e) => setNotesForm({...notesForm, motivation: {...notesForm.motivation, comments: e.target.value}})}
                       className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
                       rows={2}
-                      placeholder="Niveau de motivation du candidat..."
+                      placeholder="Commentaires sur la motivation du candidat..."
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Niveau technique</label>
+                  {/* Présentation / 3 */}
+                  <div className="border-l-4 border-emerald-500 pl-3">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Présentation <span className="text-emerald-600 font-semibold">/3</span></label>
+                    <div className="flex gap-2 mb-2">
+                      <input
+                        type="number"
+                        min="0"
+                        max="3"
+                        step="0.5"
+                        value={notesForm.presentation.score}
+                        onChange={(e) => setNotesForm({...notesForm, presentation: {...notesForm.presentation, score: e.target.value}})}
+                        className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                        placeholder="0"
+                      />
+                      <span className="flex items-center text-gray-500 text-sm">/ 3</span>
+                    </div>
                     <textarea
-                      value={notesForm.technicalLevel}
-                      onChange={(e) => setNotesForm({...notesForm, technicalLevel: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      value={notesForm.presentation.comments}
+                      onChange={(e) => setNotesForm({...notesForm, presentation: {...notesForm.presentation, comments: e.target.value}})}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
                       rows={2}
-                      placeholder="Compétences techniques observées..."
+                      placeholder="Commentaires sur la présentation..."
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Soft Skills</label>
+                  {/* Soft Skills / 10 */}
+                  <div className="border-l-4 border-violet-500 pl-3">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Soft Skills <span className="text-violet-600 font-semibold">/10</span></label>
+                    <div className="flex gap-2 mb-2">
+                      <input
+                        type="number"
+                        min="0"
+                        max="10"
+                        step="0.5"
+                        value={notesForm.softSkills.score}
+                        onChange={(e) => setNotesForm({...notesForm, softSkills: {...notesForm.softSkills, score: e.target.value}})}
+                        className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500"
+                        placeholder="0"
+                      />
+                      <span className="flex items-center text-gray-500 text-sm">/ 10</span>
+                    </div>
                     <textarea
-                      value={notesForm.softSkills}
-                      onChange={(e) => setNotesForm({...notesForm, softSkills: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                      value={notesForm.softSkills.comments}
+                      onChange={(e) => setNotesForm({...notesForm, softSkills: {...notesForm.softSkills, comments: e.target.value}})}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500"
                       rows={2}
-                      placeholder="Communication, esprit d'équipe..."
+                      placeholder="Communication, esprit d'équipe, adaptabilité..."
                     />
+                  </div>
+
+                  {/* Score total */}
+                  <div className="bg-white rounded-lg p-3 border-2 border-gray-300">
+                    <p className="text-sm font-medium text-gray-600">Score total</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {(parseFloat(notesForm.motivation.score || 0) + parseFloat(notesForm.presentation.score || 0) + parseFloat(notesForm.softSkills.score || 0)).toFixed(1)} <span className="text-lg text-gray-500">/ 20</span>
+                    </p>
                   </div>
 
                   <div>
@@ -1193,26 +1245,41 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
                   </div>
                 </div>
               ) : slot.interviewNotes ? (
-                <div className="bg-gray-50 rounded-lg p-4 space-y-2">
-                  <h5 className="font-semibold text-gray-900">Notes d'entretien</h5>
-                  {slot.interviewNotes.motivation && (
-                    <div>
-                      <p className="text-xs font-medium text-gray-600">Motivation</p>
-                      <p className="text-sm text-gray-900">{slot.interviewNotes.motivation}</p>
+                <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h5 className="font-semibold text-gray-900">Notes d'entretien</h5>
+                    {/* Score total */}
+                    {(slot.interviewNotes.motivation?.score || slot.interviewNotes.presentation?.score || slot.interviewNotes.softSkills?.score) && (
+                      <div className="bg-white px-3 py-1 rounded-lg border-2 border-gray-300">
+                        <span className="text-lg font-bold text-gray-900">
+                          {(parseFloat(slot.interviewNotes.motivation?.score || 0) + parseFloat(slot.interviewNotes.presentation?.score || 0) + parseFloat(slot.interviewNotes.softSkills?.score || 0)).toFixed(1)}
+                        </span>
+                        <span className="text-sm text-gray-500"> /20</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {slot.interviewNotes.motivation && (slot.interviewNotes.motivation.score || slot.interviewNotes.motivation.comments) && (
+                    <div className="border-l-4 border-indigo-500 pl-3">
+                      <p className="text-xs font-medium text-gray-600">Motivation {slot.interviewNotes.motivation.score && <span className="text-indigo-600 font-semibold">({slot.interviewNotes.motivation.score}/7)</span>}</p>
+                      {slot.interviewNotes.motivation.comments && <p className="text-sm text-gray-900 mt-1">{slot.interviewNotes.motivation.comments}</p>}
                     </div>
                   )}
-                  {slot.interviewNotes.technicalLevel && (
-                    <div>
-                      <p className="text-xs font-medium text-gray-600">Niveau technique</p>
-                      <p className="text-sm text-gray-900">{slot.interviewNotes.technicalLevel}</p>
+
+                  {slot.interviewNotes.presentation && (slot.interviewNotes.presentation.score || slot.interviewNotes.presentation.comments) && (
+                    <div className="border-l-4 border-emerald-500 pl-3">
+                      <p className="text-xs font-medium text-gray-600">Présentation {slot.interviewNotes.presentation.score && <span className="text-emerald-600 font-semibold">({slot.interviewNotes.presentation.score}/3)</span>}</p>
+                      {slot.interviewNotes.presentation.comments && <p className="text-sm text-gray-900 mt-1">{slot.interviewNotes.presentation.comments}</p>}
                     </div>
                   )}
-                  {slot.interviewNotes.softSkills && (
-                    <div>
-                      <p className="text-xs font-medium text-gray-600">Soft Skills</p>
-                      <p className="text-sm text-gray-900">{slot.interviewNotes.softSkills}</p>
+
+                  {slot.interviewNotes.softSkills && (slot.interviewNotes.softSkills.score || slot.interviewNotes.softSkills.comments) && (
+                    <div className="border-l-4 border-violet-500 pl-3">
+                      <p className="text-xs font-medium text-gray-600">Soft Skills {slot.interviewNotes.softSkills.score && <span className="text-violet-600 font-semibold">({slot.interviewNotes.softSkills.score}/10)</span>}</p>
+                      {slot.interviewNotes.softSkills.comments && <p className="text-sm text-gray-900 mt-1">{slot.interviewNotes.softSkills.comments}</p>}
                     </div>
                   )}
+
                   {slot.interviewNotes.decision && (
                     <div>
                       <p className="text-xs font-medium text-gray-600">Décision</p>
@@ -1226,12 +1293,14 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
                       </span>
                     </div>
                   )}
+
                   {slot.interviewNotes.comments && (
                     <div>
-                      <p className="text-xs font-medium text-gray-600">Commentaires</p>
+                      <p className="text-xs font-medium text-gray-600">Commentaires généraux</p>
                       <p className="text-sm text-gray-900">{slot.interviewNotes.comments}</p>
                     </div>
                   )}
+
                   <button
                     onClick={() => startEditing(slot)}
                     className="mt-2 text-sm text-indigo-600 hover:text-indigo-700 font-medium"
@@ -1249,7 +1318,8 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
                 </button>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
       ) : candidate.interviewInvitedAt ? (
         <div className="space-y-4">
@@ -1805,7 +1875,7 @@ function WhatsAppModal({ candidate, onClose }) {
   useEffect(() => {
     const loadTemplates = async () => {
       try {
-        const response = await fetch('http://localhost:3001/api/message-templates?type=whatsapp&active=true');
+        const response = await fetch(apiUrl('api/message-templates?type=whatsapp&active=true'));
         if (response.ok) {
           const data = await response.json();
           if (data.success && data.templates.length > 0) {
@@ -2276,12 +2346,14 @@ function PlanningView({ candidates, onEditSlot }) {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [interviewSlots, setInterviewSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(true);
+  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [showSlotModal, setShowSlotModal] = useState(false);
 
   // Fetch interview slots from API
   const fetchInterviewSlots = async () => {
     try {
       setLoadingSlots(true);
-      const response = await fetch('http://localhost:3001/api/interview-slots', {
+      const response = await fetch(apiUrl('api/interview-slots'), {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       const data = await response.json();
@@ -2450,7 +2522,10 @@ function PlanningView({ candidates, onEditSlot }) {
                     return (
                       <div
                         key={slot._id}
-                        onClick={() => onEditSlot && onEditSlot(slot, candidate)}
+                        onClick={() => {
+                          setSelectedSlot(slot);
+                          setShowSlotModal(true);
+                        }}
                         className={`p-2 rounded-lg border text-xs cursor-pointer hover:shadow-md transition-all ${getStatusColor(slotStatus)}`}
                       >
                         <div className="font-semibold mb-1">{slot.startTime} - {slot.endTime}</div>
@@ -2485,7 +2560,10 @@ function PlanningView({ candidates, onEditSlot }) {
               return (
                 <div
                   key={slot._id}
-                  onClick={() => onEditSlot && onEditSlot(slot, candidate)}
+                  onClick={() => {
+                    setSelectedSlot(slot);
+                    setShowSlotModal(true);
+                  }}
                   className="p-3 rounded-lg border border-green-200 bg-green-50 cursor-pointer hover:shadow-md transition-all"
                 >
                   <div className="flex items-center justify-between mb-2">
@@ -2504,6 +2582,23 @@ function PlanningView({ candidates, onEditSlot }) {
           <p className="text-gray-500 text-sm text-center py-4">Aucun créneau réservé</p>
         )}
       </div>
+
+      {/* Modal Détails du créneau */}
+      {showSlotModal && selectedSlot && (
+        <InterviewSlotModal
+          slot={selectedSlot}
+          onClose={() => {
+            setShowSlotModal(false);
+            setSelectedSlot(null);
+          }}
+          onUpdate={() => {
+            fetchInterviewSlots();
+            setShowSlotModal(false);
+            setSelectedSlot(null);
+          }}
+          token={token}
+        />
+      )}
     </div>
   );
 }
@@ -2600,6 +2695,7 @@ export default function Admissions() {
   const [sessionInvitationCandidates, setSessionInvitationCandidates] = useState([]); // Candidats à inviter
   const [contractCandidate, setContractCandidate] = useState(null); // Pour l'envoi de contrat DocuSeal
   const [emailCandidate, setEmailCandidate] = useState(null); // Pour l'envoi d'email Mailchimp
+  const [showPipelineSettings, setShowPipelineSettings] = useState(false); // Modal de config templates
   const [searchQuery, setSearchQuery] = useState('');
   const [filterProgram, setFilterProgram] = useState('all');
   const [filterSource, setFilterSource] = useState('all');
@@ -3368,6 +3464,14 @@ export default function Admissions() {
                 title="Analytics"
               >
                 <BarChart2 size={18} className="text-gray-600" />
+              </button>
+
+              <button
+                onClick={() => setShowPipelineSettings(true)}
+                className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                title="Paramètres du pipeline"
+              >
+                <Settings size={18} className="text-gray-600" />
               </button>
             </div>
           </div>

@@ -6,6 +6,7 @@ import { importCurriculumToAPI, exportCurriculumFromAPI, fetchAllCursus } from '
 import { exportAllData, importAllData, clearAllData } from '../utils/dataManager';
 import IntegrationsSettings from '../components/IntegrationsSettings';
 import MigrationPanel from '../components/MigrationPanel';
+import { apiUrl } from '../config/api';
 import {
   Settings as SettingsIcon,
   Users,
@@ -899,7 +900,7 @@ function AdmissionTab() {
 
   const loadQuizzes = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/quizzes', {
+      const response = await fetch(apiUrl('api/quizzes'), {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -913,7 +914,7 @@ function AdmissionTab() {
 
   const loadCursus = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/cursus/public');
+      const response = await fetch(apiUrl('api/cursus/public'));
       if (response.ok) {
         const data = await response.json();
         setCursus(Array.isArray(data) ? data : []);
@@ -925,7 +926,7 @@ function AdmissionTab() {
 
   const loadSettings = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/settings');
+      const response = await fetch(apiUrl('api/settings'));
       if (response.ok) {
         const data = await response.json();
         setAppSettings(data);
@@ -942,7 +943,7 @@ function AdmissionTab() {
 
   const loadEmailTemplates = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/message-templates', {
+      const response = await fetch(apiUrl('api/message-templates'), {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -964,7 +965,7 @@ function AdmissionTab() {
 
   const loadResendDomains = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/resend/domains', {
+      const response = await fetch(apiUrl('api/resend/domains'), {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -980,7 +981,7 @@ function AdmissionTab() {
     setSaving(true);
     setSaveSuccess(false);
     try {
-      const response = await fetch('http://localhost:3001/api/settings/admission/english-quiz', {
+      const response = await fetch(apiUrl('api/settings/admission/english-quiz'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1008,7 +1009,7 @@ function AdmissionTab() {
     setSaving(true);
     setSaveSuccess(false);
     try {
-      const response = await fetch('http://localhost:3001/api/settings', {
+      const response = await fetch(apiUrl('api/settings'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1061,7 +1062,7 @@ function AdmissionTab() {
 
     setSaving(true);
     try {
-      const response = await fetch('http://localhost:3001/api/settings/admission/technical-quiz', {
+      const response = await fetch(apiUrl('api/settings/admission/technical-quiz'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1090,7 +1091,7 @@ function AdmissionTab() {
     try {
       // Sauvegarder tous les templates en une seule fois
       const promises = Object.entries(pipelineEmailTemplates).map(([stage, templateId]) =>
-        fetch('http://localhost:3001/api/settings/admission/pipeline-template', {
+        fetch(apiUrl('api/settings/admission/pipeline-template'), {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',

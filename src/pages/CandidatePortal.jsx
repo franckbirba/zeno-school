@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { LogOut, User, CheckCircle, Circle, Clock, FileText, GraduationCap, Send } from 'lucide-react';
+import { LogOut, User, CheckCircle, Circle, Clock, FileText, GraduationCap, Send, Calendar } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useIntegrationsStore } from '../store/integrationsStore';
 import { useFormsStore } from '../store/formsStore';
 import AdmissionForm from '../components/AdmissionForm';
 import CandidateQuizTaker from '../components/CandidateQuizTaker';
 import DocumentUpload from '../components/DocumentUpload';
+import InterviewSlotBooking from '../components/InterviewSlotBooking';
+import { apiUrl } from '../config/api';
 
 // Fonction pour formater le temps en minutes et secondes
 const formatTimeSpent = (seconds) => {
@@ -45,6 +47,7 @@ export default function CandidatePortal() {
     3: false, // Test technique
     4: false, // Documents administratifs
     5: false, // Soumission finale
+    6: false, // Réservation d'entretien
   });
   const [candidateData, setCandidateData] = useState(null);
   const [englishQuizId, setEnglishQuizId] = useState(null);
@@ -52,6 +55,7 @@ export default function CandidatePortal() {
   const [appSettings, setAppSettings] = useState(null);
   const [cursus, setCursus] = useState([]);
   const [hasRedirected, setHasRedirected] = useState(false);
+  const [interviewBooking, setInterviewBooking] = useState(null);
 
   useEffect(() => {
     fetchSettings();
@@ -129,19 +133,32 @@ export default function CandidatePortal() {
       newCompletedSteps[5] = true; // Final submission completed
     }
 
+    // Étape 6: Entretien réservé si le candidat a un entretien de type motivation
+    if (candidateData.interviews?.some(interview => interview.type === 'motivation')) {
+      newCompletedSteps[6] = true;
+    }
+
     setCompletedSteps(newCompletedSteps);
     console.log('✅ Completed steps detected:', newCompletedSteps);
 
     // Redirection : uniquement au premier chargement
     if (!hasRedirected) {
       if (candidateData.stage === 'preregistered') {
-        // Si le dossier est préinscrit, aller à l'étape 5
-        console.log('📍 Redirecting to step 5 (application submitted)');
-        setCurrentStep(5);
-        setHasRedirected(true);
+        // Si le dossier est préinscrit et invité aux entretiens, aller à l'étape 6
+        if (candidateData.interviewSlotsAvailable) {
+          console.log('📍 Redirecting to step 6 (interview booking)');
+          setCurrentStep(6);
+          setHasRedirected(true);
+        } else {
+          // Sinon rester sur l'étape 5 (validation)
+          console.log('📍 Redirecting to step 5 (application submitted)');
+          setCurrentStep(5);
+          setHasRedirected(true);
+        }
       } else {
         // Rediriger vers la première étape non complétée pour les dossiers en cours
-        const firstIncompleteStep = [1, 2, 3, 4, 5].find(stepId => !newCompletedSteps[stepId]);
+        const availableSteps = candidateData.interviewSlotsAvailable ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
+        const firstIncompleteStep = availableSteps.find(stepId => !newCompletedSteps[stepId]);
         if (firstIncompleteStep && currentStep !== firstIncompleteStep) {
           console.log('📍 Redirecting to first incomplete step:', firstIncompleteStep);
           setCurrentStep(firstIncompleteStep);
@@ -154,7 +171,7 @@ export default function CandidatePortal() {
   const fetchCandidateData = async () => {
     try {
       // Chercher par email car le user.id peut ne pas correspondre au _id du candidat
-      const response = await fetch(`http://localhost:3001/api/candidates?search=${user.email}`, {
+      const response = await fetch(apiUrl(`api/candidates?search=${user.email}`), {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -172,7 +189,7 @@ export default function CandidatePortal() {
 
   const fetchCursus = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/cursus/public');
+      const response = await fetch(apiUrl('api/cursus/public'));
       if (response.ok) {
         const data = await response.json();
         setCursus(data);
@@ -185,7 +202,7 @@ export default function CandidatePortal() {
 
   const fetchSettings = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/settings');
+      const response = await fetch(apiUrl('api/settings'));
       if (response.ok) {
         const settings = await response.json();
         setAppSettings(settings);
@@ -196,43 +213,61 @@ export default function CandidatePortal() {
     }
   };
 
-  const steps = [
-    {
-      id: 1,
-      title: 'Formulaire de préinscription',
-      description: 'Complétez votre dossier de candidature',
-      icon: FileText,
-      component: 'form',
-    },
-    {
-      id: 2,
-      title: 'Test d\'anglais',
-      description: 'Évaluez votre niveau d\'anglais',
-      icon: GraduationCap,
-      component: 'english-quiz',
-    },
-    {
-      id: 3,
-      title: 'Test technique',
-      description: 'Évaluez vos compétences techniques',
-      icon: GraduationCap,
-      component: 'technical-quiz',
-    },
-    {
-      id: 4,
-      title: 'Documents',
-      description: 'Téléversez vos pièces justificatives',
-      icon: FileText,
-      component: 'documents',
-    },
-    {
-      id: 5,
-      title: 'Validation',
-      description: 'Soumettez votre candidature',
-      icon: Send,
-      component: 'validation',
-    },
-  ];
+  // Filtrer les étapes selon l'état du candidat
+  const getVisibleSteps = () => {
+    const baseSteps = [
+      {
+        id: 1,
+        title: 'Formulaire de préinscription',
+        description: 'Complétez votre dossier de candidature',
+        icon: FileText,
+        component: 'form',
+      },
+      {
+        id: 2,
+        title: 'Test d\'anglais',
+        description: 'Évaluez votre niveau d\'anglais',
+        icon: GraduationCap,
+        component: 'english-quiz',
+      },
+      {
+        id: 3,
+        title: 'Test technique',
+        description: 'Évaluez vos compétences techniques',
+        icon: GraduationCap,
+        component: 'technical-quiz',
+      },
+      {
+        id: 4,
+        title: 'Documents',
+        description: 'Téléversez vos pièces justificatives',
+        icon: FileText,
+        component: 'documents',
+      },
+      {
+        id: 5,
+        title: 'Validation',
+        description: 'Soumettez votre candidature',
+        icon: Send,
+        component: 'validation',
+      },
+    ];
+
+    // N'ajouter l'étape 6 que si le candidat est invité
+    if (candidateData?.interviewSlotsAvailable) {
+      baseSteps.push({
+        id: 6,
+        title: 'Entretien',
+        description: 'Réservez votre créneau d\'entretien',
+        icon: Calendar,
+        component: 'interview',
+      });
+    }
+
+    return baseSteps;
+  };
+
+  const steps = getVisibleSteps();
 
   const handleFormComplete = (response) => {
     console.log('Formulaire complété:', response);
@@ -280,7 +315,7 @@ export default function CandidatePortal() {
     setSubmitting(true);
 
     try {
-      const response = await fetch(`http://localhost:3001/api/candidates/${candidateData._id}/submit`, {
+      const response = await fetch(apiUrl(`api/candidates/${candidateData._id}/submit`), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -321,7 +356,15 @@ export default function CandidatePortal() {
     if (stepId === 3) return completedSteps[1] && completedSteps[2];
     if (stepId === 4) return completedSteps[1] && completedSteps[2] && completedSteps[3];
     if (stepId === 5) return completedSteps[1] && completedSteps[2] && completedSteps[3] && completedSteps[4];
+    if (stepId === 6) return completedSteps[5]; // Accès uniquement après soumission
     return false;
+  };
+
+  const handleInterviewBooked = (slot) => {
+    console.log('Entretien réservé:', slot);
+    setCompletedSteps(prev => ({ ...prev, 6: true }));
+    // Recharger les données du candidat
+    fetchCandidateData();
   };
 
   return (
@@ -397,13 +440,13 @@ export default function CandidatePortal() {
                     stroke="white"
                     strokeWidth="8"
                     fill="none"
-                    strokeDasharray={`${(Object.values(completedSteps).filter(Boolean).length / 5) * 251.2} 251.2`}
+                    strokeDasharray={`${(Object.values(completedSteps).filter(Boolean).length / steps.length) * 251.2} 251.2`}
                     className="transition-all duration-500"
                   />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
                   <span className="text-2xl font-bold">
-                    {Math.round((Object.values(completedSteps).filter(Boolean).length / 5) * 100)}%
+                    {Math.round((Object.values(completedSteps).filter(Boolean).length / steps.length) * 100)}%
                   </span>
                 </div>
               </div>
@@ -836,16 +879,62 @@ export default function CandidatePortal() {
                     confirmation dans les prochaines minutes.
                   </p>
 
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6 max-w-2xl mx-auto">
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6 max-w-2xl mx-auto mb-6">
                     <h4 className="font-semibold text-emerald-900 mb-2">Prochaines étapes</h4>
                     <ul className="text-sm text-left text-emerald-800 space-y-2">
                       <li>✅ Vérifiez votre boîte email pour la confirmation</li>
-                      <li>📞 Notre équipe vous contactera sous 48-72h</li>
-                      <li>📅 Un entretien sera programmé si votre profil correspond</li>
-                      <li>💼 Préparez vos documents (CV, diplômes, etc.)</li>
+                      {candidateData?.interviewSlotsAvailable ? (
+                        <>
+                          <li>📅 Réservez votre créneau d'entretien de motivation</li>
+                          <li>💼 Préparez vos documents (CV, diplômes, etc.)</li>
+                          <li>📞 Soyez présent à l'heure pour votre entretien</li>
+                        </>
+                      ) : (
+                        <>
+                          <li>📞 Notre équipe vous contactera sous 48-72h</li>
+                          <li>📅 Un entretien sera programmé si votre profil correspond</li>
+                          <li>💼 Préparez vos documents (CV, diplômes, etc.)</li>
+                        </>
+                      )}
                     </ul>
                   </div>
+
+                  {candidateData?.interviewSlotsAvailable && (
+                    <button
+                      onClick={() => setCurrentStep(6)}
+                      className="px-8 py-4 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-violet-700 transition-all shadow-lg shadow-primary-500/25 inline-flex items-center gap-3"
+                    >
+                      <Calendar size={20} />
+                      Réserver mon créneau d'entretien
+                    </button>
+                  )}
                 </>
+              )}
+            </div>
+          )}
+
+          {/* Step 6: Interview Slot Booking */}
+          {currentStep === 6 && (
+            <div>
+              <div className="mb-6">
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                  📅 {interviewBooking ? 'Votre créneau d\'entretien' : 'Réservez votre créneau d\'entretien'}
+                </h3>
+                <p className="text-gray-600">
+                  {interviewBooking
+                    ? 'Votre créneau d\'entretien de motivation a bien été réservé. Vous recevrez une confirmation par email avec tous les détails.'
+                    : 'Félicitations ! Votre dossier a été soumis avec succès. Veuillez maintenant réserver un créneau pour votre entretien de motivation.'
+                  }
+                </p>
+              </div>
+
+              {candidateData && (
+                <InterviewSlotBooking
+                  candidateEmail={candidateData.email}
+                  token={token}
+                  onBooked={handleInterviewBooked}
+                  onBookingStatusChange={setInterviewBooking}
+                />
               )}
             </div>
           )}

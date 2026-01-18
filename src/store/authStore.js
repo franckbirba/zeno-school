@@ -1,8 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { roles } from '../data/mockData';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+import { apiUrl } from '../config/api';
 
 export const useAuthStore = create(
   persist(
@@ -18,7 +17,7 @@ export const useAuthStore = create(
         set({ isLoading: true, error: null });
 
         try {
-          const response = await fetch(`${API_URL}/api/auth/login`, {
+          const response = await fetch(apiUrl('api/auth/login'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -60,7 +59,7 @@ export const useAuthStore = create(
 
         try {
           // Get OAuth URL from backend
-          const response = await fetch(`${API_URL}/api/auth/microsoft`);
+          const response = await fetch(apiUrl('api/auth/microsoft'));
           const data = await response.json();
 
           if (!response.ok) {
@@ -83,7 +82,7 @@ export const useAuthStore = create(
 
         try {
           // Get OAuth URL from backend
-          const response = await fetch(`${API_URL}/api/auth/google`);
+          const response = await fetch(apiUrl('api/auth/google'));
           const data = await response.json();
 
           if (!response.ok) {
@@ -119,7 +118,7 @@ export const useAuthStore = create(
         set({ isLoading: true, error: null });
 
         try {
-          const response = await fetch(`${API_URL}/api/auth/register/candidate`, {
+          const response = await fetch(apiUrl('api/auth/register/candidate'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -159,7 +158,7 @@ export const useAuthStore = create(
         set({ isLoading: true, error: null });
 
         try {
-          const response = await fetch(`${API_URL}/api/auth/register/parent`, {
+          const response = await fetch(apiUrl('api/auth/register/parent'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -199,7 +198,7 @@ export const useAuthStore = create(
         set({ isLoading: true, error: null });
 
         try {
-          const response = await fetch(`${API_URL}/api/auth/register/partner`, {
+          const response = await fetch(apiUrl('api/auth/register/partner'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -235,7 +234,7 @@ export const useAuthStore = create(
 
         if (token) {
           try {
-            await fetch(`${API_URL}/api/auth/logout`, {
+            await fetch(apiUrl('api/auth/logout'), {
               method: 'POST',
               headers: {
                 'Authorization': `Bearer ${token}`,
@@ -261,7 +260,7 @@ export const useAuthStore = create(
         if (!token) return false;
 
         try {
-          const response = await fetch(`${API_URL}/api/auth/refresh-token`, {
+          const response = await fetch(apiUrl('api/auth/refresh-token'), {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${token}`,
@@ -293,7 +292,7 @@ export const useAuthStore = create(
         }
 
         try {
-          const response = await fetch(`${API_URL}/api/auth/me`, {
+          const response = await fetch(apiUrl('api/auth/me'), {
             headers: {
               'Authorization': `Bearer ${token}`,
             },

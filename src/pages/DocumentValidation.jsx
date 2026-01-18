@@ -10,9 +10,16 @@ import {
   Filter,
   Search,
   User,
-  Calendar
+  Calendar,
+  X,
+  Mail,
+  Phone,
+  MapPin,
+  GraduationCap,
+  Briefcase
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
+import { apiUrl } from '../config/api';
 
 const STATUS_CONFIG = {
   pending: {
@@ -44,7 +51,314 @@ const DOCUMENT_TYPES = {
   other: 'Autre document',
 };
 
-function DocumentCard({ document, entity, entityType, onValidate, onReject }) {
+function CandidateDetailsModal({ candidate, document, token, onClose }) {
+  const [documentUrl, setDocumentUrl] = useState(null);
+  const [loadingUrl, setLoadingUrl] = useState(false);
+
+  useEffect(() => {
+    if (document && token) {
+      loadDocumentUrl();
+    }
+  }, [document, token]);
+
+  const loadDocumentUrl = async () => {
+    setLoadingUrl(true);
+    try {
+      const response = await fetch(
+        apiUrl(`api/documents/candidate/${candidate._id || candidate.id}/${document._id || document.id}/view`),
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        setDocumentUrl(data.url);
+      }
+    } catch (error) {
+      console.error('Error loading document URL:', error);
+    } finally {
+      setLoadingUrl(false);
+    }
+  };
+
+  if (!candidate) return null;
+
+  // Déterminer les champs pertinents selon le type de document
+  const getRelevantFields = () => {
+    if (!document) {
+      return null;
+    }
+
+    switch (document.type) {
+      case 'id_card':
+        return {
+          title: 'Vérification Pièce d\'identité',
+          fields: [
+            { label: 'Nom de famille', value: candidate.lastName },
+            { label: 'Prénom(s)', value: candidate.firstName },
+            { label: 'Prénom préféré', value: candidate.preferredName },
+            { label: 'Date de naissance', value: candidate.dateOfBirth ? new Date(candidate.dateOfBirth).toLocaleDateString('fr-FR') : null },
+            { label: 'Lieu de naissance', value: candidate.birthPlace },
+            { label: 'Nationalité', value: candidate.nationality },
+            { label: 'Genre', value: candidate.gender },
+            { label: 'Adresse complète', value: candidate.address },
+            { label: 'Code postal', value: candidate.postalCode },
+            { label: 'Ville', value: candidate.city },
+            { label: 'Pays de résidence', value: candidate.country },
+            { label: 'Âge', value: candidate.age },
+          ]
+        };
+
+      case 'diploma':
+        return {
+          title: 'Vérification Diplôme',
+          fields: [
+            { label: 'Nom du titulaire', value: `${candidate.firstName} ${candidate.lastName}` },
+            { label: 'Date de naissance', value: candidate.dateOfBirth ? new Date(candidate.dateOfBirth).toLocaleDateString('fr-FR') : null },
+            { label: 'Type de diplôme', value: candidate.bac?.bacType },
+            { label: 'Série', value: candidate.bac?.series },
+            { label: 'Spécialité', value: candidate.bac?.specialty },
+            { label: 'Numéro du diplôme', value: candidate.bac?.number },
+            { label: 'Année d\'obtention', value: candidate.bac?.year },
+            { label: 'Nationalité du diplôme', value: candidate.bac?.nationality },
+            { label: 'Établissement', value: candidate.bac?.highSchool?.name },
+            { label: 'Ville de l\'établissement', value: candidate.bac?.highSchool?.city },
+            { label: 'Pays de l\'établissement', value: candidate.bac?.highSchool?.country },
+            { label: 'Études supérieures antérieures', value: candidate.higherEducation?.hasStudies ? 'Oui' : 'Non' },
+            { label: 'Programme supérieur', value: candidate.higherEducation?.program },
+            { label: 'Diplôme supérieur obtenu', value: candidate.higherEducation?.diploma },
+            { label: 'Université', value: candidate.higherEducation?.university?.name },
+          ]
+        };
+
+      default:
+        return {
+          title: 'Informations complètes du candidat',
+          sections: [
+            {
+              title: 'Identité',
+              fields: [
+                { label: 'Nom de famille', value: candidate.lastName },
+                { label: 'Prénom(s)', value: candidate.firstName },
+                { label: 'Prénom préféré', value: candidate.preferredName },
+                { label: 'Genre', value: candidate.gender },
+                { label: 'Date de naissance', value: candidate.dateOfBirth ? new Date(candidate.dateOfBirth).toLocaleDateString('fr-FR') : null },
+                { label: 'Lieu de naissance', value: candidate.birthPlace },
+                { label: 'Nationalité', value: candidate.nationality },
+                { label: 'Âge', value: candidate.age },
+              ]
+            },
+            {
+              title: 'Contact et Adresse',
+              fields: [
+                { label: 'Email', value: candidate.email },
+                { label: 'Téléphone', value: candidate.phone },
+                { label: 'Adresse', value: candidate.address },
+                { label: 'Code postal', value: candidate.postalCode },
+                { label: 'Ville', value: candidate.city },
+                { label: 'Pays', value: candidate.country },
+              ]
+            },
+            {
+              title: 'Parcours scolaire',
+              fields: [
+                { label: 'Type de diplôme', value: candidate.bac?.bacType },
+                { label: 'Série', value: candidate.bac?.series },
+                { label: 'Année d\'obtention', value: candidate.bac?.year },
+                { label: 'Lycée', value: candidate.bac?.highSchool?.name },
+              ]
+            },
+            {
+              title: 'Référent légal',
+              fields: [
+                { label: 'Nom complet', value: candidate.legalGuardian?.name || `${candidate.legalGuardian?.firstName} ${candidate.legalGuardian?.lastName}` },
+                { label: 'Lien de parenté', value: candidate.legalGuardian?.relation || candidate.legalGuardian?.relationship },
+                { label: 'Profession', value: candidate.legalGuardian?.occupation || candidate.legalGuardian?.job },
+                { label: 'Email', value: candidate.legalGuardian?.email },
+                { label: 'Téléphone', value: candidate.legalGuardian?.phone },
+              ]
+            },
+            {
+              title: 'Référent financier',
+              fields: [
+                { label: 'Nom complet', value: candidate.financialGuardian?.name || `${candidate.financialGuardian?.firstName} ${candidate.financialGuardian?.lastName}` },
+                { label: 'Lien de parenté', value: candidate.financialGuardian?.relation || candidate.financialGuardian?.relationship },
+                { label: 'Profession', value: candidate.financialGuardian?.occupation || candidate.financialGuardian?.job },
+                { label: 'Email', value: candidate.financialGuardian?.email },
+                { label: 'Téléphone', value: candidate.financialGuardian?.phone },
+              ]
+            }
+          ]
+        };
+    }
+  };
+
+  const relevantFields = getRelevantFields();
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl max-w-7xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        {/* Header */}
+        <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900">
+              {candidate.firstName} {candidate.lastName}
+            </h2>
+            <p className="text-sm text-gray-500">
+              {document ? DOCUMENT_TYPES[document.type] || document.type : 'Fiche candidat'}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Content - Two columns */}
+        <div className="flex-1 overflow-hidden grid grid-cols-2 gap-6 p-6">
+          {/* Left column - Candidate info */}
+          <div className="overflow-y-auto pr-4">
+            {relevantFields && (
+              <div className="space-y-4">
+                <h3 className="font-semibold text-lg text-gray-900 mb-4 sticky top-0 bg-white pb-2">
+                  {relevantFields.title}
+                </h3>
+
+                {/* Affichage selon structure (fields simple ou sections) */}
+                {relevantFields.fields ? (
+                  // Structure simple avec liste de champs
+                  <div className="space-y-3">
+                    {relevantFields.fields.map((field, index) => (
+                      field.value && (
+                        <div key={index} className="bg-gray-50 rounded-lg p-3">
+                          <span className="text-xs text-gray-500 block mb-1">{field.label}</span>
+                          <p className="font-medium text-gray-900">{field.value}</p>
+                        </div>
+                      )
+                    ))}
+                  </div>
+                ) : relevantFields.sections ? (
+                  // Structure avec sections
+                  <div className="space-y-6">
+                    {relevantFields.sections.map((section, sectionIndex) => {
+                      const hasValues = section.fields.some(f => f.value);
+                      if (!hasValues) return null;
+
+                      return (
+                        <div key={sectionIndex} className="border-l-4 border-primary-500 pl-4">
+                          <h4 className="font-semibold text-gray-900 mb-3">{section.title}</h4>
+                          <div className="space-y-3">
+                            {section.fields.map((field, fieldIndex) => (
+                              field.value && (
+                                <div key={fieldIndex} className="bg-gray-50 rounded-lg p-3">
+                                  <span className="text-xs text-gray-500 block mb-1">{field.label}</span>
+                                  <p className="font-medium text-gray-900">{field.value}</p>
+                                </div>
+                              )
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
+
+                {/* Informations complémentaires pour id_card et diploma */}
+                {(document.type === 'id_card' || document.type === 'diploma') && (
+                  <>
+                    <div className="mt-6 pt-6 border-t border-gray-200">
+                      <h4 className="font-semibold text-gray-900 mb-3">Contact</h4>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex items-center gap-2">
+                          <Mail size={14} className="text-gray-400" />
+                          <span className="text-gray-900">{candidate.email}</span>
+                        </div>
+                        {candidate.phone && (
+                          <div className="flex items-center gap-2">
+                            <Phone size={14} className="text-gray-400" />
+                            <span className="text-gray-900">{candidate.phone}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {candidate.program && (
+                      <div className="mt-4">
+                        <h4 className="font-semibold text-gray-900 mb-2">Programme</h4>
+                        <p className="text-gray-900">{candidate.program}</p>
+                        {candidate.intake && (
+                          <p className="text-sm text-gray-600 mt-1">Rentrée: {candidate.intake}</p>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Right column - Document preview */}
+          <div className="overflow-hidden bg-gray-100 rounded-xl flex items-center justify-center">
+            {loadingUrl ? (
+              <div className="text-center py-12">
+                <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-500 border-t-transparent mx-auto mb-4"></div>
+                <p className="text-gray-500">Chargement du document...</p>
+              </div>
+            ) : documentUrl ? (
+              <iframe
+                src={documentUrl}
+                className="w-full h-full"
+                title="Document preview"
+              />
+            ) : document ? (
+              <div className="text-center py-12">
+                <FileText size={48} className="text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500">Impossible de charger le document</p>
+                <button
+                  onClick={() => window.open(documentUrl, '_blank')}
+                  className="mt-4 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600"
+                >
+                  Ouvrir dans un nouvel onglet
+                </button>
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <FileText size={48} className="text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500">Aucun document sélectionné</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex-shrink-0 bg-gray-50 border-t border-gray-200 px-6 py-4 flex justify-between items-center">
+          <button
+            onClick={onClose}
+            className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+          >
+            Fermer
+          </button>
+          {document && documentUrl && (
+            <button
+              onClick={() => window.open(documentUrl, '_blank')}
+              className="px-6 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors flex items-center gap-2"
+            >
+              <Eye size={16} />
+              Ouvrir en plein écran
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DocumentCard({ document, entity, entityType, onValidate, onReject, token, onViewCandidate }) {
   const [showValidation, setShowValidation] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
 
@@ -63,6 +377,26 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject }) {
     await onReject(entity._id || entity.id, document._id || document.id, 'rejected', rejectionReason);
     setShowValidation(false);
     setRejectionReason('');
+  };
+
+  const handleViewDocument = async () => {
+    try {
+      const response = await fetch(apiUrl(`api/documents/${entityType}/${entity._id || entity.id}/${document._id || document.id}/view`), {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Erreur lors de la récupération de l\'URL du document');
+      }
+
+      const data = await response.json();
+      window.open(data.url, '_blank');
+    } catch (error) {
+      console.error('Error viewing document:', error);
+      alert('Erreur lors de l\'ouverture du document');
+    }
   };
 
   return (
@@ -85,9 +419,12 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject }) {
       <div className="mb-3 p-3 bg-gray-50 rounded-lg">
         <div className="flex items-center gap-2 text-sm">
           <User size={14} className="text-gray-500" />
-          <span className="font-medium text-gray-900">
+          <button
+            onClick={() => entityType === 'candidate' && onViewCandidate(entity, document)}
+            className={`font-medium ${entityType === 'candidate' ? 'text-primary-600 hover:text-primary-700 hover:underline cursor-pointer' : 'text-gray-900'}`}
+          >
             {entity.firstName} {entity.lastName}
-          </span>
+          </button>
           <span className="text-gray-500">•</span>
           <span className="text-gray-600">{entity.email}</span>
         </div>
@@ -125,7 +462,7 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject }) {
             Examiner
           </button>
           <button
-            onClick={() => window.open(document.url, '_blank')}
+            onClick={handleViewDocument}
             className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
           >
             <Eye size={16} />
@@ -140,7 +477,7 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject }) {
               <strong>Action requise:</strong> Validez ou rejetez ce document
             </p>
             <button
-              onClick={() => window.open(document.url, '_blank')}
+              onClick={handleViewDocument}
               className="text-xs text-blue-700 hover:text-blue-800 underline flex items-center gap-1"
             >
               <Eye size={12} /> Ouvrir le document
@@ -187,12 +524,24 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject }) {
 }
 
 export default function DocumentValidation() {
-  const { user } = useAuthStore();
+  const { user, token } = useAuthStore();
   const [pendingDocuments, setPendingDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all'); // all, pending, approved, rejected
   const [typeFilter, setTypeFilter] = useState('all'); // all, candidate, student
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [selectedDocument, setSelectedDocument] = useState(null);
+
+  const handleViewCandidate = (candidate, document) => {
+    setSelectedCandidate(candidate);
+    setSelectedDocument(document);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedCandidate(null);
+    setSelectedDocument(null);
+  };
 
   useEffect(() => {
     fetchPendingDocuments();
@@ -201,7 +550,11 @@ export default function DocumentValidation() {
   const fetchPendingDocuments = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:3001/api/documents/pending');
+      const response = await fetch(apiUrl('api/documents/pending'), {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       if (response.ok) {
         const data = await response.json();
         setPendingDocuments(data.pending || []);
@@ -217,12 +570,15 @@ export default function DocumentValidation() {
     const entity = pendingDocuments.find(p => (p._id || p.id) === entityId);
     if (!entity) return;
 
-    const endpoint = `http://localhost:3001/api/documents/${entity.type}/${entityId}/${documentId}/validate`;
+    const endpoint = apiUrl(`api/documents/${entity.type}/${entityId}/${documentId}/validate`);
 
     try {
       const response = await fetch(endpoint, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
           status,
           validatedBy: user?.name || user?.email,
@@ -241,12 +597,15 @@ export default function DocumentValidation() {
     const entity = pendingDocuments.find(p => (p._id || p.id) === entityId);
     if (!entity) return;
 
-    const endpoint = `http://localhost:3001/api/documents/${entity.type}/${entityId}/${documentId}/validate`;
+    const endpoint = apiUrl(`api/documents/${entity.type}/${entityId}/${documentId}/validate`);
 
     try {
       const response = await fetch(endpoint, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
           status,
           rejectionReason,
@@ -293,6 +652,16 @@ export default function DocumentValidation() {
 
   return (
     <div className="space-y-6">
+      {/* Candidate Details Modal */}
+      {selectedCandidate && (
+        <CandidateDetailsModal
+          candidate={selectedCandidate}
+          document={selectedDocument}
+          token={token}
+          onClose={handleCloseModal}
+        />
+      )}
+
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
@@ -417,6 +786,8 @@ export default function DocumentValidation() {
                 entityType={doc.entityType}
                 onValidate={handleValidate}
                 onReject={handleReject}
+                token={token}
+                onViewCandidate={handleViewCandidate}
               />
             ))}
           </div>
