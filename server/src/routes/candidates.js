@@ -1,5 +1,6 @@
 import express from 'express';
 import Candidate from '../models/Candidate.js';
+import InterviewSlot from '../models/InterviewSlot.js';
 import MessageTemplate from '../models/MessageTemplate.js';
 import IntegrationConfig from '../models/IntegrationConfig.js';
 import AppSettings from '../models/AppSettings.js';
@@ -45,7 +46,27 @@ router.get('/', authenticateToken, async (req, res) => {
     }
 
     const candidates = await query.sort({ createdAt: -1 });
-    res.json(candidates);
+
+    // Enrichir avec les notes d'entretien depuis InterviewSlot
+    const enrichedCandidates = await Promise.all(
+      candidates.map(async (candidate) => {
+        const candidateObj = candidate.toObject();
+
+        // Chercher un créneau d'entretien avec notes pour ce candidat
+        const interviewSlot = await InterviewSlot.findOne({
+          candidateId: candidate._id,
+          interviewNotes: { $exists: true, $ne: null }
+        }).sort({ date: -1 }); // Prendre le plus récent
+
+        if (interviewSlot && interviewSlot.interviewNotes) {
+          candidateObj.interviewNotes = interviewSlot.interviewNotes;
+        }
+
+        return candidateObj;
+      })
+    );
+
+    res.json(enrichedCandidates);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

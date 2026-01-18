@@ -38,7 +38,15 @@ router.get('/', async (req, res) => {
       }
     }
 
-    res.json(settings);
+    // Convert to plain object and handle Map types
+    const settingsObj = settings.toObject();
+    if (settingsObj.admission?.pipelineEmailTemplates) {
+      settingsObj.admission.pipelineEmailTemplates = Object.fromEntries(
+        settingsObj.admission.pipelineEmailTemplates
+      );
+    }
+
+    res.json(settingsObj);
   } catch (error) {
     console.error('Error fetching settings:', error);
     res.status(500).json({ error: error.message });
@@ -63,7 +71,15 @@ router.put('/', authenticateToken, requireRole('admin', 'director'), async (req,
     await settings.populate('admission.technicalQuizzes.quizId', 'name description duration passingScore');
     await settings.populate('admission.submissionEmailTemplateId', 'id name subject');
 
-    res.json(settings);
+    // Convert to plain object and handle Map types
+    const settingsObj = settings.toObject();
+    if (settingsObj.admission?.pipelineEmailTemplates) {
+      settingsObj.admission.pipelineEmailTemplates = Object.fromEntries(
+        settingsObj.admission.pipelineEmailTemplates
+      );
+    }
+
+    res.json(settingsObj);
   } catch (error) {
     console.error('Error updating settings:', error);
     res.status(400).json({ error: error.message });
@@ -143,6 +159,53 @@ router.put('/admission/technical-quiz', authenticateToken, requireRole('admin', 
     });
   } catch (error) {
     console.error('Error setting technical quiz:', error);
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// PUT /api/settings/admission/pipeline-template
+// Set email template for a specific pipeline stage
+router.put('/admission/pipeline-template', authenticateToken, requireRole('admin', 'director'), async (req, res) => {
+  try {
+    const { stage, templateId } = req.body;
+
+    if (!stage) {
+      return res.status(400).json({ error: 'Stage is required' });
+    }
+
+    let settings = await AppSettings.findOne();
+    if (!settings) {
+      settings = new AppSettings();
+    }
+
+    if (!settings.admission) {
+      settings.admission = {};
+    }
+
+    if (!settings.admission.pipelineEmailTemplates) {
+      settings.admission.pipelineEmailTemplates = new Map();
+    }
+
+    if (templateId) {
+      settings.admission.pipelineEmailTemplates.set(stage, templateId);
+    } else {
+      // Remove template if null
+      settings.admission.pipelineEmailTemplates.delete(stage);
+    }
+
+    settings.markModified('admission.pipelineEmailTemplates');
+    await settings.save();
+
+    // Convert Map to plain object for response
+    const templatesObj = Object.fromEntries(settings.admission.pipelineEmailTemplates || new Map());
+
+    res.json({
+      success: true,
+      message: `Pipeline template configured for stage ${stage}`,
+      pipelineEmailTemplates: templatesObj,
+    });
+  } catch (error) {
+    console.error('Error setting pipeline template:', error);
     res.status(400).json({ error: error.message });
   }
 });

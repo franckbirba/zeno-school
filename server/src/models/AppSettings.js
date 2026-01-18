@@ -31,6 +31,13 @@ const appSettingsSchema = new mongoose.Schema({
       ref: 'MessageTemplate',
     },
 
+    // Pipeline email templates (par étape du Kanban)
+    pipelineEmailTemplates: {
+      type: Map,
+      of: mongoose.Schema.Types.ObjectId,
+      default: {},
+    },
+
     // Resend email configuration for admission emails
     resendFromEmail: {
       type: String,

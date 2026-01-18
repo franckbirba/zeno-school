@@ -1,9 +1,7 @@
 import {
   Code,
-  Clock,
   Calendar,
   Send,
-  AlertCircle,
   FileSignature,
   Eye,
   GraduationCap,
@@ -16,57 +14,40 @@ export default function CandidateCard({ candidate, onClick, onDragStart, onSendT
   const stage = pipelineStages.find(s => s.id === candidateStage);
   const getSourceIcon = (source) => SOURCES.find(s => s.id === source)?.icon || '📋';
 
-  // Détermine si le candidat peut recevoir des tests
-  const canSendTests = () => {
-    return [ADMISSION_STATUS.LEAD, ADMISSION_STATUS.PREREGISTERED].includes(candidateStage) && !candidate.testsSent;
-  };
-
-  // Détermine si on peut relancer pour les tests
-  const canRemindTests = () => {
-    return candidateStage === ADMISSION_STATUS.TESTS_SENT && !candidate.testScore;
-  };
-
-  // Détermine si on peut planifier un entretien
-  const canScheduleInterview = () => {
-    return candidateStage === ADMISSION_STATUS.TESTS_PASSED && !candidate.interviewDate;
-  };
-
   // Détermine si on peut envoyer un contrat
   const canSendContract = () => {
     return candidateStage === ADMISSION_STATUS.ADMITTED && !candidate.contractSent;
   };
 
-  // Indicateur visuel selon l'étape
-  const getIndicator = () => {
-    if (candidate.testScore) {
-      return (
-        <div className="flex items-center gap-1 text-xs font-medium text-violet-700 bg-violet-100 px-2 py-1 rounded-md">
-          <Code size={12} />
-          {candidate.testScore}%
-        </div>
-      );
-    }
-    if (candidate.testDeadline && candidateStage === ADMISSION_STATUS.TESTS_SENT) {
-      const daysLeft = Math.ceil((new Date(candidate.testDeadline) - new Date()) / (1000 * 60 * 60 * 24));
-      return (
-        <div className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md ${
-          daysLeft < 3 ? 'text-red-700 bg-red-100' : 'text-orange-700 bg-orange-100'
-        }`}>
-          <Clock size={12} />
-          {daysLeft}j
-        </div>
-      );
-    }
-    if (candidate.interviewDate) {
-      return (
-        <div className="flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-100 px-2 py-1 rounded-md">
-          <Calendar size={12} />
-          {new Date(candidate.interviewDate).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}
-        </div>
-      );
+  // Calculer le score total d'entretien si disponible
+  const getInterviewScore = () => {
+    if (candidate.interviewNotes) {
+      const motivation = candidate.interviewNotes.motivation?.score || 0;
+      const presentation = candidate.interviewNotes.presentation?.score || 0;
+      const softSkills = candidate.interviewNotes.softSkills?.score || 0;
+      const total = motivation + presentation + softSkills;
+      const max = 20; // 7 + 3 + 10
+      return { total, max, percentage: Math.round((total / max) * 100) };
     }
     return null;
   };
+
+  // Récupérer le score de test depuis les tests du candidat
+  const getTestScore = () => {
+    if (candidate.tests && candidate.tests.length > 0) {
+      // Prendre le dernier test complété
+      const completedTests = candidate.tests.filter(t => t.status === 'completed' && t.score != null);
+      if (completedTests.length > 0) {
+        const lastTest = completedTests[completedTests.length - 1];
+        return lastTest.score;
+      }
+    }
+    // Fallback sur testScore s'il existe
+    return candidate.testScore;
+  };
+
+  const testScore = getTestScore();
+  const interviewScore = getInterviewScore();
 
   return (
     <div
@@ -93,10 +74,21 @@ export default function CandidateCard({ candidate, onClick, onDragStart, onSendT
         </span>
       </div>
 
-      {/* Indicator */}
-      {getIndicator() && (
-        <div className="mb-2">
-          {getIndicator()}
+      {/* Scores - Tests et Entretiens */}
+      {(testScore != null || interviewScore) && (
+        <div className="flex flex-wrap gap-1.5 mb-2">
+          {testScore != null && (
+            <div className="flex items-center gap-1 text-xs font-medium text-violet-700 bg-violet-100 px-2 py-1 rounded-md">
+              <Code size={12} />
+              <span>Tests: {testScore}%</span>
+            </div>
+          )}
+          {interviewScore && (
+            <div className="flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-100 px-2 py-1 rounded-md">
+              <Calendar size={12} />
+              <span>Entretien: {interviewScore.total}/{interviewScore.max}</span>
+            </div>
+          )}
         </div>
       )}
 
@@ -108,36 +100,6 @@ export default function CandidateCard({ candidate, onClick, onDragStart, onSendT
 
       {/* Actions contextuelles - apparaissent sur hover */}
       <div className="flex gap-1 mt-2 pt-2 border-t border-gray-100 opacity-0 group-hover:opacity-100 transition-opacity">
-        {canSendTests() && onSendTest && (
-          <button
-            onClick={(e) => { e.stopPropagation(); onSendTest(candidate); }}
-            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-indigo-600 text-white text-xs rounded-md hover:bg-indigo-700 transition-colors"
-            title="Envoyer les tests"
-          >
-            <Send size={12} />
-            Tests
-          </button>
-        )}
-        {canRemindTests() && (
-          <button
-            onClick={(e) => { e.stopPropagation(); /* TODO: relance */ }}
-            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-orange-600 text-white text-xs rounded-md hover:bg-orange-700 transition-colors"
-            title="Relancer"
-          >
-            <AlertCircle size={12} />
-            Relancer
-          </button>
-        )}
-        {canScheduleInterview() && onScheduleInterview && (
-          <button
-            onClick={(e) => { e.stopPropagation(); onScheduleInterview(candidate); }}
-            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-amber-600 text-white text-xs rounded-md hover:bg-amber-700 transition-colors"
-            title="Planifier entretien"
-          >
-            <Calendar size={12} />
-            Entretien
-          </button>
-        )}
         {canSendContract() && onSendContract && (
           <button
             onClick={(e) => { e.stopPropagation(); onSendContract(candidate); }}

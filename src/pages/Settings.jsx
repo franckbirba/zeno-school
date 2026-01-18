@@ -882,6 +882,7 @@ function AdmissionTab() {
   const [technicalQuizzes, setTechnicalQuizzes] = useState([]);
   const [emailTemplates, setEmailTemplates] = useState([]);
   const [submissionEmailTemplateId, setSubmissionEmailTemplateId] = useState('');
+  const [pipelineEmailTemplates, setPipelineEmailTemplates] = useState({});
   const [resendFromEmail, setResendFromEmail] = useState('');
   const [resendDomains, setResendDomains] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -931,6 +932,7 @@ function AdmissionTab() {
         setEnglishQuizId(data.admission?.englishQuizId?._id || data.admission?.englishQuizId || '');
         setTechnicalQuizzes(data.admission?.technicalQuizzes || []);
         setSubmissionEmailTemplateId(data.admission?.submissionEmailTemplateId?._id || data.admission?.submissionEmailTemplateId || '');
+        setPipelineEmailTemplates(data.admission?.pipelineEmailTemplates || {});
         setResendFromEmail(data.admission?.resendFromEmail || '');
       }
     } catch (error) {
@@ -1082,6 +1084,47 @@ function AdmissionTab() {
       setSaving(false);
     }
   };
+
+  const handleSavePipelineTemplates = async () => {
+    setSaving(true);
+    try {
+      // Sauvegarder tous les templates en une seule fois
+      const promises = Object.entries(pipelineEmailTemplates).map(([stage, templateId]) =>
+        fetch('http://localhost:3001/api/settings/admission/pipeline-template', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({ stage, templateId: templateId || null })
+        })
+      );
+
+      const results = await Promise.all(promises);
+
+      if (results.every(r => r.ok)) {
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 3000);
+        await loadSettings();
+      } else {
+        alert('Erreur lors de la sauvegarde de certains templates');
+      }
+    } catch (error) {
+      console.error('Error saving:', error);
+      alert('Erreur lors de la sauvegarde');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const PIPELINE_STAGES = [
+    { id: 'lead', label: 'Lead', description: 'Email de première prise de contact' },
+    { id: 'preregistered', label: 'Pré-inscrit', description: 'Confirmation de pré-inscription' },
+    { id: 'interview', label: 'Entretien', description: 'Confirmation de créneau d\'entretien' },
+    { id: 'admitted', label: 'Admis', description: 'Annonce d\'admission' },
+    { id: 'enrolled', label: 'Inscrit', description: 'Confirmation d\'inscription finale' },
+    { id: 'rejected', label: 'Refusé', description: 'Annonce de refus' },
+  ];
 
   const publishedQuizzes = quizzes.filter(q => q.status === 'published');
 
@@ -1297,6 +1340,53 @@ function AdmissionTab() {
               <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Templates email par étape du pipeline */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+            <Mail size={20} className="text-purple-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-gray-900">Templates email par étape</h3>
+            <p className="text-sm text-gray-500">Associez un template email à chaque colonne du pipeline</p>
+          </div>
+        </div>
+
+        <div className="space-y-3">
+          {PIPELINE_STAGES.map(stage => (
+            <div key={stage.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+              <div className="flex-1">
+                <div className="font-medium text-gray-900 text-sm">{stage.label}</div>
+                <div className="text-xs text-gray-500">{stage.description}</div>
+              </div>
+              <select
+                value={pipelineEmailTemplates[stage.id] || ''}
+                onChange={(e) => setPipelineEmailTemplates({...pipelineEmailTemplates, [stage.id]: e.target.value})}
+                className="px-3 py-2 border border-gray-200 rounded-lg text-sm min-w-[300px]"
+              >
+                <option value="">-- Aucun template --</option>
+                {emailTemplates.map(t => (
+                  <option key={t._id} value={t._id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 flex justify-end">
+          <button
+            onClick={handleSavePipelineTemplates}
+            disabled={saving}
+            className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+          >
+            <Save size={18} />
+            {saving ? 'Sauvegarde...' : 'Enregistrer tous les templates'}
+          </button>
         </div>
       </div>
     </div>
