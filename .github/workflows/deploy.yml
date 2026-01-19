@@ -5,29 +5,36 @@ on:
     branches: [ main ]
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    
     steps:
     - uses: actions/checkout@v4
     
-    - name: Build and deploy
+    - name: Build Docker images
       run: |
         docker compose build
         docker save $(docker images --format "{{.Repository}}:{{.Tag}}" | grep zeno) | gzip > app.tar.gz
-        
-        echo "${{ secrets.VPS_SSH_KEY }}" > ssh_key
-        chmod 600 ssh_key
-        
-        scp -o StrictHostKeyChecking=no -i ssh_key app.tar.gz docker-compose.yml nginx-epitech.conf ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }}:/opt/epitech-app/
-
-        ssh -o StrictHostKeyChecking=no -i ssh_key ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} '
-          cd /opt/epitech-app
+    
+    - name: Copy files to VPS
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USERNAME }}
+        key: ${{ secrets.VPS_SSH_KEY }}
+        source: "app.tar.gz,docker-compose.yml"
+        target: "/apps/Zeno/Zeno/"
+        strip_components: 0
+    
+    - name: Deploy on VPS
+      uses: appleboy/ssh-action@v1.2.0
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USERNAME }}
+        key: ${{ secrets.VPS_SSH_KEY }}
+        script: |
+          cd /apps/Zeno/Zeno
           gunzip -c app.tar.gz | docker load
           docker compose down || true
+          docker compose up -d mariadb
+          sleep 10
           docker compose up -d
-
-          # Copier la config nginx et recharger
-          sudo cp /opt/epitech-app/nginx-epitech.conf /etc/nginx/sites-available/zeno.epitools.bj
-          sudo systemctl reload nginx
-        '
