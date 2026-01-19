@@ -32,8 +32,10 @@ jobs:
         username: ${{ secrets.VPS_USERNAME }}
         key: ${{ secrets.VPS_SSH_KEY }}
         script: |
+          mkdir -p /apps/Zeno/Zeno
           cp /tmp/zeno-deploy/* /apps/Zeno/Zeno/ 2>/dev/null || true
           cd /apps/Zeno/Zeno
+          ls -la
           gunzip -c app.tar.gz | docker load
           docker compose down || true
           docker compose up -d mariadb
