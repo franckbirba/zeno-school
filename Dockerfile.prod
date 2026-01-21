@@ -25,6 +25,13 @@ ENV VITE_APP_ENV=production
 ARG VITE_API_URL
 ENV VITE_API_URL=${VITE_API_URL}
 
+# Créer un fichier .env.production pour que Vite puisse le lire
+RUN echo "VITE_API_URL=${VITE_API_URL}" > .env.production && \
+    echo "📝 .env.production content:" && \
+    cat .env.production && \
+    echo "🔍 Environment check:" && \
+    echo "VITE_API_URL=$VITE_API_URL"
+
 # Build l'application pour la production
 RUN npm run build
 
