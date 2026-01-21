@@ -116,7 +116,10 @@ router.post('/login', async (req, res) => {
 // GET /api/auth/microsoft - Initiate Microsoft OAuth flow
 router.get('/microsoft', async (req, res) => {
   try {
-    const redirectUri = process.env.MICROSOFT_REDIRECT_URI || `${req.protocol}://${req.get('host')}/api/auth/microsoft/callback`;
+    const redirectUri = process.env.MICROSOFT_REDIRECT_URI;
+    if (!redirectUri) {
+      return res.status(500).json({ error: 'MICROSOFT_REDIRECT_URI not configured' });
+    }
     const state = randomBytes(16).toString('hex');
 
     // Store state in session or temporary storage (for CSRF protection)
@@ -146,7 +149,7 @@ router.get('/microsoft/callback', async (req, res) => {
       return res.status(400).json({ error: 'Code d\'autorisation manquant' });
     }
 
-    const redirectUri = process.env.MICROSOFT_REDIRECT_URI || `${req.protocol}://${req.get('host')}/api/auth/microsoft/callback`;
+    const redirectUri = process.env.MICROSOFT_REDIRECT_URI;
 
     // Exchange code for tokens
     const tokenResponse = await acquireTokenByCode(code, redirectUri);
@@ -251,7 +254,10 @@ router.get('/microsoft/callback', async (req, res) => {
 // GET /api/auth/google - Initiate Google OAuth flow
 router.get('/google', async (req, res) => {
   try {
-    const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+    const redirectUri = process.env.GOOGLE_REDIRECT_URI;
+    if (!redirectUri) {
+      return res.status(500).json({ error: 'GOOGLE_REDIRECT_URI not configured' });
+    }
     const state = randomBytes(16).toString('hex');
 
     const authUrl = getGoogleAuthUrl(redirectUri, state);
@@ -279,7 +285,7 @@ router.get('/google/callback', async (req, res) => {
       return res.status(400).json({ error: 'Code d\'autorisation manquant' });
     }
 
-    const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+    const redirectUri = process.env.GOOGLE_REDIRECT_URI;
 
     // Exchange code for tokens
     const tokens = await getGoogleTokens(code, redirectUri);
