@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '../store/authStore';
 import TemplateManager from '../components/TemplateManager';
+import { getApiUrl } from '../config/api';
 
 export default function Templates() {
   const { token } = useAuthStore();
@@ -15,7 +16,7 @@ export default function Templates() {
   const loadTemplates = async () => {
     try {
       setLoading(true);
-      const response = await fetch('http://localhost:3001/api/message-templates', {
+      const response = await fetch(`${getApiUrl()}/api/message-templates`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -35,8 +36,8 @@ export default function Templates() {
     try {
       const method = existingId ? 'PUT' : 'POST';
       const url = existingId
-        ? `http://localhost:3001/api/message-templates/${existingId}`
-        : 'http://localhost:3001/api/message-templates';
+        ? `${getApiUrl()}/api/message-templates/${existingId}`
+        : `${getApiUrl()}/api/message-templates`;
 
       const response = await fetch(url, {
         method,
@@ -61,7 +62,7 @@ export default function Templates() {
 
   const handleDelete = async (templateId) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/message-templates/${templateId}`, {
+      const response = await fetch(`${getApiUrl()}/api/message-templates/${templateId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -80,7 +81,7 @@ export default function Templates() {
 
   const handleDuplicate = async (template) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/message-templates/${template.id}/duplicate`, {
+      const response = await fetch(`${getApiUrl()}/api/message-templates/${template.id}/duplicate`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
       });

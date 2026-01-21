@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Upload, FileText, CheckCircle, XCircle, Clock, AlertCircle, Eye, X } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
+import { getApiUrl } from '../config/api';
 
 const getDiplomaLabel = (type) => {
   const labels = {
@@ -106,7 +107,7 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
       formData.append('type', selectedType);
       formData.append('name', selectedFile.name);
 
-      const response = await fetch(`http://localhost:3001/api/documents/${entityType}/${entityId}/upload`, {
+      const response = await fetch(`${getApiUrl()}/api/documents/${entityType}/${entityId}/upload`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -149,7 +150,7 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
   const handleViewDocument = async (doc) => {
     try {
       // Fetch presigned URL from backend
-      const response = await fetch(`http://localhost:3001/api/documents/${entityType}/${entityId}/${doc._id}/view`, {
+      const response = await fetch(`${getApiUrl()}/api/documents/${entityType}/${entityId}/${doc._id}/view`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

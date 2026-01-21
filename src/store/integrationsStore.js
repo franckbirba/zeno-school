@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { getApiUrl } from '../config/api';
 
-const API_URL = 'http://localhost:3001/api';
+const API_URL = `${getApiUrl()}/api`;
 
 /**
  * Store pour gérer toutes les configurations d'intégrations

@@ -2,6 +2,7 @@
 // Gestion des intégrations avec Moodle, Coderbyte, Formbricks, Airtable, DocuSeal
 
 import { useIntegrationsStore } from '../store/integrationsStore';
+import { getApiUrl } from '../config/api';
 
 /**
  * Récupère la configuration API depuis le store
@@ -914,7 +915,7 @@ export async function listDocuSealTemplates() {
 export async function sendDocumentInvitationEmails(contact, submitterUrls, docusealTemplate, emailTemplateId = 'document_signature', emailOptions = {}) {
   try {
     // Récupérer le template email depuis l'API
-    const response = await fetch(`http://localhost:3001/api/message-templates/${emailTemplateId}`);
+    const response = await fetch(`${getApiUrl()}/api/message-templates/${emailTemplateId}`);
     if (!response.ok) {
       throw new Error(`Email template not found: ${emailTemplateId}`);
     }
@@ -958,7 +959,7 @@ export async function sendDocumentInvitationEmails(contact, submitterUrls, docus
         .replace(/• /g, '&bull; '); // Convert bullet points
 
       // Envoyer via l'API Resend
-      const response = await fetch('http://localhost:3001/api/resend/send', {
+      const response = await fetch(`${getApiUrl()}/api/resend/send`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

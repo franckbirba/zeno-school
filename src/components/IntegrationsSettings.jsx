@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useIntegrationsStore } from '../store/integrationsStore';
+import { getApiUrl } from '../config/api';
 import {
   Database,
   GraduationCap,
@@ -956,7 +957,7 @@ export default function IntegrationsSettings() {
                     setIsTesting(true);
                     setTestResult(null);
                     try {
-                      const response = await fetch('http://localhost:3001/api/resend/domains');
+                      const response = await fetch(`${getApiUrl()}/api/resend/domains`);
                       const data = await response.json();
                       if (data.success && data.domains.length > 0) {
                         setTestResult({

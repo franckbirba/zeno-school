@@ -3,7 +3,9 @@
  * Uses MongoDB API instead of localStorage
  */
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+import { getApiUrl } from '../config/api';
+
+const API_URL = `${getApiUrl()}/api`;
 
 /**
  * Import a curriculum to MongoDB via API

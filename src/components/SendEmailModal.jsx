@@ -3,6 +3,7 @@ import { X, Mail, Send } from 'lucide-react';
 import { EMAIL_TEMPLATES } from '../constants/emailTemplates';
 import { PROGRAMS } from '../constants/admissionsConstants';
 import { useIntegrationsStore } from '../store/integrationsStore';
+import { getApiUrl } from '../config/api';
 
 export default function SendEmailModal({ candidate, onClose, onSend }) {
   const { mailchimp } = useIntegrationsStore();
@@ -62,7 +63,7 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
     setSending(true);
 
     try {
-      const response = await fetch('http://localhost:3001/api/mailchimp/send', {
+      const response = await fetch(`${getApiUrl()}/api/mailchimp/send`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

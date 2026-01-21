@@ -4,8 +4,9 @@ import {
   Calendar, Clock, Target, FileText, Download, Filter
 } from 'lucide-react';
 import { EpitechGradingModal } from '../components/grading/EpitechGradingModal';
+import { getApiUrl } from '../config/api';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+const API_URL = `${getApiUrl()}/api`;
 
 /**
  * Page de gestion des activités et notation Epitech

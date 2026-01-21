@@ -8,6 +8,7 @@ import {
 import { useAuthStore } from '../store/authStore';
 import { useAppStore } from '../store/appStore';
 import DocumentUpload from '../components/DocumentUpload';
+import { getApiUrl } from '../config/api';
 
 function ProgressRing({ value, max, size = 120, strokeWidth = 10, color = 'text-primary-500' }) {
   const radius = (size - strokeWidth) / 2;
@@ -185,7 +186,7 @@ export default function StudentPortal() {
 
   const fetchStudentData = async () => {
     try {
-      const response = await fetch(`http://localhost:3001/api/students/${student.id}`);
+      const response = await fetch(`${getApiUrl()}/api/students/${student.id}`);
       if (response.ok) {
         const data = await response.json();
         setStudentData(data);

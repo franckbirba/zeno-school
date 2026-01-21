@@ -3,7 +3,9 @@
  * Sans supprimer les données localStorage (pour rollback si besoin)
  */
 
-const API_URL = 'http://localhost:3001/api';
+import { getApiUrl } from '../config/api';
+
+const API_URL = `${getApiUrl()}/api`;
 
 export const migrationManager = {
   /**

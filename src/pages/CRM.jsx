@@ -3,6 +3,7 @@ import { useCrmStore } from '../store/crmStore';
 import { useAppStore } from '../store/appStore';
 import { useApiStore } from '../store/apiStore';
 import FilloutCSVImporter from '../components/FilloutCSVImporter';
+import { getApiUrl } from '../config/api';
 import {
   Users, FileText, Send, Eye, CheckCircle, XCircle,
   Clock, Download, RefreshCw, Plus, Search, Filter,
@@ -2322,7 +2323,7 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
   React.useEffect(() => {
     const loadResendDomains = async () => {
       try {
-        const response = await fetch('http://localhost:3001/api/resend/domains');
+        const response = await fetch(`${getApiUrl()}/api/resend/domains`);
         if (response.ok) {
           const data = await response.json();
           if (data.success && data.domains.length > 0) {
@@ -2337,7 +2338,7 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
 
     const loadEmailTemplates = async () => {
       try {
-        const response = await fetch('http://localhost:3001/api/message-templates?type=email&active=true');
+        const response = await fetch(`${getApiUrl()}/api/message-templates?type=email&active=true`);
         if (response.ok) {
           const data = await response.json();
           if (data.success && data.templates.length > 0) {

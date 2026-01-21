@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
 import apiService from '../services/apiService';
+import { getApiUrl } from '../config/api';
 
 /**
  * DataImport - Comprehensive bulk import/export hub for all entities
@@ -1238,7 +1239,7 @@ async function parseGrades(text, store) {
     }
 
     try {
-      const response = await fetch('http://localhost:3001/api/grades/import', {
+      const response = await fetch(`${getApiUrl()}/api/grades/import`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

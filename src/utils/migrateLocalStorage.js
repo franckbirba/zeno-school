@@ -3,7 +3,9 @@
  * Run this once to transfer all existing data to the database
  */
 
-const API_BASE_URL = 'http://localhost:3001/api';
+import { getApiUrl } from '../config/api';
+
+const API_BASE_URL = `${getApiUrl()}/api`;
 
 export const migrateLocalStorageToMongo = async () => {
   const results = {
