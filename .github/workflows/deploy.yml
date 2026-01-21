@@ -35,15 +35,8 @@ jobs:
 
         # Database passwords
         MONGO_ROOT_PASSWORD: ${{ secrets.MONGO_ROOT_PASSWORD }}
-        MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
-        MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
 
         # Services passwords
-        MOODLE_ADMIN_PASSWORD: ${{ secrets.MOODLE_ADMIN_PASSWORD }}
-        FORMBRICKS_DB_PASSWORD: ${{ secrets.FORMBRICKS_DB_PASSWORD }}
-        FORMBRICKS_NEXTAUTH_SECRET: ${{ secrets.FORMBRICKS_NEXTAUTH_SECRET }}
-        FORMBRICKS_ENCRYPTION_KEY: ${{ secrets.FORMBRICKS_ENCRYPTION_KEY }}
-        FORMBRICKS_CRON_SECRET: ${{ secrets.FORMBRICKS_CRON_SECRET }}
         DOCUSEAL_SECRET_KEY: ${{ secrets.DOCUSEAL_SECRET_KEY }}
         DOCUSEAL_ADMIN_PASSWORD: ${{ secrets.DOCUSEAL_ADMIN_PASSWORD }}
 
@@ -70,8 +63,18 @@ jobs:
         host: ${{ secrets.VPS_HOST }}
         username: ${{ secrets.VPS_USERNAME }}
         key: ${{ secrets.VPS_SSH_KEY }}
-        source: "app.tar.gz,docker-compose.yml,.env,server/.env"
+        source: "app.tar.gz,docker-compose.yml,.env"
         target: "/apps/Zeno/Zeno/"
+
+    - name: Copy server .env file
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USERNAME }}
+        key: ${{ secrets.VPS_SSH_KEY }}
+        source: "server/.env"
+        target: "/apps/Zeno/Zeno/"
+        strip_components: 0
     
     - name: Deploy on VPS
       uses: appleboy/ssh-action@v1.2.0
@@ -94,12 +97,6 @@ jobs:
 
           echo "🔄 Redémarrage des services..."
           docker compose down || true
-
-          # Démarrer MariaDB en premier (dépendance pour Moodle)
-          docker compose up -d mariadb
-          sleep 10
-
-          # Démarrer tous les autres services
           docker compose up -d
 
           echo "📋 Vérification des conteneurs..."

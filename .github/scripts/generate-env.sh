@@ -11,7 +11,7 @@ echo "🔐 Génération des fichiers d'environnement depuis les secrets GitHub..
 mkdir -p server
 
 # ==================== Backend .env ====================
-cat > server/.env.production << EOF
+cat > server/.env << EOF
 # ===== EPITECH BACKEND API - PRODUCTION ENVIRONMENT =====
 # Généré automatiquement par GitHub Actions
 
@@ -116,19 +116,6 @@ cat > .env << EOF
 MONGO_ROOT_USER=${MONGO_ROOT_USER:-admin}
 MONGO_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD:-admin_password}
 
-# MySQL/MariaDB pour Moodle
-MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-moodle_root_password}
-MYSQL_PASSWORD=${MYSQL_PASSWORD:-moodle_password}
-
-# Moodle
-MOODLE_ADMIN_PASSWORD=${MOODLE_ADMIN_PASSWORD:-Admin123!}
-
-# Formbricks
-FORMBRICKS_DB_PASSWORD=${FORMBRICKS_DB_PASSWORD:-formbricks_password}
-FORMBRICKS_NEXTAUTH_SECRET=${FORMBRICKS_NEXTAUTH_SECRET:-a0cab4a564dcedad8c443eb18f50aa110f93af9d6bd443d0d91f3fb60573cea2}
-FORMBRICKS_ENCRYPTION_KEY=${FORMBRICKS_ENCRYPTION_KEY:-fa6185ccf56216f045b84ce6fcbf130e0a539167a75fb87bce8a52015c59874e}
-FORMBRICKS_CRON_SECRET=${FORMBRICKS_CRON_SECRET:-511c65c0e3f62e15e113b38acbebf1af3829f8c641b6be544002783bec2fc8d7}
-
 # DocuSeal
 DOCUSEAL_SECRET_KEY=${DOCUSEAL_SECRET_KEY:-change_me_in_production_please_use_random_string}
 DOCUSEAL_HOST=${DOCUSEAL_HOST:-zeno.epitools.bj}
@@ -144,13 +131,13 @@ SMTP_DOMAIN=${SMTP_DOMAIN:-}
 SMTP_FROM=${SMTP_FROM:-noreply@epitools.bj}
 
 # MinIO
-MINIO_ROOT_USER=${MINIO_ACCESS_KEY:-minioadmin}
-MINIO_ROOT_PASSWORD=${MINIO_SECRET_KEY:-minioadmin}
+MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY:-minioadmin}
+MINIO_SECRET_KEY=${MINIO_SECRET_KEY:-minioadmin}
 
 # Application URL
 VITE_APP_URL=https://${DOCUSEAL_HOST:-zeno.epitools.bj}
 EOF
 
 echo "✅ Fichiers .env générés avec succès"
-echo "   - server/.env.production"
+echo "   - server/.env (Backend Node.js)"
 echo "   - .env (Docker Compose)"
