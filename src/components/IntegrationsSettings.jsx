@@ -957,7 +957,7 @@ export default function IntegrationsSettings() {
                     setIsTesting(true);
                     setTestResult(null);
                     try {
-                      const response = await fetch(`${getApiUrl()}/api/resend/domains`);
+                      const response = await fetch(`${getApiUrl()}/resend/domains`);
                       const data = await response.json();
                       if (data.success && data.domains.length > 0) {
                         setTestResult({

@@ -915,7 +915,7 @@ export async function listDocuSealTemplates() {
 export async function sendDocumentInvitationEmails(contact, submitterUrls, docusealTemplate, emailTemplateId = 'document_signature', emailOptions = {}) {
   try {
     // Récupérer le template email depuis l'API
-    const response = await fetch(`${getApiUrl()}/api/message-templates/${emailTemplateId}`);
+    const response = await fetch(`${getApiUrl()}/message-templates/${emailTemplateId}`);
     if (!response.ok) {
       throw new Error(`Email template not found: ${emailTemplateId}`);
     }
@@ -959,7 +959,7 @@ export async function sendDocumentInvitationEmails(contact, submitterUrls, docus
         .replace(/• /g, '&bull; '); // Convert bullet points
 
       // Envoyer via l'API Resend
-      const response = await fetch(`${getApiUrl()}/api/resend/send`, {
+      const response = await fetch(`${getApiUrl()}/resend/send`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

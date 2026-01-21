@@ -5,7 +5,7 @@
 
 import { getApiUrl } from '../config/api';
 
-const API_URL = `${getApiUrl()}/api`;
+const API_URL = getApiUrl();
 
 export const migrationManager = {
   /**

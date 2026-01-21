@@ -186,7 +186,7 @@ export default function StudentPortal() {
 
   const fetchStudentData = async () => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/students/${student.id}`);
+      const response = await fetch(`${getApiUrl()}/students/${student.id}`);
       if (response.ok) {
         const data = await response.json();
         setStudentData(data);

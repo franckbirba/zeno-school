@@ -647,7 +647,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
     const loadGradingTemplates = async () => {
       setLoadingTemplates(true);
       try {
-        const API_URL = `${getApiUrl()}/api`;
+        const API_URL = getApiUrl();
         const response = await fetch(`${API_URL}/grading-templates`);
         if (!response.ok) {
           throw new Error('Failed to load grading templates');
@@ -1875,7 +1875,7 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
   const loadQuizzes = async () => {
     try {
       console.log('🔄 Loading quizzes with token:', token ? 'present' : 'missing');
-      const response = await fetch(`${getApiUrl()}/api/quizzes`, {
+      const response = await fetch(`${getApiUrl()}/quizzes`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

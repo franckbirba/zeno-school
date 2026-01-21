@@ -107,7 +107,7 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
       formData.append('type', selectedType);
       formData.append('name', selectedFile.name);
 
-      const response = await fetch(`${getApiUrl()}/api/documents/${entityType}/${entityId}/upload`, {
+      const response = await fetch(`${getApiUrl()}/documents/${entityType}/${entityId}/upload`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -150,7 +150,7 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
   const handleViewDocument = async (doc) => {
     try {
       // Fetch presigned URL from backend
-      const response = await fetch(`${getApiUrl()}/api/documents/${entityType}/${entityId}/${doc._id}/view`, {
+      const response = await fetch(`${getApiUrl()}/documents/${entityType}/${entityId}/${doc._id}/view`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

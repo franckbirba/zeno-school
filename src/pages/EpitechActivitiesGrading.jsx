@@ -6,7 +6,7 @@ import {
 import { EpitechGradingModal } from '../components/grading/EpitechGradingModal';
 import { getApiUrl } from '../config/api';
 
-const API_URL = `${getApiUrl()}/api`;
+const API_URL = getApiUrl();
 
 /**
  * Page de gestion des activités et notation Epitech

@@ -1,26 +1,13 @@
-// Auto-detect API URL based on environment
-const getApiUrl = () => {
-  // If VITE_API_URL is explicitly set, use it
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
-  }
+// Import centralized API URL configuration
+import { getApiUrl } from '../config/api';
 
-  // In production (not localhost), use /api/api workaround
-  // Nginx strips first /api/, leaving /api/ which backend expects
-  if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
-    return '/api/api';
-  }
-
-  // In development, use localhost
-  return 'http://localhost:3001/api';
-};
-
+// Use centralized getApiUrl which already includes /api
 const API_URL = getApiUrl();
 
 class ApiService {
   constructor() {
-    // Add /api to base URL since all routes are under /api
-    this.baseURL = `${API_URL}/api`;
+    // baseURL already includes /api from getApiUrl()
+    this.baseURL = API_URL;
   }
 
   async request(endpoint, options = {}) {

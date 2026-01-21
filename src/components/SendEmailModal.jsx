@@ -63,7 +63,7 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
     setSending(true);
 
     try {
-      const response = await fetch(`${getApiUrl()}/api/mailchimp/send`, {
+      const response = await fetch(`${getApiUrl()}/mailchimp/send`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

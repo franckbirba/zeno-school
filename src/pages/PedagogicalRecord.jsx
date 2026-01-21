@@ -720,7 +720,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const fetchGrades = async () => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/grades/student/${studentId}`);
+      const response = await fetch(`${getApiUrl()}/grades/student/${studentId}`);
       if (response.ok) {
         const data = await response.json();
         setGrades(data.grades || []);
@@ -732,7 +732,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const fetchRecord = async () => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/pedagogical-records/${studentId}`);
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}`);
       if (response.ok) {
         const data = await response.json();
         setRecord(data.record);
@@ -746,7 +746,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddComment = async (commentData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/pedagogical-records/${studentId}/comments`, {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/comments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(commentData),
@@ -762,7 +762,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddSanction = async (sanctionData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/pedagogical-records/${studentId}/sanctions`, {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/sanctions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(sanctionData),
@@ -778,7 +778,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddConvocation = async (convocationData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/pedagogical-records/${studentId}/convocations`, {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/convocations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(convocationData),
@@ -794,7 +794,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddAlert = async (alertData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/pedagogical-records/${studentId}/alerts`, {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/alerts`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(alertData),
@@ -810,7 +810,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddTracking = async (trackingData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/pedagogical-records/${studentId}/tracking`, {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/tracking`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(trackingData),
@@ -826,7 +826,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleUpdateConvocationStatus = async (convocationId, status) => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/pedagogical-records/${studentId}/convocations/${convocationId}`, {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/convocations/${convocationId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
@@ -842,7 +842,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleUpdateAlertStatus = async (alertId, status) => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/pedagogical-records/${studentId}/alerts/${alertId}`, {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/alerts/${alertId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),

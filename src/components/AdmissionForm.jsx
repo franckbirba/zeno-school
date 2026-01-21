@@ -85,7 +85,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
   useEffect(() => {
     const fetchCursus = async () => {
       try {
-        const response = await fetch(`${getApiUrl()}/api/cursus/public`);
+        const response = await fetch(`${getApiUrl()}/cursus/public`);
         if (response.ok) {
           const data = await response.json();
           setAvailableCursus(Array.isArray(data) ? data : []);
@@ -348,7 +348,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
         },
       };
 
-      const response = await fetch(`${getApiUrl()}/api/candidates/admission-form`, {
+      const response = await fetch(`${getApiUrl()}/candidates/admission-form`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(candidateData),

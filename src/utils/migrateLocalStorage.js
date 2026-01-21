@@ -5,7 +5,7 @@
 
 import { getApiUrl } from '../config/api';
 
-const API_BASE_URL = `${getApiUrl()}/api`;
+const API_BASE_URL = getApiUrl();
 
 export const migrateLocalStorageToMongo = async () => {
   const results = {

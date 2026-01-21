@@ -16,7 +16,7 @@ export default function Templates() {
   const loadTemplates = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${getApiUrl()}/api/message-templates`, {
+      const response = await fetch(`${getApiUrl()}/message-templates`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -36,8 +36,8 @@ export default function Templates() {
     try {
       const method = existingId ? 'PUT' : 'POST';
       const url = existingId
-        ? `${getApiUrl()}/api/message-templates/${existingId}`
-        : `${getApiUrl()}/api/message-templates`;
+        ? `${getApiUrl()}/message-templates/${existingId}`
+        : `${getApiUrl()}/message-templates`;
 
       const response = await fetch(url, {
         method,
@@ -62,7 +62,7 @@ export default function Templates() {
 
   const handleDelete = async (templateId) => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/message-templates/${templateId}`, {
+      const response = await fetch(`${getApiUrl()}/message-templates/${templateId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -81,7 +81,7 @@ export default function Templates() {
 
   const handleDuplicate = async (template) => {
     try {
-      const response = await fetch(`${getApiUrl()}/api/message-templates/${template.id}/duplicate`, {
+      const response = await fetch(`${getApiUrl()}/message-templates/${template.id}/duplicate`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
       });

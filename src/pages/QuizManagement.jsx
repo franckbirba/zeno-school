@@ -7,7 +7,7 @@ import {
 import { useAuthStore } from '../store/authStore';
 import { getApiUrl } from '../config/api';
 
-const API_BASE = `${getApiUrl()}/api`;
+const API_BASE = getApiUrl();
 
 export default function QuizManagement() {
   const { token } = useAuthStore();

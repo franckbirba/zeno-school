@@ -2323,7 +2323,7 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
   React.useEffect(() => {
     const loadResendDomains = async () => {
       try {
-        const response = await fetch(`${getApiUrl()}/api/resend/domains`);
+        const response = await fetch(`${getApiUrl()}/resend/domains`);
         if (response.ok) {
           const data = await response.json();
           if (data.success && data.domains.length > 0) {
@@ -2338,7 +2338,7 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
 
     const loadEmailTemplates = async () => {
       try {
-        const response = await fetch(`${getApiUrl()}/api/message-templates?type=email&active=true`);
+        const response = await fetch(`${getApiUrl()}/message-templates?type=email&active=true`);
         if (response.ok) {
           const data = await response.json();
           if (data.success && data.templates.length > 0) {
