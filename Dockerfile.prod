@@ -21,6 +21,10 @@ COPY . .
 ENV NODE_ENV=production
 ENV VITE_APP_ENV=production
 
+# ARG pour recevoir l'URL de l'API au moment du build
+ARG VITE_API_URL
+ENV VITE_API_URL=${VITE_API_URL}
+
 # Build l'application pour la production
 RUN npm run build
 

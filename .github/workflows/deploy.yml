@@ -54,8 +54,9 @@ jobs:
 
     - name: Build Docker images
       run: |
-        docker compose build
-        docker save $(docker images --format "{{.Repository}}:{{.Tag}}" | grep zeno) | gzip > app.tar.gz
+        docker build -f Dockerfile.prod --build-arg VITE_API_URL=https://zeno.epitools.bj -t epitech-app:latest .
+        docker compose build epitech-api
+        docker save epitech-app:latest epitech-api:latest | gzip > app.tar.gz
     
     - name: Copy files to VPS
       uses: appleboy/scp-action@v0.1.7
@@ -106,7 +107,14 @@ jobs:
           docker compose exec -T epitech-api env | grep -E "NODE_ENV|MONGODB_URI|CORS_ORIGIN|GOOGLE_CLIENT_ID|GOOGLE_REDIRECT_URI|MICROSOFT_CLIENT_ID|MICROSOFT_REDIRECT_URI" || echo "Conteneur pas encore démarré"
 
           echo "📄 Contenu du fichier server/.env (OAuth config):"
-          cat server/.env | grep -E "GOOGLE_|MICROSOFT_|FRONTEND_URL|CORS_ORIGIN" || echo "Fichier .env introuvable"
+          cat server/.env | grep -E "REDIRECT_URI|FRONTEND_URL" | sed 's/=.*/=<redacted for security - check pattern only>/' || echo "Fichier .env introuvable"
+
+          echo "📝 Format des URIs (pour debug - longueur uniquement):"
+          grep "GOOGLE_REDIRECT_URI" server/.env | awk -F'=' '{print "GOOGLE_REDIRECT_URI length:", length($2)}'
+          grep "MICROSOFT_REDIRECT_URI" server/.env | awk -F'=' '{print "MICROSOFT_REDIRECT_URI length:", length($2)}'
+
+          echo "📋 Variables OAuth chargées dans le conteneur (valeurs masquées):"
+          docker compose exec -T epitech-api printenv | grep -E "REDIRECT_URI" | sed 's/=.*/=<value present>/' || true
 
           echo "✅ Déploiement terminé"
           docker compose ps
