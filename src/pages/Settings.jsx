@@ -900,7 +900,7 @@ function AdmissionTab() {
 
   const loadQuizzes = async () => {
     try {
-      const response = await fetch(apiUrl('api/quizzes'), {
+      const response = await fetch(apiUrl('quizzes'), {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -914,7 +914,7 @@ function AdmissionTab() {
 
   const loadCursus = async () => {
     try {
-      const response = await fetch(apiUrl('api/cursus/public'));
+      const response = await fetch(apiUrl('cursus/public'));
       if (response.ok) {
         const data = await response.json();
         setCursus(Array.isArray(data) ? data : []);
@@ -926,7 +926,7 @@ function AdmissionTab() {
 
   const loadSettings = async () => {
     try {
-      const response = await fetch(apiUrl('api/settings'));
+      const response = await fetch(apiUrl('settings'));
       if (response.ok) {
         const data = await response.json();
         setAppSettings(data);
@@ -943,7 +943,7 @@ function AdmissionTab() {
 
   const loadEmailTemplates = async () => {
     try {
-      const response = await fetch(apiUrl('api/message-templates'), {
+      const response = await fetch(apiUrl('message-templates'), {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -965,7 +965,7 @@ function AdmissionTab() {
 
   const loadResendDomains = async () => {
     try {
-      const response = await fetch(apiUrl('api/resend/domains'), {
+      const response = await fetch(apiUrl('resend/domains'), {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -981,7 +981,7 @@ function AdmissionTab() {
     setSaving(true);
     setSaveSuccess(false);
     try {
-      const response = await fetch(apiUrl('api/settings/admission/english-quiz'), {
+      const response = await fetch(apiUrl('settings/admission/english-quiz'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1009,7 +1009,7 @@ function AdmissionTab() {
     setSaving(true);
     setSaveSuccess(false);
     try {
-      const response = await fetch(apiUrl('api/settings'), {
+      const response = await fetch(apiUrl('settings'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1062,7 +1062,7 @@ function AdmissionTab() {
 
     setSaving(true);
     try {
-      const response = await fetch(apiUrl('api/settings/admission/technical-quiz'), {
+      const response = await fetch(apiUrl('settings/admission/technical-quiz'), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1091,7 +1091,7 @@ function AdmissionTab() {
     try {
       // Sauvegarder tous les templates en une seule fois
       const promises = Object.entries(pipelineEmailTemplates).map(([stage, templateId]) =>
-        fetch(apiUrl('api/settings/admission/pipeline-template'), {
+        fetch(apiUrl('settings/admission/pipeline-template'), {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',

@@ -171,7 +171,7 @@ export default function CandidatePortal() {
   const fetchCandidateData = async () => {
     try {
       // Chercher par email car le user.id peut ne pas correspondre au _id du candidat
-      const response = await fetch(apiUrl(`api/candidates?search=${user.email}`), {
+      const response = await fetch(apiUrl(`candidates?search=${user.email}`), {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
@@ -189,7 +189,7 @@ export default function CandidatePortal() {
 
   const fetchCursus = async () => {
     try {
-      const response = await fetch(apiUrl('api/cursus/public'));
+      const response = await fetch(apiUrl('cursus/public'));
       if (response.ok) {
         const data = await response.json();
         setCursus(data);
@@ -202,7 +202,7 @@ export default function CandidatePortal() {
 
   const fetchSettings = async () => {
     try {
-      const response = await fetch(apiUrl('api/settings'));
+      const response = await fetch(apiUrl('settings'));
       if (response.ok) {
         const settings = await response.json();
         setAppSettings(settings);
@@ -315,7 +315,7 @@ export default function CandidatePortal() {
     setSubmitting(true);
 
     try {
-      const response = await fetch(apiUrl(`api/candidates/${candidateData._id}/submit`), {
+      const response = await fetch(apiUrl(`candidates/${candidateData._id}/submit`), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
