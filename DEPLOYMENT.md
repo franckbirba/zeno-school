@@ -98,6 +98,34 @@ npm start
 
 ## Docker
 
+### Aperçu des fichiers Docker Compose
+
+Le projet dispose de **3 fichiers Docker Compose** avec des usages différents:
+
+1. **`docker-compose.yml`** - **PRODUCTION COMPLÈTE** (Stack complète avec tous les services)
+   - Inclut: Frontend, Backend, MongoDB, Redis, PostgreSQL, MariaDB, Moodle, Formbricks, DocuSeal, MinIO
+   - Utilisé par le workflow GitHub Actions pour le déploiement automatique
+   - Services sur réseau `epitech-network`
+
+2. **`docker-compose.dev.yml`** - **DÉVELOPPEMENT** (Frontend + Backend seulement avec hot reload)
+   - Inclut: Frontend (dev), Backend (dev), MongoDB, Redis, MinIO
+   - Volume mounts pour hot reload du code
+   - Services sur réseau `epitech-network`
+
+3. **`docker-compose.prod.yml`** - **PRODUCTION MINIMALE** (Frontend + Backend seulement sans services tiers)
+   - Inclut: Frontend (prod), Backend (prod), MongoDB, Redis, MinIO
+   - Build optimisé sans volume mounts
+   - Services sur réseau `epitech-network`
+
+### ⚠️ IMPORTANT: Ne pas mélanger les compose files
+
+**En production, utilisez SEULEMENT `docker-compose.yml` (pas `docker-compose.prod.yml`)**
+
+Les fichiers créent des réseaux Docker séparés. Si vous lancez plusieurs compose files en même temps:
+- Chaque réseau a son propre DNS
+- Les services ne peuvent pas se trouver entre réseaux
+- DocuSeal dans `docker-compose.yml` ne pourra pas joindre `redis` de `docker-compose.prod.yml`
+
 ### Développement
 
 Pour lancer l'environnement de développement avec Docker:
@@ -122,9 +150,25 @@ L'application sera accessible sur:
 - MongoDB: localhost:27018
 - MinIO Console: http://localhost:9001
 
-### Production
+### Production (Déploiement complet avec GitHub Actions)
 
-Pour lancer l'environnement de production:
+**Utilisez `docker-compose.yml`** - Le workflow GitHub le fait automatiquement:
+
+```bash
+# Le workflow exécute:
+docker compose build
+docker compose up -d
+```
+
+Tous les services seront sur le même réseau `epitech-network` et pourront communiquer:
+- `redis://redis:6379` ✅
+- `mongodb://mongodb:27017` ✅
+- `postgresql://postgres:5432` ✅
+- `http://minio:9000` ✅
+
+### Production (Stack minimale pour tests)
+
+Si vous voulez tester uniquement Frontend + Backend en production localement:
 
 ```bash
 # Créer le fichier .env.production pour le backend
@@ -149,15 +193,19 @@ L'application sera accessible sur:
 - Backend API: http://localhost:3002
 - MinIO Console: http://localhost:9001
 
-**Note**: En production, Nginx (hôte) doit être configuré pour proxifier vers ces ports.
+**Note**: Cette configuration n'inclut pas DocuSeal, Moodle, Formbricks - utilisez `docker-compose.yml` pour la stack complète.
 
 ## Configuration Nginx
 
-Assurez-vous que votre configuration Nginx route correctement les requêtes API:
+**IMPORTANT**: Le fichier de configuration Nginx est géré par le DevOps.
+
+Votre configuration Nginx doit router correctement les requêtes API sans ajouter de préfixe:
 
 ```nginx
 location /api/ {
-    proxy_pass http://backend:3001/api/;
+    # Ne pas utiliser de trailing slash après l'URL du backend
+    # pour que /api/auth/login soit bien transmis au backend
+    proxy_pass http://127.0.0.1:3001;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection 'upgrade';
@@ -168,6 +216,8 @@ location /api/ {
     proxy_cache_bypass $http_upgrade;
 }
 ```
+
+**Vérification**: `curl https://zeno.epitools.bj/api/auth/microsoft/callback` doit retourner une erreur 400 ou 302 (pas 404).
 
 ## Vérification après déploiement
 

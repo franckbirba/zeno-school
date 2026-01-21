@@ -8,7 +8,8 @@ const isProduction = import.meta.env.PROD || window.location.hostname !== 'local
 export const getApiUrl = () => {
   if (isProduction && !import.meta.env.VITE_API_URL) {
     // En production, utiliser le même domaine que le frontend
-    return `${window.location.protocol}//${window.location.host}/api`;
+    // Ne pas ajouter /api ici car nginx gère le routing
+    return `${window.location.protocol}//${window.location.host}`;
   }
   return API_URL;
 };
