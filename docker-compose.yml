@@ -268,11 +268,8 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:3002:3001"
-    environment:
-      NODE_ENV: production
-      PORT: 3001
-      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASSWORD:-admin_password}@mongodb:27017/epitech_school?authSource=admin
-      CORS_ORIGIN: https://zeno.epitools.bj,http://zeno.epitools.bj
+    env_file:
+      - ./server/.env
     networks:
       - epitech-network
     depends_on:

@@ -67,8 +67,9 @@ jobs:
         host: ${{ secrets.VPS_HOST }}
         username: ${{ secrets.VPS_USERNAME }}
         key: ${{ secrets.VPS_SSH_KEY }}
-        source: "app.tar.gz,docker-compose.yml,.env,server/.env.production"
+        source: "app.tar.gz,docker-compose.yml,.env,server"
         target: "~/zeno-deploy/"
+        strip_components: 0
     
     - name: Deploy on VPS
       uses: appleboy/ssh-action@v1.2.0
@@ -84,7 +85,10 @@ jobs:
           cp ~/zeno-deploy/app.tar.gz /apps/Zeno/Zeno/
           cp ~/zeno-deploy/docker-compose.yml /apps/Zeno/Zeno/
           cp ~/zeno-deploy/.env /apps/Zeno/Zeno/
-          cp ~/zeno-deploy/server/.env.production /apps/Zeno/Zeno/server/.env.production
+
+          # Créer le répertoire server si nécessaire
+          mkdir -p /apps/Zeno/Zeno/server
+          cp ~/zeno-deploy/server/.env /apps/Zeno/Zeno/server/.env
 
           cd /apps/Zeno/Zeno
 
@@ -100,6 +104,12 @@ jobs:
 
           # Démarrer tous les autres services
           docker compose up -d
+
+          echo "📋 Vérification des conteneurs..."
+          docker compose ps
+
+          echo "🔍 Vérification des variables d'environnement dans epitech-api..."
+          docker compose exec -T epitech-api env | grep -E "NODE_ENV|MONGODB_URI|CORS_ORIGIN" || echo "Conteneur pas encore démarré"
 
           echo "✅ Déploiement terminé"
           docker compose ps
