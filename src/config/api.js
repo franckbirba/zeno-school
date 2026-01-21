@@ -1,17 +1,20 @@
 // Configuration API centralisée
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-
-// Détection automatique de l'environnement de production
-const isProduction = import.meta.env.PROD || window.location.hostname !== 'localhost';
 
 // URL de base de l'API
 export const getApiUrl = () => {
-  if (isProduction && !import.meta.env.VITE_API_URL) {
-    // En production, utiliser le même domaine que le frontend
-    // Ne pas ajouter /api ici car nginx gère le routing
+  // Si VITE_API_URL est défini explicitement, l'utiliser
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+
+  // Détection automatique de l'environnement
+  // En production (build), utiliser le même domaine que le frontend
+  if (import.meta.env.PROD) {
     return `${window.location.protocol}//${window.location.host}`;
   }
-  return API_URL;
+
+  // En développement, utiliser localhost
+  return 'http://localhost:3001';
 };
 
 // Helper pour construire les URLs d'API
