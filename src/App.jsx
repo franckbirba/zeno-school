@@ -47,6 +47,7 @@ import {
 import CandidateSignup from './pages/CandidateSignup';
 import CandidatePortal from './pages/CandidatePortal';
 import EpitechActivitiesGrading from './pages/EpitechActivitiesGrading';
+import InterviewSlots from './pages/InterviewSlots';
 
 const MODULE_LABELS = {
   dashboard: 'Tableau de bord',
@@ -64,6 +65,7 @@ const MODULE_LABELS = {
   'team-dashboard': 'Dashboard Équipe',
   'template-editor': 'Templates de Rétro Planning',
   admissions: 'Admissions',
+  'interview-slots': 'Créneaux d\'entretien',
   templates: 'Templates Messages',
   crm: 'Contacts',
   documents: 'Documents & Templates',
@@ -150,6 +152,8 @@ function MainApp() {
         return <Finance />;
       case 'admissions':
         return <Admissions />;
+      case 'interview-slots':
+        return <InterviewSlots />;
       case 'templates':
         return <Templates />;
       case 'crm':

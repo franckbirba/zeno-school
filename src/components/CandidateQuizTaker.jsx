@@ -141,30 +141,56 @@ export default function CandidateQuizTaker({ quizId, quizType, onComplete }) {
     }
   };
 
-  const handleAnswerChange = (questionId, choiceIndex, isMultiple = false) => {
+  const handleAnswerChange = async (questionId, choiceIndex, isMultiple = false) => {
+    let newAnswers;
+
     setAnswers(prev => {
       if (isMultiple) {
         // For multiple choice, toggle the choice
         const currentAnswers = prev[questionId] || [];
         if (currentAnswers.includes(choiceIndex)) {
+          newAnswers = currentAnswers.filter(idx => idx !== choiceIndex);
           return {
             ...prev,
-            [questionId]: currentAnswers.filter(idx => idx !== choiceIndex)
+            [questionId]: newAnswers
           };
         } else {
+          newAnswers = [...currentAnswers, choiceIndex];
           return {
             ...prev,
-            [questionId]: [...currentAnswers, choiceIndex]
+            [questionId]: newAnswers
           };
         }
       } else {
         // For single choice, replace the answer
+        newAnswers = [choiceIndex];
         return {
           ...prev,
-          [questionId]: [choiceIndex]
+          [questionId]: newAnswers
         };
       }
     });
+
+    // Save answer to server
+    try {
+      const question = questions.find(q => q._id === questionId);
+      const selectedChoices = newAnswers.map(idx => question.choices[idx]._id);
+
+      await fetch(`${API_BASE}/candidate/sessions/${sessionId}/answer`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          questionId,
+          selectedChoices
+        })
+      });
+    } catch (error) {
+      console.error('Error saving answer:', error);
+      // Continue anyway - answers are saved in state
+    }
   };
 
   const handleSubmit = async (autoSubmit = false) => {
@@ -178,19 +204,13 @@ export default function CandidateQuizTaker({ quizId, quizType, onComplete }) {
     try {
       setLoading(true);
 
-      // Format answers for submission
-      const formattedAnswers = questions.map(q => ({
-        question: q._id,
-        selectedChoices: answers[q._id] || []
-      }));
-
       const response = await fetch(`${API_BASE}/candidate/sessions/${sessionId}/submit`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({ answers: formattedAnswers })
+        body: JSON.stringify({ quizType: quiz.type })
       });
 
       if (!response.ok) {

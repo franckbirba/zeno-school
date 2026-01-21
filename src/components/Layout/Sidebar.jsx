@@ -44,6 +44,7 @@ const MODULES = [
     color: 'green',
     children: [
       { id: 'admissions', label: 'Pipeline Admissions', icon: UserCircle },
+      { id: 'interview-slots', label: 'Créneaux d\'entretien', icon: Calendar },
       { id: 'quiz-management', label: 'QCM & Tests', icon: ClipboardList },
       { id: 'templates', label: 'Templates Messages', icon: MessageSquare },
     ]

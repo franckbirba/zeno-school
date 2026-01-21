@@ -503,29 +503,45 @@ router.post('/candidate/sessions/:sessionId/submit', authenticateToken, async (r
     session.submittedAt = new Date();
     await session.save();
 
+    // Get all questions from the quiz to properly count total
+    const allQuestions = await session.quiz.populate('questions');
+    const totalQuestionsInQuiz = allQuestions.questions.length;
+
     // Calculate score
     let correctAnswers = 0;
     let totalPoints = 0;
     let earnedPoints = 0;
     const detailedAnswers = [];
 
-    for (const answer of session.answers) {
-      const question = answer.question;
-      const isCorrect = question.checkAnswer(answer.selectedChoices);
-
-      if (isCorrect) {
-        correctAnswers++;
-        earnedPoints += question.points || 1;
-      }
+    // Process all questions (not just answered ones)
+    for (const question of allQuestions.questions) {
+      const answer = session.answers.find(a => a.question._id.toString() === question._id.toString());
 
       totalPoints += question.points || 1;
 
-      detailedAnswers.push({
-        question: question._id,
-        selectedChoices: answer.selectedChoices,
-        isCorrect,
-        points: isCorrect ? (question.points || 1) : 0,
-      });
+      if (answer) {
+        const isCorrect = question.checkAnswer(answer.selectedChoices);
+
+        if (isCorrect) {
+          correctAnswers++;
+          earnedPoints += question.points || 1;
+        }
+
+        detailedAnswers.push({
+          question: question._id,
+          selectedChoices: answer.selectedChoices,
+          isCorrect,
+          points: isCorrect ? (question.points || 1) : 0,
+        });
+      } else {
+        // Question not answered
+        detailedAnswers.push({
+          question: question._id,
+          selectedChoices: [],
+          isCorrect: false,
+          points: 0,
+        });
+      }
     }
 
     const score = totalPoints > 0 ? (earnedPoints / totalPoints) * 100 : 0;
@@ -541,7 +557,7 @@ router.post('/candidate/sessions/:sessionId/submit', authenticateToken, async (r
       session: session._id,
       score: Math.round(score * 10) / 10,
       correctAnswers,
-      totalQuestions: session.answers.length,
+      totalQuestions: totalQuestionsInQuiz,
       passed,
       timeSpent,
       attemptNumber: 1,
@@ -798,6 +814,10 @@ router.post('/tests/:sessionId/submit', authenticateToken, async (req, res) => {
     session.submittedAt = new Date();
     await session.save();
 
+    // Get all questions from the quiz to properly count total
+    const allQuestions = await session.quiz.populate('questions');
+    const totalQuestionsInQuiz = allQuestions.questions.length;
+
     // Calculate score
     let correctAnswers = 0;
     let totalPoints = 0;
@@ -805,23 +825,11 @@ router.post('/tests/:sessionId/submit', authenticateToken, async (req, res) => {
     const detailedAnswers = [];
     const categoryBreakdown = {};
 
-    for (const answer of session.answers) {
-      const question = answer.question;
-      const isCorrect = question.checkAnswer(answer.selectedChoices);
-
-      if (isCorrect) {
-        correctAnswers++;
-        earnedPoints += question.points || 1;
-      }
+    // Process all questions (not just answered ones)
+    for (const question of allQuestions.questions) {
+      const answer = session.answers.find(a => a.question._id.toString() === question._id.toString());
 
       totalPoints += question.points || 1;
-
-      detailedAnswers.push({
-        question: question._id,
-        selectedChoices: answer.selectedChoices,
-        isCorrect,
-        points: isCorrect ? (question.points || 1) : 0,
-      });
 
       // Category breakdown
       const category = question.category || 'uncategorized';
@@ -829,7 +837,31 @@ router.post('/tests/:sessionId/submit', authenticateToken, async (req, res) => {
         categoryBreakdown[category] = { correct: 0, total: 0 };
       }
       categoryBreakdown[category].total++;
-      if (isCorrect) categoryBreakdown[category].correct++;
+
+      if (answer) {
+        const isCorrect = question.checkAnswer(answer.selectedChoices);
+
+        if (isCorrect) {
+          correctAnswers++;
+          earnedPoints += question.points || 1;
+          categoryBreakdown[category].correct++;
+        }
+
+        detailedAnswers.push({
+          question: question._id,
+          selectedChoices: answer.selectedChoices,
+          isCorrect,
+          points: isCorrect ? (question.points || 1) : 0,
+        });
+      } else {
+        // Question not answered
+        detailedAnswers.push({
+          question: question._id,
+          selectedChoices: [],
+          isCorrect: false,
+          points: 0,
+        });
+      }
     }
 
     const score = totalPoints > 0 ? (earnedPoints / totalPoints) * 100 : 0;
@@ -851,7 +883,7 @@ router.post('/tests/:sessionId/submit', authenticateToken, async (req, res) => {
       session: session._id,
       score: Math.round(score * 10) / 10,
       correctAnswers,
-      totalQuestions: session.answers.length,
+      totalQuestions: totalQuestionsInQuiz,
       passed,
       timeSpent,
       attemptNumber: previousAttempts + 1,
@@ -860,7 +892,7 @@ router.post('/tests/:sessionId/submit', authenticateToken, async (req, res) => {
         category,
         correct: data.correct,
         total: data.total,
-        percentage: Math.round((data.correct / data.total) * 100 * 10) / 10,
+        percentage: data.total > 0 ? Math.round((data.correct / data.total) * 100 * 10) / 10 : 0,
       })),
       suspiciousActivityCount: session.suspiciousActivity?.length || 0,
       flagged: (session.suspiciousActivity?.length || 0) > 5,
@@ -998,6 +1030,25 @@ router.get('/quizzes/:id/statistics', authenticateToken, requireRole(['admin', '
   } catch (error) {
     console.error('Error fetching quiz statistics:', error);
     res.status(500).json({ error: 'Failed to fetch statistics' });
+  }
+});
+
+// GET /api/tests/results/:resultId - Get detailed test result (Admin)
+router.get('/tests/results/:resultId', authenticateToken, requireRole(['admin', 'pedagogy', 'director', 'staff']), async (req, res) => {
+  try {
+    const result = await TestResult.findById(req.params.resultId)
+      .populate('candidate', 'firstName lastName email')
+      .populate('quiz', 'name showCorrectAnswers')
+      .populate('answers.question');
+
+    if (!result) {
+      return res.status(404).json({ error: 'Result not found' });
+    }
+
+    res.json(result);
+  } catch (error) {
+    console.error('Error fetching detailed result:', error);
+    res.status(500).json({ error: 'Failed to fetch detailed result' });
   }
 });
 

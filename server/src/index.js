@@ -32,6 +32,8 @@ import gradingTemplateRoutes from './routes/grading-templates.js';
 import messageTemplateRoutes from './routes/message-templates.js';
 import quizRoutes from './routes/quizzes.js';
 import settingsRoutes from './routes/settings.js';
+import interviewSlotRoutes from './routes/interviewSlots.js';
+import interviewSessionRoutes from './routes/interviewSessions.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -109,6 +111,8 @@ app.use('/api/message-templates', messageTemplateRoutes);
 app.use('/api/grading-templates', gradingTemplateRoutes);
 app.use('/api', quizRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/interview-slots', interviewSlotRoutes);
+app.use('/api/interview-sessions', interviewSessionRoutes);
 
 // 404 handler
 app.use((req, res) => {

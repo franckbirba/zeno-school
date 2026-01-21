@@ -56,14 +56,7 @@ export default function PipelineColumn({
 
     switch (stage.id) {
       case ADMISSION_STATUS.LEAD:
-      case ADMISSION_STATUS.PREREGISTERED:
         actions.push(
-          {
-            id: 'send_tests',
-            label: 'Envoyer les tests à tous',
-            icon: Code,
-            color: 'text-purple-600',
-          },
           {
             id: 'send_email',
             label: 'Envoyer un email à tous',
@@ -79,30 +72,19 @@ export default function PipelineColumn({
         );
         break;
 
-      case ADMISSION_STATUS.TESTS_SENT:
+      case ADMISSION_STATUS.PREREGISTERED:
         actions.push(
           {
-            id: 'remind_tests',
-            label: 'Relancer tous pour les tests',
-            icon: Clock,
-            color: 'text-orange-600',
-          },
-          {
-            id: 'send_whatsapp',
-            label: 'Message WhatsApp à tous',
-            icon: MessageCircle,
-            color: 'text-green-600',
-          }
-        );
-        break;
-
-      case ADMISSION_STATUS.TESTS_PASSED:
-        actions.push(
-          {
-            id: 'schedule_interviews',
-            label: 'Planifier les entretiens',
+            id: 'invite_interview',
+            label: 'Inviter à réserver un entretien',
             icon: Calendar,
             color: 'text-indigo-600',
+          },
+          {
+            id: 'send_email',
+            label: 'Envoyer un email à tous',
+            icon: Mail,
+            color: 'text-blue-600',
           },
           {
             id: 'send_whatsapp',

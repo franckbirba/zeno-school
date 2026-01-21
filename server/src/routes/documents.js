@@ -248,7 +248,7 @@ router.get('/pending', requireRole('admin', 'director', 'pedagogy', 'staff'), as
   try {
     const candidates = await Candidate.find({
       'documents.status': 'pending',
-    }).select('firstName lastName email documents');
+    }).select('firstName lastName preferredName email phone dateOfBirth birthPlace nationality gender age address city country postalCode bac higherEducation legalGuardian financialGuardian documents');
 
     const students = await Student.find({
       'documents.status': 'pending',

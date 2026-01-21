@@ -13,22 +13,12 @@ export const fr = {
     },
     [ADMISSION_STATUS.PREREGISTERED]: {
       label: 'Préinscrits',
-      description: 'Formulaire soumis',
+      description: 'Tests passés, en attente d\'entretien',
       icon: '📝',
-    },
-    [ADMISSION_STATUS.TESTS_SENT]: {
-      label: 'Tests envoyés',
-      description: 'En attente de passage',
-      icon: '📧',
-    },
-    [ADMISSION_STATUS.TESTS_PASSED]: {
-      label: 'Tests validés',
-      description: 'Seuil atteint',
-      icon: '✅',
     },
     [ADMISSION_STATUS.INTERVIEW]: {
       label: 'Entretien',
-      description: 'Planifié ou fait',
+      description: 'Entretiens réalisés',
       icon: '👔',
     },
     [ADMISSION_STATUS.ADMITTED]: {
