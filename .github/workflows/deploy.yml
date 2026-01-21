@@ -71,7 +71,7 @@ jobs:
         username: ${{ secrets.VPS_USERNAME }}
         key: ${{ secrets.VPS_SSH_KEY }}
         source: "app.tar.gz,docker-compose.yml,.env,server/.env"
-        target: "~/zeno-deploy/"
+        target: "/apps/Zeno/Zeno/"
     
     - name: Deploy on VPS
       uses: appleboy/ssh-action@v1.2.0
@@ -80,23 +80,14 @@ jobs:
         username: ${{ secrets.VPS_USERNAME }}
         key: ${{ secrets.VPS_SSH_KEY }}
         script: |
-          echo "📦 Déploiement des fichiers..."
-          ls -la ~/zeno-deploy/
-          echo "📂 Contenu de ~/zeno-deploy/server/:"
-          ls -la ~/zeno-deploy/server/ || echo "Le répertoire server n'existe pas"
-          echo "🔍 Recherche du fichier .env:"
-          find ~/zeno-deploy -name ".env" -type f
-
-          # Copier les fichiers
-          cp ~/zeno-deploy/app.tar.gz /apps/Zeno/Zeno/
-          cp ~/zeno-deploy/docker-compose.yml /apps/Zeno/Zeno/
-          cp ~/zeno-deploy/.env /apps/Zeno/Zeno/
-
-          # Créer le répertoire server si nécessaire
-          mkdir -p /apps/Zeno/Zeno/server
-          cp ~/zeno-deploy/server/.env /apps/Zeno/Zeno/server/.env
-
           cd /apps/Zeno/Zeno
+
+          echo "📦 Vérification des fichiers copiés..."
+          ls -la
+          echo "📂 Contenu de server/:"
+          ls -la server/ || echo "Le répertoire server n'existe pas"
+          echo "🔍 Recherche des fichiers .env:"
+          find . -maxdepth 2 -name ".env" -type f
 
           echo "🐳 Chargement des images Docker..."
           gunzip -c app.tar.gz | docker load
