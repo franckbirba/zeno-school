@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
+import { getApiUrl } from '../config/api.js';
 
 export default function SessionInvitationModal({ candidates, onClose, onSuccess }) {
   const { token } = useAuthStore();
@@ -22,7 +23,7 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
 
   const fetchSessions = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/interview-sessions?isActive=true', {
+      const response = await fetch(`${getApiUrl()}/interview-sessions?isActive=true`, {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       const data = await response.json();
@@ -38,7 +39,7 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
 
   const loadEmailTemplates = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/message-templates', {
+      const response = await fetch(`${getApiUrl()}/message-templates`, {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       if (response.ok) {
@@ -64,7 +65,7 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
 
   const loadResendDomains = async () => {
     try {
-      const response = await fetch('http://localhost:3001/api/resend/domains');
+      const response = await fetch(`${getApiUrl()}/resend/domains`);
       if (response.ok) {
         const data = await response.json();
         if (data.success && data.domains.length > 0) {
@@ -90,7 +91,7 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
     try {
       const candidateIds = candidates.map(c => c._id || c.id).filter(Boolean);
 
-      const response = await fetch('http://localhost:3001/api/candidates/invite-to-interview', {
+      const response = await fetch(`${getApiUrl()}/candidates/invite-to-interview`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

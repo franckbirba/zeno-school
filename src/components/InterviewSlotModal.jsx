@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { XCircle, MapPin, Video, User, CheckCircle } from 'lucide-react';
+import { getApiUrl } from '../config/api.js';
 
 /**
  * Modal générique pour afficher et éditer les détails d'un créneau d'entretien
@@ -21,7 +22,7 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token }) {
   const handleSaveNotes = async () => {
     setSaving(true);
     try {
-      const response = await fetch(`http://localhost:3001/api/interview-slots/${slot._id}`, {
+      const response = await fetch(`${getApiUrl()}/interview-slots/${slot._id}`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -53,7 +54,7 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token }) {
 
     setSaving(true);
     try {
-      const response = await fetch(`http://localhost:3001/api/interview-slots/${slot._id}/cancel`, {
+      const response = await fetch(`${getApiUrl()}/interview-slots/${slot._id}/cancel`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -83,7 +84,7 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token }) {
   const handleMarkCompleted = async () => {
     setSaving(true);
     try {
-      const response = await fetch(`http://localhost:3001/api/interview-slots/${slot._id}`, {
+      const response = await fetch(`${getApiUrl()}/interview-slots/${slot._id}`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`,

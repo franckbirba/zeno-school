@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { Calendar, Clock, User, MapPin, Plus, Trash2, Edit, CheckCircle, XCircle, AlertCircle, Video, Download } from 'lucide-react';
 import InterviewSlotModal from '../components/InterviewSlotModal';
+import { getApiUrl } from '../config/api.js';
 
-const API_BASE = 'http://localhost:3001/api';
+const API_BASE = getApiUrl();
 
 export default function InterviewSlots() {
   const { token } = useAuthStore();

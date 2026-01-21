@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Clock, CheckCircle, XCircle, AlertCircle, ArrowRight, ArrowLeft, Send, GraduationCap, FileText } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
+import { getApiUrl } from '../config/api.js';
 
-const API_BASE = 'http://localhost:3001/api';
+const API_BASE = getApiUrl();
 
 export default function CandidateQuizTaker({ quizId, quizType, onComplete }) {
   const { token, user } = useAuthStore();

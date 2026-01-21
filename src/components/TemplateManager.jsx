@@ -15,6 +15,7 @@ import {
   AtSign,
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
+import { getApiUrl } from '../config/api.js';
 
 // Categories for templates
 const TEMPLATE_CATEGORIES = [
@@ -53,7 +54,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
   useEffect(() => {
     const loadVariables = async () => {
       try {
-        const response = await fetch('http://localhost:3001/api/message-templates/variables', {
+        const response = await fetch(`${getApiUrl()}/message-templates/variables`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (response.ok) {
