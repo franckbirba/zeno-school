@@ -67,9 +67,8 @@ jobs:
         host: ${{ secrets.VPS_HOST }}
         username: ${{ secrets.VPS_USERNAME }}
         key: ${{ secrets.VPS_SSH_KEY }}
-        source: "app.tar.gz,docker-compose.yml,.env,server"
+        source: "app.tar.gz,docker-compose.yml,.env,server/.env"
         target: "~/zeno-deploy/"
-        strip_components: 0
     
     - name: Deploy on VPS
       uses: appleboy/ssh-action@v1.2.0
