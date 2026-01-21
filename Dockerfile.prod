@@ -1,0 +1,44 @@
+# Dockerfile pour l'environnement de production
+# Usage: docker build -f Dockerfile.prod -t epitech-school-app:prod .
+
+# Stage 1: Build
+FROM node:20-alpine AS builder
+
+# Définir le répertoire de travail
+WORKDIR /app
+
+# Copier les fichiers de dépendances
+COPY package*.json ./
+
+# Installer les dépendances de production uniquement
+RUN npm ci --only=production --ignore-scripts && \
+    npm install --save-dev vite @vitejs/plugin-react
+
+# Copier le reste du code
+COPY . .
+
+# Variables d'environnement pour le build de production
+ENV NODE_ENV=production
+ENV VITE_APP_ENV=production
+
+# Build l'application pour la production
+RUN npm run build
+
+# Stage 2: Production avec Nginx
+FROM nginx:alpine
+
+# Copier les fichiers buildés depuis le stage builder
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Copier la configuration nginx personnalisée
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Ajouter un healthcheck
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget --quiet --tries=1 --spider http://localhost/ || exit 1
+
+# Exposer le port 80
+EXPOSE 80
+
+# Démarrer nginx en mode non-daemon
+CMD ["nginx", "-g", "daemon off;"]

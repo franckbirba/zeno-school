@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  # Frontend React en mode développement avec hot reload
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: epitech-frontend-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      # Monter le code source pour le hot reload
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./index.html:/app/index.html
+      - ./vite.config.js:/app/vite.config.js
+      - ./tailwind.config.js:/app/tailwind.config.js
+      - ./postcss.config.js:/app/postcss.config.js
+      # Exclure node_modules
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://localhost:3001
+    networks:
+      - epitech-network
+    depends_on:
+      - backend
+
+  # Backend Node.js en mode développement
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: epitech-backend-dev
+    ports:
+      - "3001:3001"
+    volumes:
+      # Monter le code source pour le hot reload
+      - ./server/src:/app/src
+      - ./server/.env:/app/.env
+      # Exclure node_modules
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+    env_file:
+      - ./server/.env
+    networks:
+      - epitech-network
+    depends_on:
+      - mongodb
+      - redis
+      - minio
+
+  # MongoDB
+  mongodb:
+    image: mongo:7
+    container_name: epitech-mongodb-dev
+    ports:
+      - "27018:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=admin_password
+      - MONGO_INITDB_DATABASE=epitech_school
+    volumes:
+      - mongodb_data_dev:/data/db
+    networks:
+      - epitech-network
+
+  # Redis
+  redis:
+    image: redis:alpine
+    container_name: epitech-redis-dev
+    ports:
+      - "6379:6379"
+    networks:
+      - epitech-network
+
+  # MinIO (S3-compatible storage)
+  minio:
+    image: minio/minio
+    container_name: epitech-minio-dev
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data_dev:/data
+    networks:
+      - epitech-network
+
+networks:
+  epitech-network:
+    driver: bridge
+
+volumes:
+  mongodb_data_dev:
+  minio_data_dev:

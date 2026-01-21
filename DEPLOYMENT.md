@@ -98,15 +98,58 @@ npm start
 
 ## Docker
 
-Le fichier `docker-compose.yml` doit être mis à jour avec les bonnes variables d'environnement pour la production.
+### Développement
 
-```yaml
-environment:
-  - NODE_ENV=production
-  - FRONTEND_URL=https://zeno.epitools.bj
-  - MICROSOFT_REDIRECT_URI=https://zeno.epitools.bj/api/auth/microsoft/callback
-  - GOOGLE_REDIRECT_URI=https://zeno.epitools.bj/api/auth/google/callback
+Pour lancer l'environnement de développement avec Docker:
+
+```bash
+# Lancer tous les services en mode développement avec hot reload
+docker-compose -f docker-compose.dev.yml up
+
+# Ou en arrière-plan
+docker-compose -f docker-compose.dev.yml up -d
+
+# Voir les logs
+docker-compose -f docker-compose.dev.yml logs -f
+
+# Arrêter les services
+docker-compose -f docker-compose.dev.yml down
 ```
+
+L'application sera accessible sur:
+- Frontend: http://localhost:5173 (avec hot reload)
+- Backend API: http://localhost:3001
+- MongoDB: localhost:27018
+- MinIO Console: http://localhost:9001
+
+### Production
+
+Pour lancer l'environnement de production:
+
+```bash
+# Créer le fichier .env.production pour le backend
+cp server/.env.production.example server/.env.production
+# Éditer server/.env.production avec les vraies valeurs
+
+# Build et lancer les services
+docker-compose -f docker-compose.prod.yml up --build -d
+
+# Voir les logs
+docker-compose -f docker-compose.prod.yml logs -f
+
+# Redémarrer un service spécifique
+docker-compose -f docker-compose.prod.yml restart backend
+
+# Arrêter tous les services
+docker-compose -f docker-compose.prod.yml down
+```
+
+L'application sera accessible sur:
+- Frontend: http://localhost:8084 (build optimisé)
+- Backend API: http://localhost:3002
+- MinIO Console: http://localhost:9001
+
+**Note**: En production, Nginx (hôte) doit être configuré pour proxifier vers ces ports.
 
 ## Configuration Nginx
 
