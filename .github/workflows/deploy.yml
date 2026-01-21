@@ -16,6 +16,9 @@ jobs:
       run: |
         chmod +x .github/scripts/generate-env.sh
         .github/scripts/generate-env.sh
+        echo "📂 Vérification des fichiers générés:"
+        ls -la server/
+        cat server/.env | head -20
       env:
         # Backend secrets
         MONGODB_URI: ${{ secrets.MONGODB_URI }}
@@ -79,6 +82,10 @@ jobs:
         script: |
           echo "📦 Déploiement des fichiers..."
           ls -la ~/zeno-deploy/
+          echo "📂 Contenu de ~/zeno-deploy/server/:"
+          ls -la ~/zeno-deploy/server/ || echo "Le répertoire server n'existe pas"
+          echo "🔍 Recherche du fichier .env:"
+          find ~/zeno-deploy -name ".env" -type f
 
           # Copier les fichiers
           cp ~/zeno-deploy/app.tar.gz /apps/Zeno/Zeno/
