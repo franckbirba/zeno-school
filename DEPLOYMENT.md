@@ -1,5 +1,15 @@
 # Guide de déploiement - Epitech School App
 
+## 🔐 Configuration des Secrets (CI/CD)
+
+**IMPORTANT**: Le déploiement automatique via GitHub Actions nécessite la configuration des secrets.
+
+📖 **Voir [GITHUB_SECRETS.md](./GITHUB_SECRETS.md)** pour la liste complète des secrets à configurer.
+
+Le workflow génère automatiquement les fichiers `.env` à partir des secrets GitHub - **aucune modification manuelle nécessaire après le déploiement**.
+
+---
+
 ## Configuration des environnements
 
 L'application gère automatiquement les environnements de développement et de production.

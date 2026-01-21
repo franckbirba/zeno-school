@@ -9,7 +9,51 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
-    
+
+    - name: Generate environment files
+      run: |
+        chmod +x .github/scripts/generate-env.sh
+        .github/scripts/generate-env.sh
+      env:
+        # Backend secrets
+        MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        CORS_ORIGIN: ${{ secrets.CORS_ORIGIN }}
+        JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+        MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+        MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
+        MICROSOFT_REDIRECT_URI: ${{ secrets.MICROSOFT_REDIRECT_URI }}
+        GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+        GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        GOOGLE_REDIRECT_URI: ${{ secrets.GOOGLE_REDIRECT_URI }}
+        FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
+
+        # Database passwords
+        MONGO_ROOT_PASSWORD: ${{ secrets.MONGO_ROOT_PASSWORD }}
+        MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+        MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+
+        # Services passwords
+        MOODLE_ADMIN_PASSWORD: ${{ secrets.MOODLE_ADMIN_PASSWORD }}
+        FORMBRICKS_DB_PASSWORD: ${{ secrets.FORMBRICKS_DB_PASSWORD }}
+        FORMBRICKS_NEXTAUTH_SECRET: ${{ secrets.FORMBRICKS_NEXTAUTH_SECRET }}
+        FORMBRICKS_ENCRYPTION_KEY: ${{ secrets.FORMBRICKS_ENCRYPTION_KEY }}
+        FORMBRICKS_CRON_SECRET: ${{ secrets.FORMBRICKS_CRON_SECRET }}
+        DOCUSEAL_SECRET_KEY: ${{ secrets.DOCUSEAL_SECRET_KEY }}
+        DOCUSEAL_ADMIN_PASSWORD: ${{ secrets.DOCUSEAL_ADMIN_PASSWORD }}
+
+        # MinIO
+        MINIO_ACCESS_KEY: ${{ secrets.MINIO_ACCESS_KEY }}
+        MINIO_SECRET_KEY: ${{ secrets.MINIO_SECRET_KEY }}
+
+        # Optional: Email configuration
+        SMTP_HOST: ${{ secrets.SMTP_HOST }}
+        SMTP_PORT: ${{ secrets.SMTP_PORT }}
+        SMTP_USER: ${{ secrets.SMTP_USER }}
+        SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        SMTP_FROM: ${{ secrets.SMTP_FROM }}
+        REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
+
     - name: Build Docker images
       run: |
         docker compose build
@@ -21,7 +65,7 @@ jobs:
         host: ${{ secrets.VPS_HOST }}
         username: ${{ secrets.VPS_USERNAME }}
         key: ${{ secrets.VPS_SSH_KEY }}
-        source: "app.tar.gz,docker-compose.yml"
+        source: "app.tar.gz,docker-compose.yml,.env,server/.env.production"
         target: "~/zeno-deploy/"
     
     - name: Deploy on VPS
@@ -31,13 +75,30 @@ jobs:
         username: ${{ secrets.VPS_USERNAME }}
         key: ${{ secrets.VPS_SSH_KEY }}
         script: |
+          echo "📦 Déploiement des fichiers..."
           ls -la ~/zeno-deploy/
-          cp ~/zeno-deploy/* /apps/Zeno/Zeno/
+
+          # Copier les fichiers
+          cp ~/zeno-deploy/app.tar.gz /apps/Zeno/Zeno/
+          cp ~/zeno-deploy/docker-compose.yml /apps/Zeno/Zeno/
+          cp ~/zeno-deploy/.env /apps/Zeno/Zeno/
+          cp ~/zeno-deploy/server/.env.production /apps/Zeno/Zeno/server/.env.production
+
           cd /apps/Zeno/Zeno
-          ls -la
+
+          echo "🐳 Chargement des images Docker..."
           gunzip -c app.tar.gz | docker load
+
+          echo "🔄 Redémarrage des services..."
           docker compose down || true
+
+          # Démarrer MariaDB en premier (dépendance pour Moodle)
           docker compose up -d mariadb
           sleep 10
+
+          # Démarrer tous les autres services
           docker compose up -d
-          
+
+          echo "✅ Déploiement terminé"
+          docker compose ps
+
