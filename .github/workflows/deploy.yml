@@ -103,7 +103,10 @@ jobs:
           docker compose ps
 
           echo "🔍 Vérification des variables d'environnement dans epitech-api..."
-          docker compose exec -T epitech-api env | grep -E "NODE_ENV|MONGODB_URI|CORS_ORIGIN" || echo "Conteneur pas encore démarré"
+          docker compose exec -T epitech-api env | grep -E "NODE_ENV|MONGODB_URI|CORS_ORIGIN|GOOGLE_CLIENT_ID|GOOGLE_REDIRECT_URI|MICROSOFT_CLIENT_ID|MICROSOFT_REDIRECT_URI" || echo "Conteneur pas encore démarré"
+
+          echo "📄 Contenu du fichier server/.env (OAuth config):"
+          cat server/.env | grep -E "GOOGLE_|MICROSOFT_|FRONTEND_URL|CORS_ORIGIN" || echo "Fichier .env introuvable"
 
           echo "✅ Déploiement terminé"
           docker compose ps
