@@ -47,6 +47,9 @@ GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI}
 # ----- Frontend URL (for OAuth redirects) -----
 FRONTEND_URL=${FRONTEND_URL}
 
+# ----- Default Admin Email (auto-created on first Microsoft login) -----
+DEFAULT_ADMIN_EMAIL=${DEFAULT_ADMIN_EMAIL:-admin@epitech.ci}
+
 # ----- Rate Limiting -----
 RATE_LIMIT_WINDOW_MS=900000
 RATE_LIMIT_MAX_REQUESTS=100
