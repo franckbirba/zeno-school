@@ -1,8 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { getApiUrl } from '../config/api';
-
-const API_URL = getApiUrl();
+import { apiService } from '../services/apiService';
 
 /**
  * Store pour gérer toutes les configurations d'intégrations
@@ -32,10 +30,7 @@ export const useIntegrationsStore = create(
       loadIntegrationsFromAPI: async () => {
         set({ loading: true, error: null });
         try {
-          const response = await fetch(`${API_URL}/integrations`);
-          if (!response.ok) throw new Error('Erreur chargement intégrations');
-
-          const integrations = await response.json();
+          const integrations = await apiService.request('/integrations');
           console.log('[integrationsStore] Loaded from API:', integrations);
 
           // Transformer le tableau d'intégrations en objet state
@@ -64,9 +59,8 @@ export const useIntegrationsStore = create(
        */
       saveIntegrationToAPI: async (key, config) => {
         try {
-          const response = await fetch(`${API_URL}/integrations`, {
+          await apiService.request('/integrations', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               key,
               name: key.charAt(0).toUpperCase() + key.slice(1),
