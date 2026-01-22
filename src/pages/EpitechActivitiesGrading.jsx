@@ -4,9 +4,7 @@ import {
   Calendar, Clock, Target, FileText, Download, Filter
 } from 'lucide-react';
 import { EpitechGradingModal } from '../components/grading/EpitechGradingModal';
-import { getApiUrl } from '../config/api';
-
-const API_URL = getApiUrl();
+import { apiService } from '../services/apiService';
 
 /**
  * Page de gestion des activités et notation Epitech
@@ -70,17 +68,10 @@ function EpitechActivitiesGrading() {
     const fetchData = async () => {
       try {
         setLoading(true);
-        const [studentsRes, modulesRes] = await Promise.all([
-          fetch(`${API_URL}/students`),
-          fetch(`${API_URL}/modules`)
+        const [studentsData, modulesData] = await Promise.all([
+          apiService.getStudents(),
+          apiService.getModules()
         ]);
-
-        if (!studentsRes.ok || !modulesRes.ok) {
-          throw new Error('Failed to fetch data');
-        }
-
-        const studentsData = await studentsRes.json();
-        const modulesData = await modulesRes.json();
 
         setStudents(studentsData);
         setModules(modulesData);
@@ -96,19 +87,11 @@ function EpitechActivitiesGrading() {
 
   const handleGradeSave = async (gradeData) => {
     try {
-      const response = await fetch(`${API_URL}/grades/epitech`, {
+      const result = await apiService.request('/grades/epitech', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify(gradeData),
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to save grade');
-      }
-
-      const result = await response.json();
       console.log('Grade saved:', result);
 
       setSelectedStudent(null);
