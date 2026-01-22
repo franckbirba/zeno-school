@@ -53,15 +53,26 @@ const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
   : ['http://localhost:5173'];
 
+console.log('🔒 [CORS] Configuration loaded:');
+console.log('   - CORS_ORIGIN env:', process.env.CORS_ORIGIN);
+console.log('   - Allowed origins:', allowedOrigins);
+
 app.use(cors({
   origin: function (origin, callback) {
+    console.log(`🌐 [CORS] Incoming request from origin: "${origin}"`);
+
     // Allow requests with no origin (like mobile apps or curl)
-    if (!origin) return callback(null, true);
+    if (!origin) {
+      console.log('✅ [CORS] Allowed (no origin header)');
+      return callback(null, true);
+    }
 
     if (allowedOrigins.indexOf(origin) !== -1) {
+      console.log(`✅ [CORS] Allowed: ${origin}`);
       callback(null, true);
     } else {
-      callback(new Error('Not allowed by CORS'));
+      console.error(`❌ [CORS] BLOCKED: "${origin}" not in allowed list:`, allowedOrigins);
+      callback(new Error(`Not allowed by CORS. Origin: ${origin}, Allowed: ${allowedOrigins.join(', ')}`));
     }
   },
   credentials: true,
