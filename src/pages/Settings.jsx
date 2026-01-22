@@ -7,6 +7,7 @@ import { exportAllData, importAllData, clearAllData } from '../utils/dataManager
 import IntegrationsSettings from '../components/IntegrationsSettings';
 import MigrationPanel from '../components/MigrationPanel';
 import { apiUrl } from '../config/api';
+import { apiService } from '../services/apiService';
 import {
   Settings as SettingsIcon,
   Users,
@@ -63,28 +64,26 @@ const TABS = [
 
 function UserCard({ user, onEdit, onDelete }) {
   const role = ROLES.find(r => r.id === user.role);
+  const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+  const initials = fullName
+    ? fullName.split(' ').map(n => n[0]).join('').toUpperCase()
+    : user.email[0].toUpperCase();
 
   return (
     <div className="bg-white rounded-xl border border-gray-100 p-4 hover:shadow-md transition-all">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-semibold">
-            {user.name?.split(' ').map(n => n[0]).join('') || user.email[0].toUpperCase()}
+            {initials}
           </div>
           <div>
-            <h4 className="font-semibold text-gray-900">{user.name || 'Sans nom'}</h4>
+            <h4 className="font-semibold text-gray-900">{fullName || 'Sans nom'}</h4>
             <p className="text-sm text-gray-500">{user.email}</p>
           </div>
         </div>
         <div className="flex items-center gap-1">
           <button
-            onClick={() => onEdit(user)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <Edit size={16} className="text-gray-500" />
-          </button>
-          <button
-            onClick={() => onDelete(user.id)}
+            onClick={() => onDelete(user._id)}
             className="p-2 hover:bg-red-50 rounded-lg transition-colors"
           >
             <Trash2 size={16} className="text-red-500" />
@@ -105,21 +104,25 @@ function UserCard({ user, onEdit, onDelete }) {
 
 function AddUserModal({ onClose, onAdd }) {
   const [formData, setFormData] = useState({
-    name: '',
+    firstName: '',
+    lastName: '',
     email: '',
-    password: '',
     role: 'student',
     active: true
   });
-  const [showPassword, setShowPassword] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onAdd({
-      ...formData,
-      id: Date.now(),
-    });
-    onClose();
+    setSaving(true);
+    try {
+      await onAdd(formData);
+      onClose();
+    } catch (error) {
+      alert(`Error: ${error.message}`);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -132,23 +135,37 @@ function AddUserModal({ onClose, onAdd }) {
               <X size={18} className="text-gray-500" />
             </button>
           </div>
+          <p className="text-sm text-gray-500 mt-2">L'utilisateur se connectera via Microsoft OAuth</p>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nom complet *</label>
-            <input
-              type="text"
-              required
-              value={formData.name}
-              onChange={(e) => setFormData({...formData, name: e.target.value})}
-              placeholder="Prénom Nom"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Prénom *</label>
+              <input
+                type="text"
+                required
+                value={formData.firstName}
+                onChange={(e) => setFormData({...formData, firstName: e.target.value})}
+                placeholder="Prénom"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
+              <input
+                type="text"
+                required
+                value={formData.lastName}
+                onChange={(e) => setFormData({...formData, lastName: e.target.value})}
+                placeholder="Nom"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              />
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Email Microsoft *</label>
             <input
               type="email"
               required
@@ -157,27 +174,7 @@ function AddUserModal({ onClose, onAdd }) {
               placeholder="email@epitech.eu"
               className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Mot de passe *</label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                value={formData.password}
-                onChange={(e) => setFormData({...formData, password: e.target.value})}
-                placeholder="••••••••"
-                className="w-full px-3 py-2 pr-10 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
+            <p className="text-xs text-gray-500 mt-1">Doit correspondre à l'email Microsoft de l'utilisateur</p>
           </div>
 
           <div>
@@ -208,9 +205,10 @@ function AddUserModal({ onClose, onAdd }) {
           <div className="flex gap-3 pt-2">
             <button
               type="submit"
-              className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors font-medium"
+              disabled={saving}
+              className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors font-medium disabled:opacity-50"
             >
-              Créer l'utilisateur
+              {saving ? 'Création...' : 'Créer l\'utilisateur'}
             </button>
             <button
               type="button"
@@ -230,17 +228,48 @@ function UsersTab() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterRole, setFilterRole] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
-  const [users, setUsers] = useState([
-    { id: 1, name: 'Marie Dupont', email: 'marie.dupont@epitech.eu', role: 'director', active: true },
-    { id: 2, name: 'Jean Martin', email: 'jean.martin@epitech.eu', role: 'pedagogy_manager', active: true },
-    { id: 3, name: 'Sophie Bernard', email: 'sophie.bernard@epitech.eu', role: 'admission_manager', active: true },
-    { id: 4, name: 'Pierre Durand', email: 'pierre.durand@epitech.eu', role: 'finance_manager', active: true },
-    { id: 5, name: 'Claire Moreau', email: 'claire.moreau@epitech.eu', role: 'campus_life', active: true },
-  ]);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  const loadUsers = async () => {
+    try {
+      setLoading(true);
+      const data = await apiService.getUsers();
+      setUsers(data);
+    } catch (error) {
+      console.error('Error loading users:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddUser = async (userData) => {
+    await apiService.request('/users', {
+      method: 'POST',
+      body: JSON.stringify(userData),
+    });
+    await loadUsers();
+  };
+
+  const handleDeleteUser = async (userId) => {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) return;
+
+    try {
+      await apiService.request(`/users/${userId}`, { method: 'DELETE' });
+      await loadUsers();
+    } catch (error) {
+      alert(`Error: ${error.message}`);
+    }
+  };
 
   const filteredUsers = users.filter(u => {
+    const name = `${u.firstName || ''} ${u.lastName || ''}`.toLowerCase();
     const matchesSearch = searchQuery === '' ||
-      u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      name.includes(searchQuery.toLowerCase()) ||
       u.email.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesRole = filterRole === 'all' || u.role === filterRole;
     return matchesSearch && matchesRole;
@@ -280,32 +309,38 @@ function UsersTab() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredUsers.map(user => (
-          <UserCard
-            key={user.id}
-            user={user}
-            onEdit={() => {}}
-            onDelete={(id) => setUsers(users.filter(u => u.id !== id))}
-          />
-        ))}
-      </div>
-
-      {filteredUsers.length === 0 && (
+      {loading ? (
         <div className="text-center py-12">
-          <Users className="mx-auto text-gray-300 mb-4" size={48} />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun utilisateur trouvé</h3>
-          <p className="text-gray-500">Ajoutez votre premier utilisateur pour commencer.</p>
+          <RefreshCw className="mx-auto text-gray-300 mb-4 animate-spin" size={48} />
+          <p className="text-gray-500">Chargement des utilisateurs...</p>
         </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredUsers.map(user => (
+              <UserCard
+                key={user._id}
+                user={user}
+                onEdit={() => {}}
+                onDelete={handleDeleteUser}
+              />
+            ))}
+          </div>
+
+          {filteredUsers.length === 0 && (
+            <div className="text-center py-12">
+              <Users className="mx-auto text-gray-300 mb-4" size={48} />
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun utilisateur trouvé</h3>
+              <p className="text-gray-500">Ajoutez votre premier utilisateur pour commencer.</p>
+            </div>
+          )}
+        </>
       )}
 
       {showAddModal && (
         <AddUserModal
           onClose={() => setShowAddModal(false)}
-          onAdd={(user) => {
-            setUsers([...users, user]);
-            setShowAddModal(false);
-          }}
+          onAdd={handleAddUser}
         />
       )}
     </div>

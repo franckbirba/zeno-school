@@ -48,10 +48,14 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// POST create user
+// POST create user (OAuth only - no password required)
 router.post('/', async (req, res) => {
   try {
-    const { email, password, ...userData } = req.body;
+    const { email, role, firstName, lastName, active } = req.body;
+
+    if (!email || !role) {
+      return res.status(400).json({ error: 'Email and role are required' });
+    }
 
     // Check if email already exists
     const existingUser = await User.findOne({ email });
@@ -59,18 +63,17 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'Email already exists' });
     }
 
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
     const user = new User({
       email,
-      password: hashedPassword,
-      ...userData,
+      role,
+      firstName,
+      lastName,
+      active: active !== undefined ? active : true,
     });
 
     await user.save();
 
-    // Return user without password
+    // Return user without password field
     const userResponse = user.toObject();
     delete userResponse.password;
 
@@ -80,19 +83,14 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT update user
+// PUT update user (OAuth only - no password updates)
 router.put('/:id', async (req, res) => {
   try {
-    const { password, ...updates } = req.body;
-
-    // If password is being updated, hash it
-    if (password) {
-      updates.password = await bcrypt.hash(password, 10);
-    }
+    const { email, role, firstName, lastName, active } = req.body;
 
     const user = await User.findByIdAndUpdate(
       req.params.id,
-      updates,
+      { email, role, firstName, lastName, active },
       { new: true, runValidators: true }
     ).select('-password');
 
