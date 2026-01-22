@@ -11,8 +11,9 @@ echo "🔐 Génération des fichiers d'environnement depuis les secrets GitHub..
 mkdir -p server
 
 # Fix CORS_ORIGIN: ensure it's never empty
-if [ -z "$CORS_ORIGIN" ]; then
-  CORS_ORIGIN="https://zeno.epitools.bj"
+FINAL_CORS_ORIGIN="${CORS_ORIGIN:-https://zeno.epitools.bj}"
+if [ -z "$FINAL_CORS_ORIGIN" ]; then
+  FINAL_CORS_ORIGIN="https://zeno.epitools.bj"
 fi
 
 # ==================== Backend .env ====================
@@ -28,7 +29,7 @@ PORT=3001
 MONGODB_URI=${MONGODB_URI:-mongodb://admin:admin_password@mongodb:27017/epitech_school?authSource=admin}
 
 # ----- CORS Configuration -----
-CORS_ORIGIN=${CORS_ORIGIN}
+CORS_ORIGIN=${FINAL_CORS_ORIGIN}
 
 # ----- JWT Configuration -----
 JWT_SECRET=${JWT_SECRET:-CHANGE_THIS_IN_PRODUCTION_MIN_32_CHARS_SECURE_RANDOM_STRING}
