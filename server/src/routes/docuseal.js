@@ -246,6 +246,55 @@ router.post('/submissions', async (req, res) => {
   }
 });
 
+// GET - Get submission by ID
+router.get('/submissions/:id', async (req, res) => {
+  try {
+    const { baseUrl, apiKey } = await getDocuSealConfig();
+    const { id } = req.params;
+
+    const response = await axios.get(
+      `${baseUrl}/api/submissions/${id}`,
+      {
+        headers: {
+          'X-Auth-Token': apiKey
+        }
+      }
+    );
+
+    res.json(response.data);
+  } catch (error) {
+    console.error('Error fetching submission:', error.response?.data || error.message);
+    res.status(500).json({
+      message: 'Error fetching submission',
+      error: error.response?.data || error.message
+    });
+  }
+});
+
+// GET - List all submissions
+router.get('/submissions', async (req, res) => {
+  try {
+    const { baseUrl, apiKey } = await getDocuSealConfig();
+
+    const response = await axios.get(
+      `${baseUrl}/api/submissions`,
+      {
+        headers: {
+          'X-Auth-Token': apiKey
+        }
+      }
+    );
+
+    res.json(response.data);
+  } catch (error) {
+    console.error('Error fetching submissions:', error.response?.data || error.message);
+    res.status(500).json({
+      message: 'Error fetching submissions',
+      error: error.response?.data || error.message
+    });
+  }
+});
+
 // POST - Webhook receiver (for signed documents)
 router.post('/webhook', async (req, res) => {
   try {

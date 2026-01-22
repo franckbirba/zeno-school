@@ -3,6 +3,7 @@
 
 import { useIntegrationsStore } from '../store/integrationsStore';
 import { getApiUrl } from '../config/api';
+import { apiService } from './apiService';
 
 /**
  * Récupère la configuration API depuis le store
@@ -491,39 +492,30 @@ export async function getCoderbyteResults(inviteId) {
 /**
  * Upload un template de contrat sur DocuSeal
  */
-export async function uploadDocuSealTemplate(file, templateName) {
-  const API_CONFIG = getAPIConfig();
-  const { apiKey } = API_CONFIG.docuseal;
-
-  if (!apiKey) {
-    throw new Error('DocuSeal non configuré.');
-  }
-
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('name', templateName);
-
-  // Toujours utiliser le proxy pour éviter les problèmes CORS
-  const apiUrl = '/api/docuseal/templates';
-
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      'X-Auth-Token': apiKey,
-    },
-    body: formData,
+export async function uploadDocuSealTemplate(file, templateName, signers = [], fields = []) {
+  // Convert file to base64
+  const pdfBase64 = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
   });
 
-  if (!response.ok) {
-    throw new Error(`DocuSeal upload error: ${response.statusText}`);
-  }
-
-  const data = await response.json();
+  // Call backend API which will handle DocuSeal authentication
+  const data = await apiService.request('/docuseal/templates', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: templateName,
+      pdfBase64,
+      signers,
+      fields,
+    }),
+  });
 
   return {
-    templateId: data.id,
-    name: data.name,
-    createdAt: data.created_at,
+    templateId: data.templateId,
+    templateSlug: data.templateSlug,
+    createdAt: new Date().toISOString(),
   };
 }
 
@@ -531,16 +523,6 @@ export async function uploadDocuSealTemplate(file, templateName) {
  * Envoie un contrat DocuSeal à un candidat
  */
 export async function sendDocuSealContract(candidate, templateId, customFields = {}, template = null) {
-  const API_CONFIG = getAPIConfig();
-  const { apiKey } = API_CONFIG.docuseal;
-
-  if (!apiKey) {
-    throw new Error('DocuSeal non configuré.');
-  }
-
-  // Toujours utiliser le proxy pour éviter les problèmes CORS
-  const apiUrl = '/api/docuseal/submissions';
-
   // Construire le payload pour DocuSeal
   // Essayer différents formats selon la version de DocuSeal
 
@@ -627,30 +609,16 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
 
   console.log('Sending to DocuSeal:', JSON.stringify(payload, null, 2));
 
-  const response = await fetch(apiUrl, {
+  // Call backend API which will handle DocuSeal authentication
+  const data = await apiService.request('/docuseal/submissions', {
     method: 'POST',
-    headers: {
-      'X-Auth-Token': apiKey,
-      'Content-Type': 'application/json',
-    },
     body: JSON.stringify(payload),
   });
 
-  if (!response.ok) {
-    const errorText = await response.text();
-    console.error('DocuSeal API error response:', errorText);
-    try {
-      const errorJson = JSON.parse(errorText);
-      throw new Error(`DocuSeal error: ${errorJson.error || errorJson.message || response.statusText}`);
-    } catch (e) {
-      throw new Error(`DocuSeal error: ${response.statusText} - ${errorText}`);
-    }
-  }
-
-  const data = await response.json();
   console.log('DocuSeal send response:', data);
 
-  // Déterminer l'environnement pour les URLs (réutiliser isDev déjà défini au début de la fonction)
+  // Déterminer l'environnement pour les URLs
+  const isDev = import.meta.env.DEV;
   const docusealBaseUrl = isDev ? 'http://localhost:3000' : 'https://zeno.epitools.bj/docuseal';
 
   // Récupérer les URLs de visualisation pour tous les submitters
@@ -682,28 +650,8 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
  * Récupère le statut d'un contrat DocuSeal
  */
 export async function getDocuSealContractStatus(submissionId) {
-  const API_CONFIG = getAPIConfig();
-  const { apiKey } = API_CONFIG.docuseal;
-
-  if (!apiKey) {
-    throw new Error('DocuSeal non configuré.');
-  }
-
-  // Toujours utiliser le proxy pour éviter les problèmes CORS
-  const apiUrl = `/api/docuseal/submissions/${submissionId}`;
-
-  const response = await fetch(apiUrl, {
-    headers: {
-      'X-Auth-Token': apiKey,
-      'Content-Type': 'application/json',
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`DocuSeal API error: ${response.statusText}`);
-  }
-
-  const data = await response.json();
+  // Call backend API which will handle DocuSeal authentication
+  const data = await apiService.request(`/docuseal/submissions/${submissionId}`);
 
   return {
     status: data.status, // pending, completed, declined
@@ -717,28 +665,8 @@ export async function getDocuSealContractStatus(submissionId) {
  * Liste toutes les submissions DocuSeal
  */
 export async function listDocuSealSubmissions() {
-  const API_CONFIG = getAPIConfig();
-  const { apiKey } = API_CONFIG.docuseal;
-
-  if (!apiKey) {
-    throw new Error('DocuSeal non configuré.');
-  }
-
-  // Toujours utiliser le proxy pour éviter les problèmes CORS
-  const apiUrl = '/api/docuseal/submissions';
-
-  const response = await fetch(apiUrl, {
-    headers: {
-      'X-Auth-Token': apiKey,
-      'Content-Type': 'application/json',
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`DocuSeal API error: ${response.statusText}`);
-  }
-
-  const data = await response.json();
+  // Call backend API which will handle DocuSeal authentication
+  const data = await apiService.request('/docuseal/submissions');
   console.log('DocuSeal Submissions Response:', data);
 
   // DocuSeal peut retourner un objet avec une propriété 'data' ou directement un tableau
@@ -802,28 +730,8 @@ export async function listDocuSealSubmissions() {
  * Liste les templates DocuSeal disponibles
  */
 export async function listDocuSealTemplates() {
-  const API_CONFIG = getAPIConfig();
-  const { apiKey } = API_CONFIG.docuseal;
-
-  if (!apiKey) {
-    throw new Error('DocuSeal non configuré.');
-  }
-
-  // Toujours utiliser le proxy pour éviter les problèmes CORS
-  const apiUrl = '/api/docuseal/templates';
-
-  const response = await fetch(apiUrl, {
-    headers: {
-      'X-Auth-Token': apiKey,
-      'Content-Type': 'application/json',
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`DocuSeal API error: ${response.statusText}`);
-  }
-
-  const data = await response.json();
+  // Call backend API which will handle DocuSeal authentication
+  const data = await apiService.request('/docuseal/templates');
 
   console.log('DocuSeal API Response:', data);
 
