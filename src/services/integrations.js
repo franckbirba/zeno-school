@@ -493,9 +493,9 @@ export async function getCoderbyteResults(inviteId) {
  */
 export async function uploadDocuSealTemplate(file, templateName) {
   const API_CONFIG = getAPIConfig();
-  const { baseUrl, apiKey } = API_CONFIG.docuseal;
+  const { apiKey } = API_CONFIG.docuseal;
 
-  if (!baseUrl || !apiKey) {
+  if (!apiKey) {
     throw new Error('DocuSeal non configuré.');
   }
 
@@ -503,9 +503,8 @@ export async function uploadDocuSealTemplate(file, templateName) {
   formData.append('file', file);
   formData.append('name', templateName);
 
-  // En développement, utiliser le proxy Vite
-  const isDev = import.meta.env.DEV;
-  const apiUrl = isDev ? '/api/docuseal/templates' : `${baseUrl}/api/templates`;
+  // Toujours utiliser le proxy pour éviter les problèmes CORS
+  const apiUrl = '/api/docuseal/templates';
 
   const response = await fetch(apiUrl, {
     method: 'POST',
@@ -533,15 +532,14 @@ export async function uploadDocuSealTemplate(file, templateName) {
  */
 export async function sendDocuSealContract(candidate, templateId, customFields = {}, template = null) {
   const API_CONFIG = getAPIConfig();
-  const { baseUrl, apiKey } = API_CONFIG.docuseal;
+  const { apiKey } = API_CONFIG.docuseal;
 
-  if (!baseUrl || !apiKey) {
+  if (!apiKey) {
     throw new Error('DocuSeal non configuré.');
   }
 
-  // En développement, utiliser le proxy Vite
-  const isDev = import.meta.env.DEV;
-  const apiUrl = isDev ? '/api/docuseal/submissions' : `${baseUrl}/api/submissions`;
+  // Toujours utiliser le proxy pour éviter les problèmes CORS
+  const apiUrl = '/api/docuseal/submissions';
 
   // Construire le payload pour DocuSeal
   // Essayer différents formats selon la version de DocuSeal
@@ -685,15 +683,14 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
  */
 export async function getDocuSealContractStatus(submissionId) {
   const API_CONFIG = getAPIConfig();
-  const { baseUrl, apiKey } = API_CONFIG.docuseal;
+  const { apiKey } = API_CONFIG.docuseal;
 
-  if (!baseUrl || !apiKey) {
+  if (!apiKey) {
     throw new Error('DocuSeal non configuré.');
   }
 
-  // En développement, utiliser le proxy Vite
-  const isDev = import.meta.env.DEV;
-  const apiUrl = isDev ? `/api/docuseal/submissions/${submissionId}` : `${baseUrl}/api/submissions/${submissionId}`;
+  // Toujours utiliser le proxy pour éviter les problèmes CORS
+  const apiUrl = `/api/docuseal/submissions/${submissionId}`;
 
   const response = await fetch(apiUrl, {
     headers: {
@@ -721,15 +718,14 @@ export async function getDocuSealContractStatus(submissionId) {
  */
 export async function listDocuSealSubmissions() {
   const API_CONFIG = getAPIConfig();
-  const { baseUrl, apiKey } = API_CONFIG.docuseal;
+  const { apiKey } = API_CONFIG.docuseal;
 
-  if (!baseUrl || !apiKey) {
+  if (!apiKey) {
     throw new Error('DocuSeal non configuré.');
   }
 
-  // En développement, utiliser le proxy Vite pour éviter les problèmes CORS
-  const isDev = import.meta.env.DEV;
-  const apiUrl = isDev ? '/api/docuseal/submissions' : `${baseUrl}/api/submissions`;
+  // Toujours utiliser le proxy pour éviter les problèmes CORS
+  const apiUrl = '/api/docuseal/submissions';
 
   const response = await fetch(apiUrl, {
     headers: {
@@ -807,15 +803,14 @@ export async function listDocuSealSubmissions() {
  */
 export async function listDocuSealTemplates() {
   const API_CONFIG = getAPIConfig();
-  const { baseUrl, apiKey } = API_CONFIG.docuseal;
+  const { apiKey } = API_CONFIG.docuseal;
 
-  if (!baseUrl || !apiKey) {
+  if (!apiKey) {
     throw new Error('DocuSeal non configuré.');
   }
 
-  // En développement, utiliser le proxy Vite pour éviter les problèmes CORS
-  const isDev = import.meta.env.DEV;
-  const apiUrl = isDev ? '/api/docuseal/templates' : `${baseUrl}/api/templates`;
+  // Toujours utiliser le proxy pour éviter les problèmes CORS
+  const apiUrl = '/api/docuseal/templates';
 
   const response = await fetch(apiUrl, {
     headers: {
