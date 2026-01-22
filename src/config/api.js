@@ -7,19 +7,32 @@
  * En développement: http://localhost:3001/api
  */
 export const getApiUrl = () => {
+  // Debug: afficher les valeurs des variables d'environnement
+  console.log('[API Config] Debug info:', {
+    VITE_API_URL: import.meta.env.VITE_API_URL,
+    PROD: import.meta.env.PROD,
+    MODE: import.meta.env.MODE,
+    DEV: import.meta.env.DEV
+  });
+
   // Si VITE_API_URL est défini explicitement (via .env ou build arg), l'utiliser
   if (import.meta.env.VITE_API_URL) {
     const url = import.meta.env.VITE_API_URL;
     // S'assurer que l'URL se termine par /api
-    return url.endsWith('/api') ? url : `${url}/api`;
+    const result = url.endsWith('/api') ? url : `${url}/api`;
+    console.log('[API Config] Using VITE_API_URL:', result);
+    return result;
   }
 
   // En production (build sans VITE_API_URL), utiliser le même domaine que le frontend
   if (import.meta.env.PROD) {
-    return `${window.location.protocol}//${window.location.host}/api`;
+    const result = `${window.location.protocol}//${window.location.host}/api`;
+    console.log('[API Config] Using window.location:', result);
+    return result;
   }
 
   // En développement, utiliser localhost avec /api
+  console.log('[API Config] Using localhost (dev mode)');
   return 'http://localhost:3001/api';
 };
 
