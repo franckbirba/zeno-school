@@ -10,11 +10,10 @@ echo "🔐 Génération des fichiers d'environnement depuis les secrets GitHub..
 # Créer le répertoire server si nécessaire
 mkdir -p server
 
-# Fix CORS_ORIGIN: ensure it's never empty
-FINAL_CORS_ORIGIN="${CORS_ORIGIN:-https://zeno.epitools.bj}"
-if [ -z "$FINAL_CORS_ORIGIN" ]; then
-  FINAL_CORS_ORIGIN="https://zeno.epitools.bj"
-fi
+# CORS_ORIGIN: Force production URL (don't trust GitHub secret)
+# GitHub secret might be empty or have wrong value
+FINAL_CORS_ORIGIN="https://zeno.epitools.bj"
+echo "🔒 Setting CORS_ORIGIN to: $FINAL_CORS_ORIGIN"
 
 # ==================== Backend .env ====================
 cat > server/.env << EOF
