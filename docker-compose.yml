@@ -139,9 +139,7 @@ services:
 
   # API Backend Node.js/Express
   epitech-api:
-    build:
-      context: ./server
-      dockerfile: Dockerfile
+    image: epitech-api:latest
     container_name: epitech-api
     restart: unless-stopped
     ports:
@@ -162,9 +160,7 @@ services:
 
   # Application Epitech School App
   epitech-app:
-    build:
-      context: .
-      dockerfile: Dockerfile.prod
+    image: epitech-app:latest
     container_name: epitech-app
     restart: unless-stopped
     ports:

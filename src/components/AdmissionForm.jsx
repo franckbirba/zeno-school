@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Save, AlertCircle, CheckCircle } from 'lucide-react';
-import { getApiUrl } from '../config/api';
+import { apiUrl } from '../config/api';
 
 const WEST_AFRICAN_COUNTRIES = [
   'Bénin', 'Burkina Faso', 'Cap-Vert', 'Côte d\'Ivoire', 'Gambie', 'Ghana',
@@ -85,7 +85,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
   useEffect(() => {
     const fetchCursus = async () => {
       try {
-        const response = await fetch(`${getApiUrl()}/cursus/public`);
+        const response = await fetch(apiUrl('cursus/public'));
         if (response.ok) {
           const data = await response.json();
           setAvailableCursus(Array.isArray(data) ? data : []);
