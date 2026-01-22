@@ -69,6 +69,7 @@ router.post('/', async (req, res) => {
       firstName,
       lastName,
       active: active !== undefined ? active : true,
+      authMethod: 'microsoft', // OAuth users don't need password
     });
 
     await user.save();
