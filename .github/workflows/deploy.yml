@@ -103,13 +103,21 @@ jobs:
 
           echo "🔄 Redémarrage des services..."
           docker compose down || true
-          COMPOSE_IGNORE_ORPHANS=1 docker compose up -d --force-recreate --remove-orphans
 
-          echo "🧹 Nettoyage des anciennes images..."
-          docker image prune -f
+          echo "🚀 Démarrage des conteneurs..."
+          docker compose up -d --force-recreate --remove-orphans
+
+          echo "⏳ Attente du démarrage (10s)..."
+          sleep 10
 
           echo "📋 Vérification des conteneurs..."
           docker compose ps
+
+          echo "📊 État des conteneurs:"
+          docker ps -a | grep epitech
+
+          echo "🧹 Nettoyage des anciennes images..."
+          docker image prune -f
 
           echo "🔍 Vérification des variables d'environnement dans epitech-api..."
           docker compose exec -T epitech-api env | grep -E "NODE_ENV|MONGODB_URI|CORS_ORIGIN|GOOGLE_CLIENT_ID|GOOGLE_REDIRECT_URI|MICROSOFT_CLIENT_ID|MICROSOFT_REDIRECT_URI" || echo "Conteneur pas encore démarré"

@@ -140,7 +140,6 @@ services:
   # API Backend Node.js/Express
   epitech-api:
     image: epitech-api:latest
-    pull_policy: never
     container_name: epitech-api
     restart: unless-stopped
     ports:
@@ -162,7 +161,6 @@ services:
   # Application Epitech School App
   epitech-app:
     image: epitech-app:latest
-    pull_policy: never
     container_name: epitech-app
     restart: unless-stopped
     ports:
