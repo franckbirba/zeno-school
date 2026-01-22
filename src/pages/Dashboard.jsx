@@ -167,22 +167,17 @@ export default function Dashboard() {
     loading
   } = useApiStore();
 
-  // Legacy store for other data
-  const { dashboardStats, events, setActiveModule } = useAppStore();
+  // Legacy store for navigation only
+  const { setActiveModule } = useAppStore();
 
   // Load data from API on mount
   useEffect(() => {
     fetchStudents();
     fetchPromotions();
-  }, []);
+  }, [fetchStudents, fetchPromotions]);
 
-  const recentActivities = [
-    { icon: UserPlus, action: 'Nouvelle inscription', detail: 'Kofi Mensah - Tek1', time: '10:32', color: 'green' },
-    { icon: ClipboardCheck, action: 'Note publiée', detail: 'Piscine C++ - 23 étudiants', time: '09:45', color: 'blue' },
-    { icon: DollarSign, action: 'Paiement reçu', detail: 'Fatou Diallo - 850 000 FCFA', time: '09:12', color: 'amber' },
-    { icon: AlertTriangle, action: 'Absence signalée', detail: 'Ibrahim Sanogo - Non justifiée', time: '08:30', color: 'red' },
-    { icon: Calendar, action: 'Événement créé', detail: 'Meetup Tech - 25/02', time: 'Hier', color: 'purple' },
-  ];
+  // No hardcoded activities - will be replaced with real activity log from API later
+  const recentActivities = [];
 
   const quickActions = [
     { label: 'Nouvelle admission', icon: UserPlus, color: 'indigo', onClick: () => setActiveModule('admissions') },
@@ -193,10 +188,18 @@ export default function Dashboard() {
     { label: 'Générer rapport', icon: FileText, color: 'slate', onClick: () => setActiveModule('reports') },
   ];
 
-  const upcomingEvents = events.filter(e => e.status === 'upcoming').slice(0, 4);
+  // No hardcoded events - will fetch from API later
+  const upcomingEvents = [];
 
-  // Students needing attention (low attendance or GPA)
+  // Students needing attention (low attendance or GPA) - only from real API data
   const studentsAtRisk = students.filter(s => s.attendanceRate < 80 || s.gpa < 2.5);
+
+  // Calculate real stats from API data
+  const totalStudents = students.length;
+  const activeStudents = students.filter(s => s.status === 'active').length;
+  const avgAttendance = students.length > 0
+    ? Math.round(students.reduce((sum, s) => sum + (s.attendanceRate || 0), 0) / students.length)
+    : 0;
 
   return (
     <div className="space-y-6">
@@ -205,10 +208,10 @@ export default function Dashboard() {
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzRjMC0yIDItNCAyLTRzMiAyIDIgNC0yIDQtMiA0LTItMi0yLTR6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-30" />
         <div className="relative">
           <h1 className="text-2xl font-bold mb-2">
-            Bonjour, {user?.firstName}
+            Bonjour, {user?.firstName || 'Utilisateur'}
           </h1>
           <p className="text-primary-100">
-            Voici un aperçu de votre campus aujourd'hui. Vous avez {dashboardStats.upcomingEvents} événements à venir cette semaine.
+            Voici un aperçu de votre campus aujourd'hui.
           </p>
         </div>
       </div>
@@ -218,66 +221,67 @@ export default function Dashboard() {
         <StatCard
           icon={Users}
           label="Étudiants actifs"
-          value={dashboardStats.activeStudents}
-          subValue={`sur ${dashboardStats.totalStudents} inscrits`}
-          trend="+12"
-          trendUp={true}
+          value={activeStudents}
+          subValue={`sur ${totalStudents} inscrits`}
           color="indigo"
         />
         <StatCard
           icon={Calendar}
           label="Taux de présence"
-          value={`${dashboardStats.attendanceRate}%`}
-          trend="+2%"
-          trendUp={true}
+          value={`${avgAttendance}%`}
           color="emerald"
         />
         <StatCard
-          icon={DollarSign}
-          label="Taux de recouvrement"
-          value={`${dashboardStats.collectionRate}%`}
-          trend="-3%"
-          trendUp={false}
-          color="amber"
+          icon={GraduationCap}
+          label="Promotions"
+          value={promotions.length}
+          subValue="actives"
+          color="violet"
         />
         <StatCard
           icon={Briefcase}
-          label="Stages signés"
-          value={`${dashboardStats.placementRate}%`}
-          trend="+8%"
-          trendUp={true}
-          color="violet"
+          label="Étudiants à risque"
+          value={studentsAtRisk.length}
+          subValue="nécessitent attention"
+          color="red"
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Recent Activities */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 overflow-hidden">
-          <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-            <h3 className="font-bold text-gray-900">Activités récentes</h3>
-            <button className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1">
-              Voir tout <ArrowRight size={16} />
-            </button>
-          </div>
-          <div className="divide-y divide-gray-50">
-            {recentActivities.map((activity, i) => (
-              <ActivityItem key={i} {...activity} />
-            ))}
-          </div>
-        </div>
+      {/* Recent Activities & Events - Hidden when no data */}
+      {(recentActivities.length > 0 || upcomingEvents.length > 0) && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Recent Activities */}
+          {recentActivities.length > 0 && (
+            <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 overflow-hidden">
+              <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+                <h3 className="font-bold text-gray-900">Activités récentes</h3>
+                <button className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1">
+                  Voir tout <ArrowRight size={16} />
+                </button>
+              </div>
+              <div className="divide-y divide-gray-50">
+                {recentActivities.map((activity, i) => (
+                  <ActivityItem key={i} {...activity} />
+                ))}
+              </div>
+            </div>
+          )}
 
-        {/* Upcoming Events */}
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-          <div className="p-6 border-b border-gray-100">
-            <h3 className="font-bold text-gray-900">Événements à venir</h3>
-          </div>
-          <div className="p-4 space-y-3">
-            {upcomingEvents.map(event => (
-              <EventCard key={event.id} event={event} />
-            ))}
-          </div>
+          {/* Upcoming Events */}
+          {upcomingEvents.length > 0 && (
+            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+              <div className="p-6 border-b border-gray-100">
+                <h3 className="font-bold text-gray-900">Événements à venir</h3>
+              </div>
+              <div className="p-4 space-y-3">
+                {upcomingEvents.map(event => (
+                  <EventCard key={event.id} event={event} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
       {/* Quick Actions */}
       <div className="bg-white rounded-2xl border border-gray-100 p-6">
@@ -294,21 +298,37 @@ export default function Dashboard() {
         <div className="bg-white rounded-2xl border border-gray-100 p-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-gray-900">Promotions actives</h3>
-            <button className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1">
+            <button
+              onClick={() => setActiveModule('promotions')}
+              className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1"
+            >
               Voir tout <ArrowRight size={16} />
             </button>
           </div>
           <div className="space-y-4">
-            {promotions.map(promo => {
-              const studentCount = students.filter(s => s.promotionId === (promo._id || promo.id)).length;
-              return (
-                <PromotionCard
-                  key={promo._id || promo.id}
-                  promo={promo}
-                  studentCount={studentCount}
-                />
-              );
-            })}
+            {promotions.length > 0 ? (
+              promotions.map(promo => {
+                const studentCount = students.filter(s => s.promotionId === (promo._id || promo.id)).length;
+                return (
+                  <PromotionCard
+                    key={promo._id || promo.id}
+                    promo={promo}
+                    studentCount={studentCount}
+                  />
+                );
+              })
+            ) : (
+              <div className="text-center py-12 text-gray-500">
+                <GraduationCap className="mx-auto mb-3" size={48} />
+                <p>Aucune promotion créée</p>
+                <button
+                  onClick={() => setActiveModule('promotions')}
+                  className="mt-4 text-primary-600 hover:text-primary-700 font-medium"
+                >
+                  Créer une promotion
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -352,41 +372,7 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Pending Payments Alert */}
-          {dashboardStats.pendingPayments > 0 && (
-            <div className="bg-amber-50 rounded-2xl border border-amber-100 p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center">
-                  <DollarSign size={20} className="text-amber-600" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-amber-900">Paiements en attente</h3>
-                  <p className="text-sm text-amber-700">{dashboardStats.pendingPayments} paiement(s) à relancer</p>
-                </div>
-              </div>
-              <button className="w-full py-2 bg-amber-600 text-white rounded-xl font-medium hover:bg-amber-700 transition-colors">
-                Voir les détails
-              </button>
-            </div>
-          )}
-
-          {/* New Candidates */}
-          {dashboardStats.newCandidates > 0 && (
-            <div className="bg-emerald-50 rounded-2xl border border-emerald-100 p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
-                  <UserPlus size={20} className="text-emerald-600" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-emerald-900">Nouvelles candidatures</h3>
-                  <p className="text-sm text-emerald-700">{dashboardStats.newCandidates} candidat(s) à traiter</p>
-                </div>
-              </div>
-              <button className="w-full py-2 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700 transition-colors">
-                Voir les candidatures
-              </button>
-            </div>
-          )}
+          {/* These alerts will be implemented when payment and candidate APIs are ready */}
         </div>
       </div>
     </div>
