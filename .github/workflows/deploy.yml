@@ -55,7 +55,9 @@ jobs:
     - name: Build Docker images
       run: |
         docker build -f Dockerfile.prod --no-cache --build-arg VITE_API_URL=https://zeno.epitools.bj -t epitech-app:latest .
-        docker compose build --no-cache epitech-api
+        docker build -f server/Dockerfile --no-cache -t epitech-api:latest ./server
+        echo "📋 Images créées:"
+        docker images | grep -E "epitech-app|epitech-api"
         docker save epitech-app:latest epitech-api:latest | gzip > app.tar.gz
     
     - name: Copy files to VPS
@@ -101,7 +103,7 @@ jobs:
 
           echo "🔄 Redémarrage des services..."
           docker compose down || true
-          docker compose --pull never up -d --force-recreate --remove-orphans
+          COMPOSE_IGNORE_ORPHANS=1 docker compose up -d --force-recreate --remove-orphans
 
           echo "🧹 Nettoyage des anciennes images..."
           docker image prune -f
