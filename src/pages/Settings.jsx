@@ -42,12 +42,16 @@ import {
 } from 'lucide-react';
 
 const ROLES = [
+  { id: 'admin', label: 'Administrateur', description: 'Accès système complet', color: 'bg-red-100 text-red-700' },
   { id: 'director', label: 'Directeur', description: 'Accès complet à toutes les fonctionnalités', color: 'bg-purple-100 text-purple-700' },
-  { id: 'pedagogy_manager', label: 'Responsable Pédagogique', description: 'Gestion des modules, notes et assiduité', color: 'bg-blue-100 text-blue-700' },
-  { id: 'admission_manager', label: 'Responsable Admissions', description: 'Gestion du pipeline candidats', color: 'bg-green-100 text-green-700' },
+  { id: 'pedagogical_manager', label: 'Responsable Pédagogique', description: 'Gestion des modules, notes et assiduité', color: 'bg-blue-100 text-blue-700' },
+  { id: 'academic_advisor', label: 'Conseiller Académique', description: 'Suivi pédagogique des étudiants', color: 'bg-cyan-100 text-cyan-700' },
+  { id: 'admissions_manager', label: 'Responsable Admissions', description: 'Gestion du pipeline candidats', color: 'bg-green-100 text-green-700' },
   { id: 'finance_manager', label: 'Responsable Finance', description: 'Gestion des paiements et facturation', color: 'bg-orange-100 text-orange-700' },
-  { id: 'campus_life', label: 'Vie du Campus', description: 'Gestion des événements et inventaire', color: 'bg-pink-100 text-pink-700' },
-  { id: 'student', label: 'Étudiant', description: 'Accès au portail étudiant uniquement', color: 'bg-gray-100 text-gray-700' },
+  { id: 'hr_manager', label: 'Responsable RH', description: 'Gestion des ressources humaines', color: 'bg-pink-100 text-pink-700' },
+  { id: 'operations_manager', label: 'Responsable Opérations', description: 'Gestion des opérations quotidiennes', color: 'bg-amber-100 text-amber-700' },
+  { id: 'staff', label: 'Personnel', description: 'Accès limité au personnel', color: 'bg-gray-100 text-gray-700' },
+  { id: 'student', label: 'Étudiant', description: 'Accès au portail étudiant uniquement', color: 'bg-indigo-100 text-indigo-700' },
 ];
 
 const TABS = [
