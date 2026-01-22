@@ -96,9 +96,12 @@ jobs:
           echo "🐳 Chargement des images Docker..."
           gunzip -c app.tar.gz | docker load
 
+          echo "📋 Images chargées:"
+          docker images | grep -E "epitech-app|epitech-api"
+
           echo "🔄 Redémarrage des services..."
           docker compose down || true
-          docker compose up -d --force-recreate --remove-orphans
+          docker compose --pull never up -d --force-recreate --remove-orphans
 
           echo "🧹 Nettoyage des anciennes images..."
           docker image prune -f
