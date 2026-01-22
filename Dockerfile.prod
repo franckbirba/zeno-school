@@ -17,23 +17,25 @@ RUN npm ci --only=production --ignore-scripts && \
 # Copier le reste du code
 COPY . .
 
+# ARG pour recevoir l'URL de l'API au moment du build (DOIT être avant ENV)
+ARG VITE_API_URL
+
 # Variables d'environnement pour le build de production
 ENV NODE_ENV=production
 ENV VITE_APP_ENV=production
-
-# ARG pour recevoir l'URL de l'API au moment du build
-ARG VITE_API_URL
 ENV VITE_API_URL=${VITE_API_URL}
 
-# Créer un fichier .env.production pour que Vite puisse le lire
-RUN echo "VITE_API_URL=${VITE_API_URL}" > .env.production && \
-    echo "📝 .env.production content:" && \
-    cat .env.production && \
-    echo "🔍 Environment check:" && \
-    echo "VITE_API_URL=$VITE_API_URL"
+# Vérification et debug des variables avant build
+RUN echo "🔍 Build-time environment check:" && \
+    echo "VITE_API_URL=${VITE_API_URL}" && \
+    echo "NODE_ENV=${NODE_ENV}"
 
 # Build l'application pour la production
-RUN npm run build
+# La variable VITE_API_URL sera embedée dans le code JS par Vite
+RUN npm run build && \
+    echo "✅ Build completed" && \
+    echo "📦 Checking dist folder:" && \
+    ls -lah dist/
 
 # Stage 2: Production avec Nginx
 FROM nginx:alpine
