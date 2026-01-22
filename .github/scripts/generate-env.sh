@@ -23,7 +23,12 @@ PORT=3001
 MONGODB_URI=${MONGODB_URI:-mongodb://admin:admin_password@mongodb:27017/epitech_school?authSource=admin}
 
 # ----- CORS Configuration -----
+# Always use production URL, ignore GitHub secret if empty
 CORS_ORIGIN=${CORS_ORIGIN:-https://zeno.epitools.bj}
+# Fallback if CORS_ORIGIN is set but empty
+if [ -z "$CORS_ORIGIN" ] || [ "$CORS_ORIGIN" = "" ]; then
+  CORS_ORIGIN="https://zeno.epitools.bj"
+fi
 
 # ----- JWT Configuration -----
 JWT_SECRET=${JWT_SECRET:-CHANGE_THIS_IN_PRODUCTION_MIN_32_CHARS_SECURE_RANDOM_STRING}
