@@ -191,6 +191,16 @@ router.get('/templates', async (req, res) => {
     res.json(response.data);
   } catch (error) {
     console.error('Error fetching templates:', error.response?.data || error.message);
+
+    // If DocuSeal is not configured, return 400 instead of 500
+    if (error.message && error.message.includes('not configured')) {
+      return res.status(400).json({
+        message: 'DocuSeal is not configured',
+        error: error.message,
+        action: 'Please configure DocuSeal in Settings > Integrations'
+      });
+    }
+
     res.status(500).json({
       message: 'Error fetching templates',
       error: error.response?.data || error.message
