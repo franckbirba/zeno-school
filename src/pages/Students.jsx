@@ -150,7 +150,7 @@ function StudentRow({ student, onClick }) {
 }
 
 function AddEditStudentModal({ student, onClose, onSave }) {
-  const { promotions } = useAppStore();
+  const { promotions } = useApiStore();
   const [formData, setFormData] = useState(student || {
     firstName: '',
     lastName: '',
@@ -727,16 +727,15 @@ export default function Students() {
   // API Store
   const {
     students,
+    promotions,
     loading,
     errors,
     fetchStudents,
+    fetchPromotions,
     addStudent,
     updateStudent,
     deleteStudent
   } = useApiStore();
-
-  // Legacy store for promotions (will be migrated later)
-  const { promotions } = useAppStore();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterPromo, setFilterPromo] = useState('all');
@@ -748,10 +747,11 @@ export default function Students() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(20);
 
-  // Load students from API on mount
+  // Load students and promotions from API on mount
   useEffect(() => {
     fetchStudents();
-  }, []);
+    fetchPromotions();
+  }, [fetchStudents, fetchPromotions]);
 
   const handleSaveStudent = async (formData) => {
     try {
