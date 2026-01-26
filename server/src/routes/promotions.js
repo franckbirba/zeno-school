@@ -34,8 +34,8 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ error: 'Promotion not found' });
     }
 
-    // Get students for this promotion
-    const students = await Student.find({ promotionId: promotion.code || promotion.name });
+    // Get students for this promotion (students now reference promotion by _id)
+    const students = await Student.find({ promotionId: req.params.id });
 
     res.json({
       ...promotion.toObject(),
@@ -55,7 +55,8 @@ router.get('/:id/students', async (req, res) => {
       return res.status(404).json({ error: 'Promotion not found' });
     }
 
-    const students = await Student.find({ promotionId: promotion.code || promotion.name });
+    // Students now reference promotion by _id (after migration)
+    const students = await Student.find({ promotionId: req.params.id });
     res.json(students);
   } catch (error) {
     res.status(500).json({ error: error.message });

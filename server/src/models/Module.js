@@ -90,6 +90,11 @@ const moduleSchema = new mongoose.Schema({
     enum: ['core', 'elective', 'project', 'internship'],
     default: 'core',
   },
+  category: {
+    type: String,
+    enum: ['programming', 'web', 'data', 'systems', 'design', 'soft_skills', 'project'],
+    default: 'programming',
+  },
   hours: {
     lecture: { type: Number, default: 0 },
     practical: { type: Number, default: 0 },

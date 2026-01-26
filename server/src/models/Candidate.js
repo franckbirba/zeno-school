@@ -161,12 +161,29 @@ const candidateSchema = new mongoose.Schema({
   ],
   interviews: [
     {
+      type: {
+        type: String,
+        enum: ['motivation', 'technical', 'final', 'other'],
+        default: 'motivation',
+      },
       date: Date,
+      time: String,
+      location: String,
       interviewer: String,
-      type: String,
-      status: String,
-      notes: String,
+      status: {
+        type: String,
+        enum: ['scheduled', 'confirmed', 'completed', 'attended', 'no_show', 'rescheduled', 'cancelled'],
+        default: 'scheduled',
+      },
+      slotId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'InterviewSlot',
+      },
+      notes: mongoose.Schema.Types.Mixed, // Object with structured interview notes from InterviewSlot
       score: Number,
+      outcome: String,
+      scheduledAt: Date,
+      completedAt: Date,
     },
   ],
   documents: [{
@@ -219,13 +236,8 @@ const candidateSchema = new mongoose.Schema({
     default: 'pending',
   },
 
-  // Candidate portal completion tracking
-  completedSteps: {
-    registration: { type: Boolean, default: false },
-    form: { type: Boolean, default: false },
-    test: { type: Boolean, default: false },
-    submission: { type: Boolean, default: false },
-  },
+  // Candidate portal completion tracking - REMOVED
+  // Now using stage field and checking quizResults/interviews arrays directly
 
   // Interview invitation tracking
   interviewSlotsAvailable: {
@@ -245,7 +257,8 @@ const candidateSchema = new mongoose.Schema({
     data: mongoose.Schema.Types.Mixed,
   }],
 
-  // Quiz results tracking
+  // Quiz results tracking (summary only - detailed answers in TestResult collection)
+  // data.resultId should reference TestResult._id for full answers/analysis
   quizResults: [{
     quizId: String,
     moodleQuizId: Number,
@@ -254,7 +267,7 @@ const candidateSchema = new mongoose.Schema({
     maxScore: Number,
     passed: Boolean,
     timeSpent: Number, // Temps passé en secondes
-    data: mongoose.Schema.Types.Mixed,
+    data: mongoose.Schema.Types.Mixed, // Should include: { resultId: TestResult._id, quizType, attemptNumber }
   }],
 }, {
   timestamps: true,

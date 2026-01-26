@@ -578,14 +578,19 @@ router.post('/candidate/sessions/:sessionId/submit', authenticateToken, async (r
       candidate.stage = 'tests_passed';
     }
 
-    // Add quiz result to candidate
+    // Add quiz result to candidate (with resultId for detailed answers)
     candidate.quizResults.push({
       quizId: session.quiz._id,
       completedAt: session.submittedAt,
       score: result.score,
       maxScore: 100,
       passed: result.passed,
-      data: { quizType, timeSpent, attemptNumber: 1 },
+      data: {
+        quizType,
+        timeSpent,
+        attemptNumber: 1,
+        resultId: result._id.toString(), // Link to TestResult for detailed answers
+      },
     });
 
     await candidate.save();
@@ -900,7 +905,7 @@ router.post('/tests/:sessionId/submit', authenticateToken, async (req, res) => {
 
     await result.save();
 
-    // Update candidate record
+    // Update candidate record (with resultId for detailed answers)
     await Candidate.findByIdAndUpdate(candidateId, {
       $push: {
         quizResults: {
@@ -911,6 +916,7 @@ router.post('/tests/:sessionId/submit', authenticateToken, async (req, res) => {
           data: {
             timeSpent: result.timeSpent,
             attemptNumber: result.attemptNumber,
+            resultId: result._id.toString(), // Link to TestResult for detailed answers
           },
         },
       },
@@ -995,6 +1001,93 @@ router.post('/tests/:sessionId/flag', authenticateToken, async (req, res) => {
   } catch (error) {
     console.error('Error flagging activity:', error);
     res.status(500).json({ error: 'Failed to flag activity' });
+  }
+});
+
+// ==================== CANDIDATE QUIZ DETAILS (Admin) ====================
+
+// GET /api/candidates/:candidateId/quiz-results/:quizResultId - Get detailed quiz answers for a candidate
+router.get('/candidates/:candidateId/quiz-results/:quizResultId', authenticateToken, requireRole(['admin', 'staff', 'director', 'admissions']), async (req, res) => {
+  try {
+    const { candidateId, quizResultId } = req.params;
+
+    // Get the candidate
+    const candidate = await Candidate.findById(candidateId);
+    if (!candidate) {
+      return res.status(404).json({ error: 'Candidate not found' });
+    }
+
+    // Find the specific quiz result in candidate.quizResults
+    const quizResult = candidate.quizResults.find(qr => qr._id.toString() === quizResultId);
+    if (!quizResult) {
+      return res.status(404).json({ error: 'Quiz result not found' });
+    }
+
+    // Get the detailed TestResult using resultId
+    const resultId = quizResult.data?.resultId;
+    if (!resultId) {
+      return res.status(404).json({ error: 'Detailed result not found (missing resultId)' });
+    }
+
+    const testResult = await TestResult.findById(resultId)
+      .populate('quiz', 'name type specialty')
+      .populate({
+        path: 'answers.question',
+        select: 'text type choices category difficulty',
+      });
+
+    if (!testResult) {
+      return res.status(404).json({ error: 'Test result not found' });
+    }
+
+    res.json({
+      summary: quizResult,
+      details: testResult,
+      candidate: {
+        _id: candidate._id,
+        firstName: candidate.firstName,
+        lastName: candidate.lastName,
+        email: candidate.email,
+      },
+    });
+  } catch (error) {
+    console.error('Error fetching candidate quiz details:', error);
+    res.status(500).json({ error: 'Failed to fetch quiz details' });
+  }
+});
+
+// GET /api/candidates/:candidateId/all-quiz-results - Get all detailed quiz results for a candidate
+router.get('/candidates/:candidateId/all-quiz-results', authenticateToken, requireRole(['admin', 'staff', 'director', 'admissions']), async (req, res) => {
+  try {
+    const { candidateId } = req.params;
+
+    const candidate = await Candidate.findById(candidateId);
+    if (!candidate) {
+      return res.status(404).json({ error: 'Candidate not found' });
+    }
+
+    // Get all TestResults for this candidate
+    const testResults = await TestResult.find({ candidate: candidateId })
+      .populate('quiz', 'name type specialty')
+      .populate({
+        path: 'answers.question',
+        select: 'text type choices category difficulty',
+      })
+      .sort({ completedAt: -1 });
+
+    res.json({
+      candidate: {
+        _id: candidate._id,
+        firstName: candidate.firstName,
+        lastName: candidate.lastName,
+        email: candidate.email,
+      },
+      quizResults: candidate.quizResults,
+      detailedResults: testResults,
+    });
+  } catch (error) {
+    console.error('Error fetching all candidate quiz results:', error);
+    res.status(500).json({ error: 'Failed to fetch quiz results' });
   }
 });
 
