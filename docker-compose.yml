@@ -1,5 +1,58 @@
+version: '3.8'
+
+# ============================================
+# EPITECH AFRICA SCHOOL MANAGEMENT PLATFORM
+# Production-Ready Docker Stack with Traefik
+# ============================================
+
 services:
-  # MongoDB pour l'application principale
+  # ==========================================
+  # TRAEFIK - Reverse Proxy & Load Balancer
+  # ==========================================
+  traefik:
+    image: traefik:v3.0
+    container_name: epitech-traefik
+    restart: unless-stopped
+    command:
+      # API and Dashboard
+      - "--api.dashboard=true"
+      - "--api.insecure=true"  # For development - disable in production
+      # Docker provider
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.network=epitech-school-app_epitech-network"
+      # Entrypoints
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      # Logging
+      - "--log.level=INFO"
+      - "--accesslog=true"
+      # Health check
+      - "--ping=true"
+    ports:
+      - "80:80"       # HTTP
+      - "443:443"     # HTTPS
+      - "8082:8080"   # Traefik Dashboard
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - traefik_certificates:/certificates
+    networks:
+      - epitech-network
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    labels:
+      - "traefik.enable=true"
+      # Dashboard
+      - "traefik.http.routers.traefik-dashboard.rule=Host(`traefik.localhost`) || PathPrefix(`/traefik`)"
+      - "traefik.http.routers.traefik-dashboard.service=api@internal"
+      - "traefik.http.routers.traefik-dashboard.entrypoints=web"
+
+  # ==========================================
+  # MONGODB - Main Application Database
+  # ==========================================
   mongodb:
     image: mongo:7
     container_name: epitech-mongodb
@@ -10,6 +63,7 @@ services:
       MONGO_INITDB_DATABASE: epitech_school
     volumes:
       - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
     networks:
       - epitech-network
     healthcheck:
@@ -18,13 +72,77 @@ services:
       timeout: 5s
       retries: 5
     ports:
-      - "27018:27017"
+      - "27018:27017"  # Exposed for external tools
 
-  # Redis pour DocuSeal (Sidekiq background jobs)
+  # ==========================================
+  # MONGO EXPRESS - MongoDB Admin UI
+  # ==========================================
+  mongo-express:
+    image: mongo-express:latest
+    container_name: epitech-mongo-admin
+    restart: unless-stopped
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_ROOT_USER:-admin}
+      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_ROOT_PASSWORD:-admin_password}
+      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASSWORD:-admin_password}@mongodb:27017/
+      ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_EXPRESS_USER:-admin}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_EXPRESS_PASSWORD:-admin123}
+      ME_CONFIG_SITE_BASEURL: /mongo-admin/
+    networks:
+      - epitech-network
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8081"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      # HTTP Router
+      - "traefik.http.routers.mongo-admin.rule=PathPrefix(`/mongo-admin`)"
+      - "traefik.http.routers.mongo-admin.entrypoints=web"
+      - "traefik.http.routers.mongo-admin.service=mongo-admin"
+      - "traefik.http.services.mongo-admin.loadbalancer.server.port=8081"
+      # Strip prefix middleware
+      - "traefik.http.middlewares.mongo-admin-stripprefix.stripprefix.prefixes=/mongo-admin"
+      - "traefik.http.routers.mongo-admin.middlewares=mongo-admin-stripprefix"
+
+  # ==========================================
+  # POSTGRESQL - DocuSeal Database
+  # ==========================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: epitech-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-docuseal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docuseal_password}
+      POSTGRES_DB: ${POSTGRES_DB:-docuseal}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - epitech-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-docuseal} -d ${POSTGRES_DB:-docuseal}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "127.0.0.1:5433:5432"  # Only accessible from localhost
+
+  # ==========================================
+  # REDIS - Caching & Job Queue
+  # ==========================================
   redis:
     image: redis:7-alpine
     container_name: epitech-redis
     restart: unless-stopped
+    command: redis-server --appendonly yes ${REDIS_PASSWORD:+--requirepass $REDIS_PASSWORD}
+    volumes:
+      - redis_data:/data
     networks:
       - epitech-network
     healthcheck:
@@ -33,38 +151,16 @@ services:
       timeout: 5s
       retries: 5
 
-  # PostgreSQL Database pour DocuSeal
-  postgres:
-    image: postgres:15-alpine
-    container_name: epitech-postgres
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:5434:5432"
-    environment:
-      POSTGRES_USER: docuseal
-      POSTGRES_PASSWORD: docuseal_password
-      POSTGRES_DB: docuseal
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - epitech-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U docuseal -d docuseal"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # MinIO - S3-compatible storage for document uploads
+  # ==========================================
+  # MINIO - S3-Compatible Object Storage
+  # ==========================================
   minio:
     image: minio/minio:latest
     container_name: epitech-minio
     restart: unless-stopped
-    ports:
-      - "9000:9000"
-      - "9001:9001"
     environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadmin}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
     volumes:
       - minio_data:/data
     networks:
@@ -75,31 +171,41 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+    labels:
+      - "traefik.enable=true"
+      # MinIO API (S3)
+      - "traefik.http.routers.minio-api.rule=PathPrefix(`/minio-api`)"
+      - "traefik.http.routers.minio-api.entrypoints=web"
+      - "traefik.http.routers.minio-api.service=minio-api"
+      - "traefik.http.services.minio-api.loadbalancer.server.port=9000"
+      # MinIO Console
+      - "traefik.http.routers.minio-console.rule=PathPrefix(`/minio-console`)"
+      - "traefik.http.routers.minio-console.entrypoints=web"
+      - "traefik.http.routers.minio-console.service=minio-console"
+      - "traefik.http.services.minio-console.loadbalancer.server.port=9001"
 
-  # DocuSeal - Signature électronique
+  # ==========================================
+  # DOCUSEAL - Electronic Signature Platform
+  # ==========================================
   docuseal:
     image: docuseal/docuseal:latest
     container_name: epitech-docuseal
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:3000:3000"
     environment:
-      DATABASE_URL: postgresql://docuseal:docuseal_password@postgres:5432/docuseal
-      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql://${POSTGRES_USER:-docuseal}:${POSTGRES_PASSWORD:-docuseal_password}@postgres:5432/${POSTGRES_DB:-docuseal}
+      REDIS_URL: redis://${REDIS_PASSWORD:+:$REDIS_PASSWORD@}redis:6379/0
       SECRET_KEY_BASE: ${DOCUSEAL_SECRET_KEY:-change_me_in_production_please_use_random_string}
-      # Configuration de l'URL publique
-      HOST: ${DOCUSEAL_HOST:-zeno.epitools.bj}
+      HOST: ${DOCUSEAL_HOST:-localhost}
       FORCE_SSL: "false"
-      # CORS Configuration - Autoriser les requêtes depuis l'app en dev et production
-      CORS_ALLOWED_ORIGINS: "https://zeno.epitools.bj,http://zeno.epitools.bj"
-      # Email (optionnel - pour les notifications)
+      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:8084,http://localhost}"
+      # Email Configuration
       SMTP_ADDRESS: ${SMTP_ADDRESS:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_DOMAIN: ${SMTP_DOMAIN:-}
       SMTP_FROM: ${SMTP_FROM:-noreply@epitech.local}
-      # Stockage
+      # Storage
       STORAGE: local
     volumes:
       - docuseal_data:/data
@@ -116,8 +222,18 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.docuseal.rule=PathPrefix(`/docuseal`)"
+      - "traefik.http.routers.docuseal.entrypoints=web"
+      - "traefik.http.routers.docuseal.service=docuseal"
+      - "traefik.http.services.docuseal.loadbalancer.server.port=3000"
+      - "traefik.http.middlewares.docuseal-stripprefix.stripprefix.prefixes=/docuseal"
+      - "traefik.http.routers.docuseal.middlewares=docuseal-stripprefix"
 
-  # DocuSeal Initializer - Configure automatiquement l'API et génère le token
+  # ==========================================
+  # DOCUSEAL INITIALIZER
+  # ==========================================
   docuseal-init:
     image: alpine:latest
     container_name: epitech-docuseal-init
@@ -125,7 +241,7 @@ services:
     environment:
       DOCUSEAL_ADMIN_EMAIL: ${DOCUSEAL_ADMIN_EMAIL:-admin@epitech.ci}
       DOCUSEAL_ADMIN_PASSWORD: ${DOCUSEAL_ADMIN_PASSWORD:-Admin123!}
-      VITE_APP_URL: ${VITE_APP_URL:-http://epitech-app:80}
+      VITE_APP_URL: ${VITE_APP_URL:-http://localhost}
     volumes:
       - docuseal_data:/data
       - ./docker/docuseal-init.sh:/docuseal-init.sh:ro
@@ -137,13 +253,82 @@ services:
     entrypoint: ["/bin/sh"]
     command: ["-c", "apk add --no-cache curl jq bash && /docuseal-init.sh"]
 
-  # API Backend Node.js/Express
+  # ==========================================
+  # MOODLE - Learning Management System
+  # DISABLED - Not in use currently
+  # ==========================================
+  # moodle:
+  #   build:
+  #     context: ./docker
+  #     dockerfile: Dockerfile.moodle-nginx
+  #   container_name: epitech-moodle
+  #   restart: unless-stopped
+  #   environment:
+  #     # Moodle Configuration
+  #     MOODLE_URL: ${MOODLE_URL:-http://localhost/moodle}
+  #     MOODLE_DB_TYPE: ${MOODLE_DB_TYPE:-mariadb}
+  #     MOODLE_DB_HOST: ${MOODLE_DB_HOST:-moodle-db}
+  #     MOODLE_DB_NAME: ${MOODLE_DB_NAME:-moodle}
+  #     MOODLE_DB_USER: ${MOODLE_DB_USER:-moodle}
+  #     MOODLE_DB_PASSWORD: ${MOODLE_DB_PASSWORD:-moodle_password}
+  #     # Admin credentials
+  #     MOODLE_ADMIN: ${MOODLE_ADMIN:-admin}
+  #     MOODLE_ADMIN_PASSWORD: ${MOODLE_ADMIN_PASSWORD:-Admin123!}
+  #     MOODLE_ADMIN_EMAIL: ${MOODLE_ADMIN_EMAIL:-admin@epitech.ci}
+  #   volumes:
+  #     - moodle_data:/var/www/html
+  #     - moodle_dataroot:/var/moodledata
+  #   networks:
+  #     - epitech-network
+  #   depends_on:
+  #     moodle-db:
+  #       condition: service_healthy
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost/health.php"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #     start_period: 120s
+  #   labels:
+  #     - "traefik.enable=true"
+  #     - "traefik.http.routers.moodle.rule=PathPrefix(`/moodle`)"
+  #     - "traefik.http.routers.moodle.entrypoints=web"
+  #     - "traefik.http.routers.moodle.service=moodle"
+  #     - "traefik.http.services.moodle.loadbalancer.server.port=80"
+
+  # ==========================================
+  # MOODLE DATABASE - MariaDB
+  # DISABLED - Not in use currently
+  # ==========================================
+  # moodle-db:
+  #   image: mariadb:10.11
+  #   container_name: epitech-moodle-db
+  #   restart: unless-stopped
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: ${MOODLE_DB_ROOT_PASSWORD:-root_password}
+  #     MYSQL_DATABASE: ${MOODLE_DB_NAME:-moodle}
+  #     MYSQL_USER: ${MOODLE_DB_USER:-moodle}
+  #     MYSQL_PASSWORD: ${MOODLE_DB_PASSWORD:-moodle_password}
+  #   command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+  #   volumes:
+  #     - moodle_db_data:/var/lib/mysql
+  #   networks:
+  #     - epitech-network
+  #   healthcheck:
+  #     test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MOODLE_DB_ROOT_PASSWORD:-root_password}"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+
+  # ==========================================
+  # EPITECH API - Backend Node.js/Express
+  # ==========================================
   epitech-api:
-    image: epitech-api:latest
+    build:
+      context: ./server
+      dockerfile: Dockerfile
     container_name: epitech-api
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:3002:3001"
     env_file:
       - ./server/.env
     networks:
@@ -151,46 +336,98 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"]
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3002/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.api.rule=PathPrefix(`/api`)"
+      - "traefik.http.routers.api.entrypoints=web"
+      - "traefik.http.routers.api.service=api"
+      - "traefik.http.services.api.loadbalancer.server.port=3002"
+      # CORS Middleware
+      - "traefik.http.middlewares.api-cors.headers.accesscontrolallowmethods=GET,POST,PUT,DELETE,OPTIONS,PATCH"
+      - "traefik.http.middlewares.api-cors.headers.accesscontrolalloworiginlist=*"
+      - "traefik.http.middlewares.api-cors.headers.accesscontrolallowheaders=Authorization,Content-Type,X-Auth-Token"
+      - "traefik.http.middlewares.api-cors.headers.accesscontrolmaxage=3600"
+      - "traefik.http.routers.api.middlewares=api-cors"
 
-  # Application Epitech School App
+  # ==========================================
+  # EPITECH APP - Frontend React Application
+  # ==========================================
   epitech-app:
-    image: epitech-app:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
     container_name: epitech-app
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8084:80"
     environment:
-      # Variables d'environnement pour l'app (si nécessaire)
       NODE_ENV: production
-      VITE_DOCUSEAL_URL: https://zeno.epitools.bj/docuseal
-      VITE_MOODLE_URL: https://zeno.epitools.bj/moodle
-      VITE_MOODLE_API_URL: https://zeno.epitools.bj/moodle/webservice/rest/server.php
+      VITE_API_URL: ${VITE_API_URL:-http://localhost/api}
+      VITE_DOCUSEAL_URL: ${VITE_DOCUSEAL_URL:-http://localhost/docuseal}
+      VITE_MOODLE_URL: ${VITE_MOODLE_URL:-http://localhost/moodle}
+      VITE_MOODLE_API_URL: ${VITE_MOODLE_API_URL:-http://localhost/moodle/webservice/rest/server.php}
     networks:
       - epitech-network
     depends_on:
+      - epitech-api
       - docuseal
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      # Main application - catch-all (must be last)
+      - "traefik.http.routers.app.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.app.entrypoints=web"
+      - "traefik.http.routers.app.service=app"
+      - "traefik.http.services.app.loadbalancer.server.port=80"
+      - "traefik.http.routers.app.priority=1"  # Lowest priority
 
+# ==========================================
+# NETWORKS
+# ==========================================
 networks:
   epitech-network:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
 
+# ==========================================
+# VOLUMES
+# ==========================================
 volumes:
+  # Databases
   mongodb_data:
+    driver: local
+  mongodb_config:
     driver: local
   postgres_data:
     driver: local
+  # moodle_db_data:
+  #   driver: local
+  redis_data:
+    driver: local
+
+  # Applications
+  # moodle_data:
+  #   driver: local
+  # moodle_dataroot:
+  #   driver: local
+  docuseal_data:
+    driver: local
   minio_data:
     driver: local
-  docuseal_data:
+
+  # Infrastructure
+  traefik_certificates:
     driver: local

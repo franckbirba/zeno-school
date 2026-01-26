@@ -22,7 +22,7 @@ cat > server/.env << EOF
 
 # ----- Application -----
 NODE_ENV=production
-PORT=3001
+PORT=3002
 
 # ----- MongoDB Connection -----
 MONGODB_URI=${MONGODB_URI:-mongodb://admin:admin_password@mongodb:27017/epitech_school?authSource=admin}

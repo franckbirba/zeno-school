@@ -55,7 +55,7 @@ jobs:
 
     - name: Build Docker images
       run: |
-        docker build -f Dockerfile.prod --no-cache --build-arg VITE_API_URL=https://zeno.epitools.bj -t epitech-app:latest .
+        docker build -f Dockerfile.prod --no-cache --build-arg VITE_API_URL=https://zeno.epitools.bj/api -t epitech-app:latest .
         docker build -f server/Dockerfile --no-cache -t epitech-api:latest ./server
         echo "📋 Images créées:"
         docker images | grep -E "epitech-app|epitech-api"
