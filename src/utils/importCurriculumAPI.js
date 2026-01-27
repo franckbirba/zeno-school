@@ -4,6 +4,7 @@
  */
 
 import { getApiUrl } from '../config/api';
+import apiService from '../services/apiService';
 
 const API_URL = getApiUrl();
 
@@ -154,11 +155,7 @@ export const exportCurriculumFromAPI = async (cursusId) => {
  */
 export const fetchAllCursus = async () => {
   try {
-    const response = await fetch(`${API_URL}/cursus`);
-    if (!response.ok) {
-      throw new Error('Erreur lors de la récupération des cursus');
-    }
-    return await response.json();
+    return await apiService.get('/cursus');
   } catch (error) {
     console.error('Erreur fetchAllCursus:', error);
     return [];
