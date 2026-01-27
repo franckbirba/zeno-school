@@ -4,6 +4,7 @@
  */
 
 import { getApiUrl } from '../config/api';
+import apiService from '../services/apiService';
 
 const API_URL = getApiUrl();
 
@@ -442,24 +443,21 @@ export const migrationManager = {
 
       // Compter dans MongoDB
       try {
-        const candidatesRes = await fetch(`${API_URL}/candidates`);
-        const candidates = await candidatesRes.json();
+        const candidates = await apiService.get('/candidates');
         status.mongodb.candidates = candidates.length;
       } catch (error) {
         console.error('Erreur lecture candidates MongoDB:', error);
       }
 
       try {
-        const formsRes = await fetch(`${API_URL}/forms`);
-        const forms = await formsRes.json();
+        const forms = await apiService.get('/forms');
         status.mongodb.forms = forms.length;
       } catch (error) {
         console.error('Erreur lecture forms MongoDB:', error);
       }
 
       try {
-        const integrationsRes = await fetch(`${API_URL}/integrations`);
-        const integrations = await integrationsRes.json();
+        const integrations = await apiService.get('/integrations');
         status.mongodb.integrations = integrations.length;
       } catch (error) {
         console.error('Erreur lecture integrations MongoDB:', error);
