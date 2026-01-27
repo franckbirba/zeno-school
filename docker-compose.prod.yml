@@ -18,7 +18,7 @@ services:
       start_period: 5s
 
   # Backend Node.js en mode production
-  backend:
+  epitech-api:
     image: epitech-api:latest
     container_name: epitech-backend-prod
     ports:

@@ -125,8 +125,8 @@ jobs:
           echo "🧹 Nettoyage des anciennes images..."
           docker image prune -f
 
-          echo "🔍 Vérification des variables d'environnement dans backend..."
-          docker compose -f docker-compose.prod.yml exec -T backend env | grep -E "NODE_ENV|MONGODB_URI|CORS_ORIGIN|GOOGLE_CLIENT_ID|GOOGLE_REDIRECT_URI|MICROSOFT_CLIENT_ID|MICROSOFT_REDIRECT_URI" || echo "Conteneur pas encore démarré"
+          echo "🔍 Vérification des variables d'environnement dans epitech-api..."
+          docker compose -f docker-compose.prod.yml exec -T epitech-api env | grep -E "NODE_ENV|MONGODB_URI|CORS_ORIGIN|GOOGLE_CLIENT_ID|GOOGLE_REDIRECT_URI|MICROSOFT_CLIENT_ID|MICROSOFT_REDIRECT_URI" || echo "Conteneur pas encore démarré"
 
           echo "📄 Contenu du fichier server/.env (OAuth config):"
           cat server/.env | grep -E "REDIRECT_URI|FRONTEND_URL" | sed 's/=.*/=<redacted for security - check pattern only>/' || echo "Fichier .env introuvable"
@@ -136,7 +136,7 @@ jobs:
           grep "MICROSOFT_REDIRECT_URI" server/.env | awk -F'=' '{print "MICROSOFT_REDIRECT_URI length:", length($2)}'
 
           echo "📋 Variables OAuth chargées dans le conteneur (valeurs masquées):"
-          docker compose -f docker-compose.prod.yml exec -T backend printenv | grep -E "REDIRECT_URI" | sed 's/=.*/=<value present>/' || true
+          docker compose -f docker-compose.prod.yml exec -T epitech-api printenv | grep -E "REDIRECT_URI" | sed 's/=.*/=<value present>/' || true
 
           echo "✅ Backend démarré et accessible"
 
