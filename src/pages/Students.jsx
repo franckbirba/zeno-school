@@ -12,9 +12,9 @@ import PedagogicalRecord from './PedagogicalRecord';
 
 function StatusBadge({ status }) {
   const styles = {
-    active: 'bg-emerald-100 text-emerald-700',
-    inactive: 'bg-gray-100 text-gray-700',
-    suspended: 'bg-red-100 text-red-700',
+    active: 'badge-success',
+    inactive: 'badge-neutral',
+    suspended: 'badge-error',
   };
 
   const labels = {
@@ -24,7 +24,7 @@ function StatusBadge({ status }) {
   };
 
   return (
-    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${styles[status]}`}>
+    <span className={`badge ${styles[status]}`}>
       {labels[status]}
     </span>
   );
@@ -32,9 +32,9 @@ function StatusBadge({ status }) {
 
 function TuitionBadge({ status }) {
   const styles = {
-    paid: 'bg-emerald-100 text-emerald-700',
-    partial: 'bg-amber-100 text-amber-700',
-    late: 'bg-red-100 text-red-700',
+    paid: 'badge-success',
+    partial: 'badge-warning',
+    late: 'badge-error',
   };
 
   const labels = {
@@ -44,7 +44,7 @@ function TuitionBadge({ status }) {
   };
 
   return (
-    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${styles[status]}`}>
+    <span className={`badge ${styles[status]}`}>
       {labels[status]}
     </span>
   );
@@ -54,40 +54,40 @@ function StudentCard({ student, onClick }) {
   return (
     <div
       onClick={() => onClick(student)}
-      className="bg-white rounded-2xl border border-gray-100 p-5 hover:shadow-lg hover:shadow-gray-100/50 hover:border-primary-200 transition-all cursor-pointer"
+      className="card-interactive p-4"
     >
-      <div className="flex items-start gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-primary-500/25">
+      <div className="flex items-start gap-3">
+        <div className="w-11 h-11 rounded-lg bg-primary-600 flex items-center justify-center text-white font-semibold text-sm">
           {student.firstName[0]}{student.lastName[0]}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between mb-1">
-            <h3 className="font-semibold text-gray-900">{student.firstName} {student.lastName}</h3>
+          <div className="flex items-center justify-between mb-0.5">
+            <h3 className="text-sm font-semibold text-gray-900">{student.firstName} {student.lastName}</h3>
             <StatusBadge status={student.status} />
           </div>
-          <p className="text-sm text-gray-500 mb-2">{student.matricule}</p>
-          <div className="flex items-center gap-3 text-sm">
+          <p className="text-xs text-gray-500 mb-1.5">{student.matricule}</p>
+          <div className="flex items-center gap-2 text-xs">
             <span className="flex items-center gap-1 text-gray-600">
-              <GraduationCap size={14} />
+              <GraduationCap size={13} />
               {student.promoName}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-gray-100">
+      <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-gray-200">
         <div className="text-center">
-          <p className="text-lg font-bold text-primary-600">{student.gpa.toFixed(2)}</p>
+          <p className="text-base font-semibold text-primary-600">{student.gpa.toFixed(2)}</p>
           <p className="text-xs text-gray-500">GPA</p>
         </div>
         <div className="text-center">
-          <p className={`text-lg font-bold ${student.attendanceRate >= 90 ? 'text-emerald-600' : student.attendanceRate >= 70 ? 'text-amber-600' : 'text-red-600'}`}>
+          <p className={`text-base font-semibold ${student.attendanceRate >= 90 ? 'text-emerald-700' : student.attendanceRate >= 70 ? 'text-amber-700' : 'text-red-700'}`}>
             {student.attendanceRate}%
           </p>
           <p className="text-xs text-gray-500">Présence</p>
         </div>
         <div className="text-center">
-          <p className="text-lg font-bold text-gray-900">{student.credits}</p>
+          <p className="text-base font-semibold text-gray-900">{student.credits}</p>
           <p className="text-xs text-gray-500">Crédits</p>
         </div>
       </div>
@@ -101,47 +101,47 @@ function StudentRow({ student, onClick }) {
       onClick={() => onClick(student)}
       className="hover:bg-gray-50 cursor-pointer transition-colors"
     >
-      <td className="px-4 py-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white text-sm font-bold">
+      <td className="px-3 py-2.5">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center text-white text-xs font-semibold">
             {student.firstName[0]}{student.lastName[0]}
           </div>
           <div>
-            <p className="font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-            <p className="text-sm text-gray-500">{student.matricule}</p>
+            <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
+            <p className="text-xs text-gray-500">{student.matricule}</p>
           </div>
         </div>
       </td>
-      <td className="px-4 py-4">
+      <td className="px-3 py-2.5">
         <span className="text-sm text-gray-600">{student.promoName}</span>
       </td>
-      <td className="px-4 py-4 text-center">
-        <span className="font-semibold text-primary-600">{student.gpa.toFixed(2)}</span>
+      <td className="px-3 py-2.5 text-center">
+        <span className="text-sm font-semibold text-primary-600">{student.gpa.toFixed(2)}</span>
       </td>
-      <td className="px-4 py-4 text-center">
-        <span className={`font-semibold ${student.attendanceRate >= 90 ? 'text-emerald-600' : student.attendanceRate >= 70 ? 'text-amber-600' : 'text-red-600'}`}>
+      <td className="px-3 py-2.5 text-center">
+        <span className={`text-sm font-semibold ${student.attendanceRate >= 90 ? 'text-emerald-700' : student.attendanceRate >= 70 ? 'text-amber-700' : 'text-red-700'}`}>
           {student.attendanceRate}%
         </span>
       </td>
-      <td className="px-4 py-4 text-center">
-        <span className="text-gray-900">{student.credits}/{student.totalCredits}</span>
+      <td className="px-3 py-2.5 text-center">
+        <span className="text-sm text-gray-900">{student.credits}/{student.totalCredits}</span>
       </td>
-      <td className="px-4 py-4 text-center">
+      <td className="px-3 py-2.5 text-center">
         <TuitionBadge status={student.tuitionStatus} />
       </td>
-      <td className="px-4 py-4 text-center">
+      <td className="px-3 py-2.5 text-center">
         <StatusBadge status={student.status} />
       </td>
-      <td className="px-4 py-4">
-        <div className="flex items-center justify-end gap-1">
-          <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <Eye size={16} className="text-gray-500" />
+      <td className="px-3 py-2.5">
+        <div className="flex items-center justify-end gap-0.5">
+          <button className="btn-ghost btn-sm p-1.5">
+            <Eye size={14} className="text-gray-500" />
           </button>
-          <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <Edit2 size={16} className="text-gray-500" />
+          <button className="btn-ghost btn-sm p-1.5">
+            <Edit2 size={14} className="text-gray-500" />
           </button>
-          <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <MoreVertical size={16} className="text-gray-500" />
+          <button className="btn-ghost btn-sm p-1.5">
+            <MoreVertical size={14} className="text-gray-500" />
           </button>
         </div>
       </td>
@@ -177,7 +177,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="p-6 border-b border-gray-100 flex items-center justify-between">
           <h2 className="text-2xl font-bold text-gray-900">
@@ -185,7 +185,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-md transition-colors"
           >
             <X size={20} />
           </button>
@@ -207,7 +207,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                     required
                     value={formData.firstName}
                     onChange={(e) => handleChange('firstName', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                     placeholder="Jean"
                   />
                 </div>
@@ -220,7 +220,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                     required
                     value={formData.lastName}
                     onChange={(e) => handleChange('lastName', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                     placeholder="Kouassi"
                   />
                 </div>
@@ -233,7 +233,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                     required
                     value={formData.email}
                     onChange={(e) => handleChange('email', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                     placeholder="jean.kouassi@epitech.ci"
                   />
                 </div>
@@ -246,7 +246,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                     required
                     value={formData.phone}
                     onChange={(e) => handleChange('phone', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                     placeholder="+225 07 12 34 56 78"
                   />
                 </div>
@@ -259,7 +259,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                     required
                     value={formData.birthDate}
                     onChange={(e) => handleChange('birthDate', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                   />
                 </div>
                 <div>
@@ -270,7 +270,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                     required
                     value={formData.promotionId}
                     onChange={(e) => handleChange('promotionId', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                   >
                     <option value="">Sélectionner une promotion</option>
                     {promotions.map(p => (
@@ -287,7 +287,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                     required
                     value={formData.address}
                     onChange={(e) => handleChange('address', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                     placeholder="Cocody, Abidjan"
                   />
                 </div>
@@ -300,7 +300,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                     required
                     value={formData.emergencyContact}
                     onChange={(e) => handleChange('emergencyContact', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                     placeholder="Nom: Parent - Tél: +225..."
                   />
                 </div>
@@ -318,7 +318,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                   <select
                     value={formData.status}
                     onChange={(e) => handleChange('status', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                   >
                     <option value="active">Actif</option>
                     <option value="inactive">Inactif</option>
@@ -333,7 +333,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                     type="number"
                     value={formData.tuitionTotal}
                     onChange={(e) => handleChange('tuitionTotal', parseInt(e.target.value))}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                     placeholder="3000000"
                   />
                 </div>
@@ -345,7 +345,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                     type="number"
                     value={formData.tuitionPaid}
                     onChange={(e) => handleChange('tuitionPaid', parseInt(e.target.value))}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                     placeholder="0"
                   />
                 </div>
@@ -356,7 +356,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
                   <select
                     value={formData.tuitionStatus}
                     onChange={(e) => handleChange('tuitionStatus', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                   >
                     <option value="paid">Soldé</option>
                     <option value="partial">Partiel</option>
@@ -373,13 +373,13 @@ function AddEditStudentModal({ student, onClose, onSave }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2.5 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-colors"
+            className="btn-secondary"
           >
             Annuler
           </button>
           <button
             onClick={handleSubmit}
-            className="px-6 py-2.5 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 transition-colors shadow-lg shadow-primary-500/25"
+            className="btn-primary"
           >
             {student ? 'Enregistrer' : 'Créer l\'étudiant'}
           </button>
@@ -409,18 +409,18 @@ function StudentDetailModal({ student, onClose, onEdit }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="relative">
           <div className="h-32 bg-gradient-to-r from-primary-600 to-violet-600" />
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-xl text-white transition-colors"
+            className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-md text-white transition-colors"
           >
             <X size={20} />
           </button>
           <div className="absolute -bottom-12 left-6 flex items-end gap-4">
-            <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white text-3xl font-bold border-4 border-white shadow-xl">
+            <div className="w-24 h-24 rounded-lg bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white text-3xl font-bold border-4 border-white shadow-xl">
               {student.firstName[0]}{student.lastName[0]}
             </div>
           </div>
@@ -474,19 +474,19 @@ function StudentDetailModal({ student, onClose, onEdit }) {
             <>
               {/* Stats */}
               <div className="grid grid-cols-4 gap-4 mb-6">
-            <div className="p-4 bg-primary-50 rounded-2xl text-center">
+            <div className="p-4 bg-primary-50 rounded-lg text-center">
               <p className="text-3xl font-bold text-primary-600">{student.gpa.toFixed(2)}</p>
               <p className="text-sm text-primary-700">GPA</p>
             </div>
-            <div className="p-4 bg-emerald-50 rounded-2xl text-center">
+            <div className="p-4 bg-emerald-50 rounded-lg text-center">
               <p className="text-3xl font-bold text-emerald-600">{student.attendanceRate}%</p>
               <p className="text-sm text-emerald-700">Présence</p>
             </div>
-            <div className="p-4 bg-violet-50 rounded-2xl text-center">
+            <div className="p-4 bg-violet-50 rounded-lg text-center">
               <p className="text-3xl font-bold text-violet-600">{student.credits}</p>
               <p className="text-sm text-violet-700">Crédits ECTS</p>
             </div>
-            <div className="p-4 bg-amber-50 rounded-2xl text-center">
+            <div className="p-4 bg-amber-50 rounded-lg text-center">
               <p className="text-3xl font-bold text-amber-600">{Math.round((student.credits / student.totalCredits) * 100)}%</p>
               <p className="text-sm text-amber-700">Progression</p>
             </div>
@@ -495,7 +495,7 @@ function StudentDetailModal({ student, onClose, onEdit }) {
           {/* Info Sections */}
           <div className="grid grid-cols-2 gap-6">
             {/* Personal Info */}
-            <div className="p-5 bg-gray-50 rounded-2xl">
+            <div className="p-5 bg-gray-50 rounded-lg">
               <h3 className="font-semibold text-gray-900 mb-4">Informations personnelles</h3>
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
@@ -520,7 +520,7 @@ function StudentDetailModal({ student, onClose, onEdit }) {
             </div>
 
             {/* Financial Info */}
-            <div className="p-5 bg-gray-50 rounded-2xl">
+            <div className="p-5 bg-gray-50 rounded-lg">
               <h3 className="font-semibold text-gray-900 mb-4">Situation financière</h3>
               <div className="space-y-3">
                 <div className="flex justify-between">
@@ -554,7 +554,7 @@ function StudentDetailModal({ student, onClose, onEdit }) {
           </div>
 
           {/* Credits Progress */}
-          <div className="mt-6 p-5 bg-gradient-to-r from-primary-50 to-violet-50 rounded-2xl">
+          <div className="mt-6 p-5 bg-gradient-to-r from-primary-50 to-violet-50 rounded-lg">
             <h3 className="font-semibold text-gray-900 mb-4">Progression académique</h3>
             <div className="flex items-center gap-4">
               <div className="flex-1">
@@ -577,7 +577,7 @@ function StudentDetailModal({ student, onClose, onEdit }) {
           </div>
 
           {/* Emergency Contact */}
-          <div className="mt-6 p-5 bg-red-50 rounded-2xl">
+          <div className="mt-6 p-5 bg-red-50 rounded-lg">
             <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
               <AlertTriangle size={18} className="text-red-500" />
               Contact d'urgence
@@ -594,7 +594,7 @@ function StudentDetailModal({ student, onClose, onEdit }) {
               </h3>
               {studentProjects.length > 0 ? (
                 studentProjects.map(project => (
-                  <div key={project.id} className="p-5 bg-white border border-gray-200 rounded-2xl hover:shadow-md transition-all">
+                  <div key={project.id} className="p-5 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all">
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1">
                         <h4 className="font-semibold text-gray-900 mb-1">{project.name}</h4>
@@ -689,7 +689,7 @@ function StudentDetailModal({ student, onClose, onEdit }) {
         <div className="p-6 border-t border-gray-100 flex items-center justify-between">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-colors"
+            className="btn-secondary"
           >
             Fermer
           </button>
@@ -700,7 +700,7 @@ function StudentDetailModal({ student, onClose, onEdit }) {
                   // TODO: Navigate to CRM page with candidate pre-selected
                   console.log('View CRM record:', student.candidateId);
                 }}
-                className="px-4 py-2 bg-violet-100 text-violet-700 rounded-xl font-medium hover:bg-violet-200 transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-violet-100 text-violet-700 rounded-md font-medium hover:bg-violet-200 transition-colors flex items-center gap-2"
                 title="Voir la fiche CRM de ce candidat"
               >
                 <ExternalLink size={16} />
@@ -709,11 +709,11 @@ function StudentDetailModal({ student, onClose, onEdit }) {
             )}
             <button
               onClick={onEdit}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+              className="btn-secondary"
             >
               Modifier
             </button>
-            <button className="px-4 py-2 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 transition-colors">
+            <button className="btn-primary">
               Voir le profil complet
             </button>
           </div>
@@ -788,7 +788,8 @@ export default function Students() {
     const matchSearch = `${s.firstName} ${s.lastName} ${s.matricule} ${s.email}`
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
-    const matchPromo = filterPromo === 'all' || s.promotionId === filterPromo;
+    // Convert both to string for comparison (handles ObjectId vs string)
+    const matchPromo = filterPromo === 'all' || String(s.promotionId) === String(filterPromo);
     const matchStatus = filterStatus === 'all' || s.status === filterStatus;
     return matchSearch && matchPromo && matchStatus;
   });
@@ -820,7 +821,7 @@ export default function Students() {
   if (errors.students) {
     return (
       <div className="p-8">
-        <div className="max-w-2xl mx-auto p-6 bg-red-50 border border-red-200 rounded-2xl">
+        <div className="max-w-2xl mx-auto p-6 bg-red-50 border border-red-200 rounded-lg">
           <h2 className="text-xl font-bold text-red-700 mb-2">Erreur de chargement</h2>
           <p className="text-red-600 mb-4">{errors.students}</p>
           <button
@@ -845,14 +846,14 @@ export default function Students() {
         <div className="flex gap-2">
           <button
             onClick={() => exportStudentsToExcel(filteredStudents)}
-            className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors flex items-center gap-2"
+            className="btn-secondary flex items-center gap-2"
           >
             <Download size={18} />
             Exporter
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-4 py-2 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 transition-colors flex items-center gap-2 shadow-lg shadow-primary-500/25"
+            className="btn-primary flex items-center gap-2"
           >
             <Plus size={18} />
             Ajouter
@@ -861,7 +862,7 @@ export default function Students() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4">
+      <div className="bg-white rounded-lg border border-gray-100 p-4">
         <div className="flex items-center gap-4 flex-wrap">
           <div className="flex-1 min-w-[250px] relative">
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -870,13 +871,13 @@ export default function Students() {
               placeholder="Rechercher par nom, matricule, email..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+              className="input pl-10"
             />
           </div>
           <select
             value={filterPromo}
             onChange={(e) => setFilterPromo(e.target.value)}
-            className="px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="select"
           >
             <option value="all">Toutes les promotions</option>
             {promotions.map(p => (
@@ -886,14 +887,14 @@ export default function Students() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="select"
           >
             <option value="all">Tous les statuts</option>
             <option value="active">Actif</option>
             <option value="inactive">Inactif</option>
             <option value="suspended">Suspendu</option>
           </select>
-          <div className="flex bg-gray-100 rounded-xl p-1">
+          <div className="flex bg-gray-100 rounded-md p-1">
             <button
               onClick={() => setViewMode('table')}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
@@ -944,7 +945,7 @@ export default function Students() {
 
       {/* Students List */}
       {viewMode === 'table' ? (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50">

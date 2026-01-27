@@ -16,20 +16,8 @@ import {
   API_CONFIG,
 } from '../services/integrations';
 
-import {
-  mockPeople,
-  mockCandidates,
-  mockAppointments,
-  mockOnlineTests,
-  mockCampaigns,
-  mockAdmissionProcesses,
-  mockInteractions,
-  mockAdmissionStats,
-  mockMessageTemplates,
-  mockFirstPayments,
-  mockEnrollmentAlerts,
-  mockEnrollmentDeadlines,
-} from '../data/admissionsMockData';
+// TODO: Mock data imports removed - migrate to API-backed data
+// All mock data should now come from apiStore.js via API calls
 
 /**
  * Génère un ID unique avec préfixe
@@ -48,23 +36,24 @@ export const useAdmissionsStore = create(
   persist(
     (set, get) => ({
   // ===== STATE =====
+  // TODO: Mock data removed - all data should come from API via apiStore
   // Séparation People (personne physique) et Applications (candidature à un programme)
-  people: mockPeople, // Personnes physiques (données uniques : nom, email, téléphone, etc.)
-  applications: mockCandidates, // Candidatures à des programmes (plusieurs par personne possible)
-  candidates: mockCandidates, // Alias pour applications (pour compatibilité) - doit être synchronisé
+  people: [], // Personnes physiques (données uniques : nom, email, téléphone, etc.) - TODO: fetch from API
+  applications: [], // Candidatures à des programmes (plusieurs par personne possible) - TODO: use apiStore.candidates
+  candidates: [], // Alias for applications (for compatibility) - TODO: use apiStore.candidates
 
-  campaigns: mockCampaigns, // Campagnes d'admission avec objectifs
-  admissionProcesses: mockAdmissionProcesses, // Templates de process personnalisables par cursus/promo
-  candidateInteractions: mockInteractions, // Historique complet des interactions (avec raisons)
-  onlineTests: mockOnlineTests, // Tests en ligne passés par les candidats
-  interviews: [], // Entretiens planifiés/réalisés
-  contracts: [], // Contrats DocuSeal envoyés
-  contractTemplates: [], // Templates de contrats uploadés
-  messageTemplates: mockMessageTemplates, // Templates WhatsApp/Email
-  firstPayments: mockFirstPayments, // Suivi des paiements de première tranche
-  enrollmentAlerts: mockEnrollmentAlerts, // Alertes automatiques pour deadlines
-  enrollmentDeadlines: mockEnrollmentDeadlines, // Configuration des délais par programme
-  reminders: [], // Relances automatiques programmées
+  campaigns: [], // Campagnes d'admission avec objectifs - TODO: fetch from API
+  admissionProcesses: [], // Templates de process personnalisables par cursus/promo - TODO: fetch from API
+  candidateInteractions: [], // Historique complet des interactions (avec raisons) - TODO: fetch from API
+  onlineTests: [], // Tests en ligne passés par les candidats - TODO: fetch from API
+  interviews: [], // Entretiens planifiés/réalisés - TODO: fetch from API
+  contracts: [], // Contrats DocuSeal envoyés - TODO: fetch from API
+  contractTemplates: [], // Templates de contrats uploadés - TODO: fetch from API
+  messageTemplates: [], // Templates WhatsApp/Email - TODO: fetch from API
+  firstPayments: [], // Suivi des paiements de première tranche - TODO: fetch from API
+  enrollmentAlerts: [], // Alertes automatiques pour deadlines - TODO: fetch from API
+  enrollmentDeadlines: {}, // Configuration des délais par programme - TODO: fetch from API
+  reminders: [], // Relances automatiques programmées - TODO: fetch from API
 
   // ===== PEOPLE (Personnes physiques) =====
 

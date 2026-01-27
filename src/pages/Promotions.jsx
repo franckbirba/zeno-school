@@ -53,7 +53,8 @@ function StatCard({ icon: Icon, label, value, subValue, color }) {
 }
 
 function PromotionCard({ promotion, students, cursus, onView, onEdit, onGeneratePlanning, onResetPlanning, planningEventsCount }) {
-  const promotionStudents = students.filter(s => s.promotionId === (promotion.code || promotion.id));
+  // Match students by promotion._id (after migration)
+  const promotionStudents = students.filter(s => String(s.promotionId) === String(promotion._id || promotion.id));
   const activeStudents = promotionStudents.filter(s => s.status === 'active');
   const averageCredits = promotionStudents.length > 0
     ? Math.round(promotionStudents.reduce((sum, s) => sum + s.credits, 0) / promotionStudents.length)
@@ -401,7 +402,8 @@ John Doe students +33123456789 john.doe@example.com FR"
 }
 
 function PromotionDetailModal({ promotion, students, cursus, onClose, onEdit, onDelete, onImportStudents }) {
-  const promotionStudents = students.filter(s => s.promotionId === (promotion.code || promotion.id));
+  // Match students by promotion._id (after migration)
+  const promotionStudents = students.filter(s => String(s.promotionId) === String(promotion._id || promotion.id));
   const promotionCursus = cursus.find(c => c.id === promotion.cursusId);
   const [activeTab, setActiveTab] = useState('overview');
   const [showImportModal, setShowImportModal] = useState(false);
@@ -1032,7 +1034,7 @@ export default function Promotions() {
   };
 
   const handleResetPlanning = (promotion) => {
-    const promotionEvents = planningEvents.filter(e => e.promotionId === promotion.id);
+    const promotionEvents = planningEvents.filter(e => String(e.promotionId) === String(promotion._id || promotion.id));
 
     if (promotionEvents.length === 0) {
       console.log('Aucun événement de planning pour cette promotion.');
@@ -1165,7 +1167,7 @@ export default function Promotions() {
       {/* Promotions Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredPromotions.map(promotion => {
-          const promotionEventsCount = planningEvents.filter(e => e.promotionId === promotion.id).length;
+          const promotionEventsCount = planningEvents.filter(e => String(e.promotionId) === String(promotion._id || promotion.id)).length;
 
           return (
             <PromotionCard

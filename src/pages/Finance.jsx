@@ -6,7 +6,6 @@ import {
   BarChart3, PieChart, X, Mail, Phone
 } from 'lucide-react';
 import { useApiStore } from '../store/apiStore';
-import { useAppStore } from '../store/appStore';
 import { exportPaymentsToExcel } from '../utils/exportUtils';
 
 const PAYMENT_STATUS = {
@@ -426,8 +425,11 @@ export default function Finance() {
     updateStudent: apiUpdateStudent,
   } = useApiStore();
 
-  // Legacy store - For non-migrated features
-  const { financeSummary } = useAppStore();
+  // TODO: Future features requiring API endpoints:
+  // - financeSummary: Historical financial trends and analytics
+  // - Payment reminders and automated notifications
+  // - Export templates and scheduled reports
+  // - Payment plan management and installment tracking
 
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedStudent, setSelectedStudent] = useState(null);

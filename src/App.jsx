@@ -212,11 +212,11 @@ function MainApp() {
         return (
           <div className="flex items-center justify-center h-96">
             <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-2xl flex items-center justify-center">
-                <span className="text-2xl">🚧</span>
+              <div className="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-lg flex items-center justify-center">
+                <span className="text-xl">🚧</span>
               </div>
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Module en développement</h2>
-              <p className="text-gray-500">Cette section sera bientôt disponible.</p>
+              <h2 className="text-lg font-semibold text-gray-900 mb-1">Module en développement</h2>
+              <p className="text-sm text-gray-500">Cette section sera bientôt disponible.</p>
             </div>
           </div>
         );
@@ -224,7 +224,7 @@ function MainApp() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-gray-50">
       <Sidebar
         isOpen={sidebarOpen}
         activeModule={activeModule}
@@ -232,13 +232,13 @@ function MainApp() {
         expandedSections={expandedSections}
         toggleSection={toggleSection}
       />
-      <div className={`transition-all duration-300 ${sidebarOpen ? 'ml-64' : 'ml-20'}`}>
+      <div className={`transition-all duration-200 ${sidebarOpen ? 'ml-60' : 'ml-16'}`}>
         <Header
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
           activeModuleLabel={MODULE_LABELS[activeModule] || activeModule}
         />
-        <main className="p-6">
+        <main className="p-4">
           {renderContent()}
         </main>
       </div>

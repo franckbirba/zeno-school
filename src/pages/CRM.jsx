@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useCrmStore } from '../store/crmStore';
-import { useAppStore } from '../store/appStore';
 import { useApiStore } from '../store/apiStore';
 import FilloutCSVImporter from '../components/FilloutCSVImporter';
 import { getApiUrl } from '../config/api';
@@ -789,7 +788,7 @@ function ContactsTab({
 
 function ContactModal({ contact, documents, communications, onClose, onSendDocument, getStatusColor, getStatusIcon }) {
   const { getContactHistory, updateContact } = useCrmStore();
-  const { students } = useAppStore();
+  const { students } = useApiStore();
   const history = getContactHistory(contact.id);
   const [activeTab, setActiveTab] = useState('info'); // info, documents, legal, financial, history
   const [isEditing, setIsEditing] = useState(false);
@@ -2562,7 +2561,7 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
 
 // ===== ADD CONTACT MODAL =====
 function AddContactModal({ onClose, onSave }) {
-  const { students } = useAppStore();
+  const { students } = useApiStore();
   const [formData, setFormData] = useState({
     type: 'parent',
     firstName: '',

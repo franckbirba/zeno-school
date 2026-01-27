@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useAppStore } from '../store/appStore';
+import React, { useState, useEffect } from 'react';
+import { useApiStore } from '../store/apiStore';
 import {
   BarChart3,
   PieChart,
@@ -161,9 +161,36 @@ function ReportCard({ title, description, icon: Icon, onGenerate }) {
 }
 
 export default function Reports() {
-  const { students, promotions, payments, attendance, candidates, grades, modules } = useAppStore();
+  const {
+    students,
+    promotions,
+    payments,
+    attendance,
+    candidates,
+    grades,
+    modules,
+    fetchStudents,
+    fetchPromotions,
+    fetchPayments,
+    fetchAttendance,
+    fetchCandidates,
+    fetchGrades,
+    fetchModules,
+    loading
+  } = useApiStore();
   const [period, setPeriod] = useState('month');
   const [reportType, setReportType] = useState('overview');
+
+  // Load data from API on component mount
+  useEffect(() => {
+    fetchStudents();
+    fetchPromotions();
+    fetchPayments();
+    fetchAttendance();
+    fetchCandidates();
+    fetchGrades();
+    fetchModules();
+  }, [fetchStudents, fetchPromotions, fetchPayments, fetchAttendance, fetchCandidates, fetchGrades, fetchModules]);
 
   // Report generation handlers
   const handleGenerateAttendanceReport = () => {

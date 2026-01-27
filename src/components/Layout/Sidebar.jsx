@@ -129,65 +129,65 @@ export default function Sidebar({ isOpen, activeModule, setActiveModule, expande
   };
 
   return (
-    <aside className={`fixed left-0 top-0 h-full bg-gradient-to-b from-slate-900 to-slate-800 text-white z-40 transition-all duration-300 flex flex-col ${isOpen ? 'w-64' : 'w-20'}`}>
+    <aside className={`fixed left-0 top-0 h-full bg-white border-r border-gray-200 text-gray-900 z-40 transition-all duration-200 flex flex-col ${isOpen ? 'w-60' : 'w-16'}`}>
       {/* Logo */}
-      <div className="h-16 flex items-center justify-center border-b border-slate-700/50">
+      <div className="h-14 flex items-center justify-center border-b border-gray-200">
         {isOpen ? (
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-violet-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/25">
-              <Zap size={24} className="text-white" />
+          <div className="flex items-center gap-2 px-3">
+            <div className="w-8 h-8 bg-primary-600 rounded-md flex items-center justify-center">
+              <Zap size={17} className="text-white" />
             </div>
             <div>
-              <h1 className="font-bold text-lg tracking-tight">Epitech</h1>
-              <p className="text-xs text-slate-400">Campus Manager</p>
+              <h1 className="font-semibold text-sm">Epitech</h1>
+              <p className="text-xs text-gray-600">Campus Manager</p>
             </div>
           </div>
         ) : (
-          <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-violet-600 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/25">
-            <Zap size={24} className="text-white" />
+          <div className="w-8 h-8 bg-primary-600 rounded-md flex items-center justify-center">
+            <Zap size={17} className="text-white" />
           </div>
         )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto scrollbar-thin">
+      <nav className="flex-1 p-2 space-y-0.5 overflow-y-auto scrollbar-thin">
         {MODULES.map(module => (
           <div key={module.id}>
             {module.children ? (
               <>
                 <button
                   onClick={() => toggleSection(module.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 ${
+                  className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-colors duration-150 ${
                     expandedSections.includes(module.id)
-                      ? 'bg-slate-700/50 text-white'
-                      : 'text-slate-400 hover:bg-slate-700/30 hover:text-white'
+                      ? 'bg-gray-100 text-gray-900'
+                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                   }`}
                 >
-                  <module.icon size={20} />
+                  <module.icon size={17} strokeWidth={1.5} />
                   {isOpen && (
                     <>
-                      <span className="flex-1 text-left text-sm font-medium">{module.label}</span>
+                      <span className="flex-1 text-left font-medium">{module.label}</span>
                       <ChevronDown
-                        size={16}
-                        className={`transition-transform duration-200 ${expandedSections.includes(module.id) ? 'rotate-180' : ''}`}
+                        size={14}
+                        className={`transition-transform duration-150 ${expandedSections.includes(module.id) ? 'rotate-180' : ''}`}
                       />
                     </>
                   )}
                 </button>
 
                 {isOpen && expandedSections.includes(module.id) && (
-                  <div className="mt-1 ml-3 space-y-0.5 border-l-2 border-slate-700/50 pl-3">
+                  <div className="mt-0.5 ml-2 space-y-0.5 border-l border-gray-200 pl-2">
                     {module.children.map(child => (
                       <button
                         key={child.id}
                         onClick={() => setActiveModule(child.id)}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all duration-200 ${
+                        className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-colors duration-150 ${
                           activeModule === child.id
-                            ? 'bg-primary-600 text-white shadow-lg shadow-primary-600/25'
-                            : 'text-slate-400 hover:bg-slate-700/30 hover:text-white'
+                            ? 'bg-primary-600 text-white font-medium'
+                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                         }`}
                       >
-                        <child.icon size={16} />
+                        <child.icon size={16} strokeWidth={activeModule === child.id ? 2 : 1.5} />
                         <span>{child.label}</span>
                       </button>
                     ))}
@@ -197,14 +197,14 @@ export default function Sidebar({ isOpen, activeModule, setActiveModule, expande
             ) : (
               <button
                 onClick={() => setActiveModule(module.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 ${
+                className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-colors duration-150 ${
                   activeModule === module.id
-                    ? 'bg-primary-600 text-white shadow-lg shadow-primary-600/25'
-                    : 'text-slate-400 hover:bg-slate-700/30 hover:text-white'
+                    ? 'bg-primary-600 text-white font-medium'
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                 }`}
               >
-                <module.icon size={20} />
-                {isOpen && <span className="text-sm font-medium">{module.label}</span>}
+                <module.icon size={17} strokeWidth={activeModule === module.id ? 2 : 1.5} />
+                {isOpen && <span className="font-medium">{module.label}</span>}
               </button>
             )}
           </div>
@@ -212,18 +212,18 @@ export default function Sidebar({ isOpen, activeModule, setActiveModule, expande
       </nav>
 
       {/* User section */}
-      <div className="p-3 border-t border-slate-700/50">
+      <div className="p-2 border-t border-gray-200">
         {user && (
-          <div className={`flex items-center gap-3 ${isOpen ? '' : 'justify-center'}`}>
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white font-semibold text-sm shadow-lg">
+          <div className={`flex items-center gap-2 p-1.5 rounded-md hover:bg-gray-50 transition-colors ${isOpen ? '' : 'justify-center'}`}>
+            <div className="w-8 h-8 rounded-md bg-primary-600 flex items-center justify-center text-white font-semibold text-xs">
               {user.firstName[0]}{user.lastName[0]}
             </div>
             {isOpen && (
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-white truncate">
+                <p className="text-xs font-medium text-gray-900 truncate">
                   {user.firstName} {user.lastName}
                 </p>
-                <p className="text-xs text-slate-400 truncate">
+                <p className="text-xs text-gray-600 truncate">
                   {user.roleInfo?.label}
                 </p>
               </div>
@@ -231,10 +231,10 @@ export default function Sidebar({ isOpen, activeModule, setActiveModule, expande
             {isOpen && (
               <button
                 onClick={handleLogout}
-                className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
                 title="Déconnexion"
               >
-                <LogOut size={18} />
+                <LogOut size={15} />
               </button>
             )}
           </div>

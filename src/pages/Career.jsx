@@ -45,84 +45,11 @@ const SECTORS = [
   'Autre',
 ];
 
-// Mock data
-const initialOffers = [
-  {
-    id: 1,
-    title: 'Développeur Full Stack - Stage',
-    company: 'Orange Côte d\'Ivoire',
-    location: 'Abidjan, Plateau',
-    type: 'internship',
-    sector: 'Tech / IT',
-    description: 'Rejoignez notre équipe de développement pour travailler sur des projets innovants de transformation digitale.',
-    requirements: ['React/Node.js', 'Git', 'API REST', 'Niveau Tek2 minimum'],
-    salary: '150 000 - 250 000 FCFA',
-    duration: '6 mois',
-    postedAt: '2024-01-15',
-    deadline: '2024-02-15',
-    applications: 12,
-    isActive: true,
-    contact: 'rh@orange.ci',
-  },
-  {
-    id: 2,
-    title: 'Data Analyst - Alternance',
-    company: 'MTN Côte d\'Ivoire',
-    location: 'Abidjan, Cocody',
-    type: 'alternance',
-    sector: 'Tech / IT',
-    description: 'Participez à l\'analyse des données clients et à l\'amélioration de nos services.',
-    requirements: ['Python', 'SQL', 'Power BI', 'Statistiques'],
-    salary: '200 000 - 300 000 FCFA',
-    duration: '12 mois',
-    postedAt: '2024-01-10',
-    deadline: '2024-02-28',
-    applications: 8,
-    isActive: true,
-    contact: 'careers@mtn.ci',
-  },
-  {
-    id: 3,
-    title: 'Développeur Mobile - CDI',
-    company: 'Wave Mobile Money',
-    location: 'Abidjan, Marcory',
-    type: 'cdi',
-    sector: 'Finance',
-    description: 'Développez des fonctionnalités pour notre application mobile utilisée par des millions d\'utilisateurs.',
-    requirements: ['Flutter/React Native', 'Firebase', '2 ans d\'expérience'],
-    salary: '800 000 - 1 200 000 FCFA',
-    duration: 'Indéterminée',
-    postedAt: '2024-01-05',
-    deadline: '2024-03-01',
-    applications: 25,
-    isActive: true,
-    contact: 'jobs@wave.com',
-  },
-  {
-    id: 4,
-    title: 'Consultant IT Junior - Stage',
-    company: 'Deloitte Afrique',
-    location: 'Abidjan, Plateau',
-    type: 'internship',
-    sector: 'Conseil',
-    description: 'Accompagnez nos clients dans leur transformation digitale au sein d\'une équipe expérimentée.',
-    requirements: ['Excel avancé', 'PowerPoint', 'Anglais courant'],
-    salary: '200 000 FCFA',
-    duration: '4 mois',
-    postedAt: '2024-01-12',
-    deadline: '2024-02-20',
-    applications: 18,
-    isActive: true,
-    contact: 'ci-careers@deloitte.com',
-  },
-];
-
-const initialApplications = [
-  { id: 1, studentId: 1, studentName: 'Jean Kouamé', offerId: 1, offerTitle: 'Développeur Full Stack - Stage', company: 'Orange CI', status: 'pending', appliedAt: '2024-01-16' },
-  { id: 2, studentId: 2, studentName: 'Marie Koné', offerId: 1, offerTitle: 'Développeur Full Stack - Stage', company: 'Orange CI', status: 'interview', appliedAt: '2024-01-17' },
-  { id: 3, studentId: 3, studentName: 'Paul Aka', offerId: 2, offerTitle: 'Data Analyst - Alternance', company: 'MTN CI', status: 'accepted', appliedAt: '2024-01-12' },
-  { id: 4, studentId: 4, studentName: 'Fatou Diallo', offerId: 3, offerTitle: 'Développeur Mobile - CDI', company: 'Wave', status: 'rejected', appliedAt: '2024-01-08' },
-];
+// TODO: Load job offers and applications from API
+// Job offers should come from: GET /api/job-offers
+// Applications should come from: GET /api/job-applications
+const initialOffers = [];
+const initialApplications = [];
 
 const APPLICATION_STATUS = {
   pending: { label: 'En attente', color: 'bg-gray-100 text-gray-700' },
@@ -591,14 +518,8 @@ export default function Career() {
 
   // Initialize job offers if store is empty
   const initRef = React.useRef(false);
-  React.useEffect(() => {
-    if (initRef.current) return;
-    initRef.current = true;
-
-    if (jobOffers.length === 0) {
-      initialOffers.forEach(offer => addJobOffer(offer));
-    }
-  }, []);
+  // TODO: Load job offers from API
+  // No mock data initialization
 
   const filteredOffers = jobOffers.filter(o => {
     const matchesSearch = searchQuery === '' ||

@@ -1,3 +1,14 @@
+/**
+ * Events Module - Campus Events Management
+ *
+ * TODO: API Migration Status
+ * - Uses useApiStore for state management (apiStore.js)
+ * - fetchEvents() called on mount to load data from backend
+ * - addEvent and deleteEvent operations use API store methods
+ * - Empty state handling implemented for when no events exist
+ * - All mock data has been removed from this module
+ */
+
 import React, { useState, useEffect } from 'react';
 import { useApiStore } from '../store/apiStore';
 import {
@@ -322,9 +333,10 @@ function AddEventModal({ onClose, onAdd }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    // TODO: API Migration - Submit event to backend instead of local state
     onAdd({
       ...formData,
-      id: Date.now(),
+      id: Date.now(), // TODO: Remove client-side ID generation, use backend-generated ID
     });
     onClose();
   };
@@ -463,7 +475,8 @@ export default function Events() {
   const [filterType, setFilterType] = useState('all');
   const [currentDate, setCurrentDate] = useState(new Date());
 
-  // Fetch events on mount
+  // TODO: API Migration - Fetch events from backend on component mount
+  // This replaces the old mock data initialization pattern
   useEffect(() => {
     fetchEvents();
   }, []);
@@ -721,7 +734,7 @@ export default function Events() {
           event={selectedEvent}
           onClose={() => setSelectedEvent(null)}
           onEdit={() => {}}
-          onDelete={deleteEvent}
+          onDelete={apiDeleteEvent}
         />
       )}
 
@@ -729,7 +742,7 @@ export default function Events() {
         <AddEventModal
           onClose={() => setShowAddModal(false)}
           onAdd={(event) => {
-            addEvent(event);
+            apiAddEvent(event);
             setShowAddModal(false);
           }}
         />

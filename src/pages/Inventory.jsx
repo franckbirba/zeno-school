@@ -58,21 +58,9 @@ const STATUS_CONFIG = {
   out_of_order: { label: 'Hors service', color: 'bg-red-100 text-red-700', icon: AlertTriangle },
 };
 
-// Mock inventory data
-const initialInventory = [
-  { id: 1, name: 'iMac 27" 2023', category: 'computer', location: 'Labo informatique A', status: 'in_use', serialNumber: 'IMAC-2023-001', purchaseDate: '2023-09-01', value: 1500000, notes: 'Poste développeur #1' },
-  { id: 2, name: 'iMac 27" 2023', category: 'computer', location: 'Labo informatique A', status: 'in_use', serialNumber: 'IMAC-2023-002', purchaseDate: '2023-09-01', value: 1500000, notes: 'Poste développeur #2' },
-  { id: 3, name: 'MacBook Pro 14"', category: 'laptop', location: 'Administration', status: 'in_use', serialNumber: 'MBP-2023-001', purchaseDate: '2023-06-15', value: 2000000, notes: 'Laptop direction' },
-  { id: 4, name: 'Dell XPS 15', category: 'laptop', location: 'Salle de cours 101', status: 'available', serialNumber: 'DELL-2022-005', purchaseDate: '2022-01-10', value: 800000, notes: '' },
-  { id: 5, name: 'HP LaserJet Pro', category: 'printer', location: 'Administration', status: 'available', serialNumber: 'HP-PRN-001', purchaseDate: '2022-03-20', value: 350000, notes: 'Imprimante principale' },
-  { id: 6, name: 'Epson EB-X51', category: 'projector', location: 'Salle de cours 101', status: 'available', serialNumber: 'EPS-PRJ-001', purchaseDate: '2021-09-01', value: 450000, notes: '' },
-  { id: 7, name: 'Epson EB-X51', category: 'projector', location: 'Salle de cours 102', status: 'maintenance', serialNumber: 'EPS-PRJ-002', purchaseDate: '2021-09-01', value: 450000, notes: 'Lampe à remplacer' },
-  { id: 8, name: 'Switch Cisco 24 ports', category: 'network', location: 'Labo informatique A', status: 'in_use', serialNumber: 'CSC-SW-001', purchaseDate: '2022-06-01', value: 250000, notes: '' },
-  { id: 9, name: 'Routeur Ubiquiti', category: 'network', location: 'Administration', status: 'in_use', serialNumber: 'UBQ-RT-001', purchaseDate: '2022-06-01', value: 180000, notes: 'Routeur principal' },
-  { id: 10, name: 'Serveur Dell PowerEdge', category: 'server', location: 'Labo informatique B', status: 'in_use', serialNumber: 'DELL-SRV-001', purchaseDate: '2023-01-15', value: 3500000, notes: 'Serveur de développement' },
-  { id: 11, name: 'Bureau ergonomique', category: 'furniture', location: 'Administration', status: 'in_use', serialNumber: 'FRN-DSK-001', purchaseDate: '2021-01-01', value: 150000, notes: '' },
-  { id: 12, name: 'Chaise ergonomique', category: 'furniture', location: 'Labo informatique A', status: 'out_of_order', serialNumber: 'FRN-CHR-015', purchaseDate: '2020-09-01', value: 80000, notes: 'À remplacer - roulettes cassées' },
-];
+// TODO: Replace with API call to fetch inventory from backend
+// Inventory should be loaded from: GET /api/inventory
+// Structure: { id, name, category, location, status, serialNumber, purchaseDate, value, notes }
 
 function StatCard({ icon: Icon, label, value, color }) {
   return (
@@ -407,16 +395,10 @@ export default function Inventory() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [viewMode, setViewMode] = useState('grid');
 
-  // Initialize inventory if store is empty
-  const initRef = React.useRef(false);
-  React.useEffect(() => {
-    if (initRef.current) return;
-    initRef.current = true;
-
-    if (inventory.length === 0) {
-      initialInventory.forEach(item => addInventoryItem(item));
-    }
-  }, []);
+  // TODO: Load inventory from API on component mount
+  // React.useEffect(() => {
+  //   fetchInventory().then(items => items.forEach(item => addInventoryItem(item)));
+  // }, []);
 
   const filteredInventory = inventory.filter(item => {
     const matchesSearch = searchQuery === '' ||

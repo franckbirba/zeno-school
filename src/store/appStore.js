@@ -1,22 +1,5 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import {
-  students as mockStudents,
-  promotions as mockPromotions,
-  modules as mockModules,
-  grades as mockGrades,
-  attendance as mockAttendance,
-  payments as mockPayments,
-  events as mockEvents,
-  candidates as mockCandidates,
-  notifications as mockNotifications,
-  dashboardStats,
-  financeSummary,
-  teachers as mockTeachers
-} from '../data/mockData';
-
-import { mockAppointments } from '../data/admissionsMockData';
-import { mockAchievements, mockCompanies } from '../data/achievementsMockData';
 
 // Load settings from localStorage
 const loadSettings = () => {
@@ -58,173 +41,64 @@ const loadUsers = () => {
   } catch (error) {
     console.error('Error loading users from localStorage:', error);
   }
-  return [
-    {
-      id: 'USR-001',
-      name: 'Admin User',
-      email: 'admin@epitech.ci',
-      role: 'admin',
-      status: 'active',
-      createdAt: '2024-01-01',
-    },
-  ];
+  return []; // TODO: Load from API - GET /api/users
 };
 
 export const useAppStore = create(
   persist(
     (set, get) => ({
   // Data
-  students: mockStudents,
-  promotions: mockPromotions,
-  modules: mockModules, // Use mock modules for now
-  cursus: [], // Programs/Cursus list
-  grades: mockGrades,
-  attendance: mockAttendance,
-  payments: mockPayments,
-  events: mockEvents,
-  candidates: mockCandidates,
-  notifications: mockNotifications,
-  dashboardStats,
-  financeSummary,
+  students: [], // TODO: Remove - use apiStore.students instead
+  promotions: [], // TODO: Remove - use apiStore.promotions instead
+  modules: [], // TODO: Remove - use apiStore.modules instead
+  cursus: [], // TODO: Remove - use apiStore.cursus instead
+  grades: [], // TODO: Remove - use apiStore.grades instead
+  attendance: [], // TODO: Remove - use apiStore.attendance instead
+  payments: [], // TODO: Remove - use apiStore.payments instead
+  events: [], // TODO: Remove - use apiStore.events instead
+  candidates: [], // TODO: Remove - use apiStore.candidates instead
+  // TODO: Notifications need API endpoint: GET /api/notifications
+  // - Should return: { id, type (alert|warning|success|info), message, time, read, module, createdAt }
+  // - POST /api/notifications/mark-read/:id to mark as read
+  // - GET /api/notifications/unread-count for badge count
+  notifications: [],
+  dashboardStats: {}, // TODO: Remove - calculate from real API data
   inventory: [],
   jobOffers: [],
   alumni: [],
   pedagogicalTeam: [],
-  teachers: mockTeachers, // Teachers / Intervenants
+  teachers: [], // TODO: Remove - use apiStore.teachers instead
   studentComments: [], // Fil de suivi étudiant (traçabilité)
   planningEvents: [], // Planning events
-  appointments: mockAppointments, // Rendez-vous admissions
-  projects: [ // Student projects - Mock data
-    {
-      id: 'PRJ-001',
-      name: 'E-commerce Platform',
-      description: 'Développement d\'une plateforme e-commerce complète avec React, Node.js et PostgreSQL',
-      type: 'team',
-      promotionId: 'promo-002',
-      students: ['STU-006', 'STU-007', 'STU-008'],
-      team: 'Team Alpha',
-      repository: 'https://github.com/epitech/ecommerce-platform',
-      startDate: '2025-01-15',
-      endDate: '2025-04-30',
-      technologies: ['React', 'Node.js', 'PostgreSQL', 'Docker', 'AWS'],
-      status: 'in_progress',
-      createdAt: '2025-01-15',
-      milestones: [
-        { title: 'Setup projet et architecture', date: '2025-01-22', completed: true },
-        { title: 'Authentification et gestion utilisateurs', date: '2025-02-10', completed: true },
-        { title: 'Catalogue produits et panier', date: '2025-03-05', completed: false },
-        { title: 'Paiement et facturation', date: '2025-03-28', completed: false },
-        { title: 'Déploiement et tests finaux', date: '2025-04-25', completed: false },
-      ],
-      evaluations: [
-        { id: 'EVAL-001', criterion: 'Architecture du code', score: '16', comment: 'Bonne séparation des responsabilités', evaluator: 'M. Koné', date: '2025-02-15' },
-        { id: 'EVAL-002', criterion: 'Documentation technique', score: '14', comment: 'À améliorer', evaluator: 'Mme Traoré', date: '2025-02-20' },
-      ]
-    },
-    {
-      id: 'PRJ-002',
-      name: 'Chatbot IA pour Support Client',
-      description: 'Développement d\'un chatbot intelligent utilisant le NLP pour automatiser le support client',
-      type: 'team',
-      promotionId: 'promo-002',
-      students: ['STU-009', 'STU-010'],
-      team: 'AI Warriors',
-      repository: 'https://github.com/epitech/ai-chatbot',
-      startDate: '2025-02-01',
-      endDate: '2025-05-15',
-      technologies: ['Python', 'TensorFlow', 'Flask', 'MongoDB', 'Docker'],
-      status: 'in_progress',
-      createdAt: '2025-02-01',
-      milestones: [
-        { title: 'Collecte et préparation des données', date: '2025-02-15', completed: true },
-        { title: 'Entraînement du modèle NLP', date: '2025-03-10', completed: false },
-        { title: 'Développement de l\'API', date: '2025-04-05', completed: false },
-        { title: 'Interface utilisateur', date: '2025-04-25', completed: false },
-        { title: 'Tests et optimisation', date: '2025-05-10', completed: false },
-      ],
-      evaluations: []
-    },
-    {
-      id: 'PRJ-003',
-      name: 'Application Mobile de Gestion de Tâches',
-      description: 'Application mobile cross-platform pour la gestion de tâches collaboratives avec React Native',
-      type: 'individual',
-      promotionId: 'promo-001',
-      students: ['STU-001'],
-      team: '',
-      repository: 'https://github.com/epitech/task-manager-mobile',
-      startDate: '2025-01-10',
-      endDate: '2025-03-30',
-      technologies: ['React Native', 'Firebase', 'Redux'],
-      status: 'completed',
-      createdAt: '2025-01-10',
-      milestones: [
-        { title: 'Setup et configuration', date: '2025-01-15', completed: true },
-        { title: 'Authentification', date: '2025-01-28', completed: true },
-        { title: 'CRUD des tâches', date: '2025-02-18', completed: true },
-        { title: 'Notifications push', date: '2025-03-10', completed: true },
-        { title: 'Publication sur stores', date: '2025-03-28', completed: true },
-      ],
-      evaluations: [
-        { id: 'EVAL-003', criterion: 'UX/UI Design', score: '18', comment: 'Excellent travail sur l\'interface', evaluator: 'Mme Bamba', date: '2025-03-29' },
-        { id: 'EVAL-004', criterion: 'Fonctionnalités', score: '17', comment: 'Complet et fonctionnel', evaluator: 'M. Ouattara', date: '2025-03-29' },
-        { id: 'EVAL-005', criterion: 'Code quality', score: '16', comment: 'Code propre et bien structuré', evaluator: 'M. Koné', date: '2025-03-30' },
-      ]
-    },
-    {
-      id: 'PRJ-004',
-      name: 'Système de Réservation de Salles',
-      description: 'Plateforme web pour la réservation et gestion des salles du campus',
-      type: 'hackathon',
-      promotionId: 'promo-001',
-      students: ['STU-002', 'STU-003', 'STU-004'],
-      team: 'Hackathon Heroes',
-      repository: 'https://github.com/epitech/room-booking',
-      startDate: '2025-03-15',
-      endDate: '2025-03-17',
-      technologies: ['Vue.js', 'Node.js', 'MySQL'],
-      status: 'completed',
-      createdAt: '2025-03-15',
-      milestones: [
-        { title: 'Développement MVP', date: '2025-03-16', completed: true },
-        { title: 'Présentation jury', date: '2025-03-17', completed: true },
-      ],
-      evaluations: [
-        { id: 'EVAL-006', criterion: 'Innovation', score: '19', comment: 'Solution très innovante', evaluator: 'Jury Hackathon', date: '2025-03-17' },
-        { id: 'EVAL-007', criterion: 'Présentation', score: '17', comment: 'Excellente démo', evaluator: 'Jury Hackathon', date: '2025-03-17' },
-      ]
-    },
-  ], // Student projects
+  // TODO: Appointments need API endpoint: GET /api/appointments
+  // - Should return: { id, candidateId, candidateName, candidateEmail, date, time, type (interview|test|visit|other), location, status (scheduled|confirmed|attended|no_show|rescheduled), notes, outcome, createdAt }
+  // - POST /api/appointments to create
+  // - PUT /api/appointments/:id to update
+  // - DELETE /api/appointments/:id to delete
+  // - PUT /api/appointments/:id/reschedule to reschedule
+  // - GET /api/appointments/by-date-range?start=&end= for calendar view
+  // - GET /api/appointments/candidate/:candidateId for candidate appointments
+  appointments: [],
+  // TODO: Replace with API call to fetch projects from backend
+  // Projects should be loaded from: GET /api/projects
+  // Structure: { id, name, description, type, promotionId, students[], team, repository, startDate, endDate, technologies[], status, milestones[], evaluations[] }
+  projects: [], // Student projects
 
   // Achievements & Gamification
-  achievements: mockAchievements, // Student achievements and badges
-  badges: [ // Available badges catalog
-    { id: 'FIRST_HACKATHON', name: 'Premier Hackathon', icon: '💻', description: 'Participer à son premier hackathon', criteria: 'participate_hackathon', rarity: 'common', xp: 50 },
-    { id: 'HACKATHON_WINNER', name: 'Vainqueur Hackathon', icon: '🏆', description: 'Remporter un hackathon', criteria: 'win_hackathon', rarity: 'epic', xp: 200 },
-    { id: 'CHALLENGE_MASTER', name: 'Maître du Challenge', icon: '🎯', description: 'Terminer premier à un challenge technique', criteria: 'win_challenge', rarity: 'rare', xp: 150 },
-    { id: 'CERTIFICATION_PRO', name: 'Certifié Professionnel', icon: '📜', description: 'Obtenir une certification professionnelle', criteria: 'get_certification', rarity: 'rare', xp: 150 },
-    { id: 'PERFECT_ATTENDANCE', name: 'Assiduité Parfaite', icon: '⭐', description: '100% de présence sur un mois', criteria: 'perfect_attendance_month', rarity: 'uncommon', xp: 75 },
-    { id: 'TOP_STUDENT', name: 'Top Étudiant', icon: '👑', description: 'Classé dans le top 3 de la promotion', criteria: 'top_3_promotion', rarity: 'legendary', xp: 300 },
-    { id: 'GPA_MASTER', name: 'Excellence Académique', icon: '🎓', description: 'Maintenir un GPA supérieur à 3.5', criteria: 'gpa_above_3_5', rarity: 'epic', xp: 200 },
-    { id: 'COMMUNITY_HELPER', name: 'Esprit d\'Entraide', icon: '🤝', description: 'Aider 10 camarades sur des projets', criteria: 'help_10_students', rarity: 'uncommon', xp: 100 },
-    { id: 'OPEN_SOURCE', name: 'Open Source Contributor', icon: '🌟', description: 'Contribuer à un projet open source', criteria: 'opensource_contribution', rarity: 'rare', xp: 125 },
-    { id: 'INNOVATION_AWARD', name: 'Prix Innovation', icon: '💡', description: 'Remporter un prix d\'innovation', criteria: 'innovation_award', rarity: 'legendary', xp: 250 },
-    { id: 'INTERNSHIP_STAR', name: 'Stagiaire Étoile', icon: '⚡', description: 'Excellent feedback de stage', criteria: 'excellent_internship', rarity: 'epic', xp: 175 },
-    { id: 'SPEAKER', name: 'Conférencier', icon: '🎤', description: 'Présenter une conférence technique', criteria: 'give_talk', rarity: 'rare', xp: 150 },
-    { id: 'TEAM_LEADER', name: 'Leader d\'Équipe', icon: '👥', description: 'Mener une équipe de projet avec succès', criteria: 'successful_team_lead', rarity: 'uncommon', xp: 100 },
-    { id: 'EARLY_BIRD', name: 'Lève-Tôt', icon: '🌅', description: 'Premier arrivé 20 fois', criteria: 'early_arrival_20', rarity: 'common', xp: 50 },
-    { id: 'NIGHT_OWL', name: 'Noctambule du Code', icon: '🦉', description: 'Participer à 5 coding nights', criteria: 'coding_nights_5', rarity: 'uncommon', xp: 75 },
-  ],
-  companies: mockCompanies, // Partner companies
+  // TODO: Load achievements from API - student achievements and badges earned
+  achievements: [],
 
-  rooms: [ // Available rooms
-    { id: 'ROOM-001', name: 'Salle A1', capacity: 30, equipment: ['Projecteur', 'Tableau', 'WiFi'], building: 'Bâtiment A', floor: 1 },
-    { id: 'ROOM-002', name: 'Salle A2', capacity: 25, equipment: ['Projecteur', 'Tableau', 'WiFi'], building: 'Bâtiment A', floor: 1 },
-    { id: 'ROOM-003', name: 'Lab Info 1', capacity: 20, equipment: ['PC x20', 'Projecteur', 'WiFi'], building: 'Bâtiment B', floor: 2 },
-    { id: 'ROOM-004', name: 'Lab Info 2', capacity: 20, equipment: ['PC x20', 'Projecteur', 'WiFi'], building: 'Bâtiment B', floor: 2 },
-    { id: 'ROOM-005', name: 'Amphithéâtre', capacity: 100, equipment: ['Projecteur', 'Micro', 'Sono', 'WiFi'], building: 'Bâtiment C', floor: 0 },
-    { id: 'ROOM-006', name: 'Salle Projet', capacity: 15, equipment: ['Écrans TV', 'WiFi'], building: 'Bâtiment A', floor: 2 },
-  ],
+  // TODO: Load badges catalog from API - GET /api/badges
+  // Badge catalog defines available badges that can be earned
+  // Structure: { id, name, icon, description, criteria, rarity (common|uncommon|rare|epic|legendary), xp }
+  badges: [],
+
+  // TODO: Load companies/partners from API
+  companies: [],
+
+  // TODO: Load rooms from API - GET /api/rooms
+  // Structure: { id, name, capacity, equipment[], building, floor, status }
+  rooms: [],
   users: loadUsers(),
   settings: loadSettings(),
 

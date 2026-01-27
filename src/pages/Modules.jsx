@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore';
 import { useMoodleStore } from '../store/moodleStore';
 import { MoodleService } from '../services/moodleService';
 import { getApiUrl } from '../config/api';
+import apiService from '../services/apiService';
 import {
   BookOpen,
   Plus,
@@ -71,6 +72,10 @@ const SEMESTERS = [
 // Helper function to calculate total hours from phases
 const calculateModuleHours = (module) => {
   if (!module.phases || module.phases.length === 0) {
+    // If hours is an object {lecture, practical, project}, calculate total
+    if (typeof module.hours === 'object' && module.hours !== null) {
+      return (module.hours.lecture || 0) + (module.hours.practical || 0) + (module.hours.project || 0);
+    }
     return module.hours || 0; // Fallback to direct hours field if no phases
   }
   const totalHours = module.phases.reduce((sum, phase) => {
@@ -350,7 +355,7 @@ function ModuleCard({ module, onView, onEdit, onDelete }) {
             <Edit size={16} className="text-gray-500" />
           </button>
           <button
-            onClick={() => onDelete(module.id)}
+            onClick={() => onDelete(module._id || module.id)}
             className="p-2 hover:bg-red-50 rounded-lg transition-colors"
           >
             <Trash2 size={16} className="text-red-500" />
@@ -647,16 +652,12 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
     const loadGradingTemplates = async () => {
       setLoadingTemplates(true);
       try {
-        const API_URL = getApiUrl();
-        const response = await fetch(`${API_URL}/grading-templates`);
-        if (!response.ok) {
-          throw new Error('Failed to load grading templates');
-        }
-        const templates = await response.json();
+        const templates = await apiService.request('/grading-templates');
         setGradingTemplates(templates);
         console.log(`[Modules] ${templates.length} templates de notation chargés`);
       } catch (error) {
         console.error('[Modules] Erreur chargement templates:', error);
+        setGradingTemplates([]);
       } finally {
         setLoadingTemplates(false);
       }
@@ -1874,25 +1875,13 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
 
   const loadQuizzes = async () => {
     try {
-      console.log('🔄 Loading quizzes with token:', token ? 'present' : 'missing');
-      const response = await fetch(`${getApiUrl()}/quizzes`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-      console.log('📡 Quiz response status:', response.status);
-      if (response.ok) {
-        const data = await response.json();
-        console.log('✅ Quizzes loaded:', data.length, 'quizzes');
-        console.log('Quiz data:', data);
-        setQuizzes(data);
-      } else {
-        console.error('❌ Failed to load quizzes:', response.status, response.statusText);
-        const errorData = await response.json();
-        console.error('Error details:', errorData);
-      }
+      console.log('🔄 Loading quizzes...');
+      const data = await apiService.request('/quizzes');
+      console.log('✅ Quizzes loaded:', data.length, 'quizzes');
+      setQuizzes(data);
     } catch (error) {
-      console.error('Error loading quizzes:', error);
+      console.error('❌ Error loading quizzes:', error);
+      setQuizzes([]);
     }
   };
 
@@ -2603,7 +2592,7 @@ export default function Modules() {
               </div>
               {filteredModules.map((module, index) => (
                 <div
-                  key={module.id}
+                  key={module._id || module.id}
                   draggable
                   onDragStart={(e) => handleModuleDragStart(e, index)}
                   onDragOver={(e) => handleModuleDragOver(e, index)}
@@ -2670,7 +2659,7 @@ export default function Modules() {
                         <Copy size={18} />
                       </button>
                       <button
-                        onClick={() => handleDeleteModule(module.id)}
+                        onClick={() => handleDeleteModule(module._id || module.id)}
                         className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                         title="Supprimer"
                       >
@@ -2685,7 +2674,7 @@ export default function Modules() {
             /* Grille classique quand aucun cursus n'est sélectionné */
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredModules.map(module => (
-                <div key={module.id} className="relative">
+                <div key={module._id || module.id} className="relative">
                   <ModuleCard
                     module={module}
                     onView={setSelectedModule}

@@ -197,12 +197,12 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center text-white text-xl font-bold">
+              <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center text-white text-xl font-bold">
                 {candidate.firstName?.[0]}{candidate.lastName?.[0]}
               </div>
               <div>
@@ -665,7 +665,7 @@ function TestsTab({ candidate, onInviteToInterview }) {
       {/* Modal détails du test */}
       {selectedResult && detailedResult && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-100 p-6 flex items-center justify-between">
               <div>
                 <h3 className="text-xl font-bold text-gray-900">{detailedResult.quiz?.name}</h3>
@@ -680,7 +680,7 @@ function TestsTab({ candidate, onInviteToInterview }) {
 
             <div className="p-6 space-y-6">
               {/* Résumé global */}
-              <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-6">
+              <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-md p-6">
                 <div className="grid grid-cols-4 gap-6">
                   <div className="text-center">
                     <p className="text-sm text-gray-600 mb-2">Score final</p>
@@ -811,7 +811,7 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-2xl">
+      <div className="bg-white rounded-lg w-full max-w-2xl">
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold text-gray-900">Planifier un entretien</h3>
@@ -837,7 +837,7 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
                   key={type.id}
                   type="button"
                   onClick={() => setInterviewType(type.id)}
-                  className={`p-3 border-2 rounded-lg transition-all ${
+                  className={`p-3 border rounded-lg transition-all ${
                     interviewType === type.id
                       ? 'border-indigo-500 bg-indigo-50'
                       : 'border-gray-200 hover:border-gray-300'
@@ -1066,7 +1066,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
           notification.type === 'success'
             ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
             : 'bg-red-50 border-red-200 text-red-800'
-        } border rounded-xl shadow-lg p-4 flex items-start gap-3 max-w-md`}>
+        } border rounded-md shadow-lg p-4 flex items-start gap-3 max-w-md`}>
           <div className="flex-shrink-0 mt-0.5">
             {notification.type === 'success' ? (
               <CheckCircle className="w-5 h-5 text-emerald-600" />
@@ -1197,7 +1197,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
                   </div>
 
                   {/* Score total */}
-                  <div className="bg-white rounded-lg p-3 border-2 border-gray-300">
+                  <div className="bg-white rounded-lg p-3 border border-gray-300">
                     <p className="text-sm font-medium text-gray-600">Score total</p>
                     <p className="text-2xl font-bold text-gray-900">
                       {(parseFloat(notesForm.motivation.score || 0) + parseFloat(notesForm.presentation.score || 0) + parseFloat(notesForm.softSkills.score || 0)).toFixed(1)} <span className="text-lg text-gray-500">/ 20</span>
@@ -1250,7 +1250,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
                     <h5 className="font-semibold text-gray-900">Notes d'entretien</h5>
                     {/* Score total */}
                     {(slot.interviewNotes.motivation?.score || slot.interviewNotes.presentation?.score || slot.interviewNotes.softSkills?.score) && (
-                      <div className="bg-white px-3 py-1 rounded-lg border-2 border-gray-300">
+                      <div className="bg-white px-3 py-1 rounded-lg border border-gray-300">
                         <span className="text-lg font-bold text-gray-900">
                           {(parseFloat(slot.interviewNotes.motivation?.score || 0) + parseFloat(slot.interviewNotes.presentation?.score || 0) + parseFloat(slot.interviewNotes.softSkills?.score || 0)).toFixed(1)}
                         </span>
@@ -1324,7 +1324,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
       ) : candidate.interviewInvitedAt ? (
         <div className="space-y-4">
           {/* Invitation envoyée */}
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+          <div className="bg-emerald-50 border border-emerald-200 rounded-md p-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center">
                 <Calendar className="w-5 h-5 text-emerald-600" />
@@ -1364,7 +1364,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
           </div>
 
           {/* Bouton invitation à entretien */}
-          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+          <div className="bg-indigo-50 border border-indigo-200 rounded-md p-4">
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="font-semibold text-gray-900 mb-1">Inviter à un entretien</h4>
@@ -1571,7 +1571,7 @@ function AddCandidateModal({ onClose, onAdd }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-lg">
+      <div className="bg-white rounded-lg w-full max-w-lg">
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-gray-900">Nouveau candidat</h2>
@@ -1722,7 +1722,7 @@ function CampaignDashboard({ campaignId }) {
   return (
     <div className="space-y-6">
       {/* En-tête */}
-      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white">
+      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg p-6 text-white">
         <div className="flex items-start justify-between mb-4">
           <div>
             <h2 className="text-2xl font-bold mb-2">{campaign.name}</h2>
@@ -1759,7 +1759,7 @@ function CampaignDashboard({ campaignId }) {
 
       <div className="grid grid-cols-2 gap-6">
         {/* Funnel de conversion */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
           <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
             <TrendingUp className="w-5 h-5" />
             Funnel de conversion
@@ -1794,7 +1794,7 @@ function CampaignDashboard({ campaignId }) {
         </div>
 
         {/* Performance par source */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
           <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
             <Megaphone className="w-5 h-5" />
             Performance par source
@@ -1825,7 +1825,7 @@ function CampaignDashboard({ campaignId }) {
 
       {/* Objectifs */}
       {progress && progress.goals && progress.goals.length > 0 && (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
           <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
             <Target className="w-5 h-5" />
             Progression des objectifs
@@ -1856,7 +1856,7 @@ function CampaignDashboard({ campaignId }) {
       )}
 
       {/* Pipeline de cette campagne */}
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+      <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
         <h3 className="font-bold text-gray-900 mb-4">Pipeline des candidats</h3>
         <p className="text-sm text-gray-500 mb-4">Vue détaillée du parcours des candidats de cette campagne</p>
         {/* Le pipeline sera affiché ici via la vue normale */}
@@ -1940,11 +1940,11 @@ function WhatsAppModal({ candidate, onClose }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center">
+              <div className="w-10 h-10 bg-green-500 rounded-md flex items-center justify-center">
                 <MessageCircle className="text-white" size={20} />
               </div>
               <div>
@@ -1965,7 +1965,7 @@ function WhatsAppModal({ candidate, onClose }) {
 
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {!candidate.phone && (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+            <div className="bg-red-50 border border-red-200 rounded-md p-4 flex items-start gap-3">
               <AlertCircle className="text-red-600 flex-shrink-0" size={20} />
               <div>
                 <p className="font-medium text-red-900">Numéro de téléphone manquant</p>
@@ -1983,7 +1983,7 @@ function WhatsAppModal({ candidate, onClose }) {
             <select
               value={selectedTemplate?.id || ''}
               onChange={(e) => handleTemplateChange(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-gray-200 rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent"
               disabled={whatsappTemplates.length === 0}
             >
               {whatsappTemplates.length === 0 ? (
@@ -2006,7 +2006,7 @@ function WhatsAppModal({ candidate, onClose }) {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={12}
-              className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent font-mono text-sm"
+              className="w-full px-4 py-3 border border-gray-200 rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent font-mono text-sm"
               placeholder="Écrivez votre message..."
             />
             <p className="text-xs text-gray-500 mt-2">
@@ -2014,7 +2014,7 @@ function WhatsAppModal({ candidate, onClose }) {
             </p>
           </div>
 
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+          <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
             <p className="text-sm text-blue-900">
               <strong>💡 Astuce :</strong> Le message sera ouvert dans WhatsApp Web. Vous pourrez encore le modifier avant de l'envoyer.
             </p>
@@ -2024,14 +2024,14 @@ function WhatsAppModal({ candidate, onClose }) {
         <div className="p-6 border-t border-gray-100 flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+            className="flex-1 px-6 py-2.5 border border-gray-200 rounded-md hover:bg-gray-50 transition-colors"
           >
             Annuler
           </button>
           <button
             onClick={handleSendWhatsApp}
             disabled={!candidate.phone}
-            className="flex-1 bg-green-500 text-white py-2.5 rounded-xl hover:bg-green-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex-1 bg-green-500 text-white py-2.5 rounded-md hover:bg-green-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <MessageCircle size={18} />
             Ouvrir dans WhatsApp
@@ -2117,7 +2117,7 @@ END:VCALENDAR`;
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
         <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
@@ -2295,7 +2295,7 @@ END:VCALENDAR`;
 
           {/* Actions email/calendrier */}
           {formData.date && formData.time && candidate?.email && (
-            <div className="bg-indigo-50 rounded-xl p-4 space-y-2">
+            <div className="bg-indigo-50 rounded-md p-4 space-y-2">
               <p className="text-sm font-medium text-indigo-900 mb-2">Actions rapides</p>
               <div className="flex gap-2">
                 <button
@@ -2453,7 +2453,7 @@ function PlanningView({ candidates, onEditSlot }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 h-full flex flex-col">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6 h-full flex flex-col">
       {/* Header avec navigation */}
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -3649,7 +3649,7 @@ export default function Admissions() {
 
         {/* Vue Liste */}
         {displayMode === 'list' && (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col h-full">
+          <div className="bg-white rounded-md shadow-sm border border-gray-200 flex flex-col h-full">
             <div className="flex-1 overflow-auto">
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
@@ -3874,7 +3874,7 @@ export default function Admissions() {
       {false && (
         <div className="hidden">
           {/* Stats Cards */}
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100 space-y-3">
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-bold text-gray-900">Statistiques</h3>
               <button
@@ -3886,19 +3886,19 @@ export default function Admissions() {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-blue-50 rounded-xl p-3">
+              <div className="bg-blue-50 rounded-md p-3">
                 <p className="text-xs text-blue-600 mb-1">Total</p>
                 <p className="text-xl font-bold text-blue-900">{stats.total}</p>
               </div>
-              <div className="bg-green-50 rounded-xl p-3">
+              <div className="bg-green-50 rounded-md p-3">
                 <p className="text-xs text-green-600 mb-1">Conversion</p>
                 <p className="text-xl font-bold text-green-900">{stats.conversionRate}%</p>
               </div>
-              <div className="bg-purple-50 rounded-xl p-3">
+              <div className="bg-purple-50 rounded-md p-3">
                 <p className="text-xs text-purple-600 mb-1">Tests</p>
                 <p className="text-xl font-bold text-purple-900">{stats.byStatus.test_scheduled}</p>
               </div>
-              <div className="bg-orange-50 rounded-xl p-3">
+              <div className="bg-orange-50 rounded-md p-3">
                 <p className="text-xs text-orange-600 mb-1">Entretiens</p>
                 <p className="text-xl font-bold text-orange-900">{stats.upcomingInterviews}</p>
               </div>
@@ -4111,11 +4111,11 @@ function ProcessTemplatesListModal({ onClose }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-md bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
                 <Settings className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -4141,7 +4141,7 @@ function ProcessTemplatesListModal({ onClose }) {
           </div>
 
           {admissionProcesses.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+            <div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-200">
               <Settings className="w-12 h-12 mx-auto mb-3 text-gray-400" />
               <p className="text-gray-600 mb-4">Aucun template de processus</p>
               <button
@@ -4359,11 +4359,11 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-md bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
                 <Settings className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -4471,7 +4471,7 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
                     onDragLeave={handleStepDragLeave}
                     onDrop={(e) => handleStepDrop(e, index)}
                     onDragEnd={handleStepDragEnd}
-                    className={`flex items-start gap-3 p-4 bg-gray-50 rounded-lg border-2 border-gray-200 hover:shadow-sm transition-all cursor-move ${
+                    className={`flex items-start gap-3 p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-sm transition-all cursor-move ${
                       draggedStepIndex === index ? 'opacity-50 scale-95' : ''
                     }`}
                   >
@@ -4675,7 +4675,7 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
               })}
 
               {formData.steps.length === 0 && (
-                <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+                <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-200">
                   <Settings className="w-8 h-8 mx-auto mb-2 text-gray-400" />
                   <p className="text-sm">Aucune étape définie</p>
                   <button
@@ -4750,7 +4750,7 @@ function AutomationConfigModal({ onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[60] p-4">
-      <div className="bg-white rounded-xl w-full max-w-2xl max-h-[80vh] overflow-y-auto">
+      <div className="bg-white rounded-md w-full max-w-2xl max-h-[80vh] overflow-y-auto">
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -4781,7 +4781,7 @@ function AutomationConfigModal({ onClose, onSave }) {
                     setSelectedActionType(action.id);
                     setConfig({});
                   }}
-                  className={`p-3 rounded-lg border-2 transition-all text-left ${
+                  className={`p-3 rounded-lg border transition-all text-left ${
                     selectedActionType === action.id
                       ? 'border-amber-500 bg-amber-50'
                       : 'border-gray-200 hover:border-gray-300 bg-white'
@@ -5035,11 +5035,11 @@ function CampaignModal({ onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-md bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
                 <Megaphone className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -5209,7 +5209,7 @@ function CampaignModal({ onClose, onSave }) {
               ))}
 
               {formData.goals.length === 0 && (
-                <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+                <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-200">
                   <Target className="w-8 h-8 mx-auto mb-2 text-gray-400" />
                   <p className="text-sm">Aucun objectif défini</p>
                   <button
@@ -5237,7 +5237,7 @@ function CampaignModal({ onClose, onSave }) {
                   key={channel.id}
                   type="button"
                   onClick={() => toggleChannel(channel.id)}
-                  className={`p-3 border-2 rounded-lg transition-all ${
+                  className={`p-3 border rounded-lg transition-all ${
                     formData.channels.includes(channel.id)
                       ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
                       : 'border-gray-200 hover:border-gray-300'
@@ -5284,11 +5284,11 @@ function AnalyticsDashboardModal({ onClose, getConversionRateByStage, getAverage
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-6xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-6xl max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-md bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
                 <BarChart2 className="w-6 h-6 text-white" />
               </div>
               <div>

@@ -6,7 +6,7 @@ import {
   GraduationCap, Target, BarChart3, Zap
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
-import { useAppStore } from '../store/appStore';
+import { useApiStore } from '../store/apiStore';
 import DocumentUpload from '../components/DocumentUpload';
 import { getApiUrl } from '../config/api';
 
@@ -170,12 +170,36 @@ function EventCard({ event }) {
 
 export default function StudentPortal() {
   const { user, logout } = useAuthStore();
-  const { students, modules, grades, attendance, events, payments } = useAppStore();
+  const {
+    students,
+    modules,
+    grades,
+    attendance,
+    events,
+    payments,
+    fetchStudents,
+    fetchModules,
+    fetchGrades,
+    fetchAttendance,
+    fetchEvents,
+    fetchPayments,
+    loading
+  } = useApiStore();
   const [activeTab, setActiveTab] = useState('overview');
   const [studentData, setStudentData] = useState(null);
 
+  // Load all data from API on mount
+  useEffect(() => {
+    fetchStudents();
+    fetchModules();
+    fetchGrades();
+    fetchAttendance();
+    fetchEvents();
+    fetchPayments();
+  }, [fetchStudents, fetchModules, fetchGrades, fetchAttendance, fetchEvents, fetchPayments]);
+
   // Get current student data
-  const student = students.find(s => s.id === user?.studentId) || students[0];
+  const student = students.find(s => s.id === user?.studentId || s._id === user?.studentId) || students[0];
 
   // Fetch student data with documents
   useEffect(() => {

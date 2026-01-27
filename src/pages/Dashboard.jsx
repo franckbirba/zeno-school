@@ -11,111 +11,111 @@ import { useAuthStore } from '../store/authStore';
 function StatCard({ icon: Icon, label, value, subValue, trend, trendUp, color }) {
   const colorClasses = {
     indigo: 'bg-primary-50 text-primary-600',
-    emerald: 'bg-emerald-50 text-emerald-600',
-    amber: 'bg-amber-50 text-amber-600',
-    violet: 'bg-violet-50 text-violet-600',
-    red: 'bg-red-50 text-red-600',
-    blue: 'bg-blue-50 text-blue-600',
+    emerald: 'bg-emerald-50 text-emerald-700',
+    amber: 'bg-amber-50 text-amber-700',
+    violet: 'bg-violet-50 text-violet-700',
+    red: 'bg-red-50 text-red-700',
+    blue: 'bg-blue-50 text-blue-700',
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-6 hover:shadow-lg hover:shadow-gray-100/50 transition-all">
-      <div className="flex items-start justify-between mb-4">
-        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${colorClasses[color]}`}>
-          <Icon size={24} />
+    <div className="card-hover p-3">
+      <div className="flex items-start justify-between mb-2">
+        <div className={`icon-badge icon-badge-md ${colorClasses[color]}`}>
+          <Icon size={18} strokeWidth={2} />
         </div>
         {trend && (
-          <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
-            trendUp ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'
+          <div className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-xs font-medium ${
+            trendUp ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
           }`}>
-            {trendUp ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+            {trendUp ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
             {trend}
           </div>
         )}
       </div>
-      <p className="text-3xl font-bold text-gray-900">{value}</p>
-      <p className="text-sm text-gray-500 mt-1">{label}</p>
-      {subValue && <p className="text-xs text-gray-400 mt-1">{subValue}</p>}
+      <p className="stat-value">{value}</p>
+      <p className="stat-label mt-0.5">{label}</p>
+      {subValue && <p className="text-xs text-gray-500 mt-0.5">{subValue}</p>}
     </div>
   );
 }
 
 function ActivityItem({ icon: Icon, action, detail, time, color }) {
   const iconColors = {
-    green: 'bg-emerald-100 text-emerald-600',
-    blue: 'bg-blue-100 text-blue-600',
-    amber: 'bg-amber-100 text-amber-600',
-    red: 'bg-red-100 text-red-600',
-    purple: 'bg-purple-100 text-purple-600',
+    green: 'bg-emerald-50 text-emerald-700',
+    blue: 'bg-blue-50 text-blue-700',
+    amber: 'bg-amber-50 text-amber-700',
+    red: 'bg-red-50 text-red-700',
+    purple: 'bg-purple-50 text-purple-700',
   };
 
   return (
-    <div className="flex items-center gap-4 p-4 hover:bg-gray-50 rounded-xl transition-colors">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconColors[color]}`}>
-        <Icon size={18} />
+    <div className="flex items-center gap-2.5 p-2 hover:bg-gray-50 rounded-md transition-colors">
+      <div className={`icon-badge icon-badge-sm ${iconColors[color]}`}>
+        <Icon size={15} strokeWidth={2} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-gray-900">{action}</p>
-        <p className="text-sm text-gray-500 truncate">{detail}</p>
+        <p className="text-sm font-medium text-gray-900">{action}</p>
+        <p className="text-xs text-gray-600 truncate">{detail}</p>
       </div>
-      <span className="text-sm text-gray-400 whitespace-nowrap">{time}</span>
+      <span className="text-xs text-gray-500 whitespace-nowrap">{time}</span>
     </div>
   );
 }
 
 function QuickActionButton({ icon: Icon, label, color, onClick }) {
   const colorClasses = {
-    indigo: 'bg-primary-100 text-primary-600 group-hover:bg-primary-600',
-    blue: 'bg-blue-100 text-blue-600 group-hover:bg-blue-600',
-    emerald: 'bg-emerald-100 text-emerald-600 group-hover:bg-emerald-600',
-    purple: 'bg-purple-100 text-purple-600 group-hover:bg-purple-600',
-    amber: 'bg-amber-100 text-amber-600 group-hover:bg-amber-600',
-    slate: 'bg-slate-100 text-slate-600 group-hover:bg-slate-600',
+    indigo: 'bg-primary-50 text-primary-700 group-hover:bg-primary-600',
+    blue: 'bg-blue-50 text-blue-700 group-hover:bg-blue-600',
+    emerald: 'bg-emerald-50 text-emerald-700 group-hover:bg-emerald-600',
+    purple: 'bg-purple-50 text-purple-700 group-hover:bg-purple-600',
+    amber: 'bg-amber-50 text-amber-700 group-hover:bg-amber-600',
+    slate: 'bg-gray-50 text-gray-700 group-hover:bg-gray-600',
   };
 
   return (
     <button
       onClick={onClick}
-      className="flex flex-col items-center gap-2 p-4 rounded-2xl border border-gray-100 hover:border-primary-200 hover:shadow-lg hover:shadow-primary-100/50 transition-all group"
+      className="card-interactive flex flex-col items-center gap-2 p-2.5 group"
     >
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors group-hover:text-white ${colorClasses[color]}`}>
-        <Icon size={24} />
+      <div className={`icon-badge icon-badge-md transition-all ${colorClasses[color]} group-hover:text-white`}>
+        <Icon size={18} strokeWidth={2} />
       </div>
-      <span className="text-sm font-medium text-gray-700 text-center">{label}</span>
+      <span className="text-xs font-medium text-gray-700 text-center leading-tight">{label}</span>
     </button>
   );
 }
 
 function PromotionCard({ promo, studentCount }) {
   const statusColors = {
-    active: 'bg-emerald-100 text-emerald-700',
-    inactive: 'bg-gray-100 text-gray-700',
+    active: 'badge-success',
+    inactive: 'badge-neutral',
   };
 
   return (
-    <div className="p-4 rounded-2xl border border-gray-100 hover:shadow-md transition-all">
-      <div className="flex items-center justify-between mb-3">
-        <div className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[promo.status || 'active']}`}>
+    <div className="card-hover p-3">
+      <div className="flex items-center justify-between mb-2">
+        <span className={`badge-sm ${statusColors[promo.status || 'active']}`}>
           {promo.status === 'active' || !promo.status ? 'Active' : 'Inactive'}
-        </div>
-        <span className="text-sm text-gray-500">{studentCount || promo.enrolled || 0} étudiants</span>
+        </span>
+        <span className="text-xs text-gray-600">{studentCount || promo.enrolled || 0} étudiants</span>
       </div>
-      <h4 className="font-semibold text-gray-900">{promo.name}</h4>
-      <p className="text-sm text-gray-500">{promo.program}</p>
-      <div className="grid grid-cols-3 gap-2 mt-4">
-        <div className="text-center p-2 bg-gray-50 rounded-xl">
-          <p className="text-lg font-bold text-primary-600">
+      <h4 className="font-semibold text-sm text-gray-900">{promo.name}</h4>
+      <p className="text-xs text-gray-600 mt-0.5">{promo.program}</p>
+      <div className="grid grid-cols-3 gap-1.5 mt-2.5">
+        <div className="text-center p-1.5 bg-gray-50 rounded-md">
+          <p className="text-base font-semibold text-primary-600">
             {promo.gpaAverage ? promo.gpaAverage.toFixed(2) : '0.00'}
           </p>
-          <p className="text-xs text-gray-500">GPA moy.</p>
+          <p className="text-xs text-gray-600">GPA moy.</p>
         </div>
-        <div className="text-center p-2 bg-gray-50 rounded-xl">
-          <p className="text-lg font-bold text-emerald-600">{promo.attendanceRate || 0}%</p>
-          <p className="text-xs text-gray-500">Présence</p>
+        <div className="text-center p-1.5 bg-gray-50 rounded-md">
+          <p className="text-base font-semibold text-emerald-700">{promo.attendanceRate || 0}%</p>
+          <p className="text-xs text-gray-600">Présence</p>
         </div>
-        <div className="text-center p-2 bg-gray-50 rounded-xl">
-          <p className="text-lg font-bold text-amber-600">Année {promo.year || new Date().getFullYear()}</p>
-          <p className="text-xs text-gray-500">Niveau</p>
+        <div className="text-center p-1.5 bg-gray-50 rounded-md">
+          <p className="text-base font-semibold text-gray-900">{promo.year || new Date().getFullYear()}</p>
+          <p className="text-xs text-gray-600">Niveau</p>
         </div>
       </div>
     </div>
@@ -124,10 +124,10 @@ function PromotionCard({ promo, studentCount }) {
 
 function EventCard({ event }) {
   const typeColors = {
-    jpo: 'bg-purple-50 border-purple-200 text-purple-700',
-    academic: 'bg-blue-50 border-blue-200 text-blue-700',
-    event: 'bg-emerald-50 border-emerald-200 text-emerald-700',
-    deadline: 'bg-red-50 border-red-200 text-red-700',
+    jpo: 'bg-purple-50 border-purple-200/50 text-purple-700',
+    academic: 'bg-blue-50 border-blue-200/50 text-blue-700',
+    event: 'bg-emerald-50 border-emerald-200/50 text-emerald-700',
+    deadline: 'bg-red-50 border-red-200/50 text-red-700',
   };
 
   const typeLabels = {
@@ -138,18 +138,18 @@ function EventCard({ event }) {
   };
 
   return (
-    <div className={`p-4 rounded-xl border ${typeColors[event.type]}`}>
-      <div className="flex items-start justify-between mb-2">
-        <h4 className="font-medium text-gray-900">{event.title}</h4>
-        <span className={`px-2 py-0.5 rounded text-xs font-medium ${typeColors[event.type]}`}>
+    <div className={`p-2.5 rounded-md border ${typeColors[event.type]}`}>
+      <div className="flex items-start justify-between mb-1">
+        <h4 className="text-sm font-medium text-gray-900">{event.title}</h4>
+        <span className={`badge-sm ${typeColors[event.type]}`}>
           {typeLabels[event.type]}
         </span>
       </div>
-      <p className="text-sm text-gray-600">
+      <p className="text-xs text-gray-600">
         {new Date(event.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} • {event.startTime}
       </p>
       {event.attendees && (
-        <p className="text-xs text-gray-500 mt-1">{event.attendees} participants</p>
+        <p className="text-xs text-gray-600 mt-0.5">{event.attendees} participants</p>
       )}
     </div>
   );
@@ -202,22 +202,19 @@ export default function Dashboard() {
     : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-primary-600 via-primary-500 to-violet-600 rounded-3xl p-6 text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzRjMC0yIDItNCAyLTRzMiAyIDIgNC0yIDQtMiA0LTItMi0yLTR6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-30" />
-        <div className="relative">
-          <h1 className="text-2xl font-bold mb-2">
-            Bonjour, {user?.firstName || 'Utilisateur'}
-          </h1>
-          <p className="text-primary-100">
-            Voici un aperçu de votre campus aujourd'hui.
-          </p>
-        </div>
+      <div className="bg-gradient-to-r from-primary-600 to-primary-700 rounded-md p-3.5 text-white">
+        <h1 className="text-base font-semibold mb-0.5">
+          Bonjour, {user?.firstName || 'Utilisateur'}
+        </h1>
+        <p className="text-sm text-primary-100">
+          Voici un aperçu de votre campus aujourd'hui.
+        </p>
       </div>
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
           icon={Users}
           label="Étudiants actifs"
@@ -249,17 +246,17 @@ export default function Dashboard() {
 
       {/* Recent Activities & Events - Hidden when no data */}
       {(recentActivities.length > 0 || upcomingEvents.length > 0) && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Recent Activities */}
           {recentActivities.length > 0 && (
-            <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 overflow-hidden">
-              <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-                <h3 className="font-bold text-gray-900">Activités récentes</h3>
-                <button className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1">
-                  Voir tout <ArrowRight size={16} />
+            <div className="lg:col-span-2 card overflow-hidden">
+              <div className="p-3 border-b border-gray-200 flex items-center justify-between">
+                <h3 className="section-header">Activités récentes</h3>
+                <button className="text-xs text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1">
+                  Voir tout <ArrowRight size={14} />
                 </button>
               </div>
-              <div className="divide-y divide-gray-50">
+              <div className="divide-y divide-gray-100">
                 {recentActivities.map((activity, i) => (
                   <ActivityItem key={i} {...activity} />
                 ))}
@@ -269,11 +266,11 @@ export default function Dashboard() {
 
           {/* Upcoming Events */}
           {upcomingEvents.length > 0 && (
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-              <div className="p-6 border-b border-gray-100">
-                <h3 className="font-bold text-gray-900">Événements à venir</h3>
+            <div className="card overflow-hidden">
+              <div className="p-3 border-b border-gray-200">
+                <h3 className="section-header">Événements à venir</h3>
               </div>
-              <div className="p-4 space-y-3">
+              <div className="p-3 space-y-2">
                 {upcomingEvents.map(event => (
                   <EventCard key={event.id} event={event} />
                 ))}
@@ -284,28 +281,28 @@ export default function Dashboard() {
       )}
 
       {/* Quick Actions */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-6">
-        <h3 className="font-bold text-gray-900 mb-4">Actions rapides</h3>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="card p-3">
+        <h3 className="section-header mb-2.5">Actions rapides</h3>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
           {quickActions.map((action, i) => (
             <QuickActionButton key={i} {...action} />
           ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {/* Promotions Overview */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-gray-900">Promotions actives</h3>
+        <div className="card p-3">
+          <div className="flex items-center justify-between mb-2.5">
+            <h3 className="section-header">Promotions actives</h3>
             <button
               onClick={() => setActiveModule('promotions')}
-              className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1"
+              className="text-xs text-primary-600 font-medium hover:text-primary-700 flex items-center gap-0.5"
             >
-              Voir tout <ArrowRight size={16} />
+              Voir tout <ArrowRight size={13} />
             </button>
           </div>
-          <div className="space-y-4">
+          <div className="space-y-2.5">
             {promotions.length > 0 ? (
               promotions.map(promo => {
                 const studentCount = students.filter(s => s.promotionId === (promo._id || promo.id)).length;
@@ -318,12 +315,12 @@ export default function Dashboard() {
                 );
               })
             ) : (
-              <div className="text-center py-12 text-gray-500">
-                <GraduationCap className="mx-auto mb-3" size={48} />
-                <p>Aucune promotion créée</p>
+              <div className="text-center py-8 text-gray-500">
+                <GraduationCap className="mx-auto mb-2" size={32} strokeWidth={1.5} />
+                <p className="text-sm">Aucune promotion créée</p>
                 <button
                   onClick={() => setActiveModule('promotions')}
-                  className="mt-4 text-primary-600 hover:text-primary-700 font-medium"
+                  className="btn-primary btn-sm mt-3"
                 >
                   Créer une promotion
                 </button>
@@ -333,37 +330,37 @@ export default function Dashboard() {
         </div>
 
         {/* Alerts */}
-        <div className="space-y-6">
+        <div className="space-y-3">
           {/* Students at Risk */}
           {studentsAtRisk.length > 0 && (
-            <div className="bg-red-50 rounded-2xl border border-red-100 p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
-                  <AlertTriangle size={20} className="text-red-600" />
+            <div className="bg-red-50 rounded-md border border-red-200 p-3">
+              <div className="flex items-center gap-2 mb-2.5">
+                <div className="icon-badge icon-badge-sm bg-red-100 text-red-700">
+                  <AlertTriangle size={15} strokeWidth={2} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-red-900">Alertes étudiants</h3>
-                  <p className="text-sm text-red-700">{studentsAtRisk.length} étudiant(s) nécessitent attention</p>
+                  <h3 className="text-sm font-semibold text-red-900">Alertes étudiants</h3>
+                  <p className="text-xs text-red-700">{studentsAtRisk.length} étudiant(s) nécessitent attention</p>
                 </div>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {studentsAtRisk.slice(0, 3).map(student => (
-                  <div key={student._id || student.id} className="flex items-center justify-between p-3 bg-white rounded-xl">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center text-red-600 text-sm font-medium">
+                  <div key={student._id || student.id} className="flex items-center justify-between p-2 bg-white rounded-md">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-md bg-red-100 flex items-center justify-center text-red-700 text-xs font-semibold">
                         {student.firstName[0]}{student.lastName[0]}
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-                        <p className="text-xs text-gray-500">{student.promoName}</p>
+                        <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
+                        <p className="text-xs text-gray-600">{student.promoName}</p>
                       </div>
                     </div>
                     <div className="text-right">
                       {student.attendanceRate < 80 && (
-                        <span className="text-xs text-red-600 font-medium">{student.attendanceRate}% présence</span>
+                        <span className="text-xs text-red-700 font-medium">{student.attendanceRate}% présence</span>
                       )}
                       {student.gpa < 2.5 && (
-                        <span className="text-xs text-red-600 font-medium block">GPA: {student.gpa}</span>
+                        <span className="text-xs text-red-700 font-medium block">GPA: {student.gpa}</span>
                       )}
                     </div>
                   </div>

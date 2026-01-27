@@ -127,14 +127,15 @@ export default function CandidatePortal() {
       newCompletedSteps[3] = true;
     }
 
-    // Étape 4 et 5: Si le dossier est préinscrit, marquer documents et validation comme complétés
-    if (candidateData.stage === 'preregistered') {
+    // Étape 4 et 5: Si le dossier est préinscrit OU en phase d'entretien, marquer documents et validation comme complétés
+    if (candidateData.stage === 'preregistered' || candidateData.stage === 'interview' || candidateData.stage === 'interviewed') {
       newCompletedSteps[4] = true; // Documents uploaded
       newCompletedSteps[5] = true; // Final submission completed
     }
 
-    // Étape 6: Entretien réservé si le candidat a un entretien de type motivation
-    if (candidateData.interviews?.some(interview => interview.type === 'motivation')) {
+    // Étape 6: Entretien complété si le candidat a un entretien de type motivation
+    const hasMotivationInterview = candidateData.interviews?.some(interview => interview.type === 'motivation');
+    if (hasMotivationInterview) {
       newCompletedSteps[6] = true;
     }
 
@@ -143,7 +144,12 @@ export default function CandidatePortal() {
 
     // Redirection : uniquement au premier chargement
     if (!hasRedirected) {
-      if (candidateData.stage === 'preregistered') {
+      // Si l'entretien est déjà passé (étape 6 complétée), afficher l'étape 6 avec le statut
+      if (hasMotivationInterview) {
+        console.log('📍 Interview already completed - showing step 6');
+        setCurrentStep(6);
+        setHasRedirected(true);
+      } else if (candidateData.stage === 'preregistered') {
         // Si le dossier est préinscrit et invité aux entretiens, aller à l'étape 6
         if (candidateData.interviewSlotsAvailable) {
           console.log('📍 Redirecting to step 6 (interview booking)');
@@ -253,12 +259,13 @@ export default function CandidatePortal() {
       },
     ];
 
-    // N'ajouter l'étape 6 que si le candidat est invité
-    if (candidateData?.interviewSlotsAvailable) {
+    // N'ajouter l'étape 6 que si le candidat est invité OU a déjà un entretien
+    const hasInterview = candidateData?.interviews?.some(interview => interview.type === 'motivation');
+    if (candidateData?.interviewSlotsAvailable || hasInterview) {
       baseSteps.push({
         id: 6,
         title: 'Entretien',
-        description: 'Réservez votre créneau d\'entretien',
+        description: hasInterview ? 'Statut de votre entretien' : 'Réservez votre créneau d\'entretien',
         icon: Calendar,
         component: 'interview',
       });
@@ -916,25 +923,121 @@ export default function CandidatePortal() {
           {/* Step 6: Interview Slot Booking */}
           {currentStep === 6 && (
             <div>
-              <div className="mb-6">
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                  📅 {interviewBooking ? 'Votre créneau d\'entretien' : 'Réservez votre créneau d\'entretien'}
-                </h3>
-                <p className="text-gray-600">
-                  {interviewBooking
-                    ? 'Votre créneau d\'entretien de motivation a bien été réservé. Vous recevrez une confirmation par email avec tous les détails.'
-                    : 'Félicitations ! Votre dossier a été soumis avec succès. Veuillez maintenant réserver un créneau pour votre entretien de motivation.'
-                  }
-                </p>
-              </div>
+              {/* Si l'entretien existe déjà, afficher le statut */}
+              {candidateData?.interviews?.some(interview => interview.type === 'motivation') ? (
+                <div className="text-center py-12">
+                  {(() => {
+                    const motivationInterview = candidateData.interviews.find(interview => interview.type === 'motivation');
+                    const isCompleted = motivationInterview?.status === 'completed' || motivationInterview?.status === 'attended';
 
-              {candidateData && (
-                <InterviewSlotBooking
-                  candidateEmail={candidateData.email}
-                  token={token}
-                  onBooked={handleInterviewBooked}
-                  onBookingStatusChange={setInterviewBooking}
-                />
+                    return (
+                      <>
+                        <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 ${
+                          isCompleted ? 'bg-emerald-100' : 'bg-blue-100'
+                        }`}>
+                          {isCompleted ? (
+                            <CheckCircle size={40} className="text-emerald-600" />
+                          ) : (
+                            <Calendar size={40} className="text-blue-600" />
+                          )}
+                        </div>
+
+                        <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                          {isCompleted ? 'Entretien réalisé ✓' : 'Entretien planifié'}
+                        </h3>
+
+                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 max-w-2xl mx-auto mb-6">
+                          <div className="space-y-3 text-left">
+                            <div className="flex items-center justify-between py-2 border-b border-blue-200">
+                              <span className="text-gray-700">Type</span>
+                              <span className="font-medium text-gray-900">Entretien de motivation</span>
+                            </div>
+                            {motivationInterview?.date && (
+                              <div className="flex items-center justify-between py-2 border-b border-blue-200">
+                                <span className="text-gray-700">Date</span>
+                                <span className="font-medium text-gray-900">
+                                  {new Date(motivationInterview.date).toLocaleDateString('fr-FR', {
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric',
+                                  })}
+                                </span>
+                              </div>
+                            )}
+                            {motivationInterview?.time && (
+                              <div className="flex items-center justify-between py-2 border-b border-blue-200">
+                                <span className="text-gray-700">Heure</span>
+                                <span className="font-medium text-gray-900">{motivationInterview.time}</span>
+                              </div>
+                            )}
+                            {motivationInterview?.location && (
+                              <div className="flex items-center justify-between py-2 border-b border-blue-200">
+                                <span className="text-gray-700">Lieu</span>
+                                <span className="font-medium text-gray-900">{motivationInterview.location}</span>
+                              </div>
+                            )}
+                            <div className="flex items-center justify-between py-2">
+                              <span className="text-gray-700">Statut</span>
+                              <span className={`font-medium ${
+                                isCompleted ? 'text-emerald-600' : 'text-blue-600'
+                              }`}>
+                                {motivationInterview?.status === 'completed' ? 'Complété' :
+                                 motivationInterview?.status === 'attended' ? 'Réalisé' :
+                                 motivationInterview?.status === 'scheduled' ? 'Planifié' :
+                                 motivationInterview?.status === 'confirmed' ? 'Confirmé' :
+                                 'Réservé'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {isCompleted ? (
+                          <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 max-w-2xl mx-auto">
+                            <h4 className="font-semibold text-amber-900 mb-2">⏳ En attente de décision</h4>
+                            <p className="text-sm text-amber-800">
+                              Votre entretien de motivation a été réalisé avec succès. Notre équipe d'admission évalue actuellement votre candidature.
+                              Vous recevrez une réponse par email dans les prochains jours.
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 max-w-2xl mx-auto">
+                            <h4 className="font-semibold text-blue-900 mb-2">📌 Prochaines étapes</h4>
+                            <ul className="text-sm text-left text-blue-800 space-y-2">
+                              <li>✅ Vérifiez votre email pour la confirmation de l'entretien</li>
+                              <li>💼 Préparez votre CV et vos questions sur le programme</li>
+                              <li>📞 Soyez présent à l'heure au lieu indiqué</li>
+                              <li>🎯 Préparez-vous à parler de votre motivation et de vos projets</li>
+                            </ul>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+              ) : (
+                // Pas d'entretien réservé → afficher le formulaire de réservation
+                <div>
+                  <div className="mb-6">
+                    <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                      📅 {interviewBooking ? 'Votre créneau d\'entretien' : 'Réservez votre créneau d\'entretien'}
+                    </h3>
+                    <p className="text-gray-600">
+                      {interviewBooking
+                        ? 'Votre créneau d\'entretien de motivation a bien été réservé. Vous recevrez une confirmation par email avec tous les détails.'
+                        : 'Félicitations ! Votre dossier a été soumis avec succès. Veuillez maintenant réserver un créneau pour votre entretien de motivation.'
+                      }
+                    </p>
+                  </div>
+
+                  {candidateData && (
+                    <InterviewSlotBooking
+                      candidateEmail={candidateData.email}
+                      token={token}
+                      onBooked={handleInterviewBooked}
+                      onBookingStatusChange={setInterviewBooking}
+                    />
+                  )}
+                </div>
               )}
             </div>
           )}
