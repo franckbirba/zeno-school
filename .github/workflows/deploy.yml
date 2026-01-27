@@ -67,7 +67,7 @@ jobs:
         host: ${{ secrets.VPS_HOST }}
         username: ${{ secrets.VPS_USERNAME }}
         key: ${{ secrets.VPS_SSH_KEY }}
-        source: "app.tar.gz,docker-compose.yml,.env"
+        source: "app.tar.gz,docker-compose.prod.yml,.env"
         target: "/apps/Zeno/Zeno/"
 
     - name: Copy server .env file
@@ -103,16 +103,16 @@ jobs:
           docker images | grep -E "epitech-app|epitech-api"
 
           echo "🔄 Redémarrage des services..."
-          docker compose down || true
+          docker compose -f docker-compose.prod.yml down || true
 
           echo "🚀 Démarrage des conteneurs..."
-          docker compose up -d --force-recreate --remove-orphans
+          docker compose -f docker-compose.prod.yml up -d --force-recreate --remove-orphans
 
           echo "⏳ Attente du démarrage (10s)..."
           sleep 10
 
           echo "📋 Vérification des conteneurs..."
-          docker compose ps
+          docker compose -f docker-compose.prod.yml ps
 
           echo "📊 État des conteneurs:"
           docker ps -a | grep epitech
@@ -120,8 +120,8 @@ jobs:
           echo "🧹 Nettoyage des anciennes images..."
           docker image prune -f
 
-          echo "🔍 Vérification des variables d'environnement dans epitech-api..."
-          docker compose exec -T epitech-api env | grep -E "NODE_ENV|MONGODB_URI|CORS_ORIGIN|GOOGLE_CLIENT_ID|GOOGLE_REDIRECT_URI|MICROSOFT_CLIENT_ID|MICROSOFT_REDIRECT_URI" || echo "Conteneur pas encore démarré"
+          echo "🔍 Vérification des variables d'environnement dans backend..."
+          docker compose -f docker-compose.prod.yml exec -T backend env | grep -E "NODE_ENV|MONGODB_URI|CORS_ORIGIN|GOOGLE_CLIENT_ID|GOOGLE_REDIRECT_URI|MICROSOFT_CLIENT_ID|MICROSOFT_REDIRECT_URI" || echo "Conteneur pas encore démarré"
 
           echo "📄 Contenu du fichier server/.env (OAuth config):"
           cat server/.env | grep -E "REDIRECT_URI|FRONTEND_URL" | sed 's/=.*/=<redacted for security - check pattern only>/' || echo "Fichier .env introuvable"
@@ -131,8 +131,8 @@ jobs:
           grep "MICROSOFT_REDIRECT_URI" server/.env | awk -F'=' '{print "MICROSOFT_REDIRECT_URI length:", length($2)}'
 
           echo "📋 Variables OAuth chargées dans le conteneur (valeurs masquées):"
-          docker compose exec -T epitech-api printenv | grep -E "REDIRECT_URI" | sed 's/=.*/=<value present>/' || true
+          docker compose -f docker-compose.prod.yml exec -T backend printenv | grep -E "REDIRECT_URI" | sed 's/=.*/=<value present>/' || true
 
           echo "✅ Déploiement terminé"
-          docker compose ps
+          docker compose -f docker-compose.prod.yml ps
 

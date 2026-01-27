@@ -3,9 +3,7 @@ version: '3.8'
 services:
   # Frontend React buildé pour production servi par Nginx
   frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile.prod
+    image: epitech-app:latest
     container_name: epitech-frontend-prod
     ports:
       - "8084:80"
@@ -21,18 +19,16 @@ services:
 
   # Backend Node.js en mode production
   backend:
-    build:
-      context: ./server
-      dockerfile: Dockerfile.prod
+    image: epitech-api:latest
     container_name: epitech-backend-prod
     ports:
-      - "3002:3001"
+      - "3002:3002"
     restart: unless-stopped
     environment:
       - NODE_ENV=production
-      - PORT=3001
+      - PORT=3002
     env_file:
-      - ./server/.env.production
+      - ./server/.env
     networks:
       - epitech-network
     depends_on:
@@ -40,11 +36,11 @@ services:
       - redis
       - minio
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/api/health"]
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3002/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"]
       interval: 30s
-      timeout: 3s
+      timeout: 10s
       retries: 3
-      start_period: 10s
+      start_period: 30s
 
   # MongoDB
   mongodb:
