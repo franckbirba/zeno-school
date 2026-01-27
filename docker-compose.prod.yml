@@ -11,7 +11,7 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-admin_password}
       MONGO_INITDB_DATABASE: epitech_school
     volumes:
-      - mongodb_data_prod:/data/db
+      - mongodb_data:/data/db
       - ./backups:/backups
     networks:
       - epitech-network
@@ -29,7 +29,7 @@ services:
     restart: unless-stopped
     command: redis-server --requirepass ${REDIS_PASSWORD:-redis_password}
     volumes:
-      - redis_data_prod:/data
+      - redis_data:/data
     networks:
       - epitech-network
     healthcheck:
@@ -50,7 +50,7 @@ services:
       POSTGRES_PASSWORD: ${DOCUSEAL_DB_PASSWORD:-docuseal_password}
       POSTGRES_DB: docuseal
     volumes:
-      - postgres_data_prod:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - epitech-network
     healthcheck:
@@ -71,7 +71,7 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
     volumes:
-      - minio_data_prod:/data
+      - minio_data:/data
     networks:
       - epitech-network
     command: server /data --console-address ":9001"
@@ -103,7 +103,7 @@ services:
       SMTP_FROM: ${SMTP_FROM:-noreply@epitech.local}
       STORAGE: local
     volumes:
-      - docuseal_data_prod:/data
+      - docuseal_data:/data
     networks:
       - epitech-network
     depends_on:
@@ -128,7 +128,7 @@ services:
       DOCUSEAL_ADMIN_PASSWORD: ${DOCUSEAL_ADMIN_PASSWORD:-Admin123!}
       VITE_APP_URL: http://epitech-app:80
     volumes:
-      - docuseal_data_prod:/data
+      - docuseal_data:/data
       - ./docker/docuseal-init.sh:/docuseal-init.sh:ro
     networks:
       - epitech-network
@@ -197,13 +197,13 @@ networks:
     driver: bridge
 
 volumes:
-  mongodb_data_prod:
+  mongodb_data:
     driver: local
-  postgres_data_prod:
+  postgres_data:
     driver: local
-  redis_data_prod:
+  redis_data:
     driver: local
-  minio_data_prod:
+  minio_data:
     driver: local
-  docuseal_data_prod:
+  docuseal_data:
     driver: local
