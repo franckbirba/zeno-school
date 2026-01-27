@@ -138,9 +138,7 @@ jobs:
           echo "📋 Variables OAuth chargées dans le conteneur (valeurs masquées):"
           docker compose -f docker-compose.prod.yml exec -T backend printenv | grep -E "REDIRECT_URI" | sed 's/=.*/=<value present>/' || true
 
-          echo "🔧 Mise à jour de la configuration nginx..."
-          sudo cp nginx-epitech.conf /etc/nginx/sites-available/zeno.epitools.bj
-          sudo systemctl reload nginx
+          echo "✅ Backend démarré et accessible"
 
           echo "✅ Déploiement terminé"
           docker compose -f docker-compose.prod.yml ps

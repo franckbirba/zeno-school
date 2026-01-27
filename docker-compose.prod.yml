@@ -6,7 +6,7 @@ services:
     image: epitech-app:latest
     container_name: epitech-frontend-prod
     ports:
-      - "8084:80"
+      - "127.0.0.1:8084:80"
     restart: unless-stopped
     networks:
       - epitech-network
@@ -22,7 +22,7 @@ services:
     image: epitech-api:latest
     container_name: epitech-backend-prod
     ports:
-      - "3002:3001"
+      - "127.0.0.1:3002:3001"
     restart: unless-stopped
     environment:
       - NODE_ENV=production
