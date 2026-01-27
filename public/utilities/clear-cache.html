@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear Epitech App Cache</title>
+    <style>
+        body { font-family: system-ui; padding: 20px; max-width: 800px; margin: 0 auto; }
+        button { padding: 10px 20px; margin: 10px 0; cursor: pointer; background: #4F46E5; color: white; border: none; border-radius: 8px; font-size: 16px; }
+        button:hover { background: #4338CA; }
+        .warning { background: #FEF3C7; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #F59E0B; }
+        .info { background: #DBEAFE; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #3B82F6; }
+        pre { background: #F3F4F6; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        .success { color: #10B981; font-weight: bold; }
+        .data-section { margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>🧹 Epitech App - Clear Cache Utility</h1>
+
+    <div class="warning">
+        <strong>⚠️ Warning:</strong> This will clear all locally cached data including Zustand stores. You'll need to re-login after clearing.
+    </div>
+
+    <div class="data-section">
+        <h2>Current LocalStorage Keys:</h2>
+        <div id="keys"></div>
+    </div>
+
+    <button onclick="showCachedData()">📊 Show Cached Data</button>
+    <button onclick="clearAll()">🗑️ Clear All Cache</button>
+    <button onclick="clearOnlyAppStore()">🎯 Clear Only appStore</button>
+
+    <div id="output"></div>
+
+    <script>
+        function showKeys() {
+            const keys = Object.keys(localStorage);
+            const epitechKeys = keys.filter(k => k.toLowerCase().includes('epitech'));
+            document.getElementById('keys').innerHTML = `
+                <pre>All Keys (${keys.length} total):\n${keys.join('\n')}\n\nEpitech-related (${epitechKeys.length}):\n${epitechKeys.join('\n')}</pre>
+            `;
+        }
+
+        function showCachedData() {
+            const output = document.getElementById('output');
+            let html = '<div class="info"><h3>📦 Cached Data Analysis</h3>';
+
+            // Check Zustand stores
+            const stores = [
+                'epitech-app-storage',
+                'epitech-api-storage',
+                'epitech-auth-storage',
+                'epitech-admissions-storage',
+                'epitech_settings',
+                'epitech_users'
+            ];
+
+            stores.forEach(storeName => {
+                const data = localStorage.getItem(storeName);
+                if (data) {
+                    try {
+                        const parsed = JSON.parse(data);
+                        const state = parsed.state || parsed;
+
+                        html += `<h4>${storeName}</h4><pre>`;
+
+                        // Count arrays
+                        Object.keys(state).forEach(key => {
+                            if (Array.isArray(state[key])) {
+                                html += `${key}: ${state[key].length} items\n`;
+                            }
+                        });
+                        html += '</pre>';
+                    } catch (e) {
+                        html += `<p>⚠️ ${storeName}: Could not parse</p>`;
+                    }
+                } else {
+                    html += `<p>❌ ${storeName}: Not found</p>`;
+                }
+            });
+
+            html += '</div>';
+            output.innerHTML = html;
+        }
+
+        function clearAll() {
+            if (!confirm('Are you sure you want to clear ALL localStorage? You will need to re-login.')) {
+                return;
+            }
+
+            const before = localStorage.length;
+            localStorage.clear();
+            const after = localStorage.length;
+
+            document.getElementById('output').innerHTML = `
+                <div class="info">
+                    <p class="success">✅ Cleared all localStorage!</p>
+                    <p>Removed ${before} items, ${after} remaining</p>
+                    <p><strong>Next steps:</strong></p>
+                    <ol>
+                        <li>Close this tab</li>
+                        <li>Hard refresh your app (Cmd+Shift+R or Ctrl+Shift+R)</li>
+                        <li>Re-login to the application</li>
+                    </ol>
+                </div>
+            `;
+            showKeys();
+        }
+
+        function clearOnlyAppStore() {
+            const stores = [
+                'epitech-app-storage',
+                'epitech-api-storage',
+                'epitech-admissions-storage'
+            ];
+
+            stores.forEach(store => {
+                localStorage.removeItem(store);
+            });
+
+            document.getElementById('output').innerHTML = `
+                <div class="info">
+                    <p class="success">✅ Cleared Zustand stores!</p>
+                    <p>Removed: ${stores.join(', ')}</p>
+                    <p><strong>Next step:</strong> Hard refresh your app (Cmd+Shift+R)</p>
+                </div>
+            `;
+            showKeys();
+        }
+
+        // Show keys on load
+        showKeys();
+    </script>
+</body>
+</html>
