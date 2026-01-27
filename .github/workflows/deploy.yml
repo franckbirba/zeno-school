@@ -67,7 +67,7 @@ jobs:
         host: ${{ secrets.VPS_HOST }}
         username: ${{ secrets.VPS_USERNAME }}
         key: ${{ secrets.VPS_SSH_KEY }}
-        source: "app.tar.gz,docker-compose.prod.yml,.env"
+        source: "app.tar.gz,docker-compose.prod.yml,.env,docker/nginx/nginx-epitech.conf"
         target: "/apps/Zeno/Zeno/"
 
     - name: Copy server .env file
@@ -137,6 +137,10 @@ jobs:
 
           echo "📋 Variables OAuth chargées dans le conteneur (valeurs masquées):"
           docker compose -f docker-compose.prod.yml exec -T backend printenv | grep -E "REDIRECT_URI" | sed 's/=.*/=<value present>/' || true
+
+          echo "🔧 Mise à jour de la configuration nginx..."
+          sudo cp docker/nginx/nginx-epitech.conf /etc/nginx/sites-available/zeno.epitools.bj
+          sudo systemctl reload nginx
 
           echo "✅ Déploiement terminé"
           docker compose -f docker-compose.prod.yml ps
