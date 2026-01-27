@@ -87,7 +87,7 @@ services:
     container_name: epitech-docuseal-prod
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3001:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       DATABASE_URL: postgresql://docuseal:${DOCUSEAL_DB_PASSWORD:-docuseal_password}@postgres:5432/docuseal
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_password}@redis:6379/0
