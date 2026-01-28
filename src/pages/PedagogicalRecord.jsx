@@ -15,7 +15,16 @@ import {
   Eye,
   Award,
   TrendingUp,
-  BarChart3
+  BarChart3,
+  ClipboardCheck,
+  Scale,
+  Play,
+  Pause,
+  Timer,
+  Gavel,
+  AlertOctagon,
+  Send,
+  History
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { getApiUrl } from '../config/api';
@@ -63,6 +72,30 @@ const TRACKING_TYPES = [
   { id: 'workshop', label: 'Atelier' },
   { id: 'other', label: 'Autre' },
 ];
+
+const TIG_STATUS = {
+  assigned: { label: 'Assigné', color: 'bg-blue-100 text-blue-700' },
+  in_progress: { label: 'En cours', color: 'bg-amber-100 text-amber-700' },
+  completed: { label: 'Terminé', color: 'bg-green-100 text-green-700' },
+  cancelled: { label: 'Annulé', color: 'bg-gray-100 text-gray-700' },
+};
+
+const COUNCIL_DECISIONS = {
+  // Conseil de classe
+  pass: { label: 'Passage', color: 'bg-green-100 text-green-700', icon: CheckCircle },
+  repeat: { label: 'Redoublement', color: 'bg-red-100 text-red-700', icon: History },
+  conditional_pass: { label: 'Passage conditionnel', color: 'bg-amber-100 text-amber-700', icon: AlertCircle },
+  honors: { label: 'Félicitations', color: 'bg-purple-100 text-purple-700', icon: Award },
+  warning_academic: { label: 'Avertissement travail', color: 'bg-orange-100 text-orange-700', icon: AlertTriangle },
+  // Conseil de discipline
+  no_action: { label: 'Sans suite', color: 'bg-gray-100 text-gray-700', icon: CheckCircle },
+  warning: { label: 'Avertissement', color: 'bg-amber-100 text-amber-700', icon: AlertTriangle },
+  blame: { label: 'Blâme', color: 'bg-orange-100 text-orange-700', icon: AlertOctagon },
+  temporary_exclusion: { label: 'Exclusion temporaire', color: 'bg-red-100 text-red-700', icon: Clock },
+  definitive_exclusion: { label: 'Exclusion définitive', color: 'bg-red-200 text-red-800', icon: UserX },
+  tig: { label: 'TIG', color: 'bg-blue-100 text-blue-700', icon: ClipboardCheck },
+  other: { label: 'Autre', color: 'bg-gray-100 text-gray-700', icon: FileText },
+};
 
 function AddCommentModal({ isOpen, onClose, onAdd, studentId }) {
   const { user } = useAuthStore();
@@ -700,6 +733,233 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
   );
 }
 
+function AddTIGModal({ isOpen, onClose, onAdd, tigTypes }) {
+  const { user } = useAuthStore();
+  const [formData, setFormData] = useState({
+    reason: '',
+    hoursRequired: 2,
+    tigType: '',
+    deadline: '',
+    notes: '',
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await onAdd({
+      ...formData,
+      hoursRequired: parseInt(formData.hoursRequired),
+      assignedBy: user?.name || user?.email,
+      assignedById: user?.id,
+    });
+    setFormData({
+      reason: '',
+      hoursRequired: 2,
+      tigType: '',
+      deadline: '',
+      notes: '',
+    });
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold text-gray-900">Assigner un TIG</h3>
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
+            <X size={20} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Motif *</label>
+            <input
+              type="text"
+              value={formData.reason}
+              onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
+              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              placeholder="Ex: Retards répétés en cours"
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Type de TIG</label>
+              <select
+                value={formData.tigType}
+                onChange={(e) => setFormData({ ...formData, tigType: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              >
+                <option value="">Sélectionner un type</option>
+                {tigTypes?.map(type => (
+                  <option key={type.id} value={type.id}>{type.label}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Heures requises *</label>
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={formData.hoursRequired}
+                onChange={(e) => setFormData({ ...formData, hoursRequired: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Date limite</label>
+            <input
+              type="date"
+              value={formData.deadline}
+              onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
+              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+            <textarea
+              value={formData.notes}
+              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              rows="3"
+              placeholder="Instructions ou détails supplémentaires..."
+            />
+          </div>
+
+          <div className="flex gap-3 justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
+            >
+              Assigner le TIG
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function AddActivityModal({ isOpen, onClose, onAdd, tig }) {
+  const { user } = useAuthStore();
+  const [formData, setFormData] = useState({
+    date: new Date().toISOString().split('T')[0],
+    hoursWorked: 1,
+    description: '',
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await onAdd({
+      ...formData,
+      hoursWorked: parseFloat(formData.hoursWorked),
+      supervisor: user?.name || user?.email,
+      supervisorId: user?.id,
+    });
+    setFormData({
+      date: new Date().toISOString().split('T')[0],
+      hoursWorked: 1,
+      description: '',
+    });
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  const remainingHours = (tig?.hoursRequired || 0) - (tig?.hoursCompleted || 0);
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-2xl p-6 max-w-lg w-full mx-4">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl font-bold text-gray-900">Enregistrer une activité TIG</h3>
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="bg-blue-50 rounded-xl p-4 mb-4">
+          <p className="text-sm text-blue-800">
+            <strong>Heures restantes:</strong> {remainingHours}h sur {tig?.hoursRequired}h
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
+              <input
+                type="date"
+                value={formData.date}
+                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Heures effectuées *</label>
+              <input
+                type="number"
+                min="0.5"
+                max={remainingHours}
+                step="0.5"
+                value={formData.hoursWorked}
+                onChange={(e) => setFormData({ ...formData, hoursWorked: e.target.value })}
+                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Description de l'activité *</label>
+            <textarea
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              rows="3"
+              placeholder="Tâches effectuées..."
+              required
+            />
+          </div>
+
+          <div className="flex gap-3 justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors"
+            >
+              Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function PedagogicalRecord({ studentId, studentName }) {
   const [record, setRecord] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -709,14 +969,31 @@ export default function PedagogicalRecord({ studentId, studentName }) {
   const [showAddConvocation, setShowAddConvocation] = useState(false);
   const [showAddAlert, setShowAddAlert] = useState(false);
   const [showAddTracking, setShowAddTracking] = useState(false);
+  const [showAddTIG, setShowAddTIG] = useState(false);
+  const [showAddActivity, setShowAddActivity] = useState(false);
+  const [selectedTIG, setSelectedTIG] = useState(null);
   const [grades, setGrades] = useState([]);
+  const [tigTypes, setTigTypes] = useState([]);
 
   useEffect(() => {
     if (studentId) {
       fetchRecord();
       fetchGrades();
     }
+    fetchTigTypes();
   }, [studentId]);
+
+  const fetchTigTypes = async () => {
+    try {
+      const response = await fetch(`${getApiUrl()}/settings`);
+      if (response.ok) {
+        const data = await response.json();
+        setTigTypes(data.settings?.tigTypes || []);
+      }
+    } catch (error) {
+      console.error('Error fetching TIG types:', error);
+    }
+  };
 
   const fetchGrades = async () => {
     try {
@@ -856,6 +1133,71 @@ export default function PedagogicalRecord({ studentId, studentName }) {
     }
   };
 
+  const handleAddTIG = async (tigData) => {
+    try {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/tig`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(tigData),
+      });
+
+      if (response.ok) {
+        await fetchRecord();
+      }
+    } catch (error) {
+      console.error('Error adding TIG:', error);
+    }
+  };
+
+  const handleAddActivity = async (activityData) => {
+    if (!selectedTIG) return;
+    try {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/tig/${selectedTIG._id}/activity`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(activityData),
+      });
+
+      if (response.ok) {
+        await fetchRecord();
+        setSelectedTIG(null);
+      }
+    } catch (error) {
+      console.error('Error adding activity:', error);
+    }
+  };
+
+  const handleCompleteTIG = async (tigId) => {
+    try {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/tig/${tigId}/complete`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (response.ok) {
+        await fetchRecord();
+      }
+    } catch (error) {
+      console.error('Error completing TIG:', error);
+    }
+  };
+
+  const handleStartTIG = async (tigId) => {
+    try {
+      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/tig/${tigId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'in_progress' }),
+      });
+
+      if (response.ok) {
+        await fetchRecord();
+      }
+    } catch (error) {
+      console.error('Error starting TIG:', error);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -868,6 +1210,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
     { id: 'grades', label: 'Notes', icon: Award },
     { id: 'comments', label: 'Commentaires', icon: MessageSquare, count: record?.comments?.length || 0 },
     { id: 'sanctions', label: 'Sanctions', icon: UserX, count: record?.sanctions?.length || 0 },
+    { id: 'tig', label: 'TIG', icon: ClipboardCheck, count: record?.tig?.filter(t => t.status !== 'completed' && t.status !== 'cancelled').length || 0 },
+    { id: 'decisions', label: 'Décisions Conseil', icon: Scale, count: record?.councilDecisions?.length || 0 },
     { id: 'convocations', label: 'Convocations', icon: Calendar, count: record?.convocations?.length || 0 },
     { id: 'alerts', label: 'Alertes', icon: AlertTriangle, count: record?.alerts?.filter(a => a.status !== 'resolved').length || 0 },
     { id: 'tracking', label: 'Suivi', icon: Users, count: record?.tracking?.length || 0 },
@@ -1387,6 +1731,309 @@ export default function PedagogicalRecord({ studentId, studentName }) {
             )}
           </div>
         )}
+
+        {/* TIG Tab */}
+        {activeTab === 'tig' && (
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-bold text-gray-900">Travaux d'Intérêt Général</h3>
+              <button
+                onClick={() => setShowAddTIG(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
+              >
+                <Plus size={18} />
+                Assigner un TIG
+              </button>
+            </div>
+
+            {/* TIG Stats */}
+            {record?.tig?.length > 0 && (
+              <div className="grid grid-cols-4 gap-4 mb-6">
+                <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
+                  <p className="text-sm font-medium text-blue-800">Total TIG</p>
+                  <p className="text-2xl font-bold text-blue-600">{record.tig.length}</p>
+                </div>
+                <div className="bg-amber-50 rounded-xl p-4 border border-amber-200">
+                  <p className="text-sm font-medium text-amber-800">En cours</p>
+                  <p className="text-2xl font-bold text-amber-600">
+                    {record.tig.filter(t => t.status === 'in_progress' || t.status === 'assigned').length}
+                  </p>
+                </div>
+                <div className="bg-green-50 rounded-xl p-4 border border-green-200">
+                  <p className="text-sm font-medium text-green-800">Terminés</p>
+                  <p className="text-2xl font-bold text-green-600">
+                    {record.tig.filter(t => t.status === 'completed').length}
+                  </p>
+                </div>
+                <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
+                  <p className="text-sm font-medium text-purple-800">Heures totales</p>
+                  <p className="text-2xl font-bold text-purple-600">
+                    {record.tig.reduce((acc, t) => acc + (t.hoursCompleted || 0), 0)}h
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {record?.tig?.length === 0 ? (
+              <div className="text-center py-12">
+                <ClipboardCheck size={48} className="mx-auto mb-4 text-gray-300" />
+                <p className="text-gray-500">Aucun TIG assigné</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {record?.tig?.map((tig, index) => {
+                  const status = TIG_STATUS[tig.status] || TIG_STATUS.assigned;
+                  const progress = tig.hoursRequired ? Math.round((tig.hoursCompleted / tig.hoursRequired) * 100) : 0;
+                  const tigType = tigTypes.find(t => t.id === tig.tigType);
+
+                  return (
+                    <div key={index} className="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-all">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${status.color}`}>
+                              {status.label}
+                            </span>
+                            {tigType && (
+                              <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded-lg text-xs">
+                                {tigType.label}
+                              </span>
+                            )}
+                            {tig.deadline && (
+                              <span className="text-xs text-gray-500 flex items-center gap-1">
+                                <Clock size={12} />
+                                Échéance: {new Date(tig.deadline).toLocaleDateString('fr-FR')}
+                              </span>
+                            )}
+                          </div>
+                          <h4 className="font-bold text-gray-900 mb-1">{tig.reason}</h4>
+                          {tig.notes && (
+                            <p className="text-sm text-gray-600 mb-2">{tig.notes}</p>
+                          )}
+                        </div>
+                        <div className="flex gap-2">
+                          {tig.status === 'assigned' && (
+                            <button
+                              onClick={() => handleStartTIG(tig._id)}
+                              className="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 text-xs font-medium flex items-center gap-1"
+                            >
+                              <Play size={12} />
+                              Démarrer
+                            </button>
+                          )}
+                          {(tig.status === 'assigned' || tig.status === 'in_progress') && (
+                            <button
+                              onClick={() => {
+                                setSelectedTIG(tig);
+                                setShowAddActivity(true);
+                              }}
+                              className="px-3 py-1 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 text-xs font-medium flex items-center gap-1"
+                            >
+                              <Plus size={12} />
+                              Activité
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Progress Bar */}
+                      <div className="mb-3">
+                        <div className="flex items-center justify-between text-xs mb-1">
+                          <span className="text-gray-600">Progression</span>
+                          <span className="font-medium text-gray-900">
+                            {tig.hoursCompleted || 0}h / {tig.hoursRequired}h ({progress}%)
+                          </span>
+                        </div>
+                        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full transition-all ${
+                              progress >= 100 ? 'bg-green-500' : progress > 50 ? 'bg-blue-500' : 'bg-amber-500'
+                            }`}
+                            style={{ width: `${Math.min(progress, 100)}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Activities List */}
+                      {tig.activities && tig.activities.length > 0 && (
+                        <div className="bg-gray-50 rounded-lg p-3 mt-3">
+                          <p className="text-xs font-semibold text-gray-700 mb-2 flex items-center gap-1">
+                            <Timer size={14} />
+                            Activités ({tig.activities.length})
+                          </p>
+                          <div className="space-y-2">
+                            {tig.activities.slice(-3).map((activity, actIndex) => (
+                              <div key={actIndex} className="flex items-center justify-between text-xs bg-white rounded-lg p-2">
+                                <div className="flex items-center gap-2">
+                                  {activity.validated ? (
+                                    <CheckCircle size={14} className="text-green-600" />
+                                  ) : (
+                                    <Clock size={14} className="text-amber-600" />
+                                  )}
+                                  <span className="text-gray-700">{activity.description}</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-gray-500">
+                                  <span>{activity.hoursWorked}h</span>
+                                  <span>•</span>
+                                  <span>{new Date(activity.date).toLocaleDateString('fr-FR')}</span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Complete Button */}
+                      {tig.status === 'in_progress' && progress >= 100 && (
+                        <div className="mt-3 pt-3 border-t border-gray-200">
+                          <button
+                            onClick={() => handleCompleteTIG(tig._id)}
+                            className="w-full px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                          >
+                            <CheckCircle size={18} />
+                            Marquer comme terminé
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-4 text-xs text-gray-500 mt-3">
+                        <span>Assigné par {tig.assignedBy}</span>
+                        <span>•</span>
+                        <span>{new Date(tig.createdAt).toLocaleDateString('fr-FR')}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Décisions Conseil Tab */}
+        {activeTab === 'decisions' && (
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-bold text-gray-900">Décisions des Conseils</h3>
+            </div>
+
+            {record?.councilDecisions?.length === 0 ? (
+              <div className="text-center py-12">
+                <Scale size={48} className="mx-auto mb-4 text-gray-300" />
+                <p className="text-gray-500">Aucune décision de conseil</p>
+                <p className="text-xs text-gray-400 mt-2">
+                  Les décisions apparaîtront ici après les conseils de classe ou de discipline
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {record?.councilDecisions?.map((decision, index) => {
+                  const decisionInfo = COUNCIL_DECISIONS[decision.decision] || COUNCIL_DECISIONS.other;
+                  const DecisionIcon = decisionInfo.icon;
+                  const isClassCouncil = decision.councilType === 'class_council';
+
+                  return (
+                    <div key={index} className={`border rounded-xl p-4 hover:shadow-md transition-all ${
+                      isClassCouncil ? 'border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50' : 'border-red-200 bg-gradient-to-r from-red-50 to-orange-50'
+                    }`}>
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-start gap-3 flex-1">
+                          <div className={`p-2 rounded-lg ${isClassCouncil ? 'bg-blue-100' : 'bg-red-100'}`}>
+                            {isClassCouncil ? <Users size={20} className="text-blue-600" /> : <Gavel size={20} className="text-red-600" />}
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <h4 className="font-bold text-gray-900">
+                                {isClassCouncil ? 'Conseil de Classe' : 'Conseil de Discipline'}
+                              </h4>
+                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${decisionInfo.color}`}>
+                                <DecisionIcon size={12} className="inline mr-1" />
+                                {decisionInfo.label}
+                              </span>
+                              {decision.sessionCode && (
+                                <span className="text-xs text-gray-500">{decision.sessionCode}</span>
+                              )}
+                            </div>
+
+                            {decision.details && (
+                              <p className="text-sm text-gray-700 mb-2">{decision.details}</p>
+                            )}
+
+                            {decision.conditions && decision.conditions.length > 0 && (
+                              <div className="bg-amber-50 rounded-lg p-3 mb-2">
+                                <p className="text-xs font-semibold text-amber-800 mb-1">Conditions:</p>
+                                <ul className="list-disc list-inside text-xs text-amber-700">
+                                  {decision.conditions.map((cond, i) => (
+                                    <li key={i}>{cond}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {decision.duration && (
+                              <p className="text-sm text-gray-600 mb-2">
+                                <strong>Durée:</strong> {decision.duration}
+                              </p>
+                            )}
+
+                            {decision.votingResult && (
+                              <div className="flex items-center gap-4 text-xs mb-2">
+                                <span className="text-green-700">Pour: {decision.votingResult.for}</span>
+                                <span className="text-red-700">Contre: {decision.votingResult.against}</span>
+                                <span className="text-gray-500">Abstentions: {decision.votingResult.abstain}</span>
+                              </div>
+                            )}
+
+                            {/* Appeal Status */}
+                            {decision.appeal?.requested && (
+                              <div className={`rounded-lg p-3 mt-2 ${
+                                decision.appeal.status === 'pending' ? 'bg-amber-50 border border-amber-200' :
+                                decision.appeal.status === 'accepted' ? 'bg-green-50 border border-green-200' :
+                                'bg-gray-50 border border-gray-200'
+                              }`}>
+                                <p className="text-xs font-semibold text-gray-800 mb-1 flex items-center gap-1">
+                                  <AlertCircle size={14} />
+                                  Appel {decision.appeal.status === 'pending' ? 'en cours' : decision.appeal.status === 'accepted' ? 'accepté' : 'rejeté'}
+                                </p>
+                                {decision.appeal.reason && (
+                                  <p className="text-xs text-gray-600">{decision.appeal.reason}</p>
+                                )}
+                                {decision.appeal.outcome && (
+                                  <p className="text-xs text-gray-700 mt-1"><strong>Résultat:</strong> {decision.appeal.outcome}</p>
+                                )}
+                              </div>
+                            )}
+
+                            {/* Notification Status */}
+                            <div className="flex items-center gap-4 mt-3">
+                              <span className={`text-xs flex items-center gap-1 ${decision.notifiedStudent ? 'text-green-600' : 'text-gray-400'}`}>
+                                {decision.notifiedStudent ? <CheckCircle size={12} /> : <Clock size={12} />}
+                                Étudiant {decision.notifiedStudent ? 'notifié' : 'non notifié'}
+                              </span>
+                              <span className={`text-xs flex items-center gap-1 ${decision.notifiedParents ? 'text-green-600' : 'text-gray-400'}`}>
+                                {decision.notifiedParents ? <CheckCircle size={12} /> : <Clock size={12} />}
+                                Parents {decision.notifiedParents ? 'notifiés' : 'non notifiés'}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-4 text-xs text-gray-500 mt-3">
+                              <span className="flex items-center gap-1">
+                                <Calendar size={12} />
+                                {new Date(decision.sessionDate || decision.createdAt).toLocaleDateString('fr-FR')}
+                              </span>
+                              {decision.decidedBy && decision.decidedBy.length > 0 && (
+                                <span>Membres: {decision.decidedBy.join(', ')}</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Modals */}
@@ -1415,6 +2062,21 @@ export default function PedagogicalRecord({ studentId, studentName }) {
         isOpen={showAddTracking}
         onClose={() => setShowAddTracking(false)}
         onAdd={handleAddTracking}
+      />
+      <AddTIGModal
+        isOpen={showAddTIG}
+        onClose={() => setShowAddTIG(false)}
+        onAdd={handleAddTIG}
+        tigTypes={tigTypes}
+      />
+      <AddActivityModal
+        isOpen={showAddActivity}
+        onClose={() => {
+          setShowAddActivity(false);
+          setSelectedTIG(null);
+        }}
+        onAdd={handleAddActivity}
+        tig={selectedTIG}
       />
     </div>
   );

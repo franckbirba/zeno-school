@@ -175,6 +175,117 @@ const pedagogicalRecordSchema = new mongoose.Schema({
     authorId: String,
   }],
 
+  // TIG - Travaux d'Intérêt Général
+  tig: [{
+    reason: {
+      type: String,
+      required: true,
+    },
+    sanctionId: mongoose.Schema.Types.ObjectId, // Lien vers la sanction originale
+    hoursRequired: {
+      type: Number,
+      required: true,
+    },
+    hoursCompleted: {
+      type: Number,
+      default: 0,
+    },
+    status: {
+      type: String,
+      enum: ['assigned', 'in_progress', 'completed', 'cancelled'],
+      default: 'assigned',
+    },
+    tigType: String, // Type configurable via AppSettings
+    assignedBy: {
+      type: String,
+      required: true,
+    },
+    assignedById: String,
+    startDate: Date,
+    deadline: Date,
+    activities: [{
+      date: {
+        type: Date,
+        default: Date.now,
+      },
+      hoursWorked: {
+        type: Number,
+        required: true,
+      },
+      description: String,
+      supervisor: String,
+      supervisorId: String,
+      validated: {
+        type: Boolean,
+        default: false,
+      },
+    }],
+    completedAt: Date,
+    notes: String,
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
+  }],
+
+  // Décisions de conseil (classe ou discipline)
+  councilDecisions: [{
+    councilType: {
+      type: String,
+      enum: ['class_council', 'disciplinary_council'],
+      required: true,
+    },
+    sessionId: mongoose.Schema.Types.ObjectId, // Ref vers ClassCouncil ou DisciplinaryCouncil
+    sessionCode: String,
+    sessionDate: Date,
+    decision: {
+      type: String,
+      enum: [
+        // Conseil de classe
+        'pass', 'repeat', 'conditional_pass', 'honors', 'warning_academic',
+        // Conseil de discipline
+        'no_action', 'warning', 'blame', 'temporary_exclusion',
+        'definitive_exclusion', 'tig', 'other'
+      ],
+      required: true,
+    },
+    details: String,
+    conditions: [String], // Conditions pour conditional_pass
+    duration: String, // Pour exclusions temporaires
+    comments: String,
+    decidedBy: [String],
+    votingResult: {
+      for: Number,
+      against: Number,
+      abstain: Number,
+    },
+    notifiedStudent: {
+      type: Boolean,
+      default: false,
+    },
+    notifiedParents: {
+      type: Boolean,
+      default: false,
+    },
+    appeal: {
+      requested: {
+        type: Boolean,
+        default: false,
+      },
+      date: Date,
+      reason: String,
+      status: {
+        type: String,
+        enum: ['pending', 'accepted', 'rejected'],
+      },
+      outcome: String,
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
+  }],
+
   // Recommandations et plan d'accompagnement
   recommendations: {
     academic: [String],
@@ -195,6 +306,9 @@ pedagogicalRecordSchema.index({ studentId: 1 });
 pedagogicalRecordSchema.index({ 'sanctions.status': 1 });
 pedagogicalRecordSchema.index({ 'convocations.status': 1 });
 pedagogicalRecordSchema.index({ 'alerts.status': 1 });
+pedagogicalRecordSchema.index({ 'tig.status': 1 });
+pedagogicalRecordSchema.index({ 'councilDecisions.councilType': 1 });
+pedagogicalRecordSchema.index({ 'councilDecisions.sessionId': 1 });
 
 const PedagogicalRecord = mongoose.model('PedagogicalRecord', pedagogicalRecordSchema);
 

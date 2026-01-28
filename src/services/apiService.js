@@ -565,6 +565,335 @@ class ApiService {
       body: JSON.stringify(document),
     });
   }
+
+  // Rooms
+  async getRooms(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/rooms${query ? `?${query}` : ''}`);
+  }
+
+  async getRoom(id) {
+    return this.request(`/rooms/${id}`);
+  }
+
+  async createRoom(data) {
+    return this.request('/rooms', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateRoom(id, data) {
+    return this.request(`/rooms/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteRoom(id) {
+    return this.request(`/rooms/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async checkRoomAvailability(params) {
+    // Support both object and individual parameters
+    const data = typeof params === 'object'
+      ? params
+      : { roomId: params, date: arguments[1], startTime: arguments[2], endTime: arguments[3] };
+    return this.request('/rooms/availability/check', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async searchAvailableRooms(params) {
+    return this.request('/rooms/availability/search', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    });
+  }
+
+  async getRoomAvailableSlots(roomId, date, duration) {
+    return this.request('/rooms/availability/slots', {
+      method: 'POST',
+      body: JSON.stringify({ roomId, date, duration }),
+    });
+  }
+
+  async suggestRoomAlternatives(params) {
+    return this.request('/rooms/availability/suggest', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    });
+  }
+
+  // Room Bookings
+  async getRoomBookings(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/rooms/bookings${query ? `?${query}` : ''}`);
+  }
+
+  async createRoomBooking(data) {
+    return this.request('/rooms/bookings', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateRoomBooking(id, data) {
+    return this.request(`/rooms/bookings/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async cancelRoomBooking(id, reason) {
+    return this.request(`/rooms/bookings/${id}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ reason }),
+    });
+  }
+
+  // Inventory
+  async getInventory(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/inventory${query ? `?${query}` : ''}`);
+  }
+
+  async getInventoryStats() {
+    return this.request('/inventory/stats');
+  }
+
+  async getInventoryItem(id) {
+    return this.request(`/inventory/${id}`);
+  }
+
+  async getInventoryByRoom(roomId) {
+    return this.request(`/inventory/by-room/${roomId}`);
+  }
+
+  async getInventoryCategories() {
+    return this.request('/inventory/categories');
+  }
+
+  async getAvailableEquipmentForRoom(roomId = null) {
+    const params = roomId ? `?roomId=${roomId}` : '';
+    return this.request(`/inventory/available-for-room${params}`);
+  }
+
+  async createInventoryItem(data) {
+    return this.request('/inventory', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateInventoryItem(id, data) {
+    return this.request(`/inventory/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateInventoryStatus(id, data) {
+    return this.request(`/inventory/${id}/status`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteInventoryItem(id) {
+    return this.request(`/inventory/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async recordMaintenance(id, data) {
+    return this.request(`/inventory/${id}/maintenance`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async assignEquipmentToRoom(id, data) {
+    return this.request(`/inventory/${id}/assign-room`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async unassignEquipmentFromRoom(id, data) {
+    return this.request(`/inventory/${id}/unassign-room`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async bulkAssignEquipment(data) {
+    return this.request('/inventory/bulk-assign', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  // Settings
+  async getSettings() {
+    return this.request('/settings');
+  }
+
+  async updateSettings(data) {
+    return this.request('/settings', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  // TIG (Travaux d'Intérêt Général)
+  async getPendingTIGs() {
+    return this.request('/pedagogical-records/tig/pending');
+  }
+
+  async createTIG(studentId, tigData) {
+    return this.request(`/pedagogical-records/${studentId}/tig`, {
+      method: 'POST',
+      body: JSON.stringify(tigData),
+    });
+  }
+
+  async updateTIG(studentId, tigId, data) {
+    return this.request(`/pedagogical-records/${studentId}/tig/${tigId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async addTIGActivity(studentId, tigId, activityData) {
+    return this.request(`/pedagogical-records/${studentId}/tig/${tigId}/activity`, {
+      method: 'POST',
+      body: JSON.stringify(activityData),
+    });
+  }
+
+  async completeTIG(studentId, tigId) {
+    return this.request(`/pedagogical-records/${studentId}/tig/${tigId}/complete`, {
+      method: 'PUT',
+    });
+  }
+
+  // Class Councils
+  async getClassCouncils(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/class-councils${query ? `?${query}` : ''}`);
+  }
+
+  async getClassCouncil(id) {
+    return this.request(`/class-councils/${id}`);
+  }
+
+  async createClassCouncil(data) {
+    return this.request('/class-councils', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async startClassCouncil(id) {
+    return this.request(`/class-councils/${id}/start`, {
+      method: 'PUT',
+    });
+  }
+
+  async recordClassCouncilDecision(councilId, studentId, decisionData) {
+    return this.request(`/class-councils/${councilId}/case/${studentId}`, {
+      method: 'PUT',
+      body: JSON.stringify(decisionData),
+    });
+  }
+
+  async completeClassCouncil(id, minutesData) {
+    return this.request(`/class-councils/${id}/complete`, {
+      method: 'PUT',
+      body: JSON.stringify(minutesData),
+    });
+  }
+
+  async deleteClassCouncil(id) {
+    return this.request(`/class-councils/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // Disciplinary Councils
+  async getDisciplinaryCouncils(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/disciplinary-councils${query ? `?${query}` : ''}`);
+  }
+
+  async getDisciplinaryCouncil(id) {
+    return this.request(`/disciplinary-councils/${id}`);
+  }
+
+  async createDisciplinaryCouncil(data) {
+    return this.request('/disciplinary-councils', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async scheduleDisciplinaryCouncil(id, scheduleData) {
+    return this.request(`/disciplinary-councils/${id}/schedule`, {
+      method: 'PUT',
+      body: JSON.stringify(scheduleData),
+    });
+  }
+
+  async startDisciplinaryCouncil(id) {
+    return this.request(`/disciplinary-councils/${id}/start`, {
+      method: 'PUT',
+    });
+  }
+
+  async sendDisciplinaryConvocations(id, convocationsData) {
+    return this.request(`/disciplinary-councils/${id}/convocations`, {
+      method: 'POST',
+      body: JSON.stringify(convocationsData),
+    });
+  }
+
+  async recordDisciplinaryDeliberation(id, deliberationData) {
+    return this.request(`/disciplinary-councils/${id}/deliberation`, {
+      method: 'PUT',
+      body: JSON.stringify(deliberationData),
+    });
+  }
+
+  async recordDisciplinaryDecision(id, decisionData) {
+    return this.request(`/disciplinary-councils/${id}/decision`, {
+      method: 'PUT',
+      body: JSON.stringify(decisionData),
+    });
+  }
+
+  async signDisciplinaryMinutes(id, minutesData) {
+    return this.request(`/disciplinary-councils/${id}/minutes`, {
+      method: 'PUT',
+      body: JSON.stringify(minutesData),
+    });
+  }
+
+  async recordDisciplinaryAppeal(id, appealData) {
+    return this.request(`/disciplinary-councils/${id}/appeal`, {
+      method: 'POST',
+      body: JSON.stringify(appealData),
+    });
+  }
+
+  async deleteDisciplinaryCouncil(id) {
+    return this.request(`/disciplinary-councils/${id}`, {
+      method: 'DELETE',
+    });
+  }
 }
 
 export const apiService = new ApiService();

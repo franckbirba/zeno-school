@@ -42,7 +42,11 @@ import {
   FormsManager,
   DocumentValidation,
   PedagogicalAnalytics,
-  QuizManagement
+  QuizManagement,
+  TIGManagement,
+  ClassCouncils,
+  DisciplinaryCouncils,
+  BuildingsManagement
 } from './pages';
 import CandidateSignup from './pages/CandidateSignup';
 import CandidatePortal from './pages/CandidatePortal';
@@ -72,6 +76,7 @@ const MODULE_LABELS = {
   'template-builder': 'PDF Template Builder',
   events: 'Événements',
   rooms: 'Gestion des Salles',
+  buildings: 'Gestion des Bâtiments',
   inventory: 'Inventaire',
   'career-center': 'Career Center',
   alumni: 'Réseau Alumni',
@@ -85,6 +90,9 @@ const MODULE_LABELS = {
   'document-validation': 'Validation Documents',
   'pedagogical-analytics': 'Analytics Pédagogiques',
   'quiz-management': 'Gestion des QCM',
+  'tig-management': 'Gestion des TIG',
+  'class-councils': 'Conseils de Classe',
+  'disciplinary-councils': 'Conseils de Discipline',
 };
 
 function MainApp() {
@@ -182,6 +190,8 @@ function MainApp() {
         return <Events />;
       case 'rooms':
         return <Rooms />;
+      case 'buildings':
+        return <BuildingsManagement />;
       case 'settings':
         return <Settings />;
       case 'integrations-settings':
@@ -208,6 +218,12 @@ function MainApp() {
         return <PedagogicalAnalytics />;
       case 'quiz-management':
         return <QuizManagement />;
+      case 'tig-management':
+        return <TIGManagement />;
+      case 'class-councils':
+        return <ClassCouncils />;
+      case 'disciplinary-councils':
+        return <DisciplinaryCouncils />;
       default:
         return (
           <div className="flex items-center justify-center h-96">

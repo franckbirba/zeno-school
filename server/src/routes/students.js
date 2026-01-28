@@ -7,8 +7,8 @@ const router = express.Router();
 // All student routes require authentication
 router.use(authenticateToken);
 
-// GET all students (staff only)
-router.get('/', requireRole('admin', 'director', 'daf', 'pedagogy', 'staff'), async (req, res) => {
+// GET all students (staff with appropriate roles)
+router.get('/', requireRole('admin', 'director', 'daf', 'pedagogy', 'staff', 'pedagogical_manager', 'academic_advisor', 'admissions_manager', 'finance_manager', 'hr_manager', 'operations_manager', 'teacher'), async (req, res) => {
   try {
     const { promotionId, status, search, matricule } = req.query;
 

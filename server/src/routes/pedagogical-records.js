@@ -7,7 +7,7 @@ const router = express.Router();
 
 // All pedagogical record routes require authentication and staff roles
 router.use(authenticateToken);
-router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
+router.use(requireRole('admin', 'director', 'pedagogy', 'staff', 'pedagogical_manager', 'academic_advisor', 'teacher'));
 
 /**
  * Récupérer le carnet pédagogique d'un étudiant
@@ -379,6 +379,454 @@ router.get('/alerts/active', async (req, res) => {
   } catch (error) {
     console.error('[PedagogicalRecords] Get active alerts error:', error);
     res.status(500).json({ error: 'Erreur lors de la récupération des alertes' });
+  }
+});
+
+// ============================================
+// TIG (Travaux d'Intérêt Général) Routes
+// ============================================
+
+/**
+ * Récupérer tous les TIG en cours (vue admin)
+ * GET /api/pedagogical-records/tig/pending
+ */
+router.get('/tig/pending', async (req, res) => {
+  try {
+    const records = await PedagogicalRecord.find({
+      'tig.status': { $in: ['assigned', 'in_progress'] },
+    }).populate('studentId', 'firstName lastName matricule email promotionId');
+
+    const pendingTig = records.flatMap(record =>
+      record.tig
+        .filter(t => ['assigned', 'in_progress'].includes(t.status))
+        .map(t => ({
+          ...t.toObject(),
+          student: record.studentId,
+          pedagogicalRecordId: record._id,
+        }))
+    );
+
+    res.json({
+      success: true,
+      tig: pendingTig,
+      count: pendingTig.length,
+    });
+
+  } catch (error) {
+    console.error('[PedagogicalRecords] Get pending TIG error:', error);
+    res.status(500).json({ error: 'Erreur lors de la récupération des TIG' });
+  }
+});
+
+/**
+ * Créer un TIG pour un étudiant
+ * POST /api/pedagogical-records/:studentId/tig
+ */
+router.post('/:studentId/tig', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const { reason, hoursRequired, tigType, startDate, deadline, notes, sanctionId, assignedBy, assignedById } = req.body;
+
+    if (!reason || !hoursRequired || !assignedBy) {
+      return res.status(400).json({ error: 'Raison, heures requises et auteur requis' });
+    }
+
+    let record = await PedagogicalRecord.findOne({ studentId });
+    if (!record) {
+      record = new PedagogicalRecord({ studentId });
+    }
+
+    record.tig.push({
+      reason,
+      hoursRequired,
+      hoursCompleted: 0,
+      tigType,
+      startDate: startDate || new Date(),
+      deadline,
+      notes,
+      sanctionId,
+      assignedBy,
+      assignedById,
+      status: 'assigned',
+      activities: [],
+    });
+
+    record.lastUpdatedBy = assignedBy;
+    await record.save();
+
+    console.log(`[PedagogicalRecords] TIG created for student ${studentId}: ${hoursRequired}h`);
+
+    res.json({
+      success: true,
+      message: 'TIG créé',
+      tig: record.tig[record.tig.length - 1],
+    });
+
+  } catch (error) {
+    console.error('[PedagogicalRecords] Create TIG error:', error);
+    res.status(500).json({ error: 'Erreur lors de la création du TIG' });
+  }
+});
+
+/**
+ * Modifier un TIG
+ * PUT /api/pedagogical-records/:studentId/tig/:tigId
+ */
+router.put('/:studentId/tig/:tigId', async (req, res) => {
+  try {
+    const { studentId, tigId } = req.params;
+    const { hoursRequired, tigType, deadline, notes, status } = req.body;
+
+    const record = await PedagogicalRecord.findOne({ studentId });
+    if (!record) {
+      return res.status(404).json({ error: 'Carnet pédagogique non trouvé' });
+    }
+
+    const tig = record.tig.id(tigId);
+    if (!tig) {
+      return res.status(404).json({ error: 'TIG non trouvé' });
+    }
+
+    if (hoursRequired !== undefined) tig.hoursRequired = hoursRequired;
+    if (tigType !== undefined) tig.tigType = tigType;
+    if (deadline !== undefined) tig.deadline = deadline;
+    if (notes !== undefined) tig.notes = notes;
+    if (status !== undefined) {
+      tig.status = status;
+      if (status === 'completed') {
+        tig.completedAt = new Date();
+      }
+    }
+
+    await record.save();
+
+    res.json({
+      success: true,
+      message: 'TIG mis à jour',
+      tig,
+    });
+
+  } catch (error) {
+    console.error('[PedagogicalRecords] Update TIG error:', error);
+    res.status(500).json({ error: 'Erreur lors de la mise à jour du TIG' });
+  }
+});
+
+/**
+ * Ajouter une activité TIG (heures effectuées)
+ * POST /api/pedagogical-records/:studentId/tig/:tigId/activity
+ */
+router.post('/:studentId/tig/:tigId/activity', async (req, res) => {
+  try {
+    const { studentId, tigId } = req.params;
+    const { date, hoursWorked, description, supervisor, supervisorId } = req.body;
+
+    if (!hoursWorked || !supervisor) {
+      return res.status(400).json({ error: 'Heures travaillées et superviseur requis' });
+    }
+
+    const record = await PedagogicalRecord.findOne({ studentId });
+    if (!record) {
+      return res.status(404).json({ error: 'Carnet pédagogique non trouvé' });
+    }
+
+    const tig = record.tig.id(tigId);
+    if (!tig) {
+      return res.status(404).json({ error: 'TIG non trouvé' });
+    }
+
+    tig.activities.push({
+      date: date || new Date(),
+      hoursWorked,
+      description,
+      supervisor,
+      supervisorId,
+      validated: false,
+    });
+
+    // Mettre à jour les heures complétées
+    tig.hoursCompleted = tig.activities.reduce((sum, a) => sum + (a.hoursWorked || 0), 0);
+
+    // Mettre à jour le statut si nécessaire
+    if (tig.status === 'assigned') {
+      tig.status = 'in_progress';
+    }
+
+    // Vérifier si le TIG est complet
+    if (tig.hoursCompleted >= tig.hoursRequired) {
+      tig.status = 'completed';
+      tig.completedAt = new Date();
+    }
+
+    await record.save();
+
+    console.log(`[PedagogicalRecords] TIG activity added for student ${studentId}: ${hoursWorked}h`);
+
+    res.json({
+      success: true,
+      message: 'Activité ajoutée',
+      activity: tig.activities[tig.activities.length - 1],
+      tig,
+    });
+
+  } catch (error) {
+    console.error('[PedagogicalRecords] Add TIG activity error:', error);
+    res.status(500).json({ error: 'Erreur lors de l\'ajout de l\'activité' });
+  }
+});
+
+/**
+ * Valider une activité TIG
+ * PUT /api/pedagogical-records/:studentId/tig/:tigId/activity/:activityId/validate
+ */
+router.put('/:studentId/tig/:tigId/activity/:activityId/validate', async (req, res) => {
+  try {
+    const { studentId, tigId, activityId } = req.params;
+    const { validated } = req.body;
+
+    const record = await PedagogicalRecord.findOne({ studentId });
+    if (!record) {
+      return res.status(404).json({ error: 'Carnet pédagogique non trouvé' });
+    }
+
+    const tig = record.tig.id(tigId);
+    if (!tig) {
+      return res.status(404).json({ error: 'TIG non trouvé' });
+    }
+
+    const activity = tig.activities.id(activityId);
+    if (!activity) {
+      return res.status(404).json({ error: 'Activité non trouvée' });
+    }
+
+    activity.validated = validated !== undefined ? validated : true;
+    await record.save();
+
+    res.json({
+      success: true,
+      message: 'Activité validée',
+      activity,
+    });
+
+  } catch (error) {
+    console.error('[PedagogicalRecords] Validate TIG activity error:', error);
+    res.status(500).json({ error: 'Erreur lors de la validation de l\'activité' });
+  }
+});
+
+/**
+ * Marquer un TIG comme complet
+ * PUT /api/pedagogical-records/:studentId/tig/:tigId/complete
+ */
+router.put('/:studentId/tig/:tigId/complete', async (req, res) => {
+  try {
+    const { studentId, tigId } = req.params;
+
+    const record = await PedagogicalRecord.findOne({ studentId });
+    if (!record) {
+      return res.status(404).json({ error: 'Carnet pédagogique non trouvé' });
+    }
+
+    const tig = record.tig.id(tigId);
+    if (!tig) {
+      return res.status(404).json({ error: 'TIG non trouvé' });
+    }
+
+    tig.status = 'completed';
+    tig.completedAt = new Date();
+
+    await record.save();
+
+    console.log(`[PedagogicalRecords] TIG completed for student ${studentId}`);
+
+    res.json({
+      success: true,
+      message: 'TIG marqué comme complet',
+      tig,
+    });
+
+  } catch (error) {
+    console.error('[PedagogicalRecords] Complete TIG error:', error);
+    res.status(500).json({ error: 'Erreur lors de la complétion du TIG' });
+  }
+});
+
+// ============================================
+// Council Decisions Routes
+// ============================================
+
+/**
+ * Ajouter une décision de conseil pour un étudiant
+ * POST /api/pedagogical-records/:studentId/council-decisions
+ */
+router.post('/:studentId/council-decisions', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    const {
+      councilType, sessionId, sessionCode, sessionDate, decision,
+      details, conditions, duration, comments, decidedBy, votingResult
+    } = req.body;
+
+    if (!councilType || !decision) {
+      return res.status(400).json({ error: 'Type de conseil et décision requis' });
+    }
+
+    let record = await PedagogicalRecord.findOne({ studentId });
+    if (!record) {
+      record = new PedagogicalRecord({ studentId });
+    }
+
+    record.councilDecisions.push({
+      councilType,
+      sessionId,
+      sessionCode,
+      sessionDate: sessionDate || new Date(),
+      decision,
+      details,
+      conditions: conditions || [],
+      duration,
+      comments,
+      decidedBy: decidedBy || [],
+      votingResult,
+      notifiedStudent: false,
+      notifiedParents: false,
+    });
+
+    await record.save();
+
+    console.log(`[PedagogicalRecords] Council decision added for student ${studentId}: ${decision}`);
+
+    res.json({
+      success: true,
+      message: 'Décision de conseil enregistrée',
+      councilDecision: record.councilDecisions[record.councilDecisions.length - 1],
+    });
+
+  } catch (error) {
+    console.error('[PedagogicalRecords] Add council decision error:', error);
+    res.status(500).json({ error: 'Erreur lors de l\'ajout de la décision' });
+  }
+});
+
+/**
+ * Mettre à jour le statut de notification d'une décision
+ * PUT /api/pedagogical-records/:studentId/council-decisions/:decisionId/notify
+ */
+router.put('/:studentId/council-decisions/:decisionId/notify', async (req, res) => {
+  try {
+    const { studentId, decisionId } = req.params;
+    const { notifiedStudent, notifiedParents } = req.body;
+
+    const record = await PedagogicalRecord.findOne({ studentId });
+    if (!record) {
+      return res.status(404).json({ error: 'Carnet pédagogique non trouvé' });
+    }
+
+    const decision = record.councilDecisions.id(decisionId);
+    if (!decision) {
+      return res.status(404).json({ error: 'Décision non trouvée' });
+    }
+
+    if (notifiedStudent !== undefined) decision.notifiedStudent = notifiedStudent;
+    if (notifiedParents !== undefined) decision.notifiedParents = notifiedParents;
+
+    await record.save();
+
+    res.json({
+      success: true,
+      message: 'Statut de notification mis à jour',
+      councilDecision: decision,
+    });
+
+  } catch (error) {
+    console.error('[PedagogicalRecords] Update notification status error:', error);
+    res.status(500).json({ error: 'Erreur lors de la mise à jour' });
+  }
+});
+
+/**
+ * Enregistrer un appel contre une décision
+ * POST /api/pedagogical-records/:studentId/council-decisions/:decisionId/appeal
+ */
+router.post('/:studentId/council-decisions/:decisionId/appeal', async (req, res) => {
+  try {
+    const { studentId, decisionId } = req.params;
+    const { reason } = req.body;
+
+    if (!reason) {
+      return res.status(400).json({ error: 'Motif de l\'appel requis' });
+    }
+
+    const record = await PedagogicalRecord.findOne({ studentId });
+    if (!record) {
+      return res.status(404).json({ error: 'Carnet pédagogique non trouvé' });
+    }
+
+    const decision = record.councilDecisions.id(decisionId);
+    if (!decision) {
+      return res.status(404).json({ error: 'Décision non trouvée' });
+    }
+
+    decision.appeal = {
+      requested: true,
+      date: new Date(),
+      reason,
+      status: 'pending',
+    };
+
+    await record.save();
+
+    console.log(`[PedagogicalRecords] Appeal registered for student ${studentId}`);
+
+    res.json({
+      success: true,
+      message: 'Appel enregistré',
+      councilDecision: decision,
+    });
+
+  } catch (error) {
+    console.error('[PedagogicalRecords] Register appeal error:', error);
+    res.status(500).json({ error: 'Erreur lors de l\'enregistrement de l\'appel' });
+  }
+});
+
+/**
+ * Traiter un appel
+ * PUT /api/pedagogical-records/:studentId/council-decisions/:decisionId/appeal
+ */
+router.put('/:studentId/council-decisions/:decisionId/appeal', async (req, res) => {
+  try {
+    const { studentId, decisionId } = req.params;
+    const { status, outcome } = req.body;
+
+    if (!status) {
+      return res.status(400).json({ error: 'Statut de l\'appel requis' });
+    }
+
+    const record = await PedagogicalRecord.findOne({ studentId });
+    if (!record) {
+      return res.status(404).json({ error: 'Carnet pédagogique non trouvé' });
+    }
+
+    const decision = record.councilDecisions.id(decisionId);
+    if (!decision || !decision.appeal) {
+      return res.status(404).json({ error: 'Appel non trouvé' });
+    }
+
+    decision.appeal.status = status;
+    if (outcome) decision.appeal.outcome = outcome;
+
+    await record.save();
+
+    res.json({
+      success: true,
+      message: 'Appel traité',
+      councilDecision: decision,
+    });
+
+  } catch (error) {
+    console.error('[PedagogicalRecords] Process appeal error:', error);
+    res.status(500).json({ error: 'Erreur lors du traitement de l\'appel' });
   }
 });
 

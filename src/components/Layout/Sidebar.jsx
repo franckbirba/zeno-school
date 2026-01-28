@@ -5,7 +5,8 @@ import {
   ChevronDown, ChevronRight, UserCircle, Heart, Package,
   Users2, Network, BarChart3, LogOut, Zap, UserCheck, CalendarClock,
   GanttChartSquare, Target, FileEdit, Plug, FileText, MessageSquare, Mail,
-  Trophy, UserCog, Database, CheckCircle, Cpu, ClipboardList
+  Trophy, UserCog, Database, CheckCircle, Cpu, ClipboardList,
+  Gavel, Scale, Layers
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 
@@ -35,6 +36,9 @@ const MODULES = [
       { id: 'retro-planning', label: 'Rétro Planning', icon: GanttChartSquare },
       { id: 'team-dashboard', label: 'Dashboard Équipe', icon: Target },
       { id: 'template-editor', label: 'Templates Rétro Planning', icon: FileEdit },
+      { id: 'tig-management', label: 'Gestion TIG', icon: ClipboardCheck },
+      { id: 'class-councils', label: 'Conseils de Classe', icon: Scale },
+      { id: 'disciplinary-councils', label: 'Conseils de Discipline', icon: Gavel },
     ]
   },
   {
@@ -69,6 +73,7 @@ const MODULES = [
     children: [
       { id: 'events', label: 'Événements', icon: Heart },
       { id: 'rooms', label: 'Salles', icon: Building2 },
+      { id: 'buildings', label: 'Bâtiments', icon: Layers },
       { id: 'inventory', label: 'Inventaire', icon: Package },
     ]
   },

@@ -34,3 +34,7 @@ export { default as DocumentValidation } from './DocumentValidation';
 export { default as PedagogicalRecord } from './PedagogicalRecord';
 export { default as PedagogicalAnalytics } from './PedagogicalAnalytics';
 export { default as QuizManagement } from './QuizManagement';
+export { default as TIGManagement } from './TIGManagement';
+export { default as ClassCouncils } from './ClassCouncils';
+export { default as DisciplinaryCouncils } from './DisciplinaryCouncils';
+export { default as BuildingsManagement } from './BuildingsManagement';

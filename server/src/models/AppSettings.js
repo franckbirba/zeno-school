@@ -61,6 +61,97 @@ const appSettingsSchema = new mongoose.Schema({
     contactEmail: String,
   },
 
+  // Configuration TIG (Travaux d'Intérêt Général)
+  tigTypes: [{
+    id: {
+      type: String,
+      required: true,
+    },
+    label: {
+      type: String,
+      required: true,
+    },
+    description: String,
+    defaultHours: {
+      type: Number,
+      default: 2,
+    },
+    active: {
+      type: Boolean,
+      default: true,
+    },
+  }],
+
+  // Configuration des bâtiments et étages
+  buildings: [{
+    id: {
+      type: String,
+      required: true,
+    },
+    name: {
+      type: String,
+      required: true,
+    },
+    code: {
+      type: String, // Code court ex: "BAT-A", "MAIN"
+    },
+    address: String,
+    description: String,
+    floors: [{
+      id: {
+        type: String,
+        required: true,
+      },
+      name: {
+        type: String,
+        required: true,
+      }, // ex: "RDC", "1er étage", "Sous-sol"
+      level: {
+        type: Number,
+        default: 0,
+      }, // -1 pour sous-sol, 0 pour RDC, 1+
+      order: {
+        type: Number,
+        default: 0,
+      },
+    }],
+    active: {
+      type: Boolean,
+      default: true,
+    },
+  }],
+
+  // Configuration Conseils
+  councils: {
+    // Membres par défaut du conseil de classe
+    defaultClassCouncilRoles: [{
+      role: {
+        type: String,
+        enum: ['president', 'secretary', 'pedagogue', 'teacher', 'daf', 'director', 'observer'],
+      },
+      mandatory: {
+        type: Boolean,
+        default: false,
+      },
+    }],
+    // Membres par défaut du conseil de discipline
+    defaultDisciplinaryCommission: [{
+      role: {
+        type: String,
+        enum: ['president', 'member', 'secretary'],
+      },
+      mandatory: {
+        type: Boolean,
+        default: false,
+      },
+    }],
+    // Délai d'appel en jours
+    appealDeadlineDays: {
+      type: Number,
+      default: 15,
+    },
+  },
+
 }, {
   timestamps: true,
 });

@@ -8,7 +8,7 @@ const eventSchema = new mongoose.Schema({
   description: String,
   type: {
     type: String,
-    enum: ['workshop', 'seminar', 'conference', 'hackathon', 'meetup', 'social', 'career_fair', 'other'],
+    enum: ['workshop', 'seminar', 'conference', 'hackathon', 'meetup', 'social', 'career_fair', 'career', 'meeting', 'other'],
     required: true,
   },
   startDate: {
@@ -19,8 +19,40 @@ const eventSchema = new mongoose.Schema({
     type: Date,
     required: true,
   },
+  startTime: String,
+  endTime: String,
+
+  // Réservation de salle
+  roomId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Room',
+  },
+  roomCode: String,
+  roomName: String,
+  roomBuilding: String,
+  roomFloor: String,
+  roomBookingId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'RoomBooking',
+  },
+
+  // Location manuelle (si pas de salle réservée)
   location: String,
   venue: String,
+
+  // Équipements nécessaires pour l'événement
+  requiredEquipment: [{
+    inventoryId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Inventory',
+    },
+    inventoryCode: String,
+    name: String,
+    category: String,
+    quantity: { type: Number, default: 1 },
+    status: String,
+    notes: String,
+  }],
   capacity: Number,
   registered: {
     type: Number,

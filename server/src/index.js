@@ -34,6 +34,10 @@ import quizRoutes from './routes/quizzes.js';
 import settingsRoutes from './routes/settings.js';
 import interviewSlotRoutes from './routes/interviewSlots.js';
 import interviewSessionRoutes from './routes/interviewSessions.js';
+import classCouncilRoutes from './routes/class-councils.js';
+import disciplinaryCouncilRoutes from './routes/disciplinary-councils.js';
+import roomRoutes from './routes/rooms.js';
+import inventoryRoutes from './routes/inventory.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -124,6 +128,10 @@ app.use('/api', quizRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/interview-slots', interviewSlotRoutes);
 app.use('/api/interview-sessions', interviewSessionRoutes);
+app.use('/api/class-councils', classCouncilRoutes);
+app.use('/api/disciplinary-councils', disciplinaryCouncilRoutes);
+app.use('/api/rooms', roomRoutes);
+app.use('/api/inventory', inventoryRoutes);
 
 // 404 handler
 app.use((req, res) => {

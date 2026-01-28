@@ -1,5 +1,7 @@
 import express from 'express';
 import Event from '../models/Event.js';
+import Room from '../models/Room.js';
+import RoomBooking from '../models/RoomBooking.js';
 import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -42,10 +44,84 @@ router.get('/:id', async (req, res) => {
 // POST create event (staff only)
 router.post('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
-    const event = new Event(req.body);
+    const eventData = { ...req.body };
+
+    // Si une salle est sélectionnée, créer une réservation
+    if (eventData.roomId) {
+      const room = await Room.findById(eventData.roomId);
+      if (!room) {
+        return res.status(404).json({ error: 'Salle non trouvée' });
+      }
+
+      // Vérifier la disponibilité de la salle
+      const eventDate = new Date(eventData.startDate);
+      const dateStr = eventDate.toISOString().split('T')[0];
+
+      const conflicts = await RoomBooking.checkConflicts(
+        eventData.roomId,
+        dateStr,
+        eventData.startTime,
+        eventData.endTime
+      );
+
+      if (conflicts.length > 0) {
+        return res.status(409).json({
+          error: 'La salle n\'est pas disponible pour ce créneau',
+          conflicts: conflicts.map(c => ({
+            title: c.title,
+            startTime: c.startTime,
+            endTime: c.endTime,
+          })),
+        });
+      }
+
+      // Stocker les informations de la salle
+      eventData.roomCode = room.code;
+      eventData.roomName = room.name;
+      eventData.roomBuilding = room.building;
+      eventData.roomFloor = room.floor;
+
+      // Créer la réservation de salle
+      const booking = new RoomBooking({
+        roomId: room._id,
+        roomCode: room.code,
+        roomName: room.name,
+        date: eventDate,
+        startTime: eventData.startTime,
+        endTime: eventData.endTime,
+        title: eventData.name,
+        description: eventData.description,
+        source: {
+          type: 'event',
+          eventName: eventData.name,
+        },
+        createdBy: {
+          userId: req.user._id,
+          name: `${req.user.firstName} ${req.user.lastName}`,
+        },
+        approval: {
+          required: room.restrictions?.requiresApproval || false,
+          status: room.restrictions?.requiresApproval ? 'pending' : 'approved',
+        },
+      });
+
+      await booking.save();
+      eventData.roomBookingId = booking._id;
+    }
+
+    const event = new Event(eventData);
     await event.save();
+
+    // Si une réservation a été créée, mettre à jour avec l'ID de l'événement
+    if (eventData.roomBookingId) {
+      await RoomBooking.findByIdAndUpdate(eventData.roomBookingId, {
+        $set: { 'source.eventId': event._id },
+      });
+    }
+
     res.status(201).json(event);
   } catch (error) {
+    console.error('Error creating event:', error);
     res.status(400).json({ error: error.message });
   }
 });
@@ -72,11 +148,28 @@ router.put('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async 
 // DELETE event (admin/director only)
 router.delete('/:id', requireRole('admin', 'director'), async (req, res) => {
   try {
-    const event = await Event.findByIdAndDelete(req.params.id);
+    const event = await Event.findById(req.params.id);
 
     if (!event) {
       return res.status(404).json({ error: 'Event not found' });
     }
+
+    // Annuler la réservation de salle si elle existe
+    if (event.roomBookingId) {
+      await RoomBooking.findByIdAndUpdate(event.roomBookingId, {
+        $set: {
+          status: 'cancelled',
+          cancelledBy: {
+            userId: req.user._id,
+            name: `${req.user.firstName} ${req.user.lastName}`,
+            reason: 'Événement supprimé',
+            cancelledAt: new Date(),
+          },
+        },
+      });
+    }
+
+    await Event.findByIdAndDelete(req.params.id);
 
     res.json({ message: 'Event deleted successfully' });
   } catch (error) {
