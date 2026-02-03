@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Building2,
   Plus,
@@ -41,9 +41,12 @@ import {
   CheckCircle2,
   XCircle,
   Loader2,
+  ExternalLink,
+  Info,
 } from 'lucide-react';
-import { useAppStore } from '../store/appStore';
+// Room reservations are now fetched from API (Planning + Events modules)
 import apiService from '../services/apiService';
+import useNavigationStore from '../store/navigationStore';
 
 const ROOM_TYPE_LABELS = {
   classroom: 'Salle de classe',
@@ -131,8 +134,6 @@ const EVENT_TYPES = {
 };
 
 export default function Rooms() {
-  const { planningEvents, addPlanningEvent, updatePlanningEvent, deletePlanningEvent } = useAppStore();
-
   // Rooms from backend
   const [rooms, setRooms] = useState([]);
   const [loadingRooms, setLoadingRooms] = useState(true);
@@ -140,15 +141,70 @@ export default function Rooms() {
   const [editRoom, setEditRoom] = useState(null);
   const [showRoomModal, setShowRoomModal] = useState(false);
 
+  // All room events from multiple sources (Planning + Events)
+  const [allRoomReservations, setAllRoomReservations] = useState([]);
+  const [loadingReservations, setLoadingReservations] = useState(true);
+
   // Buildings configuration from settings
   const [buildings, setBuildings] = useState([]);
   const [selectedBuildingFilter, setSelectedBuildingFilter] = useState('all');
 
-  // Load rooms and buildings from backend
+  // Load rooms, buildings and reservations from backend
   useEffect(() => {
     fetchRooms();
     fetchBuildings();
+    fetchAllReservations();
   }, []);
+
+  // Fetch all reservations from Planning and Events APIs
+  const fetchAllReservations = async () => {
+    setLoadingReservations(true);
+    try {
+      const [planningResponse, eventsResponse] = await Promise.all([
+        apiService.getPlanningEvents(),
+        apiService.getEvents(),
+      ]);
+
+      // Normalize planning events
+      const planningEvents = (planningResponse.events || [])
+        .filter(e => e.roomId)
+        .map(e => ({
+          id: e._id,
+          _id: e._id,
+          title: e.title,
+          type: e.type,
+          date: e.date ? new Date(e.date).toISOString().split('T')[0] : '',
+          startTime: e.startTime,
+          endTime: e.endTime,
+          roomId: e.roomId?._id || e.roomId,
+          roomName: e.roomId?.name || e.roomName,
+          source: 'planning',
+        }));
+
+      // Normalize events
+      const events = (eventsResponse || [])
+        .filter(e => e.roomId)
+        .map(e => ({
+          id: e._id,
+          _id: e._id,
+          title: e.name || e.title,
+          type: e.type,
+          date: e.startDate ? new Date(e.startDate).toISOString().split('T')[0] : '',
+          startTime: e.startTime || '09:00',
+          endTime: e.endTime || '18:00',
+          roomId: e.roomId?._id || e.roomId,
+          roomName: e.roomId?.name || e.roomName || e.location,
+          source: 'events',
+        }));
+
+      setAllRoomReservations([...planningEvents, ...events]);
+    } catch (error) {
+      console.error('Error fetching reservations:', error);
+      setAllRoomReservations([]);
+    } finally {
+      setLoadingReservations(false);
+    }
+  };
 
   const fetchBuildings = async () => {
     try {
@@ -240,13 +296,35 @@ export default function Rooms() {
   });
 
   const [showEventModal, setShowEventModal] = useState(false);
+  const [showEventDetailModal, setShowEventDetailModal] = useState(false); // For Events module events (read-only)
   const [editEvent, setEditEvent] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const { navigateTo } = useNavigationStore();
 
-  // Show ALL events that use rooms (both campus events and promotion events)
+  // Handle event click based on source
+  const handleEventClick = (event) => {
+    if (event.source === 'events') {
+      // Events module - show read-only detail modal
+      setEditEvent(event);
+      setShowEventDetailModal(true);
+    } else {
+      // Planning module - show editable modal
+      setEditEvent(event);
+      setShowEventModal(true);
+    }
+  };
+
+  // Navigate to Events module with selected event
+  const handleOpenInEventsModule = (eventId) => {
+    setShowEventDetailModal(false);
+    setEditEvent(null);
+    navigateTo('events', { selectedEventId: eventId });
+  };
+
+  // Show ALL events that use rooms (from both Planning and Events modules)
   const allRoomEvents = useMemo(() => {
-    return planningEvents.filter(e => e.roomId);
-  }, [planningEvents]);
+    return allRoomReservations;
+  }, [allRoomReservations]);
 
   // Get week dates
   const weekDates = useMemo(() => {
@@ -840,7 +918,7 @@ export default function Rooms() {
                             left: `${left}%`,
                             width: `${width - 1}%`,
                           }}
-                          onClick={() => { setEditEvent(event); setShowEventModal(true); }}
+                          onClick={() => handleEventClick(event)}
                           title={`${room?.name}\n${event.title}\n${event.startTime} - ${event.endTime}`}
                         >
                           <div className="text-white">
@@ -1089,7 +1167,7 @@ export default function Rooms() {
                             <div
                               key={event.id}
                               className="flex items-center justify-between text-[10px] text-gray-600 hover:bg-gray-50 p-1 rounded cursor-pointer"
-                              onClick={() => { setEditEvent(event); setShowEventModal(true); }}
+                              onClick={() => handleEventClick(event)}
                             >
                               <span className="truncate flex-1">{event.title}</span>
                               <span className="text-gray-400 ml-2">{new Date(event.date).getDate()}/{month}</span>
@@ -1135,26 +1213,57 @@ export default function Rooms() {
           event={editEvent}
           rooms={rooms}
           onClose={() => { setShowEventModal(false); setEditEvent(null); }}
-          onSave={(eventData) => {
-            if (editEvent) {
-              updatePlanningEvent(editEvent.id, eventData);
-            } else {
-              addPlanningEvent({
-                ...eventData,
-                id: `CAMPUS-${Date.now()}`,
-                isCampusEvent: true,
-                promotionId: null,
-                createdAt: new Date().toISOString(),
-              });
+          onSave={async (eventData) => {
+            try {
+              if (editEvent && editEvent._id) {
+                await apiService.updatePlanningEvent(editEvent._id, eventData);
+              } else {
+                await apiService.createPlanningEvent({
+                  ...eventData,
+                  isCampusEvent: true,
+                  promotionId: null,
+                });
+              }
+              // Refresh reservations
+              await fetchAllReservations();
+              setShowEventModal(false);
+              setEditEvent(null);
+            } catch (error) {
+              console.error('Error saving event:', error);
+              // Handle room conflict errors
+              if (error.response?.status === 409 || error.error?.includes('disponible')) {
+                const conflicts = error.response?.data?.conflicts || error.conflicts || [];
+                let message = 'La salle n\'est pas disponible pour ce créneau.';
+                if (conflicts.length > 0) {
+                  message += '\n\nCréneaux en conflit:\n' + conflicts.map(c => `- ${c.title}: ${c.startTime} - ${c.endTime}`).join('\n');
+                }
+                alert(message);
+              } else {
+                alert(error.message || error.error || 'Erreur lors de l\'enregistrement');
+              }
             }
-            setShowEventModal(false);
-            setEditEvent(null);
           }}
-          onDelete={editEvent ? () => {
-            deletePlanningEvent(editEvent.id);
-            setShowEventModal(false);
-            setEditEvent(null);
+          onDelete={editEvent ? async () => {
+            try {
+              await apiService.deletePlanningEvent(editEvent._id);
+              await fetchAllReservations();
+              setShowEventModal(false);
+              setEditEvent(null);
+            } catch (error) {
+              console.error('Error deleting event:', error);
+              alert('Erreur lors de la suppression');
+            }
           } : null}
+        />
+      )}
+
+      {/* Event Detail Modal (Read-only for Events module events) */}
+      {showEventDetailModal && editEvent && (
+        <EventDetailReadOnlyModal
+          event={editEvent}
+          rooms={rooms}
+          onClose={() => { setShowEventDetailModal(false); setEditEvent(null); }}
+          onOpenInModule={() => handleOpenInEventsModule(editEvent._id)}
         />
       )}
 
@@ -1340,6 +1449,94 @@ function EventModal({ event, rooms, onClose, onSave, onDelete }) {
   );
 }
 
+// Event Detail Read-Only Modal Component (for Events module events)
+function EventDetailReadOnlyModal({ event, rooms, onClose, onOpenInModule }) {
+  const room = rooms.find(r => r.id === event.roomId || r._id === event.roomId);
+  const eventType = EVENT_TYPES[event.type] || EVENT_TYPES.other;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl w-full max-w-lg overflow-hidden" onClick={(e) => e.stopPropagation()}>
+        <div className="sticky top-0 bg-white border-b border-gray-100 p-6 rounded-t-2xl">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl ${eventType.color} bg-opacity-20 flex items-center justify-center`}>
+                <Calendar size={20} className="text-gray-700" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">{event.title}</h2>
+                <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${eventType.color} bg-opacity-20`}>
+                  {eventType.label}
+                </span>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <X size={20} />
+            </button>
+          </div>
+        </div>
+
+        <div className="p-6 space-y-4">
+          {/* Info banner */}
+          <div className="flex items-start gap-3 p-3 bg-blue-50 border border-blue-100 rounded-xl">
+            <Info size={20} className="text-blue-600 mt-0.5 flex-shrink-0" />
+            <div className="text-sm text-blue-700">
+              <p className="font-medium">Événement du module Événements</p>
+              <p className="text-blue-600">Pour modifier cet événement, accédez au module Événements.</p>
+            </div>
+          </div>
+
+          {/* Event details */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+              <Calendar size={18} className="text-gray-500" />
+              <div>
+                <p className="text-sm text-gray-500">Date</p>
+                <p className="font-medium text-gray-900">
+                  {new Date(event.date).toLocaleDateString('fr-FR', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                  })}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+              <Clock size={18} className="text-gray-500" />
+              <div>
+                <p className="text-sm text-gray-500">Horaires</p>
+                <p className="font-medium text-gray-900">{event.startTime} - {event.endTime}</p>
+              </div>
+            </div>
+
+            {room && (
+              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                <MapPin size={18} className="text-gray-500" />
+                <div>
+                  <p className="text-sm text-gray-500">Salle</p>
+                  <p className="font-medium text-gray-900">{room.name || event.roomName}</p>
+                  {room.building && <p className="text-sm text-gray-500">{room.building}</p>}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Action button */}
+          <button
+            onClick={onOpenInModule}
+            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium"
+          >
+            <ExternalLink size={18} />
+            Ouvrir dans le module Événements
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // Room Management Modal Component
 function RoomModal({ room, onClose, onSave, buildings = [] }) {
   const [formData, setFormData] = useState(() => {
@@ -1415,6 +1612,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
   const [loadingInventory, setLoadingInventory] = useState(true);
   const [inventorySearchTerm, setInventorySearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const inventorySyncedRef = useRef(false);
 
   // Fetch available inventory equipment
   useEffect(() => {
@@ -1448,6 +1646,55 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
     fetchInventory();
   }, [room]);
 
+  // Sync equipment assigned via Inventory module (roomId) into formData.inventoryEquipment
+  useEffect(() => {
+    // Only sync once when inventory is loaded
+    if (inventorySyncedRef.current || !room || availableInventory.length === 0) return;
+
+    const roomIdStr = (room._id || room.id)?.toString();
+    if (!roomIdStr) return;
+
+    // Find items in availableInventory that have roomId matching this room
+    const itemsAssignedViaInventory = availableInventory.filter(item => {
+      if (!item.roomId) return false;
+      const itemRoomId = typeof item.roomId === 'object' ? (item.roomId._id || item.roomId.id) : item.roomId;
+      return itemRoomId?.toString() === roomIdStr;
+    });
+
+    // Add items to formData if there are any assigned via Inventory
+    if (itemsAssignedViaInventory.length > 0) {
+      inventorySyncedRef.current = true;
+      setFormData(prev => {
+        // Check which items are NOT already in formData.inventoryEquipment
+        const missingItems = itemsAssignedViaInventory.filter(item => {
+          const itemId = (item._id || item.id)?.toString();
+          return !prev.inventoryEquipment.some(eq =>
+            eq.inventoryId?.toString() === itemId
+          );
+        });
+
+        if (missingItems.length === 0) return prev;
+
+        return {
+          ...prev,
+          inventoryEquipment: [
+            ...prev.inventoryEquipment,
+            ...missingItems.map(item => ({
+              inventoryId: item._id || item.id,
+              inventoryCode: item.code,
+              name: item.name,
+              category: item.category,
+              brand: item.brand,
+              model: item.model,
+              status: item.status,
+              condition: item.condition,
+            })),
+          ],
+        };
+      });
+    }
+  }, [availableInventory, room]);
+
   // Filter inventory based on search and category
   const filteredInventory = useMemo(() => {
     return availableInventory.filter(item => {
@@ -1460,9 +1707,23 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
     });
   }, [availableInventory, inventorySearchTerm, selectedCategory]);
 
-  // Check if an inventory item is selected
+  // Check if an inventory item is selected (either in formData or already assigned to this room via roomId)
   const isInventoryItemSelected = (itemId) => {
-    return formData.inventoryEquipment.some(eq => eq.inventoryId === itemId || eq.inventoryId === itemId.toString());
+    // Check if in formData.inventoryEquipment
+    const inFormData = formData.inventoryEquipment.some(eq => eq.inventoryId === itemId || eq.inventoryId === itemId.toString());
+    if (inFormData) return true;
+
+    // Check if the item has roomId matching this room (assigned via Inventory module)
+    if (room?._id || room?.id) {
+      const roomIdStr = (room._id || room.id).toString();
+      const item = availableInventory.find(inv => (inv._id || inv.id) === itemId || (inv._id || inv.id)?.toString() === itemId?.toString());
+      if (item && item.roomId) {
+        const itemRoomId = typeof item.roomId === 'object' ? (item.roomId._id || item.roomId.id) : item.roomId;
+        return itemRoomId?.toString() === roomIdStr;
+      }
+    }
+
+    return false;
   };
 
   // Toggle inventory equipment selection
@@ -1626,23 +1887,47 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Étage *</label>
-                      <select
-                        value={formData.floorId}
-                        onChange={(e) => handleFloorChange(e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                        disabled={!formData.buildingId}
-                        required
-                      >
-                        <option value="">
-                          {formData.buildingId ? 'Sélectionner un étage' : 'Choisir d\'abord un bâtiment'}
-                        </option>
-                        {availableFloors.map(floor => (
-                          <option key={floor.id} value={floor.id}>
-                            {floor.name}
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Étage {availableFloors.length > 0 ? '*' : '(optionnel)'}
+                      </label>
+                      {availableFloors.length > 0 ? (
+                        <select
+                          value={formData.floorId}
+                          onChange={(e) => handleFloorChange(e.target.value)}
+                          className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
+                          disabled={!formData.buildingId}
+                          required
+                        >
+                          <option value="">
+                            {formData.buildingId ? 'Sélectionner un étage' : 'Choisir d\'abord un bâtiment'}
                           </option>
-                        ))}
-                      </select>
+                          {availableFloors.map(floor => (
+                            <option key={floor.id} value={floor.id}>
+                              {floor.name}
+                            </option>
+                          ))}
+                        </select>
+                      ) : formData.buildingId ? (
+                        <div className="space-y-2">
+                          <input
+                            type="text"
+                            value={formData.floor}
+                            onChange={(e) => setFormData({ ...formData, floor: e.target.value, floorId: '' })}
+                            className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
+                            placeholder="Ex: RDC, 1er étage..."
+                          />
+                          <p className="text-xs text-amber-600">
+                            Ce bâtiment n'a pas d'étages définis. Vous pouvez saisir manuellement ou ajouter des étages dans la gestion des bâtiments.
+                          </p>
+                        </div>
+                      ) : (
+                        <select
+                          className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-gray-50"
+                          disabled
+                        >
+                          <option value="">Choisir d'abord un bâtiment</option>
+                        </select>
+                      )}
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Capacité *</label>

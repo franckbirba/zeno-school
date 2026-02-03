@@ -1,11 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Calendar, Clock, MapPin, Users, Monitor, Plus, ChevronLeft, ChevronRight,
   Filter, Download, Edit2, Trash2, Copy, Move, AlertCircle, CheckCircle,
-  Video, School, FileText, Award, Play, X, Save, MoreVertical, ArrowRight, UserCheck, XCircle
+  Video, School, FileText, Award, Play, X, Save, MoreVertical, ArrowRight, UserCheck, XCircle, Loader2
 } from 'lucide-react';
-import { useAppStore } from '../store/appStore';
 import { useAdmissionsStore } from '../store/admissionsStore';
+import apiService from '../services/apiService';
 
 const EVENT_TYPES = {
   kickoff: { label: 'Kickoff', color: 'bg-purple-500', icon: Play },
@@ -120,7 +120,7 @@ function DetailedEventCard({ event, rooms, onEdit, onDelete, onDuplicate, onClic
               <Copy size={14} className="text-gray-600" />
             </button>
             <button
-              onClick={(e) => { e.stopPropagation(); onDelete(event.id); }}
+              onClick={(e) => { e.stopPropagation(); onDelete(event._id || event.id); }}
               className="p-1.5 hover:bg-red-50 rounded transition-colors"
               title="Supprimer"
             >
@@ -857,24 +857,101 @@ function BulkShiftModal({ onClose, onShift }) {
 }
 
 export default function Planning() {
-  const {
-    planningEvents,
-    rooms,
-    modules,
-    promotions,
-    pedagogicalTeam,
-    students,
-    addPlanningEvent,
-    updatePlanningEvent,
-    deletePlanningEvent,
-    shiftPlanningEvents,
-  } = useAppStore();
-
+  // Get admission data from store (kept for admission events integration)
   const {
     campaigns,
     interviews,
     candidates: admissionCandidates,
   } = useAdmissionsStore();
+
+  // Local state for data from API
+  const [planningEvents, setPlanningEvents] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [modules, setModules] = useState([]);
+  const [promotions, setPromotions] = useState([]);
+  const [students, setStudents] = useState([]);
+  const [pedagogicalTeam, setPedagogicalTeam] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Fetch all reference data from API
+  const fetchReferenceData = async () => {
+    try {
+      const [roomsData, modulesData, promotionsData, studentsData, usersData] = await Promise.all([
+        apiService.getRooms(),
+        apiService.getModules(),
+        apiService.getPromotions(),
+        apiService.getStudents(),
+        apiService.getUsers(),
+      ]);
+
+      // Transform rooms to have both id and _id for compatibility
+      setRooms((roomsData || []).map(room => ({ ...room, id: room._id })));
+
+      // Transform modules to have both id and _id
+      setModules((modulesData || []).map(m => ({ ...m, id: m._id })));
+
+      // Transform promotions to have both id and _id
+      setPromotions((promotionsData || []).map(p => ({ ...p, id: p._id })));
+
+      // Transform students to have both id and _id
+      setStudents((studentsData.students || studentsData || []).map(s => ({ ...s, id: s._id })));
+
+      // Filter users to get pedagogical team (teachers, pedagogy staff)
+      const pedagogues = (usersData.users || usersData || [])
+        .filter(u => ['pedagogy', 'teacher', 'director', 'staff'].includes(u.role))
+        .map(u => ({ ...u, id: u._id }));
+      setPedagogicalTeam(pedagogues);
+    } catch (error) {
+      console.error('Erreur lors du chargement des données:', error);
+    }
+  };
+
+  // Helper to normalize event data from API
+  const normalizeEvent = (e) => ({
+    ...e,
+    // Ensure date is in YYYY-MM-DD format for grouping
+    date: e.date ? new Date(e.date).toISOString().split('T')[0] : e.date,
+    // Extract IDs if populated objects are returned
+    roomId: e.roomId?._id || e.roomId || '',
+    roomName: e.roomId?.name || e.roomName || '',
+    moduleId: e.moduleId?._id || e.moduleId || '',
+    moduleCode: e.moduleId?.code || e.moduleCode || '',
+    moduleName: e.moduleId?.name || e.moduleName || '',
+    promotionId: e.promotionId?._id || e.promotionId || '',
+    promotionName: e.promotionId?.name || e.promotionName || '',
+    // Handle pedagogos array
+    pedagogoIds: (e.pedagogoIds || []).map(p => p?._id || p),
+    instructor: e.instructor || (e.pedagogoIds || [])
+      .filter(p => p?.firstName)
+      .map(p => `${p.firstName} ${p.lastName}`)
+      .join(' & ') || '',
+  });
+
+  // Fetch planning events from API
+  const fetchPlanningEvents = async (params = {}) => {
+    try {
+      setIsLoading(true);
+      const response = await apiService.getPlanningEvents(params);
+      // API returns { events, total, ... }
+      const events = (response.events || []).map(normalizeEvent);
+      setPlanningEvents(events);
+    } catch (error) {
+      console.error('Erreur lors du chargement des événements:', error);
+      setPlanningEvents([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Initial fetch
+  useEffect(() => {
+    const initializeData = async () => {
+      await fetchReferenceData();
+      await fetchPlanningEvents();
+    };
+    initializeData();
+  }, []);
 
   const [selectedPromo, setSelectedPromo] = useState('all');
   const [selectedWeek, setSelectedWeek] = useState(() => {
@@ -1018,36 +1095,83 @@ export default function Planning() {
     return grouped;
   }, [baseFilteredEvents, filteredEvents, viewMode]);
 
-  const handleSaveEvent = (eventData) => {
-    if (editEvent) {
-      updatePlanningEvent(editEvent.id, eventData);
-    } else {
-      addPlanningEvent({
-        ...eventData,
-        id: `EVT-${Date.now()}`,
-        createdAt: new Date().toISOString(),
-      });
+  const handleSaveEvent = async (eventData) => {
+    try {
+      setIsSaving(true);
+      if (editEvent && editEvent._id) {
+        // Update existing event
+        const updatedEvent = await apiService.updatePlanningEvent(editEvent._id, eventData);
+        setPlanningEvents(prev =>
+          prev.map(e => e._id === editEvent._id ? normalizeEvent(updatedEvent) : e)
+        );
+      } else {
+        // Create new event
+        const newEvent = await apiService.createPlanningEvent(eventData);
+        setPlanningEvents(prev => [...prev, normalizeEvent(newEvent)]);
+      }
+      setShowEventModal(false);
+      setEditEvent(null);
+    } catch (error) {
+      console.error('Erreur lors de l\'enregistrement:', error);
+      alert('Erreur lors de l\'enregistrement de l\'événement');
+    } finally {
+      setIsSaving(false);
     }
-    setShowEventModal(false);
-    setEditEvent(null);
   };
 
-  const handleDeleteEvent = (id) => {
+  const handleDeleteEvent = async (id) => {
+    // Don't allow deleting admission events (they start with 'campaign-' or 'interview-')
+    if (typeof id === 'string' && (id.startsWith('campaign-') || id.startsWith('interview-'))) {
+      alert('Les événements d\'admission ne peuvent pas être supprimés depuis cette page.');
+      return;
+    }
+
     if (confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
-      deletePlanningEvent(id);
+      try {
+        await apiService.deletePlanningEvent(id);
+        setPlanningEvents(prev => prev.filter(e => e._id !== id));
+      } catch (error) {
+        console.error('Erreur lors de la suppression:', error);
+        alert('Erreur lors de la suppression de l\'événement');
+      }
     }
   };
 
-  const handleDuplicateEvent = (event) => {
-    setEditEvent({ ...event, id: null, date: event.date });
-    setShowEventModal(true);
+  const handleDuplicateEvent = async (event) => {
+    // For admission events, just open modal with a copy
+    if (event.isAdmission) {
+      setEditEvent({ ...event, _id: null, id: null, date: event.date, isAdmission: false });
+      setShowEventModal(true);
+      return;
+    }
+
+    try {
+      const duplicatedEvent = await apiService.duplicatePlanningEvent(event._id, event.date);
+      const normalized = normalizeEvent(duplicatedEvent);
+      setPlanningEvents(prev => [...prev, normalized]);
+      // Open modal with duplicated event for editing
+      setEditEvent(normalized);
+      setShowEventModal(true);
+    } catch (error) {
+      console.error('Erreur lors de la duplication:', error);
+      // Fallback to local duplication
+      setEditEvent({ ...event, _id: null, id: null, date: event.date });
+      setShowEventModal(true);
+    }
   };
 
-  const handleShiftPlanning = (days) => {
+  const handleShiftPlanning = async (days) => {
     if (selectedPromo !== 'all') {
-      shiftPlanningEvents(selectedPromo, days);
+      try {
+        await apiService.shiftPlanningEvents(selectedPromo, days);
+        // Refresh events
+        await fetchPlanningEvents();
+      } catch (error) {
+        console.error('Erreur lors du décalage:', error);
+        alert('Erreur lors du décalage du planning');
+      }
     } else {
-      console.log('Veuillez sélectionner une promotion pour décaler le planning');
+      alert('Veuillez sélectionner une promotion pour décaler le planning');
     }
   };
 
@@ -1131,28 +1255,32 @@ export default function Planning() {
     setDragOverDate(null);
   };
 
-  const handleDrop = (e, targetDateStr) => {
+  const handleDrop = async (e, targetDateStr) => {
     e.preventDefault();
 
     if (!draggedEvent) return;
 
-    // Don't do anything if dropped on the same day
-    if (draggedEvent.date === targetDateStr) {
+    // Don't do anything if dropped on the same day or if it's an admission event
+    if (draggedEvent.date === targetDateStr || draggedEvent.isAdmission) {
       setDraggedEvent(null);
       setDragOverDate(null);
       return;
     }
 
-    // Calculate the date difference
-    const sourceDate = new Date(draggedEvent.date);
-    const targetDate = new Date(targetDateStr);
-    const daysDiff = Math.round((targetDate - sourceDate) / (1000 * 60 * 60 * 24));
-
-    // Update the event with the new date
-    updatePlanningEvent(draggedEvent.id, {
-      ...draggedEvent,
-      date: targetDateStr,
-    });
+    // Update the event with the new date via API
+    try {
+      const updatedEvent = {
+        ...draggedEvent,
+        date: targetDateStr,
+      };
+      const savedEvent = await apiService.updatePlanningEvent(draggedEvent._id, updatedEvent);
+      setPlanningEvents(prev =>
+        prev.map(e => e._id === draggedEvent._id ? normalizeEvent(savedEvent) : e)
+      );
+    } catch (error) {
+      console.error('Erreur lors du déplacement:', error);
+      alert('Erreur lors du déplacement de l\'événement');
+    }
 
     setDraggedEvent(null);
     setDragOverDate(null);
@@ -1340,8 +1468,16 @@ export default function Planning() {
         </div>
       </div>
 
+      {/* Loading indicator */}
+      {isLoading && (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="animate-spin text-primary-600" size={32} />
+          <span className="ml-3 text-gray-600">Chargement des événements...</span>
+        </div>
+      )}
+
       {/* Week View - Timeline Grid */}
-      {viewMode === 'week' && (
+      {!isLoading && viewMode === 'week' && (
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
           {/* Header with days */}
           <div className="grid grid-cols-[80px_repeat(5,1fr)] border-b border-gray-200 sticky top-0 bg-white z-10">
@@ -1378,7 +1514,7 @@ export default function Planning() {
                         const periodType = EVENT_TYPES[period.type] || EVENT_TYPES.period;
                         return (
                           <div
-                            key={period.id}
+                            key={period._id || period.id}
                             className={`${periodType.color} bg-opacity-20 border-l-2 ${periodType.color.replace('bg-', 'border-')} px-2 py-1 rounded text-[10px] cursor-pointer hover:bg-opacity-30 transition-all`}
                             onClick={() => setSelectedEventDetail(period)}
                             title={period.description}
@@ -1451,7 +1587,7 @@ export default function Planning() {
 
                         return (
                           <div
-                            key={event.id}
+                            key={event._id || event.id}
                             draggable={!event.isPeriod}
                             onDragStart={(e) => handleDragStart(e, event)}
                             onDragEnd={handleDragEnd}
@@ -1459,7 +1595,7 @@ export default function Planning() {
                               if (!draggedEvent) setSelectedEventDetail(event);
                             }}
                             className={`absolute ${eventType.color} bg-opacity-90 hover:bg-opacity-100 rounded-lg p-2 cursor-move transition-all border-l-4 border-white overflow-hidden shadow-sm ${
-                              draggedEvent?.id === event.id ? 'opacity-50' : ''
+                              (draggedEvent?._id || draggedEvent?.id) === (event._id || event.id) ? 'opacity-50' : ''
                             }`}
                             style={{
                               top: `${startOffset}px`,
@@ -1492,7 +1628,7 @@ export default function Planning() {
       )}
 
       {/* Day View */}
-      {viewMode === 'day' && (
+      {!isLoading && viewMode === 'day' && (
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden p-6">
           <div className="mb-4">
             <input
@@ -1505,7 +1641,7 @@ export default function Planning() {
           <div className="grid grid-cols-1 gap-3">
             {(eventsByDate[selectedDay] || []).map(event => (
               <DetailedEventCard
-                key={event.id}
+                key={event._id || event.id}
                 event={event}
                 rooms={rooms}
                 onEdit={(e) => { setEditEvent(e); setShowEventModal(true); }}
@@ -1524,7 +1660,7 @@ export default function Planning() {
       )}
 
       {/* Month View */}
-      {viewMode === 'month' && (
+      {!isLoading && viewMode === 'month' && (
         <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
           {/* Month navigation */}
           <div className="p-4 border-b border-gray-200 flex items-center justify-between">
@@ -1610,7 +1746,7 @@ export default function Planning() {
                         const eventType = EVENT_TYPES[event.type] || EVENT_TYPES.other;
                         return (
                           <div
-                            key={event.id}
+                            key={event._id || event.id}
                             draggable
                             onDragStart={(e) => handleDragStart(e, event)}
                             onDragEnd={handleDragEnd}
@@ -1635,7 +1771,7 @@ export default function Planning() {
       )}
 
       {/* Gantt View */}
-      {viewMode === 'gantt' && (() => {
+      {!isLoading && viewMode === 'gantt' && (() => {
         // Get promotions to display
         const promosToDisplay = selectedPromo === 'all'
           ? promotions

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   MapPin, Users, Clock, Calendar, ChevronDown, ChevronRight,
   Check, X, AlertCircle, Building2, Wifi, Monitor, Wind,
@@ -86,6 +86,10 @@ export default function RoomBookingSelector({
   const [expandedRoom, setExpandedRoom] = useState(null);
   const [roomSlots, setRoomSlots] = useState({});
 
+  // Stabiliser requiredEquipment pour éviter les boucles infinies
+  const equipmentKey = useMemo(() => JSON.stringify(requiredEquipment || []), [requiredEquipment]);
+  const stableEquipment = useMemo(() => requiredEquipment || [], [equipmentKey]);
+
   // Charger toutes les salles
   const fetchRooms = useCallback(async () => {
     try {
@@ -112,7 +116,7 @@ export default function RoomBookingSelector({
           startTime,
           endTime,
           minCapacity: minCapacity || undefined,
-          equipment: requiredEquipment.length > 0 ? requiredEquipment : undefined,
+          equipment: stableEquipment.length > 0 ? stableEquipment : undefined,
         }),
       });
 
@@ -131,7 +135,7 @@ export default function RoomBookingSelector({
     } finally {
       setLoading(false);
     }
-  }, [date, startTime, endTime, minCapacity, requiredEquipment, showAlternatives]);
+  }, [date, startTime, endTime, minCapacity, stableEquipment, showAlternatives]);
 
   // Charger les suggestions d'alternatives
   const loadSuggestions = async () => {
