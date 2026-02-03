@@ -401,8 +401,16 @@ function InventoryDetailModal({ item, onClose }) {
 function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
   const [formData, setFormData] = useState(() => {
     if (editItem) {
+      // Handle populated roomId (could be an object from MongoDB populate)
+      let roomIdValue = editItem.roomId;
+      if (roomIdValue && typeof roomIdValue === 'object') {
+        roomIdValue = roomIdValue._id || roomIdValue.id;
+      }
+
       return {
         ...editItem,
+        // Ensure roomId is a string ID, not a populated object
+        roomId: roomIdValue || '',
         purchaseDate: editItem.purchaseDate ? new Date(editItem.purchaseDate).toISOString().split('T')[0] : '',
         purchasePrice: editItem.purchasePrice || '',
       };
@@ -434,38 +442,58 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
 
   const handleRoomChange = (roomId) => {
     if (!roomId) {
-      setFormData({
-        ...formData,
-        roomId: '',
-        roomCode: '',
-        roomName: '',
-        buildingId: '',
-        buildingName: '',
-        floor: '',
-      });
+      // Use functional update to avoid stale closure
+      setFormData(prev => ({
+        ...prev,
+        roomId: null,
+        roomCode: null,
+        roomName: null,
+        buildingId: null,
+        buildingName: null,
+        floor: null,
+      }));
     } else {
       const room = rooms.find(r => r._id === roomId || r.id === roomId);
       if (room) {
-        setFormData({
-          ...formData,
+        setFormData(prev => ({
+          ...prev,
           roomId: room._id || room.id,
           roomCode: room.code,
           roomName: room.name,
           buildingId: room.buildingId || '',
           buildingName: room.building,
-          floor: room.floor,
-        });
+          floor: room.floor || '',
+        }));
       }
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await onSave({
+
+    // Prepare data, removing empty optional fields that have enum validation
+    const dataToSave = {
       ...formData,
       purchasePrice: parseInt(formData.purchasePrice) || 0,
       quantity: parseInt(formData.quantity) || 1,
-    });
+    };
+
+    // Remove empty 'type' field to avoid enum validation error
+    if (!dataToSave.type || dataToSave.type === '') {
+      delete dataToSave.type;
+    }
+
+    // Clean up room-related fields when no room is selected
+    if (!dataToSave.roomId || dataToSave.roomId === '') {
+      dataToSave.roomId = null;
+      dataToSave.roomCode = null;
+      dataToSave.roomName = null;
+      dataToSave.buildingId = null;
+      dataToSave.buildingName = null;
+      dataToSave.floor = null;
+    }
+
+    await onSave(dataToSave);
   };
 
   return (
@@ -719,11 +747,13 @@ export default function Inventory() {
 
   // Fetch inventory and rooms on mount
   useEffect(() => {
-    fetchData();
+    fetchData(true);
   }, []);
 
-  const fetchData = async () => {
-    setLoading(true);
+  const fetchData = async (showLoading = false) => {
+    if (showLoading) {
+      setLoading(true);
+    }
     try {
       const [inventoryData, roomsData, statsData] = await Promise.all([
         apiService.getInventory(),
@@ -736,7 +766,9 @@ export default function Inventory() {
     } catch (error) {
       console.error('Error fetching inventory data:', error);
     } finally {
-      setLoading(false);
+      if (showLoading) {
+        setLoading(false);
+      }
     }
   };
 
@@ -884,7 +916,7 @@ export default function Inventory() {
           </div>
           <div className="flex items-center gap-3 w-full lg:w-auto">
             <button
-              onClick={fetchData}
+              onClick={() => fetchData(true)}
               className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
             >
               <RefreshCw size={18} />

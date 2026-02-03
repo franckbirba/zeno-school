@@ -3,6 +3,7 @@ import { useCrmStore } from '../store/crmStore';
 import { useApiStore } from '../store/apiStore';
 import FilloutCSVImporter from '../components/FilloutCSVImporter';
 import { getApiUrl } from '../config/api';
+import apiService from '../services/apiService';
 import {
   Users, FileText, Send, Eye, CheckCircle, XCircle,
   Clock, Download, RefreshCw, Plus, Search, Filter,
@@ -406,6 +407,7 @@ export default function CRM() {
           }}
         />
       )}
+
     </div>
   );
 }
@@ -2322,13 +2324,10 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
   React.useEffect(() => {
     const loadResendDomains = async () => {
       try {
-        const response = await fetch(`${getApiUrl()}/resend/domains`);
-        if (response.ok) {
-          const data = await response.json();
-          if (data.success && data.domains.length > 0) {
-            setResendDomains(data.domains);
-            setSelectedFromEmail(`noreply@${data.domains[0].name}`);
-          }
+        const data = await apiService.get('/resend/domains');
+        if (data.success && data.domains.length > 0) {
+          setResendDomains(data.domains);
+          setSelectedFromEmail(`noreply@${data.domains[0].name}`);
         }
       } catch (error) {
         console.error('Error loading Resend domains:', error);
@@ -2337,18 +2336,15 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
 
     const loadEmailTemplates = async () => {
       try {
-        const response = await fetch(`${getApiUrl()}/message-templates?type=email&active=true`);
-        if (response.ok) {
-          const data = await response.json();
-          if (data.success && data.templates.length > 0) {
-            setEmailTemplates(data.templates);
-            // Auto-sélectionner le template 'document_signature' s'il existe
-            const docSignTemplate = data.templates.find(t => t.id === 'document_signature');
-            if (docSignTemplate) {
-              setSelectedEmailTemplate('document_signature');
-            } else if (data.templates.length > 0) {
-              setSelectedEmailTemplate(data.templates[0].id);
-            }
+        const data = await apiService.get('/message-templates', { type: 'email', active: 'true' });
+        if (data.success && data.templates.length > 0) {
+          setEmailTemplates(data.templates);
+          // Auto-sélectionner le template 'document_signature' s'il existe
+          const docSignTemplate = data.templates.find(t => t.id === 'document_signature');
+          if (docSignTemplate) {
+            setSelectedEmailTemplate('document_signature');
+          } else if (data.templates.length > 0) {
+            setSelectedEmailTemplate(data.templates[0].id);
           }
         }
       } catch (error) {

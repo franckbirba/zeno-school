@@ -8,7 +8,7 @@ import CSVCandidateImport from '../components/CSVCandidateImport';
 import TestRemindersButton from '../components/TestRemindersButton';
 import SendTestModal from '../components/SendTestModal';
 import BulkSendTestModal from '../components/BulkSendTestModal';
-import SendContractModal from '../components/SendContractModal';
+import { SendContractModal } from '../components/contracts';
 import SendEmailModal from '../components/SendEmailModal';
 import SessionInvitationModal from '../components/SessionInvitationModal';
 import InterviewSlotModal from '../components/InterviewSlotModal';
@@ -156,7 +156,7 @@ const STAGE_COLORS = [
 ];
 
 
-function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, onScheduleInterview, onSendContract, onSendWhatsApp }) {
+function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, onScheduleInterview, onSendContract, onSendWhatsApp, programs = PROGRAMS }) {
   const { token } = useAuthStore();
   const [isEditing, setIsEditing] = useState(false);
   const [editedCandidate, setEditedCandidate] = useState(candidate);
@@ -182,8 +182,8 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
   const candidateStage = candidate.stage || candidate.status;
   const stage = getStatusInfo(candidateStage);
 
-  const handleSave = () => {
-    onUpdate(editedCandidate);
+  const handleSave = async () => {
+    await onUpdate(editedCandidate);
     setIsEditing(false);
   };
 
@@ -268,6 +268,7 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
               onSave={handleSave}
               onCancel={() => { setIsEditing(false); setEditedCandidate(candidate); }}
               onSendWhatsApp={onSendWhatsApp}
+              programs={programs}
             />
           )}
           {activeTab === 'tests' && (
@@ -288,7 +289,7 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
   );
 }
 
-function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhatsApp }) {
+function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhatsApp, programs = PROGRAMS }) {
   const { getStatusInfo } = useTranslation();
   const allStatuses = getPipelineConfig(getStatusInfo);
 
@@ -341,7 +342,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
               onChange={(e) => onChange({ ...candidate, program: e.target.value })}
               className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             >
-              {PROGRAMS.map(p => (
+              {programs.map(p => (
                 <option key={p.id} value={p.id}>{p.label}</option>
               ))}
             </select>
@@ -440,7 +441,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
           <div>
             <label className="text-sm text-gray-500">Programme souhaité</label>
             <p className="mt-1 font-medium text-gray-900">
-              {PROGRAMS.find(p => p.id === candidate.program)?.label || candidate.program || 'Non spécifié'}
+              {programs.find(p => p.id === candidate.program)?.label || candidate.program || 'Non spécifié'}
             </p>
           </div>
         </div>
@@ -1552,13 +1553,13 @@ function InteractionsTab({ candidate }) {
   );
 }
 
-function AddCandidateModal({ onClose, onAdd }) {
+function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',
     phone: '',
-    program: 'tek1',
+    program: programs[0]?.id || '',
     source: 'website',
     notes: ''
   });
@@ -1636,7 +1637,7 @@ function AddCandidateModal({ onClose, onAdd }) {
                 onChange={(e) => setFormData({...formData, program: e.target.value})}
                 className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
-                {PROGRAMS.map(p => (
+                {programs.map(p => (
                   <option key={p.id} value={p.id}>{p.label}</option>
                 ))}
               </select>
@@ -1866,7 +1867,7 @@ function CampaignDashboard({ campaignId }) {
 }
 
 // Modal WhatsApp avec templates
-function WhatsAppModal({ candidate, onClose }) {
+function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
   const [whatsappTemplates, setWhatsappTemplates] = useState([]);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [message, setMessage] = useState('');
@@ -1893,7 +1894,7 @@ function WhatsAppModal({ candidate, onClose }) {
 
   // Remplacer les variables dans le message
   const fillTemplate = (templateBody) => {
-    const programLabel = PROGRAMS.find(p => p.id === candidate.program)?.label || candidate.program || 'votre formation';
+    const programLabel = programs.find(p => p.id === candidate.program)?.label || candidate.program || 'votre formation';
 
     return templateBody
       .replace(/{firstName}/g, candidate.firstName || 'Candidat')
@@ -2608,6 +2609,7 @@ export default function Admissions() {
   const {
     candidates: apiCandidates,
     fetchCandidates,
+    updateCandidate: updateCandidateApi,
     loading: apiLoading,
     errors: apiErrors,
   } = useApiStore();
@@ -2662,9 +2664,37 @@ export default function Admissions() {
   // Use API candidates directly (no more legacy store)
   const candidates = apiCandidates;
 
-  // Fetch candidates on mount
+  // Dynamic programs from cursus (fallback to hardcoded PROGRAMS)
+  const [dynamicPrograms, setDynamicPrograms] = useState(PROGRAMS);
+
+  // Fetch candidates and cursus on mount
   useEffect(() => {
     fetchCandidates();
+
+    // Fetch cursus to get dynamic programs (using public endpoint - no auth required)
+    const fetchCursus = async () => {
+      try {
+        const response = await fetch(apiUrl('cursus/public'));
+        if (response.ok) {
+          const cursusData = await response.json();
+          // Transform cursus to programs format
+          const programsFromCursus = cursusData.map(c => ({
+            id: c.name,
+            label: c.name,
+            description: c.description,
+            level: c.level,
+          }));
+          if (programsFromCursus.length > 0) {
+            setDynamicPrograms(programsFromCursus);
+            console.log('[Admissions] Programs loaded from cursus:', programsFromCursus);
+          }
+        }
+      } catch (error) {
+        console.error('[Admissions] Error fetching cursus:', error);
+        // Keep fallback PROGRAMS
+      }
+    };
+    fetchCursus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -2694,6 +2724,8 @@ export default function Admissions() {
   const [showSessionInvitation, setShowSessionInvitation] = useState(false); // Modal d'invitation à un créneau
   const [sessionInvitationCandidates, setSessionInvitationCandidates] = useState([]); // Candidats à inviter
   const [contractCandidate, setContractCandidate] = useState(null); // Pour l'envoi de contrat DocuSeal
+  const [contractTemplate, setContractTemplate] = useState(null); // Template sélectionné pour le contrat
+  const [showContractTemplateSelect, setShowContractTemplateSelect] = useState(false); // Sélection de template
   const [emailCandidate, setEmailCandidate] = useState(null); // Pour l'envoi d'email Mailchimp
   const [showPipelineSettings, setShowPipelineSettings] = useState(false); // Modal de config templates
   const [searchQuery, setSearchQuery] = useState('');
@@ -3513,7 +3545,7 @@ export default function Admissions() {
                 className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
                 <option value="all">Tous les programmes</option>
-                {PROGRAMS.map(p => (
+                {dynamicPrograms.map(p => (
                   <option key={p.id} value={p.id}>{p.label}</option>
                 ))}
               </select>
@@ -3666,7 +3698,7 @@ export default function Admissions() {
                   {paginatedCandidates.map(candidate => {
                     const candidateStage = candidate.stage || candidate.status;
                     const stage = pipelineStages.find(s => s.id === candidateStage);
-                    const program = PROGRAMS.find(p => p.id === candidate.program);
+                    const program = dynamicPrograms.find(p => p.id === candidate.program);
                     const source = SOURCES.find(s => s.id === candidate.source);
 
                     return (
@@ -3917,15 +3949,21 @@ export default function Admissions() {
         <CandidateModal
           candidate={selectedCandidate}
           onClose={() => setSelectedCandidate(null)}
-          onUpdate={(updated) => {
-            updateCandidate(updated.id, updated);
-            setSelectedCandidate(updated);
+          onUpdate={async (updated) => {
+            const candidateId = updated._id || updated.id;
+            try {
+              const result = await updateCandidateApi(candidateId, updated);
+              setSelectedCandidate(result);
+            } catch (error) {
+              console.error('[Admissions] Error updating candidate:', error);
+            }
           }}
           onDelete={deleteCandidate}
           onSendTest={handleSendTest}
           onScheduleInterview={scheduleInterview}
           onSendContract={setContractCandidate}
           onSendWhatsApp={setWhatsappCandidate}
+          programs={dynamicPrograms}
         />
       )}
 
@@ -3933,6 +3971,7 @@ export default function Admissions() {
         <AddCandidateModal
           onClose={() => setShowAddModal(false)}
           onAdd={addCandidate}
+          programs={dynamicPrograms}
         />
       )}
 
@@ -3966,6 +4005,7 @@ export default function Admissions() {
         <WhatsAppModal
           candidate={whatsappCandidate}
           onClose={() => setWhatsappCandidate(null)}
+          programs={dynamicPrograms}
         />
       )}
 
@@ -4014,10 +4054,31 @@ export default function Admissions() {
         />
       )}
 
-      {contractCandidate && (
-        <SendContractModal
-          candidate={contractCandidate}
+      {/* Template Selection Modal for Contracts */}
+      {contractCandidate && !contractTemplate && (
+        <ContractTemplateSelectModal
+          isOpen={true}
           onClose={() => setContractCandidate(null)}
+          onSelect={(template) => {
+            setContractTemplate(template);
+          }}
+        />
+      )}
+
+      {/* Send Contract Modal (after template selection) */}
+      {contractCandidate && contractTemplate && (
+        <SendContractModal
+          isOpen={true}
+          template={{
+            ...contractTemplate,
+            id: contractTemplate.docusealId || contractTemplate.id,
+          }}
+          prefillData={{ candidate: contractCandidate }}
+          source={{ type: 'admissions', candidateId: contractCandidate.id }}
+          onClose={() => {
+            setContractCandidate(null);
+            setContractTemplate(null);
+          }}
           onSuccess={(result) => {
             console.log('[Contract Sent] Success:', result);
             console.log('[Contract Sent] Updating candidate:', contractCandidate.id, 'from status:', contractCandidate.status, 'to enrolled');
@@ -4029,6 +4090,7 @@ export default function Admissions() {
             });
             console.log('[Contract Sent] Candidate updated to enrolled status');
             setContractCandidate(null);
+            setContractTemplate(null);
           }}
         />
       )}
@@ -5439,6 +5501,125 @@ function AnalyticsDashboardModal({ onClose, getConversionRateByStage, getAverage
             className="w-full px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
           >
             Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Modal de sélection de template de contrat
+function ContractTemplateSelectModal({ isOpen, onClose, onSelect }) {
+  const [templates, setTemplates] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const loadTemplates = async () => {
+      try {
+        const response = await fetch(`${apiUrl}/api/docuseal/templates`, {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          },
+        });
+        const data = await response.json();
+        if (data.templates) {
+          setTemplates(data.templates);
+        }
+      } catch (error) {
+        console.error('Error loading templates:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadTemplates();
+  }, []);
+
+  const filteredTemplates = templates.filter(t =>
+    t.name?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                <FileSignature size={24} />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold">Sélectionner un template</h2>
+                <p className="text-teal-100 text-sm">Choisissez le modèle de contrat à envoyer</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg">
+              <X size={20} />
+            </button>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="p-4 border-b">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Rechercher un template..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500"
+            />
+          </div>
+        </div>
+
+        {/* Templates List */}
+        <div className="p-4 overflow-y-auto max-h-[50vh]">
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <RefreshCw className="w-6 h-6 animate-spin text-teal-600" />
+            </div>
+          ) : filteredTemplates.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              Aucun template trouvé
+            </div>
+          ) : (
+            <div className="grid gap-3">
+              {filteredTemplates.map((template) => (
+                <button
+                  key={template.id || template.docusealId}
+                  onClick={() => onSelect(template)}
+                  className="w-full p-4 border rounded-xl hover:border-teal-500 hover:bg-teal-50 transition-all text-left group"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center text-teal-600 group-hover:bg-teal-200">
+                      <FileText size={20} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium text-gray-900 truncate">{template.name}</h3>
+                      <p className="text-sm text-gray-500">
+                        {template.submitters?.length || 0} signataire(s)
+                        {template.fields?.length > 0 && ` • ${template.fields.length} champs`}
+                      </p>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-teal-600" />
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="p-4 border-t bg-gray-50">
+          <button
+            onClick={onClose}
+            className="w-full px-4 py-2 text-gray-700 hover:bg-gray-200 rounded-lg transition-colors"
+          >
+            Annuler
           </button>
         </div>
       </div>
