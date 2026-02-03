@@ -1,0 +1,322 @@
+Category,Subcategory,Module Name,Status,File Location,Description,Notes
+,,,,,,
+,,,FRONTEND - PAGES,,,
+FRONTEND,Pages,Dashboard,Implemented,src/pages/Dashboard.jsx,Main dashboard with KPIs and quick actions,Uses real API data from multiple endpoints
+FRONTEND,Pages,Login,Implemented,src/pages/Login.jsx,Authentication interface,Full OAuth support (Google/Microsoft)
+FRONTEND,Pages,Students,Implemented,src/pages/Students.jsx,Student management interface,Full CRUD with API
+FRONTEND,Pages,StudentProfile,Implemented,src/pages/StudentProfile.jsx,Full-page student profile view,Includes PedagogicalRecord + Finance + Projects
+FRONTEND,Pages,Promotions,Implemented,src/pages/Promotions.jsx,Cohort/promotion management,Full CRUD with API
+FRONTEND,Pages,Modules,Implemented,src/pages/Modules.jsx,Academic programs and modules,Full CRUD with API
+FRONTEND,Pages,Grades,Implemented,src/pages/Grades.jsx,Grading and evaluation,CSV import from Epitech system
+FRONTEND,Pages,Attendance,Implemented,src/pages/Attendance.jsx,Attendance tracking and perdiem,Full API integration
+FRONTEND,Pages,Admissions,Implemented,src/pages/Admissions.jsx,Admissions pipeline (Lead to Enrolled),Advanced Kanban with tests/interviews
+FRONTEND,Pages,AdmissionsV2,Partial,src/pages/AdmissionsV2.jsx,Alternate admissions interface,Incomplete alternate UI
+FRONTEND,Pages,Finance,Implemented,src/pages/Finance.jsx,Payment tracking and financial management,Validation workflow working
+FRONTEND,Pages,Events,Implemented,src/pages/Events.jsx,Campus events and logistics,Full CRUD with API + Room booking
+FRONTEND,Pages,Career,Partial,src/pages/Career.jsx,Career center and internship tracking,UI exists - backend integration unclear
+FRONTEND,Pages,Alumni,Implemented,src/pages/Alumni.jsx,Alumni network management,Uses student endpoints with alumni filter
+FRONTEND,Pages,Inventory,Implemented,src/pages/Inventory.jsx,Inventory and asset management,Full CRUD with API
+FRONTEND,Pages,Reports,Partial,src/pages/Reports.jsx,Reporting and analytics,Basic aggregation only - no dedicated API
+FRONTEND,Pages,Settings,Implemented,src/pages/Settings.jsx,System settings,Full API with AppSettings model
+FRONTEND,Pages,StudentPortal,Implemented,src/pages/StudentPortal.jsx,Student-specific view,Uses existing APIs with role filter
+FRONTEND,Pages,Planning,Frontend Only,src/pages/Planning.jsx,Academic planning and scheduling,NO BACKEND API - Uses local appStore
+FRONTEND,Pages,RetroPlanning,Frontend Only,src/pages/RetroPlanning.jsx,Project planning tool,NO BACKEND API - Uses planningStore
+FRONTEND,Pages,Rooms,Implemented,src/pages/Rooms.jsx,Room and facility management,Full CRUD with API
+FRONTEND,Pages,BuildingsManagement,Implemented,src/pages/BuildingsManagement.jsx,Building and floor configuration,Full API via AppSettings
+FRONTEND,Pages,Teachers,Partial,src/pages/Teachers.jsx,Teacher/staff management,Uses User model - limited features
+FRONTEND,Pages,PedagogicalTeam,Partial,src/pages/PedagogicalTeam.jsx,Pedagogical team management,Uses User model - limited features
+FRONTEND,Pages,PedagogicalRecord,Implemented,src/pages/PedagogicalRecord.jsx,Student pedagogical records (Carnet Pedagogique),Comments/Sanctions/TIG/Convocations/Alerts - Full API
+FRONTEND,Pages,TeamDashboard,Partial,src/pages/TeamDashboard.jsx,Team-specific dashboards,Uses existing APIs - limited customization
+FRONTEND,Pages,TemplateEditor,Implemented,src/pages/TemplateEditor.jsx,Template editing for planning,Full API
+FRONTEND,Pages,Templates,Implemented,src/pages/Templates.jsx,Message template management,Full CRUD with API
+FRONTEND,Pages,TemplateBuilder,Implemented,src/pages/TemplateBuilder.jsx,PDF template builder,Full API
+FRONTEND,Pages,CRM,Implemented,src/pages/CRM.jsx,Contact/CRM management,Unified contacts with DocuSeal sync
+FRONTEND,Pages,CRMDebug,Partial,src/pages/CRMDebug.jsx,CRM debugging interface,Development tool only
+FRONTEND,Pages,Documents,Implemented,src/pages/Documents.jsx,Document management,Full API with MinIO storage
+FRONTEND,Pages,DocumentValidation,Implemented,src/pages/DocumentValidation.jsx,Document validation workflow,DocuSeal integration
+FRONTEND,Pages,Projects,Frontend Only,src/pages/Projects.jsx,Student project management,NO BACKEND API - UI only
+FRONTEND,Pages,Achievements,Frontend Only,src/pages/Achievements.jsx,Achievement and gamification,NO BACKEND API - UI only
+FRONTEND,Pages,DataImport,Implemented,src/pages/DataImport.jsx,Data import/export,Working with CSV import
+FRONTEND,Pages,FormsManager,Implemented,src/pages/FormsManager.jsx,Form management,Full API with Fillout integration
+FRONTEND,Pages,PedagogicalAnalytics,Partial,src/pages/PedagogicalAnalytics.jsx,Pedagogical analytics,Basic aggregation from existing data
+FRONTEND,Pages,QuizManagement,Implemented,src/pages/QuizManagement.jsx,Quiz and assessment management,Full API - very complete implementation
+FRONTEND,Pages,InterviewSlots,Implemented,src/pages/InterviewSlots.jsx,Interview slot scheduling,Full CRUD with API
+FRONTEND,Pages,AuthCallback,Implemented,src/pages/AuthCallback.jsx,OAuth callback handler,Working OAuth flow
+FRONTEND,Pages,CandidateSignup,Implemented,src/pages/CandidateSignup.jsx,Candidate registration,Public registration form
+FRONTEND,Pages,CandidatePortal,Implemented,src/pages/CandidatePortal.jsx,Candidate-specific portal,Full tracking interface
+FRONTEND,Pages,EpitechActivitiesGrading,Partial,src/pages/EpitechActivitiesGrading.jsx,Activity-based grading,UI exists - limited backend support
+FRONTEND,Pages,TIGManagement,Implemented,src/pages/TIGManagement.jsx,TIG tracking and configuration,Full API via pedagogical-records + Settings
+FRONTEND,Pages,ClassCouncils,Implemented,src/pages/ClassCouncils.jsx,Class council sessions management,Full CRUD with API
+FRONTEND,Pages,DisciplinaryCouncils,Implemented,src/pages/DisciplinaryCouncils.jsx,Disciplinary council management,Full workflow with API
+FRONTEND,Pages,ParentPortal,Not Started,src/pages/ParentPortal.jsx (TO CREATE),Portal parents - Tableau de bord enfant,BACKEND READY - Need to build UI
+,,,,,,
+,,,PARENT PORTAL - FEATURES TO IMPLEMENT,,,
+FRONTEND,Parent Portal,Parent Dashboard,Not Started,src/pages/ParentPortal.jsx,Vue d'ensemble de l'enfant (notes attendance finance),Parent model exists - need UI
+FRONTEND,Parent Portal,Child Grades View,Not Started,src/pages/ParentPortal.jsx,Consultation des notes de l'enfant,API exists via /api/grades - need parent view
+FRONTEND,Parent Portal,Child Attendance View,Not Started,src/pages/ParentPortal.jsx,Consultation de l'assiduite de l'enfant,API exists via /api/attendance - need parent view
+FRONTEND,Parent Portal,Child Documents,Not Started,src/pages/ParentPortal.jsx,Documents de l'enfant (bulletins certificats...),API exists - need parent-specific access
+FRONTEND,Parent Portal,Payment Schedule,Not Started,src/pages/ParentPortal.jsx,Echeancier des paiements,API exists via /api/payments - need parent view
+FRONTEND,Parent Portal,Payment History,Not Started,src/pages/ParentPortal.jsx,Historique des paiements effectues,API exists - need parent view
+FRONTEND,Parent Portal,Meeting Request,Not Started,src/pages/ParentPortal.jsx,Demande de RDV avec equipe pedagogique,Need new API endpoint + UI
+FRONTEND,Parent Portal,Sanctions View,Not Started,src/pages/ParentPortal.jsx,Consultation des sanctions de l'enfant,API exists via pedagogical-records - need parent view
+FRONTEND,Parent Portal,Full Schedule,Not Started,src/pages/ParentPortal.jsx,Emploi du temps complet (cours exams TP...),Need Planning API + parent access
+FRONTEND,Parent Portal,Pedagogical Comments,Not Started,src/pages/ParentPortal.jsx,Commentaires des enseignants,API exists via pedagogical-records - need parent view
+,,,,,,
+,,,TIG MODULE (TRAVAUX D'INTERET GENERAL),,,
+FRONTEND,TIG,TIG Assignment,Implemented,src/pages/TIGManagement.jsx,Attribution de TIG a un etudiant,Full modal with student search
+FRONTEND,TIG,TIG Tracking,Implemented,src/pages/TIGManagement.jsx,Suivi des heures de TIG effectuees,Dashboard with progress tracking
+FRONTEND,TIG,TIG Types Management,Implemented,src/pages/TIGManagement.jsx,Types de TIG disponibles (menage rangement...),Configuration tab in TIGManagement
+FRONTEND,TIG,TIG Activity Log,Implemented,src/pages/TIGManagement.jsx,Journal des activites TIG,Activity logging per TIG
+FRONTEND,TIG,TIG Completion,Implemented,src/pages/TIGManagement.jsx,Validation des TIG effectues par superviseur,Complete workflow
+BACKEND,TIG,TIG in PedagogicalRecord,Implemented,server/src/models/PedagogicalRecord.js,TIG embedded in PedagogicalRecord,Full schema with activities
+BACKEND,TIG,TIG Routes,Implemented,server/src/routes/pedagogical-records.js,API endpoints pour gestion TIG,Integrated in pedagogical-records API
+,,,,,,
+,,,GOODIES MANAGEMENT,,,
+FRONTEND,Goodies,Goodies Dashboard,Not Started,src/pages/Goodies.jsx (TO CREATE),Tableau de bord gestion des goodies,New module to create
+FRONTEND,Goodies,Stock Management,Not Started,src/pages/Goodies.jsx,Gestion des stocks (casquettes stylos cahiers pulls...),Need inventory tracking
+FRONTEND,Goodies,Distribution Tracking,Not Started,src/pages/Goodies.jsx,Suivi des distributions aux etudiants,Need distribution log per student
+FRONTEND,Goodies,Distribution History,Not Started,src/pages/Goodies.jsx,Historique des goodies distribues par etudiant,Need reporting
+FRONTEND,Goodies,Goodies Catalog,Not Started,src/pages/Goodies.jsx,Catalogue des goodies avec images et descriptions,Need product management
+FRONTEND,Goodies,Stock Alerts,Not Started,src/pages/Goodies.jsx,Alertes de stock bas,Need threshold configuration
+BACKEND,Goodies,Goodies Model,Not Started,server/src/models/Goodies.js,Modele MongoDB pour goodies,New model to create
+BACKEND,Goodies,GoodiesDistribution Model,Not Started,server/src/models/GoodiesDistribution.js,Modele pour suivi distribution,New model to create
+BACKEND,Goodies,Goodies Routes,Not Started,server/src/routes/goodies.js,API endpoints pour gestion goodies,New API to create
+,,,,,,
+,,,CONSEIL DE CLASSE (CLASS COUNCIL),,,
+FRONTEND,Conseil Classe,Class Council Dashboard,Implemented,src/pages/ClassCouncils.jsx,Interface conseil de classe,Full implementation
+FRONTEND,Conseil Classe,Student Decisions,Implemented,src/pages/ClassCouncils.jsx,Decisions par etudiant (passage redoublement rattrapage),Decision recording per student
+FRONTEND,Conseil Classe,Council Sessions,Implemented,src/pages/ClassCouncils.jsx,Sessions de conseil de classe planifiees,Full session management
+FRONTEND,Conseil Classe,Council Minutes,Implemented,src/pages/ClassCouncils.jsx,Proces-verbaux des conseils,Minutes with recommendations
+FRONTEND,Conseil Classe,Student Comments,Implemented,src/pages/ClassCouncils.jsx,Commentaires des enseignants par etudiant,Teacher comments per student
+FRONTEND,Conseil Classe,Decision History,Implemented,src/pages/ClassCouncils.jsx,Historique des decisions par promotion,Full tracking
+FRONTEND,Conseil Classe,Council Participants,Implemented,src/pages/ClassCouncils.jsx,Gestion des participants au conseil,Attendee management with roles
+BACKEND,Conseil Classe,ClassCouncil Model,Implemented,server/src/models/ClassCouncil.js,Modele MongoDB conseil de classe,Complete schema
+BACKEND,Conseil Classe,ClassCouncil Routes,Implemented,server/src/routes/class-councils.js,API endpoints conseil de classe,Full CRUD + workflow
+,,,,,,
+,,,CONSEIL DE DISCIPLINE (DISCIPLINARY COUNCIL),,,
+FRONTEND,Conseil Discipline,Disciplinary Dashboard,Implemented,src/pages/DisciplinaryCouncils.jsx,Interface conseil de discipline,Full implementation
+FRONTEND,Conseil Discipline,Incident Report,Implemented,src/pages/DisciplinaryCouncils.jsx,Rapport d'incident declencheur,Incident documentation
+FRONTEND,Conseil Discipline,Council Planning,Implemented,src/pages/DisciplinaryCouncils.jsx,Planification du conseil de discipline,Scheduling with room booking
+FRONTEND,Conseil Discipline,Council Participants,Implemented,src/pages/DisciplinaryCouncils.jsx,Convocation des participants,Participant management
+FRONTEND,Conseil Discipline,Deliberation,Implemented,src/pages/DisciplinaryCouncils.jsx,Deliberation et vote,Deliberation workflow
+FRONTEND,Conseil Discipline,Sanction Decision,Implemented,src/pages/DisciplinaryCouncils.jsx,Decision de sanction (avertissement exclusion...),Full decision types
+FRONTEND,Conseil Discipline,Council Minutes,Implemented,src/pages/DisciplinaryCouncils.jsx,Proces-verbal du conseil,Minutes generation
+FRONTEND,Conseil Discipline,Appeal Process,Implemented,src/pages/DisciplinaryCouncils.jsx,Procedure d'appel,Appeal workflow
+FRONTEND,Conseil Discipline,History & Tracking,Implemented,src/pages/DisciplinaryCouncils.jsx,Historique des conseils de discipline,Full audit trail
+BACKEND,Conseil Discipline,DisciplinaryCouncil Model,Implemented,server/src/models/DisciplinaryCouncil.js,Modele MongoDB conseil de discipline,Complete schema
+BACKEND,Conseil Discipline,DisciplinaryCouncil Routes,Implemented,server/src/routes/disciplinary-councils.js,API endpoints conseil discipline,Full workflow API
+,,,,,,
+,,,FRONTEND - COMPONENTS,,,
+FRONTEND,Components,Header,Implemented,src/components/Layout/Header.jsx,Top navigation bar,
+FRONTEND,Components,Sidebar,Implemented,src/components/Layout/Sidebar.jsx,Left navigation sidebar,
+FRONTEND,Components,RoomBookingSelector,Implemented,src/components/RoomBookingSelector.jsx,Room availability search and booking,Integrated in Events and Councils
+FRONTEND,Components,AdmissionForm,Implemented,src/components/AdmissionForm.jsx,Admission application form,
+FRONTEND,Components,CandidateCard,Implemented,src/components/CandidateCard.jsx,Candidate information card,
+FRONTEND,Components,PipelineColumn,Implemented,src/components/PipelineColumn.jsx,Kanban pipeline column,
+FRONTEND,Components,CSVCandidateImport,Implemented,src/components/CSVCandidateImport.jsx,CSV import for candidates,
+FRONTEND,Components,CandidateTestsView,Implemented,src/components/CandidateTestsView.jsx,Candidate test results view,
+FRONTEND,Components,CandidateQuizTaker,Implemented,src/components/CandidateQuizTaker.jsx,Quiz taking interface,
+FRONTEND,Components,InterviewSlotBooking,Implemented,src/components/InterviewSlotBooking.jsx,Interview slot booking,
+FRONTEND,Components,InterviewSlotModal,Implemented,src/components/InterviewSlotModal.jsx,Modal for interview creation,
+FRONTEND,Components,SessionInvitationModal,Implemented,src/components/SessionInvitationModal.jsx,Session invitation interface,
+FRONTEND,Components,EnrollmentForm,Implemented,src/components/EnrollmentForm.jsx,Student enrollment form,
+FRONTEND,Components,EnrollmentDashboard,Implemented,src/components/EnrollmentDashboard.jsx,Enrollment management dashboard,
+FRONTEND,Components,PaymentTracker,Implemented,src/components/PaymentTracker.jsx,Payment tracking interface,
+FRONTEND,Components,DocumentUpload,Implemented,src/components/DocumentUpload.jsx,Document upload handler,
+FRONTEND,Components,SendContractModal,Implemented,src/components/SendContractModal.jsx,Contract sending modal,
+FRONTEND,Components,SendEmailModal,Implemented,src/components/SendEmailModal.jsx,Email sending interface,
+FRONTEND,Components,TemplateManager,Implemented,src/components/TemplateManager.jsx,Template management,
+FRONTEND,Components,SendTestModal,Implemented,src/components/SendTestModal.jsx,Test invitation modal,
+FRONTEND,Components,BulkSendTestModal,Implemented,src/components/BulkSendTestModal.jsx,Bulk test sending,
+FRONTEND,Components,TestRemindersButton,Implemented,src/components/TestRemindersButton.jsx,Test reminder button,
+FRONTEND,Components,GanttChart,Implemented,src/components/Planning/GanttChart.jsx,Gantt chart visualization,UI component - uses planningStore
+FRONTEND,Components,KanbanBoard,Implemented,src/components/Planning/KanbanBoard.jsx,Kanban board layout,UI component
+FRONTEND,Components,TaskModal,Implemented,src/components/Planning/TaskModal.jsx,Task creation/editing modal,UI component
+FRONTEND,Components,IntegrationsSettings,Implemented,src/components/IntegrationsSettings.jsx,Integration configuration,
+FRONTEND,Components,MoodleSettings,Implemented,src/components/MoodleSettings.jsx,Moodle-specific settings,
+FRONTEND,Components,MoodleEmbed,Implemented,src/components/MoodleEmbed.jsx,Moodle embedded view,
+FRONTEND,Components,FilloutCSVImporter,Implemented,src/components/FilloutCSVImporter.jsx,Fillout form CSV import,
+FRONTEND,Components,FormbricksForm,Implemented,src/components/FormbricksForm.jsx,Formbricks survey form,
+FRONTEND,Components,MigrationPanel,Implemented,src/components/MigrationPanel.jsx,Data migration panel,
+FRONTEND,Components,EpitechGradingModal,Implemented,src/components/grading/EpitechGradingModal.jsx,Epitech grading interface,
+,,,,,,
+,,,FRONTEND - STATE MANAGEMENT,,,
+FRONTEND,State Management,authStore,Implemented,src/store/authStore.js,User authentication and session,Full OAuth + JWT
+FRONTEND,State Management,appStore,Partial,src/store/appStore.js,Application-wide data and CRUD,Planning events use local state only
+FRONTEND,State Management,admissionsStore,Implemented,src/store/admissionsStore.js,Admissions-specific state,Full API integration
+FRONTEND,State Management,apiStore,Implemented,src/store/apiStore.js,API integration and caching,Main API interface
+FRONTEND,State Management,integrationsStore,Implemented,src/store/integrationsStore.js,Third-party integrations config,
+FRONTEND,State Management,formsStore,Implemented,src/store/formsStore.js,Form management state,
+FRONTEND,State Management,moodleStore,Partial,src/store/moodleStore.js,Moodle LMS integration,Integration not fully tested
+FRONTEND,State Management,planningStore,Frontend Only,src/store/planningStore.js,Retro planning state (projects/tasks),Local state only - no API persistence
+FRONTEND,State Management,crmStore,Implemented,src/store/crmStore.js,CRM/contact management state,
+,,,,,,
+,,,FRONTEND - UTILITIES & SERVICES,,,
+FRONTEND,Utilities,dataManager,Implemented,src/utils/dataManager.js,Data CRUD operations,
+FRONTEND,Utilities,exportUtils,Implemented,src/utils/exportUtils.js,Excel/PDF export functions,
+FRONTEND,Utilities,generatePlanningFromPhases,Partial,src/utils/generatePlanningFromPhases.js,Planning from phase data,Generates but doesn't persist
+FRONTEND,Utilities,importCurriculum,Implemented,src/utils/importCurriculum.js,CSV curriculum import,
+FRONTEND,Utilities,importCurriculumAPI,Implemented,src/utils/importCurriculumAPI.js,API-based curriculum import,
+FRONTEND,Utilities,migrationManager,Implemented,src/utils/migrationManager.js,Data schema migrations,
+FRONTEND,Utilities,migrateLocalStorage,Implemented,src/utils/migrateLocalStorage.js,Storage upgrade handler,
+FRONTEND,Utilities,initSecurityProgram,Implemented,src/utils/initSecurityProgram.js,Initialize security data,
+FRONTEND,Services,apiService,Implemented,src/services/apiService.js,Frontend API client wrapper,900+ lines - very complete
+FRONTEND,Services,integrations,Implemented,src/services/integrations.js,Third-party API handlers,
+FRONTEND,Services,moodleService,Partial,src/services/moodleService.js,Moodle LMS integration,Not fully tested
+FRONTEND,Services,testRemindersService,Implemented,src/services/testRemindersService.js,Test reminder automation,
+FRONTEND,Services,automations,Partial,src/services/automations.js,Business logic automation,Some automations not connected
+FRONTEND,Services,formbricks,Implemented,src/services/formbricks.js,Survey form integration,
+,,,,,,
+,,,BACKEND - MODELS,,,
+BACKEND,Models,User,Implemented,server/src/models/User.js,User accounts and authentication,Full role-based access
+BACKEND,Models,Student,Implemented,server/src/models/Student.js,Student records and info,Complete schema
+BACKEND,Models,Candidate,Implemented,server/src/models/Candidate.js,Admissions candidates,Complete with test tracking
+BACKEND,Models,Promotion,Implemented,server/src/models/Promotion.js,Student cohorts/promotions,
+BACKEND,Models,Module,Implemented,server/src/models/Module.js,Academic modules and courses,
+BACKEND,Models,Cursus,Implemented,server/src/models/Cursus.js,Program curriculum,
+BACKEND,Models,Grade,Implemented,server/src/models/Grade.js,Student grades and scores,Weighted grading support
+BACKEND,Models,Attendance,Implemented,server/src/models/Attendance.js,Attendance records,
+BACKEND,Models,Payment,Implemented,server/src/models/Payment.js,Payment transactions,Multiple payment methods
+BACKEND,Models,Event,Implemented,server/src/models/Event.js,Campus events,
+BACKEND,Models,Contact,Implemented,server/src/models/Contact.js,Contact information,Unified contacts
+BACKEND,Models,Form,Implemented,server/src/models/Form.js,Form templates,
+BACKEND,Models,FormResponse,Implemented,server/src/models/FormResponse.js,Form submission responses,
+BACKEND,Models,IntegrationConfig,Implemented,server/src/models/IntegrationConfig.js,Integration configurations,
+BACKEND,Models,MessageTemplate,Implemented,server/src/models/MessageTemplate.js,Email/SMS templates,
+BACKEND,Models,AcademicRecord,Implemented,server/src/models/AcademicRecord.js,Academic transcripts,
+BACKEND,Models,PedagogicalRecord,Implemented,server/src/models/PedagogicalRecord.js,Pedagogical notes/assessments,200+ lines - TIG/Sanctions/Alerts/CouncilDecisions
+BACKEND,Models,InterviewSlot,Implemented,server/src/models/InterviewSlot.js,Interview scheduling,
+BACKEND,Models,InterviewSession,Implemented,server/src/models/InterviewSession.js,Interview sessions,
+BACKEND,Models,TestSession,Implemented,server/src/models/TestSession.js,Test session management,
+BACKEND,Models,TestResult,Implemented,server/src/models/TestResult.js,Test result scores,
+BACKEND,Models,Quiz,Implemented,server/src/models/Quiz.js,Quiz/assessment definitions,
+BACKEND,Models,Question,Implemented,server/src/models/Question.js,Quiz questions,
+BACKEND,Models,Parent,Implemented,server/src/models/Parent.js,Parent/guardian records,Auth + notifications ready
+BACKEND,Models,Partner,Implemented,server/src/models/Partner.js,Partner organization records,
+BACKEND,Models,AppSettings,Implemented,server/src/models/AppSettings.js,Application configuration,TIG types + Buildings + Councils config
+BACKEND,Models,Room,Implemented,server/src/models/Room.js,Room definitions,With equipment and capacity
+BACKEND,Models,RoomBooking,Implemented,server/src/models/RoomBooking.js,Room reservations,Conflict detection
+BACKEND,Models,Inventory,Implemented,server/src/models/Inventory.js,Inventory items,Full asset tracking
+BACKEND,Models,ClassCouncil,Implemented,server/src/models/ClassCouncil.js,Class council sessions,Complete workflow schema
+BACKEND,Models,DisciplinaryCouncil,Implemented,server/src/models/DisciplinaryCouncil.js,Disciplinary council sessions,Full incident/decision schema
+BACKEND,Models,Planning,Not Started,server/src/models/Planning.js (TO CREATE),Academic planning sessions,Need dedicated model
+BACKEND,Models,Project,Not Started,server/src/models/Project.js (TO CREATE),Student projects,Need dedicated model
+,,,,,,
+,,,BACKEND - SERVICES,,,
+BACKEND,Services,emailService,Implemented,server/src/utils/emailService.js,Email delivery via Resend,
+BACKEND,Services,templateUtils,Implemented,server/src/utils/templateUtils.js,Template variable replacement,
+BACKEND,Services,questionImporter,Implemented,server/src/services/questionImporter.js,Import quiz questions,
+,,,,,,
+,,,BACKEND - SCRIPTS,,,
+BACKEND,Scripts,seed,Implemented,server/src/scripts/seed.js,Initialize test data,
+BACKEND,Scripts,clearCandidates,Implemented,server/src/scripts/clearCandidates.js,Remove candidate records,
+BACKEND,Scripts,seedEnglishQuiz,Implemented,server/src/scripts/seedEnglishQuiz.js,Load English placement test,
+BACKEND,Scripts,migrate-email-templates,Implemented,server/src/scripts/migrate-email-templates.js,Email template migration,
+BACKEND,Scripts,migrate-whatsapp-templates,Implemented,server/src/scripts/migrate-whatsapp-templates.js,SMS template migration,
+,,,,,,
+,,,BACKEND - CONFIG,,,
+BACKEND,Config,database,Implemented,server/src/config/database.js,MongoDB connection,
+BACKEND,Config,google,Implemented,server/src/config/google.js,Google authentication setup,
+BACKEND,Config,microsoft,Implemented,server/src/config/microsoft.js,Microsoft authentication setup,
+BACKEND,Config,minio,Implemented,server/src/config/minio.js,S3-compatible storage config,
+,,,,,,
+,,,API ROUTES,,,
+API,Routes,auth,Implemented,server/src/routes/auth.js,/api/auth - Authentication endpoints,OAuth + JWT + parent registration
+API,Routes,users,Implemented,server/src/routes/users.js,/api/users - User management,
+API,Routes,students,Implemented,server/src/routes/students.js,/api/students - Student CRUD,Full CRUD + stats
+API,Routes,promotions,Implemented,server/src/routes/promotions.js,/api/promotions - Cohort management,
+API,Routes,modules,Implemented,server/src/routes/modules.js,/api/modules - Academic modules,
+API,Routes,cursus,Implemented,server/src/routes/cursus.js,/api/cursus - Curriculum management,
+API,Routes,candidates,Implemented,server/src/routes/candidates.js,/api/candidates - Candidate pipeline,Full pipeline management
+API,Routes,contacts,Implemented,server/src/routes/contacts.js,/api/contacts - Contact management,
+API,Routes,attendance,Implemented,server/src/routes/attendance.js,/api/attendance - Attendance tracking,
+API,Routes,grades,Implemented,server/src/routes/grades.js,/api/grades - Grade management,CSV import support
+API,Routes,payments,Implemented,server/src/routes/payments.js,/api/payments - Payment tracking,Validation workflow
+API,Routes,events,Implemented,server/src/routes/events.js,/api/events - Event management,
+API,Routes,docuseal,Implemented,server/src/routes/docuseal.js,/api/docuseal - Document signing,Full integration
+API,Routes,docuseal-webhooks,Implemented,server/src/routes/docuseal-webhooks.js,/api/docuseal-webhooks - Webhook handlers,
+API,Routes,resend,Implemented,server/src/routes/resend.js,/api/resend - Email delivery,
+API,Routes,forms,Implemented,server/src/routes/forms.js,/api/forms - Form templates,
+API,Routes,form-responses,Implemented,server/src/routes/form-responses.js,/api/form-responses - Form submissions,
+API,Routes,integrations,Implemented,server/src/routes/integrations.js,/api/integrations - Third-party config,
+API,Routes,mailchimp,Implemented,server/src/routes/mailchimp.js,/api/mailchimp - Email marketing,
+API,Routes,documents,Implemented,server/src/routes/documents.js,/api/documents - Document storage,
+API,Routes,pedagogical-records,Implemented,server/src/routes/pedagogical-records.js,/api/pedagogical-records - Carnet pedagogique,TIG/Sanctions/Alerts/Comments/CouncilDecisions
+API,Routes,academic-records,Implemented,server/src/routes/academic-records.js,/api/academic-records - Transcripts,
+API,Routes,message-templates,Implemented,server/src/routes/message-templates.js,/api/message-templates - Templates,
+API,Routes,grading-templates,Implemented,server/src/routes/grading-templates.js,/api/grading-templates - Grading config,
+API,Routes,quizzes,Implemented,server/src/routes/quizzes.js,/api/quizzes - Quiz management,34KB - very complete
+API,Routes,settings,Implemented,server/src/routes/settings.js,/api/settings - App settings,TIG types + Buildings
+API,Routes,interviewSlots,Implemented,server/src/routes/interviewSlots.js,/api/interview-slots - Scheduling,
+API,Routes,interviewSessions,Implemented,server/src/routes/interviewSessions.js,/api/interview-sessions - Sessions,
+API,Routes,rooms,Implemented,server/src/routes/rooms.js,/api/rooms - Room management,Full CRUD + availability
+API,Routes,inventory,Implemented,server/src/routes/inventory.js,/api/inventory - Inventory management,Full CRUD
+API,Routes,class-councils,Implemented,server/src/routes/class-councils.js,/api/class-councils - Conseil de classe,Full workflow
+API,Routes,disciplinary-councils,Implemented,server/src/routes/disciplinary-councils.js,/api/disciplinary-councils - Conseil discipline,Full workflow
+API,Routes,planning,Not Started,server/src/routes/planning.js (TO CREATE),/api/planning - Academic Planning API,Need dedicated API
+API,Routes,projects,Not Started,server/src/routes/projects.js (TO CREATE),/api/projects - Project management,Need dedicated API
+API,Routes,goodies,Not Started,server/src/routes/goodies.js (TO CREATE),/api/goodies - Goodies management,Need dedicated API
+API,Routes,parent-portal,Not Started,server/src/routes/parent-portal.js (TO CREATE),/api/parent - Parent-specific endpoints,Need parent data aggregation
+,,,,,,
+,,,THIRD-PARTY INTEGRATIONS,,,
+THIRD-PARTY,Integration,DocuSeal,Implemented,API + Webhooks + DB,Electronic document signing,Fully integrated
+THIRD-PARTY,Integration,Moodle,Partial,API + Embed,Learning management system,Config exists - not fully tested
+THIRD-PARTY,Integration,Fillout,Implemented,CSV Import + Forms,Form builder and data collection,
+THIRD-PARTY,Integration,Mailchimp,Implemented,API,Email marketing automation,
+THIRD-PARTY,Integration,Coderbyte,Partial,API,Technical assessment platform,Need to complete integration
+THIRD-PARTY,Integration,Formbricks,Implemented,API + SDK,Customer surveys and forms,
+THIRD-PARTY,Integration,Airtable,Planned,API,Database and workflow tool,Not started
+THIRD-PARTY,Integration,Google OAuth,Implemented,server/src/config/google.js,Google authentication,
+THIRD-PARTY,Integration,Microsoft OAuth,Implemented,server/src/config/microsoft.js,Microsoft authentication,
+THIRD-PARTY,Integration,Resend,Implemented,API,Transactional email service,
+THIRD-PARTY,Integration,MinIO,Implemented,server/src/config/minio.js,S3-compatible storage,
+,,,,,,
+,,,INFRASTRUCTURE,,,
+INFRASTRUCTURE,Docker,Traefik,Implemented,docker-compose.yml,Reverse proxy and load balancer,Ports 80/443/8082
+INFRASTRUCTURE,Docker,MongoDB,Implemented,docker-compose.yml,Primary application database,Port 27018
+INFRASTRUCTURE,Docker,PostgreSQL,Implemented,docker-compose.yml,DocuSeal database,Port 5433
+INFRASTRUCTURE,Docker,Redis,Implemented,docker-compose.yml,Session and data caching,Port 6379
+INFRASTRUCTURE,Docker,MinIO,Implemented,docker-compose.yml,S3-compatible object storage,Ports 9000/9001
+INFRASTRUCTURE,Docker,DocuSeal,Implemented,docker-compose.yml,Electronic signature service,Port 3000
+INFRASTRUCTURE,Docker,DocuSeal Initializer,Implemented,docker-compose.yml,DocuSeal configuration script,
+INFRASTRUCTURE,Docker,Epitech API,Implemented,docker-compose.yml,Node.js/Express backend,Port 3002
+INFRASTRUCTURE,Docker,Epitech App,Implemented,docker-compose.yml,React/Vite frontend,Port 80
+INFRASTRUCTURE,Docker,Moodle,Planned,docker-compose.yml,LMS integration (disabled),Not started
+INFRASTRUCTURE,Docker,Moodle Database,Planned,docker-compose.yml,Moodle MariaDB (disabled),Not started
+,,,,,,
+,,,PROTOTYPE REFERENCE FILES,,,
+PROTOTYPE,Reference,epitech-admission-ui.jsx,Reference,root directory,Kanban pipeline 24-week timeline,
+PROTOTYPE,Reference,epitech-alumni-network.jsx,Reference,root directory,Alumni network management,
+PROTOTYPE,Reference,epitech-attendance-module.jsx,Reference,root directory,Daily check-in 4 statuses,
+PROTOTYPE,Reference,epitech-campus-life-dashboard.jsx,Reference,root directory,Campus events and logistics,
+PROTOTYPE,Reference,epitech-career-center.jsx,Reference,root directory,Internship pipeline,
+PROTOTYPE,Reference,epitech-customizable-system.jsx,Reference,root directory,KPI customization system,
+PROTOTYPE,Reference,epitech-daf-dashboard.jsx,Reference,root directory,Finance director dashboard,
+PROTOTYPE,Reference,epitech-intranet-app.jsx,Reference,root directory,Intranet platform,
+PROTOTYPE,Reference,epitech-inventory-management.jsx,Reference,root directory,Asset management,
+PROTOTYPE,Reference,epitech-module-scheduler.jsx,Reference,root directory,Session scheduling (11 types),
+PROTOTYPE,Reference,epitech-parent-portal.jsx,Reference,root directory,Parent access interface,USE AS REFERENCE FOR PARENT PORTAL
+PROTOTYPE,Reference,epitech-planning-ui.jsx,Reference,root directory,Gantt calendar views,
+PROTOTYPE,Reference,epitech-program-editor.jsx,Reference,root directory,Program configuration,
+PROTOTYPE,Reference,epitech-program-phase-editor.jsx,Reference,root directory,Operational phases,
+PROTOTYPE,Reference,epitech-promo-creation.jsx,Reference,root directory,Cohort creation,
+PROTOTYPE,Reference,epitech-promo-perdiem-recap.jsx,Reference,root directory,Attendance-based payments,
+PROTOTYPE,Reference,epitech-promo-tracking.jsx,Reference,root directory,Cohort overview dashboard,
+PROTOTYPE,Reference,epitech-promotion-grades-overview.jsx,Reference,root directory,Promotion-level grading,
+PROTOTYPE,Reference,epitech-retake-management.jsx,Reference,root directory,Exam retake workflow,
+PROTOTYPE,Reference,epitech-soutenance-grading-sheet.jsx,Reference,root directory,Defense grading with timer,
+PROTOTYPE,Reference,epitech-student-attendance-detail.jsx,Reference,root directory,Individual attendance record,
+PROTOTYPE,Reference,epitech-student-portal.jsx,Reference,root directory,Student dashboard,
+PROTOTYPE,Reference,epitech-student-profile.jsx,Reference,root directory,Student detail view,
+PROTOTYPE,Reference,epitech-team-dashboards.jsx,Reference,root directory,Role-specific dashboards,
+PROTOTYPE,Reference,epitech-team-management.jsx,Reference,root directory,Team management interface,
+,,,,,,
+,,,SUMMARY STATISTICS,,,
+SUMMARY,Status Count,Implemented,~85,various,Features fully working with API,Major progress on councils and TIG
+SUMMARY,Status Count,Partial,~12,various,Features with incomplete integration,
+SUMMARY,Status Count,Frontend Only,~5,various,UI exists but no backend API,Planning and RetroPlanning
+SUMMARY,Status Count,Not Started,~25,various,Features to be developed,Parent Portal + Goodies + Projects API
+SUMMARY,Priority,HIGH - Parent Portal,10 features,src/pages/ParentPortal.jsx,Backend ready - need UI,
+SUMMARY,Priority,HIGH - Planning API,3 features,server/src/routes/planning.js,Backend for existing UI,
+SUMMARY,Priority,MEDIUM - Goodies,9 features,src/pages/Goodies.jsx,New module,
+SUMMARY,Priority,LOW - Projects API,3 features,server/src/routes/projects.js,Backend for existing UI,
