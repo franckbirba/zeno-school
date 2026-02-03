@@ -525,6 +525,35 @@ function RolesTab() {
   const [rolePermissions, setRolePermissions] = useState(DEFAULT_ROLE_PERMISSIONS);
   const [viewMode, setViewMode] = useState('cards'); // 'cards' or 'matrix'
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saveMessage, setSaveMessage] = useState(null);
+
+  // Charger les permissions depuis l'API au montage
+  useEffect(() => {
+    loadPermissions();
+  }, []);
+
+  const loadPermissions = async () => {
+    setLoading(true);
+    try {
+      const response = await apiService.get('/permissions');
+      if (response.data) {
+        // Convertir le tableau en objet { role: permissions[] }
+        const permsMap = {};
+        response.data.forEach(rp => {
+          permsMap[rp.role] = rp.permissions || [];
+        });
+        // Fusionner avec les défauts pour les rôles manquants
+        setRolePermissions({ ...DEFAULT_ROLE_PERMISSIONS, ...permsMap });
+      }
+    } catch (error) {
+      console.error('Error loading permissions:', error);
+      // En cas d'erreur, utiliser les permissions par défaut
+      setRolePermissions(DEFAULT_ROLE_PERMISSIONS);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Vérifier si un rôle a une permission
   const hasPermission = (roleId, permissionId) => {
@@ -588,15 +617,23 @@ function RolesTab() {
     });
   };
 
-  // Sauvegarder les permissions (TODO: API call)
+  // Sauvegarder les permissions via l'API
   const savePermissions = async () => {
     setSaving(true);
+    setSaveMessage(null);
     try {
-      // TODO: Appeler l'API pour sauvegarder les permissions
-      await new Promise(resolve => setTimeout(resolve, 500)); // Simule un appel API
-      console.log('Permissions saved:', rolePermissions);
+      // Sauvegarder chaque rôle modifiable (pas admin/director)
+      const rolesToSave = ['pedagogy', 'daf', 'admissions', 'staff', 'student'];
+      for (const role of rolesToSave) {
+        await apiService.put(`/permissions/${role}`, {
+          permissions: rolePermissions[role] || []
+        });
+      }
+      setSaveMessage({ type: 'success', text: 'Permissions sauvegardées' });
+      setTimeout(() => setSaveMessage(null), 3000);
     } catch (error) {
       console.error('Error saving permissions:', error);
+      setSaveMessage({ type: 'error', text: 'Erreur lors de la sauvegarde' });
     } finally {
       setSaving(false);
     }
@@ -608,8 +645,27 @@ function RolesTab() {
     setSelectedRole(null);
   };
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <RefreshCw className="animate-spin text-gray-400 mr-3" size={24} />
+        <span className="text-gray-500">Chargement des permissions...</span>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      {/* Message de sauvegarde */}
+      {saveMessage && (
+        <div className={`flex items-center gap-2 p-3 rounded-lg ${
+          saveMessage.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+        }`}>
+          {saveMessage.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
+          {saveMessage.text}
+        </div>
+      )}
+
       {/* Header avec toggle de vue */}
       <div className="flex items-center justify-between">
         <div>
