@@ -72,12 +72,20 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
     witnesses: '',
   });
   const [submitting, setSubmitting] = useState(false);
+  const [studentSearch, setStudentSearch] = useState('');
+
+  const filteredStudents = students.filter(s =>
+    !studentSearch ||
+    `${s.firstName} ${s.lastName}`.toLowerCase().includes(studentSearch.toLowerCase()) ||
+    s.matricule?.toLowerCase().includes(studentSearch.toLowerCase())
+  );
+
+  const selectedStudent = students.find(s => s._id === formData.studentId);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.studentId) return;
     setSubmitting(true);
-
-    const selectedStudent = students.find(s => s._id === formData.studentId);
 
     await onCreate({
       incident: {
@@ -108,6 +116,7 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
       location: '',
       witnesses: '',
     });
+    setStudentSearch('');
     setSubmitting(false);
     onClose();
   };
@@ -125,21 +134,67 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Student Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Étudiant concerné *</label>
-            <select
-              value={formData.studentId}
-              onChange={(e) => setFormData({ ...formData, studentId: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
-              required
-            >
-              <option value="">Sélectionner un étudiant</option>
-              {students.map(student => (
-                <option key={student._id} value={student._id}>
-                  {student.firstName} {student.lastName} ({student.matricule})
-                </option>
-              ))}
-            </select>
+            {selectedStudent ? (
+              <div className="flex items-center justify-between bg-red-50 rounded-xl p-3 border border-red-200">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                    <User size={18} className="text-red-600" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900">{selectedStudent.firstName} {selectedStudent.lastName}</p>
+                    <p className="text-xs text-gray-500">{selectedStudent.matricule} • {selectedStudent.promotionName}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, studentId: '' })}
+                  className="p-1 text-gray-400 hover:text-red-500"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            ) : (
+              <div>
+                <div className="relative mb-2">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                  <input
+                    type="text"
+                    value={studentSearch}
+                    onChange={(e) => setStudentSearch(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+                    placeholder="Rechercher un étudiant..."
+                  />
+                </div>
+                <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-xl">
+                  {filteredStudents.length === 0 ? (
+                    <p className="text-center text-gray-500 py-4">Aucun étudiant trouvé</p>
+                  ) : (
+                    filteredStudents.slice(0, 10).map(student => (
+                      <button
+                        key={student._id}
+                        type="button"
+                        onClick={() => {
+                          setFormData({ ...formData, studentId: student._id });
+                          setStudentSearch('');
+                        }}
+                        className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 border-b border-gray-100 last:border-b-0 text-left"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                          <User size={16} className="text-gray-600" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-gray-900">{student.firstName} {student.lastName}</p>
+                          <p className="text-xs text-gray-500">{student.matricule}</p>
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">

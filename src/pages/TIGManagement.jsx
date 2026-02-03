@@ -16,10 +16,19 @@ import {
   User,
   X,
   Plus,
-  TrendingUp
+  TrendingUp,
+  Settings,
+  Save,
+  Trash2,
+  Check
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import apiService from '../services/apiService';
+
+const TABS = [
+  { id: 'tracking', label: 'Suivi des TIG', icon: ClipboardCheck },
+  { id: 'config', label: 'Configuration Types', icon: Settings },
+];
 
 const TIG_STATUS = {
   assigned: { label: 'Assigné', color: 'bg-blue-100 text-blue-700', dotColor: 'bg-blue-500' },
@@ -492,7 +501,243 @@ function TIGDetailModal({ isOpen, onClose, tig, tigTypes, onUpdate }) {
   );
 }
 
+// Component for TIG Types Configuration
+function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
+  const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [newType, setNewType] = useState({ id: '', label: '', description: '', defaultHours: 2, active: true });
+
+  const handleSave = async () => {
+    setSaving(true);
+    setSaveSuccess(false);
+    try {
+      await apiService.updateSettings({ tigTypes });
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+      if (onSave) onSave();
+    } catch (error) {
+      console.error('Error saving TIG types:', error);
+      alert('Erreur lors de la sauvegarde');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddType = () => {
+    if (!newType.id || !newType.label) {
+      alert('L\'identifiant et le libellé sont requis');
+      return;
+    }
+
+    if (tigTypes.some(t => t.id === newType.id)) {
+      alert('Cet identifiant existe déjà');
+      return;
+    }
+
+    setTigTypes([...tigTypes, { ...newType }]);
+    setNewType({ id: '', label: '', description: '', defaultHours: 2, active: true });
+  };
+
+  const handleDeleteType = (id) => {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce type de TIG ?')) return;
+    setTigTypes(tigTypes.filter(t => t.id !== id));
+  };
+
+  const handleToggleActive = (id) => {
+    setTigTypes(tigTypes.map(t =>
+      t.id === id ? { ...t, active: !t.active } : t
+    ));
+  };
+
+  return (
+    <div className="space-y-6">
+      {saveSuccess && (
+        <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+          <div className="flex items-center gap-2 text-green-800">
+            <CheckCircle size={20} />
+            <span className="font-medium">Types de TIG enregistrés avec succès !</span>
+          </div>
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 text-white">
+        <div className="flex items-center gap-3 mb-2">
+          <ClipboardCheck size={28} />
+          <h2 className="text-2xl font-bold">Types de TIG</h2>
+        </div>
+        <p className="text-blue-100">
+          Configurez les types de Travaux d'Intérêt Général disponibles pour l'assignation
+        </p>
+      </div>
+
+      {/* Existing types */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <h3 className="font-semibold text-gray-900 mb-4">Types configurés ({tigTypes.length})</h3>
+
+        {tigTypes.length === 0 ? (
+          <div className="text-center py-8">
+            <ClipboardCheck size={48} className="mx-auto text-gray-300 mb-4" />
+            <p className="text-gray-500">Aucun type de TIG configuré</p>
+            <p className="text-sm text-gray-400">Ajoutez des types ci-dessous pour pouvoir assigner des TIG</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {tigTypes.map((type) => (
+              <div
+                key={type.id}
+                className={`flex items-center gap-4 p-4 rounded-xl border ${
+                  type.active ? 'bg-white border-gray-200' : 'bg-gray-50 border-gray-100'
+                }`}
+              >
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-gray-900">{type.label}</span>
+                    <span className="text-xs text-gray-400 font-mono bg-gray-100 px-2 py-0.5 rounded">
+                      {type.id}
+                    </span>
+                    {!type.active && (
+                      <span className="text-xs text-gray-500 bg-gray-200 px-2 py-0.5 rounded">Inactif</span>
+                    )}
+                  </div>
+                  {type.description && (
+                    <p className="text-sm text-gray-500 mt-1">{type.description}</p>
+                  )}
+                  <p className="text-xs text-gray-400 mt-1">Heures par défaut: {type.defaultHours}h</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleToggleActive(type.id)}
+                    className={`p-2 rounded-lg transition-colors ${
+                      type.active
+                        ? 'text-green-600 hover:bg-green-50'
+                        : 'text-gray-400 hover:bg-gray-100'
+                    }`}
+                    title={type.active ? 'Désactiver' : 'Activer'}
+                  >
+                    {type.active ? <Check size={18} /> : <X size={18} />}
+                  </button>
+                  <button
+                    onClick={() => handleDeleteType(type.id)}
+                    className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    title="Supprimer"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Add new type */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <Plus size={20} className="text-blue-600" />
+          Ajouter un type de TIG
+        </h3>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Identifiant *</label>
+            <input
+              type="text"
+              value={newType.id}
+              onChange={(e) => setNewType({ ...newType, id: e.target.value.toLowerCase().replace(/\s+/g, '_') })}
+              placeholder="ex: cleaning, organization..."
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            <p className="text-xs text-gray-400 mt-1">Identifiant unique sans espaces</p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Libellé *</label>
+            <input
+              type="text"
+              value={newType.label}
+              onChange={(e) => setNewType({ ...newType, label: e.target.value })}
+              placeholder="ex: Nettoyage, Rangement..."
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <input
+              type="text"
+              value={newType.description}
+              onChange={(e) => setNewType({ ...newType, description: e.target.value })}
+              placeholder="Description optionnelle..."
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Heures par défaut</label>
+            <input
+              type="number"
+              min="1"
+              max="100"
+              value={newType.defaultHours}
+              onChange={(e) => setNewType({ ...newType, defaultHours: parseInt(e.target.value) || 2 })}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+        </div>
+
+        <button
+          onClick={handleAddType}
+          disabled={!newType.id || !newType.label}
+          className="mt-4 flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <Plus size={18} />
+          Ajouter ce type
+        </button>
+      </div>
+
+      {/* Save button */}
+      <div className="flex justify-end">
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors font-medium disabled:opacity-50"
+        >
+          {saving ? <RefreshCw size={18} className="animate-spin" /> : <Save size={18} />}
+          {saving ? 'Enregistrement...' : 'Enregistrer les types de TIG'}
+        </button>
+      </div>
+
+      {/* Suggested types */}
+      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+        <div className="flex items-start gap-3">
+          <AlertCircle size={20} className="text-blue-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm font-semibold text-blue-900 mb-2">Types de TIG suggérés</p>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'cleaning', label: 'Nettoyage' },
+                { id: 'organization', label: 'Rangement' },
+                { id: 'administrative', label: 'Tâches administratives' },
+                { id: 'event_support', label: 'Support événementiel' },
+                { id: 'tutoring', label: 'Tutorat' },
+                { id: 'maintenance', label: 'Maintenance' },
+              ].filter(s => !tigTypes.some(t => t.id === s.id)).map(suggestion => (
+                <button
+                  key={suggestion.id}
+                  onClick={() => setNewType({ ...newType, id: suggestion.id, label: suggestion.label })}
+                  className="px-3 py-1 bg-white border border-blue-200 text-blue-700 rounded-lg text-sm hover:bg-blue-100 transition-colors"
+                >
+                  + {suggestion.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function TIGManagement() {
+  const [activeTab, setActiveTab] = useState('tracking');
   const [tigs, setTigs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -587,23 +832,59 @@ export default function TIGManagement() {
           <h1 className="text-3xl font-bold text-gray-900">Gestion des TIG</h1>
           <p className="text-gray-500 mt-1">Travaux d'Intérêt Général - Suivi et validation</p>
         </div>
-        <div className="flex gap-3">
-          <button
-            onClick={fetchTIGs}
-            className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
-          >
-            <RefreshCw size={18} />
-            Actualiser
-          </button>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
-          >
-            <Plus size={18} />
-            Assigner un TIG
-          </button>
-        </div>
+        {activeTab === 'tracking' && (
+          <div className="flex gap-3">
+            <button
+              onClick={fetchTIGs}
+              className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+            >
+              <RefreshCw size={18} />
+              Actualiser
+            </button>
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors"
+            >
+              <Plus size={18} />
+              Assigner un TIG
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Tabs */}
+      <div className="flex gap-2 border-b border-gray-200">
+        {TABS.map(tab => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-4 py-3 font-medium transition-colors border-b-2 -mb-px ${
+                activeTab === tab.id
+                  ? 'text-blue-600 border-blue-600'
+                  : 'text-gray-500 border-transparent hover:text-gray-700'
+              }`}
+            >
+              <Icon size={18} />
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Config Tab */}
+      {activeTab === 'config' && (
+        <TIGTypesConfig
+          tigTypes={tigTypes}
+          setTigTypes={setTigTypes}
+          onSave={fetchTigTypes}
+        />
+      )}
+
+      {/* Tracking Tab */}
+      {activeTab === 'tracking' && (
+        <>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-5 gap-4">
@@ -798,6 +1079,8 @@ export default function TIGManagement() {
         students={students}
         tigTypes={tigTypes}
       />
+        </>
+      )}
     </div>
   );
 }

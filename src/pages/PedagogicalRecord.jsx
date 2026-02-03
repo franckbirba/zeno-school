@@ -27,7 +27,7 @@ import {
   History
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
-import { getApiUrl } from '../config/api';
+import apiService from '../services/apiService';
 
 const COMMENT_CATEGORIES = [
   { id: 'general', label: 'Général', color: 'bg-gray-100 text-gray-700' },
@@ -985,11 +985,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const fetchTigTypes = async () => {
     try {
-      const response = await fetch(`${getApiUrl()}/settings`);
-      if (response.ok) {
-        const data = await response.json();
-        setTigTypes(data.settings?.tigTypes || []);
-      }
+      const data = await apiService.getSettings();
+      setTigTypes(data.tigTypes || []);
     } catch (error) {
       console.error('Error fetching TIG types:', error);
     }
@@ -997,11 +994,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const fetchGrades = async () => {
     try {
-      const response = await fetch(`${getApiUrl()}/grades/student/${studentId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setGrades(data.grades || []);
-      }
+      const data = await apiService.getStudentGrades(studentId);
+      setGrades(data.grades || []);
     } catch (error) {
       console.error('Error fetching grades:', error);
     }
@@ -1009,11 +1003,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const fetchRecord = async () => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}`);
-      if (response.ok) {
-        const data = await response.json();
-        setRecord(data.record);
-      }
+      const data = await apiService.getPedagogicalRecord(studentId);
+      setRecord(data.record);
     } catch (error) {
       console.error('Error fetching pedagogical record:', error);
     } finally {
@@ -1023,15 +1014,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddComment = async (commentData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/comments`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(commentData),
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-      }
+      await apiService.addPedagogicalComment(studentId, commentData);
+      await fetchRecord();
     } catch (error) {
       console.error('Error adding comment:', error);
     }
@@ -1039,15 +1023,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddSanction = async (sanctionData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/sanctions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sanctionData),
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-      }
+      await apiService.addPedagogicalSanction(studentId, sanctionData);
+      await fetchRecord();
     } catch (error) {
       console.error('Error adding sanction:', error);
     }
@@ -1055,15 +1032,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddConvocation = async (convocationData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/convocations`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(convocationData),
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-      }
+      await apiService.addPedagogicalConvocation(studentId, convocationData);
+      await fetchRecord();
     } catch (error) {
       console.error('Error adding convocation:', error);
     }
@@ -1071,15 +1041,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddAlert = async (alertData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/alerts`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(alertData),
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-      }
+      await apiService.addPedagogicalAlert(studentId, alertData);
+      await fetchRecord();
     } catch (error) {
       console.error('Error adding alert:', error);
     }
@@ -1087,15 +1050,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddTracking = async (trackingData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/tracking`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(trackingData),
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-      }
+      await apiService.addPedagogicalTracking(studentId, trackingData);
+      await fetchRecord();
     } catch (error) {
       console.error('Error adding tracking:', error);
     }
@@ -1103,15 +1059,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleUpdateConvocationStatus = async (convocationId, status) => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/convocations/${convocationId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-      }
+      await apiService.updatePedagogicalConvocation(studentId, convocationId, { status });
+      await fetchRecord();
     } catch (error) {
       console.error('Error updating convocation:', error);
     }
@@ -1119,15 +1068,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleUpdateAlertStatus = async (alertId, status) => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/alerts/${alertId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-      }
+      await apiService.updatePedagogicalAlert(studentId, alertId, { status });
+      await fetchRecord();
     } catch (error) {
       console.error('Error updating alert:', error);
     }
@@ -1135,15 +1077,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleAddTIG = async (tigData) => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/tig`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(tigData),
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-      }
+      await apiService.createTIG(studentId, tigData);
+      await fetchRecord();
     } catch (error) {
       console.error('Error adding TIG:', error);
     }
@@ -1152,16 +1087,9 @@ export default function PedagogicalRecord({ studentId, studentName }) {
   const handleAddActivity = async (activityData) => {
     if (!selectedTIG) return;
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/tig/${selectedTIG._id}/activity`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(activityData),
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-        setSelectedTIG(null);
-      }
+      await apiService.addTIGActivity(studentId, selectedTIG._id, activityData);
+      await fetchRecord();
+      setSelectedTIG(null);
     } catch (error) {
       console.error('Error adding activity:', error);
     }
@@ -1169,14 +1097,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleCompleteTIG = async (tigId) => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/tig/${tigId}/complete`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-      }
+      await apiService.completeTIG(studentId, tigId);
+      await fetchRecord();
     } catch (error) {
       console.error('Error completing TIG:', error);
     }
@@ -1184,15 +1106,8 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
   const handleStartTIG = async (tigId) => {
     try {
-      const response = await fetch(`${getApiUrl()}/pedagogical-records/${studentId}/tig/${tigId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: 'in_progress' }),
-      });
-
-      if (response.ok) {
-        await fetchRecord();
-      }
+      await apiService.updateTIG(studentId, tigId, { status: 'in_progress' });
+      await fetchRecord();
     } catch (error) {
       console.error('Error starting TIG:', error);
     }
