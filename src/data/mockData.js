@@ -21,7 +21,7 @@ export const users = [
     password: 'demo123',
     firstName: 'Kouadio',
     lastName: 'Yao',
-    role: 'pedagogy_manager',
+    role: 'pedagogy',
     avatar: null,
     campus: 'Epitech Abidjan',
     permissions: ['students', 'grades', 'attendance', 'programs'],
@@ -32,7 +32,7 @@ export const users = [
     password: 'demo123',
     firstName: 'Aminata',
     lastName: 'Koné',
-    role: 'admission_manager',
+    role: 'admissions',
     avatar: null,
     campus: 'Epitech Abidjan',
     permissions: ['admissions', 'candidates'],
@@ -43,7 +43,7 @@ export const users = [
     password: 'demo123',
     firstName: 'Ibrahim',
     lastName: 'Traoré',
-    role: 'finance_manager',
+    role: 'daf',
     avatar: null,
     campus: 'Epitech Abidjan',
     permissions: ['finance', 'payments', 'perdiems'],
@@ -66,7 +66,7 @@ export const users = [
     password: 'demo123',
     firstName: 'Mamadou',
     lastName: 'Bamba',
-    role: 'campus_life',
+    role: 'staff',
     avatar: null,
     campus: 'Epitech Abidjan',
     permissions: ['events', 'inventory', 'rooms'],
@@ -74,12 +74,12 @@ export const users = [
 ];
 
 export const roles = {
+  admin: { label: 'Administrateur', color: 'red', level: 0 },
   director: { label: 'Directeur Campus', color: 'purple', level: 1 },
-  pedagogy_manager: { label: 'Responsable Pédagogique', color: 'blue', level: 2 },
-  admission_manager: { label: 'Responsable Admission', color: 'green', level: 2 },
-  finance_manager: { label: 'Directeur Financier', color: 'amber', level: 2 },
-  campus_life: { label: 'Vie Campus', color: 'pink', level: 2 },
-  teacher: { label: 'Intervenant', color: 'cyan', level: 3 },
+  pedagogy: { label: 'Responsable Pédagogique', color: 'blue', level: 2 },
+  admissions: { label: 'Responsable Admission', color: 'green', level: 2 },
+  daf: { label: 'Directeur Financier (DAF)', color: 'amber', level: 2 },
+  staff: { label: 'Personnel', color: 'gray', level: 3 },
   student: { label: 'Étudiant', color: 'indigo', level: 4 },
 };
 

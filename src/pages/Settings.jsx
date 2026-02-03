@@ -44,15 +44,184 @@ import {
 const ROLES = [
   { id: 'admin', label: 'Administrateur', description: 'Accès système complet', color: 'bg-red-100 text-red-700' },
   { id: 'director', label: 'Directeur', description: 'Accès complet à toutes les fonctionnalités', color: 'bg-purple-100 text-purple-700' },
-  { id: 'pedagogical_manager', label: 'Responsable Pédagogique', description: 'Gestion des modules, notes et assiduité', color: 'bg-blue-100 text-blue-700' },
-  { id: 'academic_advisor', label: 'Conseiller Académique', description: 'Suivi pédagogique des étudiants', color: 'bg-cyan-100 text-cyan-700' },
-  { id: 'admissions_manager', label: 'Responsable Admissions', description: 'Gestion du pipeline candidats', color: 'bg-green-100 text-green-700' },
-  { id: 'finance_manager', label: 'Responsable Finance', description: 'Gestion des paiements et facturation', color: 'bg-orange-100 text-orange-700' },
-  { id: 'hr_manager', label: 'Responsable RH', description: 'Gestion des ressources humaines', color: 'bg-pink-100 text-pink-700' },
-  { id: 'operations_manager', label: 'Responsable Opérations', description: 'Gestion des opérations quotidiennes', color: 'bg-amber-100 text-amber-700' },
-  { id: 'staff', label: 'Personnel', description: 'Accès limité au personnel', color: 'bg-gray-100 text-gray-700' },
+  { id: 'pedagogy', label: 'Responsable Pédagogique', description: 'Gestion des modules, notes et assiduité', color: 'bg-blue-100 text-blue-700' },
+  { id: 'admissions', label: 'Responsable Admissions', description: 'Gestion du pipeline candidats', color: 'bg-green-100 text-green-700' },
+  { id: 'daf', label: 'Responsable Finance (DAF)', description: 'Gestion des paiements et facturation', color: 'bg-orange-100 text-orange-700' },
+  { id: 'staff', label: 'Personnel', description: 'Accès au personnel et équipe pédagogique', color: 'bg-gray-100 text-gray-700' },
   { id: 'student', label: 'Étudiant', description: 'Accès au portail étudiant uniquement', color: 'bg-indigo-100 text-indigo-700' },
 ];
+
+// Définition des modules et permissions disponibles
+const PERMISSION_MODULES = [
+  {
+    id: 'students',
+    label: 'Étudiants',
+    icon: '👨‍🎓',
+    permissions: [
+      { id: 'students.view', label: 'Consulter', description: 'Voir la liste des étudiants' },
+      { id: 'students.create', label: 'Créer', description: 'Ajouter de nouveaux étudiants' },
+      { id: 'students.edit', label: 'Modifier', description: 'Modifier les informations étudiants' },
+      { id: 'students.delete', label: 'Supprimer', description: 'Supprimer des étudiants' },
+    ]
+  },
+  {
+    id: 'candidates',
+    label: 'Candidats',
+    icon: '📋',
+    permissions: [
+      { id: 'candidates.view', label: 'Consulter', description: 'Voir les candidatures' },
+      { id: 'candidates.create', label: 'Créer', description: 'Ajouter des candidats' },
+      { id: 'candidates.edit', label: 'Modifier', description: 'Modifier les candidatures' },
+      { id: 'candidates.delete', label: 'Supprimer', description: 'Supprimer des candidatures' },
+      { id: 'candidates.pipeline', label: 'Pipeline', description: 'Gérer le pipeline admissions' },
+    ]
+  },
+  {
+    id: 'grades',
+    label: 'Notes & Évaluations',
+    icon: '📊',
+    permissions: [
+      { id: 'grades.view', label: 'Consulter', description: 'Voir les notes' },
+      { id: 'grades.create', label: 'Saisir', description: 'Saisir des notes' },
+      { id: 'grades.edit', label: 'Modifier', description: 'Modifier les notes' },
+      { id: 'grades.delete', label: 'Supprimer', description: 'Supprimer des notes' },
+      { id: 'grades.export', label: 'Exporter', description: 'Exporter les notes' },
+    ]
+  },
+  {
+    id: 'attendance',
+    label: 'Assiduité',
+    icon: '✅',
+    permissions: [
+      { id: 'attendance.view', label: 'Consulter', description: 'Voir l\'assiduité' },
+      { id: 'attendance.create', label: 'Saisir', description: 'Saisir les présences' },
+      { id: 'attendance.edit', label: 'Modifier', description: 'Modifier les présences' },
+      { id: 'attendance.perdiem', label: 'Per diem', description: 'Gérer les per diem' },
+    ]
+  },
+  {
+    id: 'modules',
+    label: 'Modules & Cursus',
+    icon: '📚',
+    permissions: [
+      { id: 'modules.view', label: 'Consulter', description: 'Voir les modules' },
+      { id: 'modules.create', label: 'Créer', description: 'Créer des modules' },
+      { id: 'modules.edit', label: 'Modifier', description: 'Modifier les modules' },
+      { id: 'modules.delete', label: 'Supprimer', description: 'Supprimer des modules' },
+    ]
+  },
+  {
+    id: 'planning',
+    label: 'Planning',
+    icon: '📅',
+    permissions: [
+      { id: 'planning.view', label: 'Consulter', description: 'Voir le planning' },
+      { id: 'planning.create', label: 'Créer', description: 'Créer des sessions' },
+      { id: 'planning.edit', label: 'Modifier', description: 'Modifier le planning' },
+      { id: 'planning.delete', label: 'Supprimer', description: 'Supprimer des sessions' },
+    ]
+  },
+  {
+    id: 'finance',
+    label: 'Finance',
+    icon: '💰',
+    permissions: [
+      { id: 'finance.view', label: 'Consulter', description: 'Voir les finances' },
+      { id: 'finance.payments', label: 'Paiements', description: 'Gérer les paiements' },
+      { id: 'finance.validate', label: 'Valider', description: 'Valider les paiements' },
+      { id: 'finance.reports', label: 'Rapports', description: 'Générer des rapports' },
+    ]
+  },
+  {
+    id: 'events',
+    label: 'Événements',
+    icon: '🎉',
+    permissions: [
+      { id: 'events.view', label: 'Consulter', description: 'Voir les événements' },
+      { id: 'events.create', label: 'Créer', description: 'Créer des événements' },
+      { id: 'events.edit', label: 'Modifier', description: 'Modifier les événements' },
+      { id: 'events.delete', label: 'Supprimer', description: 'Supprimer des événements' },
+    ]
+  },
+  {
+    id: 'documents',
+    label: 'Documents',
+    icon: '📄',
+    permissions: [
+      { id: 'documents.view', label: 'Consulter', description: 'Voir les documents' },
+      { id: 'documents.upload', label: 'Uploader', description: 'Téléverser des documents' },
+      { id: 'documents.templates', label: 'Templates', description: 'Gérer les templates' },
+      { id: 'documents.contracts', label: 'Contrats', description: 'Envoyer des contrats' },
+    ]
+  },
+  {
+    id: 'inventory',
+    label: 'Inventaire',
+    icon: '📦',
+    permissions: [
+      { id: 'inventory.view', label: 'Consulter', description: 'Voir l\'inventaire' },
+      { id: 'inventory.create', label: 'Créer', description: 'Ajouter des articles' },
+      { id: 'inventory.edit', label: 'Modifier', description: 'Modifier l\'inventaire' },
+      { id: 'inventory.delete', label: 'Supprimer', description: 'Supprimer des articles' },
+    ]
+  },
+  {
+    id: 'settings',
+    label: 'Paramètres',
+    icon: '⚙️',
+    permissions: [
+      { id: 'settings.view', label: 'Consulter', description: 'Voir les paramètres' },
+      { id: 'settings.users', label: 'Utilisateurs', description: 'Gérer les utilisateurs' },
+      { id: 'settings.roles', label: 'Rôles', description: 'Gérer les rôles' },
+      { id: 'settings.integrations', label: 'Intégrations', description: 'Gérer les intégrations' },
+    ]
+  },
+];
+
+// Permissions par défaut pour chaque rôle
+const DEFAULT_ROLE_PERMISSIONS = {
+  admin: ['all'], // Accès total
+  director: ['all'], // Accès total
+  pedagogy: [
+    'students.view', 'students.create', 'students.edit',
+    'candidates.view', 'candidates.edit',
+    'grades.view', 'grades.create', 'grades.edit', 'grades.export',
+    'attendance.view', 'attendance.create', 'attendance.edit', 'attendance.perdiem',
+    'modules.view', 'modules.create', 'modules.edit',
+    'planning.view', 'planning.create', 'planning.edit',
+    'events.view', 'events.create', 'events.edit',
+    'documents.view', 'documents.upload', 'documents.templates', 'documents.contracts',
+  ],
+  admissions: [
+    'candidates.view', 'candidates.create', 'candidates.edit', 'candidates.delete', 'candidates.pipeline',
+    'students.view',
+    'events.view', 'events.create', 'events.edit',
+    'documents.view', 'documents.upload', 'documents.contracts',
+  ],
+  daf: [
+    'students.view',
+    'finance.view', 'finance.payments', 'finance.validate', 'finance.reports',
+    'documents.view', 'documents.upload',
+  ],
+  staff: [
+    'students.view',
+    'candidates.view',
+    'grades.view',
+    'attendance.view', 'attendance.create',
+    'modules.view',
+    'planning.view',
+    'events.view', 'events.create',
+    'documents.view', 'documents.upload',
+    'inventory.view', 'inventory.create', 'inventory.edit',
+  ],
+  student: [
+    'grades.view',
+    'attendance.view',
+    'planning.view',
+    'events.view',
+    'documents.view',
+  ],
+};
 
 const TABS = [
   { id: 'users', label: 'Utilisateurs', icon: Users },
@@ -352,67 +521,402 @@ function UsersTab() {
 }
 
 function RolesTab() {
+  const [selectedRole, setSelectedRole] = useState(null);
+  const [rolePermissions, setRolePermissions] = useState(DEFAULT_ROLE_PERMISSIONS);
+  const [viewMode, setViewMode] = useState('cards'); // 'cards' or 'matrix'
+  const [saving, setSaving] = useState(false);
+
+  // Vérifier si un rôle a une permission
+  const hasPermission = (roleId, permissionId) => {
+    const perms = rolePermissions[roleId] || [];
+    return perms.includes('all') || perms.includes(permissionId);
+  };
+
+  // Vérifier si un rôle a accès à un module (au moins une permission)
+  const hasModuleAccess = (roleId, moduleId) => {
+    const perms = rolePermissions[roleId] || [];
+    if (perms.includes('all')) return true;
+    return perms.some(p => p.startsWith(`${moduleId}.`));
+  };
+
+  // Compter les permissions d'un module pour un rôle
+  const countModulePermissions = (roleId, moduleId) => {
+    const perms = rolePermissions[roleId] || [];
+    if (perms.includes('all')) {
+      const module = PERMISSION_MODULES.find(m => m.id === moduleId);
+      return module ? module.permissions.length : 0;
+    }
+    return perms.filter(p => p.startsWith(`${moduleId}.`)).length;
+  };
+
+  // Toggle une permission
+  const togglePermission = (roleId, permissionId) => {
+    if (roleId === 'admin' || roleId === 'director') return; // Ces rôles ont toujours toutes les permissions
+
+    setRolePermissions(prev => {
+      const current = prev[roleId] || [];
+      const newPerms = current.includes(permissionId)
+        ? current.filter(p => p !== permissionId)
+        : [...current, permissionId];
+      return { ...prev, [roleId]: newPerms };
+    });
+  };
+
+  // Toggle toutes les permissions d'un module
+  const toggleModulePermissions = (roleId, moduleId) => {
+    if (roleId === 'admin' || roleId === 'director') return;
+
+    const module = PERMISSION_MODULES.find(m => m.id === moduleId);
+    if (!module) return;
+
+    const allModulePerms = module.permissions.map(p => p.id);
+    const currentPerms = rolePermissions[roleId] || [];
+    const hasAll = allModulePerms.every(p => currentPerms.includes(p));
+
+    setRolePermissions(prev => {
+      const current = prev[roleId] || [];
+      let newPerms;
+      if (hasAll) {
+        // Retirer toutes les permissions du module
+        newPerms = current.filter(p => !p.startsWith(`${moduleId}.`));
+      } else {
+        // Ajouter toutes les permissions du module
+        const withoutModule = current.filter(p => !p.startsWith(`${moduleId}.`));
+        newPerms = [...withoutModule, ...allModulePerms];
+      }
+      return { ...prev, [roleId]: newPerms };
+    });
+  };
+
+  // Sauvegarder les permissions (TODO: API call)
+  const savePermissions = async () => {
+    setSaving(true);
+    try {
+      // TODO: Appeler l'API pour sauvegarder les permissions
+      await new Promise(resolve => setTimeout(resolve, 500)); // Simule un appel API
+      console.log('Permissions saved:', rolePermissions);
+    } catch (error) {
+      console.error('Error saving permissions:', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Réinitialiser aux valeurs par défaut
+  const resetPermissions = () => {
+    setRolePermissions(DEFAULT_ROLE_PERMISSIONS);
+    setSelectedRole(null);
+  };
+
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {ROLES.map(role => (
-          <div key={role.id} className="bg-white rounded-xl border border-gray-100 p-5">
-            <div className="flex items-start justify-between mb-3">
-              <div>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${role.color}`}>
-                  {role.label}
-                </span>
-                <p className="text-sm text-gray-600 mt-2">{role.description}</p>
-              </div>
-              <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                <Edit size={16} className="text-gray-500" />
-              </button>
-            </div>
-            <div className="pt-3 border-t border-gray-100">
-              <p className="text-xs text-gray-500 mb-2">Permissions</p>
-              <div className="flex flex-wrap gap-1">
-                {role.id === 'director' && (
-                  <>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Toutes</span>
-                  </>
-                )}
-                {role.id === 'pedagogy_manager' && (
-                  <>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Étudiants</span>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Modules</span>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Notes</span>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Assiduité</span>
-                  </>
-                )}
-                {role.id === 'admission_manager' && (
-                  <>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Admissions</span>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Candidats</span>
-                  </>
-                )}
-                {role.id === 'finance_manager' && (
-                  <>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Finance</span>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Paiements</span>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Rapports</span>
-                  </>
-                )}
-                {role.id === 'campus_life' && (
-                  <>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Événements</span>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Inventaire</span>
-                  </>
-                )}
-                {role.id === 'student' && (
-                  <>
-                    <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">Portail étudiant</span>
-                  </>
-                )}
-              </div>
-            </div>
+      {/* Header avec toggle de vue */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900">Gestion des Rôles & Permissions</h3>
+          <p className="text-sm text-gray-500">Configurez les accès pour chaque rôle</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex bg-gray-100 rounded-lg p-1">
+            <button
+              onClick={() => setViewMode('cards')}
+              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                viewMode === 'cards' ? 'bg-white shadow text-gray-900' : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Cartes
+            </button>
+            <button
+              onClick={() => setViewMode('matrix')}
+              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                viewMode === 'matrix' ? 'bg-white shadow text-gray-900' : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Matrice
+            </button>
           </div>
-        ))}
+          <button
+            onClick={resetPermissions}
+            className="px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+            title="Réinitialiser"
+          >
+            <RefreshCw size={18} />
+          </button>
+          <button
+            onClick={savePermissions}
+            disabled={saving}
+            className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
+          >
+            {saving ? <RefreshCw size={18} className="animate-spin" /> : <Save size={18} />}
+            Sauvegarder
+          </button>
+        </div>
       </div>
+
+      {viewMode === 'cards' ? (
+        <>
+          {/* Vue Cartes - Liste des rôles */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {ROLES.map(role => {
+              const isSystemRole = role.id === 'admin' || role.id === 'director';
+              const permCount = rolePermissions[role.id]?.includes('all')
+                ? 'Toutes'
+                : rolePermissions[role.id]?.length || 0;
+
+              return (
+                <div
+                  key={role.id}
+                  className={`bg-white rounded-xl border p-5 cursor-pointer transition-all hover:shadow-md ${
+                    selectedRole === role.id ? 'border-primary-500 ring-2 ring-primary-100' : 'border-gray-100'
+                  }`}
+                  onClick={() => setSelectedRole(selectedRole === role.id ? null : role.id)}
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div>
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${role.color}`}>
+                        {role.label}
+                      </span>
+                      {isSystemRole && (
+                        <span className="ml-2 px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs">
+                          Système
+                        </span>
+                      )}
+                      <p className="text-sm text-gray-600 mt-2">{role.description}</p>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-gray-100">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-xs text-gray-500">Permissions</p>
+                      <span className="text-xs font-medium text-primary-600">{permCount}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {PERMISSION_MODULES.map(module => (
+                        hasModuleAccess(role.id, module.id) && (
+                          <span
+                            key={module.id}
+                            className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600"
+                          >
+                            {module.icon} {module.label}
+                          </span>
+                        )
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Panel de détail du rôle sélectionné */}
+          {selectedRole && (
+            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+              <div className={`p-4 ${ROLES.find(r => r.id === selectedRole)?.color || 'bg-gray-100'}`}>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-semibold">
+                      {ROLES.find(r => r.id === selectedRole)?.label}
+                    </h4>
+                    <p className="text-sm opacity-80">
+                      {ROLES.find(r => r.id === selectedRole)?.description}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setSelectedRole(null)}
+                    className="p-2 hover:bg-black/10 rounded-lg transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-6">
+                {(selectedRole === 'admin' || selectedRole === 'director') ? (
+                  <div className="text-center py-8">
+                    <Lock className="mx-auto text-gray-300 mb-4" size={48} />
+                    <p className="text-gray-600">
+                      Ce rôle système dispose de toutes les permissions.
+                    </p>
+                    <p className="text-sm text-gray-500 mt-2">
+                      Les permissions ne peuvent pas être modifiées.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {PERMISSION_MODULES.map(module => {
+                      const modulePerms = module.permissions;
+                      const grantedCount = modulePerms.filter(p => hasPermission(selectedRole, p.id)).length;
+                      const allGranted = grantedCount === modulePerms.length;
+
+                      return (
+                        <div key={module.id} className="border rounded-xl overflow-hidden">
+                          <div
+                            className="flex items-center justify-between p-4 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
+                            onClick={() => toggleModulePermissions(selectedRole, module.id)}
+                          >
+                            <div className="flex items-center gap-3">
+                              <span className="text-2xl">{module.icon}</span>
+                              <div>
+                                <h5 className="font-medium text-gray-900">{module.label}</h5>
+                                <p className="text-xs text-gray-500">
+                                  {grantedCount}/{modulePerms.length} permissions
+                                </p>
+                              </div>
+                            </div>
+                            <div className={`w-5 h-5 rounded flex items-center justify-center ${
+                              allGranted ? 'bg-primary-600 text-white' : grantedCount > 0 ? 'bg-primary-200' : 'bg-gray-200'
+                            }`}>
+                              {allGranted && <Check size={14} />}
+                              {!allGranted && grantedCount > 0 && <span className="w-2 h-2 bg-primary-600 rounded-sm" />}
+                            </div>
+                          </div>
+
+                          <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+                            {modulePerms.map(perm => (
+                              <label
+                                key={perm.id}
+                                className="flex items-start gap-2 p-2 rounded-lg hover:bg-gray-50 cursor-pointer"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={hasPermission(selectedRole, perm.id)}
+                                  onChange={() => togglePermission(selectedRole, perm.id)}
+                                  className="mt-0.5 w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                                />
+                                <div>
+                                  <p className="text-sm font-medium text-gray-900">{perm.label}</p>
+                                  <p className="text-xs text-gray-500">{perm.description}</p>
+                                </div>
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        /* Vue Matrice */
+        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="bg-gray-50">
+                  <th className="sticky left-0 bg-gray-50 px-4 py-3 text-left text-sm font-medium text-gray-900 border-b border-r">
+                    Module / Permission
+                  </th>
+                  {ROLES.filter(r => r.id !== 'student').map(role => (
+                    <th key={role.id} className="px-4 py-3 text-center border-b min-w-[100px]">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${role.color}`}>
+                        {role.label}
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {PERMISSION_MODULES.map((module, moduleIdx) => (
+                  <React.Fragment key={module.id}>
+                    {/* Ligne du module */}
+                    <tr className={moduleIdx > 0 ? 'border-t-2' : ''}>
+                      <td className="sticky left-0 bg-gray-100 px-4 py-2 font-medium text-gray-900 border-r">
+                        <span className="flex items-center gap-2">
+                          <span>{module.icon}</span>
+                          {module.label}
+                        </span>
+                      </td>
+                      {ROLES.filter(r => r.id !== 'student').map(role => {
+                        const isSystemRole = role.id === 'admin' || role.id === 'director';
+                        const grantedCount = countModulePermissions(role.id, module.id);
+                        const totalCount = module.permissions.length;
+                        const allGranted = grantedCount === totalCount;
+
+                        return (
+                          <td
+                            key={role.id}
+                            className="px-4 py-2 text-center bg-gray-50"
+                          >
+                            {isSystemRole ? (
+                              <span className="text-green-600">
+                                <Check size={18} className="mx-auto" />
+                              </span>
+                            ) : (
+                              <button
+                                onClick={() => toggleModulePermissions(role.id, module.id)}
+                                className={`w-6 h-6 rounded flex items-center justify-center mx-auto ${
+                                  allGranted
+                                    ? 'bg-green-500 text-white'
+                                    : grantedCount > 0
+                                      ? 'bg-yellow-400 text-white'
+                                      : 'bg-gray-200 hover:bg-gray-300'
+                                }`}
+                              >
+                                {allGranted ? <Check size={14} /> : grantedCount > 0 ? grantedCount : ''}
+                              </button>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                    {/* Lignes des permissions */}
+                    {module.permissions.map(perm => (
+                      <tr key={perm.id} className="border-t border-gray-100">
+                        <td className="sticky left-0 bg-white px-4 py-2 text-sm text-gray-600 border-r pl-8">
+                          {perm.label}
+                        </td>
+                        {ROLES.filter(r => r.id !== 'student').map(role => {
+                          const isSystemRole = role.id === 'admin' || role.id === 'director';
+                          const granted = hasPermission(role.id, perm.id);
+
+                          return (
+                            <td key={role.id} className="px-4 py-2 text-center">
+                              {isSystemRole ? (
+                                <Check size={16} className="mx-auto text-green-600" />
+                              ) : (
+                                <input
+                                  type="checkbox"
+                                  checked={granted}
+                                  onChange={() => togglePermission(role.id, perm.id)}
+                                  className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                                />
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </React.Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Légende */}
+          <div className="p-4 bg-gray-50 border-t flex items-center gap-6 text-sm">
+            <span className="text-gray-600">Légende:</span>
+            <span className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded bg-green-500 flex items-center justify-center text-white">
+                <Check size={12} />
+              </span>
+              Toutes permissions
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded bg-yellow-400 flex items-center justify-center text-white text-xs">
+                2
+              </span>
+              Permissions partielles
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded bg-gray-200" />
+              Aucune permission
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
