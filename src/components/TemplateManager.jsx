@@ -17,17 +17,17 @@ import {
 import { useAuthStore } from '../store/authStore';
 import { getApiUrl } from '../config/api.js';
 
-// Categories for templates
+// Categories for templates - synchronized with backend MessageTemplate model
 const TEMPLATE_CATEGORIES = [
   { id: 'all', label: 'Tous les templates', color: 'gray' },
-  { id: 'relance', label: 'Relances', color: 'blue' },
-  { id: 'confirmation', label: 'Confirmations', color: 'green' },
-  { id: 'invitation', label: 'Invitations', color: 'purple' },
-  { id: 'notification', label: 'Notifications', color: 'yellow' },
+  { id: 'admission', label: 'Admission', color: 'blue' },
+  { id: 'contract', label: 'Contrats', color: 'indigo' },
   { id: 'document', label: 'Documents', color: 'orange' },
-  { id: 'paiement', label: 'Paiements', color: 'red' },
-  { id: 'bienvenue', label: 'Bienvenue', color: 'emerald' },
-  { id: 'custom', label: 'Personnalisé', color: 'gray' },
+  { id: 'payment', label: 'Paiement', color: 'red' },
+  { id: 'test', label: 'Tests', color: 'purple' },
+  { id: 'interview', label: 'Entretiens', color: 'amber' },
+  { id: 'event', label: 'Événements', color: 'emerald' },
+  { id: 'general', label: 'Général', color: 'gray' },
 ];
 
 export default function TemplateManager({ templates, onSave, onDelete, onDuplicate }) {
@@ -45,7 +45,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
   const [formData, setFormData] = useState({
     name: '',
     type: 'whatsapp', // whatsapp or email
-    category: 'custom',
+    category: 'general',
     subject: '', // only for email
     message: '',
   });
@@ -90,7 +90,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
     setFormData({
       name: '',
       type: 'whatsapp',
-      category: 'custom',
+      category: 'general',
       subject: '',
       message: '',
     });
@@ -121,14 +121,14 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
     onSave(templateData, editingTemplate?.id);
     setIsEditing(false);
     setEditingTemplate(null);
-    setFormData({ name: '', type: 'whatsapp', category: 'custom', subject: '', message: '' });
+    setFormData({ name: '', type: 'whatsapp', category: 'general', subject: '', message: '' });
   };
 
   // Handle cancel
   const handleCancel = () => {
     setIsEditing(false);
     setEditingTemplate(null);
-    setFormData({ name: '', type: 'whatsapp', category: 'custom', subject: '', message: '' });
+    setFormData({ name: '', type: 'whatsapp', category: 'general', subject: '', message: '' });
   };
 
   // Insert variable into message or subject
@@ -495,7 +495,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                         </div>
                         <div className="flex items-center gap-2">
                           <span className={`px-2 py-0.5 bg-${getCategoryColor(template.category)}-100 text-${getCategoryColor(template.category)}-700 text-xs rounded-full`}>
-                            {TEMPLATE_CATEGORIES.find(c => c.id === template.category)?.label || 'Personnalisé'}
+                            {TEMPLATE_CATEGORIES.find(c => c.id === template.category)?.label || 'Général'}
                           </span>
                           <span className="text-xs text-gray-500">
                             {template.type === 'email' ? 'Email' : 'WhatsApp'}

@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Upload, Plus, Trash2, Check, FileText, Save, ZoomIn, ZoomOut,
   ChevronLeft, ChevronRight, X, Search, AlertCircle, CheckCircle,
-  Layers, Move, MousePointer, Grid, Eye, Download, RefreshCw
+  Layers, Move, MousePointer, Grid, Eye, Download, RefreshCw,
+  Edit, Copy, ExternalLink, List
 } from 'lucide-react';
 import { apiService } from '../services/apiService';
+import useNavigationStore from '../store/navigationStore';
 
 /**
  * TemplateBuilder - PDF Template Editor for DocuSeal Integration
@@ -42,6 +44,8 @@ export default function TemplateBuilder() {
     { id: 1, name: 'Étudiant', color: '#3b82f6', emailField: 'email' },
     { id: 2, name: 'Représentant Légal', color: '#10b981', emailField: 'legalGuardian.email' },
     { id: 3, name: 'Représentant Financier', color: '#f59e0b', emailField: 'financialGuardian.email' },
+    { id: 4, name: 'Directeur', color: '#8b5cf6', emailField: 'director.email' },
+    { id: 5, name: 'Partenaire', color: '#ec4899', emailField: 'partner.email' },
   ]);
   const [selectedSigner, setSelectedSigner] = useState(1);
   const [showSignerModal, setShowSignerModal] = useState(false);
@@ -69,16 +73,192 @@ export default function TemplateBuilder() {
   const [success, setSuccess] = useState(null);
   const [currentStep, setCurrentStep] = useState(1); // 1: Upload, 2: Add Fields, 3: Review, 4: Save
 
+  // Template Management State
+  const [showTemplateList, setShowTemplateList] = useState(false); // Hide by default - templates are in Documents module
+  const [editingTemplateId, setEditingTemplateId] = useState(null); // ID of template being edited
+
+  // Navigation Store for receiving template ID from Documents module
+  const { consumeParams, hasPendingParams } = useNavigationStore();
+
   // Refs
   const pdfCanvasRef = useRef(null);
   const overlayCanvasRef = useRef(null);
   const containerRef = useRef(null);
   const renderTaskRef = useRef(null);
+  const hasCheckedNavParams = useRef(false);
+
+  /**
+   * Get signer by ID
+   */
+  const getSignerById = (signerId) => {
+    return signers.find(s => s.id === signerId) || signers[0];
+  };
+
+  /**
+   * Convert hex color to rgba
+   */
+  const hexToRgba = (hex, alpha) => {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
 
   // Load CRM fields on mount
   useEffect(() => {
     loadCrmFields();
   }, []);
+
+  // Check for navigation params on mount (template to edit from Documents module)
+  useEffect(() => {
+    if (hasCheckedNavParams.current) return;
+    hasCheckedNavParams.current = true;
+
+    const params = consumeParams();
+    if (params.templateId) {
+      console.log('[TemplateBuilder] Received template ID from navigation:', params.templateId);
+      // Load the template for editing
+      const templateToEdit = params.template || { id: params.templateId, docusealId: params.templateId };
+      handleEditTemplate(templateToEdit);
+    }
+  }, []);
+
+  /**
+   * Load a template for editing
+   */
+  const handleEditTemplate = async (template) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      // Fetch full template details with fields
+      const fullTemplate = await apiService.request(`/docuseal/templates/${template.id}`);
+      console.log('Full template loaded:', fullTemplate);
+
+      // Suggest versioned name
+      const versionMatch = fullTemplate.name.match(/v(\d+)$/);
+      const nextVersion = versionMatch ? parseInt(versionMatch[1]) + 1 : 2;
+      const suggestedName = versionMatch
+        ? fullTemplate.name.replace(/v\d+$/, `v${nextVersion}`)
+        : `${fullTemplate.name} v${nextVersion}`;
+
+      setTemplateName(suggestedName);
+      setEditingTemplateId(fullTemplate.id);
+
+      // Build submitter UUID to signer ID mapping
+      const submitterUuidToSignerId = {};
+
+      // Load signers if available
+      if (fullTemplate.submitters && fullTemplate.submitters.length > 0) {
+        const loadedSigners = fullTemplate.submitters.map((sub, idx) => {
+          const signerId = idx + 1;
+          submitterUuidToSignerId[sub.uuid] = signerId;
+          return {
+            id: signerId,
+            name: sub.name || `Signer ${idx + 1}`,
+            color: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'][idx % 5],
+            emailField: sub.email_field || 'email',
+            uuid: sub.uuid,
+          };
+        });
+        setSigners(loadedSigners);
+      }
+
+      // Load fields from template.fields (DocuSeal structure)
+      if (fullTemplate.fields && Array.isArray(fullTemplate.fields)) {
+        const loadedFields = fullTemplate.fields.map(field => {
+          // Get page number from first area
+          const area = field.areas?.[0] || {};
+          const pageNum = (area.page !== undefined ? area.page : 0) + 1; // DocuSeal uses 0-indexed pages
+
+          // Map submitter_uuid to our signer ID
+          const signerId = submitterUuidToSignerId[field.submitter_uuid] || 1;
+
+          return {
+            id: `field-${Date.now()}-${Math.random()}`,
+            crmFieldId: field.name,
+            name: field.name,  // Used for display in canvas overlay
+            type: field.type || 'text',
+            signerId,
+            page: pageNum,
+            x: area.x || 0,
+            y: area.y || 0,
+            w: area.w || 0.2,
+            h: area.h || 0.03,
+            required: field.required !== false,
+            docusealUuid: field.uuid,
+          };
+        });
+
+        console.log(`Loaded ${loadedFields.length} fields from template`);
+        setPlacedFields(loadedFields);
+      }
+
+      // Use storage info from enriched template
+      const hasStoredPdf = fullTemplate.hasStoredPdf;
+
+      // Check if template has stored PDF
+      if (hasStoredPdf) {
+        // Fetch PDF from MinIO
+        const pdfResponse = await apiService.request(`/docuseal/templates/${fullTemplate.id}/pdf`);
+
+        if (pdfResponse.success && pdfResponse.pdfBase64) {
+          // Convert base64 to data URL and load PDF
+          const dataUrl = `data:application/pdf;base64,${pdfResponse.pdfBase64}`;
+          setPdfDataUrl(dataUrl);
+          setPdfBase64(pdfResponse.pdfBase64);
+
+          // Create a fake file object for display
+          const fakeFile = {
+            name: pdfResponse.originalFilename || `${fullTemplate.name}.pdf`,
+            type: 'application/pdf',
+          };
+          setPdfFile(fakeFile);
+
+          // Load PDF with PDF.js
+          const pdfjsLib = window.pdfjsLib;
+          if (pdfjsLib) {
+            const pdfData = Uint8Array.from(atob(pdfResponse.pdfBase64), c => c.charCodeAt(0));
+            const loadingTask = pdfjsLib.getDocument({ data: pdfData });
+            const doc = await loadingTask.promise;
+
+            setPdfDoc(doc);
+            setNumPages(doc.numPages);
+            setCurrentStep(2);
+            setSuccess(`Template "${fullTemplate.name}" chargé avec son PDF et ${fullTemplate.fields?.length || 0} champs. Modifiez les champs puis sauvegardez.`);
+          }
+        }
+      } else {
+        // No stored PDF, user needs to re-upload
+        setShowTemplateList(false);
+        setCurrentStep(1);
+        setSuccess(`Template "${fullTemplate.name}" chargé. Ce template n'a pas de PDF stocké - uploadez le PDF original pour modifier les champs.`);
+      }
+
+      setShowTemplateList(false);
+
+    } catch (err) {
+      console.error('Error loading template for editing:', err);
+      setError(`Erreur lors du chargement: ${err.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /**
+   * Delete a template
+   */
+  const handleDeleteTemplate = async (template) => {
+    if (!confirm(`Êtes-vous sûr de vouloir supprimer le template "${template.name}" ?`)) return;
+
+    try {
+      await apiService.delete(`/docuseal/templates/${template.id}`);
+      setSuccess(`Template "${template.name}" supprimé`);
+    } catch (err) {
+      console.error('Error deleting template:', err);
+      setError(`Erreur lors de la suppression: ${err.message}`);
+    }
+  };
 
   // Render PDF when file changes
   useEffect(() => {
@@ -92,7 +272,7 @@ export default function TemplateBuilder() {
     if (overlayCanvasRef.current && pdfDimensions.width > 0) {
       drawFieldOverlays();
     }
-  }, [placedFields, currentPage, zoom, hoveredField, selectedPlacedField, isDrawing, drawStart, drawEnd, isDragging, draggedField, isResizing, resizeField]);
+  }, [placedFields, currentPage, zoom, hoveredField, selectedPlacedField, isDrawing, drawStart, drawEnd, isDragging, draggedField, isResizing, resizeField, crmFields]);
 
   // Sync overlay canvas dimensions with PDF canvas
   useEffect(() => {
@@ -129,12 +309,13 @@ export default function TemplateBuilder() {
         }));
 
         // Add template-specific signature fields (managed by PDF builder, not CRM)
+        // Each signature field has a defaultSignerId for auto-mapping to the correct signer
         const signatureFields = [
-          { id: 'signature_student', name: 'Signature Étudiant', category: 'signatures', type: 'signature', required: false },
-          { id: 'signature_legal_guardian', name: 'Signature Représentant Légal', category: 'signatures', type: 'signature', required: false },
-          { id: 'signature_financial_guardian', name: 'Signature Représentant Financier', category: 'signatures', type: 'signature', required: false },
-          { id: 'signature_director', name: 'Signature Directeur', category: 'signatures', type: 'signature', required: false },
-          { id: 'signature_partner', name: 'Signature Partenaire', category: 'signatures', type: 'signature', required: false },
+          { id: 'signature_student', name: 'Signature Étudiant', category: 'signatures', type: 'signature', required: false, defaultSignerId: 1 },
+          { id: 'signature_legal_guardian', name: 'Signature Représentant Légal', category: 'signatures', type: 'signature', required: false, defaultSignerId: 2 },
+          { id: 'signature_financial_guardian', name: 'Signature Représentant Financier', category: 'signatures', type: 'signature', required: false, defaultSignerId: 3 },
+          { id: 'signature_director', name: 'Signature Directeur', category: 'signatures', type: 'signature', required: false, defaultSignerId: 4 },
+          { id: 'signature_partner', name: 'Signature Partenaire', category: 'signatures', type: 'signature', required: false, defaultSignerId: 5 },
           { id: 'date_signature', name: 'Date de Signature', category: 'signatures', type: 'date', required: false },
         ];
 
@@ -286,6 +467,17 @@ export default function TemplateBuilder() {
   };
 
   /**
+   * Get display label for a field - looks up CRM field label by ID
+   */
+  const getFieldDisplayLabel = (field) => {
+    // Try to find the CRM field by its ID (crmFieldId or name)
+    const fieldId = field.crmFieldId || field.name;
+    const crmField = crmFields.find(f => f.id === fieldId);
+    // Return the CRM label if found, otherwise use the raw name
+    return crmField?.name || field.name || fieldId || 'Unknown';
+  };
+
+  /**
    * Draw field rectangles on overlay canvas
    */
   const drawFieldOverlays = () => {
@@ -303,13 +495,17 @@ export default function TemplateBuilder() {
         const isHovered = hoveredField === field.id;
         const isDraggingThis = isDragging && draggedField?.id === field.id;
 
+        // Get signer color for this field
+        const signer = getSignerById(field.signerId);
+        const signerColor = signer?.color || '#3b82f6';
+
         // Convert relative coordinates back to absolute canvas coordinates
         const x = field.x * canvas.width;
         const y = field.y * canvas.height;
         const w = field.w * canvas.width;
         const h = field.h * canvas.height;
 
-        // Draw rectangle with different styles for selected/hovered/dragging
+        // Draw rectangle with signer color, modified for states
         if (isDraggingThis) {
           ctx.strokeStyle = '#10b981'; // Green for dragging
           ctx.lineWidth = 3;
@@ -319,32 +515,47 @@ export default function TemplateBuilder() {
           ctx.lineWidth = 3;
           ctx.setLineDash([]);
         } else if (isHovered) {
-          ctx.strokeStyle = '#3b82f6'; // Blue for hovered
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = signerColor;
+          ctx.lineWidth = 3;
           ctx.setLineDash([]);
         } else {
-          ctx.strokeStyle = '#60a5fa'; // Light blue for normal
+          ctx.strokeStyle = signerColor;
           ctx.lineWidth = 2;
           ctx.setLineDash([]);
         }
         ctx.strokeRect(x, y, w, h);
 
-        // Fill with semi-transparent color
+        // Fill with signer color (semi-transparent)
         if (isDraggingThis) {
           ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
         } else if (isSelected) {
           ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
-        } else if (isHovered) {
-          ctx.fillStyle = 'rgba(59, 130, 246, 0.15)';
         } else {
-          ctx.fillStyle = 'rgba(96, 165, 250, 0.1)';
+          ctx.fillStyle = hexToRgba(signerColor, 0.15);
         }
         ctx.fillRect(x, y, w, h);
 
-        // Draw field label
-        ctx.fillStyle = isDraggingThis ? '#047857' : isSelected ? '#92400e' : '#1e40af';
-        ctx.font = `${Math.max(10, 12 * zoom)}px Inter, sans-serif`;
-        ctx.fillText(field.name, x + 5, y + 15);
+        // Draw signer indicator badge (small colored circle)
+        const badgeRadius = 6;
+        const badgeX = x + w - badgeRadius - 3;
+        const badgeY = y + badgeRadius + 3;
+        ctx.beginPath();
+        ctx.arc(badgeX, badgeY, badgeRadius, 0, 2 * Math.PI);
+        ctx.fillStyle = signerColor;
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Draw field label (use CRM label if available)
+        ctx.fillStyle = isDraggingThis ? '#047857' : isSelected ? '#92400e' : signerColor;
+        ctx.font = `bold ${Math.max(10, 12 * zoom)}px Inter, sans-serif`;
+        ctx.fillText(getFieldDisplayLabel(field), x + 5, y + 15);
+
+        // Draw signer name below field label (smaller)
+        ctx.font = `${Math.max(8, 10 * zoom)}px Inter, sans-serif`;
+        ctx.fillStyle = '#666';
+        ctx.fillText(`→ ${signer?.name || 'Non assigné'}`, x + 5, y + 28);
 
         // Draw resize handles for selected field
         if (isSelected && !isDragging) {
@@ -613,13 +824,20 @@ export default function TemplateBuilder() {
     const relativeW = w / canvas.width;
     const relativeH = h / canvas.height;
 
+    // Determine the signer ID - auto-map signature fields to their corresponding signer
+    let fieldSignerId = selectedSigner;
+    if (selectedCrmField.defaultSignerId) {
+      // Use the default signer for signature fields
+      fieldSignerId = selectedCrmField.defaultSignerId;
+    }
+
     // Add field to placed fields
     const newField = {
       id: `field-${Date.now()}`,
       crmFieldId: selectedCrmField.id,
       name: selectedCrmField.name,
       type: selectedCrmField.type,
-      signerId: selectedSigner, // Assign to current selected signer
+      signerId: fieldSignerId,
       page: currentPage,
       x: relativeX,
       y: relativeY,
@@ -650,12 +868,12 @@ export default function TemplateBuilder() {
    */
   const handleSubmitTemplate = async () => {
     if (!templateName.trim()) {
-      setError('Please enter a template name');
+      setError('Veuillez entrer un nom de template');
       return;
     }
 
     if (placedFields.length === 0) {
-      setError('Please add at least one field to the template');
+      setError('Veuillez ajouter au moins un champ au template');
       return;
     }
 
@@ -663,6 +881,17 @@ export default function TemplateBuilder() {
     setError(null);
 
     try {
+      // Si on modifie un template existant, le supprimer d'abord
+      if (editingTemplateId) {
+        try {
+          await apiService.delete(`/docuseal/templates/${editingTemplateId}`);
+          console.log(`✅ Ancien template ${editingTemplateId} supprimé`);
+        } catch (deleteErr) {
+          console.warn('Impossible de supprimer l\'ancien template:', deleteErr);
+          // Continue anyway - we'll create a new one
+        }
+      }
+
       // Déterminer quels signataires ont effectivement des champs assignés
       const usedSignerIds = new Set(placedFields.map(f => f.signerId).filter(Boolean));
 
@@ -697,6 +926,9 @@ export default function TemplateBuilder() {
           w: field.w,
           h: field.h,
         })),
+        // Versioning: pass parentTemplateId if editing an existing template
+        parentTemplateId: editingTemplateId || null,
+        originalFilename: pdfFile?.name || 'template.pdf',
       };
 
       // Call API to create template
@@ -705,7 +937,10 @@ export default function TemplateBuilder() {
         body: JSON.stringify(templateData),
       });
 
-      setSuccess('Template created successfully!');
+      setSuccess(editingTemplateId
+        ? `Template "${templateName}" mis à jour avec succès!`
+        : `Template "${templateName}" créé avec succès!`
+      );
       setCurrentStep(4);
 
       // Reset form after 2 seconds
@@ -714,7 +949,7 @@ export default function TemplateBuilder() {
       }, 2000);
     } catch (err) {
       console.error('Error creating template:', err);
-      setError(err.message || 'Failed to create template');
+      setError(err.message || 'Échec de la création du template');
     } finally {
       setLoading(false);
     }
@@ -733,6 +968,16 @@ export default function TemplateBuilder() {
     setCurrentPage(1);
     setSuccess(null);
     setError(null);
+    setEditingTemplateId(null);
+    setShowTemplateList(true);
+    // Reset signers to default
+    setSigners([
+      { id: 1, name: 'Étudiant', color: '#3b82f6', emailField: 'email' },
+      { id: 2, name: 'Représentant Légal', color: '#10b981', emailField: 'legalGuardian.email' },
+      { id: 3, name: 'Représentant Financier', color: '#f59e0b', emailField: 'financialGuardian.email' },
+      { id: 4, name: 'Directeur', color: '#8b5cf6', emailField: 'director.email' },
+      { id: 5, name: 'Partenaire', color: '#ec4899', emailField: 'partner.email' },
+    ]);
   };
 
   // Filter CRM fields by search query
@@ -860,7 +1105,37 @@ export default function TemplateBuilder() {
               <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                 <p className="text-xs font-medium text-blue-900 mb-1">Selected Field:</p>
                 <p className="text-sm font-semibold text-blue-700">{selectedCrmField.name}</p>
-                <p className="text-xs text-blue-600 mt-1">
+
+                {/* Signer selector for non-signature fields */}
+                {!selectedCrmField.defaultSignerId && (
+                  <div className="mt-2">
+                    <label className="text-xs text-blue-800 block mb-1">Assigner à:</label>
+                    <select
+                      value={selectedSigner}
+                      onChange={(e) => setSelectedSigner(parseInt(e.target.value))}
+                      className="w-full text-xs px-2 py-1.5 border border-blue-300 rounded bg-white focus:ring-2 focus:ring-blue-500"
+                    >
+                      {signers.map(s => (
+                        <option key={s.id} value={s.id}>{s.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* Auto-assign info for signature fields */}
+                {selectedCrmField.defaultSignerId && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <span
+                      className="w-3 h-3 rounded-full"
+                      style={{ backgroundColor: getSignerById(selectedCrmField.defaultSignerId)?.color }}
+                    />
+                    <span className="text-xs text-blue-700">
+                      Auto → {getSignerById(selectedCrmField.defaultSignerId)?.name}
+                    </span>
+                  </div>
+                )}
+
+                <p className="text-xs text-blue-600 mt-2">
                   Click and drag on the PDF to place this field
                 </p>
                 <button
@@ -869,6 +1144,27 @@ export default function TemplateBuilder() {
                 >
                   Cancel
                 </button>
+              </div>
+            )}
+
+            {/* Signers Legend */}
+            {pdfFile && (
+              <div className="mt-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                <p className="text-xs font-semibold text-gray-700 mb-2 uppercase">Signataires</p>
+                <div className="space-y-1.5">
+                  {signers.map(signer => (
+                    <div key={signer.id} className="flex items-center gap-2">
+                      <span
+                        className="w-3 h-3 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: signer.color }}
+                      />
+                      <span className="text-xs text-gray-700">{signer.name}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500 mt-2 italic">
+                  Les champs signature sont auto-assignés au signataire correspondant.
+                </p>
               </div>
             )}
           </div>
@@ -917,31 +1213,71 @@ export default function TemplateBuilder() {
         {/* Center - PDF Viewer */}
         <div className="flex-1 flex flex-col bg-gray-100">
           {!pdfFile ? (
-            // Upload Area
-            <div className="flex-1 flex items-center justify-center p-8">
-              <div className="text-center max-w-md">
-                <div className="w-20 h-20 mx-auto mb-6 bg-blue-100 rounded-2xl flex items-center justify-center">
-                  <Upload size={40} className="text-blue-600" />
+            // Upload Area + Existing Templates
+            <div className="flex-1 overflow-y-auto p-8">
+              <div className="max-w-4xl mx-auto space-y-8">
+                {/* Upload New Template Section */}
+                <div className="bg-white rounded-2xl p-8 border border-gray-200 text-center">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-2xl flex items-center justify-center">
+                    <Upload size={32} className="text-blue-600" />
+                  </div>
+                  <h2 className="text-xl font-bold text-gray-900 mb-2">
+                    {editingTemplateId ? 'Charger le PDF pour modifier' : 'Créer un nouveau template'}
+                  </h2>
+                  <p className="text-gray-600 mb-4">
+                    {editingTemplateId
+                      ? `Uploadez le PDF original de "${templateName}" pour modifier les champs`
+                      : 'Uploadez un fichier PDF pour commencer à créer votre template'
+                    }
+                  </p>
+                  <div className="flex items-center justify-center gap-3">
+                    <label className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors cursor-pointer">
+                      <Upload size={18} />
+                      Choisir un PDF
+                      <input
+                        type="file"
+                        accept="application/pdf"
+                        onChange={(e) => {
+                          handleFileUpload(e);
+                          setShowTemplateList(false);
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                    {editingTemplateId && (
+                      <button
+                        onClick={() => {
+                          setEditingTemplateId(null);
+                          setTemplateName('');
+                          setPlacedFields([]);
+                          setSuccess(null);
+                        }}
+                        className="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors"
+                      >
+                        Annuler
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                  Upload PDF Template
-                </h2>
-                <p className="text-gray-600 mb-6">
-                  Upload a PDF file to start creating your template
-                </p>
-                <label className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors cursor-pointer">
-                  <Upload size={20} />
-                  Choose PDF File
-                  <input
-                    type="file"
-                    accept="application/pdf"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                </label>
-                <p className="text-xs text-gray-500 mt-4">
-                  Supported format: PDF (max 10MB)
-                </p>
+
+                {/* Info about editing existing templates */}
+                {!editingTemplateId && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <List size={20} className="text-blue-600" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-blue-900 mb-1">Modifier un template existant ?</h3>
+                        <p className="text-sm text-blue-700">
+                          Pour modifier un template existant, rendez-vous dans le module{' '}
+                          <strong>Documents & Templates</strong> et cliquez sur l'icône de modification
+                          à côté du template souhaité.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -1080,6 +1416,7 @@ export default function TemplateBuilder() {
                         const isSelected = selectedPlacedField === field.id;
                         const isHovered = hoveredField === field.id;
                         const isOnCurrentPage = field.page === currentPage;
+                        const fieldSigner = getSignerById(field.signerId);
 
                         return (
                           <div
@@ -1092,28 +1429,55 @@ export default function TemplateBuilder() {
                             }}
                             onMouseEnter={() => setHoveredField(field.id)}
                             onMouseLeave={() => setHoveredField(null)}
-                            className={`p-3 rounded-lg border transition-all cursor-pointer ${
+                            className={`p-3 rounded-lg border-2 transition-all cursor-pointer ${
                               isSelected
                                 ? 'border-orange-500 bg-orange-50 shadow-sm'
                                 : isHovered
-                                ? 'border-blue-500 bg-blue-50'
+                                ? 'bg-gray-50'
                                 : isOnCurrentPage
-                                ? 'border-gray-200 bg-gray-50 hover:border-gray-300'
-                                : 'border-gray-200 bg-white hover:border-gray-300 opacity-60'
+                                ? 'bg-gray-50 hover:border-gray-300'
+                                : 'bg-white hover:border-gray-300 opacity-60'
                             }`}
+                            style={{
+                              borderColor: isSelected ? undefined : fieldSigner?.color || '#e5e7eb',
+                              borderLeftWidth: '4px',
+                            }}
                           >
                             <div className="flex items-start justify-between">
                               <div className="flex-1">
-                                <p className={`text-sm font-medium ${isSelected ? 'text-orange-900' : 'text-gray-900'}`}>
-                                  {field.name}
-                                </p>
+                                <div className="flex items-center gap-2">
+                                  <p className={`text-sm font-medium ${isSelected ? 'text-orange-900' : 'text-gray-900'}`}>
+                                    {getFieldDisplayLabel(field)}
+                                  </p>
+                                </div>
                                 <p className="text-xs text-gray-500 mt-1">
                                   {field.type}
                                   {!isOnCurrentPage && ' • Click to view'}
                                 </p>
-                                <p className="text-xs text-gray-400 mt-1">
-                                  Position: ({Math.round(field.x * 100)}%, {Math.round(field.y * 100)}%)
-                                </p>
+
+                                {/* Signer Assignment */}
+                                <div className="mt-2">
+                                  <label className="text-xs text-gray-500 block mb-1">Signataire:</label>
+                                  <select
+                                    value={field.signerId}
+                                    onClick={(e) => e.stopPropagation()}
+                                    onChange={(e) => {
+                                      e.stopPropagation();
+                                      const newSignerId = parseInt(e.target.value);
+                                      setPlacedFields(placedFields.map(f =>
+                                        f.id === field.id ? { ...f, signerId: newSignerId } : f
+                                      ));
+                                    }}
+                                    className="w-full text-xs px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    style={{ borderLeftColor: fieldSigner?.color, borderLeftWidth: '3px' }}
+                                  >
+                                    {signers.map(s => (
+                                      <option key={s.id} value={s.id}>
+                                        {s.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
                               </div>
                               <button
                                 onClick={(e) => {
@@ -1147,37 +1511,51 @@ export default function TemplateBuilder() {
           {pdfFile && (
             <div className="p-4 border-t border-gray-200 bg-gray-50">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Template Name
+                Nom du Template
               </label>
               <input
                 type="text"
                 value={templateName}
                 onChange={(e) => setTemplateName(e.target.value)}
-                placeholder="e.g., Student Enrollment Contract"
+                placeholder="ex: Contrat d'inscription étudiant"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"
               />
 
               <button
                 onClick={handleSubmitTemplate}
                 disabled={loading || !templateName.trim() || placedFields.length === 0}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                className={`w-full flex items-center justify-center gap-2 px-4 py-3 ${
+                  editingTemplateId ? 'bg-orange-600 hover:bg-orange-700' : 'bg-blue-600 hover:bg-blue-700'
+                } text-white rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium`}
               >
                 {loading ? (
                   <>
                     <RefreshCw size={18} className="animate-spin" />
-                    Creating Template...
+                    {editingTemplateId ? 'Mise à jour...' : 'Création...'}
                   </>
                 ) : (
                   <>
                     <Save size={18} />
-                    Create Template
+                    {editingTemplateId ? 'Mettre à jour le template' : 'Créer le template'}
                   </>
                 )}
               </button>
 
               <p className="text-xs text-gray-500 text-center mt-2">
-                This will create a new template in DocuSeal
+                {editingTemplateId
+                  ? 'Un nouveau template sera créé (l\'ancien sera remplacé)'
+                  : 'Ceci créera un nouveau template dans DocuSeal'
+                }
               </p>
+
+              {editingTemplateId && (
+                <button
+                  onClick={resetForm}
+                  className="w-full mt-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  Annuler la modification
+                </button>
+              )}
             </div>
           )}
         </div>
