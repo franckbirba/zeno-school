@@ -30,14 +30,15 @@ function getS3Client() {
  * @param {Buffer} fileBuffer - Contenu du fichier
  * @param {string} key - Chemin/clé du fichier dans le bucket
  * @param {string} contentType - Type MIME du fichier
+ * @param {string} bucket - Nom du bucket (optionnel)
  * @returns {Promise<string>} - URL du fichier uploadé
  */
-export async function uploadToMinio(fileBuffer, key, contentType) {
+export async function uploadToMinio(fileBuffer, key, contentType, bucket = null) {
   try {
     const client = getS3Client();
-    const bucket = process.env.MINIO_BUCKET_NAME || 'epitech-documents';
+    const targetBucket = bucket || process.env.MINIO_BUCKET_NAME || 'epitech-documents';
     const command = new PutObjectCommand({
-      Bucket: bucket,
+      Bucket: targetBucket,
       Key: key,
       Body: fileBuffer,
       ContentType: contentType,
@@ -48,9 +49,9 @@ export async function uploadToMinio(fileBuffer, key, contentType) {
     // URL publique du fichier (si le bucket est configuré en public)
     // Sinon utiliser getSignedUrl pour une URL temporaire
     const minioConfig = getMinioConfig();
-    const url = `${minioConfig.endpoint}/${bucket}/${key}`;
+    const url = `${minioConfig.endpoint}/${targetBucket}/${key}`;
 
-    console.log(`[MinIO] File uploaded successfully: ${key}`);
+    console.log(`[MinIO] File uploaded successfully: ${key} to bucket ${targetBucket}`);
     return url;
 
   } catch (error) {
@@ -84,6 +85,39 @@ export async function getPresignedUrl(key, expiresIn = 3600) {
 }
 
 /**
+ * Télécharge un fichier depuis MinIO
+ * @param {string} key - Chemin/clé du fichier dans le bucket
+ * @param {string} bucket - Nom du bucket (optionnel)
+ * @returns {Promise<Buffer>} - Contenu du fichier
+ */
+export async function downloadFromMinio(key, bucket = null) {
+  try {
+    const client = getS3Client();
+    const targetBucket = bucket || process.env.MINIO_BUCKET_NAME || 'epitech-documents';
+    const command = new GetObjectCommand({
+      Bucket: targetBucket,
+      Key: key,
+    });
+
+    const response = await client.send(command);
+
+    // Convert stream to buffer
+    const chunks = [];
+    for await (const chunk of response.Body) {
+      chunks.push(chunk);
+    }
+    const buffer = Buffer.concat(chunks);
+
+    console.log(`[MinIO] File downloaded successfully: ${key} (${buffer.length} bytes)`);
+    return buffer;
+
+  } catch (error) {
+    console.error('[MinIO] Download error:', error);
+    throw new Error(`Erreur lors du téléchargement depuis MinIO: ${error.message}`);
+  }
+}
+
+/**
  * Supprime un fichier de MinIO
  * @param {string} key - Chemin/clé du fichier à supprimer
  * @returns {Promise<void>}
@@ -107,31 +141,55 @@ export async function deleteFromMinio(key) {
 }
 
 /**
- * Vérifie la connexion à MinIO et crée le bucket si nécessaire
+ * Crée un bucket s'il n'existe pas
+ * @param {S3Client} client - Client S3
+ * @param {string} bucketName - Nom du bucket à créer
+ * @returns {Promise<boolean>}
+ */
+async function ensureBucketExists(client, bucketName) {
+  const { CreateBucketCommand, HeadBucketCommand } = await import('@aws-sdk/client-s3');
+
+  try {
+    const headCommand = new HeadBucketCommand({ Bucket: bucketName });
+    await client.send(headCommand);
+    console.log(`[MinIO] Bucket '${bucketName}' already exists`);
+    return true;
+  } catch (error) {
+    if (error.name === 'NotFound' || error.$metadata?.httpStatusCode === 404) {
+      // Créer le bucket s'il n'existe pas
+      const createCommand = new CreateBucketCommand({ Bucket: bucketName });
+      await client.send(createCommand);
+      console.log(`[MinIO] Bucket '${bucketName}' created successfully`);
+      return true;
+    } else {
+      throw error;
+    }
+  }
+}
+
+/**
+ * Vérifie la connexion à MinIO et crée les buckets nécessaires
+ * Crée automatiquement les buckets au premier démarrage
  * @returns {Promise<boolean>}
  */
 export async function initializeMinio() {
   try {
-    const { CreateBucketCommand, HeadBucketCommand } = await import('@aws-sdk/client-s3');
     const client = getS3Client();
-    const bucket = process.env.MINIO_BUCKET_NAME || 'epitech-documents';
 
-    // Vérifier si le bucket existe
-    try {
-      const headCommand = new HeadBucketCommand({ Bucket: bucket });
-      await client.send(headCommand);
-      console.log(`[MinIO] Bucket '${bucket}' already exists`);
-    } catch (error) {
-      if (error.name === 'NotFound' || error.$metadata?.httpStatusCode === 404) {
-        // Créer le bucket s'il n'existe pas
-        const createCommand = new CreateBucketCommand({ Bucket: bucket });
-        await client.send(createCommand);
-        console.log(`[MinIO] Bucket '${bucket}' created successfully`);
-      } else {
-        throw error;
-      }
+    // Liste des buckets à créer automatiquement
+    const requiredBuckets = [
+      process.env.MINIO_BUCKET_NAME || 'epitech-documents',  // Documents généraux
+      'epitech-templates',  // Templates PDF pour DocuSeal
+    ];
+
+    console.log('[MinIO] Initializing MinIO storage...');
+
+    // Créer tous les buckets nécessaires
+    for (const bucketName of requiredBuckets) {
+      await ensureBucketExists(client, bucketName);
     }
 
+    console.log('[MinIO] All buckets initialized successfully');
     return true;
 
   } catch (error) {

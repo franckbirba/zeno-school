@@ -38,6 +38,9 @@ import classCouncilRoutes from './routes/class-councils.js';
 import disciplinaryCouncilRoutes from './routes/disciplinary-councils.js';
 import roomRoutes from './routes/rooms.js';
 import inventoryRoutes from './routes/inventory.js';
+import planningRoutes from './routes/planning.js';
+import contractRoutes from './routes/contracts.js';
+import docusealWebhookRoutes from './routes/docuseal-webhooks.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -132,6 +135,9 @@ app.use('/api/class-councils', classCouncilRoutes);
 app.use('/api/disciplinary-councils', disciplinaryCouncilRoutes);
 app.use('/api/rooms', roomRoutes);
 app.use('/api/inventory', inventoryRoutes);
+app.use('/api/planning', planningRoutes);
+app.use('/api/contracts', contractRoutes);
+app.use('/api/webhooks/docuseal', docusealWebhookRoutes);
 
 // 404 handler
 app.use((req, res) => {

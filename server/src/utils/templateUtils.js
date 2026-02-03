@@ -43,24 +43,28 @@ function getNestedValue(obj, path) {
  * Replace all {{variable}} placeholders in a template string
  * Also converts line breaks to HTML <br> tags for email formatting
  * @param {String} template - The template string with {{variable}} placeholders
- * @param {Object} candidate - The candidate object with data
+ * @param {Object} data - The data object (candidate, contact, event, etc.)
+ * @param {Object} extraData - Additional data sources (e.g., event, registration)
  * @returns {String} The template with all variables replaced and formatted for HTML
  */
-export function replaceTemplateVariables(template, candidate) {
+export function replaceTemplateVariables(template, data, extraData = {}) {
   if (!template || typeof template !== 'string') {
     return template;
   }
 
-  if (!candidate) {
+  if (!data && !extraData) {
     return template;
   }
+
+  // Merge all data sources
+  const allData = { ...data, ...extraData };
 
   // Find all {{variable}} patterns
   const variablePattern = /\{\{([a-zA-Z0-9_.]+)\}\}/g;
 
   let result = template.replace(variablePattern, (match, variablePath) => {
     // Get the value using dot notation
-    const value = getNestedValue(candidate, variablePath);
+    const value = getNestedValue(allData, variablePath);
     return value;
   });
 
@@ -68,6 +72,51 @@ export function replaceTemplateVariables(template, candidate) {
   result = result.replace(/\n/g, '<br>');
 
   return result;
+}
+
+/**
+ * Prepare event data for template replacement
+ * Formats dates and creates registration URLs
+ * @param {Object} event - The event object
+ * @param {Object} registration - Optional registration object
+ * @param {String} baseUrl - Base URL for generating links
+ * @returns {Object} Formatted event data for templates
+ */
+export function prepareEventTemplateData(event, registration = null, baseUrl = '') {
+  const eventData = {
+    event: {
+      name: event.name || '',
+      description: event.description || '',
+      type: event.type || '',
+      date: event.startDate ? new Date(event.startDate).toLocaleDateString('fr-FR', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }) : '',
+      startTime: event.startTime || '',
+      endTime: event.endTime || '',
+      location: event.location || event.venue || '',
+      roomName: event.roomName || '',
+      roomBuilding: event.roomBuilding || '',
+      capacity: event.capacity || '',
+      organizer: event.organizer || '',
+    },
+  };
+
+  if (registration) {
+    const regId = registration._id || registration.id;
+    eventData.registration = {
+      confirmUrl: baseUrl ? `${baseUrl}/events/${event._id}/confirm/${regId}` : '',
+      cancelUrl: baseUrl ? `${baseUrl}/events/${event._id}/cancel/${regId}` : '',
+      registeredAt: registration.registeredAt
+        ? new Date(registration.registeredAt).toLocaleDateString('fr-FR')
+        : '',
+      status: registration.rsvpStatus || '',
+    };
+  }
+
+  return eventData;
 }
 
 /**
@@ -188,6 +237,36 @@ export function getCommonTemplateVariables() {
     { id: '{{source}}', label: 'Source de candidature', category: 'Métadonnées' },
     { id: '{{year}}', label: 'Année de candidature', category: 'Métadonnées' },
     { id: '{{priority}}', label: 'Priorité', category: 'Métadonnées' },
+
+    // ===== ÉVÉNEMENTS =====
+    { id: '{{event.name}}', label: 'Nom de l\'événement', category: 'Événement' },
+    { id: '{{event.description}}', label: 'Description de l\'événement', category: 'Événement' },
+    { id: '{{event.type}}', label: 'Type d\'événement', category: 'Événement' },
+    { id: '{{event.date}}', label: 'Date de l\'événement', category: 'Événement' },
+    { id: '{{event.startTime}}', label: 'Heure de début', category: 'Événement' },
+    { id: '{{event.endTime}}', label: 'Heure de fin', category: 'Événement' },
+    { id: '{{event.location}}', label: 'Lieu', category: 'Événement' },
+    { id: '{{event.roomName}}', label: 'Nom de la salle', category: 'Événement' },
+    { id: '{{event.roomBuilding}}', label: 'Bâtiment', category: 'Événement' },
+    { id: '{{event.capacity}}', label: 'Capacité', category: 'Événement' },
+    { id: '{{event.organizer}}', label: 'Organisateur', category: 'Événement' },
+
+    // Inscription événement
+    { id: '{{registration.confirmUrl}}', label: 'URL de confirmation', category: 'Inscription' },
+    { id: '{{registration.cancelUrl}}', label: 'URL d\'annulation', category: 'Inscription' },
+    { id: '{{registration.registeredAt}}', label: 'Date d\'inscription', category: 'Inscription' },
+    { id: '{{registration.status}}', label: 'Statut inscription', category: 'Inscription' },
+
+    // ===== CONTRATS / SIGNATURES =====
+    { id: '{{contractName}}', label: 'Nom du contrat', category: 'Contrat' },
+    { id: '{{templateName}}', label: 'Nom du template', category: 'Contrat' },
+    { id: '{{signingUrl}}', label: 'URL de signature', category: 'Contrat' },
+    { id: '{{signingLink}}', label: 'Lien de signature', category: 'Contrat' },
+    { id: '{{signerName}}', label: 'Nom du signataire', category: 'Contrat' },
+    { id: '{{signerEmail}}', label: 'Email du signataire', category: 'Contrat' },
+    { id: '{{signerRole}}', label: 'Rôle du signataire', category: 'Contrat' },
+    { id: '{{expiresAt}}', label: 'Date d\'expiration', category: 'Contrat' },
+    { id: '{{customMessage}}', label: 'Message personnalisé', category: 'Contrat' },
   ];
 }
 
@@ -195,4 +274,5 @@ export default {
   replaceTemplateVariables,
   getAvailableVariables,
   getCommonTemplateVariables,
+  prepareEventTemplateData,
 };

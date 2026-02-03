@@ -141,6 +141,90 @@ export async function sendBatchEmailsWithTemplate({ templateId, recipients, from
 }
 
 /**
+ * Send a raw email with pre-processed subject and body
+ * Use this when you've already processed the template variables
+ * @param {Object} options - Email options
+ * @param {string|string[]} options.to - Recipient email(s)
+ * @param {string} options.subject - Email subject (already processed)
+ * @param {string} options.html - Email body HTML (already processed)
+ * @param {string} [options.from] - Optional sender email (overrides config)
+ * @param {string} [options.fromName] - Optional sender name (overrides config)
+ * @param {string} [options.replyTo] - Optional reply-to address
+ * @param {Array} [options.tags] - Optional Resend tags for tracking
+ * @returns {Promise<{success: boolean, emailId?: string, error?: string}>}
+ */
+export async function sendRawEmail({ to, subject, html, from, fromName, replyTo, tags = [] }) {
+  try {
+    // Get Resend configuration
+    const resendConfig = await IntegrationConfig.findOne({ key: 'resend', active: true });
+
+    if (!resendConfig || !resendConfig.configured) {
+      return {
+        success: false,
+        error: 'Resend is not configured'
+      };
+    }
+
+    const { apiKey } = resendConfig.config;
+
+    // Use provided from/fromName or fall back to config
+    const senderEmail = from || resendConfig.config.fromEmail;
+    const senderName = fromName || resendConfig.config.fromName;
+
+    // Build email payload
+    const emailPayload = {
+      from: senderName ? `${senderName} <${senderEmail}>` : senderEmail,
+      to: Array.isArray(to) ? to : [to],
+      subject,
+      html,
+      tags: [
+        { name: 'app', value: 'zeno-crm' },
+        ...tags,
+      ],
+    };
+
+    // Add reply-to if provided
+    if (replyTo) {
+      emailPayload.reply_to = replyTo;
+    }
+
+    // Send email via Resend API
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(emailPayload),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      console.error('[EmailService] Resend API error:', error);
+      return {
+        success: false,
+        error: `Resend API error: ${error.message || response.statusText}`
+      };
+    }
+
+    const data = await response.json();
+    console.log(`[EmailService] Email sent successfully to ${Array.isArray(to) ? to.join(', ') : to}, ID: ${data.id}`);
+
+    return {
+      success: true,
+      emailId: data.id
+    };
+
+  } catch (error) {
+    console.error('[EmailService] Error sending email:', error);
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+}
+
+/**
  * Get default email settings for a specific module
  * @param {string} module - Module name (e.g., 'admission')
  * @returns {Promise<{fromEmail?: string, fromName?: string}>}
