@@ -34,7 +34,7 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['admin', 'director', 'pedagogical_manager', 'academic_advisor', 'admissions_manager', 'finance_manager', 'hr_manager', 'operations_manager', 'staff', 'student'],
+    enum: ['admin', 'director', 'pedagogy', 'daf', 'admissions', 'staff', 'student'],
     required: true,
   },
   phone: String,
