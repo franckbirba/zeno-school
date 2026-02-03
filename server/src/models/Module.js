@@ -83,16 +83,16 @@ const moduleSchema = new mongoose.Schema({
   year: Number,
   section: {
     type: String,
-    enum: ['bachelor', 'master', 'foundation'],
+    // Allow any section value (bachelor-classique, dev-and-go, etc.)
   },
   type: {
     type: String,
-    enum: ['core', 'elective', 'project', 'internship'],
+    enum: ['core', 'elective', 'project', 'internship', 'foundation', 'specialization'],
     default: 'core',
   },
   category: {
     type: String,
-    enum: ['programming', 'web', 'data', 'systems', 'design', 'soft_skills', 'project'],
+    enum: ['programming', 'security', 'data', 'cloud', 'devops', 'ai', 'web', 'mobile', 'project', 'soft_skills'],
     default: 'programming',
   },
   hours: {

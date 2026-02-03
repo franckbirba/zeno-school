@@ -19,7 +19,7 @@ const messageTemplateSchema = new mongoose.Schema({
   },
   category: {
     type: String,
-    enum: ['admission', 'document', 'payment', 'general', 'test', 'interview'],
+    enum: ['admission', 'document', 'payment', 'general', 'test', 'interview', 'event', 'contract'],
     default: 'general',
   },
   subject: {
