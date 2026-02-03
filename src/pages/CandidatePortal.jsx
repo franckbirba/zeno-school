@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LogOut, User, CheckCircle, Circle, Clock, FileText, GraduationCap, Send, Calendar } from 'lucide-react';
+import { LogOut, User, CheckCircle, Circle, Clock, FileText, GraduationCap, Send, Calendar, CalendarDays, MapPin, UserPlus, Loader2, X, Mail, UserCheck } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useIntegrationsStore } from '../store/integrationsStore';
 import { useFormsStore } from '../store/formsStore';
@@ -7,7 +7,16 @@ import AdmissionForm from '../components/AdmissionForm';
 import CandidateQuizTaker from '../components/CandidateQuizTaker';
 import DocumentUpload from '../components/DocumentUpload';
 import InterviewSlotBooking from '../components/InterviewSlotBooking';
+import apiService from '../services/apiService';
 import { apiUrl } from '../config/api';
+
+// RSVP Status config for events
+const RSVP_STATUS = {
+  invited: { label: 'Invité', color: 'amber', icon: Mail },
+  registered: { label: 'Inscrit', color: 'blue', icon: UserPlus },
+  confirmed: { label: 'Confirmé', color: 'emerald', icon: UserCheck },
+  declined: { label: 'Décliné', color: 'red', icon: X },
+};
 
 // Fonction pour formater le temps en minutes et secondes
 const formatTimeSpent = (seconds) => {
@@ -56,10 +65,13 @@ export default function CandidatePortal() {
   const [cursus, setCursus] = useState([]);
   const [hasRedirected, setHasRedirected] = useState(false);
   const [interviewBooking, setInterviewBooking] = useState(null);
+  const [candidateEvents, setCandidateEvents] = useState([]);
+  const [eventLoading, setEventLoading] = useState(null);
 
   useEffect(() => {
     fetchSettings();
     fetchCursus();
+    fetchCandidateEvents();
   }, []);
 
   useEffect(() => {
@@ -216,6 +228,52 @@ export default function CandidatePortal() {
       }
     } catch (error) {
       console.error('Error fetching settings:', error);
+    }
+  };
+
+  const fetchCandidateEvents = async () => {
+    try {
+      const eventsData = await apiService.get('/events/portal/available', {
+        contactType: 'candidate',
+        email: user?.email,
+      });
+      setCandidateEvents(eventsData || []);
+    } catch (error) {
+      console.error('Error fetching candidate events:', error);
+    }
+  };
+
+  const handleEventRegister = async (event) => {
+    setEventLoading(event._id);
+    try {
+      await apiService.post(`/events/${event._id}/portal-register`, {
+        email: user?.email,
+        firstName: user?.firstName || candidateData?.firstName,
+        lastName: user?.lastName || candidateData?.lastName,
+        phone: user?.phone || candidateData?.phone,
+        contactType: 'candidate',
+      });
+      await fetchCandidateEvents();
+    } catch (error) {
+      console.error('Error registering:', error);
+      alert(error.message || 'Erreur lors de l\'inscription');
+    } finally {
+      setEventLoading(null);
+    }
+  };
+
+  const handleEventUnregister = async (event) => {
+    setEventLoading(event._id);
+    try {
+      await apiService.post(`/events/${event._id}/unregister`, {
+        email: user?.email,
+      });
+      await fetchCandidateEvents();
+    } catch (error) {
+      console.error('Error unregistering:', error);
+      alert(error.message || 'Erreur lors de la désinscription');
+    } finally {
+      setEventLoading(null);
     }
   };
 
@@ -461,6 +519,81 @@ export default function CandidatePortal() {
             </div>
           </div>
         </div>
+
+        {/* Events Section - Show if there are upcoming events for candidates */}
+        {candidateEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length > 0 && (
+          <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200 p-6 mb-8">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                <CalendarDays size={20} className="text-amber-600" />
+                Événements à venir
+              </h3>
+              <span className="px-2 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-medium">
+                {candidateEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length} disponible(s)
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {candidateEvents
+                .filter(e => new Date(e.startDate || e.date) >= new Date())
+                .slice(0, 3)
+                .map(event => {
+                  const eventDate = new Date(event.startDate || event.date);
+                  const regStatus = event.myRegistration?.status ? RSVP_STATUS[event.myRegistration.status] : null;
+                  const RegIcon = regStatus?.icon;
+                  const isRegistered = event.myRegistration && ['registered', 'confirmed'].includes(event.myRegistration.status);
+
+                  return (
+                    <div key={event._id} className="bg-white rounded-xl p-4 shadow-sm">
+                      <div className="flex items-start justify-between mb-2">
+                        <h4 className="font-semibold text-gray-900 text-sm">{event.name}</h4>
+                        {regStatus && (
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium bg-${regStatus.color}-100 text-${regStatus.color}-700 flex items-center gap-1`}>
+                            {RegIcon && <RegIcon size={10} />}
+                            {regStatus.label}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-gray-500 mb-3 line-clamp-2">{event.description}</p>
+                      <div className="space-y-1 text-xs text-gray-500 mb-3">
+                        <div className="flex items-center gap-1.5">
+                          <Calendar size={12} className="text-gray-400" />
+                          <span>{eventDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span>
+                          <span className="text-gray-300">•</span>
+                          <Clock size={12} className="text-gray-400" />
+                          <span>{event.startTime}</span>
+                        </div>
+                        {(event.location || event.roomName) && (
+                          <div className="flex items-center gap-1.5">
+                            <MapPin size={12} className="text-gray-400" />
+                            <span>{event.roomName || event.location}</span>
+                          </div>
+                        )}
+                      </div>
+                      {!isRegistered ? (
+                        <button
+                          onClick={() => handleEventRegister(event)}
+                          disabled={eventLoading === event._id}
+                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors text-sm font-medium disabled:opacity-50"
+                        >
+                          {eventLoading === event._id ? <Loader2 size={14} className="animate-spin" /> : <UserPlus size={14} />}
+                          S'inscrire
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleEventUnregister(event)}
+                          disabled={eventLoading === event._id}
+                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium disabled:opacity-50"
+                        >
+                          {eventLoading === event._id ? <Loader2 size={14} className="animate-spin" /> : <X size={14} />}
+                          Annuler
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        )}
 
         {/* Steps Progress */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-8">

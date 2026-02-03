@@ -389,7 +389,7 @@ function AddEditStudentModal({ student, onClose, onSave }) {
   );
 }
 
-function StudentDetailModal({ student, onClose, onEdit }) {
+function StudentDetailModal({ student, onClose, onEdit, onViewProfile }) {
   const { getProjectsByStudent } = useAppStore();
   const [activeTab, setActiveTab] = React.useState('overview');
 
@@ -713,7 +713,15 @@ function StudentDetailModal({ student, onClose, onEdit }) {
             >
               Modifier
             </button>
-            <button className="btn-primary">
+            <button
+              onClick={() => {
+                if (onViewProfile) {
+                  onViewProfile(student._id || student.id);
+                  onClose();
+                }
+              }}
+              className="btn-primary"
+            >
               Voir le profil complet
             </button>
           </div>
@@ -723,7 +731,7 @@ function StudentDetailModal({ student, onClose, onEdit }) {
   );
 }
 
-export default function Students() {
+export default function Students({ onViewProfile }) {
   // API Store
   const {
     students,
@@ -1076,6 +1084,7 @@ export default function Students() {
           student={selectedStudent}
           onClose={() => setSelectedStudent(null)}
           onEdit={() => handleEdit(selectedStudent)}
+          onViewProfile={onViewProfile}
         />
       )}
     </div>
