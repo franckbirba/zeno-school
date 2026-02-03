@@ -6,7 +6,7 @@ import {
   Users2, Network, BarChart3, LogOut, Zap, UserCheck, CalendarClock,
   GanttChartSquare, Target, FileEdit, Plug, FileText, MessageSquare, Mail,
   Trophy, UserCog, Database, CheckCircle, Cpu, ClipboardList,
-  Gavel, Scale, Layers
+  Gavel, Scale, Layers, FolderOpen
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 
@@ -61,6 +61,7 @@ const MODULES = [
     children: [
       { id: 'crm', label: 'Contacts', icon: Users },
       { id: 'documents', label: 'Documents & Templates', icon: FileText },
+      { id: 'file-explorer', label: 'Explorateur Fichiers', icon: FolderOpen },
       { id: 'template-builder', label: 'PDF Template Builder', icon: FileEdit },
       { id: 'document-validation', label: 'Validation Documents', icon: CheckCircle },
     ]

@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import { useAppStore } from './store/appStore';
 import { initializeIntegrationsStore } from './store/integrationsStore';
+import useNavigationStore from './store/navigationStore';
 import { Sidebar, Header } from './components/Layout';
 import { initSecurityProgram } from './utils/initSecurityProgram';
 import { configureIntegrations } from './services/integrations';
@@ -16,6 +17,7 @@ import {
   Grades,
   Finance,
   StudentPortal,
+  ParentPortal,
   Admissions,
   Promotions,
   Events,
@@ -46,7 +48,9 @@ import {
   TIGManagement,
   ClassCouncils,
   DisciplinaryCouncils,
-  BuildingsManagement
+  BuildingsManagement,
+  StudentProfile,
+  FileExplorer
 } from './pages';
 import CandidateSignup from './pages/CandidateSignup';
 import CandidatePortal from './pages/CandidatePortal';
@@ -73,6 +77,7 @@ const MODULE_LABELS = {
   templates: 'Templates Messages',
   crm: 'Contacts',
   documents: 'Documents & Templates',
+  'file-explorer': 'Explorateur de Fichiers',
   'template-builder': 'PDF Template Builder',
   events: 'Événements',
   rooms: 'Gestion des Salles',
@@ -93,6 +98,7 @@ const MODULE_LABELS = {
   'tig-management': 'Gestion des TIG',
   'class-councils': 'Conseils de Classe',
   'disciplinary-councils': 'Conseils de Discipline',
+  'student-profile': 'Profil Étudiant',
 };
 
 function MainApp() {
@@ -101,6 +107,19 @@ function MainApp() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeModule, setActiveModule] = useState('dashboard');
   const [expandedSections, setExpandedSections] = useState(['academic', 'admissions-section']);
+  const [selectedStudentId, setSelectedStudentId] = useState(null);
+
+  // Navigation function to view student profile
+  const handleViewStudentProfile = (studentId) => {
+    setSelectedStudentId(studentId);
+    setActiveModule('student-profile');
+  };
+
+  // Navigation back from student profile
+  const handleBackFromStudentProfile = () => {
+    setSelectedStudentId(null);
+    setActiveModule('students');
+  };
 
   // Initialize security program data on first load
   useEffect(() => {
@@ -130,6 +149,11 @@ function MainApp() {
     initializeIntegrationsStore();
   }, []);
 
+  // Initialize navigation store with setActiveModule callback
+  useEffect(() => {
+    useNavigationStore.getState().initialize(setActiveModule);
+  }, []);
+
   const toggleSection = (sectionId) => {
     setExpandedSections(prev =>
       prev.includes(sectionId)
@@ -143,13 +167,20 @@ function MainApp() {
     return <StudentPortal />;
   }
 
+  // If user is a parent, show the parent portal
+  if (user?.role === 'parent') {
+    return <ParentPortal />;
+  }
+
   // Render the active module content
   const renderContent = () => {
     switch (activeModule) {
       case 'dashboard':
         return <Dashboard />;
       case 'students':
-        return <Students />;
+        return <Students onViewProfile={handleViewStudentProfile} />;
+      case 'student-profile':
+        return <StudentProfile studentId={selectedStudentId} onBack={handleBackFromStudentProfile} />;
       case 'attendance':
         return <Attendance />;
       case 'grades':
@@ -168,6 +199,8 @@ function MainApp() {
         return <CRM />;
       case 'documents':
         return <Documents />;
+      case 'file-explorer':
+        return <FileExplorer />;
       case 'template-builder':
         return <TemplateBuilder />;
       case 'promotions':
