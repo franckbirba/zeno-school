@@ -41,6 +41,7 @@ import inventoryRoutes from './routes/inventory.js';
 import planningRoutes from './routes/planning.js';
 import contractRoutes from './routes/contracts.js';
 import docusealWebhookRoutes from './routes/docuseal-webhooks.js';
+import permissionRoutes from './routes/permissions.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -138,6 +139,7 @@ app.use('/api/inventory', inventoryRoutes);
 app.use('/api/planning', planningRoutes);
 app.use('/api/contracts', contractRoutes);
 app.use('/api/webhooks/docuseal', docusealWebhookRoutes);
+app.use('/api/permissions', permissionRoutes);
 
 // 404 handler
 app.use((req, res) => {

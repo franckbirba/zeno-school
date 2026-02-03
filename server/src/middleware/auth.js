@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import Student from '../models/Student.js';
 import Candidate from '../models/Candidate.js';
+import RolePermission from '../models/RolePermission.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
@@ -76,6 +77,7 @@ export function requireRole(...allowedRoles) {
 }
 
 // Permission-based access control
+// Checks permissions from RolePermission model (database)
 export function requirePermission(permission) {
   return async (req, res, next) => {
     if (!req.user) {
@@ -83,27 +85,104 @@ export function requirePermission(permission) {
     }
 
     try {
-      // Load full user to check permissions
-      const user = await User.findById(req.user.id);
+      const userRole = req.user.role;
 
-      if (!user) {
-        return res.status(404).json({ error: 'Utilisateur non trouvé' });
-      }
-
-      // Admin has all permissions
-      if (user.role === 'admin' || user.permissions.includes('all')) {
+      // Admin and director always have all permissions
+      if (userRole === 'admin' || userRole === 'director') {
         return next();
       }
 
-      if (!user.permissions.includes(permission)) {
+      // Check permission from database
+      const hasPermission = await RolePermission.hasPermission(userRole, permission);
+
+      if (!hasPermission) {
+        console.log(`❌ Permission denied: ${userRole} does not have '${permission}'`);
         return res.status(403).json({
           error: 'Permission insuffisante',
-          required: permission
+          required: permission,
+          role: userRole,
         });
+      }
+
+      console.log(`✅ Permission granted: ${userRole} has '${permission}'`);
+      next();
+    } catch (error) {
+      console.error('Error checking permission:', error);
+      res.status(500).json({ error: error.message });
+    }
+  };
+}
+
+// Check multiple permissions (user must have ALL)
+export function requireAllPermissions(...permissions) {
+  const perms = Array.isArray(permissions[0]) ? permissions[0] : permissions;
+
+  return async (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Non authentifié' });
+    }
+
+    try {
+      const userRole = req.user.role;
+
+      // Admin and director always have all permissions
+      if (userRole === 'admin' || userRole === 'director') {
+        return next();
+      }
+
+      // Check all permissions
+      for (const permission of perms) {
+        const hasPermission = await RolePermission.hasPermission(userRole, permission);
+        if (!hasPermission) {
+          return res.status(403).json({
+            error: 'Permission insuffisante',
+            required: perms,
+            missing: permission,
+            role: userRole,
+          });
+        }
       }
 
       next();
     } catch (error) {
+      console.error('Error checking permissions:', error);
+      res.status(500).json({ error: error.message });
+    }
+  };
+}
+
+// Check multiple permissions (user must have ANY)
+export function requireAnyPermission(...permissions) {
+  const perms = Array.isArray(permissions[0]) ? permissions[0] : permissions;
+
+  return async (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Non authentifié' });
+    }
+
+    try {
+      const userRole = req.user.role;
+
+      // Admin and director always have all permissions
+      if (userRole === 'admin' || userRole === 'director') {
+        return next();
+      }
+
+      // Check if user has any of the permissions
+      for (const permission of perms) {
+        const hasPermission = await RolePermission.hasPermission(userRole, permission);
+        if (hasPermission) {
+          return next();
+        }
+      }
+
+      return res.status(403).json({
+        error: 'Permission insuffisante',
+        required: `Au moins une parmi: ${perms.join(', ')}`,
+        role: userRole,
+      });
+    } catch (error) {
+      console.error('Error checking permissions:', error);
       res.status(500).json({ error: error.message });
     }
   };
@@ -132,5 +211,7 @@ export default {
   authenticateToken,
   requireRole,
   requirePermission,
+  requireAllPermissions,
+  requireAnyPermission,
   optionalAuth,
 };
