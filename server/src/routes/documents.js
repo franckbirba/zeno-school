@@ -1,11 +1,509 @@
 import express from 'express';
 import multer from 'multer';
+import mongoose from 'mongoose';
+import axios from 'axios';
 import Student from '../models/Student.js';
 import Candidate from '../models/Candidate.js';
+import Contact from '../models/Contact.js';
+import Promotion from '../models/Promotion.js';
+import DocumentMetadata from '../models/DocumentMetadata.js';
+import IntegrationConfig from '../models/IntegrationConfig.js';
 import { authenticateToken, requireRole } from '../middleware/auth.js';
-import { uploadToMinio, getPresignedUrl } from '../config/minio.js';
+import { uploadToMinio, getPresignedUrl, downloadFromMinio } from '../config/minio.js';
 
 const router = express.Router();
+
+// ============================================
+// FILE EXPLORER ENDPOINTS
+// ============================================
+
+/**
+ * Get all documents with search and filtering
+ * GET /api/documents/explorer
+ */
+router.get('/explorer', authenticateToken, async (req, res) => {
+  try {
+    const {
+      query,
+      documentType,
+      promotionId,
+      studentId,
+      candidateId,
+      status,
+      tags,
+      dateFrom,
+      dateTo,
+      page = 1,
+      limit = 50,
+      sortBy = 'createdAt',
+      sortOrder = 'desc',
+    } = req.query;
+
+    const result = await DocumentMetadata.search({
+      query,
+      documentType,
+      promotionId,
+      studentId,
+      candidateId,
+      status,
+      tags: tags ? tags.split(',') : undefined,
+      dateFrom,
+      dateTo,
+      page: parseInt(page),
+      limit: parseInt(limit),
+      sortBy,
+      sortOrder,
+    });
+
+    res.json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    console.error('[Documents] Explorer search error:', error);
+    res.status(500).json({ error: 'Erreur lors de la recherche de documents' });
+  }
+});
+
+/**
+ * Get document statistics
+ * GET /api/documents/explorer/stats
+ */
+router.get('/explorer/stats', authenticateToken, async (req, res) => {
+  try {
+    const { promotionId } = req.query;
+    const stats = await DocumentMetadata.getStats({ promotionId });
+
+    // Also get recent documents
+    const recentDocuments = await DocumentMetadata.find({ deletedAt: null })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean();
+
+    res.json({
+      success: true,
+      stats,
+      recentDocuments,
+    });
+  } catch (error) {
+    console.error('[Documents] Stats error:', error);
+    res.status(500).json({ error: 'Erreur lors de la récupération des statistiques' });
+  }
+});
+
+/**
+ * Get available filter options (promotions, document types, etc.)
+ * GET /api/documents/explorer/filters
+ */
+router.get('/explorer/filters', authenticateToken, async (req, res) => {
+  try {
+    // Get unique promotions that have documents
+    const promotions = await Promotion.find({ status: 'active' })
+      .select('name programName startYear endYear')
+      .sort({ startYear: -1 })
+      .lean();
+
+    // Get document type counts
+    const typeCounts = await DocumentMetadata.aggregate([
+      { $match: { deletedAt: null } },
+      { $group: { _id: '$documentType', count: { $sum: 1 } } },
+    ]);
+
+    // Get status counts
+    const statusCounts = await DocumentMetadata.aggregate([
+      { $match: { deletedAt: null } },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]);
+
+    // Get all unique tags
+    const tags = await DocumentMetadata.distinct('tags', { deletedAt: null });
+
+    res.json({
+      success: true,
+      filters: {
+        promotions,
+        documentTypes: typeCounts.map(t => ({ type: t._id, count: t.count })),
+        statuses: statusCounts.map(s => ({ status: s._id, count: s.count })),
+        tags: tags.filter(Boolean).sort(),
+      },
+    });
+  } catch (error) {
+    console.error('[Documents] Filters error:', error);
+    res.status(500).json({ error: 'Erreur lors de la récupération des filtres' });
+  }
+});
+
+/**
+ * Get single document details
+ * GET /api/documents/explorer/:id
+ */
+router.get('/explorer/:id', authenticateToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const document = await DocumentMetadata.findById(id).lean();
+    if (!document) {
+      return res.status(404).json({ error: 'Document non trouvé' });
+    }
+
+    res.json({
+      success: true,
+      document,
+    });
+  } catch (error) {
+    console.error('[Documents] Get document error:', error);
+    res.status(500).json({ error: 'Erreur lors de la récupération du document' });
+  }
+});
+
+/**
+ * Get presigned URL for viewing/downloading a document
+ * GET /api/documents/explorer/:id/url
+ */
+router.get('/explorer/:id/url', authenticateToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { download } = req.query;
+
+    const document = await DocumentMetadata.findById(id);
+    if (!document) {
+      return res.status(404).json({ error: 'Document non trouvé' });
+    }
+
+    // Generate presigned URL (valid 1 hour)
+    const signedUrl = await getPresignedUrl(document.minioKey, 3600);
+
+    res.json({
+      success: true,
+      url: signedUrl,
+      filename: document.originalFilename,
+      mimeType: document.mimeType,
+    });
+  } catch (error) {
+    console.error('[Documents] Get URL error:', error);
+    res.status(500).json({ error: 'Erreur lors de la génération de l\'URL' });
+  }
+});
+
+/**
+ * Sync existing documents from Student/Candidate to DocumentMetadata
+ * POST /api/documents/explorer/sync
+ * Staff only - run once to populate DocumentMetadata from existing data
+ */
+router.post('/explorer/sync', authenticateToken, requireRole('admin', 'director'), async (req, res) => {
+  try {
+    let syncedCount = 0;
+    let skippedCount = 0;
+
+    // Sync student documents
+    const students = await Student.find({ 'documents.0': { $exists: true } })
+      .populate('currentPromotion')
+      .lean();
+
+    for (const student of students) {
+      for (const doc of student.documents) {
+        // Check if already synced
+        const existing = await DocumentMetadata.findOne({ minioKey: doc.s3Key });
+        if (existing) {
+          skippedCount++;
+          continue;
+        }
+
+        await DocumentMetadata.create({
+          filename: doc.name,
+          originalFilename: doc.name,
+          minioKey: doc.s3Key,
+          minioBucket: 'epitech-documents',
+          mimeType: doc.url?.includes('.pdf') ? 'application/pdf' : 'image/jpeg',
+          documentType: mapLegacyDocType(doc.type),
+          status: mapLegacyStatus(doc.status),
+          associations: {
+            studentId: student._id,
+            studentMatricule: student.matricule,
+            studentName: `${student.firstName} ${student.lastName}`,
+            promotionId: student.currentPromotion?._id,
+            promotionName: student.currentPromotion?.name,
+          },
+          uploadedAt: doc.uploadedAt || doc.createdAt || new Date(),
+        });
+        syncedCount++;
+      }
+    }
+
+    // Sync candidate documents
+    const candidates = await Candidate.find({ 'documents.0': { $exists: true } }).lean();
+
+    for (const candidate of candidates) {
+      for (const doc of candidate.documents) {
+        // Check if already synced
+        const existing = await DocumentMetadata.findOne({ minioKey: doc.s3Key });
+        if (existing) {
+          skippedCount++;
+          continue;
+        }
+
+        await DocumentMetadata.create({
+          filename: doc.name,
+          originalFilename: doc.name,
+          minioKey: doc.s3Key,
+          minioBucket: 'epitech-documents',
+          mimeType: doc.url?.includes('.pdf') ? 'application/pdf' : 'image/jpeg',
+          documentType: mapLegacyDocType(doc.type),
+          status: mapLegacyStatus(doc.status),
+          associations: {
+            candidateId: candidate._id,
+            candidateName: `${candidate.firstName} ${candidate.lastName}`,
+          },
+          uploadedAt: doc.uploadedAt || doc.createdAt || new Date(),
+        });
+        syncedCount++;
+      }
+    }
+
+    console.log(`[Documents] Sync completed: ${syncedCount} synced, ${skippedCount} skipped`);
+
+    // Also sync DocuSeal submissions
+    const docusealResult = await syncDocuSealSubmissions();
+    syncedCount += docusealResult.synced;
+    skippedCount += docusealResult.skipped;
+
+    res.json({
+      success: true,
+      message: `Synchronisation terminée`,
+      syncedCount,
+      skippedCount,
+      docusealPending: docusealResult.pending || 0,
+    });
+  } catch (error) {
+    console.error('[Documents] Sync error:', error);
+    res.status(500).json({ error: 'Erreur lors de la synchronisation' });
+  }
+});
+
+/**
+ * Sync DocuSeal submissions to DocumentMetadata
+ * Fetches all completed submissions and creates entries for missing ones
+ * DocuSeal API structure: each item is a submission with nested submitters array
+ */
+async function syncDocuSealSubmissions() {
+  let synced = 0;
+  let skipped = 0;
+  let pending = 0;
+
+  try {
+    // Get DocuSeal config
+    const config = await IntegrationConfig.findOne({ key: 'docuseal', active: true });
+    if (!config || !config.configured || !config.config?.baseUrl || !config.config?.apiKey) {
+      console.log('[Documents] DocuSeal not configured, skipping submission sync');
+      return { synced: 0, skipped: 0, pending: 0 };
+    }
+
+    const { baseUrl, apiKey } = config.config;
+    const cleanBaseUrl = baseUrl.replace(/\/$/, '');
+
+    // Fetch all submissions from DocuSeal
+    const response = await axios.get(`${cleanBaseUrl}/api/submissions`, {
+      headers: { 'X-Auth-Token': apiKey },
+    });
+
+    const submissions = Array.isArray(response.data) ? response.data : (response.data.data || []);
+    console.log(`[Documents] Found ${submissions.length} DocuSeal submissions to check`);
+
+    for (const submission of submissions) {
+      // Check submission status - must be 'completed'
+      if (submission.status !== 'completed') {
+        pending++;
+        continue;
+      }
+
+      // Check if already synced in DocumentMetadata
+      const existing = await DocumentMetadata.findOne({ 'docuseal.submissionId': submission.id });
+      if (existing) {
+        skipped++;
+        continue;
+      }
+
+      // Get first signer's email for association lookup
+      const firstSigner = submission.submitters?.[0];
+      const signerEmail = firstSigner?.email;
+      let associations = {};
+
+      if (signerEmail) {
+        // Try students
+        const student = await Student.findOne({ email: signerEmail }).populate('currentPromotion');
+        if (student) {
+          associations = {
+            studentId: student._id,
+            studentMatricule: student.matricule,
+            studentName: `${student.firstName} ${student.lastName}`,
+            promotionId: student.currentPromotion?._id,
+            promotionName: student.currentPromotion?.name,
+          };
+        } else {
+          // Try candidates
+          const candidate = await Candidate.findOne({ email: signerEmail });
+          if (candidate) {
+            associations = {
+              candidateId: candidate._id,
+              candidateName: `${candidate.firstName} ${candidate.lastName}`,
+            };
+          } else {
+            // Try contacts
+            const contact = await Contact.findOne({ email: signerEmail });
+            if (contact) {
+              associations = {
+                contactId: contact._id,
+                contactName: `${contact.firstName} ${contact.lastName}`,
+              };
+            }
+          }
+        }
+      }
+
+      // Download signed document from combined_document_url
+      let minioKey = null;
+      let fileSize = 0;
+
+      const docUrl = submission.combined_document_url;
+      if (docUrl) {
+        try {
+          console.log(`[Documents] Downloading signed document from: ${docUrl}`);
+          const pdfResponse = await axios.get(docUrl, {
+            responseType: 'arraybuffer',
+            headers: { 'X-Auth-Token': apiKey },
+          });
+          const pdfBuffer = Buffer.from(pdfResponse.data);
+          fileSize = pdfBuffer.length;
+
+          const timestamp = Date.now();
+          const templateName = submission.template?.name || 'contract';
+          const sanitizedName = templateName.replace(/[^a-zA-Z0-9]/g, '_');
+          minioKey = `contracts/${new Date().getFullYear()}/${submission.id}_${sanitizedName}_${timestamp}.pdf`;
+
+          await uploadToMinio(pdfBuffer, minioKey, 'application/pdf');
+          console.log(`[Documents] Signed document uploaded to MinIO: ${minioKey}`);
+        } catch (downloadError) {
+          console.error('[Documents] Failed to download/upload signed document:', downloadError.message);
+        }
+      }
+
+      // Get template info
+      const templateName = submission.template?.name || 'Contract';
+      const templateId = submission.template?.id;
+
+      // Create DocumentMetadata
+      await DocumentMetadata.create({
+        filename: `${templateName}_signed.pdf`,
+        originalFilename: `${templateName}.pdf`,
+        minioKey: minioKey || `docuseal/submission_${submission.id}`,
+        minioBucket: 'epitech-documents',
+        mimeType: 'application/pdf',
+        fileSize,
+        documentType: 'contract',
+        status: 'signed',
+        associations,
+        docuseal: {
+          submissionId: submission.id,
+          templateId: templateId,
+          templateName: templateName,
+          signers: submission.submitters?.map(s => ({
+            email: s.email,
+            name: s.name,
+            role: s.role,
+            signedAt: s.completed_at ? new Date(s.completed_at) : null,
+            status: s.status,
+          })) || [],
+          completedAt: submission.completed_at ? new Date(submission.completed_at) : new Date(),
+        },
+        signedAt: submission.completed_at ? new Date(submission.completed_at) : new Date(),
+        tags: ['docuseal', 'signed', templateName.toLowerCase()].filter(Boolean),
+      });
+
+      synced++;
+      console.log(`[Documents] Synced DocuSeal submission ${submission.id} (${templateName}) for ${signerEmail}`);
+    }
+
+    console.log(`[Documents] DocuSeal sync: ${synced} synced, ${skipped} already present, ${pending} still pending signature`);
+    return { synced, skipped, pending };
+  } catch (error) {
+    console.error('[Documents] DocuSeal sync error:', error.message);
+    if (error.response) {
+      console.error('[Documents] DocuSeal API response:', error.response.status, error.response.data);
+    }
+    return { synced, skipped, pending };
+  }
+}
+
+/**
+ * Debug endpoint to check DocuSeal submissions structure
+ * GET /api/documents/explorer/docuseal-debug
+ */
+router.get('/explorer/docuseal-debug', authenticateToken, requireRole('admin', 'director'), async (req, res) => {
+  try {
+    const config = await IntegrationConfig.findOne({ key: 'docuseal', active: true });
+    if (!config || !config.configured || !config.config?.baseUrl || !config.config?.apiKey) {
+      return res.json({ error: 'DocuSeal not configured', configured: false });
+    }
+
+    const { baseUrl, apiKey } = config.config;
+    const cleanBaseUrl = baseUrl.replace(/\/$/, '');
+
+    // Fetch submissions from DocuSeal
+    const response = await axios.get(`${cleanBaseUrl}/api/submissions`, {
+      headers: { 'X-Auth-Token': apiKey },
+    });
+
+    const submitters = Array.isArray(response.data) ? response.data : (response.data.data || []);
+
+    // Return debug info
+    res.json({
+      success: true,
+      docusealUrl: cleanBaseUrl,
+      totalSubmitters: submitters.length,
+      submitters: submitters.slice(0, 10), // Return first 10 for debugging
+      sampleStructure: submitters[0] || null,
+      statusValues: [...new Set(submitters.map(s => s.status))],
+    });
+  } catch (error) {
+    res.json({
+      error: error.message,
+      response: error.response?.data,
+      status: error.response?.status,
+    });
+  }
+});
+
+// Helper to map legacy document types
+function mapLegacyDocType(type) {
+  const mapping = {
+    'cni': 'identity',
+    'passport': 'identity',
+    'id_card': 'identity',
+    'photo': 'identity',
+    'bac': 'diploma',
+    'diploma': 'diploma',
+    'transcript': 'transcript',
+    'invoice': 'invoice',
+    'receipt': 'receipt',
+    'contract': 'contract',
+  };
+  return mapping[type] || 'other';
+}
+
+// Helper to map legacy status
+function mapLegacyStatus(status) {
+  const mapping = {
+    'pending': 'pending',
+    'approved': 'completed',
+    'rejected': 'archived',
+    'validated': 'completed',
+  };
+  return mapping[status] || 'completed';
+}
+
+// ============================================
+// ORIGINAL DOCUMENT ROUTES (with metadata tracking)
+// ============================================
 
 // All document routes require authentication
 router.use(authenticateToken);
@@ -58,7 +556,7 @@ router.post('/candidate/:candidateId/upload', upload.single('file'), async (req,
     const s3Key = `persons/${candidateId}/${type}/${Date.now()}_${file.originalname}`;
     const url = await uploadToMinio(file.buffer, s3Key, file.mimetype);
 
-    // Ajouter le document
+    // Ajouter le document au candidat
     candidate.documents.push({
       type,
       name: name || file.originalname,
@@ -68,6 +566,27 @@ router.post('/candidate/:candidateId/upload', upload.single('file'), async (req,
     });
 
     await candidate.save();
+
+    // Also create DocumentMetadata for file explorer
+    await DocumentMetadata.create({
+      filename: name || file.originalname,
+      originalFilename: file.originalname,
+      minioKey: s3Key,
+      minioBucket: 'epitech-documents',
+      mimeType: file.mimetype,
+      fileSize: file.size,
+      documentType: mapLegacyDocType(type),
+      status: 'pending',
+      associations: {
+        candidateId: candidate._id,
+        candidateName: `${candidate.firstName} ${candidate.lastName}`,
+      },
+      uploadedBy: {
+        userId: req.user.id,
+        name: req.user.name || `${req.user.firstName} ${req.user.lastName}`,
+        email: req.user.email,
+      },
+    });
 
     // TODO: Envoyer email aux admissions pour validation
     console.log(`[Documents] Document uploaded for candidate ${candidateId}: ${type}`);
@@ -117,7 +636,7 @@ router.post('/student/:studentId/upload', upload.single('file'), async (req, res
     const s3Key = `persons/${studentId}/${type}/${Date.now()}_${file.originalname}`;
     const url = await uploadToMinio(file.buffer, s3Key, file.mimetype);
 
-    // Ajouter le document
+    // Ajouter le document à l'étudiant
     student.documents.push({
       type,
       name: name || file.originalname,
@@ -127,6 +646,34 @@ router.post('/student/:studentId/upload', upload.single('file'), async (req, res
     });
 
     await student.save();
+
+    // Also create DocumentMetadata for file explorer
+    const promotion = student.currentPromotion
+      ? await Promotion.findById(student.currentPromotion).lean()
+      : null;
+
+    await DocumentMetadata.create({
+      filename: name || file.originalname,
+      originalFilename: file.originalname,
+      minioKey: s3Key,
+      minioBucket: 'epitech-documents',
+      mimeType: file.mimetype,
+      fileSize: file.size,
+      documentType: mapLegacyDocType(type),
+      status: 'pending',
+      associations: {
+        studentId: student._id,
+        studentMatricule: student.matricule,
+        studentName: `${student.firstName} ${student.lastName}`,
+        promotionId: promotion?._id,
+        promotionName: promotion?.name,
+      },
+      uploadedBy: {
+        userId: req.user.id,
+        name: req.user.name || `${req.user.firstName} ${req.user.lastName}`,
+        email: req.user.email,
+      },
+    });
 
     // TODO: Envoyer email au service scolarité pour validation
     console.log(`[Documents] Document uploaded for student ${studentId}: ${type}`);

@@ -1,4 +1,5 @@
 import express from 'express';
+import ContractSubmission from '../models/ContractSubmission.js';
 
 const router = express.Router();
 
@@ -94,64 +95,273 @@ async function processWebhookEvent(event) {
   }
 }
 
+// ===== HELPER FUNCTIONS =====
+
+/**
+ * Find contract by submission ID from webhook data
+ */
+async function findContractBySubmissionId(submissionId) {
+  if (!submissionId) return null;
+  return await ContractSubmission.findByDocusealId(submissionId);
+}
+
+/**
+ * Find contract and signer from webhook data
+ * Uses multiple matching strategies for reliability:
+ * 1. Match by submitterId (most reliable - unique per signer)
+ * 2. Match by email + role (handles same email with different roles)
+ * 3. Match by email only (fallback)
+ */
+async function findContractAndSigner(data) {
+  const submissionId = data.submission_id || data.id;
+  const submitterId = data.id; // The individual submitter's ID
+  const email = data.email || data.submitter?.email;
+  const role = data.role;
+
+  const contract = await findContractBySubmissionId(submissionId);
+  if (!contract) {
+    console.log(`[DocuSeal Webhook] Contract not found for submission ${submissionId}`);
+    return { contract: null, signer: null };
+  }
+
+  let signer = null;
+
+  // Strategy 1: Match by submitterId (most reliable)
+  if (submitterId) {
+    signer = contract.signers.find(s => s.submitterId === submitterId);
+    if (signer) {
+      console.log(`[DocuSeal Webhook] Matched signer by submitterId: ${submitterId} -> ${signer.role}`);
+    }
+  }
+
+  // Strategy 2: Match by email + role
+  if (!signer && email && role) {
+    signer = contract.signers.find(s => s.email === email && s.role === role);
+    if (signer) {
+      console.log(`[DocuSeal Webhook] Matched signer by email+role: ${email} / ${role}`);
+    }
+  }
+
+  // Strategy 3: Match by email only (fallback)
+  if (!signer && email) {
+    signer = contract.signers.find(s => s.email === email);
+    if (signer) {
+      console.log(`[DocuSeal Webhook] Matched signer by email only: ${email} -> ${signer.role}`);
+    }
+  }
+
+  if (!signer) {
+    console.log(`[DocuSeal Webhook] No signer found for submitterId=${submitterId}, email=${email}, role=${role}`);
+  }
+
+  return { contract, signer };
+}
+
 // ===== EVENT HANDLERS =====
 
 async function handleFormViewed(data) {
   console.log('[DocuSeal Webhook] Form viewed:', data);
-  // TODO: Mettre à jour le statut du document dans le CRM
-  // Status: 'sent' -> 'viewed'
+
+  const { contract, signer } = await findContractAndSigner(data);
+  if (!contract || !signer) return;
+
+  // Update signer status to 'opened' if not already progressed
+  if (signer.status === 'pending' || signer.status === 'sent') {
+    // Use submitterId for precise matching (handles same email for multiple signers)
+    await contract.updateSignerStatus(
+      { submitterId: signer.submitterId, email: signer.email, role: signer.role },
+      'opened',
+      {
+        viewedAt: new Date(),
+        ip: data.ip,
+        userAgent: data.user_agent,
+      }
+    );
+    console.log(`[DocuSeal Webhook] Updated signer ${signer.role} (${signer.email}) status to 'opened'`);
+  }
 }
 
 async function handleFormStarted(data) {
   console.log('[DocuSeal Webhook] Form started:', data);
-  // TODO: Mettre à jour le statut du document
-  // Status: 'viewed' -> 'in_progress'
+
+  const { contract, signer } = await findContractAndSigner(data);
+  if (!contract || !signer) return;
+
+  // Update signer status to 'opened' if not already progressed
+  if (signer.status === 'pending' || signer.status === 'sent') {
+    await contract.updateSignerStatus(
+      { submitterId: signer.submitterId, email: signer.email, role: signer.role },
+      'opened',
+      {
+        startedAt: new Date(),
+      }
+    );
+    console.log(`[DocuSeal Webhook] Updated signer ${signer.role} (${signer.email}) status to 'opened' (started)`);
+  }
 }
 
 async function handleFormCompleted(data) {
   console.log('[DocuSeal Webhook] Form completed by submitter:', data);
-  // TODO: Mettre à jour le statut du signataire spécifique
-  // Si tous les signataires ont signé, changer status à 'completed'
+
+  const { contract, signer } = await findContractAndSigner(data);
+  if (!contract || !signer) return;
+
+  // Update signer status to 'completed'
+  // Use submitterId for precise matching (handles same email for multiple signers)
+  await contract.updateSignerStatus(
+    { submitterId: signer.submitterId, email: signer.email, role: signer.role },
+    'completed',
+    {
+      completedAt: new Date(),
+      signatureData: data.values,
+    }
+  );
+  console.log(`[DocuSeal Webhook] Updated signer ${signer.role} (${signer.email}) status to 'completed'`);
+
+  // Check if this was the last signer (need to reload to get updated status)
+  const updatedContract = await ContractSubmission.findById(contract._id);
+  const completedCount = updatedContract.signers.filter(s => s.status === 'completed').length;
+  const totalSigners = updatedContract.signers.length;
+  console.log(`[DocuSeal Webhook] Signatures: ${completedCount}/${totalSigners}`);
 }
 
 async function handleFormDeclined(data) {
   console.log('[DocuSeal Webhook] Form declined:', data);
-  // TODO: Mettre à jour le statut du document
-  // Status: any -> 'declined'
+
+  const { contract, signer } = await findContractAndSigner(data);
+  if (!contract || !signer) return;
+
+  // Update signer status to 'declined'
+  await contract.updateSignerStatus(
+    { submitterId: signer.submitterId, email: signer.email, role: signer.role },
+    'declined',
+    {
+      declinedAt: new Date(),
+      reason: data.decline_reason || 'No reason provided',
+    }
+  );
+  console.log(`[DocuSeal Webhook] Updated signer ${signer.role} (${signer.email}) status to 'declined'`);
+
+  // Update contract status to indicate decline
+  contract.status = 'cancelled';
+  contract.events.push({
+    type: 'declined',
+    signerEmail: signer.email,
+    signerRole: signer.role,
+    timestamp: new Date(),
+    details: { reason: data.decline_reason },
+  });
+  await contract.save();
 }
 
 async function handleSubmissionCreated(data) {
   console.log('[DocuSeal Webhook] Submission created:', data);
-  // Déjà géré côté frontend lors de l'envoi
+  // Usually already handled by our frontend when creating the contract
+  // But we can update any missing data here
+
+  const contract = await findContractBySubmissionId(data.id);
+  if (!contract) {
+    console.log('[DocuSeal Webhook] No contract found for new submission - might be created outside Zeno');
+    return;
+  }
+
+  // Update submission slug if missing
+  if (!contract.docuseal.slug && data.slug) {
+    contract.docuseal.slug = data.slug;
+    await contract.save();
+    console.log('[DocuSeal Webhook] Updated contract slug');
+  }
 }
 
 async function handleSubmissionCompleted(data) {
   console.log('[DocuSeal Webhook] Submission completed (all signatures):', data);
-  // TODO: Mettre à jour le statut du document
-  // Status: 'in_progress' -> 'completed'
-  // Télécharger le PDF final et le stocker
+
+  const contract = await findContractBySubmissionId(data.id);
+  if (!contract) {
+    console.log(`[DocuSeal Webhook] Contract not found for completed submission ${data.id}`);
+    return;
+  }
+
+  // Mark all signers as completed (in case we missed individual events)
+  for (const signer of contract.signers) {
+    if (signer.status !== 'completed') {
+      signer.status = 'completed';
+      signer.completedAt = new Date();
+    }
+  }
+
+  // Update contract status
+  contract.status = 'completed';
+  contract.completedAt = new Date();
+
+  // Store signed document URL if available
+  if (data.documents && data.documents.length > 0) {
+    contract.signedDocumentUrl = data.documents[0].url;
+  }
+  if (data.audit_log_url) {
+    contract.metadata = contract.metadata || {};
+    contract.metadata.auditLogUrl = data.audit_log_url;
+  }
+
+  // Add completion event
+  contract.events.push({
+    type: 'completed',
+    timestamp: new Date(),
+    details: {
+      allSignersCompleted: true,
+      documentsCount: data.documents?.length || 0,
+    },
+  });
+
+  await contract.save();
+  console.log(`[DocuSeal Webhook] Contract ${contract._id} marked as completed`);
+
+  // TODO: Download and store the signed PDF in MinIO
+  // TODO: Send notification to contract creator
 }
 
 async function handleSubmissionExpired(data) {
   console.log('[DocuSeal Webhook] Submission expired:', data);
-  // TODO: Mettre à jour le statut du document
-  // Status: any -> 'expired'
+
+  const contract = await findContractBySubmissionId(data.id);
+  if (!contract) return;
+
+  contract.status = 'expired';
+  contract.events.push({
+    type: 'expired',
+    timestamp: new Date(),
+    details: { expiredAt: data.expired_at },
+  });
+
+  await contract.save();
+  console.log(`[DocuSeal Webhook] Contract ${contract._id} marked as expired`);
 }
 
 async function handleSubmissionArchived(data) {
   console.log('[DocuSeal Webhook] Submission archived:', data);
-  // TODO: Mettre à jour le statut du document
-  // Status: any -> 'archived'
+
+  const contract = await findContractBySubmissionId(data.id);
+  if (!contract) return;
+
+  // Add event but don't change status (archived is a side state)
+  contract.events.push({
+    type: 'cancelled', // Using 'cancelled' as closest match in our enum
+    timestamp: new Date(),
+    details: { archived: true, archivedAt: data.archived_at },
+  });
+
+  await contract.save();
+  console.log(`[DocuSeal Webhook] Contract ${contract._id} archived event recorded`);
 }
 
 async function handleTemplateCreated(data) {
   console.log('[DocuSeal Webhook] Template created:', data);
-  // TODO: Synchroniser les templates dans le CRM
+  // We don't need to handle this - templates are created from Zeno
 }
 
 async function handleTemplateUpdated(data) {
   console.log('[DocuSeal Webhook] Template updated:', data);
-  // TODO: Synchroniser les templates dans le CRM
+  // We could sync template metadata here if needed
 }
 
 export default router;

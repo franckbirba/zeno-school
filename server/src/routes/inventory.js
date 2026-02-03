@@ -277,29 +277,69 @@ router.put('/:id', authenticateToken, async (req, res) => {
       return res.status(404).json({ error: 'Équipement non trouvé' });
     }
 
+    const updateData = { ...req.body };
+
+    // Detect room change (including change to/from null)
+    const oldRoomId = oldItem.roomId?.toString() || null;
+    const newRoomId = req.body.roomId || null;
+    const roomChanged = oldRoomId !== newRoomId;
+
     // Tracer le changement de salle
-    if (req.body.roomId && req.body.roomId !== oldItem.roomId?.toString()) {
+    if (roomChanged) {
       const movement = {
         date: new Date(),
         fromRoom: oldItem.roomName || 'Non assigné',
-        toRoom: req.body.roomName || 'Non assigné',
-        fromBuilding: oldItem.buildingName,
-        toBuilding: req.body.buildingName,
-        reason: req.body.movementReason || 'Réaffectation',
+        toRoom: req.body.roomName || 'Stockage',
+        fromBuilding: oldItem.buildingName || null,
+        toBuilding: req.body.buildingName || null,
+        reason: req.body.movementReason || (newRoomId ? 'Réaffectation' : 'Mise en stockage'),
         performedBy: `${req.user.firstName} ${req.user.lastName}`,
       };
 
-      req.body.movementHistory = [...(oldItem.movementHistory || []), movement];
+      updateData.movementHistory = [...(oldItem.movementHistory || []), movement];
+    }
+
+    // Build update operation
+    const setFields = {
+      ...updateData,
+      updatedBy: req.user._id,
+    };
+
+    // Use $unset for null room-related fields to properly remove them
+    const unsetFields = {};
+    if (setFields.roomId === null) {
+      unsetFields.roomId = '';
+      delete setFields.roomId;
+    }
+    if (setFields.roomCode === null) {
+      unsetFields.roomCode = '';
+      delete setFields.roomCode;
+    }
+    if (setFields.roomName === null) {
+      unsetFields.roomName = '';
+      delete setFields.roomName;
+    }
+    if (setFields.buildingId === null) {
+      unsetFields.buildingId = '';
+      delete setFields.buildingId;
+    }
+    if (setFields.buildingName === null) {
+      unsetFields.buildingName = '';
+      delete setFields.buildingName;
+    }
+    if (setFields.floor === null) {
+      unsetFields.floor = '';
+      delete setFields.floor;
+    }
+
+    const updateOperation = { $set: setFields };
+    if (Object.keys(unsetFields).length > 0) {
+      updateOperation.$unset = unsetFields;
     }
 
     const item = await Inventory.findByIdAndUpdate(
       req.params.id,
-      {
-        $set: {
-          ...req.body,
-          updatedBy: req.user._id,
-        },
-      },
+      updateOperation,
       { new: true }
     ).populate('roomId', 'name code building floor');
 
