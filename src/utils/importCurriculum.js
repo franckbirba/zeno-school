@@ -84,10 +84,8 @@ export const validateCurriculumData = (data) => {
         });
       }
 
-      // Validation des phases
-      if (!module.phases || !Array.isArray(module.phases) || module.phases.length === 0) {
-        errors.push(`${prefix}.phases est requis et doit contenir au moins une phase`);
-      } else {
+      // Validation des phases (optionnel - certains modules peuvent ne pas avoir de phases)
+      if (module.phases && Array.isArray(module.phases) && module.phases.length > 0) {
         module.phases.forEach((phase, phaseIdx) => {
           const phasePrefix = `${prefix}.phases[${phaseIdx}]`;
 

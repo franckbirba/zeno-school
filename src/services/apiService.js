@@ -45,6 +45,32 @@ class ApiService {
     }
   }
 
+  // Generic HTTP methods
+  async get(endpoint, params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`${endpoint}${query ? `?${query}` : ''}`);
+  }
+
+  async post(endpoint, data = {}) {
+    return this.request(endpoint, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async put(endpoint, data = {}) {
+    return this.request(endpoint, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async delete(endpoint) {
+    return this.request(endpoint, {
+      method: 'DELETE',
+    });
+  }
+
   // Users
   async getUsers(params = {}) {
     const query = new URLSearchParams(params).toString();
@@ -749,6 +775,64 @@ class ApiService {
     });
   }
 
+  // Pedagogical Records
+  async getPedagogicalRecord(studentId) {
+    return this.request(`/pedagogical-records/${studentId}`);
+  }
+
+  async getStudentGrades(studentId) {
+    return this.request(`/grades/student/${studentId}`);
+  }
+
+  async addPedagogicalComment(studentId, commentData) {
+    return this.request(`/pedagogical-records/${studentId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify(commentData),
+    });
+  }
+
+  async addPedagogicalSanction(studentId, sanctionData) {
+    return this.request(`/pedagogical-records/${studentId}/sanctions`, {
+      method: 'POST',
+      body: JSON.stringify(sanctionData),
+    });
+  }
+
+  async addPedagogicalConvocation(studentId, convocationData) {
+    return this.request(`/pedagogical-records/${studentId}/convocations`, {
+      method: 'POST',
+      body: JSON.stringify(convocationData),
+    });
+  }
+
+  async updatePedagogicalConvocation(studentId, convocationId, data) {
+    return this.request(`/pedagogical-records/${studentId}/convocations/${convocationId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async addPedagogicalAlert(studentId, alertData) {
+    return this.request(`/pedagogical-records/${studentId}/alerts`, {
+      method: 'POST',
+      body: JSON.stringify(alertData),
+    });
+  }
+
+  async updatePedagogicalAlert(studentId, alertId, data) {
+    return this.request(`/pedagogical-records/${studentId}/alerts/${alertId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async addPedagogicalTracking(studentId, trackingData) {
+    return this.request(`/pedagogical-records/${studentId}/tracking`, {
+      method: 'POST',
+      body: JSON.stringify(trackingData),
+    });
+  }
+
   // TIG (Travaux d'Intérêt Général)
   async getPendingTIGs() {
     return this.request('/pedagogical-records/tig/pending');
@@ -893,6 +977,93 @@ class ApiService {
     return this.request(`/disciplinary-councils/${id}`, {
       method: 'DELETE',
     });
+  }
+
+  // Planning
+  async getPlanningEvents(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/planning${query ? `?${query}` : ''}`);
+  }
+
+  async getPlanningWeek(date, params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/planning/week/${date}${query ? `?${query}` : ''}`);
+  }
+
+  async getPlanningDay(date, params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/planning/day/${date}${query ? `?${query}` : ''}`);
+  }
+
+  async getPlanningEvent(id) {
+    return this.request(`/planning/${id}`);
+  }
+
+  async createPlanningEvent(data) {
+    return this.request('/planning', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updatePlanningEvent(id, data) {
+    return this.request(`/planning/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deletePlanningEvent(id) {
+    return this.request(`/planning/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async duplicatePlanningEvent(id, newDate) {
+    return this.request(`/planning/${id}/duplicate`, {
+      method: 'POST',
+      body: JSON.stringify({ newDate }),
+    });
+  }
+
+  async updatePlanningEventStatus(id, status) {
+    return this.request(`/planning/${id}/status`, {
+      method: 'PUT',
+      body: JSON.stringify({ status }),
+    });
+  }
+
+  async addDefenseSlots(eventId, slots) {
+    return this.request(`/planning/${eventId}/defense-slots`, {
+      method: 'POST',
+      body: JSON.stringify({ slots }),
+    });
+  }
+
+  async updateDefenseSlot(eventId, slotIndex, slotData) {
+    return this.request(`/planning/${eventId}/defense-slots/${slotIndex}`, {
+      method: 'PUT',
+      body: JSON.stringify(slotData),
+    });
+  }
+
+  async createBulkPlanningEvents(events) {
+    return this.request('/planning/bulk', {
+      method: 'POST',
+      body: JSON.stringify({ events }),
+    });
+  }
+
+  async shiftPlanningEvents(promotionId, days) {
+    return this.request('/planning/shift', {
+      method: 'PUT',
+      body: JSON.stringify({ promotionId, days }),
+    });
+  }
+
+  async getPlanningStats(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/planning/stats/overview${query ? `?${query}` : ''}`);
   }
 }
 

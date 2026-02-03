@@ -9,6 +9,38 @@ import apiService from '../services/apiService';
 const API_URL = getApiUrl();
 
 /**
+ * Get JWT token from localStorage
+ */
+const getAuthToken = () => {
+  const authStorage = localStorage.getItem('auth-storage');
+  if (!authStorage) return null;
+
+  try {
+    const authData = JSON.parse(authStorage);
+    return authData.state?.token || null;
+  } catch (error) {
+    console.error('Error parsing auth-storage:', error);
+    return null;
+  }
+};
+
+/**
+ * Get headers with authentication
+ */
+const getAuthHeaders = () => {
+  const token = getAuthToken();
+  const headers = {
+    'Content-Type': 'application/json',
+  };
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  return headers;
+};
+
+/**
  * Import a curriculum to MongoDB via API
  * @param {Object} validatedData - Validated curriculum data from validateCurriculumData()
  * @returns {Object} - Import result summary
@@ -21,7 +53,7 @@ export const importCurriculumToAPI = async (validatedData) => {
     // 1. Create the cursus
     const cursusResponse = await fetch(`${API_URL}/cursus`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify({
         name: cursus.name,
         description: cursus.description || '',
@@ -51,7 +83,7 @@ export const importCurriculumToAPI = async (validatedData) => {
       try {
         const moduleResponse = await fetch(`${API_URL}/modules`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders(),
           body: JSON.stringify({
             code: module.code,
             name: module.name,
@@ -119,14 +151,18 @@ export const importCurriculumToAPI = async (validatedData) => {
 export const exportCurriculumFromAPI = async (cursusId) => {
   try {
     // 1. Fetch the cursus
-    const cursusResponse = await fetch(`${API_URL}/cursus/${cursusId}`);
+    const cursusResponse = await fetch(`${API_URL}/cursus/${cursusId}`, {
+      headers: getAuthHeaders(),
+    });
     if (!cursusResponse.ok) {
       throw new Error('Cursus introuvable');
     }
     const cursus = await cursusResponse.json();
 
     // 2. Fetch modules for this cursus
-    const modulesResponse = await fetch(`${API_URL}/modules?cursusId=${cursusId}`);
+    const modulesResponse = await fetch(`${API_URL}/modules?cursusId=${cursusId}`, {
+      headers: getAuthHeaders(),
+    });
     if (!modulesResponse.ok) {
       throw new Error('Erreur lors de la récupération des modules');
     }
@@ -155,7 +191,7 @@ export const exportCurriculumFromAPI = async (cursusId) => {
  */
 export const fetchAllCursus = async () => {
   try {
-    return await apiService.get('/cursus');
+    return await apiService.getCursus();
   } catch (error) {
     console.error('Erreur fetchAllCursus:', error);
     return [];

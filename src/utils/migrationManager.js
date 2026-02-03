@@ -443,21 +443,21 @@ export const migrationManager = {
 
       // Compter dans MongoDB
       try {
-        const candidates = await apiService.get('/candidates');
+        const candidates = await apiService.getCandidates();
         status.mongodb.candidates = candidates.length;
       } catch (error) {
         console.error('Erreur lecture candidates MongoDB:', error);
       }
 
       try {
-        const forms = await apiService.get('/forms');
+        const forms = await fetch(`${API_URL}/forms`).then(r => r.json());
         status.mongodb.forms = forms.length;
       } catch (error) {
         console.error('Erreur lecture forms MongoDB:', error);
       }
 
       try {
-        const integrations = await apiService.get('/integrations');
+        const integrations = await fetch(`${API_URL}/integrations`).then(r => r.json());
         status.mongodb.integrations = integrations.length;
       } catch (error) {
         console.error('Erreur lecture integrations MongoDB:', error);

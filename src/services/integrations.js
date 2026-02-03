@@ -523,29 +523,30 @@ export async function uploadDocuSealTemplate(file, templateName, signers = [], f
  * Envoie un contrat DocuSeal à un candidat
  */
 export async function sendDocuSealContract(candidate, templateId, customFields = {}, template = null) {
-  // Construire le payload pour DocuSeal
-  // Essayer différents formats selon la version de DocuSeal
+  // Construire les valeurs de pré-remplissage pour DocuSeal
+  // DocuSeal attend un objet 'values' avec { fieldName: value }
 
-  // Format 1: Champs avec default_value dans le submitter
-  const fieldsWithDefaultValue = Object.entries(customFields)
-    .filter(([name, value]) => name && name.trim() !== '')
-    .map(([name, value]) => ({
-      name: name,
-      default_value: String(value || ''),
-    }));
+  // Valeurs par défaut depuis le candidat
+  const defaultValues = {
+    firstName: candidate.firstName || '',
+    lastName: candidate.lastName || '',
+    email: candidate.email || '',
+    phone: candidate.phone || '',
+    program: candidate.program || '',
+    // Ajouter d'autres champs par défaut si disponibles
+    ...(candidate.address && { address: candidate.address }),
+    ...(candidate.birthDate && { birthDate: candidate.birthDate }),
+  };
 
-  // Format 2: Champs en tant qu'objet clé-valeur
-  const fieldsAsObject = Object.fromEntries(
-    Object.entries(customFields).filter(([name, value]) => name && name.trim() !== '')
-  );
+  // Fusionner avec les champs personnalisés
+  const values = {
+    ...defaultValues,
+    ...Object.fromEntries(
+      Object.entries(customFields).filter(([name, value]) => name && name.trim() !== '')
+    ),
+  };
 
-  // Préparer les champs pré-remplis pour l'API
-  const preparedFields = Object.entries(customFields)
-    .filter(([name, value]) => name && name.trim() !== '')
-    .map(([name, value]) => ({
-      name: name,
-      value: String(value || ''),
-    }));
+  console.log('Pre-fill values:', values);
 
   // Préparer les submitters en fonction du template
   const submitters = [];
@@ -561,7 +562,7 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
           role: submitterRole,
           email: candidate.email,
           name: `${candidate.firstName} ${candidate.lastName}`,
-          fields: index === 0 ? preparedFields : [], // Champs pré-remplis sur le premier submitter
+          values: index === 0 ? values : {}, // Valeurs pré-remplies sur le premier submitter
         });
       } else if (submitterRole.toLowerCase().includes('légal') || submitterRole.toLowerCase().includes('legal')) {
         if (candidate.legalGuardian?.email) {
@@ -569,6 +570,7 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
             role: submitterRole,
             email: candidate.legalGuardian.email,
             name: candidate.legalGuardian.name || `${candidate.legalGuardian.firstName} ${candidate.legalGuardian.lastName}`,
+            values: {},
           });
         }
       } else if (submitterRole.toLowerCase().includes('financier') || submitterRole.toLowerCase().includes('financial')) {
@@ -577,6 +579,7 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
             role: submitterRole,
             email: candidate.financialGuardian.email,
             name: candidate.financialGuardian.name || `${candidate.financialGuardian.firstName} ${candidate.financialGuardian.lastName}`,
+            values: {},
           });
         }
       } else {
@@ -585,6 +588,7 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
           role: submitterRole,
           email: candidate.email,
           name: `${candidate.firstName} ${candidate.lastName}`,
+          values: {},
         });
       }
     });
@@ -594,7 +598,7 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
       role: 'Signer',
       email: candidate.email,
       name: `${candidate.firstName} ${candidate.lastName}`,
-      fields: preparedFields,
+      values: values,
     });
   }
 
@@ -617,12 +621,16 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
 
   console.log('DocuSeal send response:', data);
 
-  // Déterminer l'environnement pour les URLs
-  const isDev = import.meta.env.DEV;
-  const docusealBaseUrl = isDev ? 'http://localhost:3000' : 'https://zeno.epitools.bj/docuseal';
+  // Récupérer l'URL DocuSeal depuis la configuration
+  const API_CONFIG = getAPIConfig();
+  const docusealBaseUrl = API_CONFIG.docuseal.baseUrl || 'http://localhost:3001';
+
+  // Le backend retourne { success, submission: [...submitters], message }
+  // 'submission' est un tableau des submitters retourné par DocuSeal
+  const responseSubmitters = data.submission || data.submitters || [];
 
   // Récupérer les URLs de visualisation pour tous les submitters
-  const submitterUrls = (data.submitters || []).map(sub => ({
+  const submitterUrls = responseSubmitters.map(sub => ({
     name: sub.name,
     email: sub.email,
     role: sub.role,
@@ -630,19 +638,24 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
     url: sub.slug ? `${docusealBaseUrl}/s/${sub.slug}` : null,
   }));
 
+  console.log('Built submitterUrls:', submitterUrls);
+
   // Note: Email sending is handled separately by sendDocumentInvitationEmails
   // Called externally with the email template selected by the user
 
   // URL principale (premier submitter)
-  const viewSlug = data.submitters?.[0]?.slug;
+  const viewSlug = responseSubmitters[0]?.slug;
   const viewUrl = viewSlug ? `${docusealBaseUrl}/s/${viewSlug}` : data.submission_url;
 
+  // Get submission ID from first submitter's submission_id
+  const docusealSubmissionId = responseSubmitters[0]?.submission_id || data.id;
+
   return {
-    submissionId: data.id,
-    status: data.status,
+    submissionId: docusealSubmissionId,
+    status: data.status || 'pending',
     viewUrl: viewUrl,
     submitterUrls: submitterUrls,
-    sentAt: data.created_at,
+    sentAt: responseSubmitters[0]?.created_at || data.created_at,
   };
 }
 
@@ -677,6 +690,10 @@ export async function listDocuSealSubmissions() {
     return [];
   }
 
+  // Récupérer l'URL DocuSeal depuis la configuration
+  const API_CONFIG = getAPIConfig();
+  const docusealBaseUrl = API_CONFIG.docuseal.baseUrl || 'http://localhost:3001';
+
   // Log the first submission to see its structure
   if (submissions.length > 0) {
     console.log('First submission structure:', submissions[0]);
@@ -702,11 +719,7 @@ export async function listDocuSealSubmissions() {
     });
 
     // Générer l'URL du document à consulter
-    // En dev, pointer directement vers localhost:3000
-    // En prod, utiliser baseUrl (qui sera géré par le reverse proxy)
-    const submissionUrl = viewSlug
-      ? (isDev ? `http://localhost:3000/s/${viewSlug}` : `${baseUrl}/s/${viewSlug}`)
-      : null;
+    const submissionUrl = viewSlug ? `${docusealBaseUrl}/s/${viewSlug}` : null;
 
     console.log('Generated submissionUrl:', submissionUrl);
 
@@ -812,18 +825,14 @@ export async function listDocuSealTemplates() {
  * @param {object} contact - Contact/candidat concerné
  * @param {array} submitterUrls - Liste des submitters avec leurs URLs de signature
  * @param {object} docusealTemplate - Template DocuSeal utilisé
- * @param {string} emailTemplateId - ID du template email à utiliser (depuis EMAIL_TEMPLATES)
+ * @param {string} emailTemplateId - ID du template email à utiliser (depuis MessageTemplates)
  * @param {object} emailOptions - Options email (from, fromName)
  */
 export async function sendDocumentInvitationEmails(contact, submitterUrls, docusealTemplate, emailTemplateId = 'document_signature', emailOptions = {}) {
   try {
-    // Récupérer le template email depuis l'API
-    const response = await fetch(`${getApiUrl()}/message-templates/${emailTemplateId}`);
-    if (!response.ok) {
-      throw new Error(`Email template not found: ${emailTemplateId}`);
-    }
-
-    const { template: emailTemplate } = await response.json();
+    // Récupérer le template email depuis l'API (avec authentification)
+    const templateData = await apiService.request(`/message-templates/${emailTemplateId}`);
+    const emailTemplate = templateData.template;
 
     if (!emailTemplate || !emailTemplate.active) {
       throw new Error(`Email template "${emailTemplateId}" is not available`);
@@ -861,12 +870,9 @@ export async function sendDocumentInvitationEmails(contact, submitterUrls, docus
         .replace(/\n/g, '<br>') // Convert newlines to HTML breaks
         .replace(/• /g, '&bull; '); // Convert bullet points
 
-      // Envoyer via l'API Resend
-      const response = await fetch(`${getApiUrl()}/resend/send`, {
+      // Envoyer via l'API Resend (avec authentification)
+      const data = await apiService.request('/resend/send', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           to: submitter.email,
           from: emailOptions.from || 'noreply@epitech.africa',
@@ -876,13 +882,6 @@ export async function sendDocumentInvitationEmails(contact, submitterUrls, docus
           text: fillTemplate(emailTemplate.body, templateVars),
         }),
       });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(`Failed to send email to ${submitter.email}: ${error.message}`);
-      }
-
-      const data = await response.json();
       console.log(`Email sent to ${submitter.email}:`, data);
 
       return {
