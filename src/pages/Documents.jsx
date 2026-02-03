@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useCrmStore } from '../store/crmStore';
+import useNavigationStore from '../store/navigationStore';
 import {
   FileText, FileSignature, Plus, Settings, RefreshCw, Calendar,
   Tag, Clock, CheckCircle, Send, Users, Filter, Search, Edit,
   Trash2, Copy, History, AlertCircle, Download, Eye, ChevronRight,
-  GitBranch, Zap, Mail, MessageSquare
+  GitBranch, Zap, Mail, MessageSquare, Pencil, FileCheck, X
 } from 'lucide-react';
+import { SendContractModal, ContractsTracker } from '../components/contracts';
 
 export default function Documents() {
   const {
@@ -17,10 +19,16 @@ export default function Documents() {
     updateTemplate,
   } = useCrmStore();
 
+  const { navigateTo } = useNavigationStore();
+
   const [syncing, setSyncing] = useState(false);
-  const [activeTab, setActiveTab] = useState('templates'); // templates, automation, history
+  const [activeTab, setActiveTab] = useState('templates'); // templates, contracts, automation, history
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [showConfigModal, setShowConfigModal] = useState(false);
+  const [showSendModal, setShowSendModal] = useState(false);
+  const [showContactSelect, setShowContactSelect] = useState(false); // Sélection de contact avant envoi
+  const [templateToSend, setTemplateToSend] = useState(null);
+  const [prefillCandidate, setPrefillCandidate] = useState(null); // Candidat à pré-remplir
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
 
@@ -39,6 +47,12 @@ export default function Documents() {
     } finally {
       setSyncing(false);
     }
+  };
+
+  // Navigate to PDF Template Builder with template ID for editing
+  const handleEditTemplate = (template) => {
+    const templateId = template.docusealId || template.id;
+    navigateTo('template-builder', { templateId, template });
   };
 
   // Filtrage des templates
@@ -124,6 +138,12 @@ export default function Documents() {
               label="Templates"
             />
             <TabButton
+              active={activeTab === 'contracts'}
+              onClick={() => setActiveTab('contracts')}
+              icon={FileCheck}
+              label="Contrats"
+            />
+            <TabButton
               active={activeTab === 'automation'}
               onClick={() => setActiveTab('automation')}
               icon={Zap}
@@ -150,7 +170,17 @@ export default function Documents() {
                 setSelectedTemplate(t);
                 setShowConfigModal(true);
               }}
+              onEditTemplate={handleEditTemplate}
+              onSendContract={(template) => {
+                setTemplateToSend(template);
+                // Aller directement au SendContractModal - la recherche de contacts se fait par signataire
+                setShowSendModal(true);
+              }}
             />
+          )}
+
+          {activeTab === 'contracts' && (
+            <ContractsTracker />
           )}
 
           {activeTab === 'automation' && (
@@ -181,6 +211,53 @@ export default function Documents() {
             console.log('[Documents] Template config saved:', config);
             setShowConfigModal(false);
             setSelectedTemplate(null);
+          }}
+        />
+      )}
+
+      {/* Contact Selection Modal */}
+      {showContactSelect && templateToSend && (
+        <ContactSelectModal
+          isOpen={showContactSelect}
+          templateName={templateToSend.name}
+          onClose={() => {
+            setShowContactSelect(false);
+            setTemplateToSend(null);
+          }}
+          onSelect={(contact) => {
+            setPrefillCandidate(contact);
+            setShowContactSelect(false);
+            setShowSendModal(true);
+          }}
+          onSkip={() => {
+            // Envoyer sans pré-remplissage
+            setPrefillCandidate(null);
+            setShowContactSelect(false);
+            setShowSendModal(true);
+          }}
+        />
+      )}
+
+      {/* Send Contract Modal */}
+      {showSendModal && templateToSend && (
+        <SendContractModal
+          isOpen={showSendModal}
+          template={{
+            ...templateToSend,
+            id: templateToSend.docusealId || templateToSend.id,
+          }}
+          prefillData={prefillCandidate ? { candidate: prefillCandidate } : undefined}
+          onClose={() => {
+            setShowSendModal(false);
+            setTemplateToSend(null);
+            setPrefillCandidate(null);
+          }}
+          onSuccess={() => {
+            setShowSendModal(false);
+            setTemplateToSend(null);
+            setPrefillCandidate(null);
+            // Switch to contracts tab to see the new contract
+            setActiveTab('contracts');
           }}
         />
       )}
@@ -229,7 +306,7 @@ function TabButton({ active, onClick, icon: Icon, label }) {
   );
 }
 
-function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, setFilterCategory, onSelectTemplate }) {
+function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, setFilterCategory, onSelectTemplate, onEditTemplate, onSendContract }) {
   return (
     <div className="space-y-4">
       {/* Search & Filter */}
@@ -272,6 +349,8 @@ function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, 
               key={template.id}
               template={template}
               onClick={() => onSelectTemplate(template)}
+              onEdit={() => onEditTemplate(template)}
+              onSend={() => onSendContract(template)}
             />
           ))}
         </div>
@@ -280,14 +359,13 @@ function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, 
   );
 }
 
-function TemplateCard({ template, onClick }) {
+function TemplateCard({ template, onClick, onEdit, onSend }) {
   return (
     <div
-      onClick={onClick}
-      className="bg-white border border-gray-200 rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group"
+      className="bg-white border border-gray-200 rounded-xl p-4 hover:shadow-md transition-all group"
     >
       <div className="flex items-start justify-between mb-3">
-        <div className="flex items-start gap-3 flex-1 min-w-0">
+        <div className="flex items-start gap-3 flex-1 min-w-0 cursor-pointer" onClick={onClick}>
           <div className="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center flex-shrink-0">
             <FileSignature size={20} className="text-primary-600" />
           </div>
@@ -300,7 +378,29 @@ function TemplateCard({ template, onClick }) {
             </p>
           </div>
         </div>
-        <ChevronRight size={18} className="text-gray-400 group-hover:text-primary-600 transition-colors flex-shrink-0" />
+        <div className="flex items-center gap-1 flex-shrink-0">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onSend();
+            }}
+            className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+            title="Envoyer ce contrat"
+          >
+            <Send size={16} />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit();
+            }}
+            className="p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+            title="Modifier le template"
+          >
+            <Pencil size={16} />
+          </button>
+          <ChevronRight size={18} className="text-gray-400 group-hover:text-primary-600 transition-colors cursor-pointer" onClick={onClick} />
+        </div>
       </div>
 
       {/* Category & Version */}
@@ -1048,6 +1148,151 @@ function TemplateConfigModal({ template, onClose, onSave }) {
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  );
+}
+
+// Modal de sélection de contact/candidat avant envoi
+function ContactSelectModal({ isOpen, templateName, onClose, onSelect, onSkip }) {
+  const [contacts, setContacts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const { contacts: crmContacts } = useCrmStore();
+
+  useEffect(() => {
+    // Utiliser les contacts du CRM store
+    if (crmContacts && crmContacts.length > 0) {
+      setContacts(crmContacts);
+      setLoading(false);
+    } else {
+      // Charger depuis l'API si pas en cache
+      const loadContacts = async () => {
+        try {
+          const response = await fetch('/api/contacts?limit=100', {
+            headers: {
+              'Authorization': `Bearer ${localStorage.getItem('token')}`,
+            },
+          });
+          const data = await response.json();
+          if (data.contacts) {
+            setContacts(data.contacts);
+          }
+        } catch (error) {
+          console.error('Error loading contacts:', error);
+        } finally {
+          setLoading(false);
+        }
+      };
+      loadContacts();
+    }
+  }, [crmContacts]);
+
+  const filteredContacts = contacts.filter(c => {
+    const fullName = `${c.firstName || ''} ${c.lastName || ''}`.toLowerCase();
+    const email = (c.email || '').toLowerCase();
+    const query = searchQuery.toLowerCase();
+    return fullName.includes(query) || email.includes(query);
+  });
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                <Users size={24} />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold">Sélectionner un contact</h2>
+                <p className="text-indigo-100 text-sm">
+                  Pour pré-remplir les champs du contrat "{templateName}"
+                </p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg">
+              <X size={20} />
+            </button>
+          </div>
+        </div>
+
+        {/* Search */}
+        <div className="p-4 border-b">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Rechercher par nom ou email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+
+        {/* Contacts List */}
+        <div className="p-4 overflow-y-auto max-h-[40vh]">
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <RefreshCw className="w-6 h-6 animate-spin text-indigo-600" />
+            </div>
+          ) : filteredContacts.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">
+              {searchQuery ? 'Aucun contact trouvé' : 'Aucun contact disponible'}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {filteredContacts.slice(0, 20).map((contact) => (
+                <button
+                  key={contact._id}
+                  onClick={() => onSelect(contact)}
+                  className="w-full p-3 border rounded-xl hover:border-indigo-500 hover:bg-indigo-50 transition-all text-left group flex items-center gap-3"
+                >
+                  <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-semibold">
+                    {(contact.firstName?.[0] || '?').toUpperCase()}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-gray-900">
+                      {contact.firstName} {contact.lastName}
+                    </div>
+                    <div className="text-sm text-gray-500 truncate">{contact.email}</div>
+                  </div>
+                  {contact.stage && (
+                    <span className="text-xs px-2 py-1 bg-gray-100 rounded-full text-gray-600">
+                      {contact.stage}
+                    </span>
+                  )}
+                  <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-indigo-600" />
+                </button>
+              ))}
+              {filteredContacts.length > 20 && (
+                <p className="text-center text-sm text-gray-500 py-2">
+                  +{filteredContacts.length - 20} autres contacts (affinez votre recherche)
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="p-4 border-t bg-gray-50 flex gap-3">
+          <button
+            onClick={onSkip}
+            className="flex-1 px-4 py-2 text-gray-700 hover:bg-gray-200 rounded-lg transition-colors"
+          >
+            Continuer sans pré-remplissage
+          </button>
+          <button
+            onClick={onClose}
+            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
+          >
+            Annuler
+          </button>
+        </div>
       </div>
     </div>
   );
