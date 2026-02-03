@@ -1,0 +1,20 @@
+# Traefik Dynamic Configuration for Local Development
+# Routes /api requests to local backend running on host
+
+http:
+  routers:
+    # Route API requests to local backend
+    local-api:
+      rule: "PathPrefix(`/api`)"
+      service: local-api-service
+      entrypoints:
+        - web
+      priority: 100
+
+  services:
+    # Point to local API server on host
+    # Backend expects full path including /api prefix
+    local-api-service:
+      loadBalancer:
+        servers:
+          - url: http://host.docker.internal:3002

@@ -3,10 +3,17 @@
 # Docker Stack Management Makefile
 # ============================================
 
-.PHONY: help up down restart logs status build clean prune shell-api shell-app shell-mongo backup restore health
+.PHONY: help up down restart logs status build clean prune shell-api shell-app shell-mongo backup restore health setup-docuseal-webhook init-docuseal-webhook list-docuseal-webhooks shell-docuseal
 
 # Default target
 .DEFAULT_GOAL := help
+
+# Load .env file if exists
+-include .env
+export
+
+# DocuSeal webhook URL (can be overridden via .env or command line)
+DOCUSEAL_WEBHOOK_URL ?= http://host.docker.internal:3002/api/webhooks/docuseal
 
 # Colors for output
 RED := \033[0;31m
@@ -173,16 +180,30 @@ prune: ## Deep clean: remove all unused Docker resources
 
 ## ===== DEVELOPMENT =====
 
-dev: ## Start development environment (frontend + backend + databases only)
-	@echo "$(GREEN)Starting development environment...$(NC)"
-	docker compose up -d mongodb redis minio postgres
-	@echo "$(GREEN)Development databases ready!$(NC)"
-	@echo "$(BLUE)Run 'npm run dev' in separate terminals for:$(NC)"
-	@echo "  - Frontend: ./npm run dev"
-	@echo "  - Backend:  cd server && npm run dev"
+dev-local: ## Start local dev environment (Traefik + databases, run app locally)
+	@echo "$(GREEN)Starting local development environment...$(NC)"
+	@echo "$(YELLOW)Starting Traefik + databases...$(NC)"
+	docker compose up -d traefik mongodb redis minio postgres
+	@echo ""
+	@echo "$(GREEN)✓ Infrastructure ready!$(NC)"
+	@echo ""
+	@echo "$(BLUE)📝 Next steps:$(NC)"
+	@echo "  1. Start backend:  cd server && npm run dev"
+	@echo "  2. Start frontend: npm run dev"
+	@echo ""
+	@echo "$(BLUE)🌐 Access points:$(NC)"
+	@echo "  - Frontend:       http://localhost:5173"
+	@echo "  - API (Traefik):  http://localhost/api"
+	@echo "  - Traefik:        http://localhost:8082"
+	@echo ""
+	@echo "$(YELLOW)💡 Traefik routes /api to your local backend (port 3002)$(NC)"
+	@echo "$(YELLOW)💡 OAuth redirects work through Traefik$(NC)"
 
-dev-stop: ## Stop development databases
-	docker compose stop mongodb redis minio postgres
+dev: dev-local ## Alias for dev-local
+
+dev-stop: ## Stop development infrastructure
+	@echo "$(YELLOW)Stopping dev infrastructure...$(NC)"
+	docker compose stop traefik mongodb redis minio postgres
 
 ## ===== TESTING =====
 
@@ -251,3 +272,71 @@ reset-service: ## Reset a specific service (remove and recreate) - usage: make r
 	docker compose rm -sf $(SERVICE)
 	docker compose up -d $(SERVICE)
 	@echo "$(GREEN)$(SERVICE) reset complete$(NC)"
+
+## ===== DOCUSEAL CONFIGURATION =====
+
+setup-docuseal-webhook: ## Configure DocuSeal webhook (skips if already configured)
+	@echo "$(BLUE)Checking DocuSeal webhook configuration...$(NC)"
+	@echo "$(BLUE)  Webhook URL: $(DOCUSEAL_WEBHOOK_URL)$(NC)"
+	@docker exec epitech-docuseal sh -c 'cd /app && bundle exec rails runner " \
+		account = Account.first; \
+		if account.nil?; \
+			puts \"ERROR: No DocuSeal account found. Please login to DocuSeal first.\"; \
+			exit 1; \
+		end; \
+		target_url = \"$(DOCUSEAL_WEBHOOK_URL)\"; \
+		existing = WebhookUrl.all.find { |w| w.url == target_url }; \
+		if existing; \
+			puts \"Webhook already configured (ID: #{existing.id})\"; \
+			puts \"  URL: #{existing.url}\"; \
+			puts \"  Events: #{existing.events.join(\", \")}\"; \
+			puts \"Use make init-docuseal-webhook to reset.\"; \
+		else; \
+			webhook = WebhookUrl.create!( \
+				account_id: account.id, \
+				url: target_url, \
+				events: %w[form.viewed form.started form.completed form.declined submission.created submission.completed submission.expired], \
+				secret: { \"X-Webhook-Secret\" => SecureRandom.hex(32) } \
+			); \
+			puts \"Webhook created: #{webhook.url}\"; \
+			puts \"Events: #{webhook.events.join(\", \")}\"; \
+		end \
+	"'
+	@echo "$(GREEN)Done!$(NC)"
+
+init-docuseal-webhook: ## Reset and configure DocuSeal webhook (cleans existing webhooks)
+	@echo "$(YELLOW)Initializing DocuSeal webhook (cleaning existing)...$(NC)"
+	@echo "$(YELLOW)  Webhook URL: $(DOCUSEAL_WEBHOOK_URL)$(NC)"
+	@docker exec epitech-docuseal sh -c 'cd /app && bundle exec rails runner " \
+		account = Account.first; \
+		if account.nil?; \
+			puts \"ERROR: No DocuSeal account found. Please login to DocuSeal first.\"; \
+			exit 1; \
+		end; \
+		deleted = WebhookUrl.destroy_all.count; \
+		puts \"Deleted #{deleted} existing webhook(s)\"; \
+		webhook = WebhookUrl.create!( \
+			account_id: account.id, \
+			url: \"$(DOCUSEAL_WEBHOOK_URL)\", \
+			events: %w[form.viewed form.started form.completed form.declined submission.created submission.completed submission.expired], \
+			secret: { \"X-Webhook-Secret\" => SecureRandom.hex(32) } \
+		); \
+		puts \"Webhook created: #{webhook.url}\"; \
+		puts \"Events: #{webhook.events.join(\", \")}\"; \
+	"'
+	@echo "$(GREEN)DocuSeal webhook initialized!$(NC)"
+
+list-docuseal-webhooks: ## List all DocuSeal webhooks
+	@echo "$(BLUE)DocuSeal webhooks:$(NC)"
+	@docker exec epitech-docuseal sh -c "cd /app && bundle exec rails runner ' \
+		WebhookUrl.all.each do |w| \
+			puts \"ID: #{w.id}\"; \
+			puts \"  Account: #{w.account_id}\"; \
+			puts \"  URL: #{w.url}\"; \
+			puts \"  Events: #{w.events.join(\", \")}\"; \
+			puts \"\"; \
+		end \
+	'"
+
+shell-docuseal: ## Access DocuSeal Rails console
+	docker exec -it epitech-docuseal sh -c "cd /app && bundle exec rails console"

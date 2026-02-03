@@ -21,6 +21,9 @@ services:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=epitech-school-app_epitech-network"
+      # File provider for local dev routing
+      - "--providers.file.filename=/etc/traefik/dynamic.yml"
+      - "--providers.file.watch=true"
       # Entrypoints
       - "--entrypoints.web.address=:80"
       - "--entrypoints.websecure.address=:443"
@@ -36,6 +39,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - traefik_certificates:/certificates
+      - ./docker/traefik-local-api.yml:/etc/traefik/dynamic.yml:ro
     networks:
       - epitech-network
     healthcheck:
@@ -73,42 +77,6 @@ services:
       retries: 5
     ports:
       - "27018:27017"  # Exposed for external tools
-
-  # ==========================================
-  # MONGO EXPRESS - MongoDB Admin UI
-  # ==========================================
-  mongo-express:
-    image: mongo-express:latest
-    container_name: epitech-mongo-admin
-    restart: unless-stopped
-    environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_ROOT_USER:-admin}
-      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_ROOT_PASSWORD:-admin_password}
-      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASSWORD:-admin_password}@mongodb:27017/
-      ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_EXPRESS_USER:-admin}
-      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_EXPRESS_PASSWORD:-admin123}
-      ME_CONFIG_SITE_BASEURL: /mongo-admin/
-    networks:
-      - epitech-network
-    depends_on:
-      mongodb:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8081"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    labels:
-      - "traefik.enable=true"
-      # HTTP Router
-      - "traefik.http.routers.mongo-admin.rule=PathPrefix(`/mongo-admin`)"
-      - "traefik.http.routers.mongo-admin.entrypoints=web"
-      - "traefik.http.routers.mongo-admin.service=mongo-admin"
-      - "traefik.http.services.mongo-admin.loadbalancer.server.port=8081"
-      # Strip prefix middleware
-      - "traefik.http.middlewares.mongo-admin-stripprefix.stripprefix.prefixes=/mongo-admin"
-      - "traefik.http.routers.mongo-admin.middlewares=mongo-admin-stripprefix"
 
   # ==========================================
   # POSTGRESQL - DocuSeal Database
@@ -163,6 +131,9 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
     volumes:
       - minio_data:/data
+    ports:
+      - "9000:9000"   # S3 API - for local backend access
+      - "9001:9001"   # Console
     networks:
       - epitech-network
     command: server /data --console-address ":9001"
@@ -195,9 +166,9 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-docuseal}:${POSTGRES_PASSWORD:-docuseal_password}@postgres:5432/${POSTGRES_DB:-docuseal}
       REDIS_URL: redis://${REDIS_PASSWORD:+:$REDIS_PASSWORD@}redis:6379/0
       SECRET_KEY_BASE: ${DOCUSEAL_SECRET_KEY:-change_me_in_production_please_use_random_string}
-      HOST: ${DOCUSEAL_HOST:-localhost}
+      HOST: ${DOCUSEAL_HOST:-docuseal.localhost}
       FORCE_SSL: "false"
-      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:8084,http://localhost}"
+      CORS_ALLOWED_ORIGINS: "${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:8084,http://localhost,http://docuseal.localhost}"
       # Email Configuration
       SMTP_ADDRESS: ${SMTP_ADDRESS:-}
       SMTP_PORT: ${SMTP_PORT:-587}
@@ -209,6 +180,8 @@ services:
       STORAGE: local
     volumes:
       - docuseal_data:/data
+    ports:
+      - "3001:3000"  # Direct access for API calls (development)
     networks:
       - epitech-network
     depends_on:
@@ -224,12 +197,11 @@ services:
       start_period: 60s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.docuseal.rule=PathPrefix(`/docuseal`)"
+      # Host-based routing (docuseal.localhost) - works with assets
+      - "traefik.http.routers.docuseal.rule=Host(`docuseal.localhost`)"
       - "traefik.http.routers.docuseal.entrypoints=web"
       - "traefik.http.routers.docuseal.service=docuseal"
       - "traefik.http.services.docuseal.loadbalancer.server.port=3000"
-      - "traefik.http.middlewares.docuseal-stripprefix.stripprefix.prefixes=/docuseal"
-      - "traefik.http.routers.docuseal.middlewares=docuseal-stripprefix"
 
   # ==========================================
   # DOCUSEAL INITIALIZER
