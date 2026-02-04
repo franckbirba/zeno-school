@@ -219,6 +219,11 @@ init: ## Initialize the entire stack (first-time setup)
 		cp .env.example .env; \
 		echo "$(GREEN).env file created - please review and update it!$(NC)"; \
 	fi
+	@if [ ! -f server/.env ]; then \
+		echo "$(YELLOW)Creating server/.env file from server/.env.example$(NC)"; \
+		cp server/.env.example server/.env; \
+		echo "$(GREEN)server/.env file created - please review and update it!$(NC)"; \
+	fi
 	@echo "$(GREEN)Building images...$(NC)"
 	docker compose build
 	@echo "$(GREEN)Starting services...$(NC)"
@@ -340,3 +345,35 @@ list-docuseal-webhooks: ## List all DocuSeal webhooks
 
 shell-docuseal: ## Access DocuSeal Rails console
 	docker exec -it epitech-docuseal sh -c "cd /app && bundle exec rails console"
+
+## ===== PERMIFY AUTHORIZATION SERVICE =====
+
+permify-up: ## Start Permify service only
+	@echo "$(GREEN)Starting Permify...$(NC)"
+	docker compose up -d permify
+	@echo "$(GREEN)Permify started on ports 3476 (REST) and 3478 (gRPC)$(NC)"
+
+permify-logs: ## Show Permify logs
+	docker compose logs -f --tail=100 permify
+
+permify-status: ## Check Permify health
+	@echo "$(BLUE)Checking Permify health...$(NC)"
+	@curl -s http://localhost:3476/healthz && echo "$(GREEN)Permify is healthy$(NC)" || echo "$(RED)Permify is not responding$(NC)"
+
+permify-init: ## Initialize Permify schema (run after permify-up)
+	@echo "$(YELLOW)Initializing Permify schema...$(NC)"
+	cd server && node scripts/migrateToPermify.js
+	@echo "$(GREEN)Permify initialized!$(NC)"
+
+permify-migrate: ## Migrate existing data to Permify
+	@echo "$(YELLOW)Migrating data to Permify...$(NC)"
+	cd server && node scripts/migrateToPermify.js
+	@echo "$(GREEN)Migration complete!$(NC)"
+
+shell-permify: ## Access Permify API shell (uses curl)
+	@echo "$(BLUE)Permify API shell - Example commands:$(NC)"
+	@echo "  List tenants: curl http://localhost:3476/v1/tenants/list"
+	@echo "  Check health: curl http://localhost:3476/healthz"
+	@echo ""
+	@echo "$(YELLOW)Opening interactive shell...$(NC)"
+	@bash

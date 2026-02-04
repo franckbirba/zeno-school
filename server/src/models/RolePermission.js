@@ -1,9 +1,12 @@
 import mongoose from 'mongoose';
 
 /**
- * RolePermission Model
- * Stores custom permissions for each role
- * Allows overriding default permissions defined in code
+ * @deprecated This model is deprecated. Use Permify for permission management.
+ * See: server/src/services/permifyRoleService.js
+ *
+ * RolePermission Model (Legacy)
+ * This model was used to store custom permissions in MongoDB.
+ * All permission management is now handled by Permify.
  */
 
 const rolePermissionSchema = new mongoose.Schema({

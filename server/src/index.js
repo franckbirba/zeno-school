@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import compression from 'compression';
 import connectDB from './config/database.js';
 import { initializeMinio } from './config/minio.js';
+import { initializePermify, checkPermifyHealth } from './services/permifyClient.js';
 import authRoutes from './routes/auth.js';
 import userRoutes from './routes/users.js';
 import studentRoutes from './routes/students.js';
@@ -42,6 +43,7 @@ import planningRoutes from './routes/planning.js';
 import contractRoutes from './routes/contracts.js';
 import docusealWebhookRoutes from './routes/docuseal-webhooks.js';
 import permissionRoutes from './routes/permissions.js';
+import permifyRoutes from './routes/permify.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -51,6 +53,17 @@ connectDB();
 
 // Initialize MinIO
 initializeMinio();
+
+// Initialize Permify (authorization service)
+initializePermify().then(({ healthy, message }) => {
+  if (healthy) {
+    console.log('🔐 [Permify] Authorization service ready');
+  } else {
+    console.warn(`⚠️  [Permify] ${message} - using fallback authorization`);
+  }
+}).catch(err => {
+  console.error('❌ [Permify] Failed to initialize:', err.message);
+});
 
 // Middleware
 app.use(helmet());
@@ -140,6 +153,7 @@ app.use('/api/planning', planningRoutes);
 app.use('/api/contracts', contractRoutes);
 app.use('/api/webhooks/docuseal', docusealWebhookRoutes);
 app.use('/api/permissions', permissionRoutes);
+app.use('/api/permify', permifyRoutes);
 
 // 404 handler
 app.use((req, res) => {

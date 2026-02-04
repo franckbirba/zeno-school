@@ -1,6 +1,24 @@
+/**
+ * Permissions Routes - Full Permify Integration
+ *
+ * Manages role permissions directly via Permify.
+ * No more MongoDB dependency for permissions.
+ */
+
 import express from 'express';
-import RolePermission from '../models/RolePermission.js';
 import { authenticateToken, requireRole } from '../middleware/auth.js';
+import {
+  getAllRolePermissions,
+  getRolePermissions,
+  updateRolePermissions,
+  resetRolePermissions,
+  initializeRolePermissions,
+  roleHasPermission,
+  DEFAULT_ROLE_PERMISSIONS,
+  SYSTEM_ROLES,
+  ALL_ROLES,
+} from '../services/permifyRoleService.js';
+import { checkPermifyHealth } from '../services/permifyClient.js';
 
 const router = express.Router();
 
@@ -14,19 +32,7 @@ router.use(authenticateToken);
  */
 router.get('/', requireRole('admin', 'director'), async (req, res) => {
   try {
-    const permissions = await RolePermission.find().sort({ role: 1 });
-
-    // If no permissions in DB, return defaults
-    if (permissions.length === 0) {
-      const defaults = Object.entries(RolePermission.DEFAULT_PERMISSIONS).map(([role, perms]) => ({
-        role,
-        permissions: perms,
-        isSystemRole: role === 'admin' || role === 'director',
-        isDefault: true,
-      }));
-      return res.json({ data: defaults });
-    }
-
+    const permissions = await getAllRolePermissions();
     res.json({ data: permissions });
   } catch (error) {
     console.error('Error fetching permissions:', error);
@@ -41,13 +47,18 @@ router.get('/', requireRole('admin', 'director'), async (req, res) => {
 router.get('/:role', requireRole('admin', 'director'), async (req, res) => {
   try {
     const { role } = req.params;
-    const permissions = await RolePermission.getPermissionsForRole(role);
+
+    if (!ALL_ROLES.includes(role)) {
+      return res.status(400).json({ error: 'Invalid role' });
+    }
+
+    const permissions = await getRolePermissions(role);
 
     res.json({
       data: {
         role,
         permissions,
-        isSystemRole: role === 'admin' || role === 'director',
+        isSystemRole: SYSTEM_ROLES.includes(role),
       }
     });
   } catch (error) {
@@ -71,21 +82,20 @@ router.put('/:role', requireRole('admin'), async (req, res) => {
     }
 
     // Validate role
-    const validRoles = ['pedagogy', 'daf', 'admissions', 'staff', 'student'];
-    if (!validRoles.includes(role)) {
+    if (SYSTEM_ROLES.includes(role)) {
       return res.status(400).json({
         error: 'Cannot modify this role',
-        message: role === 'admin' || role === 'director'
-          ? 'System roles cannot be modified'
-          : 'Invalid role',
+        message: 'System roles cannot be modified',
       });
     }
 
-    const updated = await RolePermission.updateRolePermissions(
-      role,
-      permissions,
-      req.user.id
-    );
+    if (!ALL_ROLES.includes(role)) {
+      return res.status(400).json({
+        error: 'Invalid role',
+      });
+    }
+
+    const updated = await updateRolePermissions(role, permissions, req.user.id);
 
     res.json({
       data: updated,
@@ -105,23 +115,15 @@ router.post('/reset/:role', requireRole('admin'), async (req, res) => {
   try {
     const { role } = req.params;
 
-    if (role === 'admin' || role === 'director') {
+    if (SYSTEM_ROLES.includes(role)) {
       return res.status(400).json({ error: 'Cannot reset system role permissions' });
     }
 
-    const defaultPerms = RolePermission.DEFAULT_PERMISSIONS[role];
-    if (!defaultPerms) {
+    if (!ALL_ROLES.includes(role)) {
       return res.status(400).json({ error: 'Invalid role' });
     }
 
-    const updated = await RolePermission.findOneAndUpdate(
-      { role },
-      {
-        permissions: defaultPerms,
-        updatedBy: req.user.id,
-      },
-      { upsert: true, new: true }
-    );
+    const updated = await resetRolePermissions(role, req.user.id);
 
     res.json({
       data: updated,
@@ -135,17 +137,18 @@ router.post('/reset/:role', requireRole('admin'), async (req, res) => {
 
 /**
  * POST /api/permissions/initialize
- * Initialize default permissions in database
+ * Initialize default permissions in Permify
  * Useful for first-time setup
  */
 router.post('/initialize', requireRole('admin'), async (req, res) => {
   try {
-    await RolePermission.initializeDefaults();
-    const permissions = await RolePermission.find().sort({ role: 1 });
+    const result = await initializeRolePermissions();
+    const permissions = await getAllRolePermissions();
 
     res.json({
       data: permissions,
-      message: 'Default permissions initialized',
+      initialized: result.initialized,
+      message: 'Default permissions initialized in Permify',
     });
   } catch (error) {
     console.error('Error initializing permissions:', error);
@@ -162,7 +165,7 @@ router.get('/check/:permission', async (req, res) => {
     const { permission } = req.params;
     const userRole = req.user.role;
 
-    const hasPermission = await RolePermission.hasPermission(userRole, permission);
+    const hasPermission = await roleHasPermission(userRole, permission);
 
     res.json({
       data: {
@@ -178,7 +181,7 @@ router.get('/check/:permission', async (req, res) => {
 });
 
 /**
- * GET /api/permissions/modules
+ * GET /api/permissions/modules/list
  * Get list of all permission modules and their permissions
  */
 router.get('/modules/list', async (req, res) => {
@@ -301,6 +304,42 @@ router.get('/modules/list', async (req, res) => {
     res.json({ data: modules });
   } catch (error) {
     console.error('Error fetching modules:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+/**
+ * GET /api/permissions/status
+ * Get Permify authorization service status
+ */
+router.get('/status', requireRole('admin', 'director'), async (req, res) => {
+  try {
+    const healthy = await checkPermifyHealth();
+    res.json({
+      data: {
+        enabled: true,
+        healthy,
+        backend: 'permify',
+        endpoint: process.env.PERMIFY_ENDPOINT || 'localhost:3478',
+        tenant: process.env.PERMIFY_TENANT || 'zeno',
+        message: healthy ? 'Permify is ready' : 'Permify is not available',
+      }
+    });
+  } catch (error) {
+    console.error('Error fetching Permify status:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+/**
+ * GET /api/permissions/defaults
+ * Get default permissions for all roles
+ */
+router.get('/defaults', requireRole('admin', 'director'), async (req, res) => {
+  try {
+    res.json({ data: DEFAULT_ROLE_PERMISSIONS });
+  } catch (error) {
+    console.error('Error fetching defaults:', error);
     res.status(500).json({ error: error.message });
   }
 });
