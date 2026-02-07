@@ -26,6 +26,7 @@ import {
   EmptyState,
   Radio,
   RadioGroup,
+  RichTextEditor,
 } from '../../../../components/ui';
 
 // Categories for templates - synchronized with backend MessageTemplate model
@@ -161,7 +162,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
 
     if (field === 'subject') {
       const input = document.getElementById('template-subject');
-      const cursorPos = input.selectionStart || formData.subject.length;
+      const cursorPos = input?.selectionStart || formData.subject.length;
       const textBefore = formData.subject.substring(0, cursorPos);
       const textAfter = formData.subject.substring(cursorPos);
       setFormData({
@@ -169,12 +170,14 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
         subject: textBefore + variable + textAfter,
       });
       setTimeout(() => {
-        input.focus();
-        input.setSelectionRange(cursorPos + variable.length, cursorPos + variable.length);
+        input?.focus();
+        input?.setSelectionRange(cursorPos + variable.length, cursorPos + variable.length);
       }, 0);
     } else {
-      const textarea = document.getElementById('template-message');
-      const cursorPos = textarea.selectionStart;
+      // For email templates, use rich-editor-textarea; for WhatsApp, use template-message
+      const textareaId = formData.type === 'email' ? 'rich-editor-textarea' : 'template-message';
+      const textarea = document.getElementById(textareaId);
+      const cursorPos = textarea?.selectionStart || formData.message.length;
       const textBefore = formData.message.substring(0, cursorPos);
       const textAfter = formData.message.substring(cursorPos);
       setFormData({
@@ -182,8 +185,8 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
         message: textBefore + variable + textAfter,
       });
       setTimeout(() => {
-        textarea.focus();
-        textarea.setSelectionRange(cursorPos + variable.length, cursorPos + variable.length);
+        textarea?.focus();
+        textarea?.setSelectionRange(cursorPos + variable.length, cursorPos + variable.length);
       }, 0);
     }
   };
@@ -375,22 +378,33 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
 
               {/* Message Content */}
               <FormField label="Message" required>
-                <Textarea
-                  id="template-message"
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  onFocus={() => setLastFocusedField('message')}
-                  placeholder="Tapez votre message ici. Utilisez les variables ci-dessus pour personnaliser."
-                  rows={12}
-                  className="font-mono text-sm"
-                />
+                {formData.type === 'email' ? (
+                  <RichTextEditor
+                    value={formData.message}
+                    onChange={(value) => setFormData({ ...formData, message: value })}
+                    placeholder="Tapez votre message ici. Utilisez les variables ci-dessus pour personnaliser."
+                    minHeight={280}
+                    showWordCount={true}
+                  />
+                ) : (
+                  <Textarea
+                    id="template-message"
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    onFocus={() => setLastFocusedField('message')}
+                    placeholder="Tapez votre message ici. Utilisez les variables ci-dessus pour personnaliser."
+                    rows={12}
+                    className="font-mono text-sm"
+                  />
+                )}
                 <div className="flex items-center justify-between mt-2">
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-[var(--text-tertiary)]">
                     {formData.message.length} caracteres
+                    {formData.type === 'email' && ' | mode: markdown'}
                   </span>
                   <button
                     onClick={() => setShowPreview(!showPreview)}
-                    className="flex items-center gap-1 text-sm text-primary-600 hover:text-primary-700"
+                    className="flex items-center gap-1 text-sm text-[var(--accent-primary)] hover:opacity-80"
                   >
                     <Eye size={14} strokeWidth={1.5} />
                     {showPreview ? 'Masquer' : 'Voir'} l'apercu
