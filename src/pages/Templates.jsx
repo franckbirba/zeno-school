@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuthStore } from '../store/authStore';
 import TemplateManager from '../components/TemplateManager';
 import { getApiUrl } from '../config/api';
-import { LoadingSpinner } from '../components/ui';
+import { LoadingSpinner, PageHeader, Stack, Center, Flex, Text, Button } from '../components/ui';
 
 export default function Templates() {
   const { token } = useAuthStore();
@@ -105,41 +105,44 @@ export default function Templates() {
 
   if (loading) {
     return (
-      <div className="h-full flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
+      <Center className="h-full">
+        <Stack gap={4} className="items-center">
           <LoadingSpinner />
-          <p className="text-gray-500 text-sm">Chargement des templates...</p>
-        </div>
-      </div>
+          <Text muted>Chargement des templates...</Text>
+        </Stack>
+      </Center>
     );
   }
 
   if (error) {
     return (
-      <div className="h-full flex items-center justify-center">
-        <div className="py-4 border-b border-gray-100 text-center max-w-md">
-          <div className="mb-4">
-            <span className="text-red-600 text-lg">!</span>
-          </div>
-          <h3 className="text-sm font-medium text-gray-900 mb-2">Erreur de chargement</h3>
-          <p className="text-gray-500 text-sm mb-4">{error}</p>
-          <button
-            onClick={loadTemplates}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            Reessayer
-          </button>
-        </div>
-      </div>
+      <Center className="h-full">
+        <Stack gap={4} className="py-4 text-center max-w-md">
+          <Text color="error" className="text-lg">!</Text>
+          <Text variant="h4">Erreur de chargement</Text>
+          <Text muted className="mb-4">{error}</Text>
+          <Button variant="ghost" onClick={loadTemplates}>
+            Réessayer
+          </Button>
+        </Stack>
+      </Center>
     );
   }
 
   return (
-    <TemplateManager
-      templates={messageTemplates}
-      onSave={handleSave}
-      onDelete={handleDelete}
-      onDuplicate={handleDuplicate}
-    />
+    <Stack className="h-full">
+      <PageHeader
+        title="Templates"
+        subtitle="Gestion des modèles de documents"
+      />
+      <Flex className="flex-1 mt-6">
+        <TemplateManager
+          templates={messageTemplates}
+          onSave={handleSave}
+          onDelete={handleDelete}
+          onDuplicate={handleDuplicate}
+        />
+      </Flex>
+    </Stack>
   );
 }

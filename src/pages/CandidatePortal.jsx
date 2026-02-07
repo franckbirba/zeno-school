@@ -1,19 +1,47 @@
 import React, { useState, useEffect } from 'react';
-import { LogOut, User, CheckCircle, Circle, Clock, FileText, GraduationCap, Send, Calendar, CalendarDays, MapPin, UserPlus, X, Mail, UserCheck } from 'lucide-react';
+import { LogOut, CheckCircle, Clock, FileText, GraduationCap, Send, Calendar, CalendarDays, MapPin, UserPlus, X, Mail, UserCheck } from 'lucide-react';
 
-// Icon size constants for terminal-like design
-const ICON_SIZE = 14;
-const ICON_STROKE = 1.5;
-import { LoadingSpinner } from '../components/ui';
+// UI Components
+import {
+  Page,
+  PageSection,
+  PageContent,
+  SectionHeader,
+  Card,
+  CardTitle,
+  CardContent,
+  Grid,
+  Flex,
+  Stack,
+  Inline,
+  Center,
+  Badge,
+  Button,
+  CircularProgress,
+  LabelValue,
+  InfoRow,
+  Description,
+  Title,
+  Muted,
+  // Typography components
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong,
+} from '../components/ui';
+
 import { useAuthStore } from '../store/authStore';
-import { useIntegrationsStore } from '../store/integrationsStore';
-import { useFormsStore } from '../store/formsStore';
 import AdmissionForm from '../components/AdmissionForm';
 import CandidateQuizTaker from '../components/CandidateQuizTaker';
 import DocumentUpload from '../components/DocumentUpload';
 import InterviewSlotBooking from '../components/InterviewSlotBooking';
 import apiService from '../services/apiService';
 import { apiUrl } from '../config/api';
+
+// Icon size constants for terminal-like design
+const ICON_SIZE = 14;
+const ICON_STROKE = 1.5;
 
 // RSVP Status config for events
 const RSVP_STATUS = {
@@ -46,12 +74,6 @@ const getTimeSpent = (quizResult) => {
 
 export default function CandidatePortal() {
   const { user, logout, token } = useAuthStore();
-  const { formbricks } = useIntegrationsStore();
-  const { getFormsByContext } = useFormsStore();
-
-  // Recuperer le formulaire d'admission (contexte: admission)
-  const admissionForms = getFormsByContext('admission');
-  const admissionForm = admissionForms[0]; // Premier formulaire actif du contexte admission
 
   // Etat de progression du candidat
   const [currentStep, setCurrentStep] = useState(1);
@@ -437,797 +459,814 @@ export default function CandidatePortal() {
     fetchCandidateData();
   };
 
+  const completedCount = Object.values(completedSteps).filter(Boolean).length;
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <Page className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
-              <GraduationCap className="text-white" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">AEIG</h1>
-              <p className="text-xs text-gray-500">African Excellence & Innovation Group</p>
-            </div>
-          </div>
+      <Card bordered className="bg-white mx-6 mt-6">
+        <CardContent>
+          <Flex justify="between" align="center">
+            <Inline gap={3}>
+              <Center className="w-10 h-10 bg-primary-500 rounded-lg">
+                <GraduationCap className="text-white" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+              </Center>
+              <Stack gap={0}>
+                <Heading level={3}>AEIG</Heading>
+                <Small muted>African Excellence & Innovation Group</Small>
+              </Stack>
+            </Inline>
 
-          <div className="flex items-center gap-4">
-            <div className="text-right">
-              <p className="text-sm font-medium text-gray-900">
-                {user?.firstName} {user?.lastName}
-              </p>
-              <p className="text-xs text-gray-500">Candidat</p>
-            </div>
-            <button
-              onClick={logout}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 transition-colors"
-            >
-              <LogOut size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-              <span>Deconnexion</span>
-            </button>
-          </div>
-        </div>
-      </header>
+            <Inline gap={4}>
+              <Stack gap={0} className="text-right">
+                <Text variant="value">{user?.firstName} {user?.lastName}</Text>
+                <Small muted>Candidat</Small>
+              </Stack>
+              <Button
+                variant="ghost"
+                icon={LogOut}
+                onClick={logout}
+              >
+                Deconnexion
+              </Button>
+            </Inline>
+          </Flex>
+        </CardContent>
+      </Card>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <PageContent className="max-w-7xl mx-auto px-6 py-8">
         {/* Hero Section */}
-        <div className="border border-gray-100 rounded-lg p-8 mb-8">
-          <div className="flex items-start justify-between">
-            <div>
-              <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                Bienvenue dans votre espace candidat
-              </h2>
-              <p className="text-gray-600 mb-4">
-                Completez votre dossier de preinscription pour rejoindre AEIG
-              </p>
-              <div className="flex items-center gap-3 text-sm">
-                <div className="px-3 py-1.5 border border-gray-100 rounded-lg flex items-center gap-2 text-gray-600">
-                  <Mail size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                  {user?.email}
-                </div>
-                <div className="px-3 py-1.5 border border-gray-100 rounded-lg text-gray-600">
-                  {user?.phone || 'Non renseigne'}
-                </div>
-              </div>
-            </div>
+        <Card bordered className="p-8 mb-8">
+          <CardContent>
+            <Flex justify="between" align="start">
+              <Stack gap={4}>
+                <Stack gap={2}>
+                  <Heading level={2}>
+                    Bienvenue dans votre espace candidat
+                  </Heading>
+                  <Description>
+                    Completez votre dossier de preinscription pour rejoindre AEIG
+                  </Description>
+                </Stack>
+                <Inline gap={3}>
+                  <Card bordered className="py-1.5 px-3">
+                    <Inline gap={2}>
+                      <Mail size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-gray-400" />
+                      <Caption>{user?.email}</Caption>
+                    </Inline>
+                  </Card>
+                  <Card bordered className="py-1.5 px-3">
+                    <Caption>{user?.phone || 'Non renseigne'}</Caption>
+                  </Card>
+                </Inline>
+              </Stack>
 
-            {/* Progress circle */}
-            <div className="text-center">
-              <div className="relative w-20 h-20 mb-2">
-                <svg className="w-20 h-20 transform -rotate-90">
-                  <circle
-                    cx="40"
-                    cy="40"
-                    r="36"
-                    stroke="#f3f4f6"
-                    strokeWidth="4"
-                    fill="none"
-                  />
-                  <circle
-                    cx="40"
-                    cy="40"
-                    r="36"
-                    stroke="#4f46e5"
-                    strokeWidth="4"
-                    fill="none"
-                    strokeDasharray={`${(Object.values(completedSteps).filter(Boolean).length / steps.length) * 226.2} 226.2`}
-                    className="transition-all duration-500"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-lg font-semibold text-gray-900">
-                    {Math.round((Object.values(completedSteps).filter(Boolean).length / steps.length) * 100)}%
-                  </span>
-                </div>
-              </div>
-              <p className="text-xs text-gray-500">Progression</p>
-            </div>
-          </div>
-        </div>
+              {/* Progress circle */}
+              <Stack gap={2} className="text-center">
+                <CircularProgress
+                  value={completedCount}
+                  max={steps.length}
+                  size={80}
+                  strokeWidth={4}
+                  color="primary"
+                  showValue
+                />
+                <Small muted>Progression</Small>
+              </Stack>
+            </Flex>
+          </CardContent>
+        </Card>
 
         {/* Events Section - Show if there are upcoming events for candidates */}
         {candidateEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length > 0 && (
-          <div className="border border-gray-100 rounded-lg p-6 mb-8">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-medium text-gray-900 flex items-center gap-2">
-                <CalendarDays size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-amber-600" />
-                Evenements a venir
-              </h3>
-              <span className="text-xs text-gray-500">
-                {candidateEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length} disponible(s)
-              </span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {candidateEvents
-                .filter(e => new Date(e.startDate || e.date) >= new Date())
-                .slice(0, 3)
-                .map(event => {
-                  const eventDate = new Date(event.startDate || event.date);
-                  const regStatus = event.myRegistration?.status ? RSVP_STATUS[event.myRegistration.status] : null;
-                  const RegIcon = regStatus?.icon;
-                  const isRegistered = event.myRegistration && ['registered', 'confirmed'].includes(event.myRegistration.status);
+          <Card bordered className="p-6 mb-8">
+            <CardContent>
+              <SectionHeader
+                title={
+                  <Inline gap={2}>
+                    <CalendarDays size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-amber-600" />
+                    <span>Evenements a venir</span>
+                  </Inline>
+                }
+                actions={
+                  <Small muted>
+                    {candidateEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length} disponible(s)
+                  </Small>
+                }
+              />
+              <Grid columns={3} gap={4} className="mt-4">
+                {candidateEvents
+                  .filter(e => new Date(e.startDate || e.date) >= new Date())
+                  .slice(0, 3)
+                  .map(event => {
+                    const eventDate = new Date(event.startDate || event.date);
+                    const regStatus = event.myRegistration?.status ? RSVP_STATUS[event.myRegistration.status] : null;
+                    const RegIcon = regStatus?.icon;
+                    const isRegistered = event.myRegistration && ['registered', 'confirmed'].includes(event.myRegistration.status);
 
-                  return (
-                    <div key={event._id} className="py-4 border-b border-gray-100 last:border-b-0">
-                      <div className="flex items-start justify-between mb-2">
-                        <h4 className="font-medium text-gray-900 text-sm">{event.name}</h4>
-                        {regStatus && (
-                          <span className={`text-xs text-${regStatus.color}-600 flex items-center gap-1`}>
-                            {RegIcon && <RegIcon size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                            {regStatus.label}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs text-gray-500 mb-3 line-clamp-2">{event.description}</p>
-                      <div className="space-y-1 text-xs text-gray-500 mb-3">
-                        <div className="flex items-center gap-1.5">
-                          <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-gray-400" />
-                          <span>{eventDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span>
-                          <span className="text-gray-300">-</span>
-                          <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-gray-400" />
-                          <span>{event.startTime}</span>
-                        </div>
-                        {(event.location || event.roomName) && (
-                          <div className="flex items-center gap-1.5">
-                            <MapPin size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-gray-400" />
-                            <span>{event.roomName || event.location}</span>
-                          </div>
-                        )}
-                      </div>
-                      {!isRegistered ? (
-                        <button
-                          onClick={() => handleEventRegister(event)}
-                          disabled={eventLoading === event._id}
-                          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5 transition-colors disabled:opacity-50"
-                        >
-                          {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <UserPlus size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                          S'inscrire
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => handleEventUnregister(event)}
-                          disabled={eventLoading === event._id}
-                          className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1.5 transition-colors disabled:opacity-50"
-                        >
-                          {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <X size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                          Annuler
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
+                    return (
+                      <Card key={event._id} bordered className="p-4">
+                        <CardContent>
+                          <Stack gap={3}>
+                            <Flex justify="between" align="start">
+                              <Text variant="value">{event.name}</Text>
+                              {regStatus && (
+                                <Badge variant={regStatus.color === 'emerald' ? 'success' : regStatus.color === 'amber' ? 'warning' : 'info'}>
+                                  <Inline gap={1}>
+                                    {RegIcon && <RegIcon size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                                    <span>{regStatus.label}</span>
+                                  </Inline>
+                                </Badge>
+                              )}
+                            </Flex>
+                            <Description className="line-clamp-2">{event.description}</Description>
+                            <Stack gap={1}>
+                              <InfoRow icon={Calendar}>
+                                <Text variant="body" as="span">{eventDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</Text>
+                                <Caption className="mx-1">-</Caption>
+                                <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-gray-400" />
+                                <Text variant="body" as="span">{event.startTime}</Text>
+                              </InfoRow>
+                              {(event.location || event.roomName) && (
+                                <InfoRow icon={MapPin}>
+                                  {event.roomName || event.location}
+                                </InfoRow>
+                              )}
+                            </Stack>
+                            {!isRegistered ? (
+                              <Button
+                                variant="primary"
+                                icon={eventLoading === event._id ? null : UserPlus}
+                                loading={eventLoading === event._id}
+                                onClick={() => handleEventRegister(event)}
+                                disabled={eventLoading === event._id}
+                              >
+                                S'inscrire
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                icon={eventLoading === event._id ? null : X}
+                                loading={eventLoading === event._id}
+                                onClick={() => handleEventUnregister(event)}
+                                disabled={eventLoading === event._id}
+                              >
+                                Annuler
+                              </Button>
+                            )}
+                          </Stack>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+              </Grid>
+            </CardContent>
+          </Card>
         )}
 
         {/* Steps Progress */}
-        <div className="border border-gray-100 rounded-lg p-6 mb-8">
-          <h3 className="font-medium text-gray-900 mb-4">Etapes de candidature</h3>
-          <div className="flex items-center justify-between">
-            {steps.map((step, index) => {
-              const status = getStepStatus(step.id);
-              const Icon = step.icon;
+        <Card bordered className="p-6 mb-8">
+          <CardContent>
+            <Heading level={3} className="mb-4">Etapes de candidature</Heading>
+            <Flex justify="between" align="stretch">
+              {steps.map((step, index) => {
+                const status = getStepStatus(step.id);
+                const Icon = step.icon;
 
-              return (
-                <React.Fragment key={step.id}>
-                  <button
-                    onClick={() => canAccessStep(step.id) && setCurrentStep(step.id)}
-                    disabled={!canAccessStep(step.id)}
-                    className={`flex-1 flex flex-col items-center gap-3 p-4 rounded-lg transition-all ${
-                      status === 'current'
-                        ? 'border border-primary-200'
-                        : status === 'completed'
-                        ? 'border border-emerald-200'
-                        : 'border border-gray-100 opacity-60'
-                    } ${canAccessStep(step.id) ? 'cursor-pointer hover:border-gray-200' : 'cursor-not-allowed'}`}
-                  >
-                    <div
-                      className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                        status === 'completed'
-                          ? 'bg-emerald-50 text-emerald-600'
-                          : status === 'current'
-                          ? 'bg-primary-50 text-primary-600'
-                          : 'bg-gray-50 text-gray-400'
-                      }`}
+                return (
+                  <React.Fragment key={step.id}>
+                    <Card
+                      bordered
+                      hover={canAccessStep(step.id)}
+                      onClick={() => canAccessStep(step.id) && setCurrentStep(step.id)}
+                      className={`flex-1 p-4 text-center cursor-pointer transition-all ${
+                        status === 'current'
+                          ? 'border-primary-200'
+                          : status === 'completed'
+                          ? 'border-emerald-200'
+                          : 'opacity-60'
+                      } ${!canAccessStep(step.id) ? 'cursor-not-allowed' : ''}`}
                     >
-                      {status === 'completed' ? (
-                        <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                      ) : (
-                        <Icon size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                      )}
-                    </div>
+                      <CardContent>
+                        <Stack gap={3} className="items-center">
+                          <Center
+                            className={`w-10 h-10 rounded-lg ${
+                              status === 'completed'
+                                ? 'bg-emerald-50 text-emerald-600'
+                                : status === 'current'
+                                ? 'bg-primary-50 text-primary-600'
+                                : 'bg-gray-50 text-gray-400'
+                            }`}
+                          >
+                            {status === 'completed' ? (
+                              <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+                            ) : (
+                              <Icon size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+                            )}
+                          </Center>
 
-                    <div className="text-center">
-                      <h4
-                        className={`text-sm font-medium mb-1 ${
-                          status === 'current' || status === 'completed'
-                            ? 'text-gray-900'
-                            : 'text-gray-500'
-                        }`}
-                      >
-                        {step.title}
-                      </h4>
-                      <p className="text-xs text-gray-500">{step.description}</p>
-                    </div>
+                          <Stack gap={1} className="text-center">
+                            <Text
+                              variant="value"
+                              className={
+                                status === 'current' || status === 'completed'
+                                  ? 'text-gray-900'
+                                  : 'text-gray-500'
+                              }
+                            >
+                              {step.title}
+                            </Text>
+                            <Small muted>{step.description}</Small>
+                          </Stack>
 
-                    {status === 'completed' && (
-                      <div className="flex items-center gap-1 text-xs text-emerald-600">
-                        <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                        Complete
-                      </div>
+                          {status === 'completed' && (
+                            <Badge variant="success">
+                              <Inline gap={1}>
+                                <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+                                <span>Complete</span>
+                              </Inline>
+                            </Badge>
+                          )}
+                          {status === 'current' && (
+                            <Badge variant="info">
+                              <Inline gap={1}>
+                                <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+                                <span>En cours</span>
+                              </Inline>
+                            </Badge>
+                          )}
+                        </Stack>
+                      </CardContent>
+                    </Card>
+
+                    {index < steps.length - 1 && (
+                      <Center className="w-16 mx-2">
+                        <Card className={`h-1.5 w-full rounded-full ${completedSteps[step.id] ? 'bg-emerald-500' : 'bg-gray-100'}`} />
+                      </Center>
                     )}
-                    {status === 'current' && (
-                      <div className="flex items-center gap-1 text-xs text-primary-600">
-                        <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                        En cours
-                      </div>
-                    )}
-                  </button>
-
-                  {index < steps.length - 1 && (
-                    <div className="w-16 h-1.5 bg-gray-100 mx-2 rounded-full">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          completedSteps[step.id] ? 'bg-emerald-500' : 'bg-gray-100'
-                        }`}
-                        style={{ width: completedSteps[step.id] ? '100%' : '0%' }}
-                      />
-                    </div>
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </div>
-        </div>
+                  </React.Fragment>
+                );
+              })}
+            </Flex>
+          </CardContent>
+        </Card>
 
         {/* Content Area */}
-        <div className="border border-gray-100 rounded-lg p-8">
-          {/* Application Already Submitted - Show status banner */}
-          {candidateData?.stage === 'preregistered' && (
-            <div className="mb-6 py-4 border-b border-gray-100">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-blue-600" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-medium text-gray-900 mb-1">Dossier en cours d'examen</h3>
-                  <p className="text-sm text-gray-600 mb-3">
-                    {candidateData.submittedAt
-                      ? `Candidature soumise le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
-                      : 'Candidature soumise'}
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    Votre dossier est actuellement examine par notre equipe d'admission. Vous pouvez consulter vos informations ci-dessous.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+        <Card bordered className="p-8">
+          <CardContent>
+            {/* Application Already Submitted - Show status banner */}
+            {candidateData?.stage === 'preregistered' && (
+              <PageSection bordered className="mb-6">
+                <Flex gap={4} align="start">
+                  <Center className="w-10 h-10 bg-blue-50 rounded-lg flex-shrink-0">
+                    <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-blue-600" />
+                  </Center>
+                  <Stack gap={1} className="flex-1">
+                    <Text variant="value">Dossier en cours d'examen</Text>
+                    <Text variant="body" muted className="mb-3">
+                      {candidateData.submittedAt
+                        ? `Candidature soumise le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
+                        : 'Candidature soumise'}
+                    </Text>
+                    <Text variant="body" muted>
+                      Votre dossier est actuellement examine par notre equipe d'admission. Vous pouvez consulter vos informations ci-dessous.
+                    </Text>
+                  </Stack>
+                </Flex>
+              </PageSection>
+            )}
 
-          {/* Step 1: Admission Form */}
-          {currentStep === 1 && (
-            <div>
-              <div className="mb-6">
-                <h3 className="text-xl font-medium text-gray-900 mb-2">
-                  Formulaire de preinscription
-                </h3>
-                <p className="text-sm text-gray-600">
-                  Remplissez le formulaire ci-dessous avec vos informations academiques et professionnelles.
-                </p>
-              </div>
+            {/* Step 1: Admission Form */}
+            {currentStep === 1 && (
+              <Stack gap={6}>
+                <Stack gap={2}>
+                  <Heading level={2}>
+                    Formulaire de preinscription
+                  </Heading>
+                  <Description>
+                    Remplissez le formulaire ci-dessous avec vos informations academiques et professionnelles.
+                  </Description>
+                </Stack>
 
-              <AdmissionForm
-                userId={user?.id}
-                userEmail={user?.email}
-                initialData={candidateData}
-                onComplete={handleFormComplete}
-              />
-            </div>
-          )}
-
-          {/* Step 2: English Quiz */}
-          {currentStep === 2 && (
-            <div>
-              <div className="mb-6">
-                <h3 className="text-xl font-medium text-gray-900 mb-2">
-                  Test d'anglais
-                </h3>
-                {candidateData?.stage === 'preregistered' ? (
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex items-start gap-3 mb-4">
-                      <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600 flex-shrink-0 mt-1" />
-                      <div>
-                        <h4 className="font-medium text-gray-900 mb-2">Test complete</h4>
-                        {candidateData.quizResults?.find(qr => qr.quizId === englishQuizId) && (
-                          <div className="text-sm text-gray-600 space-y-1">
-                            <p>
-                              <strong>Date :</strong>{' '}
-                              {new Date(candidateData.quizResults.find(qr => qr.quizId === englishQuizId).completedAt).toLocaleDateString('fr-FR', {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                            </p>
-                            <p>
-                              <strong>Temps passe :</strong> {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === englishQuizId)))}
-                            </p>
-                            <p>
-                              <strong>Resultat :</strong>{' '}
-                              <span className="text-emerald-600">
-                                {candidateData.quizResults.find(qr => qr.quizId === englishQuizId).passed ? 'Reussi' : 'Complete'}
-                              </span>
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <p className="text-sm text-gray-600 mb-4">
-                      Passez le test d'anglais pour evaluer votre niveau. Ce test est obligatoire pour tous les candidats.
-                    </p>
-                    <div className="flex items-center gap-4 text-sm mb-6">
-                      <div className="flex items-center gap-2 text-gray-500">
-                        <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                        Duree : 15 minutes
-                      </div>
-                      <div className="flex items-center gap-2 text-gray-500">
-                        <FileText size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                        Questions a choix multiples
-                      </div>
-                    </div>
-
-                    {englishQuizId ? (
-                      <CandidateQuizTaker
-                        quizId={englishQuizId}
-                        quizType="english"
-                        onComplete={handleQuizComplete}
-                      />
-                    ) : (
-                      <div className="py-4 border-b border-gray-100">
-                        <p className="text-gray-900 font-medium mb-2">
-                          Configuration requise
-                        </p>
-                        <p className="text-sm text-gray-600 mb-3">
-                          Le quiz d'anglais n'est pas configure. Un administrateur doit configurer le quiz dans les parametres de l'application.
-                        </p>
-                        <p className="text-xs text-gray-500 border border-gray-100 p-3 rounded-lg">
-                          <strong>Pour l'admin :</strong> Allez dans Parametres - Admission - Configurer le quiz d'anglais
-                        </p>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Step 3: Technical Quiz */}
-          {currentStep === 3 && (
-            <div>
-              <div className="mb-6">
-                <h3 className="text-xl font-medium text-gray-900 mb-2">
-                  Test technique
-                </h3>
-                {candidateData?.stage === 'preregistered' ? (
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex items-start gap-3 mb-4">
-                      <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600 flex-shrink-0 mt-1" />
-                      <div>
-                        <h4 className="font-medium text-gray-900 mb-2">Test complete</h4>
-                        {(() => {
-                          console.log('Looking for technical quiz:', technicalQuizId);
-                          console.log('Quiz results:', candidateData.quizResults);
-                          const result = candidateData.quizResults?.find(qr => qr.quizId === technicalQuizId);
-                          console.log('Found result:', result);
-                          return result;
-                        })() && (
-                          <div className="text-sm text-gray-600 space-y-1">
-                            <p>
-                              <strong>Programme :</strong> {candidateData.program}
-                            </p>
-                            <p>
-                              <strong>Date :</strong>{' '}
-                              {new Date(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).completedAt).toLocaleDateString('fr-FR', {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                            </p>
-                            <p>
-                              <strong>Temps passe :</strong> {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId)))}
-                            </p>
-                            <p>
-                              <strong>Resultat :</strong>{' '}
-                              <span className="text-emerald-600">
-                                {candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).passed ? 'Reussi' : 'Complete'}
-                              </span>
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <p className="text-sm text-gray-600 mb-4">
-                      Passez le test technique correspondant a la specialite choisie : {candidateData?.program || 'Non defini'}.
-                    </p>
-                    <div className="flex items-center gap-4 text-sm mb-6">
-                      <div className="flex items-center gap-2 text-gray-500">
-                        <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                        Duree : selon le test
-                      </div>
-                      <div className="flex items-center gap-2 text-gray-500">
-                        <FileText size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                        Questions techniques
-                      </div>
-                    </div>
-
-                    {technicalQuizId ? (
-                      <CandidateQuizTaker
-                        quizId={technicalQuizId}
-                        quizType="technical"
-                        onComplete={handleQuizComplete}
-                      />
-                    ) : (
-                      <div className="py-4 border-b border-gray-100">
-                        <p className="text-gray-900 font-medium mb-2">
-                          Aucun test technique disponible
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          Aucun test technique n'est configure pour votre specialite ({candidateData?.program}).
-                          Veuillez contacter l'administration.
-                        </p>
-                        <button
-                          onClick={() => setCurrentStep(4)}
-                          className="mt-4 text-sm text-primary-600 hover:text-primary-700 transition-colors"
-                        >
-                          Passer aux documents
-                        </button>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Step 4: Documents */}
-          {currentStep === 4 && (
-            <div>
-              <div className="mb-6">
-                <h3 className="text-xl font-medium text-gray-900 mb-2">
-                  Documents administratifs
-                </h3>
-                <p className="text-sm text-gray-600">
-                  {candidateData?.program && cursus.find(c => c.name === candidateData.program)?.requiredDiploma
-                    ? `Documents requis : carte d'identite et justificatif de diplome.`
-                    : 'Document requis : carte d\'identite uniquement.'}
-                </p>
-              </div>
-
-              {candidateData && (
-                <DocumentUpload
-                  entityId={candidateData._id}
-                  entityType="candidate"
-                  documents={candidateData.documents || []}
-                  onUpload={() => fetchCandidateData()}
-                  onRefresh={fetchCandidateData}
-                  requiredDiploma={cursus.find(c => c.name === candidateData.program)?.requiredDiploma}
-                  readOnly={candidateData.stage === 'preregistered'}
+                <AdmissionForm
+                  userId={user?.id}
+                  userEmail={user?.email}
+                  initialData={candidateData}
+                  onComplete={handleFormComplete}
                 />
-              )}
+              </Stack>
+            )}
 
-              {candidateData?.stage !== 'preregistered' && (
-                <div className="mt-6 flex justify-end">
-                  <button
-                    onClick={handleDocumentsComplete}
-                    className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
-                  >
-                    Continuer vers la validation
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Step 5: Final Submission */}
-          {currentStep === 5 && (
-            <div className="text-center py-12">
-              {candidateData?.stage === 'preregistered' ? (
-                <div>
-                  <div className="w-16 h-16 bg-emerald-50 rounded-lg flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
-                  </div>
-                  <h3 className="text-xl font-medium text-gray-900 mb-3">
-                    Candidature deja soumise
-                  </h3>
-                  <p className="text-sm text-gray-600 mb-8 max-w-2xl mx-auto">
-                    {candidateData.submittedAt
-                      ? `Votre dossier a ete soumis le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Notre equipe l'examine actuellement.`
-                      : 'Votre dossier a ete soumis. Notre equipe l\'examine actuellement.'}
-                  </p>
-                </div>
-              ) : !submitSuccess ? (
-                <>
-                  <div className="w-16 h-16 bg-primary-50 rounded-lg flex items-center justify-center mx-auto mb-6">
-                    <Send className="text-primary-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                  </div>
-                  <h3 className="text-xl font-medium text-gray-900 mb-3">
-                    Pret a soumettre votre candidature ?
-                  </h3>
-                  <p className="text-sm text-gray-600 mb-8 max-w-2xl mx-auto">
-                    Vous avez complete toutes les etapes requises. En soumettant votre candidature, vous confirmez que
-                    toutes les informations fournies sont exactes et completes.
-                  </p>
-
-                  <div className="border border-gray-100 rounded-lg p-6 mb-8 max-w-2xl mx-auto">
-                    <h4 className="font-medium text-gray-900 mb-3">Recapitulatif</h4>
-                    <div className="space-y-2 text-sm text-left">
-                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                        <span className="text-gray-600">Formulaire de preinscription</span>
-                        <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                      </div>
-                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                        <span className="text-gray-600">Test d'anglais</span>
-                        <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                      </div>
-                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                        <span className="text-gray-600">Test technique</span>
-                        <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                      </div>
-                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                        <span className="text-gray-600">Documents administratifs</span>
-                        <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                      </div>
-                      <div className="flex items-center justify-between py-2">
-                        <span className="text-gray-600">Email de confirmation</span>
-                        <Clock className="text-amber-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                      </div>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={handleFinalSubmit}
-                    disabled={submitting}
-                    className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {submitting ? (
-                      <>
-                        <LoadingSpinner size="sm" />
-                        Envoi en cours...
-                      </>
-                    ) : (
-                      <>
-                        <Send size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                        Soumettre ma candidature
-                      </>
-                    )}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <div className="w-16 h-16 bg-emerald-50 rounded-lg flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                  </div>
-                  <h3 className="text-xl font-medium text-gray-900 mb-3">
-                    Candidature soumise avec succes
-                  </h3>
-                  <p className="text-sm text-gray-600 mb-6 max-w-2xl mx-auto">
-                    Votre dossier de candidature a ete transmis a notre equipe d'admission. Vous recevrez un email de
-                    confirmation dans les prochaines minutes.
-                  </p>
-
-                  <div className="border border-gray-100 rounded-lg p-6 max-w-2xl mx-auto mb-6">
-                    <h4 className="font-medium text-gray-900 mb-2">Prochaines etapes</h4>
-                    <ul className="text-sm text-left text-gray-600 space-y-2">
-                      <li className="flex items-center gap-2">
-                        <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
-                        Verifiez votre boite email pour la confirmation
-                      </li>
-                      {candidateData?.interviewSlotsAvailable ? (
-                        <>
-                          <li className="flex items-center gap-2">
-                            <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
-                            Reservez votre creneau d'entretien de motivation
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <FileText size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
-                            Preparez vos documents (CV, diplomes, etc.)
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
-                            Soyez present a l'heure pour votre entretien
-                          </li>
-                        </>
-                      ) : (
-                        <>
-                          <li className="flex items-center gap-2">
-                            <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
-                            Notre equipe vous contactera sous 48-72h
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
-                            Un entretien sera programme si votre profil correspond
-                          </li>
-                          <li className="flex items-center gap-2">
-                            <FileText size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
-                            Preparez vos documents (CV, diplomes, etc.)
-                          </li>
-                        </>
-                      )}
-                    </ul>
-                  </div>
-
-                  {candidateData?.interviewSlotsAvailable && (
-                    <button
-                      onClick={() => setCurrentStep(6)}
-                      className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors inline-flex items-center gap-2"
-                    >
-                      <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                      Reserver mon creneau d'entretien
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-
-          {/* Step 6: Interview Slot Booking */}
-          {currentStep === 6 && (
-            <div>
-              {/* Si l'entretien existe deja, afficher le statut */}
-              {candidateData?.interviews?.some(interview => interview.type === 'motivation') ? (
-                <div className="text-center py-12">
-                  {(() => {
-                    const motivationInterview = candidateData.interviews.find(interview => interview.type === 'motivation');
-                    const isCompleted = motivationInterview?.status === 'completed' || motivationInterview?.status === 'attended';
-
-                    return (
-                      <>
-                        <div className={`w-16 h-16 rounded-lg flex items-center justify-center mx-auto mb-6 ${
-                          isCompleted ? 'bg-emerald-50' : 'bg-blue-50'
-                        }`}>
-                          {isCompleted ? (
-                            <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
-                          ) : (
-                            <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-blue-600" />
+            {/* Step 2: English Quiz */}
+            {currentStep === 2 && (
+              <Stack gap={6}>
+                <Stack gap={2}>
+                  <Heading level={2}>
+                    Test d'anglais
+                  </Heading>
+                  {candidateData?.stage === 'preregistered' ? (
+                    <PageSection bordered>
+                      <Flex gap={3} align="start">
+                        <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600 flex-shrink-0 mt-1" />
+                        <Stack gap={2}>
+                          <Text variant="value">Test complete</Text>
+                          {candidateData.quizResults?.find(qr => qr.quizId === englishQuizId) && (
+                            <Stack gap={1}>
+                              <Text variant="body" muted>
+                                <Strong>Date :</Strong>{' '}
+                                {new Date(candidateData.quizResults.find(qr => qr.quizId === englishQuizId).completedAt).toLocaleDateString('fr-FR', {
+                                  day: 'numeric',
+                                  month: 'long',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </Text>
+                              <Text variant="body" muted>
+                                <Strong>Temps passe :</Strong> {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === englishQuizId)))}
+                              </Text>
+                              <Text variant="body" muted>
+                                <Strong>Resultat :</Strong>{' '}
+                                <Badge variant="success">
+                                  {candidateData.quizResults.find(qr => qr.quizId === englishQuizId).passed ? 'Reussi' : 'Complete'}
+                                </Badge>
+                              </Text>
+                            </Stack>
                           )}
-                        </div>
+                        </Stack>
+                      </Flex>
+                    </PageSection>
+                  ) : (
+                    <Stack gap={4}>
+                      <Description>
+                        Passez le test d'anglais pour evaluer votre niveau. Ce test est obligatoire pour tous les candidats.
+                      </Description>
+                      <Inline gap={4}>
+                        <InfoRow icon={Clock}>
+                          Duree : 15 minutes
+                        </InfoRow>
+                        <InfoRow icon={FileText}>
+                          Questions a choix multiples
+                        </InfoRow>
+                      </Inline>
 
-                        <h3 className="text-xl font-medium text-gray-900 mb-3">
-                          {isCompleted ? 'Entretien realise' : 'Entretien planifie'}
-                        </h3>
-
-                        <div className="border border-gray-100 rounded-lg p-6 max-w-2xl mx-auto mb-6">
-                          <div className="space-y-3 text-left">
-                            <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                              <span className="text-gray-600">Type</span>
-                              <span className="font-medium text-gray-900">Entretien de motivation</span>
-                            </div>
-                            {motivationInterview?.date && (
-                              <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                <span className="text-gray-600">Date</span>
-                                <span className="font-medium text-gray-900">
-                                  {new Date(motivationInterview.date).toLocaleDateString('fr-FR', {
-                                    day: 'numeric',
-                                    month: 'long',
-                                    year: 'numeric',
-                                  })}
-                                </span>
-                              </div>
-                            )}
-                            {motivationInterview?.time && (
-                              <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                <span className="text-gray-600">Heure</span>
-                                <span className="font-medium text-gray-900">{motivationInterview.time}</span>
-                              </div>
-                            )}
-                            {motivationInterview?.location && (
-                              <div className="flex items-center justify-between py-2 border-b border-gray-100">
-                                <span className="text-gray-600">Lieu</span>
-                                <span className="font-medium text-gray-900">{motivationInterview.location}</span>
-                              </div>
-                            )}
-                            <div className="flex items-center justify-between py-2">
-                              <span className="text-gray-600">Statut</span>
-                              <span className={`${
-                                isCompleted ? 'text-emerald-600' : 'text-blue-600'
-                              }`}>
-                                {motivationInterview?.status === 'completed' ? 'Complete' :
-                                 motivationInterview?.status === 'attended' ? 'Realise' :
-                                 motivationInterview?.status === 'scheduled' ? 'Planifie' :
-                                 motivationInterview?.status === 'confirmed' ? 'Confirme' :
-                                 'Reserve'}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {isCompleted ? (
-                          <div className="py-4 border-b border-gray-100 max-w-2xl mx-auto">
-                            <h4 className="font-medium text-gray-900 mb-2">En attente de decision</h4>
-                            <p className="text-sm text-gray-600">
-                              Votre entretien de motivation a ete realise avec succes. Notre equipe d'admission evalue actuellement votre candidature.
-                              Vous recevrez une reponse par email dans les prochains jours.
-                            </p>
-                          </div>
-                        ) : (
-                          <div className="border border-gray-100 rounded-lg p-6 max-w-2xl mx-auto">
-                            <h4 className="font-medium text-gray-900 mb-2">Prochaines etapes</h4>
-                            <ul className="text-sm text-left text-gray-600 space-y-2">
-                              <li className="flex items-center gap-2">
-                                <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
-                                Verifiez votre email pour la confirmation de l'entretien
-                              </li>
-                              <li className="flex items-center gap-2">
-                                <FileText size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
-                                Preparez votre CV et vos questions sur le programme
-                              </li>
-                              <li className="flex items-center gap-2">
-                                <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
-                                Soyez present a l'heure au lieu indique
-                              </li>
-                              <li className="flex items-center gap-2">
-                                <GraduationCap size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
-                                Preparez-vous a parler de votre motivation et de vos projets
-                              </li>
-                            </ul>
-                          </div>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-              ) : (
-                // Pas d'entretien reserve -> afficher le formulaire de reservation
-                <div>
-                  <div className="mb-6">
-                    <h3 className="text-xl font-medium text-gray-900 mb-2">
-                      {interviewBooking ? 'Votre creneau d\'entretien' : 'Reservez votre creneau d\'entretien'}
-                    </h3>
-                    <p className="text-sm text-gray-600">
-                      {interviewBooking
-                        ? 'Votre creneau d\'entretien de motivation a bien ete reserve. Vous recevrez une confirmation par email avec tous les details.'
-                        : 'Felicitations ! Votre dossier a ete soumis avec succes. Veuillez maintenant reserver un creneau pour votre entretien de motivation.'
-                      }
-                    </p>
-                  </div>
-
-                  {candidateData && (
-                    <InterviewSlotBooking
-                      candidateEmail={candidateData.email}
-                      token={token}
-                      onBooked={handleInterviewBooked}
-                      onBookingStatusChange={setInterviewBooking}
-                    />
+                      {englishQuizId ? (
+                        <CandidateQuizTaker
+                          quizId={englishQuizId}
+                          quizType="english"
+                          onComplete={handleQuizComplete}
+                        />
+                      ) : (
+                        <PageSection bordered>
+                          <Stack gap={3}>
+                            <Text variant="value">
+                              Configuration requise
+                            </Text>
+                            <Text variant="body" muted>
+                              Le quiz d'anglais n'est pas configure. Un administrateur doit configurer le quiz dans les parametres de l'application.
+                            </Text>
+                            <Card bordered className="p-3">
+                              <Small muted>
+                                <Strong>Pour l'admin :</Strong> Allez dans Parametres - Admission - Configurer le quiz d'anglais
+                              </Small>
+                            </Card>
+                          </Stack>
+                        </PageSection>
+                      )}
+                    </Stack>
                   )}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+                </Stack>
+              </Stack>
+            )}
+
+            {/* Step 3: Technical Quiz */}
+            {currentStep === 3 && (
+              <Stack gap={6}>
+                <Stack gap={2}>
+                  <Heading level={2}>
+                    Test technique
+                  </Heading>
+                  {candidateData?.stage === 'preregistered' ? (
+                    <PageSection bordered>
+                      <Flex gap={3} align="start">
+                        <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600 flex-shrink-0 mt-1" />
+                        <Stack gap={2}>
+                          <Text variant="value">Test complete</Text>
+                          {(() => {
+                            console.log('Looking for technical quiz:', technicalQuizId);
+                            console.log('Quiz results:', candidateData.quizResults);
+                            const result = candidateData.quizResults?.find(qr => qr.quizId === technicalQuizId);
+                            console.log('Found result:', result);
+                            return result;
+                          })() && (
+                            <Stack gap={1}>
+                              <Text variant="body" muted>
+                                <Strong>Programme :</Strong> {candidateData.program}
+                              </Text>
+                              <Text variant="body" muted>
+                                <Strong>Date :</Strong>{' '}
+                                {new Date(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).completedAt).toLocaleDateString('fr-FR', {
+                                  day: 'numeric',
+                                  month: 'long',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                              </Text>
+                              <Text variant="body" muted>
+                                <Strong>Temps passe :</Strong> {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId)))}
+                              </Text>
+                              <Text variant="body" muted>
+                                <Strong>Resultat :</Strong>{' '}
+                                <Badge variant="success">
+                                  {candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).passed ? 'Reussi' : 'Complete'}
+                                </Badge>
+                              </Text>
+                            </Stack>
+                          )}
+                        </Stack>
+                      </Flex>
+                    </PageSection>
+                  ) : (
+                    <Stack gap={4}>
+                      <Description>
+                        Passez le test technique correspondant a la specialite choisie : {candidateData?.program || 'Non defini'}.
+                      </Description>
+                      <Inline gap={4}>
+                        <InfoRow icon={Clock}>
+                          Duree : selon le test
+                        </InfoRow>
+                        <InfoRow icon={FileText}>
+                          Questions techniques
+                        </InfoRow>
+                      </Inline>
+
+                      {technicalQuizId ? (
+                        <CandidateQuizTaker
+                          quizId={technicalQuizId}
+                          quizType="technical"
+                          onComplete={handleQuizComplete}
+                        />
+                      ) : (
+                        <PageSection bordered>
+                          <Stack gap={3}>
+                            <Text variant="value">
+                              Aucun test technique disponible
+                            </Text>
+                            <Text variant="body" muted>
+                              Aucun test technique n'est configure pour votre specialite ({candidateData?.program}).
+                              Veuillez contacter l'administration.
+                            </Text>
+                            <Button
+                              variant="primary"
+                              onClick={() => setCurrentStep(4)}
+                            >
+                              Passer aux documents
+                            </Button>
+                          </Stack>
+                        </PageSection>
+                      )}
+                    </Stack>
+                  )}
+                </Stack>
+              </Stack>
+            )}
+
+            {/* Step 4: Documents */}
+            {currentStep === 4 && (
+              <Stack gap={6}>
+                <Stack gap={2}>
+                  <Heading level={2}>
+                    Documents administratifs
+                  </Heading>
+                  <Description>
+                    {candidateData?.program && cursus.find(c => c.name === candidateData.program)?.requiredDiploma
+                      ? `Documents requis : carte d'identite et justificatif de diplome.`
+                      : 'Document requis : carte d\'identite uniquement.'}
+                  </Description>
+                </Stack>
+
+                {candidateData && (
+                  <DocumentUpload
+                    entityId={candidateData._id}
+                    entityType="candidate"
+                    documents={candidateData.documents || []}
+                    onUpload={() => fetchCandidateData()}
+                    onRefresh={fetchCandidateData}
+                    requiredDiploma={cursus.find(c => c.name === candidateData.program)?.requiredDiploma}
+                    readOnly={candidateData.stage === 'preregistered'}
+                  />
+                )}
+
+                {candidateData?.stage !== 'preregistered' && (
+                  <Flex justify="end" className="mt-6">
+                    <Button
+                      variant="primary"
+                      onClick={handleDocumentsComplete}
+                    >
+                      Continuer vers la validation
+                    </Button>
+                  </Flex>
+                )}
+              </Stack>
+            )}
+
+            {/* Step 5: Final Submission */}
+            {currentStep === 5 && (
+              <Center className="py-12">
+                {candidateData?.stage === 'preregistered' ? (
+                  <Stack gap={6} className="text-center items-center">
+                    <Center className="w-16 h-16 bg-emerald-50 rounded-lg">
+                      <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
+                    </Center>
+                    <Heading level={2}>
+                      Candidature deja soumise
+                    </Heading>
+                    <Text variant="body" muted className="max-w-2xl">
+                      {candidateData.submittedAt
+                        ? `Votre dossier a ete soumis le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Notre equipe l'examine actuellement.`
+                        : 'Votre dossier a ete soumis. Notre equipe l\'examine actuellement.'}
+                    </Text>
+                  </Stack>
+                ) : !submitSuccess ? (
+                  <Stack gap={6} className="text-center items-center max-w-2xl">
+                    <Center className="w-16 h-16 bg-primary-50 rounded-lg">
+                      <Send className="text-primary-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+                    </Center>
+                    <Heading level={2}>
+                      Pret a soumettre votre candidature ?
+                    </Heading>
+                    <Text variant="body" muted>
+                      Vous avez complete toutes les etapes requises. En soumettant votre candidature, vous confirmez que
+                      toutes les informations fournies sont exactes et completes.
+                    </Text>
+
+                    <Card bordered className="p-6 w-full">
+                      <CardContent>
+                        <Heading level={3} className="mb-3">Recapitulatif</Heading>
+                        <Stack gap={0}>
+                          <LabelValue
+                            horizontal
+                            label="Formulaire de preinscription"
+                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                          />
+                          <LabelValue
+                            horizontal
+                            label="Test d'anglais"
+                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                          />
+                          <LabelValue
+                            horizontal
+                            label="Test technique"
+                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                          />
+                          <LabelValue
+                            horizontal
+                            label="Documents administratifs"
+                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                          />
+                          <LabelValue
+                            horizontal
+                            label="Email de confirmation"
+                            value={<Clock className="text-amber-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                            className="border-b-0"
+                          />
+                        </Stack>
+                      </CardContent>
+                    </Card>
+
+                    <Button
+                      variant="primary"
+                      icon={Send}
+                      loading={submitting}
+                      disabled={submitting}
+                      onClick={handleFinalSubmit}
+                    >
+                      {submitting ? 'Envoi en cours...' : 'Soumettre ma candidature'}
+                    </Button>
+                  </Stack>
+                ) : (
+                  <Stack gap={6} className="text-center items-center max-w-2xl">
+                    <Center className="w-16 h-16 bg-emerald-50 rounded-lg">
+                      <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+                    </Center>
+                    <Heading level={2}>
+                      Candidature soumise avec succes
+                    </Heading>
+                    <Text variant="body" muted>
+                      Votre dossier de candidature a ete transmis a notre equipe d'admission. Vous recevrez un email de
+                      confirmation dans les prochaines minutes.
+                    </Text>
+
+                    <Card bordered className="p-6 w-full">
+                      <CardContent>
+                        <Heading level={3} className="mb-2">Prochaines etapes</Heading>
+                        <Stack gap={2} className="text-left">
+                          <InfoRow icon={CheckCircle} className="text-emerald-600">
+                            Verifiez votre boite email pour la confirmation
+                          </InfoRow>
+                          {candidateData?.interviewSlotsAvailable ? (
+                            <>
+                              <InfoRow icon={Calendar} className="text-primary-600">
+                                Reservez votre creneau d'entretien de motivation
+                              </InfoRow>
+                              <InfoRow icon={FileText} className="text-primary-600">
+                                Preparez vos documents (CV, diplomes, etc.)
+                              </InfoRow>
+                              <InfoRow icon={Clock} className="text-primary-600">
+                                Soyez present a l'heure pour votre entretien
+                              </InfoRow>
+                            </>
+                          ) : (
+                            <>
+                              <InfoRow icon={Clock} className="text-primary-600">
+                                Notre equipe vous contactera sous 48-72h
+                              </InfoRow>
+                              <InfoRow icon={Calendar} className="text-primary-600">
+                                Un entretien sera programme si votre profil correspond
+                              </InfoRow>
+                              <InfoRow icon={FileText} className="text-primary-600">
+                                Preparez vos documents (CV, diplomes, etc.)
+                              </InfoRow>
+                            </>
+                          )}
+                        </Stack>
+                      </CardContent>
+                    </Card>
+
+                    {candidateData?.interviewSlotsAvailable && (
+                      <Button
+                        variant="primary"
+                        icon={Calendar}
+                        onClick={() => setCurrentStep(6)}
+                      >
+                        Reserver mon creneau d'entretien
+                      </Button>
+                    )}
+                  </Stack>
+                )}
+              </Center>
+            )}
+
+            {/* Step 6: Interview Slot Booking */}
+            {currentStep === 6 && (
+              <Stack gap={6}>
+                {/* Si l'entretien existe deja, afficher le statut */}
+                {candidateData?.interviews?.some(interview => interview.type === 'motivation') ? (
+                  <Center className="py-12">
+                    {(() => {
+                      const motivationInterview = candidateData.interviews.find(interview => interview.type === 'motivation');
+                      const isCompleted = motivationInterview?.status === 'completed' || motivationInterview?.status === 'attended';
+
+                      return (
+                        <Stack gap={6} className="text-center items-center max-w-2xl">
+                          <Center className={`w-16 h-16 rounded-lg ${
+                            isCompleted ? 'bg-emerald-50' : 'bg-blue-50'
+                          }`}>
+                            {isCompleted ? (
+                              <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
+                            ) : (
+                              <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-blue-600" />
+                            )}
+                          </Center>
+
+                          <Heading level={2}>
+                            {isCompleted ? 'Entretien realise' : 'Entretien planifie'}
+                          </Heading>
+
+                          <Card bordered className="p-6 w-full">
+                            <CardContent>
+                              <Stack gap={0}>
+                                <LabelValue
+                                  horizontal
+                                  label="Type"
+                                  value="Entretien de motivation"
+                                />
+                                {motivationInterview?.date && (
+                                  <LabelValue
+                                    horizontal
+                                    label="Date"
+                                    value={new Date(motivationInterview.date).toLocaleDateString('fr-FR', {
+                                      day: 'numeric',
+                                      month: 'long',
+                                      year: 'numeric',
+                                    })}
+                                  />
+                                )}
+                                {motivationInterview?.time && (
+                                  <LabelValue
+                                    horizontal
+                                    label="Heure"
+                                    value={motivationInterview.time}
+                                  />
+                                )}
+                                {motivationInterview?.location && (
+                                  <LabelValue
+                                    horizontal
+                                    label="Lieu"
+                                    value={motivationInterview.location}
+                                  />
+                                )}
+                                <LabelValue
+                                  horizontal
+                                  label="Statut"
+                                  value={
+                                    <Badge variant={isCompleted ? 'success' : 'info'}>
+                                      {motivationInterview?.status === 'completed' ? 'Complete' :
+                                       motivationInterview?.status === 'attended' ? 'Realise' :
+                                       motivationInterview?.status === 'scheduled' ? 'Planifie' :
+                                       motivationInterview?.status === 'confirmed' ? 'Confirme' :
+                                       'Reserve'}
+                                    </Badge>
+                                  }
+                                  className="border-b-0"
+                                />
+                              </Stack>
+                            </CardContent>
+                          </Card>
+
+                          {isCompleted ? (
+                            <Card bordered className="p-4 w-full">
+                              <CardContent>
+                                <Stack gap={2}>
+                                  <Text variant="value">En attente de decision</Text>
+                                  <Text variant="body" muted>
+                                    Votre entretien de motivation a ete realise avec succes. Notre equipe d'admission evalue actuellement votre candidature.
+                                    Vous recevrez une reponse par email dans les prochains jours.
+                                  </Text>
+                                </Stack>
+                              </CardContent>
+                            </Card>
+                          ) : (
+                            <Card bordered className="p-6 w-full">
+                              <CardContent>
+                                <Heading level={3} className="mb-2">Prochaines etapes</Heading>
+                                <Stack gap={2} className="text-left">
+                                  <InfoRow icon={CheckCircle} className="text-emerald-600">
+                                    Verifiez votre email pour la confirmation de l'entretien
+                                  </InfoRow>
+                                  <InfoRow icon={FileText} className="text-primary-600">
+                                    Preparez votre CV et vos questions sur le programme
+                                  </InfoRow>
+                                  <InfoRow icon={Clock} className="text-primary-600">
+                                    Soyez present a l'heure au lieu indique
+                                  </InfoRow>
+                                  <InfoRow icon={GraduationCap} className="text-primary-600">
+                                    Preparez-vous a parler de votre motivation et de vos projets
+                                  </InfoRow>
+                                </Stack>
+                              </CardContent>
+                            </Card>
+                          )}
+                        </Stack>
+                      );
+                    })()}
+                  </Center>
+                ) : (
+                  // Pas d'entretien reserve -> afficher le formulaire de reservation
+                  <Stack gap={6}>
+                    <Stack gap={2}>
+                      <Heading level={2}>
+                        {interviewBooking ? 'Votre creneau d\'entretien' : 'Reservez votre creneau d\'entretien'}
+                      </Heading>
+                      <Description>
+                        {interviewBooking
+                          ? 'Votre creneau d\'entretien de motivation a bien ete reserve. Vous recevrez une confirmation par email avec tous les details.'
+                          : 'Felicitations ! Votre dossier a ete soumis avec succes. Veuillez maintenant reserver un creneau pour votre entretien de motivation.'
+                        }
+                      </Description>
+                    </Stack>
+
+                    {candidateData && (
+                      <InterviewSlotBooking
+                        candidateEmail={candidateData.email}
+                        token={token}
+                        onBooked={handleInterviewBooked}
+                        onBookingStatusChange={setInterviewBooking}
+                      />
+                    )}
+                  </Stack>
+                )}
+              </Stack>
+            )}
+          </CardContent>
+        </Card>
+      </PageContent>
 
       {/* Footer */}
-      <footer className="border-t border-gray-100 mt-12 py-6">
-        <div className="max-w-7xl mx-auto px-6 text-center text-sm text-gray-500">
-          <p>2026 AEIG - African Excellence & Innovation Group</p>
-          <p className="mt-1">
-            Besoin d'aide ?{' '}
-            <a href="mailto:support@aeig.ci" className="text-primary-600 hover:text-primary-700">
-              support@aeig.ci
-            </a>
-          </p>
-        </div>
-      </footer>
-    </div>
+      <PageSection bordered className="mt-12 py-6">
+        <Center>
+          <Stack gap={1} className="text-center">
+            <Caption>2026 AEIG - African Excellence & Innovation Group</Caption>
+            <Caption>
+              Besoin d'aide ?{' '}
+              <a href="mailto:support@aeig.ci" className="text-primary-600 hover:text-primary-700">
+                support@aeig.ci
+              </a>
+            </Caption>
+          </Stack>
+        </Center>
+      </PageSection>
+    </Page>
   );
 }

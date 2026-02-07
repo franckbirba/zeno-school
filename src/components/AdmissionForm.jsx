@@ -1,9 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { Save, CheckCircle, User, MapPin, GraduationCap, School, Heart, Target, CreditCard, BookOpen } from 'lucide-react';
 import { apiUrl } from '../config/api';
-import { Card, CardTitle, CardDescription, CardContent } from './ui/Card';
-import { Button } from './ui/Button';
-import { Alert } from './ui/Alert';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  Button,
+  Alert,
+  FormField,
+  Input,
+  Select,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  Center,
+  Checkbox,
+  Muted
+} from './ui';
 
 const WEST_AFRICAN_COUNTRIES = [
   'Benin', 'Burkina Faso', 'Cap-Vert', 'Cote d\'Ivoire', 'Gambie', 'Ghana',
@@ -16,58 +32,39 @@ const SPORTS = [
   'Boxe', 'Sport en salle', 'Athletisme', 'Autres'
 ];
 
-// Reusable input component following Zeno design system
-function FormInput({ label, required, error, disabled, className = '', ...props }) {
-  return (
-    <div className={className}>
-      {label && (
-        <label className="block text-sm font-medium text-gray-700 mb-1.5">
-          {label} {required && <span className="text-red-500">*</span>}
-        </label>
-      )}
-      <input
-        disabled={disabled}
-        className={`w-full px-4 py-2.5 bg-gray-50 rounded-xl border-0 focus:ring-2 focus:ring-primary-500 transition-all text-gray-900 placeholder:text-gray-400 ${disabled ? 'opacity-60 cursor-not-allowed' : ''} ${error ? 'ring-2 ring-red-500' : ''}`}
-        {...props}
-      />
-      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
-    </div>
-  );
-}
-
-// Reusable select component following Zeno design system
-function FormSelect({ label, required, error, disabled, children, className = '', ...props }) {
-  return (
-    <div className={className}>
-      {label && (
-        <label className="block text-sm font-medium text-gray-700 mb-1.5">
-          {label} {required && <span className="text-red-500">*</span>}
-        </label>
-      )}
-      <select
-        disabled={disabled}
-        className={`w-full px-4 py-2.5 bg-gray-50 rounded-xl border-0 focus:ring-2 focus:ring-primary-500 transition-all text-gray-900 ${disabled ? 'opacity-60 cursor-not-allowed' : ''} ${error ? 'ring-2 ring-red-500' : ''}`}
-        {...props}
-      >
-        {children}
-      </select>
-      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
-    </div>
-  );
-}
-
-// Section header component
+// Section header component using UI primitives
 function SectionHeader({ icon: Icon, title, description }) {
   return (
-    <div className="flex items-start gap-3 mb-4">
-      <div className="p-2 bg-primary-500/10 rounded-xl">
-        <Icon size={20} strokeWidth={1.75} className="text-primary-600" />
-      </div>
-      <div>
-        <CardTitle>{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </div>
-    </div>
+    <CardHeader>
+      <Inline gap={3} align="start">
+        <Center className="p-2 bg-primary-500/10 rounded-xl">
+          <Icon size={20} strokeWidth={1.75} className="text-primary-600" />
+        </Center>
+        <Stack gap={0}>
+          <CardTitle>{title}</CardTitle>
+          {description && <CardDescription>{description}</CardDescription>}
+        </Stack>
+      </Inline>
+    </CardHeader>
+  );
+}
+
+// Radio button group using UI styling
+function RadioGroup({ label, value, onChange, options }) {
+  return (
+    <Stack gap={2}>
+      <Muted className="text-sm font-medium">{label}</Muted>
+      <Inline gap={6}>
+        {options.map((option) => (
+          <Checkbox
+            key={option.value}
+            label={option.label}
+            checked={value === option.value}
+            onChange={() => onChange(option.value)}
+          />
+        ))}
+      </Inline>
+    </Stack>
   );
 }
 
@@ -442,532 +439,509 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
 
   if (success) {
     return (
-      <Card className="text-center py-8">
-        <div className="flex flex-col items-center gap-4">
-          <div className="p-4 bg-emerald-500/10 rounded-full">
+      <Card bordered className="text-center py-8">
+        <Stack gap={4} className="items-center">
+          <Center className="p-4 bg-emerald-500/10 rounded-full">
             <CheckCircle size={48} strokeWidth={1.75} className="text-emerald-600" />
-          </div>
-          <div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">Formulaire complete</h3>
-            <p className="text-gray-500">
+          </Center>
+          <Stack gap={2} className="items-center">
+            <CardTitle className="text-xl">Formulaire complete</CardTitle>
+            <Muted>
               Vos informations ont ete enregistrees avec succes.
               Vous allez etre redirige vers l'etape suivante...
-            </p>
-          </div>
-        </div>
+            </Muted>
+          </Stack>
+        </Stack>
       </Card>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {errors.submit && (
-        <Alert variant="error">
-          {errors.submit}
-        </Alert>
-      )}
+    <form onSubmit={handleSubmit}>
+      <Stack gap={6}>
+        {errors.submit && (
+          <Alert variant="error">
+            {errors.submit}
+          </Alert>
+        )}
 
-      {/* 1. IDENTITE */}
-      <Card>
-        <SectionHeader icon={User} title="Identite" />
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormInput
-              label="Nom"
-              required
-              type="text"
-              value={formData.lastName}
-              onChange={(e) => handleChange('lastName', e.target.value)}
-              error={errors.lastName}
-            />
-
-            <FormInput
-              label="Prenom(s)"
-              required
-              type="text"
-              value={formData.firstName}
-              onChange={(e) => handleChange('firstName', e.target.value)}
-              error={errors.firstName}
-            />
-
-            <FormInput
-              label="Prenom prefere"
-              type="text"
-              value={formData.preferredName}
-              onChange={(e) => handleChange('preferredName', e.target.value)}
-              placeholder="Comment voulez-vous etre appele(e) ?"
-            />
-
-            <FormInput
-              label="Date de naissance"
-              required
-              type="date"
-              value={formData.dateOfBirth}
-              onChange={(e) => handleChange('dateOfBirth', e.target.value)}
-              error={errors.dateOfBirth}
-            />
-
-            <FormInput
-              label="Lieu de naissance"
-              required
-              type="text"
-              value={formData.birthPlace}
-              onChange={(e) => handleChange('birthPlace', e.target.value)}
-              error={errors.birthPlace}
-            />
-
-            <FormSelect
-              label="Nationalite"
-              required
-              value={formData.nationality}
-              onChange={(e) => handleChange('nationality', e.target.value)}
-              error={errors.nationality}
-            >
-              <option value="">Selectionner</option>
-              {WEST_AFRICAN_COUNTRIES.map(country => (
-                <option key={country} value={country}>{country}</option>
-              ))}
-            </FormSelect>
-
-            <FormSelect
-              label="Genre"
-              required
-              value={formData.gender}
-              onChange={(e) => handleChange('gender', e.target.value)}
-              error={errors.gender}
-            >
-              <option value="">Selectionner</option>
-              <option value="Masculin">Masculin</option>
-              <option value="Feminin">Feminin</option>
-            </FormSelect>
-
-            <FormInput
-              label="Age a l'inscription"
-              type="text"
-              value={formData.age ? `${formData.age} ans${isMajor ? ' (majeur)' : ' (mineur)'}` : ''}
-              disabled
-              placeholder="Sera calcule automatiquement"
-            />
-          </div>
-          <p className="text-xs text-gray-500 mt-2">Calcule a partir de votre date de naissance</p>
-        </CardContent>
-      </Card>
-
-      {/* 2. ADRESSE ET CONTACT */}
-      <Card>
-        <SectionHeader icon={MapPin} title="Adresse et contact" />
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormInput
-              label="Adresse de residence"
-              required
-              type="text"
-              value={formData.address}
-              onChange={(e) => handleChange('address', e.target.value)}
-              error={errors.address}
-              className="md:col-span-2"
-            />
-
-            <FormInput
-              label="Ville"
-              required
-              type="text"
-              value={formData.city}
-              onChange={(e) => handleChange('city', e.target.value)}
-              error={errors.city}
-            />
-
-            <FormInput
-              label="Pays de residence"
-              type="text"
-              value={formData.country}
-              onChange={(e) => handleChange('country', e.target.value)}
-            />
-
-            <FormInput
-              label="Numero de telephone"
-              required
-              type="tel"
-              value={formData.phone}
-              onChange={(e) => handleChange('phone', e.target.value)}
-              error={errors.phone}
-              placeholder="+225 XX XX XX XX XX"
-            />
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Email
-              </label>
-              <input
-                type="email"
-                value={userEmail}
-                disabled
-                className="w-full px-4 py-2.5 bg-gray-100 rounded-xl border-0 text-gray-500 cursor-not-allowed"
-              />
-              <p className="text-xs text-gray-500 mt-1">Email de connexion Google</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 3. BACCALAUREAT */}
-      <Card>
-        <SectionHeader icon={GraduationCap} title="Baccalaureat ou equivalent" />
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormSelect
-              label="Serie"
-              required
-              value={formData.bacSeries}
-              onChange={(e) => handleChange('bacSeries', e.target.value)}
-              error={errors.bacSeries}
-            >
-              <option value="">Selectionner</option>
-              <option value="A1">A1</option>
-              <option value="A2">A2</option>
-              <option value="C">C</option>
-              <option value="D">D</option>
-              <option value="E">E</option>
-              <option value="GENERALE">Generale</option>
-              <option value="Autre">Autre</option>
-            </FormSelect>
-
-            <FormInput
-              label="Specialite (si applicable)"
-              type="text"
-              value={formData.bacSpecialty}
-              onChange={(e) => handleChange('bacSpecialty', e.target.value)}
-            />
-
-            <FormInput
-              label="Numero de table/inscription"
-              type="text"
-              value={formData.bacNumber}
-              onChange={(e) => handleChange('bacNumber', e.target.value)}
-            />
-
-            <FormInput
-              label="Annee d'obtention"
-              required
-              type="number"
-              value={formData.bacYear}
-              onChange={(e) => handleChange('bacYear', e.target.value)}
-              error={errors.bacYear}
-              min="2000"
-              max="2030"
-            />
-
-            <FormInput
-              label="Nationalite du Bac"
-              required
-              type="text"
-              value={formData.bacNationality}
-              onChange={(e) => handleChange('bacNationality', e.target.value)}
-              error={errors.bacNationality}
-              placeholder="Ex: Ivoirienne, Francaise..."
-            />
-
-            <FormInput
-              label="Nom du lycee"
-              required
-              type="text"
-              value={formData.bacHighSchoolName}
-              onChange={(e) => handleChange('bacHighSchoolName', e.target.value)}
-              error={errors.bacHighSchoolName}
-            />
-
-            <FormInput
-              label="Ville du lycee"
-              required
-              type="text"
-              value={formData.bacHighSchoolCity}
-              onChange={(e) => handleChange('bacHighSchoolCity', e.target.value)}
-              error={errors.bacHighSchoolCity}
-            />
-
-            <FormInput
-              label="Pays du lycee"
-              required
-              type="text"
-              value={formData.bacHighSchoolCountry}
-              onChange={(e) => handleChange('bacHighSchoolCountry', e.target.value)}
-              error={errors.bacHighSchoolCountry}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 4. ETUDES SUPERIEURES */}
-      <Card>
-        <SectionHeader icon={School} title="Etudes superieures" />
-        <CardContent>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-3">
-              Avez-vous suivi des etudes superieures apres le baccalaureat ?
-            </label>
-            <div className="flex gap-6">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  value="Oui"
-                  checked={formData.hasHigherEducation === 'Oui'}
-                  onChange={(e) => handleChange('hasHigherEducation', e.target.value)}
-                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
-                />
-                <span className="text-gray-700">Oui</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  value="Non"
-                  checked={formData.hasHigherEducation === 'Non'}
-                  onChange={(e) => handleChange('hasHigherEducation', e.target.value)}
-                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
-                />
-                <span className="text-gray-700">Non</span>
-              </label>
-            </div>
-          </div>
-
-          {formData.hasHigherEducation === 'Oui' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-gray-200">
-              <FormInput
-                label="Denomination de la formation"
-                type="text"
-                value={formData.higherEducationProgram}
-                onChange={(e) => handleChange('higherEducationProgram', e.target.value)}
-              />
-
-              <FormInput
-                label="Diplome obtenu"
-                type="text"
-                value={formData.higherEducationDiploma}
-                onChange={(e) => handleChange('higherEducationDiploma', e.target.value)}
-              />
-
-              <FormInput
-                label="Nom de l'universite"
-                type="text"
-                value={formData.higherEducationUniversityName}
-                onChange={(e) => handleChange('higherEducationUniversityName', e.target.value)}
-              />
-
-              <FormInput
-                label="Ville"
-                type="text"
-                value={formData.higherEducationUniversityCity}
-                onChange={(e) => handleChange('higherEducationUniversityCity', e.target.value)}
-              />
-
-              <FormInput
-                label="Pays"
-                type="text"
-                value={formData.higherEducationUniversityCountry}
-                onChange={(e) => handleChange('higherEducationUniversityCountry', e.target.value)}
-              />
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* 5. SANTE ET PREFERENCES */}
-      <Card>
-        <SectionHeader icon={Heart} title="Sante et preferences" />
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormInput
-              label="Souffrez-vous d'une allergie particuliere ?"
-              type="text"
-              value={formData.allergies}
-              onChange={(e) => handleChange('allergies', e.target.value)}
-              placeholder="RAS si aucune"
-            />
-
-            <FormSelect
-              label="Preference pour les activites sportives"
-              value={formData.sportsPreference}
-              onChange={(e) => handleChange('sportsPreference', e.target.value)}
-            >
-              <option value="">Selectionner</option>
-              {SPORTS.map(sport => (
-                <option key={sport} value={sport}>{sport}</option>
-              ))}
-            </FormSelect>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 6. PROGRAMME DESIRE */}
-      <Card>
-        <SectionHeader icon={Target} title="Programme desire" />
-        <CardContent>
-          <FormSelect
-            label="Programme"
-            required
-            value={formData.desiredProgram}
-            onChange={(e) => handleChange('desiredProgram', e.target.value)}
-            disabled={loadingCursus}
-            error={errors.desiredProgram}
-          >
-            <option value="">{loadingCursus ? 'Chargement...' : 'Selectionner un programme'}</option>
-            {availableCursus.map((cursus) => (
-              <option key={cursus._id} value={cursus.name}>
-                {cursus.name} {cursus.duration ? `(${cursus.duration})` : ''}
-              </option>
-            ))}
-          </FormSelect>
-        </CardContent>
-      </Card>
-
-      {/* 7. REFERENT FINANCIER */}
-      <Card>
-        <SectionHeader
-          icon={CreditCard}
-          title="Referent financier"
-          description="Optionnel - Remplissez cette section si quelqu'un d'autre finance vos etudes"
-        />
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormInput
-              label="Prenom"
-              type="text"
-              value={formData.financialGuardianFirstName}
-              onChange={(e) => handleChange('financialGuardianFirstName', e.target.value)}
-              error={errors.financialGuardianFirstName}
-            />
-
-            <FormInput
-              label="Nom"
-              type="text"
-              value={formData.financialGuardianLastName}
-              onChange={(e) => handleChange('financialGuardianLastName', e.target.value)}
-              error={errors.financialGuardianLastName}
-            />
-
-            <FormInput
-              label="Relation avec l'etudiant(e)"
-              type="text"
-              value={formData.financialGuardianRelationship}
-              onChange={(e) => handleChange('financialGuardianRelationship', e.target.value)}
-              error={errors.financialGuardianRelationship}
-              placeholder="Ex: Pere, Mere, Tuteur..."
-            />
-
-            <FormInput
-              label="Emploi/Fonction"
-              type="text"
-              value={formData.financialGuardianOccupation}
-              onChange={(e) => handleChange('financialGuardianOccupation', e.target.value)}
-              error={errors.financialGuardianOccupation}
-            />
-
-            <FormInput
-              label="Telephone"
-              type="tel"
-              value={formData.financialGuardianPhone}
-              onChange={(e) => handleChange('financialGuardianPhone', e.target.value)}
-              error={errors.financialGuardianPhone}
-              placeholder="+225 XX XX XX XX XX"
-            />
-
-            <FormInput
-              label="Email"
-              type="email"
-              value={formData.financialGuardianEmail}
-              onChange={(e) => handleChange('financialGuardianEmail', e.target.value)}
-              error={errors.financialGuardianEmail}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 8. REFERENT PEDAGOGIQUE (seulement si mineur) */}
-      {!isMajor && (
-        <Card>
-          <SectionHeader
-            icon={BookOpen}
-            title="Referent pedagogique"
-            description="Obligatoire pour les mineurs (moins de 18 ans)"
-          />
+        {/* 1. IDENTITE */}
+        <Card bordered>
+          <SectionHeader icon={User} title="Identite" />
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormInput
-                label="Prenom"
-                required
-                type="text"
-                value={formData.legalGuardianFirstName}
-                onChange={(e) => handleChange('legalGuardianFirstName', e.target.value)}
-                error={errors.legalGuardianFirstName}
-              />
+            <Grid columns={2} gap={4}>
+              <FormField label="Nom" required error={errors.lastName}>
+                <Input
+                  type="text"
+                  value={formData.lastName}
+                  onChange={(e) => handleChange('lastName', e.target.value)}
+                />
+              </FormField>
 
-              <FormInput
-                label="Nom"
-                required
-                type="text"
-                value={formData.legalGuardianLastName}
-                onChange={(e) => handleChange('legalGuardianLastName', e.target.value)}
-                error={errors.legalGuardianLastName}
-              />
+              <FormField label="Prenom(s)" required error={errors.firstName}>
+                <Input
+                  type="text"
+                  value={formData.firstName}
+                  onChange={(e) => handleChange('firstName', e.target.value)}
+                />
+              </FormField>
 
-              <FormInput
-                label="Relation avec l'etudiant(e)"
-                required
-                type="text"
-                value={formData.legalGuardianRelationship}
-                onChange={(e) => handleChange('legalGuardianRelationship', e.target.value)}
-                error={errors.legalGuardianRelationship}
-                placeholder="Ex: Pere, Mere, Tuteur..."
-              />
+              <FormField label="Prenom prefere">
+                <Input
+                  type="text"
+                  value={formData.preferredName}
+                  onChange={(e) => handleChange('preferredName', e.target.value)}
+                  placeholder="Comment voulez-vous etre appele(e) ?"
+                />
+              </FormField>
 
-              <FormInput
-                label="Emploi/Fonction"
-                required
-                type="text"
-                value={formData.legalGuardianOccupation}
-                onChange={(e) => handleChange('legalGuardianOccupation', e.target.value)}
-                error={errors.legalGuardianOccupation}
-              />
+              <FormField label="Date de naissance" required error={errors.dateOfBirth}>
+                <Input
+                  type="date"
+                  value={formData.dateOfBirth}
+                  onChange={(e) => handleChange('dateOfBirth', e.target.value)}
+                />
+              </FormField>
 
-              <FormInput
-                label="Telephone"
-                required
-                type="tel"
-                value={formData.legalGuardianPhone}
-                onChange={(e) => handleChange('legalGuardianPhone', e.target.value)}
-                error={errors.legalGuardianPhone}
-                placeholder="+225 XX XX XX XX XX"
-              />
+              <FormField label="Lieu de naissance" required error={errors.birthPlace}>
+                <Input
+                  type="text"
+                  value={formData.birthPlace}
+                  onChange={(e) => handleChange('birthPlace', e.target.value)}
+                />
+              </FormField>
 
-              <FormInput
-                label="Email"
-                required
-                type="email"
-                value={formData.legalGuardianEmail}
-                onChange={(e) => handleChange('legalGuardianEmail', e.target.value)}
-                error={errors.legalGuardianEmail}
-              />
-            </div>
+              <FormField label="Nationalite" required error={errors.nationality}>
+                <Select
+                  fullWidth
+                  value={formData.nationality}
+                  onChange={(e) => handleChange('nationality', e.target.value)}
+                >
+                  <option value="">Selectionner</option>
+                  {WEST_AFRICAN_COUNTRIES.map(country => (
+                    <option key={country} value={country}>{country}</option>
+                  ))}
+                </Select>
+              </FormField>
+
+              <FormField label="Genre" required error={errors.gender}>
+                <Select
+                  fullWidth
+                  value={formData.gender}
+                  onChange={(e) => handleChange('gender', e.target.value)}
+                >
+                  <option value="">Selectionner</option>
+                  <option value="Masculin">Masculin</option>
+                  <option value="Feminin">Feminin</option>
+                </Select>
+              </FormField>
+
+              <FormField label="Age a l'inscription">
+                <Input
+                  type="text"
+                  value={formData.age ? `${formData.age} ans${isMajor ? ' (majeur)' : ' (mineur)'}` : ''}
+                  disabled
+                  placeholder="Sera calcule automatiquement"
+                />
+              </FormField>
+            </Grid>
+            <Muted className="mt-2 text-xs">Calcule a partir de votre date de naissance</Muted>
           </CardContent>
         </Card>
-      )}
 
-      {isMajor && (
-        <Alert variant="info">
-          Vous etes majeur(e), aucun referent pedagogique n'est requis.
-        </Alert>
-      )}
+        {/* 2. ADRESSE ET CONTACT */}
+        <Card bordered>
+          <SectionHeader icon={MapPin} title="Adresse et contact" />
+          <CardContent>
+            <Grid columns={2} gap={4}>
+              <FormField label="Adresse de residence" required error={errors.address} className="md:col-span-2">
+                <Input
+                  type="text"
+                  value={formData.address}
+                  onChange={(e) => handleChange('address', e.target.value)}
+                />
+              </FormField>
 
-      {/* SUBMIT */}
-      <div className="flex justify-end pt-4">
-        <Button
-          type="submit"
-          icon={Save}
-          loading={submitting}
-          size="lg"
-        >
-          {submitting ? 'Enregistrement...' : 'Enregistrer et continuer'}
-        </Button>
-      </div>
+              <FormField label="Ville" required error={errors.city}>
+                <Input
+                  type="text"
+                  value={formData.city}
+                  onChange={(e) => handleChange('city', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Pays de residence">
+                <Input
+                  type="text"
+                  value={formData.country}
+                  onChange={(e) => handleChange('country', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Numero de telephone" required error={errors.phone}>
+                <Input
+                  type="tel"
+                  value={formData.phone}
+                  onChange={(e) => handleChange('phone', e.target.value)}
+                  placeholder="+225 XX XX XX XX XX"
+                />
+              </FormField>
+
+              <FormField label="Email">
+                <Input
+                  type="email"
+                  value={userEmail}
+                  disabled
+                  className="bg-gray-100 text-gray-500 cursor-not-allowed"
+                />
+                <Muted className="mt-1 text-xs">Email de connexion Google</Muted>
+              </FormField>
+            </Grid>
+          </CardContent>
+        </Card>
+
+        {/* 3. BACCALAUREAT */}
+        <Card bordered>
+          <SectionHeader icon={GraduationCap} title="Baccalaureat ou equivalent" />
+          <CardContent>
+            <Grid columns={2} gap={4}>
+              <FormField label="Serie" required error={errors.bacSeries}>
+                <Select
+                  fullWidth
+                  value={formData.bacSeries}
+                  onChange={(e) => handleChange('bacSeries', e.target.value)}
+                >
+                  <option value="">Selectionner</option>
+                  <option value="A1">A1</option>
+                  <option value="A2">A2</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                  <option value="GENERALE">Generale</option>
+                  <option value="Autre">Autre</option>
+                </Select>
+              </FormField>
+
+              <FormField label="Specialite (si applicable)">
+                <Input
+                  type="text"
+                  value={formData.bacSpecialty}
+                  onChange={(e) => handleChange('bacSpecialty', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Numero de table/inscription">
+                <Input
+                  type="text"
+                  value={formData.bacNumber}
+                  onChange={(e) => handleChange('bacNumber', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Annee d'obtention" required error={errors.bacYear}>
+                <Input
+                  type="number"
+                  value={formData.bacYear}
+                  onChange={(e) => handleChange('bacYear', e.target.value)}
+                  min="2000"
+                  max="2030"
+                />
+              </FormField>
+
+              <FormField label="Nationalite du Bac" required error={errors.bacNationality}>
+                <Input
+                  type="text"
+                  value={formData.bacNationality}
+                  onChange={(e) => handleChange('bacNationality', e.target.value)}
+                  placeholder="Ex: Ivoirienne, Francaise..."
+                />
+              </FormField>
+
+              <FormField label="Nom du lycee" required error={errors.bacHighSchoolName}>
+                <Input
+                  type="text"
+                  value={formData.bacHighSchoolName}
+                  onChange={(e) => handleChange('bacHighSchoolName', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Ville du lycee" required error={errors.bacHighSchoolCity}>
+                <Input
+                  type="text"
+                  value={formData.bacHighSchoolCity}
+                  onChange={(e) => handleChange('bacHighSchoolCity', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Pays du lycee" required error={errors.bacHighSchoolCountry}>
+                <Input
+                  type="text"
+                  value={formData.bacHighSchoolCountry}
+                  onChange={(e) => handleChange('bacHighSchoolCountry', e.target.value)}
+                />
+              </FormField>
+            </Grid>
+          </CardContent>
+        </Card>
+
+        {/* 4. ETUDES SUPERIEURES */}
+        <Card bordered>
+          <SectionHeader icon={School} title="Etudes superieures" />
+          <CardContent>
+            <Stack gap={4}>
+              <RadioGroup
+                label="Avez-vous suivi des etudes superieures apres le baccalaureat ?"
+                value={formData.hasHigherEducation}
+                onChange={(value) => handleChange('hasHigherEducation', value)}
+                options={[
+                  { value: 'Oui', label: 'Oui' },
+                  { value: 'Non', label: 'Non' }
+                ]}
+              />
+
+              {formData.hasHigherEducation === 'Oui' && (
+                <Grid columns={2} gap={4} className="pt-4 border-t border-gray-200">
+                  <FormField label="Denomination de la formation">
+                    <Input
+                      type="text"
+                      value={formData.higherEducationProgram}
+                      onChange={(e) => handleChange('higherEducationProgram', e.target.value)}
+                    />
+                  </FormField>
+
+                  <FormField label="Diplome obtenu">
+                    <Input
+                      type="text"
+                      value={formData.higherEducationDiploma}
+                      onChange={(e) => handleChange('higherEducationDiploma', e.target.value)}
+                    />
+                  </FormField>
+
+                  <FormField label="Nom de l'universite">
+                    <Input
+                      type="text"
+                      value={formData.higherEducationUniversityName}
+                      onChange={(e) => handleChange('higherEducationUniversityName', e.target.value)}
+                    />
+                  </FormField>
+
+                  <FormField label="Ville">
+                    <Input
+                      type="text"
+                      value={formData.higherEducationUniversityCity}
+                      onChange={(e) => handleChange('higherEducationUniversityCity', e.target.value)}
+                    />
+                  </FormField>
+
+                  <FormField label="Pays">
+                    <Input
+                      type="text"
+                      value={formData.higherEducationUniversityCountry}
+                      onChange={(e) => handleChange('higherEducationUniversityCountry', e.target.value)}
+                    />
+                  </FormField>
+                </Grid>
+              )}
+            </Stack>
+          </CardContent>
+        </Card>
+
+        {/* 5. SANTE ET PREFERENCES */}
+        <Card bordered>
+          <SectionHeader icon={Heart} title="Sante et preferences" />
+          <CardContent>
+            <Grid columns={2} gap={4}>
+              <FormField label="Souffrez-vous d'une allergie particuliere ?">
+                <Input
+                  type="text"
+                  value={formData.allergies}
+                  onChange={(e) => handleChange('allergies', e.target.value)}
+                  placeholder="RAS si aucune"
+                />
+              </FormField>
+
+              <FormField label="Preference pour les activites sportives">
+                <Select
+                  fullWidth
+                  value={formData.sportsPreference}
+                  onChange={(e) => handleChange('sportsPreference', e.target.value)}
+                >
+                  <option value="">Selectionner</option>
+                  {SPORTS.map(sport => (
+                    <option key={sport} value={sport}>{sport}</option>
+                  ))}
+                </Select>
+              </FormField>
+            </Grid>
+          </CardContent>
+        </Card>
+
+        {/* 6. PROGRAMME DESIRE */}
+        <Card bordered>
+          <SectionHeader icon={Target} title="Programme desire" />
+          <CardContent>
+            <FormField label="Programme" required error={errors.desiredProgram}>
+              <Select
+                fullWidth
+                value={formData.desiredProgram}
+                onChange={(e) => handleChange('desiredProgram', e.target.value)}
+                disabled={loadingCursus}
+              >
+                <option value="">{loadingCursus ? 'Chargement...' : 'Selectionner un programme'}</option>
+                {availableCursus.map((cursus) => (
+                  <option key={cursus._id} value={cursus.name}>
+                    {cursus.name} {cursus.duration ? `(${cursus.duration})` : ''}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+          </CardContent>
+        </Card>
+
+        {/* 7. REFERENT FINANCIER */}
+        <Card bordered>
+          <SectionHeader
+            icon={CreditCard}
+            title="Referent financier"
+            description="Optionnel - Remplissez cette section si quelqu'un d'autre finance vos etudes"
+          />
+          <CardContent>
+            <Grid columns={2} gap={4}>
+              <FormField label="Prenom" error={errors.financialGuardianFirstName}>
+                <Input
+                  type="text"
+                  value={formData.financialGuardianFirstName}
+                  onChange={(e) => handleChange('financialGuardianFirstName', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Nom" error={errors.financialGuardianLastName}>
+                <Input
+                  type="text"
+                  value={formData.financialGuardianLastName}
+                  onChange={(e) => handleChange('financialGuardianLastName', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Relation avec l'etudiant(e)" error={errors.financialGuardianRelationship}>
+                <Input
+                  type="text"
+                  value={formData.financialGuardianRelationship}
+                  onChange={(e) => handleChange('financialGuardianRelationship', e.target.value)}
+                  placeholder="Ex: Pere, Mere, Tuteur..."
+                />
+              </FormField>
+
+              <FormField label="Emploi/Fonction" error={errors.financialGuardianOccupation}>
+                <Input
+                  type="text"
+                  value={formData.financialGuardianOccupation}
+                  onChange={(e) => handleChange('financialGuardianOccupation', e.target.value)}
+                />
+              </FormField>
+
+              <FormField label="Telephone" error={errors.financialGuardianPhone}>
+                <Input
+                  type="tel"
+                  value={formData.financialGuardianPhone}
+                  onChange={(e) => handleChange('financialGuardianPhone', e.target.value)}
+                  placeholder="+225 XX XX XX XX XX"
+                />
+              </FormField>
+
+              <FormField label="Email" error={errors.financialGuardianEmail}>
+                <Input
+                  type="email"
+                  value={formData.financialGuardianEmail}
+                  onChange={(e) => handleChange('financialGuardianEmail', e.target.value)}
+                />
+              </FormField>
+            </Grid>
+          </CardContent>
+        </Card>
+
+        {/* 8. REFERENT PEDAGOGIQUE (seulement si mineur) */}
+        {!isMajor && (
+          <Card bordered>
+            <SectionHeader
+              icon={BookOpen}
+              title="Referent pedagogique"
+              description="Obligatoire pour les mineurs (moins de 18 ans)"
+            />
+            <CardContent>
+              <Grid columns={2} gap={4}>
+                <FormField label="Prenom" required error={errors.legalGuardianFirstName}>
+                  <Input
+                    type="text"
+                    value={formData.legalGuardianFirstName}
+                    onChange={(e) => handleChange('legalGuardianFirstName', e.target.value)}
+                  />
+                </FormField>
+
+                <FormField label="Nom" required error={errors.legalGuardianLastName}>
+                  <Input
+                    type="text"
+                    value={formData.legalGuardianLastName}
+                    onChange={(e) => handleChange('legalGuardianLastName', e.target.value)}
+                  />
+                </FormField>
+
+                <FormField label="Relation avec l'etudiant(e)" required error={errors.legalGuardianRelationship}>
+                  <Input
+                    type="text"
+                    value={formData.legalGuardianRelationship}
+                    onChange={(e) => handleChange('legalGuardianRelationship', e.target.value)}
+                    placeholder="Ex: Pere, Mere, Tuteur..."
+                  />
+                </FormField>
+
+                <FormField label="Emploi/Fonction" required error={errors.legalGuardianOccupation}>
+                  <Input
+                    type="text"
+                    value={formData.legalGuardianOccupation}
+                    onChange={(e) => handleChange('legalGuardianOccupation', e.target.value)}
+                  />
+                </FormField>
+
+                <FormField label="Telephone" required error={errors.legalGuardianPhone}>
+                  <Input
+                    type="tel"
+                    value={formData.legalGuardianPhone}
+                    onChange={(e) => handleChange('legalGuardianPhone', e.target.value)}
+                    placeholder="+225 XX XX XX XX XX"
+                  />
+                </FormField>
+
+                <FormField label="Email" required error={errors.legalGuardianEmail}>
+                  <Input
+                    type="email"
+                    value={formData.legalGuardianEmail}
+                    onChange={(e) => handleChange('legalGuardianEmail', e.target.value)}
+                  />
+                </FormField>
+              </Grid>
+            </CardContent>
+          </Card>
+        )}
+
+        {isMajor && (
+          <Alert variant="info">
+            Vous etes majeur(e), aucun referent pedagogique n'est requis.
+          </Alert>
+        )}
+
+        {/* SUBMIT */}
+        <Flex justify="end" className="pt-4">
+          <Button
+            type="submit"
+            icon={Save}
+            loading={submitting}
+            size="lg"
+          >
+            {submitting ? 'Enregistrement...' : 'Enregistrer et continuer'}
+          </Button>
+        </Flex>
+      </Stack>
     </form>
   );
 }

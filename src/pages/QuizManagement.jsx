@@ -1,22 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import {
-  ClipboardList, Plus, Edit2, Trash2, Save, X, Upload, Download,
-  FileText, BarChart3, BookOpen, Filter, Search, Clock, Target, AlertCircle,
-  CheckCircle
+  ClipboardList, Plus, Edit2, Trash2, Save, Upload, Download,
+  FileText, BarChart3, BookOpen, Clock, Target, CheckCircle
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { getApiUrl } from '../config/api';
+import {
+  Page, PageHeader, PageSection,
+  Stack, Flex, Inline, Grid, Divider, Center,
+  ContentGrid, ActionBar, Title, Muted,
+  Card, CardContent,
+  StatsGrid, StatCard,
+  FilterBar, FilterSelect,
+  DataList,
+  Modal,
+  Tabs, Tab, TabPanel,
+  Alert, Toast, useToast,
+  Button, IconButton,
+  FormField, Input, Select, Textarea, Checkbox,
+  Badge,
+  EmptyState,
+  ProgressBar
+} from '../components/ui';
 
 const API_BASE = getApiUrl();
 
 export default function QuizManagement() {
   const { token } = useAuthStore();
-  const [activeTab, setActiveTab] = useState('quizzes'); // quizzes, questions, import, stats
+  const [activeTab, setActiveTab] = useState('quizzes');
   const [quizzes, setQuizzes] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
+  const { showToast, toastProps } = useToast();
 
   // Quiz state
   const [showQuizForm, setShowQuizForm] = useState(false);
@@ -69,6 +85,7 @@ export default function QuizManagement() {
   useEffect(() => {
     loadQuizzes();
     loadQuestions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // API Calls
@@ -80,7 +97,7 @@ export default function QuizManagement() {
       });
       const data = await response.json();
       setQuizzes(Array.isArray(data) ? data : []);
-    } catch (err) {
+    } catch {
       setError('Erreur lors du chargement des quiz');
     } finally {
       setLoading(false);
@@ -95,7 +112,7 @@ export default function QuizManagement() {
       });
       const data = await response.json();
       setQuestions(Array.isArray(data) ? data : []);
-    } catch (err) {
+    } catch {
       setError('Erreur lors du chargement des questions');
     }
   };
@@ -117,7 +134,7 @@ export default function QuizManagement() {
       });
 
       if (response.ok) {
-        setSuccess(editingQuiz ? 'Quiz mis a jour' : 'Quiz cree');
+        showToast(editingQuiz ? 'Quiz mis a jour' : 'Quiz cree', 'success');
         resetQuizForm();
         loadQuizzes();
       } else {
@@ -138,9 +155,9 @@ export default function QuizManagement() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
-      setSuccess('Quiz supprime');
+      showToast('Quiz supprime', 'success');
       loadQuizzes();
-    } catch (err) {
+    } catch {
       setError('Erreur lors de la suppression');
     }
   };
@@ -162,7 +179,7 @@ export default function QuizManagement() {
       });
 
       if (response.ok) {
-        setSuccess(editingQuestion ? 'Question mise a jour' : 'Question creee');
+        showToast(editingQuestion ? 'Question mise a jour' : 'Question creee', 'success');
         resetQuestionForm();
         loadQuestions();
       } else {
@@ -183,9 +200,9 @@ export default function QuizManagement() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
-      setSuccess('Question supprimee');
+      showToast('Question supprimee', 'success');
       loadQuestions();
-    } catch (err) {
+    } catch {
       setError('Erreur lors de la suppression');
     }
   };
@@ -230,14 +247,14 @@ export default function QuizManagement() {
 
       const result = await response.json();
       if (response.ok && result.imported !== undefined) {
-        setSuccess(`${result.imported} questions importees`);
+        showToast(`${result.imported} questions importees`, 'success');
         setCsvContent('');
         setImportPreview(null);
         loadQuestions();
       } else {
         setError(result.error || `Erreur: ${result.errors?.length || 0} erreurs detectees`);
       }
-    } catch (err) {
+    } catch {
       setError('Erreur lors de l\'importation');
     } finally {
       setLoading(false);
@@ -257,8 +274,8 @@ export default function QuizManagement() {
       a.href = url;
       a.download = `questions-${Date.now()}.csv`;
       a.click();
-      setSuccess('Export reussi');
-    } catch (err) {
+      showToast('Export reussi', 'success');
+    } catch {
       setError('Erreur lors de l\'export');
     }
   };
@@ -319,187 +336,95 @@ export default function QuizManagement() {
     setQuestionForm({ ...questionForm, choices: newChoices });
   };
 
+  const getHeaderActions = () => {
+    if (activeTab === 'quizzes') {
+      return (
+        <Button icon={Plus} onClick={() => setShowQuizForm(true)}>
+          Nouveau Quiz
+        </Button>
+      );
+    }
+    if (activeTab === 'questions') {
+      return (
+        <Inline gap={2}>
+          <Button variant="secondary" icon={Upload} onClick={() => setActiveTab('import')}>
+            Importer
+          </Button>
+          <Button icon={Plus} onClick={() => setShowQuestionForm(true)}>
+            Nouvelle Question
+          </Button>
+        </Inline>
+      );
+    }
+    return null;
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Gestion des QCM</h1>
-          <p className="text-gray-500 mt-1">
-            Administration des quiz et questions pour les tests d'admission
-          </p>
-        </div>
+    <Page>
+      <PageHeader
+        title="Gestion des QCM"
+        subtitle="Administration des quiz et questions pour les tests d'admission"
+        actions={getHeaderActions()}
+      />
 
-        <div className="flex gap-3">
-          {activeTab === 'quizzes' && (
-            <button
-              onClick={() => setShowQuizForm(true)}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
-            >
-              <Plus size={14} strokeWidth={1.5} />
-              Nouveau Quiz
-            </button>
-          )}
-          {activeTab === 'questions' && (
-            <>
-              <button
-                onClick={() => setActiveTab('import')}
-                className="text-sm text-gray-600 hover:text-gray-700 flex items-center gap-1.5"
-              >
-                <Upload size={14} strokeWidth={1.5} />
-                Importer
-              </button>
-              <button
-                onClick={() => setShowQuestionForm(true)}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Nouvelle Question
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Alerts */}
       {error && (
-        <div className="py-3 px-4 border-b border-red-100 flex items-start gap-3">
-          <AlertCircle className="text-red-600 flex-shrink-0" size={14} strokeWidth={1.5} />
-          <div className="flex-1">
-            <p className="text-red-700 text-sm">{error}</p>
-          </div>
-          <button onClick={() => setError(null)} className="text-sm text-red-600 hover:text-red-700">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
+        <Alert variant="error" dismissible onDismiss={() => setError(null)}>
+          {error}
+        </Alert>
       )}
 
-      {success && (
-        <div className="py-3 px-4 border-b border-emerald-100 flex items-start gap-3">
-          <CheckCircle className="text-emerald-600 flex-shrink-0" size={14} strokeWidth={1.5} />
-          <div className="flex-1">
-            <p className="text-emerald-700 text-sm">{success}</p>
-          </div>
-          <button onClick={() => setSuccess(null)} className="text-sm text-emerald-600 hover:text-emerald-700">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-      )}
+      <Toast {...toastProps} />
 
-      {/* Tabs */}
-      <div className="border border-gray-100 rounded-lg">
-        <div className="flex gap-1 px-5 py-4 border-b border-gray-100">
-          <button
-            onClick={() => setActiveTab('quizzes')}
-            className={`flex items-center gap-2 text-sm px-3 py-2 rounded-lg transition-colors ${
-              activeTab === 'quizzes'
-                ? 'bg-gray-50 text-primary-600'
-                : 'text-gray-500 hover:text-gray-900'
-            }`}
-          >
-            <ClipboardList size={14} strokeWidth={1.5} />
-            Quiz ({quizzes.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('questions')}
-            className={`flex items-center gap-2 text-sm px-3 py-2 rounded-lg transition-colors ${
-              activeTab === 'questions'
-                ? 'bg-gray-50 text-primary-600'
-                : 'text-gray-500 hover:text-gray-900'
-            }`}
-          >
-            <BookOpen size={14} strokeWidth={1.5} />
-            Questions ({questions.length})
-          </button>
-          <button
-            onClick={() => setActiveTab('import')}
-            className={`flex items-center gap-2 text-sm px-3 py-2 rounded-lg transition-colors ${
-              activeTab === 'import'
-                ? 'bg-gray-50 text-primary-600'
-                : 'text-gray-500 hover:text-gray-900'
-            }`}
-          >
-            <Upload size={14} strokeWidth={1.5} />
-            Import/Export
-          </button>
-          <button
-            onClick={() => setActiveTab('stats')}
-            className={`flex items-center gap-2 text-sm px-3 py-2 rounded-lg transition-colors ${
-              activeTab === 'stats'
-                ? 'bg-gray-50 text-primary-600'
-                : 'text-gray-500 hover:text-gray-900'
-            }`}
-          >
-            <BarChart3 size={14} strokeWidth={1.5} />
-            Stats
-          </button>
-        </div>
+      <Card bordered>
+        <CardContent>
+          <Tabs value={activeTab} onChange={setActiveTab}>
+            <Tab value="quizzes" icon={ClipboardList} count={quizzes.length}>
+              Quiz
+            </Tab>
+            <Tab value="questions" icon={BookOpen} count={questions.length}>
+              Questions
+            </Tab>
+            <Tab value="import" icon={Upload}>
+              Import/Export
+            </Tab>
+            <Tab value="stats" icon={BarChart3}>
+              Stats
+            </Tab>
+          </Tabs>
 
-        <div className="p-5">
-          {/* QUIZZES TAB */}
-          {activeTab === 'quizzes' && (
-            <div className="space-y-4">
-              {showQuizForm ? (
-                <QuizForm
-                  form={quizForm}
-                  setForm={setQuizForm}
-                  onSave={saveQuiz}
-                  onCancel={resetQuizForm}
-                  loading={loading}
-                  questions={questions}
-                />
-              ) : (
-                <QuizList
-                  quizzes={quizzes}
-                  onEdit={(quiz) => {
-                    setEditingQuiz(quiz);
-                    setQuizForm(quiz);
-                    setShowQuizForm(true);
-                  }}
-                  onDelete={deleteQuiz}
-                />
-              )}
-            </div>
-          )}
+          <TabPanel value="quizzes" activeValue={activeTab}>
+            <QuizList
+              quizzes={quizzes}
+              onEdit={(quiz) => {
+                setEditingQuiz(quiz);
+                setQuizForm(quiz);
+                setShowQuizForm(true);
+              }}
+              onDelete={deleteQuiz}
+            />
+          </TabPanel>
 
-          {/* QUESTIONS TAB */}
-          {activeTab === 'questions' && (
-            <div className="space-y-4">
-              {showQuestionForm ? (
-                <QuestionForm
-                  form={questionForm}
-                  setForm={setQuestionForm}
-                  onSave={saveQuestion}
-                  onCancel={resetQuestionForm}
-                  loading={loading}
-                  updateChoice={updateChoice}
-                  addChoice={addChoice}
-                  removeChoice={removeChoice}
-                />
-              ) : (
-                <>
-                  <QuestionFilters
-                    filters={questionFilters}
-                    setFilters={setQuestionFilters}
-                    onApply={loadQuestions}
-                    onExport={exportCSV}
-                  />
-                  <QuestionList
-                    questions={questions}
-                    onEdit={(question) => {
-                      setEditingQuestion(question);
-                      setQuestionForm(question);
-                      setShowQuestionForm(true);
-                    }}
-                    onDelete={deleteQuestion}
-                  />
-                </>
-              )}
-            </div>
-          )}
+          <TabPanel value="questions" activeValue={activeTab}>
+            <Stack gap={4}>
+              <QuestionFilters
+                filters={questionFilters}
+                setFilters={setQuestionFilters}
+                onApply={loadQuestions}
+                onExport={exportCSV}
+              />
+              <QuestionList
+                questions={questions}
+                onEdit={(question) => {
+                  setEditingQuestion(question);
+                  setQuestionForm(question);
+                  setShowQuestionForm(true);
+                }}
+                onDelete={deleteQuestion}
+              />
+            </Stack>
+          </TabPanel>
 
-          {/* IMPORT/EXPORT TAB */}
-          {activeTab === 'import' && (
+          <TabPanel value="import" activeValue={activeTab}>
             <CSVImportExport
               csvContent={csvContent}
               setCsvContent={setCsvContent}
@@ -509,26 +434,88 @@ export default function QuizManagement() {
               onExport={exportCSV}
               loading={loading}
             />
-          )}
+          </TabPanel>
 
-          {/* STATS TAB */}
-          {activeTab === 'stats' && (
+          <TabPanel value="stats" activeValue={activeTab}>
             <StatsView quizzes={quizzes} />
-          )}
-        </div>
-      </div>
-    </div>
+          </TabPanel>
+        </CardContent>
+      </Card>
+
+      {/* Quiz Form Modal */}
+      <Modal
+        isOpen={showQuizForm}
+        onClose={resetQuizForm}
+        title={editingQuiz ? 'Modifier le Quiz' : 'Nouveau Quiz'}
+        size="lg"
+        footer={
+          <ActionBar>
+            <Button variant="secondary" onClick={resetQuizForm}>
+              Annuler
+            </Button>
+            <Button
+              icon={Save}
+              loading={loading}
+              disabled={!quizForm.name}
+              onClick={() => saveQuiz({ ...quizForm, questions: quizForm.questions || [] })}
+            >
+              Enregistrer
+            </Button>
+          </ActionBar>
+        }
+      >
+        <QuizFormContent
+          form={quizForm}
+          setForm={setQuizForm}
+          questions={questions}
+        />
+      </Modal>
+
+      {/* Question Form Modal */}
+      <Modal
+        isOpen={showQuestionForm}
+        onClose={resetQuestionForm}
+        title={editingQuestion ? 'Modifier la Question' : 'Nouvelle Question'}
+        size="lg"
+        footer={
+          <ActionBar>
+            <Button variant="secondary" onClick={resetQuestionForm}>
+              Annuler
+            </Button>
+            <Button
+              icon={Save}
+              loading={loading}
+              disabled={!questionForm.text || questionForm.choices.filter(c => c.text).length < 2}
+              onClick={saveQuestion}
+            >
+              Enregistrer
+            </Button>
+          </ActionBar>
+        }
+      >
+        <QuestionFormContent
+          form={questionForm}
+          setForm={setQuestionForm}
+          updateChoice={updateChoice}
+          addChoice={addChoice}
+          removeChoice={removeChoice}
+        />
+      </Modal>
+    </Page>
   );
 }
 
-// Quiz Form Component
-function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
+// Quiz Form Content Component
+function QuizFormContent({ form, setForm, questions }) {
   const [selectedQuestions, setSelectedQuestions] = useState(form.questions || []);
 
-  // Synchroniser selectedQuestions avec form.questions quand form change
   React.useEffect(() => {
     setSelectedQuestions(form.questions || []);
   }, [form.questions]);
+
+  React.useEffect(() => {
+    setForm(prev => ({ ...prev, questions: selectedQuestions }));
+  }, [selectedQuestions, setForm]);
 
   const toggleQuestion = (questionId) => {
     setSelectedQuestions(prev =>
@@ -538,219 +525,157 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
     );
   };
 
-  const handleSave = () => {
-    onSave({ ...form, questions: selectedQuestions });
-  };
-
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Nom du Quiz *
-          </label>
-          <input
-            type="text"
+    <Stack gap={5}>
+      <ContentGrid columns={2}>
+        <FormField label="Nom du Quiz" required>
+          <Input
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             placeholder="Test d'admission 2024"
           />
-        </div>
+        </FormField>
 
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Type *
-          </label>
-          <select
+        <FormField label="Type" required>
+          <Select
+            fullWidth
             value={form.type}
             onChange={(e) => setForm({ ...form, type: e.target.value })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
           >
             <option value="admission">Test d'admission</option>
             <option value="technical">Test technique</option>
             <option value="language">Test de langue</option>
             <option value="other">Autre</option>
-          </select>
-        </div>
+          </Select>
+        </FormField>
 
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Specialite
-          </label>
-          <select
+        <FormField label="Specialite">
+          <Select
+            fullWidth
             value={form.specialty}
             onChange={(e) => setForm({ ...form, specialty: e.target.value })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
           >
             <option value="">Aucune (commun a tous)</option>
             <option value="coding">Coding & Innovation</option>
             <option value="cybersecurity">Cybersecurite</option>
             <option value="data">Data Science & IA</option>
             <option value="cloud">Cloud Computing</option>
-          </select>
-        </div>
+          </Select>
+        </FormField>
 
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Duree (minutes) *
-          </label>
-          <input
+        <FormField label="Duree (minutes)" required>
+          <Input
             type="number"
             value={form.duration / 60}
             onChange={(e) => setForm({ ...form, duration: parseInt(e.target.value) * 60 })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             min="1"
           />
-        </div>
+        </FormField>
 
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Score de passage (%) *
-          </label>
-          <input
+        <FormField label="Score de passage (%)" required>
+          <Input
             type="number"
             value={form.passingScore}
             onChange={(e) => setForm({ ...form, passingScore: parseInt(e.target.value) })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             min="0"
             max="100"
           />
-        </div>
+        </FormField>
 
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Tentatives max *
-          </label>
-          <input
+        <FormField label="Tentatives max" required>
+          <Input
             type="number"
             value={form.maxAttempts}
             onChange={(e) => setForm({ ...form, maxAttempts: parseInt(e.target.value) })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             min="1"
           />
-        </div>
+        </FormField>
+      </ContentGrid>
 
-        <div className="col-span-2">
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Description
-          </label>
-          <textarea
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-            rows="2"
-            placeholder="Description du quiz..."
-          />
-        </div>
-      </div>
+      <FormField label="Description">
+        <Textarea
+          value={form.description}
+          onChange={(e) => setForm({ ...form, description: e.target.value })}
+          rows={2}
+          placeholder="Description du quiz..."
+        />
+      </FormField>
 
-      <div className="py-4 border-b border-gray-100">
-        <p className="text-sm text-gray-600 mb-3">Options</p>
-
-        <label className="flex items-center gap-2 mb-2">
-          <input
-            type="checkbox"
+      <PageSection bordered>
+        <Title className="mb-3">Options</Title>
+        <Stack gap={2}>
+          <Checkbox
+            label="Melanger les questions"
             checked={form.randomizeQuestions}
             onChange={(e) => setForm({ ...form, randomizeQuestions: e.target.checked })}
-            className="rounded text-primary-500 focus:ring-primary-500"
           />
-          <span className="text-sm text-gray-700">Melanger les questions</span>
-        </label>
-
-        <label className="flex items-center gap-2 mb-2">
-          <input
-            type="checkbox"
+          <Checkbox
+            label="Melanger les choix"
             checked={form.randomizeChoices}
             onChange={(e) => setForm({ ...form, randomizeChoices: e.target.checked })}
-            className="rounded text-primary-500 focus:ring-primary-500"
           />
-          <span className="text-sm text-gray-700">Melanger les choix</span>
-        </label>
-
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
+          <Checkbox
+            label="Afficher les reponses apres"
             checked={form.showCorrectAnswers}
             onChange={(e) => setForm({ ...form, showCorrectAnswers: e.target.checked })}
-            className="rounded text-primary-500 focus:ring-primary-500"
           />
-          <span className="text-sm text-gray-700">Afficher les reponses apres</span>
-        </label>
-      </div>
+        </Stack>
+      </PageSection>
 
-      <div>
-        <label className="block text-sm text-gray-600 mb-1.5">
-          Statut
-        </label>
-        <select
+      <FormField label="Statut">
+        <Select
+          fullWidth
           value={form.status}
           onChange={(e) => setForm({ ...form, status: e.target.value })}
-          className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
         >
           <option value="draft">Brouillon</option>
           <option value="published">Publie</option>
           <option value="archived">Archive</option>
-        </select>
-      </div>
+        </Select>
+      </FormField>
 
-      <div>
-        <p className="text-sm text-gray-600 mb-3">
-          Questions ({selectedQuestions.length})
-        </p>
-        <div className="max-h-64 overflow-y-auto border border-gray-100 rounded-lg">
-          {questions.map(q => (
-            <label key={q._id} className="flex items-start gap-3 py-3 px-4 border-b border-gray-100 last:border-0 cursor-pointer hover:bg-gray-50 transition-colors">
-              <input
-                type="checkbox"
-                checked={selectedQuestions.includes(q._id)}
-                onChange={() => toggleQuestion(q._id)}
-                className="mt-0.5 rounded text-primary-500 focus:ring-primary-500"
-              />
-              <div className="flex-1">
-                <p className="text-sm text-gray-900">{q.text}</p>
-                <div className="flex gap-2 mt-1">
-                  <span className="text-xs text-gray-500">
-                    {q.category || 'Sans categorie'}
-                  </span>
-                  <span className="text-xs text-primary-600">
-                    {q.difficulty}
-                  </span>
-                </div>
-              </div>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex gap-3 justify-end pt-4 border-t border-gray-100">
-        <button
-          onClick={onCancel}
-          className="text-sm text-gray-600 hover:text-gray-700"
-        >
-          Annuler
-        </button>
-        <button
-          onClick={handleSave}
-          disabled={loading || !form.name}
-          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5 disabled:opacity-50"
-        >
-          <Save size={14} strokeWidth={1.5} />
-          {loading ? 'Enregistrement...' : 'Enregistrer'}
-        </button>
-      </div>
-    </div>
+      <PageSection>
+        <Title className="mb-3">Questions ({selectedQuestions.length})</Title>
+        <Card bordered className="max-h-64 overflow-y-auto">
+          <Stack gap={0}>
+            {questions.map(q => (
+              <Flex
+                key={q._id}
+                align="start"
+                gap={3}
+                className="py-3 px-4 border-b border-gray-100 last:border-0 cursor-pointer hover:bg-gray-50 transition-colors"
+                onClick={() => toggleQuestion(q._id)}
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedQuestions.includes(q._id)}
+                  onChange={() => toggleQuestion(q._id)}
+                  className="mt-0.5 rounded text-primary-500 focus:ring-primary-500"
+                />
+                <Stack gap={1} className="flex-1">
+                  <span className="text-sm text-gray-900">{q.text}</span>
+                  <Inline gap={2}>
+                    <Muted>{q.category || 'Sans categorie'}</Muted>
+                    <Badge variant="info">{q.difficulty}</Badge>
+                  </Inline>
+                </Stack>
+              </Flex>
+            ))}
+          </Stack>
+        </Card>
+      </PageSection>
+    </Stack>
   );
 }
 
 // Quiz List Component
 function QuizList({ quizzes, onEdit, onDelete }) {
-  const getStatusStyle = (status) => {
+  const getStatusVariant = (status) => {
     switch (status) {
-      case 'published': return 'text-emerald-600';
-      case 'draft': return 'text-gray-500';
-      case 'archived': return 'text-red-600';
-      default: return 'text-gray-500';
+      case 'published': return 'success';
+      case 'draft': return 'default';
+      case 'archived': return 'error';
+      default: return 'default';
     }
   };
 
@@ -765,152 +690,131 @@ function QuizList({ quizzes, onEdit, onDelete }) {
 
   if (quizzes.length === 0) {
     return (
-      <div className="text-center py-12">
-        <ClipboardList className="mx-auto text-gray-300" size={32} strokeWidth={1.5} />
-        <p className="text-gray-500 text-sm mt-3">Aucun quiz</p>
-      </div>
+      <EmptyState
+        icon={ClipboardList}
+        title="Aucun quiz"
+        description="Creez votre premier quiz pour commencer"
+      />
     );
   }
 
   return (
-    <div>
-      {quizzes.map(quiz => (
-        <div key={quiz._id} className="py-4 border-b border-gray-100 last:border-0">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <div className="flex items-center gap-3 mb-1">
-                <h3 className="text-sm font-medium text-gray-900">{quiz.name}</h3>
-                <span className={`text-xs ${getStatusStyle(quiz.status)}`}>
-                  {getStatusLabel(quiz.status)}
-                </span>
-              </div>
+    <DataList
+      data={quizzes}
+      pageSize={10}
+      emptyMessage="Aucun quiz"
+      emptyIcon={ClipboardList}
+      renderItem={(quiz) => (
+        <Flex key={quiz._id} align="start" justify="between" className="py-4 px-4">
+          <Stack gap={2} className="flex-1">
+            <Inline gap={3}>
+              <Title>{quiz.name}</Title>
+              <Badge variant={getStatusVariant(quiz.status)} dot>
+                {getStatusLabel(quiz.status)}
+              </Badge>
+            </Inline>
 
-              {quiz.description && (
-                <p className="text-sm text-gray-500 mb-2">{quiz.description}</p>
+            {quiz.description && (
+              <Muted className="text-sm">{quiz.description}</Muted>
+            )}
+
+            <Inline gap={4}>
+              <Inline gap={1}>
+                <Clock size={14} strokeWidth={1.5} className="text-gray-400" />
+                <Muted>{quiz.duration / 60} min</Muted>
+              </Inline>
+              <Inline gap={1}>
+                <Target size={14} strokeWidth={1.5} className="text-gray-400" />
+                <Muted>{quiz.passingScore}%</Muted>
+              </Inline>
+              <Inline gap={1}>
+                <BookOpen size={14} strokeWidth={1.5} className="text-gray-400" />
+                <Muted>{quiz.questions?.length || 0} questions</Muted>
+              </Inline>
+              {quiz.specialty && (
+                <Badge variant="info">{quiz.specialty}</Badge>
               )}
+            </Inline>
+          </Stack>
 
-              <div className="flex flex-wrap gap-4 text-xs text-gray-500">
-                <div className="flex items-center gap-1">
-                  <Clock size={14} strokeWidth={1.5} />
-                  <span>{quiz.duration / 60} min</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Target size={14} strokeWidth={1.5} />
-                  <span>{quiz.passingScore}%</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <BookOpen size={14} strokeWidth={1.5} />
-                  <span>{quiz.questions?.length || 0} questions</span>
-                </div>
-                {quiz.specialty && (
-                  <span className="text-primary-600">
-                    {quiz.specialty}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={() => onEdit(quiz)}
-                className="text-sm text-primary-600 hover:text-primary-700"
-                title="Modifier"
-              >
-                <Edit2 size={14} strokeWidth={1.5} />
-              </button>
-              <button
-                onClick={() => onDelete(quiz._id)}
-                className="text-sm text-gray-400 hover:text-red-600"
-                title="Supprimer"
-              >
-                <Trash2 size={14} strokeWidth={1.5} />
-              </button>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
+          <Inline gap={1}>
+            <IconButton
+              icon={Edit2}
+              variant="primary"
+              onClick={() => onEdit(quiz)}
+              title="Modifier"
+            />
+            <IconButton
+              icon={Trash2}
+              variant="danger-ghost"
+              onClick={() => onDelete(quiz._id)}
+              title="Supprimer"
+            />
+          </Inline>
+        </Flex>
+      )}
+    />
   );
 }
 
-// Question Form Component
-function QuestionForm({ form, setForm, onSave, onCancel, loading, updateChoice, addChoice, removeChoice }) {
+// Question Form Content Component
+function QuestionFormContent({ form, setForm, updateChoice, addChoice, removeChoice }) {
   return (
-    <div className="space-y-5">
-      <div>
-        <label className="block text-sm text-gray-600 mb-1.5">
-          Question *
-        </label>
-        <textarea
+    <Stack gap={5}>
+      <FormField label="Question" required>
+        <Textarea
           value={form.text}
           onChange={(e) => setForm({ ...form, text: e.target.value })}
-          className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-          rows="2"
+          rows={2}
           placeholder="Quelle est la question ?"
         />
-      </div>
+      </FormField>
 
-      <div className="grid grid-cols-3 gap-4">
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Type *
-          </label>
-          <select
+      <ContentGrid columns={3}>
+        <FormField label="Type" required>
+          <Select
+            fullWidth
             value={form.type}
             onChange={(e) => setForm({ ...form, type: e.target.value })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
           >
             <option value="single-choice">Choix unique</option>
             <option value="multiple-choice">Choix multiples</option>
             <option value="true-false">Vrai/Faux</option>
-          </select>
-        </div>
+          </Select>
+        </FormField>
 
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Categorie
-          </label>
-          <input
-            type="text"
+        <FormField label="Categorie">
+          <Input
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             placeholder="Ex: Mathematiques"
           />
-        </div>
+        </FormField>
 
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Difficulte *
-          </label>
-          <select
+        <FormField label="Difficulte" required>
+          <Select
+            fullWidth
             value={form.difficulty}
             onChange={(e) => setForm({ ...form, difficulty: e.target.value })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
           >
             <option value="easy">Facile</option>
             <option value="medium">Moyen</option>
             <option value="hard">Difficile</option>
-          </select>
-        </div>
-      </div>
+          </Select>
+        </FormField>
+      </ContentGrid>
 
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center justify-between mb-3">
-          <label className="block text-sm text-gray-600">
-            Choix de reponses *
-          </label>
-          <button
-            onClick={addChoice}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
+      <PageSection bordered>
+        <Flex justify="between" className="mb-3">
+          <Title>Choix de reponses</Title>
+          <Button variant="ghost" size="sm" onClick={addChoice}>
             + Ajouter
-          </button>
-        </div>
+          </Button>
+        </Flex>
 
-        <div className="space-y-2">
+        <Stack gap={2}>
           {form.choices.map((choice, index) => (
-            <div key={index} className="flex items-center gap-3">
+            <Inline key={index} gap={3}>
               <input
                 type="checkbox"
                 checked={choice.isCorrect}
@@ -918,401 +822,297 @@ function QuestionForm({ form, setForm, onSave, onCancel, loading, updateChoice, 
                 className="rounded text-primary-500 focus:ring-primary-500"
                 title="Reponse correcte"
               />
-              <input
-                type="text"
+              <Input
                 value={choice.text}
                 onChange={(e) => updateChoice(index, 'text', e.target.value)}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg flex-1 border-0 focus:ring-1 focus:ring-primary-500"
                 placeholder={`Choix ${String.fromCharCode(65 + index)}`}
+                className="flex-1"
               />
               {form.choices.length > 2 && (
-                <button
+                <IconButton
+                  icon={Trash2}
+                  variant="danger-ghost"
                   onClick={() => removeChoice(index)}
-                  className="text-gray-400 hover:text-red-600"
-                >
-                  <Trash2 size={14} strokeWidth={1.5} />
-                </button>
+                />
               )}
-            </div>
+            </Inline>
           ))}
-        </div>
-        <p className="text-xs text-gray-500 mt-2">
-          Cochez les bonnes reponses.
-        </p>
-      </div>
+        </Stack>
+        <Muted className="mt-2 block">Cochez les bonnes reponses.</Muted>
+      </PageSection>
 
-      <div>
-        <label className="block text-sm text-gray-600 mb-1.5">
-          Explication
-        </label>
-        <textarea
+      <FormField label="Explication">
+        <Textarea
           value={form.explanation}
           onChange={(e) => setForm({ ...form, explanation: e.target.value })}
-          className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-          rows="2"
+          rows={2}
           placeholder="Explication..."
         />
-      </div>
-
-      <div className="flex gap-3 justify-end pt-4 border-t border-gray-100">
-        <button
-          onClick={onCancel}
-          className="text-sm text-gray-600 hover:text-gray-700"
-        >
-          Annuler
-        </button>
-        <button
-          onClick={onSave}
-          disabled={loading || !form.text || form.choices.filter(c => c.text).length < 2}
-          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5 disabled:opacity-50"
-        >
-          <Save size={14} strokeWidth={1.5} />
-          {loading ? 'Enregistrement...' : 'Enregistrer'}
-        </button>
-      </div>
-    </div>
+      </FormField>
+    </Stack>
   );
 }
 
 // Question Filters Component
 function QuestionFilters({ filters, setFilters, onApply, onExport }) {
   return (
-    <div className="py-4 border-b border-gray-100 space-y-4">
-      <div className="grid grid-cols-4 gap-4">
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Recherche
-          </label>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-            <input
-              type="text"
-              value={filters.search}
-              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full pl-9 border-0 focus:ring-1 focus:ring-primary-500"
-              placeholder="Rechercher..."
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Categorie
-          </label>
-          <input
-            type="text"
-            value={filters.category}
-            onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-            placeholder="Toutes"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Difficulte
-          </label>
-          <select
-            value={filters.difficulty}
-            onChange={(e) => setFilters({ ...filters, difficulty: e.target.value })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-          >
-            <option value="">Toutes</option>
-            <option value="easy">Facile</option>
-            <option value="medium">Moyen</option>
-            <option value="hard">Difficile</option>
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm text-gray-600 mb-1.5">
-            Type
-          </label>
-          <select
-            value={filters.type}
-            onChange={(e) => setFilters({ ...filters, type: e.target.value })}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-          >
-            <option value="">Tous</option>
-            <option value="single-choice">Choix unique</option>
-            <option value="multiple-choice">Choix multiples</option>
-            <option value="true-false">Vrai/Faux</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="flex justify-end gap-3">
-        <button
-          onClick={onExport}
-          className="text-sm text-gray-600 hover:text-gray-700 flex items-center gap-1.5"
-        >
-          <Download size={14} strokeWidth={1.5} />
-          Exporter
-        </button>
-        <button
-          onClick={onApply}
-          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
-        >
-          <Filter size={14} strokeWidth={1.5} />
-          Appliquer
-        </button>
-      </div>
-    </div>
+    <FilterBar
+      search={filters.search}
+      onSearchChange={(value) => setFilters({ ...filters, search: value })}
+      searchPlaceholder="Rechercher..."
+      actions={
+        <Inline gap={2}>
+          <Button variant="secondary" icon={Download} onClick={onExport}>
+            Exporter
+          </Button>
+          <Button icon={BookOpen} onClick={onApply}>
+            Appliquer
+          </Button>
+        </Inline>
+      }
+    >
+      <Input
+        value={filters.category}
+        onChange={(e) => setFilters({ ...filters, category: e.target.value })}
+        placeholder="Categorie"
+        className="w-40"
+      />
+      <FilterSelect
+        value={filters.difficulty}
+        onChange={(value) => setFilters({ ...filters, difficulty: value })}
+        placeholder="Difficulte"
+        options={[
+          { value: 'easy', label: 'Facile' },
+          { value: 'medium', label: 'Moyen' },
+          { value: 'hard', label: 'Difficile' }
+        ]}
+      />
+      <FilterSelect
+        value={filters.type}
+        onChange={(value) => setFilters({ ...filters, type: value })}
+        placeholder="Type"
+        options={[
+          { value: 'single-choice', label: 'Choix unique' },
+          { value: 'multiple-choice', label: 'Choix multiples' },
+          { value: 'true-false', label: 'Vrai/Faux' }
+        ]}
+      />
+    </FilterBar>
   );
 }
 
 // Question List Component
 function QuestionList({ questions, onEdit, onDelete }) {
-  const getDifficultyStyle = (difficulty) => {
+  const getDifficultyVariant = (difficulty) => {
     switch (difficulty) {
-      case 'easy': return 'text-emerald-600';
-      case 'medium': return 'text-amber-600';
-      case 'hard': return 'text-red-600';
-      default: return 'text-gray-500';
+      case 'easy': return 'success';
+      case 'medium': return 'warning';
+      case 'hard': return 'error';
+      default: return 'default';
     }
   };
 
   if (questions.length === 0) {
     return (
-      <div className="text-center py-12">
-        <BookOpen className="mx-auto text-gray-300" size={32} strokeWidth={1.5} />
-        <p className="text-gray-500 text-sm mt-3">Aucune question</p>
-      </div>
+      <EmptyState
+        icon={BookOpen}
+        title="Aucune question"
+        description="Ajoutez votre premiere question"
+      />
     );
   }
 
   return (
-    <div>
-      {questions.map(question => (
-        <div key={question._id} className="py-4 border-b border-gray-100 last:border-0">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <p className="text-sm text-gray-900 mb-2">{question.text}</p>
+    <DataList
+      data={questions}
+      pageSize={10}
+      emptyMessage="Aucune question"
+      emptyIcon={BookOpen}
+      renderItem={(question) => (
+        <Flex key={question._id} align="start" justify="between" className="py-4 px-4">
+          <Stack gap={2} className="flex-1">
+            <span className="text-sm text-gray-900">{question.text}</span>
 
-              <div className="flex flex-wrap gap-2 mb-2">
-                {question.choices?.map((choice, idx) => (
-                  <span
-                    key={idx}
-                    className={`text-xs ${
-                      choice.isCorrect
-                        ? 'text-emerald-600'
-                        : 'text-gray-500'
-                    }`}
-                  >
-                    {String.fromCharCode(65 + idx)}: {choice.text}
-                  </span>
-                ))}
-              </div>
+            <Inline gap={2} wrap>
+              {question.choices?.map((choice, idx) => (
+                <Badge
+                  key={idx}
+                  variant={choice.isCorrect ? 'success' : 'default'}
+                  size="sm"
+                >
+                  {String.fromCharCode(65 + idx)}: {choice.text}
+                </Badge>
+              ))}
+            </Inline>
 
-              <div className="flex gap-3 text-xs">
-                {question.category && (
-                  <span className="text-primary-600">
-                    {question.category}
-                  </span>
-                )}
-                <span className={getDifficultyStyle(question.difficulty)}>
-                  {question.difficulty}
-                </span>
-                <span className="text-gray-500">
-                  {question.type}
-                </span>
-              </div>
-            </div>
+            <Inline gap={3}>
+              {question.category && (
+                <Badge variant="info">{question.category}</Badge>
+              )}
+              <Badge variant={getDifficultyVariant(question.difficulty)}>
+                {question.difficulty}
+              </Badge>
+              <Muted>{question.type}</Muted>
+            </Inline>
+          </Stack>
 
-            <div className="flex gap-2">
-              <button
-                onClick={() => onEdit(question)}
-                className="text-sm text-primary-600 hover:text-primary-700"
-                title="Modifier"
-              >
-                <Edit2 size={14} strokeWidth={1.5} />
-              </button>
-              <button
-                onClick={() => onDelete(question._id)}
-                className="text-sm text-gray-400 hover:text-red-600"
-                title="Supprimer"
-              >
-                <Trash2 size={14} strokeWidth={1.5} />
-              </button>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
+          <Inline gap={1}>
+            <IconButton
+              icon={Edit2}
+              variant="primary"
+              onClick={() => onEdit(question)}
+              title="Modifier"
+            />
+            <IconButton
+              icon={Trash2}
+              variant="danger-ghost"
+              onClick={() => onDelete(question._id)}
+              title="Supprimer"
+            />
+          </Inline>
+        </Flex>
+      )}
+    />
   );
 }
 
 // CSV Import/Export Component
-function CSVImportExport({ csvContent, setCsvContent, importPreview, onUpload, onImport, onExport, loading }) {
+function CSVImportExport({ setCsvContent, importPreview, onUpload, onImport, onExport, loading }) {
   return (
-    <div className="space-y-5">
-      <div className="py-4 border-b border-gray-100">
-        <p className="text-sm text-gray-600 mb-2">Format CSV</p>
-        <code className="block text-xs bg-gray-50 p-3 rounded-lg text-gray-700 overflow-x-auto font-mono">
-          Question,ChoiceA,ChoiceB,ChoiceC,ChoiceD,Correct,Category,Difficulty,Explanation
-        </code>
-        <p className="text-xs text-gray-500 mt-2">
+    <Stack gap={5}>
+      <PageSection bordered>
+        <Title className="mb-2">Format CSV</Title>
+        <Card bordered className="bg-gray-50">
+          <code className="text-xs text-gray-700 font-mono block p-3">
+            Question,ChoiceA,ChoiceB,ChoiceC,ChoiceD,Correct,Category,Difficulty,Explanation
+          </code>
+        </Card>
+        <Muted className="mt-2 block">
           Correct: A, AB, BCD | Difficulty: easy, medium, hard
-        </p>
-      </div>
+        </Muted>
+      </PageSection>
 
-      {/* Upload Section */}
-      <div className="py-4 border-b border-gray-100">
-        <p className="text-sm text-gray-600 mb-3">Importer</p>
-        <div className="border border-gray-100 rounded-lg p-6 text-center">
-          <Upload className="mx-auto text-gray-300 mb-3" size={24} strokeWidth={1.5} />
-          <input
-            type="file"
-            accept=".csv"
-            onChange={onUpload}
-            className="hidden"
-            id="csv-upload"
-          />
-          <label
-            htmlFor="csv-upload"
-            className="text-sm text-primary-600 hover:text-primary-700 cursor-pointer flex items-center justify-center gap-1.5"
-          >
-            <Upload size={14} strokeWidth={1.5} />
-            Selectionner un fichier
-          </label>
-        </div>
-      </div>
+      <PageSection bordered>
+        <Title className="mb-3">Importer</Title>
+        <Card bordered className="p-6">
+          <Center className="flex-col gap-3">
+            <Upload className="text-gray-300" size={24} strokeWidth={1.5} />
+            <input
+              type="file"
+              accept=".csv"
+              onChange={onUpload}
+              className="hidden"
+              id="csv-upload"
+            />
+            <label htmlFor="csv-upload">
+              <Button as="span" variant="secondary" icon={Upload} className="cursor-pointer">
+                Selectionner un fichier
+              </Button>
+            </label>
+          </Center>
+        </Card>
+      </PageSection>
 
-      {/* Preview */}
       {importPreview && (
-        <div className="py-4 border-b border-gray-100">
-          <p className="text-sm text-gray-600 mb-3">Apercu</p>
-          <div className="border border-gray-100 rounded-lg overflow-hidden">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-100">
-                  <th className="px-4 py-3 text-left text-xs text-gray-500 font-normal">Question</th>
-                  <th className="px-4 py-3 text-left text-xs text-gray-500 font-normal">Choix A</th>
-                  <th className="px-4 py-3 text-left text-xs text-gray-500 font-normal">Choix B</th>
-                  <th className="px-4 py-3 text-left text-xs text-gray-500 font-normal">Correct</th>
-                </tr>
-              </thead>
-              <tbody>
-                {importPreview.slice(1).map((row, idx) => (
-                  <tr key={idx} className="border-b border-gray-100 last:border-0">
-                    <td className="px-4 py-3 text-sm text-gray-900">{row.question}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{row.choiceA}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{row.choiceB}</td>
-                    <td className="px-4 py-3 text-xs text-emerald-600">
-                      {row.correct}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <PageSection bordered>
+          <Title className="mb-3">Apercu</Title>
+          <Card bordered className="overflow-hidden">
+            <DataList
+              data={importPreview.slice(1)}
+              pageSize={5}
+              renderItem={(row, idx) => (
+                <Flex key={idx} className="py-2 px-4">
+                  <Grid columns={4} className="w-full">
+                    <span className="text-sm text-gray-900 truncate">{row.question}</span>
+                    <span className="text-sm text-gray-600">{row.choiceA}</span>
+                    <span className="text-sm text-gray-600">{row.choiceB}</span>
+                    <Badge variant="success">{row.correct}</Badge>
+                  </Grid>
+                </Flex>
+              )}
+            />
+          </Card>
 
-          <div className="flex gap-3 justify-end mt-4">
-            <button
-              onClick={() => {
-                setCsvContent('');
-              }}
-              className="text-sm text-gray-600 hover:text-gray-700"
-            >
+          <ActionBar className="mt-4">
+            <Button variant="secondary" onClick={() => setCsvContent('')}>
               Annuler
-            </button>
-            <button
-              onClick={onImport}
-              disabled={loading}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5 disabled:opacity-50"
-            >
-              <Upload size={14} strokeWidth={1.5} />
-              {loading ? 'Import...' : 'Importer'}
-            </button>
-          </div>
-        </div>
+            </Button>
+            <Button icon={Upload} loading={loading} onClick={onImport}>
+              Importer
+            </Button>
+          </ActionBar>
+        </PageSection>
       )}
 
-      {/* Export Section */}
-      <div>
-        <p className="text-sm text-gray-600 mb-2">Exporter</p>
-        <p className="text-xs text-gray-500 mb-3">
+      <PageSection>
+        <Title className="mb-2">Exporter</Title>
+        <Muted className="block mb-3">
           Telecharger les questions au format CSV.
-        </p>
-        <button
-          onClick={onExport}
-          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
-        >
-          <Download size={14} strokeWidth={1.5} />
+        </Muted>
+        <Button variant="secondary" icon={Download} onClick={onExport}>
           Telecharger CSV
-        </button>
-      </div>
-    </div>
+        </Button>
+      </PageSection>
+    </Stack>
   );
 }
 
 // Stats View Component
 function StatsView({ quizzes }) {
+  const publishedCount = quizzes.filter(q => q.status === 'published').length;
+  const draftCount = quizzes.filter(q => q.status === 'draft').length;
+
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-3 gap-4">
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-1">
-            <ClipboardList size={14} strokeWidth={1.5} className="text-primary-500" />
-            <span className="text-xs text-gray-500">Total</span>
-          </div>
-          <p className="text-2xl font-semibold text-gray-900">{quizzes.length}</p>
-        </div>
+    <Stack gap={5}>
+      <StatsGrid columns={3}>
+        <StatCard
+          icon={ClipboardList}
+          label="Total"
+          value={quizzes.length}
+          color="primary"
+        />
+        <StatCard
+          icon={CheckCircle}
+          label="Publies"
+          value={publishedCount}
+          color="green"
+        />
+        <StatCard
+          icon={FileText}
+          label="Brouillons"
+          value={draftCount}
+          color="orange"
+        />
+      </StatsGrid>
 
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-1">
-            <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-500" />
-            <span className="text-xs text-gray-500">Publies</span>
-          </div>
-          <p className="text-2xl font-semibold text-gray-900">
-            {quizzes.filter(q => q.status === 'published').length}
-          </p>
-        </div>
-
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-1">
-            <FileText size={14} strokeWidth={1.5} className="text-amber-500" />
-            <span className="text-xs text-gray-500">Brouillons</span>
-          </div>
-          <p className="text-2xl font-semibold text-gray-900">
-            {quizzes.filter(q => q.status === 'draft').length}
-          </p>
-        </div>
-      </div>
-
-      <div className="py-4 border-b border-gray-100">
-        <p className="text-sm text-gray-600 mb-4">Quiz par type</p>
-        <div className="space-y-3">
+      <PageSection bordered>
+        <Title className="mb-4">Quiz par type</Title>
+        <Stack gap={3}>
           {['admission', 'technical', 'language', 'other'].map(type => {
             const count = quizzes.filter(q => q.type === type).length;
             const percentage = quizzes.length > 0 ? (count / quizzes.length) * 100 : 0;
 
             return (
-              <div key={type}>
-                <div className="flex items-center justify-between mb-1">
+              <Stack key={type} gap={1}>
+                <Flex justify="between">
                   <span className="text-sm text-gray-700 capitalize">{type}</span>
-                  <span className="text-xs text-gray-500">{count}</span>
-                </div>
-                <div className="w-full bg-gray-100 rounded h-1.5">
-                  <div
-                    className="bg-primary-500 h-1.5 rounded transition-all"
-                    style={{ width: `${percentage}%` }}
-                  />
-                </div>
-              </div>
+                  <Muted>{count}</Muted>
+                </Flex>
+                <ProgressBar value={percentage} color="primary" />
+              </Stack>
             );
           })}
-        </div>
-      </div>
+        </Stack>
+      </PageSection>
 
-      <div className="py-4">
-        <div className="flex items-start gap-2">
+      <PageSection>
+        <Inline gap={2}>
           <BarChart3 className="text-gray-400 flex-shrink-0" size={14} strokeWidth={1.5} />
-          <p className="text-sm text-gray-500">
+          <Muted>
             Statistiques de resultats disponibles apres les premiers tests.
-          </p>
-        </div>
-      </div>
-    </div>
+          </Muted>
+        </Inline>
+      </PageSection>
+    </Stack>
   );
 }

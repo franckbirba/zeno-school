@@ -14,7 +14,31 @@ import {
   FileCheck,
   FileX,
 } from 'lucide-react';
-import { StatCard, Badge, Button, Alert, Card, CardHeader, CardTitle, CardContent, Input } from './ui';
+import {
+  StatCard,
+  Badge,
+  Button,
+  Alert,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardFooter,
+  Input,
+  FormField,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  DataList,
+  SectionHeader,
+  LabelValue,
+  ContentGrid,
+  Title,
+  Muted,
+  Description,
+  Spacer,
+} from './ui';
 
 const PAYMENT_STATUS_CONFIG = {
   completed: { label: 'Paye', variant: 'success', icon: CheckCircle },
@@ -88,10 +112,270 @@ export default function PaymentTracker({
     return new Intl.NumberFormat('fr-FR').format(amount) + ' CFA';
   };
 
+  const renderPaymentItem = (payment, index) => {
+    const statusConfig = PAYMENT_STATUS_CONFIG[payment.status];
+    const StatusIcon = statusConfig.icon;
+    const timeRemaining = calculateTimeRemaining(payment.dueDate);
+
+    return (
+      <Card key={payment.id} hover className="p-6">
+        <Stack gap={3}>
+          {/* Header row */}
+          <Flex justify="between" align="start">
+            <Stack gap={1}>
+              <Inline gap={2}>
+                <Title>{payment.candidateName}</Title>
+                <Badge variant={statusConfig.variant} size="lg">
+                  <StatusIcon size={12} strokeWidth={1.75} className="mr-1" />
+                  {statusConfig.label}
+                </Badge>
+                {payment.urgent && (
+                  <Badge variant="error" size="lg">URGENT</Badge>
+                )}
+              </Inline>
+              <Description>{payment.program}</Description>
+            </Stack>
+
+            <Stack gap={1} className="text-right">
+              <Title className="text-lg font-bold">
+                {payment.status === 'partial' && payment.amountPaid ? (
+                  <>
+                    {formatAmount(payment.amountPaid)} <Muted>/ {formatAmount(payment.amount)}</Muted>
+                  </>
+                ) : (
+                  formatAmount(payment.amount)
+                )}
+              </Title>
+              <Inline gap={1} className={timeRemaining.color}>
+                <Clock size={14} strokeWidth={1.75} />
+                <Muted className={timeRemaining.color}>{timeRemaining.text}</Muted>
+              </Inline>
+            </Stack>
+          </Flex>
+
+          {/* Details grid */}
+          <ContentGrid columns={4}>
+            <LabelValue
+              label="Date limite"
+              value={new Date(payment.dueDate).toLocaleDateString('fr-FR')}
+            />
+
+            {payment.paidAt && (
+              <LabelValue
+                label="Paye le"
+                value={new Date(payment.paidAt).toLocaleDateString('fr-FR')}
+              />
+            )}
+
+            {payment.paymentMethod && (
+              <LabelValue
+                label="Methode"
+                value={
+                  payment.paymentMethod === 'mobile_money' ? 'Mobile Money' :
+                  payment.paymentMethod === 'bank_transfer' ? 'Virement' :
+                  payment.paymentMethod === 'cash' ? 'Especes' :
+                  payment.paymentMethod === 'card' ? 'Carte' : ''
+                }
+              />
+            )}
+
+            {payment.remindersSent > 0 && (
+              <LabelValue
+                label="Relances"
+                value={`${payment.remindersSent} envoyee${payment.remindersSent > 1 ? 's' : ''}`}
+              />
+            )}
+          </ContentGrid>
+
+          {/* Notes */}
+          {payment.notes && (
+            <Card bordered className="bg-gray-100">
+              <Description>{payment.notes}</Description>
+            </Card>
+          )}
+
+          {/* Payment Proof Display */}
+          {payment.paymentProof && (
+            <Card bordered className="bg-primary-500/10 p-4">
+              <Stack gap={2}>
+                <Flex justify="between" align="center">
+                  <Inline gap={2} className="text-primary-700">
+                    <FileCheck size={16} strokeWidth={1.75} />
+                    <Title className="text-primary-700">Preuve de paiement</Title>
+                  </Inline>
+                  {payment.accountingValidation && (
+                    <Badge
+                      variant={
+                        payment.accountingValidation.status === 'validated' ? 'success' :
+                        payment.accountingValidation.status === 'rejected' ? 'error' :
+                        'warning'
+                      }
+                      size="lg"
+                    >
+                      {payment.accountingValidation.status === 'validated' && 'Valide'}
+                      {payment.accountingValidation.status === 'rejected' && 'Rejete'}
+                      {payment.accountingValidation.status === 'pending' && 'En attente'}
+                    </Badge>
+                  )}
+                </Flex>
+                <Description className="text-primary-700">
+                  {payment.paymentProof.fileName}
+                </Description>
+                {payment.accountingValidation?.validatorName && (
+                  <Muted className="text-primary-600">
+                    {payment.accountingValidation.status === 'validated' ? 'Valide' : 'Rejete'} par {payment.accountingValidation.validatorName}
+                  </Muted>
+                )}
+                {payment.accountingValidation?.rejectionReason && (
+                  <Card bordered className="bg-red-500/10 p-2">
+                    <Description className="text-red-700">
+                      <strong>Raison du rejet :</strong> {payment.accountingValidation.rejectionReason}
+                    </Description>
+                  </Card>
+                )}
+                {payment.directToAccounting && (
+                  <Card bordered className="bg-amber-500/10 p-2">
+                    <Description className="text-amber-700">
+                      Paiement recu directement par la comptabilite
+                    </Description>
+                  </Card>
+                )}
+              </Stack>
+            </Card>
+          )}
+
+          {/* Actions */}
+          <Inline gap={2} className="flex-wrap">
+            {/* Admissions actions (reminders) */}
+            {payment.status !== 'completed' && payment.status !== 'pending_validation' && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={Mail}
+                  onClick={() => onSendReminder(payment, 'email')}
+                  className="bg-primary-500/10 text-primary-600 hover:bg-primary-500/20"
+                >
+                  Email
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={MessageSquare}
+                  onClick={() => onSendReminder(payment, 'whatsapp')}
+                  className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
+                >
+                  WhatsApp
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={Phone}
+                  onClick={() => onSendReminder(payment, 'phone')}
+                  className="bg-violet-500/10 text-violet-600 hover:bg-violet-500/20"
+                >
+                  Appeler
+                </Button>
+              </>
+            )}
+
+            {/* Upload proof button */}
+            {payment.status === 'pending' && !payment.paymentProof && onUploadProof && (
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={Upload}
+                onClick={() => onUploadProof(payment)}
+                className="bg-primary-500/10 text-primary-600 hover:bg-primary-500/20"
+              >
+                Uploader preuve
+              </Button>
+            )}
+
+            {/* Accounting validation buttons */}
+            {payment.status === 'pending_validation' && (userRole === 'accounting' || userRole === 'admin') && (
+              <>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={CheckCircle}
+                  onClick={() => onValidatePayment(payment)}
+                >
+                  Valider
+                </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  icon={FileX}
+                  onClick={() => onRejectProof(payment)}
+                >
+                  Rejeter
+                </Button>
+              </>
+            )}
+
+            {/* Record manual payment (no proof) */}
+            {payment.status !== 'completed' && payment.status !== 'pending_validation' && onRecordPayment && (
+              <>
+                <Spacer />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={DollarSign}
+                  onClick={() => onRecordPayment(payment)}
+                  className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
+                >
+                  Enregistrer paiement
+                </Button>
+              </>
+            )}
+
+            {/* View receipt or send confirmation */}
+            {payment.status === 'completed' && (
+              <>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={Eye}
+                  onClick={() => setSelectedPayment(payment)}
+                >
+                  Voir recu
+                </Button>
+                {!payment.parentConfirmationSent && onSendParentConfirmation && (
+                  <>
+                    <Spacer />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={Mail}
+                      onClick={() => onSendParentConfirmation(payment)}
+                      className="bg-primary-500/10 text-primary-600 hover:bg-primary-500/20"
+                    >
+                      Confirmer aux parents
+                    </Button>
+                  </>
+                )}
+                {payment.parentConfirmationSent && (
+                  <>
+                    <Spacer />
+                    <Inline gap={1} className="text-emerald-600">
+                      <CheckCircle size={14} strokeWidth={1.75} />
+                      <Muted className="text-emerald-600">Confirmation envoyee</Muted>
+                    </Inline>
+                  </>
+                )}
+              </>
+            )}
+          </Inline>
+        </Stack>
+      </Card>
+    );
+  };
+
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
+      <Grid columns={6} gap={4}>
         <StatCard
           icon={DollarSign}
           label="Total"
@@ -130,329 +414,98 @@ export default function PaymentTracker({
           value={stats.partial}
           color="orange"
         />
-      </div>
+      </Grid>
 
       {/* Alertes critiques */}
       {alerts && alerts.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-gray-900">Alertes actives ({alerts.length})</h3>
+        <Stack gap={3}>
+          <Title>Alertes actives ({alerts.length})</Title>
           {alerts.map(alert => (
             <Alert
               key={alert.id}
               variant={ALERT_VARIANT_MAP[alert.severity] || 'info'}
               title={alert.candidateName}
             >
-              <p>{alert.message}</p>
+              <Description>{alert.message}</Description>
               {alert.actionRequired && (
-                <p className="mt-2">
+                <Description className="mt-2">
                   <strong>Action requise :</strong> {alert.actionRequired}
-                </p>
+                </Description>
               )}
             </Alert>
           ))}
-        </div>
+        </Stack>
       )}
 
       {/* Configuration des deadlines */}
-      <Card>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Configuration des delais</h3>
-          <button
-            onClick={() => setShowDeadlineConfig(!showDeadlineConfig)}
-            className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-          >
-            {showDeadlineConfig ? 'Masquer' : 'Modifier'}
-          </button>
-        </div>
+      <Card bordered className="p-6">
+        <CardHeader>
+          <Flex justify="between" align="center">
+            <CardTitle>Configuration des delais</CardTitle>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowDeadlineConfig(!showDeadlineConfig)}
+            >
+              {showDeadlineConfig ? 'Masquer' : 'Modifier'}
+            </Button>
+          </Flex>
+        </CardHeader>
 
-        {showDeadlineConfig && deadlines && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {Object.entries(deadlines.default).map(([key, value]) => (
-              <div key={key} className="bg-white rounded-xl p-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  {key === 'formCompletion' && 'Remplir formulaire'}
-                  {key === 'firstPayment' && 'Paiement 1ere tranche'}
-                  {key === 'documentUpload' && 'Upload documents'}
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    defaultValue={value}
-                    className="w-20 bg-gray-50 rounded-xl border-0 px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500"
-                  />
-                  <span className="text-sm text-gray-500">
-                    {key === 'formCompletion' ? 'heures' : 'jours'}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        <CardContent>
+          {showDeadlineConfig && deadlines && (
+            <Grid columns={3} gap={4}>
+              {Object.entries(deadlines.default).map(([key, value]) => (
+                <Card key={key} bordered className="bg-white p-4">
+                  <FormField
+                    label={
+                      key === 'formCompletion' ? 'Remplir formulaire' :
+                      key === 'firstPayment' ? 'Paiement 1ere tranche' :
+                      key === 'documentUpload' ? 'Upload documents' : key
+                    }
+                  >
+                    <Inline gap={2}>
+                      <Input
+                        type="number"
+                        defaultValue={value}
+                        className="w-20"
+                      />
+                      <Muted>
+                        {key === 'formCompletion' ? 'heures' : 'jours'}
+                      </Muted>
+                    </Inline>
+                  </FormField>
+                </Card>
+              ))}
+            </Grid>
+          )}
 
-        {!showDeadlineConfig && deadlines && (
-          <div className="text-sm text-gray-500 space-y-1">
-            <div>Formulaire : <span className="font-medium text-gray-900">{deadlines.default.formCompletion}h</span></div>
-            <div>Paiement 1ere tranche : <span className="font-medium text-gray-900">{deadlines.default.firstPayment} jours</span></div>
-            <div>Upload documents : <span className="font-medium text-gray-900">{deadlines.default.documentUpload} jours</span></div>
-          </div>
-        )}
+          {!showDeadlineConfig && deadlines && (
+            <Stack gap={1}>
+              <LabelValue label="Formulaire" value={`${deadlines.default.formCompletion}h`} horizontal />
+              <LabelValue label="Paiement 1ere tranche" value={`${deadlines.default.firstPayment} jours`} horizontal />
+              <LabelValue label="Upload documents" value={`${deadlines.default.documentUpload} jours`} horizontal />
+            </Stack>
+          )}
+        </CardContent>
       </Card>
 
       {/* Liste des paiements */}
-      <Card className="p-0">
-        <div className="p-6 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">Suivi des paiements (1ere tranche)</h3>
-        </div>
-
-        <div className="divide-y divide-gray-100">
-          {payments.map(payment => {
-            const statusConfig = PAYMENT_STATUS_CONFIG[payment.status];
-            const StatusIcon = statusConfig.icon;
-            const timeRemaining = calculateTimeRemaining(payment.dueDate);
-
-            return (
-              <div key={payment.id} className="p-6 hover:bg-gray-100/50 transition-colors">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-semibold text-gray-900">{payment.candidateName}</h4>
-                      <Badge variant={statusConfig.variant} size="lg">
-                        <StatusIcon size={12} strokeWidth={1.75} className="mr-1" />
-                        {statusConfig.label}
-                      </Badge>
-                      {payment.urgent && (
-                        <Badge variant="error" size="lg">URGENT</Badge>
-                      )}
-                    </div>
-                    <p className="text-sm text-gray-500">{payment.program}</p>
-                  </div>
-
-                  <div className="text-right">
-                    <div className="text-lg font-bold text-gray-900">
-                      {payment.status === 'partial' && payment.amountPaid ? (
-                        <span>
-                          {formatAmount(payment.amountPaid)} <span className="text-sm text-gray-500">/ {formatAmount(payment.amount)}</span>
-                        </span>
-                      ) : (
-                        formatAmount(payment.amount)
-                      )}
-                    </div>
-                    <div className={`text-sm flex items-center justify-end gap-1 ${timeRemaining.color}`}>
-                      <Clock size={14} strokeWidth={1.75} />
-                      {timeRemaining.text}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Details du paiement */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3 text-sm">
-                  <div>
-                    <span className="text-gray-500">Date limite</span>
-                    <div className="font-medium text-gray-900">
-                      {new Date(payment.dueDate).toLocaleDateString('fr-FR')}
-                    </div>
-                  </div>
-
-                  {payment.paidAt && (
-                    <div>
-                      <span className="text-gray-500">Paye le</span>
-                      <div className="font-medium text-gray-900">
-                        {new Date(payment.paidAt).toLocaleDateString('fr-FR')}
-                      </div>
-                    </div>
-                  )}
-
-                  {payment.paymentMethod && (
-                    <div>
-                      <span className="text-gray-500">Methode</span>
-                      <div className="font-medium text-gray-900">
-                        {payment.paymentMethod === 'mobile_money' && 'Mobile Money'}
-                        {payment.paymentMethod === 'bank_transfer' && 'Virement'}
-                        {payment.paymentMethod === 'cash' && 'Especes'}
-                        {payment.paymentMethod === 'card' && 'Carte'}
-                      </div>
-                    </div>
-                  )}
-
-                  {payment.remindersSent > 0 && (
-                    <div>
-                      <span className="text-gray-500">Relances</span>
-                      <div className="font-medium text-gray-900">
-                        {payment.remindersSent} envoyee{payment.remindersSent > 1 ? 's' : ''}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {payment.notes && (
-                  <div className="bg-gray-100 rounded-xl p-3 mb-3 text-sm text-gray-700">
-                    {payment.notes}
-                  </div>
-                )}
-
-                {/* Payment Proof Display */}
-                {payment.paymentProof && (
-                  <div className="bg-primary-500/10 rounded-xl p-4 mb-3">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2 text-sm font-medium text-primary-700">
-                        <FileCheck size={16} strokeWidth={1.75} />
-                        Preuve de paiement
-                      </div>
-                      {payment.accountingValidation && (
-                        <Badge
-                          variant={
-                            payment.accountingValidation.status === 'validated' ? 'success' :
-                            payment.accountingValidation.status === 'rejected' ? 'error' :
-                            'warning'
-                          }
-                          size="lg"
-                        >
-                          {payment.accountingValidation.status === 'validated' && 'Valide'}
-                          {payment.accountingValidation.status === 'rejected' && 'Rejete'}
-                          {payment.accountingValidation.status === 'pending' && 'En attente'}
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="text-sm text-primary-700">
-                      {payment.paymentProof.fileName}
-                    </div>
-                    {payment.accountingValidation?.validatorName && (
-                      <div className="text-xs text-primary-600 mt-1">
-                        {payment.accountingValidation.status === 'validated' ? 'Valide' : 'Rejete'} par {payment.accountingValidation.validatorName}
-                      </div>
-                    )}
-                    {payment.accountingValidation?.rejectionReason && (
-                      <div className="text-xs text-red-700 mt-2 p-2 bg-red-500/10 rounded-lg">
-                        <strong>Raison du rejet :</strong> {payment.accountingValidation.rejectionReason}
-                      </div>
-                    )}
-                    {payment.directToAccounting && (
-                      <div className="text-xs text-amber-700 mt-2 p-2 bg-amber-500/10 rounded-lg">
-                        Paiement recu directement par la comptabilite
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Actions */}
-                <div className="flex items-center gap-2 flex-wrap">
-                  {/* Admissions actions (reminders) */}
-                  {payment.status !== 'completed' && payment.status !== 'pending_validation' && (
-                    <>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        icon={Mail}
-                        onClick={() => onSendReminder(payment, 'email')}
-                        className="bg-primary-500/10 text-primary-600 hover:bg-primary-500/20"
-                      >
-                        Email
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        icon={MessageSquare}
-                        onClick={() => onSendReminder(payment, 'whatsapp')}
-                        className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
-                      >
-                        WhatsApp
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        icon={Phone}
-                        onClick={() => onSendReminder(payment, 'phone')}
-                        className="bg-violet-500/10 text-violet-600 hover:bg-violet-500/20"
-                      >
-                        Appeler
-                      </Button>
-                    </>
-                  )}
-
-                  {/* Upload proof button */}
-                  {payment.status === 'pending' && !payment.paymentProof && onUploadProof && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={Upload}
-                      onClick={() => onUploadProof(payment)}
-                      className="bg-primary-500/10 text-primary-600 hover:bg-primary-500/20"
-                    >
-                      Uploader preuve
-                    </Button>
-                  )}
-
-                  {/* Accounting validation buttons */}
-                  {payment.status === 'pending_validation' && (userRole === 'accounting' || userRole === 'admin') && (
-                    <>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        icon={CheckCircle}
-                        onClick={() => onValidatePayment(payment)}
-                      >
-                        Valider
-                      </Button>
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        icon={FileX}
-                        onClick={() => onRejectProof(payment)}
-                      >
-                        Rejeter
-                      </Button>
-                    </>
-                  )}
-
-                  {/* Record manual payment (no proof) */}
-                  {payment.status !== 'completed' && payment.status !== 'pending_validation' && onRecordPayment && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={DollarSign}
-                      onClick={() => onRecordPayment(payment)}
-                      className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 ml-auto"
-                    >
-                      Enregistrer paiement
-                    </Button>
-                  )}
-
-                  {/* View receipt or send confirmation */}
-                  {payment.status === 'completed' && (
-                    <>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        icon={Eye}
-                        onClick={() => setSelectedPayment(payment)}
-                      >
-                        Voir recu
-                      </Button>
-                      {!payment.parentConfirmationSent && onSendParentConfirmation && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          icon={Mail}
-                          onClick={() => onSendParentConfirmation(payment)}
-                          className="bg-primary-500/10 text-primary-600 hover:bg-primary-500/20 ml-auto"
-                        >
-                          Confirmer aux parents
-                        </Button>
-                      )}
-                      {payment.parentConfirmationSent && (
-                        <span className="text-xs text-emerald-600 ml-auto flex items-center gap-1">
-                          <CheckCircle size={14} strokeWidth={1.75} />
-                          Confirmation envoyee
-                        </span>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      <Card bordered className="p-0">
+        <SectionHeader
+          title="Suivi des paiements (1ere tranche)"
+          className="px-6"
+        />
+        <CardContent className="p-0">
+          <DataList
+            data={payments}
+            renderItem={renderPaymentItem}
+            pageSize={10}
+            emptyMessage="Aucun paiement a afficher"
+            emptyIcon={DollarSign}
+          />
+        </CardContent>
       </Card>
-    </div>
+    </Stack>
   );
 }

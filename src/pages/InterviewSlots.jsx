@@ -1,9 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '../store/authStore';
-import { Calendar, Clock, User, MapPin, Plus, Trash2, Edit, CheckCircle, XCircle, AlertCircle, Video, Download } from 'lucide-react';
+import { Calendar, Clock, User, MapPin, Plus, Trash2, CheckCircle, XCircle, Video } from 'lucide-react';
 import InterviewSlotModal from '../components/InterviewSlotModal';
 import { getApiUrl } from '../config/api.js';
-import { LoadingSpinner } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  StatsGrid,
+  StatCard,
+  FilterBar,
+  FilterSelect,
+  DataTable,
+  Modal,
+  Stack,
+  Inline,
+  ContentGrid,
+  Button,
+  IconButton,
+  Badge,
+  FormField,
+  Input,
+  Select,
+  LoadingSpinner,
+  Center,
+  ActionBar,
+  Text,
+  Caption,
+  Small,
+  Strong,
+} from '../components/ui';
 
 const API_BASE = getApiUrl();
 
@@ -291,8 +316,8 @@ export default function InterviewSlots() {
     const endMinutes = endHour * 60 + endMin;
     const duration = parseInt(formData.duration);
 
-    const slots = Math.floor((endMinutes - startMinutes) / duration);
-    return Math.max(0, slots);
+    const slotsCount = Math.floor((endMinutes - startMinutes) / duration);
+    return Math.max(0, slotsCount);
   };
 
   const filteredSlots = slots.filter(slot => {
@@ -308,303 +333,298 @@ export default function InterviewSlots() {
     completed: slots.filter(s => s.status === 'completed').length,
   };
 
-  return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold text-gray-900 mb-1">Gestion des creneaux d'entretien</h1>
-        <p className="text-gray-500">Creez et gerez les creneaux disponibles pour les entretiens de motivation</p>
-      </div>
+  const statusOptions = [
+    { value: 'all', label: 'Tous les statuts' },
+    { value: 'available', label: 'Disponibles' },
+    { value: 'booked', label: 'Reserves' },
+    { value: 'completed', label: 'Completes' },
+  ];
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-4">
-            <Calendar size={14} strokeWidth={1.5} className="text-primary-600" />
-            <div>
-              <p className="text-sm text-gray-500">Total creneaux</p>
-              <p className="text-2xl font-semibold text-gray-900">{stats.total}</p>
-            </div>
-          </div>
-        </div>
+  const typeOptions = [
+    { value: 'all', label: 'Tous les types' },
+    { value: 'motivation', label: 'Motivation' },
+    { value: 'technical', label: 'Technique' },
+    { value: 'project_defense', label: 'Soutenance' },
+  ];
 
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-4">
-            <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
-            <div>
-              <p className="text-sm text-gray-500">Disponibles</p>
-              <p className="text-2xl font-semibold text-emerald-600">{stats.available}</p>
-            </div>
-          </div>
-        </div>
+  const durationOptions = [
+    { value: 15, label: '15 minutes' },
+    { value: 20, label: '20 minutes' },
+    { value: 30, label: '30 minutes' },
+    { value: 45, label: '45 minutes' },
+    { value: 60, label: '60 minutes' },
+  ];
 
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-4">
-            <User size={14} strokeWidth={1.5} className="text-violet-600" />
-            <div>
-              <p className="text-sm text-gray-500">Reserves</p>
-              <p className="text-2xl font-semibold text-violet-600">{stats.booked}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-4">
-            <CheckCircle size={14} strokeWidth={1.5} className="text-gray-600" />
-            <div>
-              <p className="text-sm text-gray-500">Completes</p>
-              <p className="text-2xl font-semibold text-gray-600">{stats.completed}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Actions */}
-      <div className="bg-gray-50 rounded-2xl p-6 mb-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="input"
-            >
-              <option value="all">Tous les statuts</option>
-              <option value="available">Disponibles</option>
-              <option value="booked">Reserves</option>
-              <option value="completed">Completes</option>
-            </select>
-
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              className="input"
-            >
-              <option value="all">Tous les types</option>
-              <option value="motivation">Motivation</option>
-              <option value="technical">Technique</option>
-              <option value="project_defense">Soutenance</option>
-            </select>
-          </div>
-
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            Creer des creneaux
-          </button>
-        </div>
-      </div>
-
-      {/* Slots List */}
-      <div className="bg-gray-50 rounded-2xl overflow-hidden">
-        {loading ? (
-          <div className="p-12 text-center">
-            <LoadingSpinner size="md" className="mx-auto" />
-          </div>
-        ) : filteredSlots.length === 0 ? (
-          <div className="p-12 text-center">
-            <Calendar size={14} strokeWidth={1.5} className="text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">Aucun creneau trouve</p>
-          </div>
+  const columns = [
+    {
+      key: 'date',
+      label: 'Date',
+      render: (value, row) => (
+        <Inline gap={2}>
+          <Calendar size={14} strokeWidth={1.5} className="text-gray-400" />
+          <Text variant="body">
+            {new Date(row.date).toLocaleDateString('fr-FR', {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric'
+            })}
+          </Text>
+        </Inline>
+      ),
+    },
+    {
+      key: 'time',
+      label: 'Horaire',
+      render: (value, row) => (
+        <Inline gap={2}>
+          <Clock size={14} strokeWidth={1.5} className="text-gray-400" />
+          <Text variant="body">
+            {row.startTime} - {row.endTime}
+          </Text>
+        </Inline>
+      ),
+    },
+    {
+      key: 'title',
+      label: 'Session',
+      render: (value, row) => (
+        <Stack gap={1}>
+          <Text variant="body">{row.title || 'N/A'}</Text>
+          {row.interviewers && row.interviewers.length > 0 && (
+            <Small muted>
+              {row.interviewers.length} intervenant(s)
+            </Small>
+          )}
+        </Stack>
+      ),
+    },
+    {
+      key: 'location',
+      label: 'Lieu',
+      render: (value, row) => (
+        <Inline gap={2}>
+          {row.meetingLink ? (
+            <>
+              <Video size={14} strokeWidth={1.5} className="text-primary-500" />
+              <Text variant="body" color="primary">Visio</Text>
+            </>
+          ) : (
+            <>
+              <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
+              <Text variant="body">{row.location}</Text>
+            </>
+          )}
+        </Inline>
+      ),
+    },
+    {
+      key: 'candidate',
+      label: 'Candidat',
+      render: (value, row) => (
+        row.candidateName ? (
+          <Stack gap={0}>
+            <Text variant="value">{row.candidateName}</Text>
+            <Text variant="body" color="secondary">{row.candidateEmail}</Text>
+          </Stack>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-100/50">
-                <tr>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Horaire</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Session</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lieu</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Candidat</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
-                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredSlots.map((slot) => (
-                  <tr
-                    key={slot._id}
-                    className="hover:bg-gray-100/50 cursor-pointer transition-colors"
-                    onClick={() => {
-                      setSelectedSlot(slot);
-                      setShowSlotModal(true);
-                    }}
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <Calendar size={14} strokeWidth={1.5} className="text-gray-400" />
-                        <span className="text-sm text-gray-900">
-                          {new Date(slot.date).toLocaleDateString('fr-FR', {
-                            weekday: 'short',
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric'
-                          })}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <Clock size={14} strokeWidth={1.5} className="text-gray-400" />
-                        <span className="text-sm text-gray-900">
-                          {slot.startTime} - {slot.endTime}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{slot.title || 'N/A'}</div>
-                      {slot.interviewers && slot.interviewers.length > 0 && (
-                        <div className="text-xs text-gray-500 mt-1">
-                          {slot.interviewers.length} intervenant(s)
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        {slot.meetingLink ? (
-                          <>
-                            <Video size={14} strokeWidth={1.5} className="text-primary-500" />
-                            <span className="text-sm text-primary-600">Visio</span>
-                          </>
-                        ) : (
-                          <>
-                            <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
-                            <span className="text-sm text-gray-900">{slot.location}</span>
-                          </>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {slot.candidateName ? (
-                        <div className="text-sm">
-                          <div className="font-medium text-gray-900">{slot.candidateName}</div>
-                          <div className="text-gray-500">{slot.candidateEmail}</div>
-                        </div>
-                      ) : (
-                        <span className="text-sm text-gray-400">-</span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {slot.status === 'available' && (
-                        <span className="px-3 py-1 text-xs font-medium rounded-full bg-emerald-500/10 text-emerald-600">
-                          Disponible
-                        </span>
-                      )}
-                      {slot.status === 'booked' && (
-                        <span className="px-3 py-1 text-xs font-medium rounded-full bg-violet-500/10 text-violet-600">
-                          Reserve
-                        </span>
-                      )}
-                      {slot.status === 'completed' && (
-                        <span className="px-3 py-1 text-xs font-medium rounded-full bg-gray-500/10 text-gray-600">
-                          Complete
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        {slot.status === 'booked' && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCancelBooking(slot._id);
-                            }}
-                            className="p-2 rounded-lg hover:bg-orange-500/10 text-orange-600 transition-colors"
-                            title="Annuler la reservation"
-                          >
-                            <XCircle size={14} strokeWidth={1.5} />
-                          </button>
-                        )}
-                        {slot.status === 'available' && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteSlot(slot._id, slot);
-                            }}
-                            className="p-2 rounded-lg hover:bg-red-500/10 text-red-600 transition-colors"
-                            title="Supprimer"
-                          >
-                            <Trash2 size={14} strokeWidth={1.5} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
+          <Caption>-</Caption>
+        )
+      ),
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      render: (value, row) => {
+        const statusConfig = {
+          available: { label: 'Disponible', variant: 'success' },
+          booked: { label: 'Reserve', variant: 'purple' },
+          completed: { label: 'Complete', variant: 'default' },
+        };
+        const config = statusConfig[row.status] || statusConfig.available;
+        return <Badge variant={config.variant} dot>{config.label}</Badge>;
+      },
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      render: (value, row) => (
+        <Inline gap={1}>
+          {row.status === 'booked' && (
+            <IconButton
+              icon={XCircle}
+              variant="danger-ghost"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleCancelBooking(row._id);
+              }}
+              title="Annuler la reservation"
+            />
+          )}
+          {row.status === 'available' && (
+            <IconButton
+              icon={Trash2}
+              variant="danger-ghost"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDeleteSlot(row._id, row);
+              }}
+              title="Supprimer"
+            />
+          )}
+        </Inline>
+      ),
+    },
+  ];
+
+  const modalFooter = (
+    <ActionBar>
+      <Button
+        variant="secondary"
+        onClick={() => setShowCreateModal(false)}
+      >
+        Annuler
+      </Button>
+      <Button
+        variant="primary"
+        onClick={handleCreateSlots}
+      >
+        Creer les creneaux
+      </Button>
+    </ActionBar>
+  );
+
+  return (
+    <Page>
+      <PageHeader
+        title="Gestion des creneaux d'entretien"
+        subtitle="Creez et gerez les creneaux disponibles pour les entretiens de motivation"
+        actions={
+          <Button icon={Plus} onClick={() => setShowCreateModal(true)}>
+            Creer des creneaux
+          </Button>
+        }
+      />
+
+      <StatsGrid columns={4}>
+        <StatCard
+          icon={Calendar}
+          label="Total creneaux"
+          value={stats.total}
+          color="primary"
+        />
+        <StatCard
+          icon={CheckCircle}
+          label="Disponibles"
+          value={stats.available}
+          color="green"
+        />
+        <StatCard
+          icon={User}
+          label="Reserves"
+          value={stats.booked}
+          color="purple"
+        />
+        <StatCard
+          icon={CheckCircle}
+          label="Completes"
+          value={stats.completed}
+          color="gray"
+        />
+      </StatsGrid>
+
+      <FilterBar
+        actions={
+          <Button icon={Plus} onClick={() => setShowCreateModal(true)}>
+            Creer des creneaux
+          </Button>
+        }
+      >
+        <FilterSelect
+          value={filterStatus}
+          onChange={setFilterStatus}
+          options={statusOptions.slice(1)}
+          placeholder="Tous les statuts"
+        />
+        <FilterSelect
+          value={filterType}
+          onChange={setFilterType}
+          options={typeOptions.slice(1)}
+          placeholder="Tous les types"
+        />
+      </FilterBar>
+
+      {loading ? (
+        <Center className="py-12">
+          <LoadingSpinner size="md" />
+        </Center>
+      ) : (
+        <DataTable
+          columns={columns}
+          data={filteredSlots}
+          onRowClick={(row) => {
+            setSelectedSlot(row);
+            setShowSlotModal(true);
+          }}
+          emptyMessage="Aucun creneau trouve"
+          emptyIcon={Calendar}
+          pageSize={20}
+        />
+      )}
+
+      <Modal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="Creer des creneaux d'entretien"
+        subtitle="Definissez les dates et plages horaires, le systeme generera automatiquement les creneaux"
+        size="lg"
+        footer={modalFooter}
+      >
+        <form onSubmit={handleCreateSlots}>
+          <Stack gap={5}>
+            <FormField label="Session existante (optionnel)">
+              <Select
+                value={formData.sessionId}
+                onChange={(e) => handleSessionSelect(e.target.value)}
+                fullWidth
+              >
+                <option value="">Creer une nouvelle session</option>
+                {sessions.map(session => (
+                  <option key={session._id} value={session._id}>
+                    {session.title} ({session.totalSlotsCreated} creneaux crees)
+                  </option>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+              </Select>
+              <Small muted className="mt-2 block">
+                {formData.sessionId
+                  ? "Ajouter de nouveaux creneaux a cette session existante"
+                  : "Les parametres seront sauvegardes dans une nouvelle session"}
+              </Small>
+            </FormField>
 
-      {/* Create Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="px-5 py-4 border-b border-gray-100">
-              <h2 className="text-xl font-semibold text-gray-900">Creer des creneaux d'entretien</h2>
-              <p className="text-sm text-gray-500 mt-1">
-                Definissez les dates et plages horaires, le systeme generera automatiquement les creneaux
-              </p>
-            </div>
-
-            <form onSubmit={handleCreateSlots} className="px-5 pb-5 space-y-6">
-              {/* Session Selection */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Session existante (optionnel)
-                </label>
-                <select
-                  value={formData.sessionId}
-                  onChange={(e) => handleSessionSelect(e.target.value)}
-                  className="input w-full"
-                >
-                  <option value="">Creer une nouvelle session</option>
-                  {sessions.map(session => (
-                    <option key={session._id} value={session._id}>
-                      {session.title} ({session.totalSlotsCreated} creneaux crees)
-                    </option>
-                  ))}
-                </select>
-                <p className="text-xs text-gray-500 mt-2">
-                  {formData.sessionId
-                    ? "Ajouter de nouveaux creneaux a cette session existante"
-                    : "Les parametres seront sauvegardes dans une nouvelle session"}
-                </p>
-              </div>
-
-              {/* Dates */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Dates des entretiens
-                </label>
-                <div className="flex gap-2 mb-3">
-                  <input
-                    type="date"
-                    id="date-picker"
-                    className="input flex-1"
-                    min={new Date().toISOString().split('T')[0]}
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddDate}
-                    className="text-sm text-primary-600 hover:text-primary-700"
-                  >
-                    Ajouter
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {formData.dates.map(date => (
-                    <span
-                      key={date}
-                      className="px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm flex items-center gap-2"
-                    >
-                      {new Date(date).toLocaleDateString('fr-FR', {
-                        weekday: 'short',
-                        day: 'numeric',
-                        month: 'short'
-                      })}
+            <FormField label="Dates des entretiens">
+              <Inline gap={2} className="mb-3">
+                <Input
+                  type="date"
+                  id="date-picker"
+                  min={new Date().toISOString().split('T')[0]}
+                  className="flex-1"
+                />
+                <Button type="button" variant="secondary" onClick={handleAddDate}>
+                  Ajouter
+                </Button>
+              </Inline>
+              <Inline gap={2} wrap>
+                {formData.dates.map(date => (
+                  <Badge key={date} variant="info" className="px-3 py-1.5">
+                    <Inline gap={2}>
+                      <span>
+                        {new Date(date).toLocaleDateString('fr-FR', {
+                          weekday: 'short',
+                          day: 'numeric',
+                          month: 'short'
+                        })}
+                      </span>
                       <button
                         type="button"
                         onClick={() => handleRemoveDate(date)}
@@ -612,146 +632,95 @@ export default function InterviewSlots() {
                       >
                         <XCircle size={14} strokeWidth={1.5} />
                       </button>
-                    </span>
-                  ))}
-                </div>
-              </div>
+                    </Inline>
+                  </Badge>
+                ))}
+              </Inline>
+            </FormField>
 
-              {/* Time Range */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Heure de debut
-                  </label>
-                  <input
-                    type="time"
-                    value={formData.startTime}
-                    onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                    className="input w-full"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Heure de fin
-                  </label>
-                  <input
-                    type="time"
-                    value={formData.endTime}
-                    onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                    className="input w-full"
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Duration */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Duree de chaque entretien (minutes)
-                </label>
-                <select
-                  value={formData.duration}
-                  onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
-                  className="input w-full"
-                  required
-                >
-                  <option value={15}>15 minutes</option>
-                  <option value={20}>20 minutes</option>
-                  <option value={30}>30 minutes</option>
-                  <option value={45}>45 minutes</option>
-                  <option value={60}>60 minutes</option>
-                </select>
-              </div>
-
-              {/* Title / Objectif */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nom / Objectif de la session *
-                </label>
-                <input
-                  type="text"
-                  value={formData.title}
-                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="input w-full"
-                  placeholder="Ex: Entretien cohorte SN 5"
-                  disabled={!!formData.sessionId}
+            <ContentGrid columns={2}>
+              <FormField label="Heure de debut" required>
+                <Input
+                  type="time"
+                  value={formData.startTime}
+                  onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
                   required
                 />
-                <p className="text-xs text-gray-500 mt-2">
-                  {formData.sessionId
-                    ? "Titre de la session existante"
-                    : "Les intervenants pedagogiques s'inscriront sur les creneaux apres leur creation"}
-                </p>
-              </div>
-
-              {/* Location - Select */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Salle *
-                </label>
-                <select
-                  value={formData.location}
-                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  className="input w-full"
+              </FormField>
+              <FormField label="Heure de fin" required>
+                <Input
+                  type="time"
+                  value={formData.endTime}
+                  onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
                   required
-                >
-                  <option value="">Selectionner une salle</option>
-                  {AVAILABLE_ROOMS.map(room => (
-                    <option key={room} value={room}>{room}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Preview */}
-              {formData.dates.length > 0 && formData.startTime && formData.endTime && formData.duration && (
-                <div className="bg-primary-500/10 rounded-xl p-4">
-                  <p className="text-sm font-medium text-primary-900 mb-1">
-                    Apercu
-                  </p>
-                  <p className="text-sm text-primary-700">
-                    {generateTimeSlots()} creneaux par jour x {formData.dates.length} jour(s) = <strong>{generateTimeSlots() * formData.dates.length} creneaux</strong> au total
-                  </p>
-                </div>
-              )}
-
-              {/* Meeting Link (optional) */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Lien de visioconference (optionnel)
-                </label>
-                <input
-                  type="url"
-                  value={formData.meetingLink}
-                  onChange={(e) => setFormData({ ...formData, meetingLink: e.target.value })}
-                  className="input w-full"
-                  placeholder="https://meet.google.com/..."
                 />
-              </div>
+              </FormField>
+            </ContentGrid>
 
-              {/* Actions */}
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="text-sm text-gray-600 hover:text-gray-700 flex-1"
-                >
-                  Annuler
-                </button>
-                <button
-                  type="submit"
-                  className="text-sm text-primary-600 hover:text-primary-700 flex-1"
-                >
-                  Creer les creneaux
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <FormField label="Duree de chaque entretien (minutes)" required>
+              <Select
+                value={formData.duration}
+                onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
+                fullWidth
+                required
+              >
+                {durationOptions.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </Select>
+            </FormField>
 
-      {/* Modal Details du creneau */}
+            <FormField label="Nom / Objectif de la session" required>
+              <Input
+                type="text"
+                value={formData.title}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                placeholder="Ex: Entretien cohorte SN 5"
+                disabled={!!formData.sessionId}
+                required
+              />
+              <Small muted className="mt-2 block">
+                {formData.sessionId
+                  ? "Titre de la session existante"
+                  : "Les intervenants pedagogiques s'inscriront sur les creneaux apres leur creation"}
+              </Small>
+            </FormField>
+
+            <FormField label="Salle" required>
+              <Select
+                value={formData.location}
+                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                fullWidth
+                required
+              >
+                <option value="">Selectionner une salle</option>
+                {AVAILABLE_ROOMS.map(room => (
+                  <option key={room} value={room}>{room}</option>
+                ))}
+              </Select>
+            </FormField>
+
+            {formData.dates.length > 0 && formData.startTime && formData.endTime && formData.duration && (
+              <Stack gap={1} className="bg-primary-50 rounded-xl p-4">
+                <Text variant="value" className="text-primary-900">Apercu</Text>
+                <Text variant="body" className="text-primary-700">
+                  {generateTimeSlots()} creneaux par jour x {formData.dates.length} jour(s) = <Strong>{generateTimeSlots() * formData.dates.length} creneaux</Strong> au total
+                </Text>
+              </Stack>
+            )}
+
+            <FormField label="Lien de visioconference (optionnel)">
+              <Input
+                type="url"
+                value={formData.meetingLink}
+                onChange={(e) => setFormData({ ...formData, meetingLink: e.target.value })}
+                placeholder="https://meet.google.com/..."
+              />
+            </FormField>
+          </Stack>
+        </form>
+      </Modal>
+
       {showSlotModal && selectedSlot && (
         <InterviewSlotModal
           slot={selectedSlot}
@@ -767,6 +736,6 @@ export default function InterviewSlots() {
           token={token}
         />
       )}
-    </div>
+    </Page>
   );
 }

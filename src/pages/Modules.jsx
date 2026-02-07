@@ -5,12 +5,54 @@ import { useAuthStore } from '../store/authStore';
 import { useMoodleStore } from '../store/moodleStore';
 import { MoodleService } from '../services/moodleService';
 import apiService from '../services/apiService';
-import { StatCard, Button, EmptyState, SearchInput, Select, Input, Textarea, Checkbox, FormField } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  SectionHeader,
+  StatsGrid,
+  StatCard,
+  FilterBar,
+  FilterSelect,
+  Grid,
+  Flex,
+  Stack,
+  Inline,
+  Card,
+  CardHeader,
+  CardContent,
+  CardFooter,
+  Modal,
+  ContentGrid,
+  LabelValue,
+  ActionBar,
+  InfoRow,
+  Description,
+  Title,
+  Muted,
+  Divider,
+  Button,
+  IconButton,
+  Badge,
+  StatusBadge,
+  EmptyState,
+  Alert,
+  Tabs,
+  Tab,
+  TabPanel,
+  FormField,
+  Input,
+  Select,
+  Textarea,
+  Checkbox,
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong,
+} from '../components/ui';
 import {
   BookOpen,
   Plus,
-  Search,
-  Edit,
   Edit2,
   Trash2,
   X,
@@ -18,21 +60,17 @@ import {
   Users,
   Award,
   Calendar,
-  ChevronRight,
   Eye,
   GraduationCap,
   CheckCircle,
-  AlertCircle,
   BarChart3,
   FileText,
   Target,
-  Layers,
   Code,
   Database,
   Globe,
   Cpu,
   Palette,
-  Settings,
   Copy,
   FolderTree,
   Play,
@@ -72,18 +110,17 @@ const SEMESTERS = [
 // Helper function to calculate total hours from phases
 const calculateModuleHours = (module) => {
   if (!module.phases || module.phases.length === 0) {
-    // If hours is an object {lecture, practical, project}, calculate total
     if (typeof module.hours === 'object' && module.hours !== null) {
       return (module.hours.lecture || 0) + (module.hours.practical || 0) + (module.hours.project || 0);
     }
-    return module.hours || 0; // Fallback to direct hours field if no phases
+    return module.hours || 0;
   }
   const totalHours = module.phases.reduce((sum, phase) => {
     const phaseHours = phase.hours || 0;
     const occurrences = phase.recurrence === 'once' ? 1 : (phase.recurrencePattern?.occurrences || 1);
     return sum + (phaseHours * occurrences);
   }, 0);
-  return Math.ceil(totalHours); // Round up to nearest integer
+  return Math.ceil(totalHours);
 };
 
 const ICON_MAP = {
@@ -94,98 +131,66 @@ const ICON_MAP = {
   'FolderTree': FolderTree,
 };
 
-// Mock data removed - data comes from API
-
-
 function ModuleCard({ module, onView, onEdit, onDelete }) {
-  // Handle both old and new module format
   if (!module) return null;
 
-  // Provide default values for missing fields
   const moduleCategory = module.category || 'programming';
-
   const category = MODULE_CATEGORIES.find(c => c.id === moduleCategory);
   const CategoryIcon = category?.icon || BookOpen;
 
   const statusConfig = {
-    active: { label: 'En cours', color: 'text-green-600' },
-    upcoming: { label: 'A venir', color: 'text-blue-600' },
-    completed: { label: 'Termine', color: 'text-gray-500' },
+    active: { label: 'En cours', variant: 'success' },
+    upcoming: { label: 'A venir', variant: 'info' },
+    completed: { label: 'Termine', variant: 'default' },
   };
   const status = statusConfig[module.status] || statusConfig.upcoming;
 
   return (
-    <div className="py-4 border-b border-gray-100 group">
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-gray-50 rounded-lg flex items-center justify-center">
+    <Card className="py-4 border-b border-gray-100 group">
+      <Flex justify="between" align="start" className="mb-2">
+        <Inline gap={3}>
+          <Flex className="w-9 h-9 bg-gray-50 rounded-lg">
             <CategoryIcon size={14} strokeWidth={1.5} className="text-gray-600" />
-          </div>
-          <div>
-            <p className="text-xs font-mono text-gray-400">{module.code}</p>
-            <h4 className="text-sm font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
+          </Flex>
+          <Stack gap={0}>
+            <Muted className="font-mono">{module.code}</Muted>
+            <Title className="group-hover:text-primary-600 transition-colors">
               {module.name}
-            </h4>
-          </div>
-        </div>
-        <span className={`text-xs font-medium ${status.color}`}>
-          {status.label}
-        </span>
-      </div>
+            </Title>
+          </Stack>
+        </Inline>
+        <Badge variant={status.variant} dot>{status.label}</Badge>
+      </Flex>
 
-      <p className="text-sm text-gray-500 mb-3 line-clamp-2">{module.description}</p>
+      <Description className="mb-3 line-clamp-2">{module.description}</Description>
 
-      <div className="flex items-center gap-6 mb-3">
-        <div className="flex items-center gap-1.5">
-          <Award size={14} strokeWidth={1.5} className="text-gray-400" />
-          <span className="text-sm text-gray-600">{module.credits || 0} credits</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Clock size={14} strokeWidth={1.5} className="text-gray-400" />
-          <span className="text-sm text-gray-600">{calculateModuleHours(module)}h</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Users size={14} strokeWidth={1.5} className="text-gray-400" />
-          <span className="text-sm text-gray-600">{module.enrolledStudents || 0}</span>
-        </div>
-      </div>
+      <Inline gap={6} className="mb-3">
+        <InfoRow icon={Award}>{module.credits || 0} credits</InfoRow>
+        <InfoRow icon={Clock}>{calculateModuleHours(module)}h</InfoRow>
+        <InfoRow icon={Users}>{module.enrolledStudents || 0}</InfoRow>
+      </Inline>
 
-      <div className="flex items-center justify-between text-xs text-gray-400 mb-2">
-        <span>{category?.label || 'N/A'}</span>
-        <span>{SEMESTERS.find(s => s.id === module.semester)?.label || module.semester}</span>
-      </div>
+      <Flex justify="between" className="mb-2">
+        <Caption>{category?.label || 'N/A'}</Caption>
+        <Caption>{SEMESTERS.find(s => s.id === module.semester)?.label || module.semester}</Caption>
+      </Flex>
 
       {module.averageGrade && (
-        <div className="mb-2 flex items-center gap-2 text-sm">
-          <span className="text-gray-500">Moyenne:</span>
-          <span className="font-medium text-primary-600">{module.averageGrade}/20</span>
-        </div>
+        <Inline gap={2} className="mb-2">
+          <Text variant="body" muted>Moyenne:</Text>
+          <Text variant="value" className="text-primary-600">{module.averageGrade}/20</Text>
+        </Inline>
       )}
 
-      <div className="flex items-center justify-between pt-2">
-        <span className="text-xs text-gray-400">{module.instructor || 'N/A'}</span>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => onView(module)}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <Eye size={14} strokeWidth={1.5} />
-          </button>
-          <button
-            onClick={() => onEdit(module)}
-            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <Edit size={14} strokeWidth={1.5} />
-          </button>
-          <button
-            onClick={() => onDelete(module._id || module.id)}
-            className="p-1 text-gray-400 hover:text-red-500 transition-colors"
-          >
-            <Trash2 size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-      </div>
-    </div>
+      <Flex justify="between" className="pt-2">
+        <Muted>{module.instructor || 'N/A'}</Muted>
+        <Inline gap={1}>
+          <IconButton icon={Eye} onClick={() => onView(module)} />
+          <IconButton icon={Edit2} onClick={() => onEdit(module)} />
+          <IconButton icon={Trash2} variant="danger-ghost" onClick={() => onDelete(module._id || module.id)} />
+        </Inline>
+      </Flex>
+    </Card>
   );
 }
 
@@ -196,113 +201,79 @@ function ModuleDetailModal({ module, onClose }) {
   const CategoryIcon = category?.icon || BookOpen;
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gray-50 rounded-lg flex items-center justify-center">
-                <CategoryIcon size={14} strokeWidth={1.5} className="text-gray-600" />
-              </div>
-              <div>
-                <p className="text-xs font-mono text-gray-400">{module.code}</p>
-                <h2 className="text-base font-medium text-gray-900">{module.name}</h2>
-                <p className="text-sm text-gray-500">{category?.label || 'N/A'} - {SEMESTERS.find(s => s.id === module.semester)?.label || module.semester}</p>
-              </div>
-            </div>
-            <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 transition-colors">
-              <X size={16} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={module.name}
+      subtitle={`${module.code} - ${category?.label || 'N/A'} - ${SEMESTERS.find(s => s.id === module.semester)?.label || module.semester}`}
+      size="lg"
+      footer={
+        <ActionBar>
+          <Button variant="ghost" icon={FileText}>Voir les notes</Button>
+          <Button variant="primary-solid" onClick={onClose}>Fermer</Button>
+        </ActionBar>
+      }
+    >
+      <Stack gap={5}>
+        <Flex gap={8}>
+          <Stack gap={1}>
+            <InfoRow icon={Award}>
+              <Muted className="uppercase tracking-wide">Credits</Muted>
+            </InfoRow>
+            <Strong className="text-lg">{module.credits || 0}</Strong>
+          </Stack>
+          <Stack gap={1}>
+            <InfoRow icon={Clock}>
+              <Muted className="uppercase tracking-wide">Heures</Muted>
+            </InfoRow>
+            <Strong className="text-lg">{calculateModuleHours(module)}h</Strong>
+          </Stack>
+          <Stack gap={1}>
+            <InfoRow icon={Users}>
+              <Muted className="uppercase tracking-wide">Inscrits</Muted>
+            </InfoRow>
+            <Strong className="text-lg">{module.enrolledStudents || 0}</Strong>
+          </Stack>
+          <Stack gap={1}>
+            <InfoRow icon={BarChart3}>
+              <Muted className="uppercase tracking-wide">Moyenne</Muted>
+            </InfoRow>
+            <Strong className="text-lg">{module.averageGrade || '-'}</Strong>
+          </Stack>
+        </Flex>
 
-        <div className="px-5 py-4 space-y-5">
-          <div className="flex items-center gap-8">
-            <div>
-              <div className="flex items-center gap-1.5 text-gray-400 mb-1">
-                <Award size={14} strokeWidth={1.5} />
-                <span className="text-xs uppercase tracking-wide">Credits</span>
-              </div>
-              <p className="text-lg font-semibold text-gray-900">{module.credits || 0}</p>
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5 text-gray-400 mb-1">
-                <Clock size={14} strokeWidth={1.5} />
-                <span className="text-xs uppercase tracking-wide">Heures</span>
-              </div>
-              <p className="text-lg font-semibold text-gray-900">{calculateModuleHours(module)}h</p>
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5 text-gray-400 mb-1">
-                <Users size={14} strokeWidth={1.5} />
-                <span className="text-xs uppercase tracking-wide">Inscrits</span>
-              </div>
-              <p className="text-lg font-semibold text-gray-900">{module.enrolledStudents || 0}</p>
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5 text-gray-400 mb-1">
-                <BarChart3 size={14} strokeWidth={1.5} />
-                <span className="text-xs uppercase tracking-wide">Moyenne</span>
-              </div>
-              <p className="text-lg font-semibold text-gray-900">{module.averageGrade || '-'}</p>
-            </div>
-          </div>
+        <Stack gap={1}>
+          <Title>Description</Title>
+          <Description>{module.description || 'Aucune description'}</Description>
+        </Stack>
 
-          <div>
-            <h4 className="text-sm font-medium text-gray-900 mb-1">Description</h4>
-            <p className="text-sm text-gray-600">{module.description || 'Aucune description'}</p>
-          </div>
+        {module.objectives && module.objectives.length > 0 && (
+          <Stack gap={2}>
+            <Title>Objectifs pedagogiques</Title>
+            <Stack gap={1.5}>
+              {module.objectives.map((obj, i) => (
+                <Inline key={i} gap={2} align="start">
+                  <CheckCircle size={14} strokeWidth={1.5} className="text-green-500 mt-0.5 flex-shrink-0" />
+                  <Description>{obj}</Description>
+                </Inline>
+              ))}
+            </Stack>
+          </Stack>
+        )}
 
-          {module.objectives && module.objectives.length > 0 && (
-            <div>
-              <h4 className="text-sm font-medium text-gray-900 mb-2">Objectifs pedagogiques</h4>
-              <ul className="space-y-1.5">
-                {module.objectives.map((obj, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <CheckCircle size={14} strokeWidth={1.5} className="text-green-500 mt-0.5 flex-shrink-0" />
-                    <span className="text-sm text-gray-600">{obj}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="py-3 border-b border-gray-100">
-              <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Responsable</p>
-              <p className="text-sm font-medium text-gray-900">{module.instructor || 'N/A'}</p>
-            </div>
-            <div className="py-3 border-b border-gray-100">
-              <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Promotions</p>
-              <div className="flex flex-wrap gap-1">
-                {module.promotions && module.promotions.length > 0 ? (
-                  module.promotions.map((p, i) => (
-                    <span key={i} className="text-sm text-primary-600">
-                      {p}{i < module.promotions.length - 1 ? ', ' : ''}
-                    </span>
-                  ))
-                ) : (
-                  <span className="text-sm text-gray-400">Aucune</span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
-            <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5">
-              <FileText size={14} strokeWidth={1.5} />
-              Voir les notes
-            </button>
-            <button
-              onClick={onClose}
-              className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800"
-            >
-              Fermer
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+        <ContentGrid columns={2}>
+          <LabelValue label="Responsable" value={module.instructor || 'N/A'} />
+          <LabelValue
+            label="Promotions"
+            value={
+              module.promotions && module.promotions.length > 0
+                ? module.promotions.join(', ')
+                : 'Aucune'
+            }
+          />
+        </ContentGrid>
+      </Stack>
+    </Modal>
   );
 }
 
@@ -318,7 +289,7 @@ const PHASE_TYPES = [
   { id: 'rush', label: 'Rush', icon: Zap },
   { id: 'defense', label: 'Defense (Soutenance)', icon: Award },
   { id: 'exam', label: 'Examen', icon: FileText },
-  { id: 'meeting', label: 'Réunion', icon: Users },
+  { id: 'meeting', label: 'Reunion', icon: Users },
   { id: 'other', label: 'Autre', icon: Calendar },
 ];
 
@@ -328,7 +299,7 @@ const RECURRENCE_TYPES = [
   { id: 'weekly', label: 'Hebdomadaire' },
   { id: 'biweekly', label: 'Toutes les 2 semaines' },
   { id: 'monthly', label: 'Mensuel' },
-  { id: 'custom', label: 'Personnalisé' },
+  { id: 'custom', label: 'Personnalise' },
 ];
 
 const WEEKDAYS = [
@@ -343,10 +314,10 @@ const WEEKDAYS = [
 
 const WORK_MODES = [
   { id: 'individual', label: 'Individuel', icon: Users, groupSize: [1, 1] },
-  { id: 'pair', label: 'Binôme', icon: Users, groupSize: [2, 2] },
+  { id: 'pair', label: 'Binome', icon: Users, groupSize: [2, 2] },
   { id: 'small_group', label: 'Petit groupe (3-6)', icon: Users, groupSize: [3, 6] },
   { id: 'large_group', label: 'Grand groupe (7+)', icon: Users, groupSize: [7, 12] },
-  { id: 'custom', label: 'Personnalisé', icon: Users, groupSize: [1, 20] },
+  { id: 'custom', label: 'Personnalise', icon: Users, groupSize: [1, 20] },
 ];
 
 function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
@@ -359,12 +330,9 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
   const [gradingTemplates, setGradingTemplates] = useState([]);
   const [loadingTemplates, setLoadingTemplates] = useState(false);
 
-  // Merge editModule with default values to ensure all properties exist
   const initialFormData = editModule ? (() => {
-    // Try to migrate old instructor text field to pedagogoIds if needed
     let pedagogoIds = editModule.pedagogoIds || [];
 
-    // If no pedagogoIds but has instructor text, try to find matching pedagogos
     if (pedagogoIds.length === 0 && editModule.instructor) {
       const instructorNames = editModule.instructor.split(' & ');
       instructorNames.forEach(name => {
@@ -385,23 +353,20 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
     return {
       code: editModule.code || '',
       name: editModule.name || '',
-      title: editModule.title || '', // NEW: Full title (e.g., "G1 - Unix System Programming")
-      section: editModule.section || 'bachelor', // NEW: bachelor/master/foundation
-      defaultGradingTemplate: editModule.defaultGradingTemplate || '', // NEW: Template name
+      title: editModule.title || '',
+      section: editModule.section || 'bachelor',
+      defaultGradingTemplate: editModule.defaultGradingTemplate || '',
       category: editModule.category || 'programming',
       semester: editModule.semester || 'S1',
       credits: editModule.credits || 4,
       description: editModule.description || '',
       objectives: editModule.objectives || [],
       pedagogoIds,
-      instructor: editModule.instructor || '', // Kept for backward compatibility
+      instructor: editModule.instructor || '',
       promotions: editModule.promotions || [],
       status: editModule.status || 'upcoming',
-      // Generic phases array
       phases: editModule.phases || [],
-      // Barème de notation with defaults
       gradingScale: editModule.gradingScale || [],
-      // Moodle integration fields
       moodleQuizId: editModule.moodleQuizId || '',
       testType: editModule.testType || 'technical',
       isAdmissionTest: editModule.isAdmissionTest || false,
@@ -409,9 +374,9 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
   })() : {
     code: '',
     name: '',
-    title: '', // NEW
-    section: 'bachelor', // NEW
-    defaultGradingTemplate: '', // NEW
+    title: '',
+    section: 'bachelor',
+    defaultGradingTemplate: '',
     category: 'programming',
     semester: 'S1',
     credits: 4,
@@ -443,8 +408,8 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
       weekdays: [],
       occurrences: 1,
     },
-    defenseSlotDuration: 30, // For defense type: duration of each slot in minutes
-    workMode: 'individual', // individual, pair, small_group, large_group
+    defenseSlotDuration: 30,
+    workMode: 'individual',
     groupSizeMin: 1,
     groupSizeMax: 1,
   });
@@ -452,11 +417,10 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
   const [draggedPhaseIndex, setDraggedPhaseIndex] = useState(null);
   const [showAddPhaseForm, setShowAddPhaseForm] = useState(false);
 
-  // Charger les quiz Moodle disponibles
   useEffect(() => {
     const loadQuizzes = async () => {
       if (!isConfigured()) {
-        return; // Pas de config Moodle, ne pas charger
+        return;
       }
 
       setLoadingQuizzes(true);
@@ -466,7 +430,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
         const moodleService = new MoodleService();
         const quizzes = await moodleService.getAvailableQuizzes();
         setAvailableQuizzes(quizzes);
-        console.log(`[Modules] ${quizzes.length} quiz chargés depuis Moodle`);
       } catch (err) {
         console.error('[Modules] Erreur chargement quiz:', err);
         setQuizzesError(err.message);
@@ -476,16 +439,14 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
     };
 
     loadQuizzes();
-  }, [isConfigured]); // Charger une seule fois au montage
+  }, [isConfigured]);
 
-  // Charger les templates de notation disponibles
   useEffect(() => {
     const loadGradingTemplates = async () => {
       setLoadingTemplates(true);
       try {
         const templates = await apiService.request('/grading-templates');
         setGradingTemplates(templates);
-        console.log(`[Modules] ${templates.length} templates de notation chargés`);
       } catch (error) {
         console.error('[Modules] Erreur chargement templates:', error);
         setGradingTemplates([]);
@@ -497,7 +458,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
     loadGradingTemplates();
   }, []);
 
-  // Drag & Drop handlers for phases
   const handlePhaseDragStart = (e, index) => {
     setDraggedPhaseIndex(index);
     e.dataTransfer.effectAllowed = 'move';
@@ -507,7 +467,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
 
-    // Add visual feedback
     if (draggedPhaseIndex !== null && draggedPhaseIndex !== index) {
       e.currentTarget.classList.add('border-primary-500', 'bg-primary-50');
     }
@@ -528,10 +487,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
     const newPhases = [...formData.phases];
     const draggedPhase = newPhases[draggedPhaseIndex];
 
-    // Remove from old position
     newPhases.splice(draggedPhaseIndex, 1);
-
-    // Insert at new position
     newPhases.splice(dropIndex, 0, draggedPhase);
 
     setFormData({ ...formData, phases: newPhases });
@@ -545,21 +501,18 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Calculate total hours from all phases
     const totalHours = formData.phases.reduce((sum, phase) => {
       const phaseHours = phase.hours || 0;
       const occurrences = phase.recurrence === 'once' ? 1 : (phase.recurrencePattern?.occurrences || 1);
       return sum + (phaseHours * occurrences);
     }, 0);
 
-    // Validate grading scale totals 100%
     const totalWeight = formData.gradingScale.reduce((sum, g) => sum + g.weight, 0);
     if (formData.gradingScale.length > 0 && Math.abs(totalWeight - 100) > 0.01) {
-      console.warn('Le total du barème doit faire 100%');
+      console.warn('Le total du bareme doit faire 100%');
       return;
     }
 
-    // Compute instructor field from pedagogoIds for backward compatibility
     const selectedPedagos = pedagogicalTeam.filter(p => formData.pedagogoIds.includes(p.id));
     const instructor = selectedPedagos.map(p => `${p.firstName} ${p.lastName}`).join(' & ');
 
@@ -608,7 +561,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
   const addPhase = () => {
     if (newPhase.name.trim() && newPhase.hours > 0) {
       if (editingPhaseIndex !== null) {
-        // Update existing phase
         const updatedPhases = [...formData.phases];
         updatedPhases[editingPhaseIndex] = {
           ...newPhase,
@@ -620,7 +572,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
         });
         setEditingPhaseIndex(null);
       } else {
-        // Add new phase
         setFormData({
           ...formData,
           phases: [...formData.phases, {
@@ -628,7 +579,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
             id: `phase-${Date.now()}`
           }]
         });
-        setShowAddPhaseForm(false); // Fermer le formulaire après ajout
+        setShowAddPhaseForm(false);
       }
       setNewPhase({
         name: '',
@@ -659,7 +610,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
       groupSizeMax: phase.groupSizeMax || 1,
     });
     setEditingPhaseIndex(index);
-    setShowAddPhaseForm(true); // Ouvrir le formulaire en mode édition
+    setShowAddPhaseForm(true);
   };
 
   const cancelEditPhase = () => {
@@ -718,60 +669,25 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
     return sum + (phaseHours * occurrences);
   }, 0);
 
-  const tabs = [
-    { id: 'general', label: 'Général', icon: BookOpen },
-    { id: 'phases', label: 'Phases & Planning', icon: Calendar },
-    { id: 'grading', label: 'Barème', icon: BarChart3 },
-  ];
-
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h2 className="text-base font-medium text-gray-900">
-                {editModule ? 'Modifier le module' : 'Nouveau module'}
-              </h2>
-              {editModule && formData.name && (
-                <p className="text-sm text-gray-500 mt-0.5">
-                  {formData.code} - {formData.name}
-                </p>
-              )}
-            </div>
-            <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 transition-colors">
-              <X size={16} strokeWidth={1.5} />
-            </button>
-          </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={editModule ? 'Modifier le module' : 'Nouveau module'}
+      subtitle={editModule && formData.name ? `${formData.code} - ${formData.name}` : undefined}
+      size="xl"
+    >
+      <Stack gap={4}>
+        <Tabs value={activeTab} onChange={setActiveTab}>
+          <Tab value="general" icon={BookOpen}>General</Tab>
+          <Tab value="phases" icon={Calendar}>Phases & Planning</Tab>
+          <Tab value="grading" icon={BarChart3}>Bareme</Tab>
+        </Tabs>
 
-          {/* Tabs */}
-          <div className="flex gap-1">
-            {tabs.map(tab => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg transition-colors ${
-                    activeTab === tab.id
-                      ? 'text-primary-600 bg-primary-50'
-                      : 'text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  <Icon size={14} strokeWidth={1.5} />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5">
-          {/* Onglet General */}
-          {activeTab === 'general' && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit}>
+          <TabPanel value="general" activeValue={activeTab}>
+            <Stack gap={4}>
+              <ContentGrid columns={2}>
                 <FormField label="Code module" required>
                   <Input
                     type="text"
@@ -794,7 +710,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     ))}
                   </Select>
                 </FormField>
-              </div>
+              </ContentGrid>
 
               <FormField label="Cursus">
                 <Select
@@ -819,7 +735,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                 />
               </FormField>
 
-              {/* Nouveaux champs Epitech */}
               <FormField label="Titre complet (Epitech)">
                 <Input
                   type="text"
@@ -827,10 +742,10 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
                   placeholder="Ex: G1 - Unix System Programming"
                 />
-                <p className="text-xs text-gray-400 mt-1">Titre complet incluant le code et la description</p>
+                <Muted className="mt-1">Titre complet incluant le code et la description</Muted>
               </FormField>
 
-              <div className="grid grid-cols-2 gap-4">
+              <ContentGrid columns={2}>
                 <FormField label="Section (Epitech)">
                   <Select
                     value={formData.section}
@@ -844,9 +759,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                 </FormField>
                 <FormField label="Template de notation">
                   {loadingTemplates ? (
-                    <div className="px-3 py-2 text-sm text-gray-500 bg-gray-50 rounded-lg">
-                      Chargement...
-                    </div>
+                    <Muted className="px-3 py-2 bg-gray-50 rounded-lg">Chargement...</Muted>
                   ) : (
                     <Select
                       value={formData.defaultGradingTemplate}
@@ -861,13 +774,11 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                       ))}
                     </Select>
                   )}
-                  <p className="text-xs text-gray-400 mt-1">
-                    Template de criteres et competences Epitech
-                  </p>
+                  <Muted className="mt-1">Template de criteres et competences Epitech</Muted>
                 </FormField>
-              </div>
+              </ContentGrid>
 
-              <div className="grid grid-cols-2 gap-4">
+              <ContentGrid columns={2}>
                 <FormField label="Categorie" required>
                   <Select
                     required
@@ -890,7 +801,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     onChange={(e) => setFormData({...formData, credits: parseInt(e.target.value)})}
                   />
                 </FormField>
-              </div>
+              </ContentGrid>
 
               <FormField label="Description" required>
                 <Textarea
@@ -903,7 +814,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
               </FormField>
 
               <FormField label="Objectifs pedagogiques">
-                <div className="flex gap-2 mb-2">
+                <Flex gap={2} className="mb-2">
                   <Input
                     type="text"
                     value={newObjective}
@@ -912,59 +823,39 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     placeholder="Ajouter un objectif..."
                     className="flex-1"
                   />
-                  <button
-                    type="button"
-                    onClick={addObjective}
-                    className="px-3 py-2 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-                  >
-                    <Plus size={14} strokeWidth={1.5} />
-                  </button>
-                </div>
+                  <Button type="button" onClick={addObjective} variant="secondary" icon={Plus} />
+                </Flex>
                 {formData.objectives.length > 0 && (
-                  <ul className="space-y-1">
+                  <Stack gap={1}>
                     {formData.objectives.map((obj, i) => (
-                      <li key={i} className="flex items-center justify-between py-2 border-b border-gray-100 text-sm">
-                        <span className="text-gray-700">{obj}</span>
-                        <button type="button" onClick={() => removeObjective(i)} className="p-1 text-gray-400 hover:text-red-500">
-                          <X size={14} strokeWidth={1.5} />
-                        </button>
-                      </li>
+                      <Flex key={i} justify="between" align="center" className="py-2 border-b border-gray-100 text-sm">
+                        <Text variant="body">{obj}</Text>
+                        <IconButton icon={X} variant="danger-ghost" onClick={() => removeObjective(i)} />
+                      </Flex>
                     ))}
-                  </ul>
+                  </Stack>
                 )}
               </FormField>
 
-              {/* Intervenants (Pedagogos) - Multi-select with chips */}
               <FormField label="Intervenants / Responsables">
-                {/* Selected pedagogos as chips */}
                 {formData.pedagogoIds.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mb-2">
+                  <Flex wrap gap={2} className="mb-2">
                     {formData.pedagogoIds.map(pedagoId => {
                       const pedago = pedagogicalTeam.find(p => p.id === pedagoId);
                       if (!pedago) return null;
 
                       return (
-                        <div
-                          key={pedagoId}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-primary-600 text-sm font-medium"
-                        >
+                        <Inline key={pedagoId} gap={1.5} className="px-3 py-1.5 text-primary-600 text-sm font-medium">
                           <Users size={14} strokeWidth={1.5} />
                           <span>{pedago.firstName} {pedago.lastName}</span>
-                          <button
-                            type="button"
-                            onClick={() => removePedago(pedagoId)}
-                            className="p-0.5 hover:text-red-500 transition-colors"
-                          >
-                            <XCircle size={14} strokeWidth={1.5} />
-                          </button>
-                        </div>
+                          <IconButton icon={XCircle} size="sm" variant="danger-ghost" onClick={() => removePedago(pedagoId)} />
+                        </Inline>
                       );
                     })}
-                  </div>
+                  </Flex>
                 )}
 
-                {/* Add pedagogo selector */}
-                <div className="flex gap-2">
+                <Flex gap={2}>
                   <Select
                     value={selectedPedagoToAdd}
                     onChange={(e) => setSelectedPedagoToAdd(e.target.value)}
@@ -979,15 +870,14 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                         </option>
                       ))}
                   </Select>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => addPedago(selectedPedagoToAdd)}
                     disabled={!selectedPedagoToAdd}
-                    className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    <Plus size={14} strokeWidth={1.5} />
-                  </button>
-                </div>
+                    variant="primary-solid"
+                    icon={Plus}
+                  />
+                </Flex>
               </FormField>
 
               <FormField label="Statut">
@@ -1002,113 +892,107 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                 </Select>
               </FormField>
 
-              {/* Moodle Integration Section */}
-              <div className="mt-6 pt-6 border-t border-gray-100">
-                <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+              <Divider className="mt-6 pt-6" />
+
+              <Stack gap={4}>
+                <Inline gap={2}>
                   <GraduationCap size={14} strokeWidth={1.5} className="text-primary-600" />
-                  Integration Moodle
-                </h3>
+                  <Title>Integration Moodle</Title>
+                </Inline>
 
-                <div className="space-y-4">
-                  {/* Avertissement si Moodle non configure */}
-                  {!isConfigured() && (
-                    <div className="py-3 px-4 text-sm text-amber-700 border-l-2 border-amber-400">
-                      Moodle n'est pas configure. Configurez Moodle dans Parametres - Integrations pour recuperer automatiquement la liste des quiz.
-                    </div>
-                  )}
+                {!isConfigured() && (
+                  <Alert variant="warning">
+                    Moodle n'est pas configure. Configurez Moodle dans Parametres - Integrations pour recuperer automatiquement la liste des quiz.
+                  </Alert>
+                )}
 
-                  {/* Afficher une erreur si le chargement a echoue */}
-                  {quizzesError && (
-                    <div className="py-3 px-4 text-sm text-red-700 border-l-2 border-red-400">
-                      Erreur lors du chargement des quiz : {quizzesError}
-                    </div>
-                  )}
+                {quizzesError && (
+                  <Alert variant="error">
+                    Erreur lors du chargement des quiz : {quizzesError}
+                  </Alert>
+                )}
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField label={`Quiz Moodle ${loadingQuizzes ? '(Chargement...)' : ''}`}>
-                      <Select
-                        value={formData.moodleQuizId}
-                        onChange={(e) => setFormData({...formData, moodleQuizId: e.target.value})}
-                        disabled={loadingQuizzes || !isConfigured()}
-                        fullWidth
-                      >
-                        <option value="">-- Selectionner un quiz --</option>
-                        {availableQuizzes.map(quiz => (
-                          <option key={quiz.id} value={quiz.id}>
-                            {quiz.name} ({quiz.course}) - ID: {quiz.id}
-                          </option>
-                        ))}
-                      </Select>
-                      <p className="text-xs text-gray-400 mt-1">
-                        {availableQuizzes.length > 0
-                          ? `${availableQuizzes.length} quiz disponible${availableQuizzes.length > 1 ? 's' : ''}`
-                          : 'Aucun quiz disponible'}
-                      </p>
-                    </FormField>
+                <ContentGrid columns={2}>
+                  <FormField label={`Quiz Moodle ${loadingQuizzes ? '(Chargement...)' : ''}`}>
+                    <Select
+                      value={formData.moodleQuizId}
+                      onChange={(e) => setFormData({...formData, moodleQuizId: e.target.value})}
+                      disabled={loadingQuizzes || !isConfigured()}
+                      fullWidth
+                    >
+                      <option value="">-- Selectionner un quiz --</option>
+                      {availableQuizzes.map(quiz => (
+                        <option key={quiz.id} value={quiz.id}>
+                          {quiz.name} ({quiz.course}) - ID: {quiz.id}
+                        </option>
+                      ))}
+                    </Select>
+                    <Muted className="mt-1">
+                      {availableQuizzes.length > 0
+                        ? `${availableQuizzes.length} quiz disponible${availableQuizzes.length > 1 ? 's' : ''}`
+                        : 'Aucun quiz disponible'}
+                    </Muted>
+                  </FormField>
 
-                    <FormField label="Type de test">
-                      <Select
-                        value={formData.testType}
-                        onChange={(e) => setFormData({...formData, testType: e.target.value})}
-                        fullWidth
-                      >
-                        <option value="technical">Technique</option>
-                        <option value="diagnostic">Diagnostic</option>
-                        <option value="soft-skills">Soft Skills</option>
-                        <option value="language">Langue</option>
-                        <option value="project">Projet</option>
-                      </Select>
-                    </FormField>
-                  </div>
+                  <FormField label="Type de test">
+                    <Select
+                      value={formData.testType}
+                      onChange={(e) => setFormData({...formData, testType: e.target.value})}
+                      fullWidth
+                    >
+                      <option value="technical">Technique</option>
+                      <option value="diagnostic">Diagnostic</option>
+                      <option value="soft-skills">Soft Skills</option>
+                      <option value="language">Langue</option>
+                      <option value="project">Projet</option>
+                    </Select>
+                  </FormField>
+                </ContentGrid>
 
-                  <div>
-                    <Checkbox
-                      label="Utiliser comme test d'admission"
-                      checked={formData.isAdmissionTest}
-                      onChange={(e) => setFormData({...formData, isAdmissionTest: e.target.checked})}
-                    />
-                    <p className="text-xs text-gray-400 mt-1 ml-6">
-                      Si active, ce module pourra etre propose aux candidats dans le pipeline d'admission
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+                <Stack gap={1}>
+                  <Checkbox
+                    label="Utiliser comme test d'admission"
+                    checked={formData.isAdmissionTest}
+                    onChange={(e) => setFormData({...formData, isAdmissionTest: e.target.checked})}
+                  />
+                  <Muted className="ml-6">
+                    Si active, ce module pourra etre propose aux candidats dans le pipeline d'admission
+                  </Muted>
+                </Stack>
+              </Stack>
+            </Stack>
+          </TabPanel>
 
-          {/* Onglet Phases & Planning */}
-          {activeTab === 'phases' && (
-            <div className="space-y-6">
-              <div className="py-3 px-4 text-sm text-blue-700 border-l-2 border-blue-400 space-y-1">
-                <p>
-                  <strong>Nouveau:</strong> Configurez les phases du module avec recurrence. Les phases seront automatiquement planifiees lors de l'affectation a une promotion.
-                </p>
-                <p className="text-blue-600 flex items-center gap-1.5">
-                  <GripVertical size={14} strokeWidth={1.5} />
-                  <strong>Astuce:</strong> L'ordre des phases determine l'ordre chronologique dans le planning. Utilisez le glisser-deposer pour reorganiser.
-                </p>
-              </div>
+          <TabPanel value="phases" activeValue={activeTab}>
+            <Stack gap={6}>
+              <Alert variant="info" title="Nouveau">
+                Configurez les phases du module avec recurrence. Les phases seront automatiquement planifiees lors de l'affectation a une promotion.
+              </Alert>
 
-              {/* Add Phase Button/Form */}
               {!showAddPhaseForm && editingPhaseIndex === null ? (
-                <button
-                  type="button"
+                <Card
+                  bordered
+                  hover
                   onClick={() => setShowAddPhaseForm(true)}
-                  className="w-full py-4 border border-dashed border-gray-200 rounded-lg hover:border-gray-300 transition-all group"
+                  className="py-4 border-dashed"
                 >
-                  <div className="flex items-center justify-center gap-2 text-gray-500 group-hover:text-gray-700">
-                    <Plus size={14} strokeWidth={1.5} />
-                    <span className="text-sm">Ajouter une phase</span>
-                  </div>
-                </button>
+                  <Flex justify="center" className="text-gray-500">
+                    <Inline gap={2}>
+                      <Plus size={14} strokeWidth={1.5} />
+                      <Text variant="body">Ajouter une phase</Text>
+                    </Inline>
+                  </Flex>
+                </Card>
               ) : (
-                <div className={`p-4 border border-gray-100 rounded-lg ${editingPhaseIndex !== null ? 'bg-primary-50/50' : ''}`}>
-                  <div className="flex items-center justify-between mb-4">
-                    <h4 className="text-sm font-medium text-gray-900">
+                <Card bordered className={`p-4 ${editingPhaseIndex !== null ? 'bg-primary-50/50' : ''}`}>
+                  <Flex justify="between" className="mb-4">
+                    <Title>
                       {editingPhaseIndex !== null ? 'Modifier la phase' : 'Ajouter une phase'}
-                    </h4>
-                    <button
+                    </Title>
+                    <Button
                       type="button"
+                      variant="ghost"
+                      icon={X}
                       onClick={() => {
                         if (editingPhaseIndex !== null) {
                           cancelEditPhase();
@@ -1116,249 +1000,233 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                           setShowAddPhaseForm(false);
                         }
                       }}
-                      className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1"
                     >
-                      <X size={14} strokeWidth={1.5} />
                       Annuler
-                    </button>
-                  </div>
+                    </Button>
+                  </Flex>
 
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  <FormField label="Type de phase">
-                    <Select
-                      value={newPhase.type}
-                      onChange={(e) => setNewPhase({...newPhase, type: e.target.value})}
-                      fullWidth
-                    >
-                      {PHASE_TYPES.map(type => (
-                        <option key={type.id} value={type.id}>{type.label}</option>
-                      ))}
-                    </Select>
-                  </FormField>
-                  <FormField label="Nom de la phase">
-                    <Input
-                      type="text"
-                      value={newPhase.name}
-                      onChange={(e) => setNewPhase({...newPhase, name: e.target.value})}
-                      placeholder="Ex: Introduction au C"
-                    />
-                  </FormField>
-                </div>
-
-                <div className="grid grid-cols-3 gap-4 mb-4">
-                  <FormField label="Durée (heures)">
-                    <Input
-                      type="number"
-                      min="0.5"
-                      step="0.5"
-                      value={newPhase.hours}
-                      onChange={(e) => setNewPhase({...newPhase, hours: parseFloat(e.target.value) || 0})}
-                    />
-                  </FormField>
-                  <div className="col-span-2">
-                    <FormField label="Récurrence">
-                      <Select
-                        value={newPhase.recurrence}
-                        onChange={(e) => setNewPhase({...newPhase, recurrence: e.target.value})}
-                        fullWidth
-                      >
-                        {RECURRENCE_TYPES.map(type => (
-                          <option key={type.id} value={type.id}>{type.label}</option>
-                        ))}
-                      </Select>
-                    </FormField>
-                  </div>
-                </div>
-
-                {/* Work Mode - For TPs, defenses, exams, projects */}
-                {(newPhase.type === 'tp' || newPhase.type === 'defense' || newPhase.type === 'exam' || newPhase.type === 'project' || newPhase.type === 'mini-project' || newPhase.type === 'workshop' || newPhase.type === 'bttf' || newPhase.type === 'rush' || newPhase.type === 'kickoff' || newPhase.type === 'bootcamp') && (
-                  <div className="mb-4 p-3 border border-gray-100 rounded-lg">
-                    <FormField label="Mode de travail">
-                      <Select
-                        value={newPhase.workMode}
-                        onChange={(e) => {
-                          const mode = WORK_MODES.find(m => m.id === e.target.value);
-                          setNewPhase({
-                            ...newPhase,
-                            workMode: e.target.value,
-                            groupSizeMin: mode?.groupSize[0] || 1,
-                            groupSizeMax: mode?.groupSize[1] || 1,
-                          });
-                        }}
-                        fullWidth
-                      >
-                        {WORK_MODES.map(mode => (
-                          <option key={mode.id} value={mode.id}>{mode.label}</option>
-                        ))}
-                      </Select>
-                    </FormField>
-
-                    {newPhase.workMode === 'custom' && (
-                      <div className="grid grid-cols-2 gap-3 mt-3">
-                        <FormField label="Taille min du groupe">
-                          <Input
-                            type="number"
-                            min="1"
-                            max="20"
-                            value={newPhase.groupSizeMin}
-                            onChange={(e) => setNewPhase({
-                              ...newPhase,
-                              groupSizeMin: parseInt(e.target.value) || 1
-                            })}
-                          />
-                        </FormField>
-                        <FormField label="Taille max du groupe">
-                          <Input
-                            type="number"
-                            min="1"
-                            max="20"
-                            value={newPhase.groupSizeMax}
-                            onChange={(e) => setNewPhase({
-                              ...newPhase,
-                              groupSizeMax: parseInt(e.target.value) || 1
-                            })}
-                          />
-                        </FormField>
-                      </div>
-                    )}
-
-                    <p className="text-xs text-gray-400 mt-2">
-                      {newPhase.workMode === 'individual' && '1 créneau par étudiant'}
-                      {newPhase.workMode === 'pair' && '1 créneau pour 2 étudiants'}
-                      {newPhase.workMode === 'small_group' && '1 créneau par groupe de 3-6 étudiants'}
-                      {newPhase.workMode === 'large_group' && '1 créneau par groupe de 7-12 étudiants'}
-                      {newPhase.workMode === 'custom' && `1 créneau par groupe de ${newPhase.groupSizeMin}-${newPhase.groupSizeMax} étudiant(s)`}
-                    </p>
-                  </div>
-                )}
-
-                {/* Defense Slot Duration - Only for defense/exam types */}
-                {(newPhase.type === 'defense' || newPhase.type === 'exam') && (
-                  <div className="mb-4 p-3 border border-gray-100 rounded-lg">
-                    <FormField label="Durée d'un créneau (minutes)">
-                      <div className="flex items-center gap-3">
-                        <Input
-                          type="number"
-                          min="10"
-                          max="120"
-                          step="5"
-                          value={newPhase.defenseSlotDuration}
-                          onChange={(e) => setNewPhase({...newPhase, defenseSlotDuration: parseInt(e.target.value) || 30})}
-                          className="w-32"
-                        />
-                        <span className="text-sm text-gray-600">
-                          minutes par {newPhase.type === 'defense' ? 'soutenance' : 'examen'}
-                        </span>
-                      </div>
-                    </FormField>
-                    <p className="text-xs text-gray-400 mt-2">
-                      Cette durée sera utilisée pour générer automatiquement les créneaux dans le planning.
-                    </p>
-                  </div>
-                )}
-
-                {/* Recurrence Pattern */}
-                {newPhase.recurrence !== 'once' && (
-                  <div className="mb-4 p-3 border border-gray-100 rounded-lg space-y-3">
-                    <div className="grid grid-cols-2 gap-3">
-                      <FormField label={newPhase.recurrence === 'custom' ? 'Tous les X jours' : 'Nombre d\'occurrences'}>
-                        <Input
-                          type="number"
-                          min="1"
-                          value={newPhase.recurrence === 'custom'
-                            ? newPhase.recurrencePattern.frequency
-                            : newPhase.recurrencePattern.occurrences}
-                          onChange={(e) => setNewPhase({
-                            ...newPhase,
-                            recurrencePattern: {
-                              ...newPhase.recurrencePattern,
-                              [newPhase.recurrence === 'custom' ? 'frequency' : 'occurrences']: parseInt(e.target.value) || 1
-                            }
-                          })}
-                        />
-                      </FormField>
-                      {newPhase.recurrence === 'custom' && (
-                        <FormField label="Nombre de répétitions">
-                          <Input
-                            type="number"
-                            min="1"
-                            value={newPhase.recurrencePattern.occurrences}
-                            onChange={(e) => setNewPhase({
-                              ...newPhase,
-                              recurrencePattern: {
-                                ...newPhase.recurrencePattern,
-                                occurrences: parseInt(e.target.value) || 1
-                              }
-                            })}
-                          />
-                        </FormField>
-                      )}
-                    </div>
-
-                    {(newPhase.recurrence === 'weekly' || newPhase.recurrence === 'biweekly') && (
-                      <FormField label="Jour(s) de la semaine">
-                        <div className="flex gap-2">
-                          {WEEKDAYS.map(day => (
-                            <button
-                              key={day.id}
-                              type="button"
-                              onClick={() => toggleWeekday(day.id)}
-                              className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
-                                newPhase.recurrencePattern.weekdays.includes(day.id)
-                                  ? 'bg-gray-900 text-white'
-                                  : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
-                              }`}
-                            >
-                              {day.label}
-                            </button>
+                  <Stack gap={4}>
+                    <ContentGrid columns={2}>
+                      <FormField label="Type de phase">
+                        <Select
+                          value={newPhase.type}
+                          onChange={(e) => setNewPhase({...newPhase, type: e.target.value})}
+                          fullWidth
+                        >
+                          {PHASE_TYPES.map(type => (
+                            <option key={type.id} value={type.id}>{type.label}</option>
                           ))}
-                        </div>
+                        </Select>
                       </FormField>
+                      <FormField label="Nom de la phase">
+                        <Input
+                          type="text"
+                          value={newPhase.name}
+                          onChange={(e) => setNewPhase({...newPhase, name: e.target.value})}
+                          placeholder="Ex: Introduction au C"
+                        />
+                      </FormField>
+                    </ContentGrid>
+
+                    <ContentGrid columns={3}>
+                      <FormField label="Duree (heures)">
+                        <Input
+                          type="number"
+                          min="0.5"
+                          step="0.5"
+                          value={newPhase.hours}
+                          onChange={(e) => setNewPhase({...newPhase, hours: parseFloat(e.target.value) || 0})}
+                        />
+                      </FormField>
+                      <FormField label="Recurrence" className="col-span-2">
+                        <Select
+                          value={newPhase.recurrence}
+                          onChange={(e) => setNewPhase({...newPhase, recurrence: e.target.value})}
+                          fullWidth
+                        >
+                          {RECURRENCE_TYPES.map(type => (
+                            <option key={type.id} value={type.id}>{type.label}</option>
+                          ))}
+                        </Select>
+                      </FormField>
+                    </ContentGrid>
+
+                    {(newPhase.type === 'tp' || newPhase.type === 'defense' || newPhase.type === 'exam' || newPhase.type === 'project' || newPhase.type === 'mini-project' || newPhase.type === 'workshop' || newPhase.type === 'bttf' || newPhase.type === 'rush' || newPhase.type === 'kickoff' || newPhase.type === 'bootcamp') && (
+                      <Card bordered className="p-3">
+                        <FormField label="Mode de travail">
+                          <Select
+                            value={newPhase.workMode}
+                            onChange={(e) => {
+                              const mode = WORK_MODES.find(m => m.id === e.target.value);
+                              setNewPhase({
+                                ...newPhase,
+                                workMode: e.target.value,
+                                groupSizeMin: mode?.groupSize[0] || 1,
+                                groupSizeMax: mode?.groupSize[1] || 1,
+                              });
+                            }}
+                            fullWidth
+                          >
+                            {WORK_MODES.map(mode => (
+                              <option key={mode.id} value={mode.id}>{mode.label}</option>
+                            ))}
+                          </Select>
+                        </FormField>
+
+                        {newPhase.workMode === 'custom' && (
+                          <ContentGrid columns={2} className="mt-3">
+                            <FormField label="Taille min du groupe">
+                              <Input
+                                type="number"
+                                min="1"
+                                max="20"
+                                value={newPhase.groupSizeMin}
+                                onChange={(e) => setNewPhase({
+                                  ...newPhase,
+                                  groupSizeMin: parseInt(e.target.value) || 1
+                                })}
+                              />
+                            </FormField>
+                            <FormField label="Taille max du groupe">
+                              <Input
+                                type="number"
+                                min="1"
+                                max="20"
+                                value={newPhase.groupSizeMax}
+                                onChange={(e) => setNewPhase({
+                                  ...newPhase,
+                                  groupSizeMax: parseInt(e.target.value) || 1
+                                })}
+                              />
+                            </FormField>
+                          </ContentGrid>
+                        )}
+
+                        <Muted className="mt-2">
+                          {newPhase.workMode === 'individual' && '1 creneau par etudiant'}
+                          {newPhase.workMode === 'pair' && '1 creneau pour 2 etudiants'}
+                          {newPhase.workMode === 'small_group' && '1 creneau par groupe de 3-6 etudiants'}
+                          {newPhase.workMode === 'large_group' && '1 creneau par groupe de 7-12 etudiants'}
+                          {newPhase.workMode === 'custom' && `1 creneau par groupe de ${newPhase.groupSizeMin}-${newPhase.groupSizeMax} etudiant(s)`}
+                        </Muted>
+                      </Card>
                     )}
-                  </div>
-                )}
 
-                <div className="mb-4">
-                  <FormField label="Description (optionnelle)">
-                    <Textarea
-                      value={newPhase.description}
-                      onChange={(e) => setNewPhase({...newPhase, description: e.target.value})}
-                      rows={2}
-                      placeholder="Détails de la phase..."
-                    />
-                  </FormField>
-                </div>
+                    {(newPhase.type === 'defense' || newPhase.type === 'exam') && (
+                      <Card bordered className="p-3">
+                        <FormField label="Duree d'un creneau (minutes)">
+                          <Inline gap={3}>
+                            <Input
+                              type="number"
+                              min="10"
+                              max="120"
+                              step="5"
+                              value={newPhase.defenseSlotDuration}
+                              onChange={(e) => setNewPhase({...newPhase, defenseSlotDuration: parseInt(e.target.value) || 30})}
+                              className="w-32"
+                            />
+                            <Description>
+                              minutes par {newPhase.type === 'defense' ? 'soutenance' : 'examen'}
+                            </Description>
+                          </Inline>
+                        </FormField>
+                        <Muted className="mt-2">
+                          Cette duree sera utilisee pour generer automatiquement les creneaux dans le planning.
+                        </Muted>
+                      </Card>
+                    )}
 
-                <button
-                  type="button"
-                  onClick={addPhase}
-                  className="w-full px-3 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800"
-                >
-                  {editingPhaseIndex !== null ? (
-                    <>
-                      <CheckCircle size={14} strokeWidth={1.5} className="inline mr-2" />
-                      Enregistrer les modifications
-                    </>
-                  ) : (
-                    <>
-                      <Plus size={14} strokeWidth={1.5} className="inline mr-2" />
-                      Ajouter cette phase
-                    </>
-                  )}
-                </button>
-              </div>
+                    {newPhase.recurrence !== 'once' && (
+                      <Card bordered className="p-3">
+                        <Stack gap={3}>
+                          <ContentGrid columns={2}>
+                            <FormField label={newPhase.recurrence === 'custom' ? 'Tous les X jours' : "Nombre d'occurrences"}>
+                              <Input
+                                type="number"
+                                min="1"
+                                value={newPhase.recurrence === 'custom'
+                                  ? newPhase.recurrencePattern.frequency
+                                  : newPhase.recurrencePattern.occurrences}
+                                onChange={(e) => setNewPhase({
+                                  ...newPhase,
+                                  recurrencePattern: {
+                                    ...newPhase.recurrencePattern,
+                                    [newPhase.recurrence === 'custom' ? 'frequency' : 'occurrences']: parseInt(e.target.value) || 1
+                                  }
+                                })}
+                              />
+                            </FormField>
+                            {newPhase.recurrence === 'custom' && (
+                              <FormField label="Nombre de repetitions">
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  value={newPhase.recurrencePattern.occurrences}
+                                  onChange={(e) => setNewPhase({
+                                    ...newPhase,
+                                    recurrencePattern: {
+                                      ...newPhase.recurrencePattern,
+                                      occurrences: parseInt(e.target.value) || 1
+                                    }
+                                  })}
+                                />
+                              </FormField>
+                            )}
+                          </ContentGrid>
+
+                          {(newPhase.recurrence === 'weekly' || newPhase.recurrence === 'biweekly') && (
+                            <FormField label="Jour(s) de la semaine">
+                              <Inline gap={2}>
+                                {WEEKDAYS.map(day => (
+                                  <Button
+                                    key={day.id}
+                                    type="button"
+                                    onClick={() => toggleWeekday(day.id)}
+                                    variant={newPhase.recurrencePattern.weekdays.includes(day.id) ? 'primary-solid' : 'secondary'}
+                                  >
+                                    {day.label}
+                                  </Button>
+                                ))}
+                              </Inline>
+                            </FormField>
+                          )}
+                        </Stack>
+                      </Card>
+                    )}
+
+                    <FormField label="Description (optionnelle)">
+                      <Textarea
+                        value={newPhase.description}
+                        onChange={(e) => setNewPhase({...newPhase, description: e.target.value})}
+                        rows={2}
+                        placeholder="Details de la phase..."
+                      />
+                    </FormField>
+
+                    <Button
+                      type="button"
+                      onClick={addPhase}
+                      variant="primary-solid"
+                      icon={editingPhaseIndex !== null ? CheckCircle : Plus}
+                      className="w-full"
+                    >
+                      {editingPhaseIndex !== null ? 'Enregistrer les modifications' : 'Ajouter cette phase'}
+                    </Button>
+                  </Stack>
+                </Card>
               )}
 
-              {/* Phases List */}
               {formData.phases.length > 0 && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-sm font-medium text-gray-900">Phases configurées ({formData.phases.length})</h4>
-                    <p className="text-xs text-gray-400 flex items-center gap-1">
-                      <GripVertical size={14} strokeWidth={1.5} />
-                      Glisser-déposer pour réorganiser
-                    </p>
-                  </div>
+                <Stack gap={2}>
+                  <Flex justify="between" className="mb-2">
+                    <Title>Phases configurees ({formData.phases.length})</Title>
+                    <Muted>
+                      <Inline gap={1}>
+                        <GripVertical size={14} strokeWidth={1.5} />
+                        Glisser-deposer pour reorganiser
+                      </Inline>
+                    </Muted>
+                  </Flex>
                   {formData.phases.map((phase, i) => {
                     const phaseType = PHASE_TYPES.find(t => t.id === phase.type);
                     const PhaseIcon = phaseType?.icon || Calendar;
@@ -1366,7 +1234,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     const phaseTotal = phase.hours * (phase.recurrence === 'once' ? 1 : phase.recurrencePattern?.occurrences || 1);
 
                     return (
-                      <div
+                      <Card
                         key={i}
                         draggable
                         onDragStart={(e) => handlePhaseDragStart(e, i)}
@@ -1374,126 +1242,96 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                         onDragLeave={handlePhaseDragLeave}
                         onDrop={(e) => handlePhaseDrop(e, i)}
                         onDragEnd={handlePhaseDragEnd}
-                        className={`flex items-start justify-between py-4 border-b border-gray-100 cursor-move ${
+                        className={`py-4 border-b border-gray-100 cursor-move ${
                           draggedPhaseIndex === i ? 'opacity-50' : ''
                         }`}
                       >
-                        {/* Drag Handle */}
-                        <div className="flex items-center justify-center w-8 flex-shrink-0 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing">
-                          <GripVertical size={14} strokeWidth={1.5} />
-                        </div>
+                        <Flex gap={3}>
+                          <Flex className="w-8 flex-shrink-0 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing">
+                            <GripVertical size={14} strokeWidth={1.5} />
+                          </Flex>
 
-                        <div className="flex items-start gap-3 flex-1">
-                          <div className="w-8 h-8 bg-gray-50 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <PhaseIcon size={14} strokeWidth={1.5} className="text-gray-600" />
-                          </div>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs font-mono text-gray-400">#{i + 1}</span>
-                              <h5 className="text-sm font-medium text-gray-900">{phase.name}</h5>
-                            </div>
-                            <p className="text-xs text-gray-500 mb-1">{phaseType?.label}</p>
-                            <div className="flex items-center gap-3 text-xs text-gray-500">
-                              <span className="flex items-center gap-1">
-                                <Clock size={12} strokeWidth={1.5} />
-                                {phase.hours}h × {phase.recurrence === 'once' ? '1' : phase.recurrencePattern?.occurrences || 1} = {phaseTotal}h
-                              </span>
-                              <span className="text-blue-600">{recurrenceType?.label}</span>
-                              {phase.recurrence === 'weekly' && phase.recurrencePattern.weekdays.length > 0 && (
-                                <span className="text-gray-400">
-                                  {phase.recurrencePattern.weekdays.map(d => WEEKDAYS.find(w => w.id === d)?.label).join(', ')}
-                                </span>
+                          <Flex gap={3} className="flex-1">
+                            <Flex className="w-8 h-8 bg-gray-50 rounded-lg flex-shrink-0">
+                              <PhaseIcon size={14} strokeWidth={1.5} className="text-gray-600" />
+                            </Flex>
+                            <Stack gap={1} className="flex-1">
+                              <Inline gap={2}>
+                                <Muted className="font-mono">#{i + 1}</Muted>
+                                <Title>{phase.name}</Title>
+                              </Inline>
+                              <Muted>{phaseType?.label}</Muted>
+                              <Inline gap={3}>
+                                <InfoRow icon={Clock}>
+                                  {phase.hours}h x {phase.recurrence === 'once' ? '1' : phase.recurrencePattern?.occurrences || 1} = {phaseTotal}h
+                                </InfoRow>
+                                <Badge variant="info">{recurrenceType?.label}</Badge>
+                                {phase.recurrence === 'weekly' && phase.recurrencePattern.weekdays.length > 0 && (
+                                  <Muted>
+                                    {phase.recurrencePattern.weekdays.map(d => WEEKDAYS.find(w => w.id === d)?.label).join(', ')}
+                                  </Muted>
+                                )}
+                                {(phase.type === 'defense' || phase.type === 'exam') && phase.defenseSlotDuration && (
+                                  <Badge variant="success">{phase.defenseSlotDuration}min/creneau</Badge>
+                                )}
+                                {phase.workMode && phase.workMode !== 'individual' && (
+                                  <Badge variant="purple">
+                                    {WORK_MODES.find(m => m.id === phase.workMode)?.label || `Groupe ${phase.groupSizeMin}-${phase.groupSizeMax}`}
+                                  </Badge>
+                                )}
+                              </Inline>
+                              {phase.description && (
+                                <Muted>{phase.description}</Muted>
                               )}
-                              {(phase.type === 'defense' || phase.type === 'exam') && phase.defenseSlotDuration && (
-                                <span className="text-green-600">
-                                  {phase.defenseSlotDuration}min/créneau
-                                </span>
-                              )}
-                              {phase.workMode && phase.workMode !== 'individual' && (
-                                <span className="text-purple-600">
-                                  {WORK_MODES.find(m => m.id === phase.workMode)?.label || `Groupe ${phase.groupSizeMin}-${phase.groupSizeMax}`}
-                                </span>
-                              )}
-                            </div>
-                            {phase.description && (
-                              <p className="text-xs text-gray-500 mt-1">{phase.description}</p>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => editPhase(i)}
-                            className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                            title="Modifier"
-                          >
-                            <Edit2 size={14} strokeWidth={1.5} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => removePhase(i)}
-                            className="p-1 text-gray-400 hover:text-red-500 transition-colors"
-                            title="Supprimer"
-                          >
-                            <Trash2 size={14} strokeWidth={1.5} />
-                          </button>
-                        </div>
-                      </div>
+                            </Stack>
+                          </Flex>
+                          <Inline gap={1}>
+                            <IconButton icon={Edit2} onClick={() => editPhase(i)} title="Modifier" />
+                            <IconButton icon={Trash2} variant="danger-ghost" onClick={() => removePhase(i)} title="Supprimer" />
+                          </Inline>
+                        </Flex>
+                      </Card>
                     );
                   })}
-                </div>
+                </Stack>
               )}
 
-              {/* Total Hours Summary */}
-              <div className="py-4 border-b border-gray-100">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-gray-400 uppercase tracking-wide">Volume horaire total</p>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      {formData.phases.length} phase{formData.phases.length > 1 ? 's' : ''} configurée{formData.phases.length > 1 ? 's' : ''}
-                    </p>
-                  </div>
-                  <span className="text-2xl font-semibold text-gray-900">{totalHours}h</span>
-                </div>
-              </div>
-            </div>
-          )}
+              <Card className="py-4 border-b border-gray-100">
+                <Flex justify="between">
+                  <Stack gap={0.5}>
+                    <Muted className="uppercase tracking-wide">Volume horaire total</Muted>
+                    <Muted>
+                      {formData.phases.length} phase{formData.phases.length > 1 ? 's' : ''} configuree{formData.phases.length > 1 ? 's' : ''}
+                    </Muted>
+                  </Stack>
+                  <Strong className="text-2xl">{totalHours}h</Strong>
+                </Flex>
+              </Card>
+            </Stack>
+          </TabPanel>
 
-          {/* Onglet Barème */}
-          {activeTab === 'grading' && (
-            <div className="space-y-4">
-              {/* Epitech Template Info */}
+          <TabPanel value="grading" activeValue={activeTab}>
+            <Stack gap={4}>
               {formData.defaultGradingTemplate && (
-                <div className="py-3 px-4 text-sm border-l-2 border-green-400">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle className="text-green-600 flex-shrink-0 mt-0.5" size={14} strokeWidth={1.5} />
-                    <div className="flex-1">
-                      <h4 className="font-medium text-green-900 text-sm mb-1">
-                        Template Epitech actif : {formData.defaultGradingTemplate}
-                      </h4>
-                      <p className="text-xs text-green-700">
-                        Ce module utilise un template de notation Epitech avec critères et compétences définis.
-                        Vous pouvez aussi ajouter des éléments de barème personnalisés ci-dessous.
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <Alert variant="success" title={`Template Epitech actif : ${formData.defaultGradingTemplate}`}>
+                  Ce module utilise un template de notation Epitech avec criteres et competences definis.
+                  Vous pouvez aussi ajouter des elements de bareme personnalises ci-dessous.
+                </Alert>
               )}
 
-              {/* Info barème personnalisé */}
-              <div className="py-3 px-4 text-sm text-blue-700 border-l-2 border-blue-400">
+              <Alert variant="info">
                 {formData.defaultGradingTemplate
-                  ? "Complétez avec un barème personnalisé (optionnel). Le total doit faire 100%."
-                  : "Définissez le barème de notation du module. Le total doit faire 100%."}
-              </div>
+                  ? "Completez avec un bareme personnalise (optionnel). Le total doit faire 100%."
+                  : "Definissez le bareme de notation du module. Le total doit faire 100%."}
+              </Alert>
 
-              <div className="grid grid-cols-12 gap-2 mb-3">
+              <Grid columns={4} gap={2} className="items-end">
                 <Input
                   type="text"
                   value={newGrading.name}
                   onChange={(e) => setNewGrading({...newGrading, name: e.target.value})}
-                  placeholder="Nom de l'évaluation"
-                  className="col-span-5"
+                  placeholder="Nom de l'evaluation"
+                  className="col-span-2"
                 />
                 <Input
                   type="number"
@@ -1503,12 +1341,10 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   value={newGrading.weight || ''}
                   onChange={(e) => setNewGrading({...newGrading, weight: parseFloat(e.target.value) || 0})}
                   placeholder="Poids %"
-                  className="col-span-2"
                 />
                 <Select
                   value={newGrading.type}
                   onChange={(e) => setNewGrading({...newGrading, type: e.target.value})}
-                  className="col-span-2"
                 >
                   <option value="tp">TP</option>
                   <option value="project">Project</option>
@@ -1520,94 +1356,72 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   <option value="exam">Exam</option>
                   <option value="other">Autre</option>
                 </Select>
-                <button
-                  type="button"
-                  onClick={addGrading}
-                  className="col-span-3 px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800"
-                >
-                  Ajouter
-                </button>
-              </div>
+              </Grid>
+              <Button
+                type="button"
+                onClick={addGrading}
+                variant="primary-solid"
+              >
+                Ajouter
+              </Button>
 
               {formData.gradingScale.length > 0 && (
-                <>
-                  <ul className="space-y-1">
-                    {formData.gradingScale.map((grading, i) => (
-                      <li key={i} className="flex items-center justify-between py-3 border-b border-gray-100">
-                        <div className="flex items-center gap-4">
-                          <div className="w-16 text-center">
-                            <span className="text-lg font-semibold text-primary-600">{grading.weight}%</span>
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-gray-900">{grading.name}</p>
-                            <p className="text-xs text-gray-500 capitalize">{grading.type}</p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeGrading(i)}
-                          className="p-1 text-gray-400 hover:text-red-500"
-                        >
-                          <Trash2 size={14} strokeWidth={1.5} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                <Stack gap={1}>
+                  {formData.gradingScale.map((grading, i) => (
+                    <Flex key={i} justify="between" align="center" className="py-3 border-b border-gray-100">
+                      <Inline gap={4}>
+                        <Strong className="w-16 text-center text-lg text-primary-600">{grading.weight}%</Strong>
+                        <Stack gap={0}>
+                          <Title>{grading.name}</Title>
+                          <Muted className="capitalize">{grading.type}</Muted>
+                        </Stack>
+                      </Inline>
+                      <IconButton icon={Trash2} variant="danger-ghost" onClick={() => removeGrading(i)} />
+                    </Flex>
+                  ))}
 
-                  <div className={`py-4 border-b ${
+                  <Card className={`py-4 border-b ${
                     Math.abs(totalWeight - 100) < 0.01 ? 'border-green-200' : 'border-orange-200'
                   }`}>
-                    <div className="flex items-center justify-between">
-                      <span className={`text-sm font-medium ${
+                    <Flex justify="between" align="center">
+                      <Text variant="value" className={
                         Math.abs(totalWeight - 100) < 0.01 ? 'text-green-700' : 'text-orange-700'
-                      }`}>
-                        Total du barème
-                      </span>
-                      <span className={`text-xl font-semibold ${
+                      }>
+                        Total du bareme
+                      </Text>
+                      <Strong className={`text-xl ${
                         Math.abs(totalWeight - 100) < 0.01 ? 'text-green-600' : 'text-orange-600'
                       }`}>
                         {totalWeight}%
-                      </span>
-                    </div>
+                      </Strong>
+                    </Flex>
                     {Math.abs(totalWeight - 100) >= 0.01 && (
-                      <p className="text-xs text-orange-600 mt-1">
+                      <Muted className="text-orange-600 mt-1">
                         Le total doit faire 100% pour valider le module
-                      </p>
+                      </Muted>
                     )}
-                  </div>
-                </>
+                  </Card>
+                </Stack>
               )}
-            </div>
-          )}
+            </Stack>
+          </TabPanel>
 
-          {/* Footer buttons */}
-          <div className="flex gap-3 pt-6 border-t border-gray-100 mt-6">
-            <button
-              type="submit"
-              className="flex-1 px-3 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800"
-            >
-              {editModule ? 'Enregistrer' : 'Créer le module'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900"
-            >
-              Annuler
-            </button>
-          </div>
+          <Divider className="mt-6" />
+          <ActionBar align="between" className="pt-4">
+            <Button type="button" variant="ghost" onClick={onClose}>Annuler</Button>
+            <Button type="submit" variant="primary-solid">
+              {editModule ? 'Enregistrer' : 'Creer le module'}
+            </Button>
+          </ActionBar>
         </form>
-      </div>
-    </div>
+      </Stack>
+    </Modal>
   );
 }
 
-// AddCursusModal Component
 function AddCursusModal({ editCursus, onClose, onSave }) {
-  console.log('AddCursusModal mounted');
   const { token } = useAuthStore();
   const [quizzes, setQuizzes] = useState([]);
-  console.log('Initial state - token:', token ? 'present' : 'missing', 'quizzes:', quizzes.length);
 
   const CURSUS_COLORS = [
     { id: 'blue', label: 'Bleu', class: 'bg-blue-500' },
@@ -1622,8 +1436,8 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
 
   const CURSUS_ICONS = [
     { icon: Code, iconName: 'Code', label: 'Code' },
-    { icon: GraduationCap, iconName: 'GraduationCap', label: 'Diplôme' },
-    { icon: Award, iconName: 'Award', label: 'Trophée' },
+    { icon: GraduationCap, iconName: 'GraduationCap', label: 'Diplome' },
+    { icon: Award, iconName: 'Award', label: 'Trophee' },
     { icon: BookOpen, iconName: 'BookOpen', label: 'Livre' },
     { icon: FolderTree, iconName: 'FolderTree', label: 'Dossier' },
   ];
@@ -1635,19 +1449,16 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
     level: editCursus?.level || 'Foundation',
     color: editCursus?.color || 'bg-blue-500',
     icon: editCursus?.icon || 'Code',
-    admissionQuizId: editCursus?.admissionQuizId?._id || editCursus?.admissionQuizId || '', // Admission technical quiz
-    structure: editCursus?.structure || null, // NEW: Epitech curriculum structure
-    importedFrom: editCursus?.importedFrom || '', // NEW: Source of import
-    importedAt: editCursus?.importedAt || null, // NEW: Import timestamp
+    admissionQuizId: editCursus?.admissionQuizId?._id || editCursus?.admissionQuizId || '',
+    structure: editCursus?.structure || null,
+    importedFrom: editCursus?.importedFrom || '',
+    importedAt: editCursus?.importedAt || null,
   });
 
-  // Load quizzes when token is available
   useEffect(() => {
     const loadQuizzes = async () => {
       try {
-        console.log('Loading quizzes...');
         const data = await apiService.request('/quizzes');
-        console.log('Quizzes loaded:', data.length, 'quizzes');
         setQuizzes(data);
       } catch (err) {
         console.error('Error loading quizzes:', err);
@@ -1666,20 +1477,14 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-medium text-gray-900">
-              {editCursus ? 'Modifier le cursus' : 'Nouveau cursus'}
-            </h2>
-            <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 transition-colors">
-              <X size={16} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={editCursus ? 'Modifier le cursus' : 'Nouveau cursus'}
+      size="lg"
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
           <FormField label="Nom du cursus" required>
             <Input
               type="text"
@@ -1696,12 +1501,12 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
               rows={3}
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}
-              placeholder="Décrivez le programme de formation..."
+              placeholder="Decrivez le programme de formation..."
             />
           </FormField>
 
-          <div className="grid grid-cols-2 gap-4">
-            <FormField label="Durée" required>
+          <ContentGrid columns={2}>
+            <FormField label="Duree" required>
               <Input
                 type="text"
                 required
@@ -1723,7 +1528,7 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
                 <option value="Postgraduate">Postgraduate</option>
               </Select>
             </FormField>
-          </div>
+          </ContentGrid>
 
           <FormField label="Quiz technique d'admission">
             <Select
@@ -1738,85 +1543,80 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
                 </option>
               ))}
             </Select>
-            <p className="text-xs text-gray-400 mt-1">
-              Quiz technique présenté aux candidats après le test d'anglais
-            </p>
+            <Muted className="mt-1">Quiz technique presente aux candidats apres le test d'anglais</Muted>
           </FormField>
 
-          <FormField label="Diplôme requis pour l'admission">
+          <FormField label="Diplome requis pour l'admission">
             <Select
               value={formData.requiredDiploma || ''}
               onChange={(e) => setFormData({...formData, requiredDiploma: e.target.value})}
               fullWidth
             >
-              <option value="">Aucun (carte d'identité uniquement)</option>
-              <option value="bac">Baccalauréat</option>
+              <option value="">Aucun (carte d'identite uniquement)</option>
+              <option value="bac">Baccalaureat</option>
               <option value="bachelor">Bachelor / Licence</option>
               <option value="master">Master</option>
             </Select>
-            <p className="text-xs text-gray-400 mt-1">
-              Document académique requis à l'étape administrative du portail candidat
-            </p>
+            <Muted className="mt-1">Document academique requis a l'etape administrative du portail candidat</Muted>
           </FormField>
 
           <FormField label="Couleur" required>
-            <div className="grid grid-cols-4 gap-3">
+            <Grid columns={4} gap={3}>
               {CURSUS_COLORS.map(color => (
-                <button
+                <Card
                   key={color.id}
-                  type="button"
+                  bordered
+                  hover
                   onClick={() => setFormData({...formData, color: color.class})}
-                  className={`p-3 rounded-lg border transition-all ${
-                    formData.color === color.class
-                      ? 'border-gray-900'
-                      : 'border-gray-100 hover:border-gray-200'
-                  }`}
+                  className={`p-3 ${formData.color === color.class ? 'border-gray-900' : ''}`}
                 >
-                  <div className={`w-full h-6 rounded ${color.class}`}></div>
-                  <p className="text-xs text-gray-500 mt-1 text-center">{color.label}</p>
-                </button>
+                  <Stack gap={1} align="center">
+                    <Flex className={`w-full h-6 rounded ${color.class}`} />
+                    <Muted>{color.label}</Muted>
+                  </Stack>
+                </Card>
               ))}
-            </div>
+            </Grid>
           </FormField>
 
-          <FormField label="Icône" required>
-            <div className="grid grid-cols-5 gap-3">
+          <FormField label="Icone" required>
+            <Grid columns={5} gap={3}>
               {CURSUS_ICONS.map(iconData => {
                 const IconComponent = iconData.icon;
                 return (
-                  <button
+                  <Card
                     key={iconData.label}
-                    type="button"
+                    bordered
+                    hover
                     onClick={() => setFormData({...formData, icon: iconData.iconName})}
-                    className={`p-3 rounded-lg border transition-all ${
-                      formData.icon === iconData.iconName
-                        ? 'border-gray-900 bg-gray-50'
-                        : 'border-gray-100 hover:border-gray-200'
-                    }`}
+                    className={`p-3 ${formData.icon === iconData.iconName ? 'border-gray-900 bg-gray-50' : ''}`}
                   >
-                    <IconComponent size={20} strokeWidth={1.5} className="mx-auto text-gray-700" />
-                    <p className="text-xs text-gray-500 mt-1 text-center">{iconData.label}</p>
-                  </button>
+                    <Stack gap={1} align="center">
+                      <IconComponent size={20} strokeWidth={1.5} className="text-gray-700" />
+                      <Muted>{iconData.label}</Muted>
+                    </Stack>
+                  </Card>
                 );
               })}
-            </div>
+            </Grid>
           </FormField>
 
-          {/* Epitech Import Section */}
-          <div className="border-t border-gray-100 pt-4">
-            <h3 className="text-sm font-medium text-gray-900 mb-3">Import de structure (Epitech)</h3>
-            <div className="py-3 border-b border-gray-100">
-              <p className="text-sm text-gray-600 mb-2">
+          <Divider />
+
+          <Stack gap={3}>
+            <Title>Import de structure (Epitech)</Title>
+            <Card className="py-3 border-b border-gray-100">
+              <Description className="mb-2">
                 {formData.structure ? (
-                  <span className="text-green-600 font-medium">
-                    Structure importée {formData.importedAt && `le ${new Date(formData.importedAt).toLocaleDateString()}`}
-                  </span>
+                  <Badge variant="success">
+                    Structure importee {formData.importedAt && `le ${new Date(formData.importedAt).toLocaleDateString()}`}
+                  </Badge>
                 ) : (
-                  'Aucune structure importée'
+                  'Aucune structure importee'
                 )}
-              </p>
+              </Description>
               {formData.importedFrom && (
-                <p className="text-xs text-gray-400">Source: {formData.importedFrom}</p>
+                <Muted>Source: {formData.importedFrom}</Muted>
               )}
               <input
                 type="file"
@@ -1843,32 +1643,23 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
                 }}
                 className="mt-2 block w-full text-sm text-gray-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-50 file:text-gray-700 hover:file:bg-gray-100"
               />
-              <p className="text-xs text-gray-400 mt-2">Importer un fichier JSON de structure de cursus (ex: cursus-with-grading.json)</p>
-            </div>
-          </div>
+              <Muted className="mt-2">Importer un fichier JSON de structure de cursus (ex: cursus-with-grading.json)</Muted>
+            </Card>
+          </Stack>
 
-          <div className="flex gap-3 pt-4 border-t border-gray-100">
-            <button
-              type="submit"
-              className="flex-1 px-3 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800"
-            >
-              {editCursus ? 'Enregistrer' : 'Créer le cursus'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900"
-            >
-              Annuler
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          <Divider />
+          <ActionBar align="between">
+            <Button type="button" variant="ghost" onClick={onClose}>Annuler</Button>
+            <Button type="submit" variant="primary-solid">
+              {editCursus ? 'Enregistrer' : 'Creer le cursus'}
+            </Button>
+          </ActionBar>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
-// DuplicateModuleModal Component
 function DuplicateModuleModal({ module, cursus, currentCursusId, onClose, onDuplicate }) {
   const [selectedCursusId, setSelectedCursusId] = useState('');
 
@@ -1881,69 +1672,58 @@ function DuplicateModuleModal({ module, cursus, currentCursusId, onClose, onDupl
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-lg w-full">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-medium text-gray-900">Dupliquer le module</h2>
-            <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 transition-colors">
-              <X size={16} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-
-        <div className="p-5 space-y-4">
-          <div className="py-3 border-b border-gray-100">
-            <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Module à dupliquer</p>
-            <p className="text-sm font-medium text-gray-900">{module.code} - {module.name}</p>
-          </div>
-
-          <FormField label="Vers quel cursus dupliquer ?" required>
-            <Select
-              value={selectedCursusId}
-              onChange={(e) => setSelectedCursusId(e.target.value)}
-              fullWidth
-            >
-              <option value="">Sélectionner un cursus</option>
-              {availableCursus.map(c => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </Select>
-          </FormField>
-
-          {availableCursus.length === 0 && (
-            <div className="py-3 px-4 text-sm text-amber-700 border-l-2 border-amber-400">
-              Aucun autre cursus disponible. Créez un nouveau cursus pour pouvoir dupliquer ce module.
-            </div>
-          )}
-
-          <div className="py-3 px-4 text-sm text-blue-700 border-l-2 border-blue-400">
-            <strong>Note :</strong> Le module sera copié avec toutes ses configurations (phases, TPs, soutenances, barème de notation).
-          </div>
-        </div>
-
-        <div className="px-5 py-4 border-t border-gray-100 flex gap-3">
-          <button
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Dupliquer le module"
+      size="md"
+      footer={
+        <ActionBar>
+          <Button variant="ghost" onClick={onClose}>Annuler</Button>
+          <Button
+            variant="primary-solid"
             onClick={handleDuplicate}
             disabled={!selectedCursusId}
-            className="flex-1 px-3 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Dupliquer
-          </button>
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900"
+          </Button>
+        </ActionBar>
+      }
+    >
+      <Stack gap={4}>
+        <LabelValue
+          label="Module a dupliquer"
+          value={`${module.code} - ${module.name}`}
+        />
+
+        <FormField label="Vers quel cursus dupliquer ?" required>
+          <Select
+            value={selectedCursusId}
+            onChange={(e) => setSelectedCursusId(e.target.value)}
+            fullWidth
           >
-            Annuler
-          </button>
-        </div>
-      </div>
-    </div>
+            <option value="">Selectionner un cursus</option>
+            {availableCursus.map(c => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </Select>
+        </FormField>
+
+        {availableCursus.length === 0 && (
+          <Alert variant="warning">
+            Aucun autre cursus disponible. Creez un nouveau cursus pour pouvoir dupliquer ce module.
+          </Alert>
+        )}
+
+        <Alert variant="info" title="Note">
+          Le module sera copie avec toutes ses configurations (phases, TPs, soutenances, bareme de notation).
+        </Alert>
+      </Stack>
+    </Modal>
   );
 }
 
 export default function Modules() {
-  // API Store for modules and cursus
   const {
     modules,
     cursus,
@@ -1957,12 +1737,11 @@ export default function Modules() {
     deleteCursus
   } = useApiStore();
 
-  // Legacy store only for duplicateModule
   const {
     duplicateModule
   } = useAppStore();
 
-  const [activeView, setActiveView] = useState('cursus'); // 'cursus' or 'modules'
+  const [activeView, setActiveView] = useState('cursus');
   const [selectedCursus, setSelectedCursus] = useState(null);
   const [selectedModule, setSelectedModule] = useState(null);
   const [editModule, setEditModule] = useState(null);
@@ -1976,15 +1755,11 @@ export default function Modules() {
   const [filterSemester, setFilterSemester] = useState('all');
   const [draggedModuleIndex, setDraggedModuleIndex] = useState(null);
 
-  // Load modules and cursus from API on mount
   useEffect(() => {
     fetchModules();
     fetchCursus();
   }, [fetchModules, fetchCursus]);
 
-  // No initialization needed - data comes from API
-
-  // Filter modules by selected cursus
   const displayModules = selectedCursus
     ? modules.filter(m => m.cursusId === (selectedCursus._id || selectedCursus.id))
     : modules;
@@ -1997,7 +1772,6 @@ export default function Modules() {
     const matchesSemester = filterSemester === 'all' || m.semester === filterSemester;
     return matchesSearch && matchesCategory && matchesSemester;
   }).sort((a, b) => {
-    // Si un cursus est sélectionné, trier par moduleOrder
     if (selectedCursus) {
       const orderA = a.moduleOrder ?? 999;
       const orderB = b.moduleOrder ?? 999;
@@ -2022,7 +1796,7 @@ export default function Modules() {
   };
 
   const handleDeleteModule = async (id) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce module ?')) {
+    if (confirm('Etes-vous sur de vouloir supprimer ce module ?')) {
       try {
         await apiDeleteModule(id);
       } catch (error) {
@@ -2045,11 +1819,11 @@ export default function Modules() {
   const handleDeleteCursus = (id) => {
     const moduleCount = modules.filter(m => m.cursusId === id).length;
     if (moduleCount > 0) {
-      if (!confirm(`Ce cursus contient ${moduleCount} module(s). Tous les modules seront supprimés. Continuer ?`)) {
+      if (!confirm(`Ce cursus contient ${moduleCount} module(s). Tous les modules seront supprimes. Continuer ?`)) {
         return;
       }
     } else {
-      if (!confirm('Êtes-vous sûr de vouloir supprimer ce cursus ?')) {
+      if (!confirm('Etes-vous sur de vouloir supprimer ce cursus ?')) {
         return;
       }
     }
@@ -2067,7 +1841,6 @@ export default function Modules() {
     }
   };
 
-  // Drag & Drop handlers for module reordering
   const handleModuleDragStart = (e, index) => {
     setDraggedModuleIndex(index);
     e.dataTransfer.effectAllowed = 'move';
@@ -2088,13 +1861,11 @@ export default function Modules() {
 
     if (draggedModuleIndex === null || draggedModuleIndex === dropIndex) return;
 
-    // Reorder modules
     const reorderedModules = [...filteredModules];
     const draggedModule = reorderedModules[draggedModuleIndex];
     reorderedModules.splice(draggedModuleIndex, 1);
     reorderedModules.splice(dropIndex, 0, draggedModule);
 
-    // Update moduleOrder for all modules in this cursus
     try {
       await Promise.all(reorderedModules.map((mod, idx) =>
         apiUpdateModule(mod._id || mod.id, { ...mod, moduleOrder: idx })
@@ -2110,7 +1881,6 @@ export default function Modules() {
     setDraggedModuleIndex(null);
   };
 
-  // Calculer les stats en fonction du cursus sélectionné
   const statsModules = selectedCursus
     ? modules.filter(m => m.cursusId === selectedCursus.id)
     : modules;
@@ -2123,220 +1893,169 @@ export default function Modules() {
     totalHours: statsModules.reduce((sum, m) => sum + (Number(m.hours) || 0), 0),
   };
 
+  const categoryOptions = [
+    { value: 'all', label: 'Toutes categories' },
+    ...MODULE_CATEGORIES.map(c => ({ value: c.id, label: c.label }))
+  ];
+
+  const semesterOptions = [
+    { value: 'all', label: 'Tous semestres' },
+    ...SEMESTERS.map(s => ({ value: s.id, label: s.label }))
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Header with tabs */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900">Modules & Cursus</h1>
-          <p className="text-sm text-gray-500 mt-1">Gestion des programmes et modules pédagogiques</p>
-        </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => { setActiveView('cursus'); setSelectedCursus(null); }}
-            className={`px-3 py-1.5 text-sm rounded-lg transition-colors flex items-center gap-1.5 ${
-              activeView === 'cursus'
-                ? 'text-primary-600 bg-primary-50'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            <FolderTree size={14} strokeWidth={1.5} />
-            Cursus
-          </button>
-          <button
-            onClick={() => setActiveView('modules')}
-            className={`px-3 py-1.5 text-sm rounded-lg transition-colors flex items-center gap-1.5 ${
-              activeView === 'modules'
-                ? 'text-primary-600 bg-primary-50'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            <BookOpen size={14} strokeWidth={1.5} />
-            Modules
-          </button>
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 py-4 border-b border-gray-100">
-        <StatCard
-          icon={FolderTree}
-          label="Cursus"
-          value={stats.cursus}
-          color="blue"
-        />
-        <StatCard
-          icon={BookOpen}
-          label="Total modules"
-          value={stats.total}
-          color="blue"
-        />
-        <StatCard
-          icon={CheckCircle}
-          label="Modules actifs"
-          value={stats.active}
-          color="green"
-        />
-        <StatCard
-          icon={Award}
-          label="Crédits totaux"
-          value={stats.totalCredits}
-          color="purple"
-        />
-        <StatCard
-          icon={Clock}
-          label="Volume horaire"
-          value={`${stats.totalHours}h`}
-          color="orange"
-        />
-      </div>
-
-      {/* View: Cursus */}
-      {activeView === 'cursus' && (
-        <>
-          <div className="flex justify-between items-center">
-            <h2 className="text-sm font-medium text-gray-900">Liste des cursus</h2>
-            <button
-              onClick={() => { setEditCursus(null); setShowAddCursusModal(true); }}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
+    <Page>
+      <PageHeader
+        title="Modules & Cursus"
+        subtitle="Gestion des programmes et modules pedagogiques"
+        actions={
+          <Inline gap={1}>
+            <Button
+              onClick={() => { setActiveView('cursus'); setSelectedCursus(null); }}
+              variant={activeView === 'cursus' ? 'primary' : 'ghost'}
+              icon={FolderTree}
             >
-              <Plus size={14} strokeWidth={1.5} />
-              Nouveau cursus
-            </button>
-          </div>
+              Cursus
+            </Button>
+            <Button
+              onClick={() => setActiveView('modules')}
+              variant={activeView === 'modules' ? 'primary' : 'ghost'}
+              icon={BookOpen}
+            >
+              Modules
+            </Button>
+          </Inline>
+        }
+      />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <StatsGrid columns={5} className="py-4 border-b border-gray-100">
+        <StatCard icon={FolderTree} label="Cursus" value={stats.cursus} color="blue" />
+        <StatCard icon={BookOpen} label="Total modules" value={stats.total} color="blue" />
+        <StatCard icon={CheckCircle} label="Modules actifs" value={stats.active} color="green" />
+        <StatCard icon={Award} label="Credits totaux" value={stats.totalCredits} color="purple" />
+        <StatCard icon={Clock} label="Volume horaire" value={`${stats.totalHours}h`} color="orange" />
+      </StatsGrid>
+
+      {activeView === 'cursus' && (
+        <Stack gap={4}>
+          <SectionHeader
+            title="Liste des cursus"
+            actions={
+              <Button
+                variant="primary"
+                icon={Plus}
+                onClick={() => { setEditCursus(null); setShowAddCursusModal(true); }}
+              >
+                Nouveau cursus
+              </Button>
+            }
+          />
+
+          <Grid columns={3}>
             {cursus.map(cur => {
               const cursusId = cur._id || cur.id;
               const curModules = modules.filter(m => m.cursusId === cursusId);
               const CursusIcon = ICON_MAP[cur.icon] || FolderTree;
               return (
-                <div
+                <Card
                   key={cursusId}
-                  className="py-4 border-b border-gray-100 hover:bg-gray-50/50 transition-colors cursor-pointer group"
+                  hover
+                  className="py-4 border-b border-gray-100 group"
                   onClick={() => { setSelectedCursus(cur); setActiveView('modules'); }}
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className={`p-2 rounded-lg ${cur.color}`}>
+                  <Flex justify="between" align="start" className="mb-3">
+                    <Flex className={`p-2 rounded-lg ${cur.color}`}>
                       <CursusIcon size={14} strokeWidth={1.5} className="text-white" />
-                    </div>
-                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
+                    </Flex>
+                    <Inline gap={1} className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      <IconButton
+                        icon={Edit2}
                         onClick={(e) => { e.stopPropagation(); setEditCursus(cur); setShowAddCursusModal(true); }}
-                        className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                      >
-                        <Edit2 size={14} strokeWidth={1.5} />
-                      </button>
-                      <button
+                      />
+                      <IconButton
+                        icon={Trash2}
+                        variant="danger-ghost"
                         onClick={(e) => { e.stopPropagation(); handleDeleteCursus(cursusId); }}
-                        className="p-1 text-gray-400 hover:text-red-500 transition-colors"
-                      >
-                        <Trash2 size={14} strokeWidth={1.5} />
-                      </button>
-                    </div>
-                  </div>
-                  <h3 className="text-sm font-medium text-gray-900 mb-1">{cur.name}</h3>
-                  <p className="text-xs text-gray-500 mb-3 line-clamp-2">{cur.description}</p>
-                  <div className="flex items-center gap-4 text-xs text-gray-400">
-                    <span className="flex items-center gap-1">
-                      <Clock size={12} strokeWidth={1.5} />
-                      {cur.duration}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <BookOpen size={12} strokeWidth={1.5} />
+                      />
+                    </Inline>
+                  </Flex>
+                  <Title className="mb-1">{cur.name}</Title>
+                  <Description className="mb-3 line-clamp-2">{cur.description}</Description>
+                  <Inline gap={4}>
+                    <Caption><InfoRow icon={Clock}>{cur.duration}</InfoRow></Caption>
+                    <Caption><InfoRow icon={BookOpen}>
                       {curModules.length} module{curModules.length > 1 ? 's' : ''}
-                    </span>
-                  </div>
-                  <div className="mt-3 pt-3 border-t border-gray-100">
-                    <span className="text-xs text-gray-500">
-                      {cur.level}
-                    </span>
-                  </div>
-                </div>
+                    </InfoRow></Caption>
+                  </Inline>
+                  <CardFooter>
+                    <Muted>{cur.level}</Muted>
+                  </CardFooter>
+                </Card>
               );
             })}
-          </div>
+          </Grid>
 
           {cursus.length === 0 && (
-            <div className="py-12 text-center">
-              <FolderTree className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.5} />
-              <h3 className="text-sm font-medium text-gray-900 mb-2">Aucun cursus</h3>
-              <p className="text-sm text-gray-500 mb-4">Créez votre premier programme de formation.</p>
-              <button
-                onClick={() => { setEditCursus(null); setShowAddCursusModal(true); }}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5 mx-auto"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Nouveau cursus
-              </button>
-            </div>
+            <EmptyState
+              icon={FolderTree}
+              title="Aucun cursus"
+              description="Creez votre premier programme de formation."
+              action={() => { setEditCursus(null); setShowAddCursusModal(true); }}
+              actionLabel="Nouveau cursus"
+              actionIcon={Plus}
+            />
           )}
-        </>
+        </Stack>
       )}
 
-      {/* View: Modules */}
       {activeView === 'modules' && (
-        <>
-          {/* Breadcrumb if cursus selected */}
+        <Stack gap={4}>
           {selectedCursus && (
-            <div className="flex items-center gap-2 text-sm">
-              <button
+            <Inline gap={2} className="text-sm">
+              <Button
+                variant="ghost"
                 onClick={() => { setSelectedCursus(null); setActiveView('cursus'); }}
-                className="text-primary-600 hover:text-primary-700"
               >
                 Cursus
-              </button>
-              <span className="text-gray-400">/</span>
-              <span className="text-gray-900 font-medium">{selectedCursus.name}</span>
-            </div>
+              </Button>
+              <Muted>/</Muted>
+              <Title>{selectedCursus.name}</Title>
+            </Inline>
           )}
 
-          {/* Toolbar */}
-          <div className="flex flex-col lg:flex-row gap-4 items-center justify-between py-4 border-b border-gray-100">
-            <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-              <SearchInput
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher un module..."
-                className="flex-1 lg:w-72"
-              />
-              <Select
-                value={filterCategory}
-                onChange={(e) => setFilterCategory(e.target.value)}
+          <FilterBar
+            search={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Rechercher un module..."
+            actions={
+              <Button
+                variant="primary"
+                icon={Plus}
+                onClick={() => { setEditModule(null); setShowAddModuleModal(true); }}
               >
-                <option value="all">Toutes catégories</option>
-                {MODULE_CATEGORIES.map(c => (
-                  <option key={c.id} value={c.id}>{c.label}</option>
-                ))}
-              </Select>
-              <Select
-                value={filterSemester}
-                onChange={(e) => setFilterSemester(e.target.value)}
-              >
-                <option value="all">Tous semestres</option>
-                {SEMESTERS.map(s => (
-                  <option key={s.id} value={s.id}>{s.label}</option>
-                ))}
-              </Select>
-            </div>
-            <button
-              onClick={() => { setEditModule(null); setShowAddModuleModal(true); }}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
-            >
-              <Plus size={14} strokeWidth={1.5} />
-              Nouveau module
-            </button>
-          </div>
+                Nouveau module
+              </Button>
+            }
+          >
+            <FilterSelect
+              value={filterCategory}
+              onChange={setFilterCategory}
+              options={categoryOptions}
+            />
+            <FilterSelect
+              value={filterSemester}
+              onChange={setFilterSemester}
+              options={semesterOptions}
+            />
+          </FilterBar>
 
-          {/* Modules Display */}
           {selectedCursus ? (
-            /* Liste avec drag & drop quand un cursus est sélectionné */
-            <div className="space-y-1">
-              <div className="py-3 px-4 text-xs text-blue-700 border-l-2 border-blue-400 mb-4">
-                <strong>Ordre de démarrage :</strong> Glissez-déposez les modules pour définir leur ordre de démarrage dans le planning. Les modules peuvent se chevaucher mais commenceront dans cet ordre.
-              </div>
+            <Stack gap={1}>
+              <Alert variant="info" title="Ordre de demarrage">
+                Glissez-deposez les modules pour definir leur ordre de demarrage dans le planning. Les modules peuvent se chevaucher mais commenceront dans cet ordre.
+              </Alert>
               {filteredModules.map((module, index) => (
-                <div
+                <Card
                   key={module._id || module.id}
                   draggable
                   onDragStart={(e) => handleModuleDragStart(e, index)}
@@ -2348,111 +2067,74 @@ export default function Modules() {
                     draggedModuleIndex === index ? 'opacity-50' : ''
                   }`}
                 >
-                  <div className="flex items-center gap-4">
-                    {/* Grip handle */}
-                    <div className="flex items-center justify-center flex-shrink-0 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing">
+                  <Flex gap={4}>
+                    <Flex className="flex-shrink-0 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing">
                       <GripVertical size={14} strokeWidth={1.5} />
-                    </div>
+                    </Flex>
 
-                    {/* Order number */}
-                    <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-50 text-gray-600 text-xs font-mono flex-shrink-0">
+                    <Flex className="w-8 h-8 rounded-lg bg-gray-50 text-gray-600 text-xs font-mono flex-shrink-0">
                       #{index + 1}
-                    </div>
+                    </Flex>
 
-                    {/* Module info */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="text-sm font-medium text-gray-900 truncate">{module.name}</h3>
-                        <span className="text-xs text-gray-400 font-mono">{module.code}</span>
-                      </div>
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
-                        <span>{module.semester}</span>
-                        <span>{module.credits} crédits</span>
-                        <span>{calculateModuleHours(module)}h</span>
+                    <Stack gap={1} className="flex-1 min-w-0">
+                      <Inline gap={2}>
+                        <Title className="truncate">{module.name}</Title>
+                        <Muted className="font-mono">{module.code}</Muted>
+                      </Inline>
+                      <Inline gap={4}>
+                        <Small muted>{module.semester}</Small>
+                        <Small muted>{module.credits} credits</Small>
+                        <Small muted>{calculateModuleHours(module)}h</Small>
                         {module.phases && (
-                          <span>{module.phases.length} phase(s)</span>
+                          <Small muted>{module.phases.length} phase(s)</Small>
                         )}
-                      </div>
-                    </div>
+                      </Inline>
+                    </Stack>
 
-                    {/* Actions */}
-                    <div className="flex items-center gap-1 flex-shrink-0">
-                      <button
-                        onClick={() => setSelectedModule(module)}
-                        className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                        title="Voir détails"
-                      >
-                        <Eye size={14} strokeWidth={1.5} />
-                      </button>
-                      <button
-                        onClick={() => { setEditModule(module); setShowAddModuleModal(true); }}
-                        className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                        title="Modifier"
-                      >
-                        <Edit2 size={14} strokeWidth={1.5} />
-                      </button>
-                      <button
-                        onClick={() => { setModuleToDuplicate(module); setShowDuplicateModal(true); }}
-                        className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                        title="Dupliquer"
-                      >
-                        <Copy size={14} strokeWidth={1.5} />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteModule(module._id || module.id)}
-                        className="p-1 text-gray-400 hover:text-red-500 transition-colors"
-                        title="Supprimer"
-                      >
-                        <Trash2 size={14} strokeWidth={1.5} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                    <Inline gap={1} className="flex-shrink-0">
+                      <IconButton icon={Eye} onClick={() => setSelectedModule(module)} title="Voir details" />
+                      <IconButton icon={Edit2} onClick={() => { setEditModule(module); setShowAddModuleModal(true); }} title="Modifier" />
+                      <IconButton icon={Copy} onClick={() => { setModuleToDuplicate(module); setShowDuplicateModal(true); }} title="Dupliquer" />
+                      <IconButton icon={Trash2} variant="danger-ghost" onClick={() => handleDeleteModule(module._id || module.id)} title="Supprimer" />
+                    </Inline>
+                  </Flex>
+                </Card>
               ))}
-            </div>
+            </Stack>
           ) : (
-            /* Grille classique quand aucun cursus n'est sélectionné */
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Grid columns={3}>
               {filteredModules.map(module => (
-                <div key={module._id || module.id} className="relative group">
+                <Card key={module._id || module.id} className="relative group">
                   <ModuleCard
                     module={module}
                     onView={setSelectedModule}
                     onEdit={(module) => { setEditModule(module); setShowAddModuleModal(true); }}
                     onDelete={handleDeleteModule}
                   />
-                  <button
+                  <IconButton
+                    icon={Copy}
+                    className="absolute top-4 right-0 opacity-0 group-hover:opacity-100 transition-opacity"
                     onClick={() => { setModuleToDuplicate(module); setShowDuplicateModal(true); }}
-                    className="absolute top-4 right-0 p-1 text-gray-400 hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity"
                     title="Dupliquer vers un autre cursus"
-                  >
-                    <Copy size={14} strokeWidth={1.5} />
-                  </button>
-                </div>
+                  />
+                </Card>
               ))}
-            </div>
+            </Grid>
           )}
 
           {filteredModules.length === 0 && (
-            <div className="py-12 text-center">
-              <BookOpen className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.5} />
-              <h3 className="text-sm font-medium text-gray-900 mb-2">Aucun module trouvé</h3>
-              <p className="text-sm text-gray-500 mb-4">
-                {selectedCursus ? `Aucun module dans ce cursus.` : 'Créez votre premier module pédagogique.'}
-              </p>
-              <button
-                onClick={() => { setEditModule(null); setShowAddModuleModal(true); }}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5 mx-auto"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Nouveau module
-              </button>
-            </div>
+            <EmptyState
+              icon={BookOpen}
+              title="Aucun module trouve"
+              description={selectedCursus ? 'Aucun module dans ce cursus.' : 'Creez votre premier module pedagogique.'}
+              action={() => { setEditModule(null); setShowAddModuleModal(true); }}
+              actionLabel="Nouveau module"
+              actionIcon={Plus}
+            />
           )}
-        </>
+        </Stack>
       )}
 
-      {/* Modals */}
       {selectedModule && (
         <ModuleDetailModal
           module={selectedModule}
@@ -2486,6 +2168,6 @@ export default function Modules() {
           onDuplicate={handleDuplicateModule}
         />
       )}
-    </div>
+    </Page>
   );
 }

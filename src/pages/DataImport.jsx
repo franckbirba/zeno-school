@@ -1,15 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Upload, Download, Database, Users, GraduationCap, Calendar,
+  Upload, Download, Users, GraduationCap, Calendar,
   DollarSign, CheckCircle, AlertCircle, FileText, BookOpen,
-  Briefcase, Award, Building, UserPlus, X, Info, XCircle,
-  ClipboardCheck
+  UserPlus, X, Info, XCircle, ClipboardCheck
 } from 'lucide-react';
-import { LoadingSpinner } from '../components/ui';
+import {
+  Page, PageHeader, Card, CardHeader, CardTitle, CardContent,
+  Stack, Flex, Inline, Grid, Divider, Center,
+  FormField, Input, Select, Checkbox,
+  Button, IconButton,
+  Alert,
+  Table, TableHead, TableBody, TableRow, TableHeader, TableCell,
+  Badge,
+  LoadingSpinner,
+  SectionHeader,
+  Text, Caption, Small, Strong, Code
+} from '../components/ui';
 import { useAppStore } from '../store/appStore';
 import apiService from '../services/apiService';
 import { getApiUrl } from '../config/api';
-import { parseFilloutInscriptionCSV, mergePersonData, getNestedValue } from '../utils/csvUnifiedParser';
+import { parseFilloutInscriptionCSV, mergePersonData } from '../utils/csvUnifiedParser';
 
 /**
  * DataImport - Comprehensive bulk import/export hub for all entities
@@ -47,20 +57,20 @@ export default function DataImport() {
   const ENTITIES = {
     students: {
       icon: Users,
-      label: 'Étudiants',
+      label: 'Etudiants',
       color: 'blue',
       fields: [
-        { key: 'Login', label: 'Login (ID Étudiant)', required: true },
-        { key: 'Prénom', label: 'Prénom', required: true },
+        { key: 'Login', label: 'Login (ID Etudiant)', required: true },
+        { key: 'Prenom', label: 'Prenom', required: true },
         { key: 'Nom', label: 'Nom', required: true },
         { key: 'Mail perso', label: 'Mail perso', required: true },
         { key: 'Tel Port', label: 'Tel Port', required: false },
         { key: 'Date de naissance', label: 'Date de naissance', required: false },
         { key: 'Programme', label: 'Programme (ex: Bachelor, Coding)', required: true },
-        { key: "Ville d'étude", label: "Ville d'étude (ex: Cotonou, Abidjan)", required: true },
-        { key: 'Première année', label: 'Première année (format: 2018/2019)', required: true },
-        { key: 'Date de création', label: 'Date de création', required: false },
-        { key: "Statut ADM Fin d'année", label: "Statut ADM", required: false },
+        { key: "Ville d'etude", label: "Ville d'etude (ex: Cotonou, Abidjan)", required: true },
+        { key: 'Premiere annee', label: 'Premiere annee (format: 2018/2019)', required: true },
+        { key: 'Date de creation', label: 'Date de creation', required: false },
+        { key: "Statut ADM Fin d'annee", label: "Statut ADM", required: false },
       ],
       parser: parseStudents,
     },
@@ -71,11 +81,11 @@ export default function DataImport() {
       fields: [
         { key: 'id', label: 'ID Promotion', required: true },
         { key: 'name', label: 'Nom', required: true },
-        { key: 'year', label: 'Année', required: true },
+        { key: 'year', label: 'Annee', required: true },
         { key: 'program', label: 'Programme', required: true },
-        { key: 'startDate', label: 'Date de début (YYYY-MM-DD)', required: true },
+        { key: 'startDate', label: 'Date de debut (YYYY-MM-DD)', required: true },
         { key: 'endDate', label: 'Date de fin (YYYY-MM-DD)', required: true },
-        { key: 'capacity', label: 'Capacité', required: false },
+        { key: 'capacity', label: 'Capacite', required: false },
         { key: 'status', label: 'Statut (upcoming/active/completed)', required: true },
       ],
       parser: parsePromotions,
@@ -84,12 +94,12 @@ export default function DataImport() {
       icon: BookOpen,
       label: 'Notes',
       color: 'green',
-      description: '⚡ Supporte les exports Epitech Tesseract! Les fichiers avec colonnes "login, grade, instance" seront importés automatiquement.',
+      description: 'Supporte les exports Epitech Tesseract! Les fichiers avec colonnes "login, grade, instance" seront importes automatiquement.',
       fields: [
-        { key: 'studentId', label: 'ID Étudiant', required: true },
+        { key: 'studentId', label: 'ID Etudiant', required: true },
         { key: 'moduleId', label: 'ID Module', required: true },
         { key: 'type', label: 'Type (tp/project/exam/defense)', required: true },
-        { key: 'name', label: 'Nom de l\'évaluation', required: true },
+        { key: 'name', label: 'Nom de l\'evaluation', required: true },
         { key: 'grade', label: 'Note (0-20)', required: true },
         { key: 'coefficient', label: 'Coefficient', required: false },
         { key: 'date', label: 'Date (YYYY-MM-DD)', required: true },
@@ -99,10 +109,10 @@ export default function DataImport() {
     },
     attendance: {
       icon: Calendar,
-      label: 'Assiduité',
+      label: 'Assiduite',
       color: 'orange',
       fields: [
-        { key: 'studentId', label: 'ID Étudiant', required: true },
+        { key: 'studentId', label: 'ID Etudiant', required: true },
         { key: 'date', label: 'Date (YYYY-MM-DD)', required: true },
         { key: 'status', label: 'Statut (present/absent/late/excused)', required: true },
         { key: 'moduleId', label: 'ID Module', required: false },
@@ -116,13 +126,13 @@ export default function DataImport() {
       label: 'Paiements',
       color: 'emerald',
       fields: [
-        { key: 'studentId', label: 'ID Étudiant', required: true },
+        { key: 'studentId', label: 'ID Etudiant', required: true },
         { key: 'amount', label: 'Montant', required: true },
         { key: 'type', label: 'Type (tuition/registration/other)', required: true },
-        { key: 'method', label: 'Méthode (cash/transfer/check/card)', required: true },
+        { key: 'method', label: 'Methode (cash/transfer/check/card)', required: true },
         { key: 'status', label: 'Statut (pending/completed/failed)', required: true },
         { key: 'date', label: 'Date (YYYY-MM-DD)', required: true },
-        { key: 'reference', label: 'Référence', required: false },
+        { key: 'reference', label: 'Reference', required: false },
         { key: 'notes', label: 'Notes', required: false },
       ],
       parser: parsePayments,
@@ -133,11 +143,11 @@ export default function DataImport() {
       color: 'indigo',
       fields: [
         { key: 'id', label: 'ID Enseignant', required: true },
-        { key: 'firstName', label: 'Prénom', required: true },
+        { key: 'firstName', label: 'Prenom', required: true },
         { key: 'lastName', label: 'Nom', required: true },
         { key: 'email', label: 'Email', required: true },
-        { key: 'phone', label: 'Téléphone', required: false },
-        { key: 'specialty', label: 'Spécialité', required: false },
+        { key: 'phone', label: 'Telephone', required: false },
+        { key: 'specialty', label: 'Specialite', required: false },
         { key: 'type', label: 'Type (full-time/part-time/guest)', required: true },
         { key: 'status', label: 'Statut (active/inactive)', required: true },
       ],
@@ -145,17 +155,17 @@ export default function DataImport() {
     },
     events: {
       icon: Calendar,
-      label: 'Événements',
+      label: 'Evenements',
       color: 'pink',
       fields: [
         { key: 'title', label: 'Titre', required: true },
         { key: 'type', label: 'Type', required: true },
         { key: 'date', label: 'Date (YYYY-MM-DD)', required: true },
-        { key: 'startTime', label: 'Heure début (HH:MM)', required: false },
+        { key: 'startTime', label: 'Heure debut (HH:MM)', required: false },
         { key: 'endTime', label: 'Heure fin (HH:MM)', required: false },
         { key: 'location', label: 'Lieu', required: false },
         { key: 'description', label: 'Description', required: false },
-        { key: 'capacity', label: 'Capacité', required: false },
+        { key: 'capacity', label: 'Capacite', required: false },
       ],
       parser: parseEvents,
     },
@@ -163,15 +173,15 @@ export default function DataImport() {
       icon: ClipboardCheck,
       label: 'Inscriptions (Fillout)',
       color: 'violet',
-      description: 'Import depuis les formulaires Fillout d\'inscription. Crée ou met à jour les fiches étudiants avec données complètes (bac, responsables, santé...).',
+      description: 'Import depuis les formulaires Fillout d\'inscription. Cree ou met a jour les fiches etudiants avec donnees completes (bac, responsables, sante...).',
       fields: [
         { key: 'Email', label: 'Email personnel', required: true },
         { key: 'Nom', label: 'Nom de famille', required: true },
-        { key: 'Prénoms', label: 'Prénoms', required: true },
+        { key: 'Prenoms', label: 'Prenoms', required: true },
         { key: 'Date de naissance', label: 'Date de naissance', required: false },
-        { key: 'Bac + Études sup', label: 'Données éducatives (10 colonnes)', required: false },
-        { key: 'Responsables', label: 'Réf. financier + pédagogique (12 colonnes)', required: false },
-        { key: 'Santé', label: 'Allergies, préférence sportive', required: false },
+        { key: 'Bac + Etudes sup', label: 'Donnees educatives (10 colonnes)', required: false },
+        { key: 'Responsables', label: 'Ref. financier + pedagogique (12 colonnes)', required: false },
+        { key: 'Sante', label: 'Allergies, preference sportive', required: false },
         { key: 'Fillout metadata', label: 'Submission ID, URL, Network ID', required: false },
       ],
       parser: null, // Uses custom handleInscriptionImport
@@ -199,7 +209,7 @@ export default function DataImport() {
   const exportData = () => {
     const data = store[activeTab] || [];
     if (data.length === 0) {
-      alert('Aucune donnée à exporter');
+      alert('Aucune donnee a exporter');
       return;
     }
 
@@ -224,7 +234,7 @@ export default function DataImport() {
     if (!file) return;
 
     if (!file.name.endsWith('.csv')) {
-      setResult({ success: false, message: 'Veuillez sélectionner un fichier CSV' });
+      setResult({ success: false, message: 'Veuillez selectionner un fichier CSV' });
       return;
     }
 
@@ -261,7 +271,7 @@ export default function DataImport() {
         if (hasErrors || hasSkipped) {
           setResult({
             success: parsed.imported.length > 0,
-            message: hasErrors ? 'Import partiel avec erreurs' : 'Import complété avec doublons ignorés',
+            message: hasErrors ? 'Import partiel avec erreurs' : 'Import complete avec doublons ignores',
             errors: parsed.errors,
             rejected: parsed.rejected || [],
             skipped: parsed.skipped || [],
@@ -270,7 +280,7 @@ export default function DataImport() {
         } else {
           setResult({
             success: true,
-            message: `${parsed.imported.length} enregistrement(s) importé(s) avec succès`,
+            message: `${parsed.imported.length} enregistrement(s) importe(s) avec succes`,
             imported: parsed.imported.length,
           });
         }
@@ -337,7 +347,7 @@ export default function DataImport() {
           // Add to local list
           setPromotions(prev => [...prev, newPromo]);
         } catch (promoErr) {
-          setResult({ success: false, message: `Erreur création promotion: ${promoErr.message}`, errors: [promoErr.message] });
+          setResult({ success: false, message: `Erreur creation promotion: ${promoErr.message}`, errors: [promoErr.message] });
           setImporting(false);
           return;
         }
@@ -377,12 +387,12 @@ export default function DataImport() {
               await apiService.updateStudent(existingStudent._id, updates);
               skipped.push({
                 student: `${person.firstName} ${person.lastName}`,
-                reason: `Étudiant existant mis à jour (${Object.keys(updates).length} champ(s))`,
+                reason: `Etudiant existant mis a jour (${Object.keys(updates).length} champ(s))`,
               });
             } else {
               skipped.push({
                 student: `${person.firstName} ${person.lastName}`,
-                reason: 'Étudiant existant, aucun champ à mettre à jour',
+                reason: 'Etudiant existant, aucun champ a mettre a jour',
               });
             }
           } else if (existingCandidate) {
@@ -427,8 +437,8 @@ export default function DataImport() {
       setResult({
         success: imported.length > 0 || hasSkipped,
         message: hasErrors
-          ? `Import partiel : ${imported.length} créé(s), ${skipped.length} mis à jour, ${errors.length} erreur(s)`
-          : `Import terminé : ${imported.length} créé(s), ${skipped.length} mis à jour`,
+          ? `Import partiel : ${imported.length} cree(s), ${skipped.length} mis a jour, ${errors.length} erreur(s)`
+          : `Import termine : ${imported.length} cree(s), ${skipped.length} mis a jour`,
         imported: imported.length,
         errors,
         skipped,
@@ -442,494 +452,457 @@ export default function DataImport() {
     }
   };
 
+  // Entity sidebar buttons
+  const entityButtons = Object.entries(ENTITIES).map(([key, entity]) => {
+    const Icon = entity.icon;
+    const isActive = activeTab === key;
+
+    return (
+      <Button
+        key={key}
+        variant={isActive ? 'primary-solid' : 'ghost'}
+        icon={Icon}
+        onClick={() => {
+          setActiveTab(key);
+          setResult(null);
+          setPreviewData(null);
+        }}
+        className="w-full justify-start"
+      >
+        {entity.label}
+      </Button>
+    );
+  });
+
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <Database size={14} strokeWidth={1.5} className="text-primary-500" />
-          <h1 className="text-3xl font-bold text-gray-900">
-            Import / Export de Donnees
-          </h1>
-        </div>
-        <p className="text-gray-600">
-          Importez des donnees en masse depuis vos anciens systemes ou exportez vos donnees actuelles
-        </p>
-      </div>
+    <Page>
+      <PageHeader
+        title="Import / Export de Donnees"
+        subtitle="Importez des donnees en masse depuis vos anciens systemes ou exportez vos donnees actuelles"
+      />
 
-      {/* Info Banner */}
-      <div className="py-4 border-b border-gray-100 mb-6 flex gap-3">
-        <Info size={14} strokeWidth={1.5} className="text-primary-500 flex-shrink-0" />
-        <div className="text-sm text-gray-900">
-          <p className="font-medium mb-1">Format CSV requis</p>
-          <p className="text-gray-600">
-            Telechargez d'abord le template CSV pour voir le format exact attendu.
-            Assurez-vous que vos donnees respectent les colonnes requises.
-          </p>
-        </div>
-      </div>
+      <Alert variant="info" title="Format CSV requis">
+        Telechargez d'abord le template CSV pour voir le format exact attendu.
+        Assurez-vous que vos donnees respectent les colonnes requises.
+      </Alert>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <Grid columns={4} gap={6}>
         {/* Sidebar - Entity Selection */}
-        <div className="border border-gray-100 rounded-lg p-4 h-fit">
-          <h2 className="text-sm font-semibold text-gray-500 uppercase mb-3">
-            Type de donnees
-          </h2>
-          <div className="space-y-1">
-            {Object.entries(ENTITIES).map(([key, entity]) => {
-              const Icon = entity.icon;
-              const isActive = activeTab === key;
-
-              return (
-                <button
-                  key={key}
-                  onClick={() => {
-                    setActiveTab(key);
-                    setResult(null);
-                    setPreviewData(null);
-                  }}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
-                    isActive
-                      ? 'bg-primary-500 text-white'
-                      : 'text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  <Icon size={14} strokeWidth={1.5} />
-                  <span className="font-medium">{entity.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <Card bordered className="h-fit">
+          <CardContent>
+            <SectionHeader title="Type de donnees" />
+            <Stack gap={1}>
+              {entityButtons}
+            </Stack>
+          </CardContent>
+        </Card>
 
         {/* Main Content */}
-        <div className="lg:col-span-3 space-y-6">
+        <Stack gap={6} className="lg:col-span-3">
           {/* Actions Card */}
-          <div className="border border-gray-100 rounded-lg p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-              {React.createElement(currentEntity.icon, { size: 14, strokeWidth: 1.5, className: 'text-primary-500' })}
-              {currentEntity.label}
-            </h2>
+          <Card bordered>
+            <CardContent>
+              <Inline gap={2} className="mb-4">
+                {React.createElement(currentEntity.icon, { size: 14, strokeWidth: 1.5, className: 'text-primary-500' })}
+                <CardTitle>{currentEntity.label}</CardTitle>
+              </Inline>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Import */}
-              <div className="py-4 border-b border-gray-100 md:border-b-0 md:border-r md:pr-4 text-center">
-                <Upload size={14} strokeWidth={1.5} className="mx-auto text-gray-400 mb-3" />
-                <h3 className="font-semibold text-gray-900 mb-2">Importer des donnees</h3>
-                <p className="text-sm text-gray-600 mb-4">
-                  Importez un fichier CSV avec vos donnees
-                </p>
-                <label className="text-sm text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-2 cursor-pointer">
-                  <Upload size={14} strokeWidth={1.5} />
-                  Choisir un fichier
-                  <input
-                    type="file"
-                    accept=".csv"
-                    onChange={handleImport}
-                    className="hidden"
-                    disabled={importing}
-                  />
-                </label>
-              </div>
+              <Grid columns={2} gap={4}>
+                {/* Import */}
+                <Stack gap={3} className="py-4 border-r border-gray-100 pr-4 text-center">
+                  <Center>
+                    <Upload size={24} strokeWidth={1.5} className="text-gray-400" />
+                  </Center>
+                  <Stack gap={1}>
+                    <CardTitle className="text-center">Importer des donnees</CardTitle>
+                    <Text variant="body" muted>
+                      Importez un fichier CSV avec vos donnees
+                    </Text>
+                  </Stack>
+                  <Center>
+                    <label className="cursor-pointer">
+                      <Button variant="primary" icon={Upload} disabled={importing}>
+                        Choisir un fichier
+                      </Button>
+                      <input
+                        type="file"
+                        accept=".csv"
+                        onChange={handleImport}
+                        className="hidden"
+                        disabled={importing}
+                      />
+                    </label>
+                  </Center>
+                </Stack>
 
-              {/* Export */}
-              <div className="py-4 text-center">
-                <Download size={14} strokeWidth={1.5} className="mx-auto text-gray-400 mb-3" />
-                <h3 className="font-semibold text-gray-900 mb-2">Exporter les donnees</h3>
-                <p className="text-sm text-gray-600 mb-4">
-                  Exportez les donnees actuelles en CSV
-                </p>
-                <button
-                  onClick={exportData}
-                  className="text-sm text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-2"
-                >
-                  <Download size={14} strokeWidth={1.5} />
-                  Exporter
-                </button>
-              </div>
-            </div>
+                {/* Export */}
+                <Stack gap={3} className="py-4 text-center">
+                  <Center>
+                    <Download size={24} strokeWidth={1.5} className="text-gray-400" />
+                  </Center>
+                  <Stack gap={1}>
+                    <CardTitle className="text-center">Exporter les donnees</CardTitle>
+                    <Text variant="body" muted>
+                      Exportez les donnees actuelles en CSV
+                    </Text>
+                  </Stack>
+                  <Center>
+                    <Button variant="primary" icon={Download} onClick={exportData}>
+                      Exporter
+                    </Button>
+                  </Center>
+                </Stack>
+              </Grid>
 
-            {/* Template Download */}
-            <div className="mt-4 pt-4 border-t border-gray-100 text-center">
-              <button
-                onClick={downloadTemplate}
-                className="text-sm text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-2"
-              >
-                <FileText size={14} strokeWidth={1.5} />
-                Telecharger le template CSV
-              </button>
-            </div>
-          </div>
+              <Divider className="my-4" />
+
+              {/* Template Download */}
+              <Center>
+                <Button variant="secondary" icon={FileText} onClick={downloadTemplate}>
+                  Telecharger le template CSV
+                </Button>
+              </Center>
+            </CardContent>
+          </Card>
 
           {/* Import Result */}
           {importing && (
-            <div className="border border-gray-100 rounded-lg p-6 flex items-center justify-center gap-3">
-              <LoadingSpinner size="md" />
-              <span className="text-gray-700">Import en cours...</span>
-            </div>
+            <Card bordered>
+              <CardContent>
+                <Center className="py-4">
+                  <Inline gap={3}>
+                    <LoadingSpinner size="md" />
+                    <Text variant="body">Import en cours...</Text>
+                  </Inline>
+                </Center>
+              </CardContent>
+            </Card>
           )}
 
           {result && (
-            <div className={`border border-gray-100 rounded-lg p-6 ${
-              result.success ? 'bg-emerald-50/50' : 'bg-red-50/50'
-            }`}>
-              <div className="flex items-start gap-3">
-                {result.success ? (
-                  <CheckCircle className="text-emerald-600 flex-shrink-0" size={14} strokeWidth={1.5} />
-                ) : (
-                  <AlertCircle className="text-red-600 flex-shrink-0" size={14} strokeWidth={1.5} />
-                )}
-                <div className="flex-1">
-                  <h3 className={`font-semibold mb-2 ${
-                    result.success ? 'text-emerald-900' : 'text-red-900'
-                  }`}>
-                    {result.message}
-                  </h3>
-
-                  {result.imported > 0 && (
-                    <p className="text-sm mt-2 text-gray-700 flex items-center gap-2">
-                      <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
-                      {result.imported} enregistrement(s) importe(s) avec succes
-                    </p>
+            <Card bordered className={result.success ? 'bg-emerald-50/50' : 'bg-red-50/50'}>
+              <CardContent>
+                <Flex align="start" gap={3}>
+                  {result.success ? (
+                    <CheckCircle className="text-emerald-600 flex-shrink-0" size={16} strokeWidth={1.5} />
+                  ) : (
+                    <AlertCircle className="text-red-600 flex-shrink-0" size={16} strokeWidth={1.5} />
                   )}
+                  <Stack gap={2} className="flex-1">
+                    <Strong className={result.success ? 'text-emerald-900' : 'text-red-900'}>
+                      {result.message}
+                    </Strong>
 
-                  {result.skipped && result.skipped.length > 0 && (
-                    <div className="mt-4">
-                      <p className="text-sm font-medium text-amber-900 mb-2 flex items-center gap-2">
-                        <Info size={14} strokeWidth={1.5} />
-                        {result.skipped.length} doublon(s) ignore(s)
-                      </p>
-                      <div className="border border-gray-100 rounded-lg p-3 max-h-40 overflow-y-auto">
-                        <ul className="text-sm text-amber-800 space-y-1">
-                          {result.skipped.map((skip, i) => (
-                            <li key={i}>- {skip.student} - {skip.reason}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  )}
+                    {result.imported > 0 && (
+                      <Inline gap={2}>
+                        <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
+                        <Text variant="body">
+                          {result.imported} enregistrement(s) importe(s) avec succes
+                        </Text>
+                      </Inline>
+                    )}
 
-                  {result.rejected && result.rejected.length > 0 && (
-                    <div className="mt-4">
-                      <p className="text-sm font-medium text-red-900 mb-2 flex items-center gap-2">
-                        <XCircle size={14} strokeWidth={1.5} />
-                        {result.rejected.length} ligne(s) rejetee(s)
-                      </p>
-                      <div className="border border-gray-100 rounded-lg overflow-hidden mt-2">
-                        <div className="overflow-x-auto max-h-80 overflow-y-auto">
-                          <table className="min-w-full">
-                            <thead className="bg-gray-50 sticky top-0">
-                              <tr>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-red-900">
-                                  Ligne
-                                </th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-red-900">
-                                  Donnees
-                                </th>
-                                <th className="px-3 py-2 text-left text-xs font-semibold text-red-900">
-                                  Motif(s) du rejet
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100">
-                              {result.rejected.map((rejected, i) => (
-                                <tr key={i} className="hover:bg-gray-50">
-                                  <td className="px-3 py-2 text-sm font-medium text-red-900 whitespace-nowrap">
-                                    {rejected.line}
-                                  </td>
-                                  <td className="px-3 py-2 text-xs text-gray-700">
-                                    <div className="max-w-md truncate">
-                                      {Object.entries(rejected.data)
-                                        .filter(([k, v]) => v)
-                                        .map(([k, v]) => `${k}: ${v}`)
-                                        .join(' | ')}
-                                    </div>
-                                  </td>
-                                  <td className="px-3 py-2 text-sm text-red-700">
-                                    <ul className="list-disc list-inside space-y-1">
-                                      {rejected.errors.map((err, j) => (
-                                        <li key={j}>{err}</li>
-                                      ))}
-                                    </ul>
-                                  </td>
-                                </tr>
+                    {result.skipped && result.skipped.length > 0 && (
+                      <Stack gap={2} className="mt-2">
+                        <Inline gap={2}>
+                          <Info size={14} strokeWidth={1.5} />
+                          <Text variant="value" className="text-amber-900">
+                            {result.skipped.length} doublon(s) ignore(s)
+                          </Text>
+                        </Inline>
+                        <Card bordered className="max-h-40 overflow-y-auto">
+                          <CardContent>
+                            <Stack gap={1}>
+                              {result.skipped.map((skip, i) => (
+                                <Text key={i} variant="body" className="text-amber-800">- {skip.student} - {skip.reason}</Text>
                               ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <button
-                  onClick={() => setResult(null)}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <X size={14} strokeWidth={1.5} />
-                </button>
-              </div>
-            </div>
+                            </Stack>
+                          </CardContent>
+                        </Card>
+                      </Stack>
+                    )}
+
+                    {result.rejected && result.rejected.length > 0 && (
+                      <Stack gap={2} className="mt-2">
+                        <Inline gap={2}>
+                          <XCircle size={14} strokeWidth={1.5} />
+                          <Text variant="value" className="text-red-900">
+                            {result.rejected.length} ligne(s) rejetee(s)
+                          </Text>
+                        </Inline>
+                        <Table className="max-h-80 overflow-y-auto">
+                          <TableHead>
+                            <TableRow>
+                              <TableHeader>Ligne</TableHeader>
+                              <TableHeader>Donnees</TableHeader>
+                              <TableHeader>Motif(s) du rejet</TableHeader>
+                            </TableRow>
+                          </TableHead>
+                          <TableBody>
+                            {result.rejected.map((rejected, i) => (
+                              <TableRow key={i}>
+                                <TableCell className="font-medium text-red-900 whitespace-nowrap">
+                                  {rejected.line}
+                                </TableCell>
+                                <TableCell>
+                                  <Caption className="max-w-md truncate block">
+                                    {Object.entries(rejected.data)
+                                      .filter(([k, v]) => v)
+                                      .map(([k, v]) => `${k}: ${v}`)
+                                      .join(' | ')}
+                                  </Caption>
+                                </TableCell>
+                                <TableCell className="text-red-700">
+                                  <Stack gap={1}>
+                                    {rejected.errors.map((err, j) => (
+                                      <Text key={j} variant="body">- {err}</Text>
+                                    ))}
+                                  </Stack>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </Stack>
+                    )}
+                  </Stack>
+                  <IconButton
+                    icon={X}
+                    variant="ghost"
+                    onClick={() => setResult(null)}
+                  />
+                </Flex>
+              </CardContent>
+            </Card>
           )}
 
           {/* Special note for grades with Epitech Tesseract support */}
           {activeTab === 'grades' && currentEntity.description && (
-            <div className="py-4 border-b border-gray-100 flex gap-3">
-              <Info className="text-emerald-600 flex-shrink-0" size={14} strokeWidth={1.5} />
-              <div className="text-sm">
-                <p className="font-medium text-emerald-900 mb-1">Import Simplifie</p>
-                <p className="text-emerald-700">{currentEntity.description}</p>
-              </div>
-            </div>
+            <Alert variant="success" title="Import Simplifie" icon={Info}>
+              {currentEntity.description}
+            </Alert>
           )}
 
           {/* Inscription-specific: description + promotion selector + preview */}
           {activeTab === 'inscription' && (
             <>
-              <div className="py-4 border-b border-gray-100 flex gap-3">
-                <ClipboardCheck className="text-violet-600 flex-shrink-0" size={14} strokeWidth={1.5} />
-                <div className="text-sm">
-                  <p className="font-medium text-violet-900 mb-1">Import Inscription Fillout</p>
-                  <p className="text-violet-700">
-                    {currentEntity.description} Detecte automatiquement les colonnes Fillout et mappe vers le modele etudiant.
-                    Les noms des responsables combines sont automatiquement separes en nom/prenom.
-                  </p>
-                </div>
-              </div>
+              <Alert variant="info" title="Import Inscription Fillout" icon={ClipboardCheck}>
+                {currentEntity.description} Detecte automatiquement les colonnes Fillout et mappe vers le modele etudiant.
+                Les noms des responsables combines sont automatiquement separes en nom/prenom.
+              </Alert>
 
               {/* Promotion selector */}
-              <div className="border border-gray-100 rounded-lg p-6">
-                <h3 className="font-semibold text-gray-900 mb-3">Configuration de l'import</h3>
+              <Card bordered>
+                <CardContent>
+                  <CardTitle className="mb-3">Configuration de l'import</CardTitle>
 
-                {/* Toggle: existing vs new promotion */}
-                <div className="flex items-center gap-4 mb-4">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
+                  {/* Toggle: existing vs new promotion */}
+                  <Inline gap={4} className="mb-4">
+                    <Checkbox
+                      label="Promotion existante"
                       checked={!createNewPromo}
                       onChange={() => setCreateNewPromo(false)}
-                      className="text-primary-500 focus:ring-primary-500"
                     />
-                    <span className="text-sm text-gray-700">Promotion existante</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="radio"
+                    <Checkbox
+                      label="Creer une nouvelle promotion"
                       checked={createNewPromo}
                       onChange={() => setCreateNewPromo(true)}
-                      className="text-primary-500 focus:ring-primary-500"
                     />
-                    <span className="text-sm text-gray-700">Creer une nouvelle promotion</span>
-                  </label>
-                </div>
+                  </Inline>
 
-                {!createNewPromo ? (
-                  /* Existing promotion selector */
-                  <div className="max-w-md">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Promotion de destination <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      value={selectedPromotionId}
-                      onChange={e => setSelectedPromotionId(e.target.value)}
-                      className="input w-full"
-                    >
-                      <option value="">Selectionner une promotion...</option>
-                      {promotions.map(p => (
-                        <option key={p._id} value={p._id}>
-                          {p.name || p.code} {p.year ? `(${p.year})` : ''}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Les nouveaux etudiants seront assignes a cette promotion
-                    </p>
-                  </div>
-                ) : (
-                  /* New promotion form */
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 border border-gray-100 rounded-lg">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Nom <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={newPromoData.name}
-                        onChange={e => setNewPromoData(prev => ({ ...prev, name: e.target.value }))}
-                        placeholder="ex: PGE Abidjan 2026"
-                        className="input w-full"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Cursus <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        value={newPromoData.cursusId}
-                        onChange={e => setNewPromoData(prev => ({ ...prev, cursusId: e.target.value }))}
-                        className="input w-full"
+                  {!createNewPromo ? (
+                    /* Existing promotion selector */
+                    <FormField label="Promotion de destination" required className="max-w-md">
+                      <Select
+                        fullWidth
+                        value={selectedPromotionId}
+                        onChange={e => setSelectedPromotionId(e.target.value)}
                       >
-                        <option value="">Selectionner...</option>
-                        {cursuses.map(c => (
-                          <option key={c._id} value={c._id}>
-                            {c.name} {c.code ? `(${c.code})` : ''}
+                        <option value="">Selectionner une promotion...</option>
+                        {promotions.map(p => (
+                          <option key={p._id} value={p._id}>
+                            {p.name || p.code} {p.year ? `(${p.year})` : ''}
                           </option>
                         ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Annee <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="number"
-                        value={newPromoData.year}
-                        onChange={e => setNewPromoData(prev => ({ ...prev, year: parseInt(e.target.value) || new Date().getFullYear() }))}
-                        min="2020"
-                        max="2030"
-                        className="input w-full"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Ville
-                      </label>
-                      <select
-                        value={newPromoData.city}
-                        onChange={e => setNewPromoData(prev => ({ ...prev, city: e.target.value }))}
-                        className="input w-full"
-                      >
-                        <option value="Abidjan">Abidjan</option>
-                        <option value="Cotonou">Cotonou</option>
-                      </select>
-                    </div>
-                    <div className="md:col-span-2 lg:col-span-4">
-                      <p className="text-xs text-violet-700">
-                        La promotion sera creee automatiquement lors de l'import.
-                        {newPromoData.cursusId && (
-                          <> Code genere : <span className="font-mono font-medium">
-                            {cursuses.find(c => c._id === newPromoData.cursusId)?.code || 'CURSUS'}_{newPromoData.city?.substring(0,3).toUpperCase()}_{newPromoData.year}
-                          </span></>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
+                      </Select>
+                      <Small muted className="mt-1">
+                        Les nouveaux etudiants seront assignes a cette promotion
+                      </Small>
+                    </FormField>
+                  ) : (
+                    /* New promotion form */
+                    <Card bordered>
+                      <CardContent>
+                        <Grid columns={4} gap={4}>
+                          <FormField label="Nom" required>
+                            <Input
+                              type="text"
+                              value={newPromoData.name}
+                              onChange={e => setNewPromoData(prev => ({ ...prev, name: e.target.value }))}
+                              placeholder="ex: PGE Abidjan 2026"
+                            />
+                          </FormField>
+                          <FormField label="Cursus" required>
+                            <Select
+                              fullWidth
+                              value={newPromoData.cursusId}
+                              onChange={e => setNewPromoData(prev => ({ ...prev, cursusId: e.target.value }))}
+                            >
+                              <option value="">Selectionner...</option>
+                              {cursuses.map(c => (
+                                <option key={c._id} value={c._id}>
+                                  {c.name} {c.code ? `(${c.code})` : ''}
+                                </option>
+                              ))}
+                            </Select>
+                          </FormField>
+                          <FormField label="Annee" required>
+                            <Input
+                              type="number"
+                              value={newPromoData.year}
+                              onChange={e => setNewPromoData(prev => ({ ...prev, year: parseInt(e.target.value) || new Date().getFullYear() }))}
+                              min="2020"
+                              max="2030"
+                            />
+                          </FormField>
+                          <FormField label="Ville">
+                            <Select
+                              fullWidth
+                              value={newPromoData.city}
+                              onChange={e => setNewPromoData(prev => ({ ...prev, city: e.target.value }))}
+                            >
+                              <option value="Abidjan">Abidjan</option>
+                              <option value="Cotonou">Cotonou</option>
+                            </Select>
+                          </FormField>
+                        </Grid>
+                        <Text variant="small" className="text-violet-700 mt-3">
+                          La promotion sera creee automatiquement lors de l'import.
+                          {newPromoData.cursusId && (
+                            <> Code genere : <Code>
+                              {cursuses.find(c => c._id === newPromoData.cursusId)?.code || 'CURSUS'}_{newPromoData.city?.substring(0,3).toUpperCase()}_{newPromoData.year}
+                            </Code></>
+                          )}
+                        </Text>
+                      </CardContent>
+                    </Card>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Preview table */}
               {previewData && (
-                <div className="border border-gray-100 rounded-lg p-6">
-                  <div className="px-5 py-4 border-b border-gray-100 -mx-6 -mt-6 mb-4 flex items-center justify-between">
-                    <h3 className="font-semibold text-gray-900">
-                      Aperçu : {previewData.persons.length} personne(s) détectée(s)
-                      {previewData.rejected.length > 0 && (
-                        <span className="text-red-600 font-normal ml-2">
-                          ({previewData.rejected.length} rejetée(s))
-                        </span>
-                      )}
-                    </h3>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => setPreviewData(null)}
-                        className="text-sm text-gray-600 hover:text-gray-700"
-                      >
-                        Annuler
-                      </button>
-                      <button
-                        onClick={executeInscriptionImport}
-                        disabled={importing || (createNewPromo ? !(newPromoData.name && newPromoData.cursusId) : !selectedPromotionId)}
-                        className="text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                      >
-                        {importing ? <LoadingSpinner size="sm" /> : <Upload size={14} strokeWidth={1.5} />}
-                        Importer {previewData.persons.length} personne(s)
-                      </button>
-                    </div>
-                  </div>
+                <Card bordered>
+                  <CardHeader>
+                    <Flex justify="between" align="center">
+                      <Inline gap={2}>
+                        <CardTitle>
+                          Apercu : {previewData.persons.length} personne(s) detectee(s)
+                        </CardTitle>
+                        {previewData.rejected.length > 0 && (
+                          <Badge variant="error">
+                            {previewData.rejected.length} rejetee(s)
+                          </Badge>
+                        )}
+                      </Inline>
+                      <Inline gap={2}>
+                        <Button variant="secondary" onClick={() => setPreviewData(null)}>
+                          Annuler
+                        </Button>
+                        <Button
+                          variant="primary"
+                          icon={importing ? null : Upload}
+                          loading={importing}
+                          disabled={importing || (createNewPromo ? !(newPromoData.name && newPromoData.cursusId) : !selectedPromotionId)}
+                          onClick={executeInscriptionImport}
+                        >
+                          Importer {previewData.persons.length} personne(s)
+                        </Button>
+                      </Inline>
+                    </Flex>
+                  </CardHeader>
+                  <CardContent>
+                    {!createNewPromo && !selectedPromotionId && (
+                      <Alert variant="warning" className="mb-4">
+                        Veuillez selectionner une promotion avant d'importer.
+                      </Alert>
+                    )}
+                    {createNewPromo && !(newPromoData.name && newPromoData.cursusId) && (
+                      <Alert variant="warning" className="mb-4">
+                        Veuillez renseigner le nom et le cursus de la nouvelle promotion.
+                      </Alert>
+                    )}
 
-                  {!createNewPromo && !selectedPromotionId && (
-                    <div className="border border-gray-100 rounded-lg p-3 mb-4 text-sm text-amber-800">
-                      Veuillez sélectionner une promotion avant d'importer.
-                    </div>
-                  )}
-                  {createNewPromo && !(newPromoData.name && newPromoData.cursusId) && (
-                    <div className="border border-gray-100 rounded-lg p-3 mb-4 text-sm text-amber-800">
-                      Veuillez renseigner le nom et le cursus de la nouvelle promotion.
-                    </div>
-                  )}
+                    {previewData.warnings.length > 0 && (
+                      <Alert variant="warning" className="mb-4">
+                        {previewData.warnings.map((w, i) => <Text key={i} variant="body" as="p">{w}</Text>)}
+                      </Alert>
+                    )}
 
-                  {previewData.warnings.length > 0 && (
-                    <div className="border border-gray-100 rounded-lg p-3 mb-4 text-sm text-amber-800">
-                      {previewData.warnings.map((w, i) => <p key={i}>{w}</p>)}
-                    </div>
-                  )}
-
-                  <div className="overflow-x-auto max-h-96 overflow-y-auto border border-gray-100 rounded-lg">
-                    <table className="min-w-full divide-y divide-gray-100">
-                      <thead className="bg-gray-50 sticky top-0">
-                        <tr>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">#</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Nom</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Prénom</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Email</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Naissance</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Bac</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Réf. Financier</th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Réf. Pédagogique</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
+                    <Table className="max-h-96 overflow-y-auto">
+                      <TableHead>
+                        <TableRow>
+                          <TableHeader>#</TableHeader>
+                          <TableHeader>Nom</TableHeader>
+                          <TableHeader>Prenom</TableHeader>
+                          <TableHeader>Email</TableHeader>
+                          <TableHeader>Naissance</TableHeader>
+                          <TableHeader>Bac</TableHeader>
+                          <TableHeader>Ref. Financier</TableHeader>
+                          <TableHeader>Ref. Pedagogique</TableHeader>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
                         {previewData.persons.map((p, i) => (
-                          <tr key={i} className="hover:bg-gray-50">
-                            <td className="px-3 py-2 text-xs text-gray-500">{i + 1}</td>
-                            <td className="px-3 py-2 text-sm font-medium text-gray-900">{p.lastName}</td>
-                            <td className="px-3 py-2 text-sm text-gray-700">{p.firstName}</td>
-                            <td className="px-3 py-2 text-sm text-gray-600">{p.email}</td>
-                            <td className="px-3 py-2 text-xs text-gray-600">{p.birthDate || '-'}</td>
-                            <td className="px-3 py-2 text-xs text-gray-600">
+                          <TableRow key={i}>
+                            <TableCell muted>{i + 1}</TableCell>
+                            <TableCell className="font-medium">{p.lastName}</TableCell>
+                            <TableCell>{p.firstName}</TableCell>
+                            <TableCell muted>{p.email}</TableCell>
+                            <TableCell muted>{p.birthDate || '-'}</TableCell>
+                            <TableCell muted>
                               {p.bac ? `${p.bac.type || ''} ${p.bac.series || ''}`.trim() || '-' : '-'}
-                            </td>
-                            <td className="px-3 py-2 text-xs text-gray-600">
+                            </TableCell>
+                            <TableCell muted>
                               {p.financialGuardian?.name || '-'}
-                            </td>
-                            <td className="px-3 py-2 text-xs text-gray-600">
+                            </TableCell>
+                            <TableCell muted>
                               {p.legalGuardian?.name || '-'}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+                      </TableBody>
+                    </Table>
+                  </CardContent>
+                </Card>
               )}
             </>
           )}
 
           {/* Field Reference */}
-          <div className="border border-gray-100 rounded-lg p-6">
-            <h3 className="font-semibold text-gray-900 mb-4">
-              Colonnes requises pour {currentEntity.label}
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {currentEntity.fields.map(field => (
-                <div key={field.key} className="py-2 border-b border-gray-100 last:border-b-0 flex items-start gap-2">
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium flex-shrink-0 ${
-                    field.required
-                      ? 'bg-red-100 text-red-700'
-                      : 'bg-gray-100 text-gray-600'
-                  }`}>
-                    {field.required ? 'Requis' : 'Optionnel'}
-                  </span>
-                  <div>
-                    <p className="font-mono text-sm text-gray-900">{field.key}</p>
-                    <p className="text-xs text-gray-600">{field.label}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+          <Card bordered>
+            <CardContent>
+              <CardTitle className="mb-4">
+                Colonnes requises pour {currentEntity.label}
+              </CardTitle>
+              <Grid columns={2} gap={3}>
+                {currentEntity.fields.map(field => (
+                  <Flex key={field.key} align="start" gap={2} className="py-2 border-b border-gray-100 last:border-b-0">
+                    <Badge variant={field.required ? 'error' : 'default'} className="flex-shrink-0">
+                      {field.required ? 'Requis' : 'Optionnel'}
+                    </Badge>
+                    <Stack gap={0}>
+                      <Code>{field.key}</Code>
+                      <Small>{field.label}</Small>
+                    </Stack>
+                  </Flex>
+                ))}
+              </Grid>
+            </CardContent>
+          </Card>
+        </Stack>
+      </Grid>
+    </Page>
   );
 }
 
@@ -938,7 +911,7 @@ export default function DataImport() {
 function parseCSV(text) {
   const lines = text.split('\n').filter(line => line.trim() && !line.startsWith('#'));
   if (lines.length < 2) {
-    throw new Error('Le fichier CSV doit contenir au moins une ligne de données');
+    throw new Error('Le fichier CSV doit contenir au moins une ligne de donnees');
   }
 
   // Detect separator: semicolon (;) or comma (,)
@@ -971,38 +944,38 @@ async function parseStudents(text, store) {
   // Required columns from the actual CSV
   const required = {
     studentId: 'Login',
-    firstName: 'Prénom',
+    firstName: 'Prenom',
     lastName: 'Nom',
     email: 'Mail perso',
     phone: 'Tel Port',
     dateOfBirth: 'Date de naissance',
     programme: 'Programme',
-    city: "Ville d'étude",
-    academicYear: 'Année', // Current academic year (e.g., "2025/2026")
-    firstYear: 'Première année',
-    enrollmentDate: 'Date de création',
-    status: 'Statut ADM Fin d\'année',
+    city: "Ville d'etude",
+    academicYear: 'Annee', // Current academic year (e.g., "2025/2026")
+    firstYear: 'Premiere annee',
+    enrollmentDate: 'Date de creation',
+    status: 'Statut ADM Fin d\'annee',
   };
 
   // Optional columns for extended data
   const optional = {
-    gender: 'Civilité',
-    nationality: 'Nationalité',
+    gender: 'Civilite',
+    nationality: 'Nationalite',
     birthCity: 'Ville de naissance',
     country: 'Pays',
     address: 'Adresse1',
     section: 'Section',
     scholarship: 'Boursier',
     scholarshipAmount: 'Montant bourse',
-    scholarshipInstitution: 'Institution ayant attribué la bourse',
-    dismissalReason: 'Raison de démission',
-    dismissalDate: 'Date de démission',
-    decisionCC: 'Décision CC',
-    pedagogicalStatus: 'Statut péda',
-    afterEpitech: 'Après Epitech',
+    scholarshipInstitution: 'Institution ayant attribue la bourse',
+    dismissalReason: 'Raison de demission',
+    dismissalDate: 'Date de demission',
+    decisionCC: 'Decision CC',
+    pedagogicalStatus: 'Statut peda',
+    afterEpitech: 'Apres Epitech',
     occupation: "Type d'occupation",
     domain: 'Domaine expertise',
-    sector: "Secteur d'activité",
+    sector: "Secteur d'activite",
     income: 'Revenu',
     contractType: 'Type de contrat',
     exitProfile: 'Profil_sortie',
@@ -1011,7 +984,7 @@ async function parseStudents(text, store) {
   // Check if all required columns exist
   const missing = Object.values(required).filter(col => !headers.includes(col));
   if (missing.length > 0) {
-    throw new Error(`Colonnes manquantes : ${missing.join(', ')}. Colonnes trouvées: ${headers.join(', ')}`);
+    throw new Error(`Colonnes manquantes : ${missing.join(', ')}. Colonnes trouvees: ${headers.join(', ')}`);
   }
 
   // Collect unique promotions to create: Map<promotionId, {program, city, year}>
@@ -1068,32 +1041,32 @@ async function parseStudents(text, store) {
 
     // Validate required fields
     if (!studentId) rowErrors.push('Login manquant');
-    if (!firstName) rowErrors.push('Prénom manquant');
+    if (!firstName) rowErrors.push('Prenom manquant');
     if (!lastName) rowErrors.push('Nom manquant');
     if (!email) rowErrors.push('Email manquant');
     if (!programme) rowErrors.push('Programme manquant');
-    if (!city) rowErrors.push('Ville d\'étude manquante');
-    if (!firstYear) rowErrors.push('Première année manquante');
+    if (!city) rowErrors.push('Ville d\'etude manquante');
+    if (!firstYear) rowErrors.push('Premiere annee manquante');
 
     // Validate email
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       rowErrors.push('Email invalide');
     }
 
-    // Map "Statut ADM Fin d'année" from French to English
+    // Map "Statut ADM Fin d'annee" from French to English
     let status = 'active'; // Default
     if (statusRaw) {
       const statusLower = statusRaw.toLowerCase();
       if (statusLower.includes('inscrit')) {
         status = 'active';
-      } else if (statusLower.includes('diplômé') || statusLower.includes('diplomé')) {
+      } else if (statusLower.includes('diplome') || statusLower.includes('diplomé')) {
         status = 'graduated';
-      } else if (statusLower.includes('mobilité') || statusLower.includes('mobilite')) {
-        status = 'inactive'; // Parti en mobilité (autre campus)
+      } else if (statusLower.includes('mobilite') || statusLower.includes('mobilité')) {
+        status = 'inactive'; // Parti en mobilite (autre campus)
       } else if (statusLower.includes('exclu')) {
         status = 'dismissed'; // Exclu
-      } else if (statusLower.includes('abdandon') || statusLower.includes('abandon') || statusLower.includes('démission')) {
-        status = 'dismissed'; // Abandon ou démission
+      } else if (statusLower.includes('abdandon') || statusLower.includes('abandon') || statusLower.includes('demission')) {
+        status = 'dismissed'; // Abandon ou demission
       } else if (statusLower.includes('sortie') || statusLower.includes('sorti')) {
         status = 'inactive';
       } else if (statusLower.includes('suspendu')) {
@@ -1102,7 +1075,7 @@ async function parseStudents(text, store) {
       // If it's something else (like a date or unknown value), keep as 'active'
     }
 
-    // Extract year from "Première année" (format: 2018/2019 → 2018)
+    // Extract year from "Premiere annee" (format: 2018/2019 -> 2018)
     let startYear = null;
     let startMonth = null;
     if (firstYear) {
@@ -1110,7 +1083,7 @@ async function parseStudents(text, store) {
       if (yearMatch) {
         startYear = parseInt(yearMatch[1]);
       } else {
-        rowErrors.push('Format de "Première année" invalide (attendu: YYYY/YYYY)');
+        rowErrors.push('Format de "Premiere annee" invalide (attendu: YYYY/YYYY)');
       }
     }
 
@@ -1177,7 +1150,7 @@ async function parseStudents(text, store) {
       }
     }
 
-    // Process gender (Civilité: M/M./Mme./Mlle./F → M/F)
+    // Process gender (Civilite: M/M./Mme./Mlle./F -> M/F)
     let gender = '';
     if (genderRaw) {
       const genderLower = genderRaw.toLowerCase().trim();
@@ -1208,7 +1181,7 @@ async function parseStudents(text, store) {
     // Process income
     const income = parseFloat(incomeRaw.replace(/\s/g, '').replace(',', '.')) || 0;
 
-    // Calculate yearLevel from section (PGE 1 → 1, PGE 2 → 2, etc.)
+    // Calculate yearLevel from section (PGE 1 -> 1, PGE 2 -> 2, etc.)
     let yearLevel = 1;
     if (section) {
       const levelMatch = section.match(/(\d+)/);
@@ -1306,7 +1279,7 @@ async function parseStudents(text, store) {
               status: 'active',
             });
           } catch (err) {
-            console.warn(`Promotion ${promoId} création ignorée:`, err.message);
+            console.warn(`Promotion ${promoId} creation ignoree:`, err.message);
           }
         }
       }
@@ -1334,17 +1307,17 @@ async function parseStudents(text, store) {
           // Determine final status based on academic history
           let finalStatus = 'active';
 
-          // Priority 1: Check "Statut ADM Fin d'année" from latest year (most authoritative)
+          // Priority 1: Check "Statut ADM Fin d'annee" from latest year (most authoritative)
           if (latestYear.status) {
             finalStatus = latestYear.status; // already mapped from CSV
           }
 
-          // Priority 2: Check "Décision CC" from latest year
+          // Priority 2: Check "Decision CC" from latest year
           if (latestYear.decision) {
             const decisionLower = latestYear.decision.toLowerCase();
-            if (decisionLower.includes('diplômé') || decisionLower.includes('diplomé')) {
+            if (decisionLower.includes('diplome') || decisionLower.includes('diplomé')) {
               finalStatus = 'graduated';
-            } else if (decisionLower.includes('démission') || decisionLower.includes('abandon')) {
+            } else if (decisionLower.includes('demission') || decisionLower.includes('abandon')) {
               finalStatus = 'dismissed';
             } else if (decisionLower.includes('suspendu')) {
               finalStatus = 'suspended';
@@ -1353,12 +1326,12 @@ async function parseStudents(text, store) {
             }
           }
 
-          // Priority 3: Check "Statut péda" from latest year
+          // Priority 3: Check "Statut peda" from latest year
           if (latestYear.pedagogicalStatus) {
             const pedagoLower = latestYear.pedagogicalStatus.toLowerCase();
-            if (pedagoLower.includes('diplômé') || pedagoLower.includes('diplomé')) {
+            if (pedagoLower.includes('diplome') || pedagoLower.includes('diplomé')) {
               finalStatus = 'graduated';
-            } else if (pedagoLower.includes('démission')) {
+            } else if (pedagoLower.includes('demission')) {
               finalStatus = 'dismissed';
             } else if (pedagoLower.includes('suspendu')) {
               finalStatus = 'suspended';
@@ -1386,7 +1359,7 @@ async function parseStudents(text, store) {
           // Also check if last year has explicit "Admis" or positive decision
           if (finalStatus === 'active' && latestYear.decision) {
             const decisionLower = latestYear.decision.toLowerCase();
-            if (decisionLower.includes('admis') || decisionLower.includes('validé') || decisionLower.includes('diplôme')) {
+            if (decisionLower.includes('admis') || decisionLower.includes('valide') || decisionLower.includes('diplome')) {
               finalStatus = 'graduated';
             }
           }
@@ -1435,7 +1408,7 @@ async function parseStudents(text, store) {
 
             skipped.push({
               student: `${studentRecord.baseInfo.firstName} ${studentRecord.baseInfo.lastName}`,
-              reason: 'Étudiant existant mis à jour',
+              reason: 'Etudiant existant mis a jour',
             });
           } else {
             // Student doesn't exist - create new
@@ -1486,18 +1459,18 @@ async function parseStudents(text, store) {
           // Determine status for this specific academic year
           let yearStatus = 'active';
 
-          // Priority 1: Check "Statut ADM Fin d'année" from yearData (most authoritative)
+          // Priority 1: Check "Statut ADM Fin d'annee" from yearData (most authoritative)
           if (yearData.status) {
             yearStatus = yearData.status; // already mapped from CSV
           }
 
-          // Priority 2: Check "Décision CC" for this year
+          // Priority 2: Check "Decision CC" for this year
           if (yearData.decision) {
             const decisionLower = yearData.decision.toLowerCase();
-            if (decisionLower.includes('diplômé') || decisionLower.includes('diplomé')) {
+            if (decisionLower.includes('diplome') || decisionLower.includes('diplomé')) {
               yearStatus = 'graduated';
             } else if (decisionLower.includes('passe') || decisionLower.includes('passé')) {
-              // Si "Passe" et que c'est la dernière année du cursus → diplômé
+              // Si "Passe" et que c'est la derniere annee du cursus -> diplome
               if (isLastYear) {
                 const section = yearData.section || '';
                 const program = yearData.program || '';
@@ -1509,7 +1482,7 @@ async function parseStudents(text, store) {
                   yearStatus = 'graduated';
                 }
               }
-            } else if (decisionLower.includes('démission') || decisionLower.includes('abandon')) {
+            } else if (decisionLower.includes('demission') || decisionLower.includes('abandon')) {
               yearStatus = 'dismissed';
             } else if (decisionLower.includes('suspendu')) {
               yearStatus = 'suspended';
@@ -1518,12 +1491,12 @@ async function parseStudents(text, store) {
             }
           }
 
-          // Priority 3: Check "Statut péda" for this year
+          // Priority 3: Check "Statut peda" for this year
           if (yearData.pedagogicalStatus) {
             const pedagoLower = yearData.pedagogicalStatus.toLowerCase();
-            if (pedagoLower.includes('diplômé') || pedagoLower.includes('diplomé')) {
+            if (pedagoLower.includes('diplome') || pedagoLower.includes('diplomé')) {
               yearStatus = 'graduated';
-            } else if (pedagoLower.includes('démission')) {
+            } else if (pedagoLower.includes('demission')) {
               yearStatus = 'dismissed';
             } else if (pedagoLower.includes('suspendu')) {
               yearStatus = 'suspended';
@@ -1551,7 +1524,7 @@ async function parseStudents(text, store) {
       // Bulk insert academic records
       if (allAcademicRecords.length > 0) {
         // Debug: Log first 3 academic records to verify section is included
-        console.log('📋 First 3 academic records:', allAcademicRecords.slice(0, 3).map(r => ({
+        console.log('First 3 academic records:', allAcademicRecords.slice(0, 3).map(r => ({
           matricule: r.matricule,
           academicYear: r.academicYear,
           section: r.section,
@@ -1561,7 +1534,7 @@ async function parseStudents(text, store) {
 
         try {
           const recordsResult = await apiService.bulkCreateAcademicRecords(allAcademicRecords);
-          console.log(`✅ Created ${recordsResult.inserted} academic records`);
+          console.log(`Created ${recordsResult.inserted} academic records`);
 
           // Add to import results
           for (let i = 0; i < recordsResult.inserted; i++) {
@@ -1573,15 +1546,15 @@ async function parseStudents(text, store) {
             for (const error of recordsResult.errors) {
               if (error.code === 11000) {
                 skipped.push({
-                  student: 'Enregistrement académique',
-                  reason: 'Doublon (année déjà enregistrée)',
+                  student: 'Enregistrement academique',
+                  reason: 'Doublon (annee deja enregistree)',
                 });
               }
             }
           }
         } catch (err) {
           console.error('Error creating academic records:', err);
-          errors.push(`Erreur lors de la création des enregistrements académiques: ${err.message}`);
+          errors.push(`Erreur lors de la creation des enregistrements academiques: ${err.message}`);
         }
       }
 
@@ -1622,7 +1595,7 @@ function parsePromotions(text, store) {
     }
 
     if (row.status && !['upcoming', 'active', 'completed'].includes(row.status)) {
-      rowErrors.push('Statut invalide (doit être upcoming, active ou completed)');
+      rowErrors.push('Statut invalide (doit etre upcoming, active ou completed)');
     }
 
     if (rowErrors.length > 0) {
@@ -1669,7 +1642,7 @@ async function parseGrades(text, store) {
     const moduleId = prompt('Entrez l\'ID du module (ex: G-CPE-101):');
     const moduleName = prompt('Entrez le nom du module:');
     const promotionId = prompt('Entrez l\'ID de la promotion:');
-    const academicYear = prompt('Entrez l\'année académique (ex: 2024-2025):');
+    const academicYear = prompt('Entrez l\'annee academique (ex: 2024-2025):');
 
     if (!moduleId || !promotionId) {
       throw new Error('Module ID et Promotion ID sont requis');
@@ -1728,7 +1701,7 @@ async function parseGrades(text, store) {
 
     const grade = parseFloat(row.grade);
     if (row.grade && (isNaN(grade) || grade < 0 || grade > 20)) {
-      rowErrors.push('Note invalide (doit être entre 0 et 20)');
+      rowErrors.push('Note invalide (doit etre entre 0 et 20)');
     }
 
     if (rowErrors.length > 0) {
@@ -1786,7 +1759,7 @@ function parseAttendance(text, store) {
     }
 
     if (row.status && !['present', 'absent', 'late', 'excused'].includes(row.status)) {
-      rowErrors.push('Statut invalide (doit être present, absent, late ou excused)');
+      rowErrors.push('Statut invalide (doit etre present, absent, late ou excused)');
     }
 
     if (rowErrors.length > 0) {
@@ -1843,7 +1816,7 @@ function parsePayments(text, store) {
 
     const amount = parseFloat(row.amount);
     if (row.amount && (isNaN(amount) || amount <= 0)) {
-      rowErrors.push('Montant invalide (doit être un nombre positif)');
+      rowErrors.push('Montant invalide (doit etre un nombre positif)');
     }
 
     if (rowErrors.length > 0) {

@@ -6,17 +6,37 @@ import {
   Edit,
   Trash2,
   Save,
-  X,
   Copy,
   ChevronDown,
   ChevronRight,
-  GripVertical,
   User,
   Calendar,
   Clock,
+  FileText,
 } from 'lucide-react';
-
-const iconProps = { size: 14, strokeWidth: 1.5 };
+import {
+  Page,
+  PageHeader,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  Divider,
+  FormField,
+  Input,
+  Select,
+  Textarea,
+  Button,
+  IconButton,
+  Badge,
+  EmptyState,
+} from '../components/ui';
 
 export default function TemplateEditor() {
   const { templates, setTemplates } = usePlanningStore();
@@ -41,7 +61,7 @@ export default function TemplateEditor() {
   };
 
   const handleEditTemplate = (template) => {
-    setEditForm(JSON.parse(JSON.stringify(template))); // Deep clone
+    setEditForm(JSON.parse(JSON.stringify(template)));
     setIsEditing(true);
     setSelectedTemplate(template.id);
   };
@@ -159,357 +179,349 @@ export default function TemplateEditor() {
 
   const currentTemplate = isEditing ? editForm : templates.find(t => t.id === selectedTemplate);
 
-  const getPriorityBadgeClasses = (priority) => {
+  const getPriorityVariant = (priority) => {
     switch (priority) {
       case 'high':
-        return 'bg-red-500/10 text-red-600';
+        return 'error';
       case 'medium':
-        return 'bg-amber-500/10 text-amber-600';
+        return 'warning';
       case 'low':
-        return 'bg-emerald-500/10 text-emerald-600';
+        return 'success';
       default:
-        return 'bg-gray-500/10 text-gray-600';
+        return 'default';
     }
   };
 
   return (
-    <div className="h-full flex bg-white">
-      {/* Template List Sidebar */}
-      <div className="w-80 bg-gray-50 flex flex-col">
-        <div className="p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Templates de Retro Planning</h2>
-          <button
-            onClick={handleCreateTemplate}
-            className="w-full flex items-center justify-center gap-2 text-sm text-primary-600 hover:text-primary-700 transition-colors font-medium"
-          >
-            <Plus {...iconProps} />
-            Nouveau Template
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-3">
-          {templates.map(template => (
-            <div
-              key={template.id}
-              onClick={() => {
-                setSelectedTemplate(template.id);
-                setIsEditing(false);
-              }}
-              className={`p-4 border border-gray-100 rounded-lg cursor-pointer transition-all ${
-                selectedTemplate === template.id && !isEditing
-                  ? 'border-primary-500/30'
-                  : 'hover:border-gray-200'
-              }`}
+    <Page className="h-full">
+      <Flex align="stretch" gap={0} className="h-full bg-white">
+        {/* Template List Sidebar */}
+        <Stack gap={0} className="w-80 bg-gray-50">
+          <Stack gap={4} className="p-6">
+            <CardTitle className="text-lg">Templates de Retro Planning</CardTitle>
+            <Button
+              variant="primary"
+              icon={Plus}
+              onClick={handleCreateTemplate}
+              className="w-full justify-center"
             >
-              <div className="flex items-start justify-between mb-2">
-                <h3 className="font-semibold text-gray-900">{template.name}</h3>
-                <div
-                  className="w-4 h-4 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: template.color }}
-                />
-              </div>
-              <p className="text-sm text-gray-500 mb-3 line-clamp-2">{template.description}</p>
-              <div className="flex items-center gap-2 text-xs text-gray-400">
-                <span className="bg-gray-100 px-2 py-1 rounded-lg">{template.categories.length} categories</span>
-                <span className="bg-gray-100 px-2 py-1 rounded-lg">{template.duration}</span>
-              </div>
-              <div className="flex items-center gap-2 mt-3">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleEditTemplate(template);
-                  }}
-                  className="flex items-center gap-1 text-sm text-primary-600 hover:text-primary-700 transition-colors"
-                >
-                  <Edit {...iconProps} />
-                  Modifier
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDuplicateTemplate(template);
-                  }}
-                  className="flex items-center gap-1 text-sm text-primary-600 hover:text-primary-700 transition-colors"
-                >
-                  <Copy {...iconProps} />
-                  Dupliquer
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteTemplate(template.id);
-                  }}
-                  className="flex items-center gap-1 text-sm text-red-600 hover:text-red-700 transition-colors"
-                >
-                  <Trash2 {...iconProps} />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+              Nouveau Template
+            </Button>
+          </Stack>
 
-      {/* Template Editor / Viewer */}
-      <div className="flex-1 flex flex-col overflow-hidden bg-white">
-        {!currentTemplate ? (
-          <div className="flex-1 flex items-center justify-center text-gray-400">
-            <div className="text-center">
-              <p className="text-lg font-medium mb-2">Aucun template selectionne</p>
-              <p className="text-sm">Creez ou selectionnez un template pour commencer</p>
-            </div>
-          </div>
-        ) : (
-          <>
-            {/* Header */}
-            <div className="bg-gray-50 px-8 py-6">
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      value={editForm.name}
-                      onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                      className="text-2xl font-semibold text-gray-900 bg-gray-100 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
-                      placeholder="Nom du template"
+          <Stack gap={3} className="flex-1 overflow-y-auto px-4 pb-4">
+            {templates.map(template => (
+              <Card
+                key={template.id}
+                bordered
+                hover
+                onClick={() => {
+                  setSelectedTemplate(template.id);
+                  setIsEditing(false);
+                }}
+                className={selectedTemplate === template.id && !isEditing ? 'border-primary-500/30' : ''}
+              >
+                <CardContent>
+                  <Flex justify="between" align="start" className="mb-2">
+                    <CardTitle>{template.name}</CardTitle>
+                    <Flex
+                      className="w-4 h-4 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: template.color }}
                     />
-                  ) : (
-                    <h1 className="text-2xl font-semibold text-gray-900">{currentTemplate.name}</h1>
-                  )}
-                  {isEditing ? (
-                    <textarea
-                      value={editForm.description}
-                      onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                      className="mt-3 w-full px-4 py-3 text-sm text-gray-600 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 resize-none"
-                      rows={2}
-                      placeholder="Description du template"
-                    />
-                  ) : (
-                    <p className="text-sm text-gray-500 mt-2">{currentTemplate.description}</p>
-                  )}
-                </div>
-                {isEditing && (
-                  <div className="flex items-center gap-3 ml-6">
-                    <button
-                      onClick={handleCancelEdit}
-                      className="text-sm text-gray-600 hover:text-gray-700 transition-colors"
+                  </Flex>
+                  <CardDescription className="line-clamp-2 mb-3">{template.description}</CardDescription>
+                  <Inline gap={2} className="text-xs text-gray-400">
+                    <Badge>{template.categories.length} categories</Badge>
+                    <Badge>{template.duration}</Badge>
+                  </Inline>
+                  <Inline gap={2} className="mt-3">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      icon={Edit}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEditTemplate(template);
+                      }}
                     >
-                      Annuler
-                    </button>
-                    <button
-                      onClick={handleSaveTemplate}
-                      className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700 transition-colors font-medium"
+                      Modifier
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      icon={Copy}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDuplicateTemplate(template);
+                      }}
                     >
-                      <Save {...iconProps} />
-                      Enregistrer
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {isEditing && (
-                <div className="grid grid-cols-2 gap-4 mt-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Duree typique
-                    </label>
-                    <input
-                      type="text"
-                      value={editForm.duration}
-                      onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
-                      className="w-full px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20"
-                      placeholder="Ex: 6 mois, 3 semaines..."
+                      Dupliquer
+                    </Button>
+                    <IconButton
+                      icon={Trash2}
+                      variant="danger-ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteTemplate(template.id);
+                      }}
                     />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Couleur
-                    </label>
-                    <input
-                      type="color"
-                      value={editForm.color}
-                      onChange={(e) => setEditForm({ ...editForm, color: e.target.value })}
-                      className="w-full h-12 bg-gray-100 rounded-xl cursor-pointer"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
+                  </Inline>
+                </CardContent>
+              </Card>
+            ))}
+          </Stack>
+        </Stack>
 
-            {/* Categories & Tasks */}
-            <div className="flex-1 overflow-y-auto p-8">
-              <div className="max-w-5xl mx-auto space-y-4">
-                {currentTemplate.categories.map((category, catIndex) => (
-                  <div key={catIndex} className="border border-gray-100 rounded-lg overflow-hidden">
-                    <div
-                      className="px-6 py-4 flex items-center justify-between cursor-pointer"
-                      style={{ backgroundColor: isEditing ? '#f3f4f6' : category.color }}
-                      onClick={() => toggleCategory(category.name)}
-                    >
-                      {isEditing ? (
-                        <div className="flex items-center gap-3 flex-1" onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="text"
-                            value={category.name}
-                            onChange={(e) => updateCategory(catIndex, 'name', e.target.value)}
-                            className="flex-1 px-4 py-2.5 bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20"
-                            placeholder="Nom de la categorie"
-                          />
-                          <input
-                            type="color"
-                            value={category.color}
-                            onChange={(e) => updateCategory(catIndex, 'color', e.target.value)}
-                            className="w-12 h-11 bg-white rounded-xl cursor-pointer"
-                          />
-                          <button
-                            onClick={() => deleteCategory(catIndex)}
-                            className="text-sm text-red-600 hover:text-red-700 transition-colors"
-                          >
-                            <Trash2 {...iconProps} />
-                          </button>
-                        </div>
-                      ) : (
-                        <>
-                          <h3 className="font-semibold text-white flex items-center gap-2">
-                            {expandedCategories.includes(category.name) ? (
-                              <ChevronDown {...iconProps} />
-                            ) : (
-                              <ChevronRight {...iconProps} />
-                            )}
-                            {category.name} ({category.tasks.length})
-                          </h3>
-                        </>
-                      )}
-                    </div>
-
-                    {(expandedCategories.includes(category.name) || isEditing) && (
-                      <div className="p-6 space-y-3">
-                        {category.tasks.map((task, taskIndex) => (
-                          <div key={taskIndex} className="p-5 border border-gray-100 rounded-lg">
-                            {isEditing ? (
-                              <div className="space-y-4">
-                                <input
-                                  type="text"
-                                  value={task.title}
-                                  onChange={(e) => updateTask(catIndex, taskIndex, 'title', e.target.value)}
-                                  className="w-full px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 font-medium"
-                                  placeholder="Titre de la tache"
-                                />
-                                <textarea
-                                  value={task.description}
-                                  onChange={(e) => updateTask(catIndex, taskIndex, 'description', e.target.value)}
-                                  className="w-full px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm resize-none"
-                                  rows={2}
-                                  placeholder="Description"
-                                />
-                                <div className="grid grid-cols-5 gap-3">
-                                  <select
-                                    value={task.lead}
-                                    onChange={(e) => updateTask(catIndex, taskIndex, 'lead', e.target.value)}
-                                    className="px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm"
-                                  >
-                                    {LEAD_OPTIONS.map(lead => (
-                                      <option key={lead} value={lead}>{lead}</option>
-                                    ))}
-                                  </select>
-                                  <input
-                                    type="text"
-                                    value={task.startOffset}
-                                    onChange={(e) => updateTask(catIndex, taskIndex, 'startOffset', e.target.value)}
-                                    className="px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm"
-                                    placeholder="Debut (S-24)"
-                                  />
-                                  <input
-                                    type="text"
-                                    value={task.endOffset}
-                                    onChange={(e) => updateTask(catIndex, taskIndex, 'endOffset', e.target.value)}
-                                    className="px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm"
-                                    placeholder="Fin (S-20)"
-                                  />
-                                  <select
-                                    value={task.priority}
-                                    onChange={(e) => updateTask(catIndex, taskIndex, 'priority', e.target.value)}
-                                    className="px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm"
-                                  >
-                                    {PRIORITY_OPTIONS.map(priority => (
-                                      <option key={priority.value} value={priority.value}>
-                                        {priority.label}
-                                      </option>
-                                    ))}
-                                  </select>
-                                  <input
-                                    type="number"
-                                    value={task.estimatedHours}
-                                    onChange={(e) => updateTask(catIndex, taskIndex, 'estimatedHours', parseInt(e.target.value) || 0)}
-                                    className="px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm"
-                                    placeholder="Heures"
-                                  />
-                                </div>
-                                <div className="flex justify-end">
-                                  <button
-                                    onClick={() => deleteTask(catIndex, taskIndex)}
-                                    className="flex items-center gap-2 text-sm text-red-600 hover:text-red-700 transition-colors"
-                                  >
-                                    <Trash2 {...iconProps} />
-                                    Supprimer la tache
-                                  </button>
-                                </div>
-                              </div>
-                            ) : (
-                              <div>
-                                <h4 className="font-semibold text-gray-900 mb-1">{task.title}</h4>
-                                {task.description && (
-                                  <p className="text-sm text-gray-500 mb-3">{task.description}</p>
-                                )}
-                                <div className="flex items-center gap-3 text-xs text-gray-500">
-                                  <span className="flex items-center gap-1.5 border border-gray-100 px-2.5 py-1.5 rounded-lg">
-                                    <User {...iconProps} />
-                                    {task.lead}
-                                  </span>
-                                  <span className="flex items-center gap-1.5 border border-gray-100 px-2.5 py-1.5 rounded-lg">
-                                    <Calendar {...iconProps} />
-                                    {task.startOffset} - {task.endOffset}
-                                  </span>
-                                  <span className="flex items-center gap-1.5 border border-gray-100 px-2.5 py-1.5 rounded-lg">
-                                    <Clock {...iconProps} />
-                                    {task.estimatedHours}h
-                                  </span>
-                                  <span className={`px-2.5 py-1.5 rounded-lg font-medium ${getPriorityBadgeClasses(task.priority)}`}>
-                                    {PRIORITY_OPTIONS.find(p => p.value === task.priority)?.label}
-                                  </span>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-
-                        {isEditing && (
-                          <button
-                            onClick={() => addTask(catIndex)}
-                            className="w-full flex items-center justify-center gap-2 text-sm text-primary-600 hover:text-primary-700 transition-colors font-medium py-3"
-                          >
-                            <Plus {...iconProps} />
-                            Ajouter une tache
-                          </button>
-                        )}
-                      </div>
+        {/* Template Editor / Viewer */}
+        <Stack gap={0} className="flex-1 overflow-hidden bg-white">
+          {!currentTemplate ? (
+            <EmptyState
+              icon={FileText}
+              title="Aucun template selectionne"
+              description="Creez ou selectionnez un template pour commencer"
+              className="flex-1"
+            />
+          ) : (
+            <>
+              {/* Header */}
+              <Stack gap={4} className="bg-gray-50 px-8 py-6">
+                <Flex justify="between" align="start">
+                  <Stack gap={2} className="flex-1">
+                    {isEditing ? (
+                      <>
+                        <Input
+                          value={editForm.name}
+                          onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                          className="text-2xl font-semibold"
+                          placeholder="Nom du template"
+                        />
+                        <Textarea
+                          value={editForm.description}
+                          onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                          rows={2}
+                          placeholder="Description du template"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <CardTitle className="text-2xl">{currentTemplate.name}</CardTitle>
+                        <CardDescription>{currentTemplate.description}</CardDescription>
+                      </>
                     )}
-                  </div>
-                ))}
+                  </Stack>
+                  {isEditing && (
+                    <Inline gap={3} className="ml-6">
+                      <Button variant="secondary" onClick={handleCancelEdit}>
+                        Annuler
+                      </Button>
+                      <Button variant="primary" icon={Save} onClick={handleSaveTemplate}>
+                        Enregistrer
+                      </Button>
+                    </Inline>
+                  )}
+                </Flex>
 
                 {isEditing && (
-                  <button
-                    onClick={addCategory}
-                    className="w-full flex items-center justify-center gap-2 text-sm text-primary-600 hover:text-primary-700 transition-colors font-medium py-4"
-                  >
-                    <Plus {...iconProps} />
-                    Ajouter une categorie
-                  </button>
+                  <Grid columns={2} gap={4}>
+                    <FormField label="Duree typique">
+                      <Input
+                        value={editForm.duration}
+                        onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
+                        placeholder="Ex: 6 mois, 3 semaines..."
+                      />
+                    </FormField>
+                    <FormField label="Couleur">
+                      <Input
+                        type="color"
+                        value={editForm.color}
+                        onChange={(e) => setEditForm({ ...editForm, color: e.target.value })}
+                        className="h-10 cursor-pointer"
+                      />
+                    </FormField>
+                  </Grid>
                 )}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+              </Stack>
+
+              {/* Categories & Tasks */}
+              <Stack gap={4} className="flex-1 overflow-y-auto p-8">
+                <Stack gap={4} className="max-w-5xl mx-auto w-full">
+                  {currentTemplate.categories.map((category, catIndex) => (
+                    <Card key={catIndex} bordered className="overflow-hidden">
+                      <Flex
+                        justify="between"
+                        className="px-6 py-4 cursor-pointer"
+                        style={{ backgroundColor: isEditing ? '#f3f4f6' : category.color }}
+                        onClick={() => toggleCategory(category.name)}
+                      >
+                        {isEditing ? (
+                          <Flex gap={3} className="flex-1" onClick={(e) => e.stopPropagation()}>
+                            <Input
+                              value={category.name}
+                              onChange={(e) => updateCategory(catIndex, 'name', e.target.value)}
+                              placeholder="Nom de la categorie"
+                              className="flex-1"
+                            />
+                            <Input
+                              type="color"
+                              value={category.color}
+                              onChange={(e) => updateCategory(catIndex, 'color', e.target.value)}
+                              className="w-12 h-10 cursor-pointer"
+                            />
+                            <IconButton
+                              icon={Trash2}
+                              variant="danger-ghost"
+                              onClick={() => deleteCategory(catIndex)}
+                            />
+                          </Flex>
+                        ) : (
+                          <Inline gap={2}>
+                            {expandedCategories.includes(category.name) ? (
+                              <ChevronDown size={14} strokeWidth={1.5} className="text-white" />
+                            ) : (
+                              <ChevronRight size={14} strokeWidth={1.5} className="text-white" />
+                            )}
+                            <CardTitle className="text-white">
+                              {category.name} ({category.tasks.length})
+                            </CardTitle>
+                          </Inline>
+                        )}
+                      </Flex>
+
+                      {(expandedCategories.includes(category.name) || isEditing) && (
+                        <CardContent className="p-6">
+                          <Stack gap={3}>
+                            {category.tasks.map((task, taskIndex) => (
+                              <Card key={taskIndex} bordered className="p-5">
+                                {isEditing ? (
+                                  <Stack gap={4}>
+                                    <Input
+                                      value={task.title}
+                                      onChange={(e) => updateTask(catIndex, taskIndex, 'title', e.target.value)}
+                                      placeholder="Titre de la tache"
+                                      className="font-medium"
+                                    />
+                                    <Textarea
+                                      value={task.description}
+                                      onChange={(e) => updateTask(catIndex, taskIndex, 'description', e.target.value)}
+                                      rows={2}
+                                      placeholder="Description"
+                                    />
+                                    <Grid columns={5} gap={3}>
+                                      <Select
+                                        value={task.lead}
+                                        onChange={(e) => updateTask(catIndex, taskIndex, 'lead', e.target.value)}
+                                        fullWidth
+                                      >
+                                        {LEAD_OPTIONS.map(lead => (
+                                          <option key={lead} value={lead}>{lead}</option>
+                                        ))}
+                                      </Select>
+                                      <Input
+                                        value={task.startOffset}
+                                        onChange={(e) => updateTask(catIndex, taskIndex, 'startOffset', e.target.value)}
+                                        placeholder="Debut (S-24)"
+                                      />
+                                      <Input
+                                        value={task.endOffset}
+                                        onChange={(e) => updateTask(catIndex, taskIndex, 'endOffset', e.target.value)}
+                                        placeholder="Fin (S-20)"
+                                      />
+                                      <Select
+                                        value={task.priority}
+                                        onChange={(e) => updateTask(catIndex, taskIndex, 'priority', e.target.value)}
+                                        fullWidth
+                                      >
+                                        {PRIORITY_OPTIONS.map(priority => (
+                                          <option key={priority.value} value={priority.value}>
+                                            {priority.label}
+                                          </option>
+                                        ))}
+                                      </Select>
+                                      <Input
+                                        type="number"
+                                        value={task.estimatedHours}
+                                        onChange={(e) => updateTask(catIndex, taskIndex, 'estimatedHours', parseInt(e.target.value) || 0)}
+                                        placeholder="Heures"
+                                      />
+                                    </Grid>
+                                    <Flex justify="end">
+                                      <Button
+                                        variant="danger"
+                                        size="sm"
+                                        icon={Trash2}
+                                        onClick={() => deleteTask(catIndex, taskIndex)}
+                                      >
+                                        Supprimer la tache
+                                      </Button>
+                                    </Flex>
+                                  </Stack>
+                                ) : (
+                                  <Stack gap={2}>
+                                    <CardTitle>{task.title}</CardTitle>
+                                    {task.description && (
+                                      <CardDescription>{task.description}</CardDescription>
+                                    )}
+                                    <Inline gap={3} className="text-xs text-gray-500">
+                                      <Card bordered className="px-2.5 py-1.5">
+                                        <Inline gap={1.5}>
+                                          <User size={14} strokeWidth={1.5} />
+                                          {task.lead}
+                                        </Inline>
+                                      </Card>
+                                      <Card bordered className="px-2.5 py-1.5">
+                                        <Inline gap={1.5}>
+                                          <Calendar size={14} strokeWidth={1.5} />
+                                          {task.startOffset} - {task.endOffset}
+                                        </Inline>
+                                      </Card>
+                                      <Card bordered className="px-2.5 py-1.5">
+                                        <Inline gap={1.5}>
+                                          <Clock size={14} strokeWidth={1.5} />
+                                          {task.estimatedHours}h
+                                        </Inline>
+                                      </Card>
+                                      <Badge variant={getPriorityVariant(task.priority)}>
+                                        {PRIORITY_OPTIONS.find(p => p.value === task.priority)?.label}
+                                      </Badge>
+                                    </Inline>
+                                  </Stack>
+                                )}
+                              </Card>
+                            ))}
+
+                            {isEditing && (
+                              <Button
+                                variant="primary"
+                                icon={Plus}
+                                onClick={() => addTask(catIndex)}
+                                className="w-full justify-center py-3"
+                              >
+                                Ajouter une tache
+                              </Button>
+                            )}
+                          </Stack>
+                        </CardContent>
+                      )}
+                    </Card>
+                  ))}
+
+                  {isEditing && (
+                    <Button
+                      variant="primary"
+                      icon={Plus}
+                      onClick={addCategory}
+                      className="w-full justify-center py-4"
+                    >
+                      Ajouter une categorie
+                    </Button>
+                  )}
+                </Stack>
+              </Stack>
+            </>
+          )}
+        </Stack>
+      </Flex>
+    </Page>
   );
 }

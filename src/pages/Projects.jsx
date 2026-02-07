@@ -8,7 +8,7 @@ import { useAppStore } from '../store/appStore';
 import { Modal } from '../components/ui/Modal';
 import { Button, IconButton } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
-import { StatCard } from '../components/ui/StatCard';
+import { StatCard, StatsGrid, Text, Heading, Caption, Small, Strong, Stack, Flex, Inline, Grid, Center, Card, Divider, TextLink } from '../components/ui';
 import { Tabs, Tab } from '../components/ui/Tabs';
 import { ProgressBar } from '../components/ui/ProgressBar';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -61,72 +61,68 @@ function ProjectCard({ project, onClick, onEdit, onDelete }) {
     : 0;
 
   return (
-    <div className="py-4 border-b border-gray-100 last:border-b-0">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex-1">
-          <h3 className="font-medium text-gray-900 mb-1">{project.name}</h3>
-          <p className="text-sm text-gray-500 line-clamp-2">{project.description}</p>
-        </div>
-        <div className="flex items-center gap-1 ml-3">
+    <Stack gap={3} className="py-4 border-b border-gray-100 last:border-b-0">
+      <Flex justify="between" align="start">
+        <Stack gap={1} className="flex-1">
+          <Text variant="h4">{project.name}</Text>
+          <Text variant="body" muted as="p" className="line-clamp-2">{project.description}</Text>
+        </Stack>
+        <Inline gap={1} className="ml-3">
           <IconButton icon={Eye} onClick={() => onClick(project)} />
           <IconButton icon={Edit2} onClick={() => onEdit(project)} />
           <IconButton icon={Trash2} variant="danger-ghost" onClick={() => onDelete(project.id)} />
-        </div>
-      </div>
-
-      <div className="space-y-3">
-        <div className="flex items-center gap-3">
+        </Inline>
+      </Flex>
+        <Inline gap={3}>
           <StatusBadge status={project.status} />
           <Badge variant="purple">
             {PROJECT_TYPES.find(t => t.value === project.type)?.label}
           </Badge>
-        </div>
+        </Inline>
 
         {project.technologies && project.technologies.length > 0 && (
-          <div className="flex items-center gap-2 flex-wrap">
+          <Inline gap={2} className="flex-wrap">
             <Code size={14} strokeWidth={1.5} className="text-gray-400" />
             {project.technologies.slice(0, 3).map(tech => (
-              <span key={tech} className="text-xs text-gray-500">
+              <Small key={tech} muted>
                 {tech}
-              </span>
+              </Small>
             ))}
             {project.technologies.length > 3 && (
-              <span className="text-xs text-gray-400">+{project.technologies.length - 3}</span>
+              <Caption>+{project.technologies.length - 3}</Caption>
             )}
-          </div>
+          </Inline>
         )}
 
-        <div className="flex items-center justify-between text-sm">
-          <div className="flex items-center gap-1 text-gray-500">
-            <Users size={14} strokeWidth={1.5} />
-            <span>{projectStudents.length} membre{projectStudents.length > 1 ? 's' : ''}</span>
-          </div>
-          <div className="flex items-center gap-1 text-gray-500">
-            <Calendar size={14} strokeWidth={1.5} />
-            <span>{new Date(project.startDate).toLocaleDateString('fr-FR')}</span>
-          </div>
-        </div>
+        <Flex justify="between" align="center">
+          <Inline gap={1}>
+            <Users size={14} strokeWidth={1.5} className="text-gray-500" />
+            <Text variant="small" muted>{projectStudents.length} membre{projectStudents.length > 1 ? 's' : ''}</Text>
+          </Inline>
+          <Inline gap={1}>
+            <Calendar size={14} strokeWidth={1.5} className="text-gray-500" />
+            <Text variant="small" muted>{new Date(project.startDate).toLocaleDateString('fr-FR')}</Text>
+          </Inline>
+        </Flex>
 
         {project.repository && (
-          <a
+          <TextLink
             href={project.repository}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
+            external
+            className="flex items-center gap-2"
             onClick={(e) => e.stopPropagation()}
           >
             <GitBranch size={14} strokeWidth={1.5} />
-            <span>Repository</span>
+            <Text variant="small">Repository</Text>
             <ExternalLink size={12} strokeWidth={1.5} />
-          </a>
+          </TextLink>
         )}
 
-        {/* Progress bar */}
-        {project.milestones && project.milestones.length > 0 && (
-          <ProgressBar value={progress} showLabel label="Progression" size="sm" />
-        )}
-      </div>
-    </div>
+      {/* Progress bar */}
+      {project.milestones && project.milestones.length > 0 && (
+        <ProgressBar value={progress} showLabel label="Progression" size="sm" />
+      )}
+    </Stack>
   );
 }
 
@@ -225,208 +221,209 @@ function AddEditProjectModal({ project, onClose, onSave }) {
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Basic Info */}
-        <div>
-          <h3 className="text-sm font-medium text-gray-900 mb-3">Informations generales</h3>
-          <div className="grid grid-cols-2 gap-4">
-            <FormField label="Nom du projet" required className="col-span-2">
-              <Input
-                type="text"
-                required
-                value={formData.name}
-                onChange={(e) => handleChange('name', e.target.value)}
-                placeholder="Mon super projet"
-              />
-            </FormField>
-            <FormField label="Description" required className="col-span-2">
-              <Textarea
-                required
-                value={formData.description}
-                onChange={(e) => handleChange('description', e.target.value)}
-                rows={3}
-                placeholder="Description detaillee du projet..."
-              />
-            </FormField>
-            <FormField label="Type" required>
-              <Select
-                required
-                value={formData.type}
-                onChange={(e) => handleChange('type', e.target.value)}
-              >
-                {PROJECT_TYPES.map(type => (
-                  <option key={type.value} value={type.value}>{type.label}</option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField label="Promotion" required>
-              <Select
-                required
-                value={formData.promotionId}
-                onChange={(e) => handleChange('promotionId', e.target.value)}
-              >
-                <option value="">Selectionner une promotion</option>
-                {promotions.map(p => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField label="Date de debut" required>
-              <Input
-                type="date"
-                required
-                value={formData.startDate}
-                onChange={(e) => handleChange('startDate', e.target.value)}
-              />
-            </FormField>
-            <FormField label="Date de fin" required>
-              <Input
-                type="date"
-                required
-                value={formData.endDate}
-                onChange={(e) => handleChange('endDate', e.target.value)}
-              />
-            </FormField>
-            <FormField label="Statut">
-              <Select
-                value={formData.status}
-                onChange={(e) => handleChange('status', e.target.value)}
-              >
-                {Object.entries(PROJECT_STATUSES).map(([key, config]) => (
-                  <option key={key} value={key}>{config.label}</option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField label="Nom de l equipe (optionnel)">
-              <Input
-                type="text"
-                value={formData.team}
-                onChange={(e) => handleChange('team', e.target.value)}
-                placeholder="Team Alpha"
-              />
-            </FormField>
-            <FormField label="Repository Git (URL)" className="col-span-2">
-              <Input
-                type="url"
-                value={formData.repository}
-                onChange={(e) => handleChange('repository', e.target.value)}
-                placeholder="https://github.com/username/project"
-              />
-            </FormField>
-          </div>
-        </div>
-
-        {/* Technologies */}
-        <div>
-          <h3 className="text-sm font-medium text-gray-900 mb-3">Technologies utilisees</h3>
-          <div className="flex gap-2 mb-3">
-            <Select
-              value={selectedTech}
-              onChange={(e) => setSelectedTech(e.target.value)}
-            >
-              <option value="">Selectionner une technologie</option>
-              {TECH_STACK.map(tech => (
-                <option key={tech} value={tech}>{tech}</option>
-              ))}
-            </Select>
-            <button
-              type="button"
-              onClick={addTechnology}
-              className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg"
-            >
-              Ajouter
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {formData.technologies.map(tech => (
-              <span
-                key={tech}
-                className="px-2 py-1 text-xs text-primary-600 flex items-center gap-1"
-              >
-                {tech}
-                <button
-                  type="button"
-                  onClick={() => removeTechnology(tech)}
-                  className="text-sm text-primary-600 hover:text-primary-700"
-                >
-                  <X size={14} strokeWidth={1.5} />
-                </button>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Student Assignment */}
-        {formData.promotionId && (
-          <div>
-            <h3 className="text-sm font-medium text-gray-900 mb-3">
-              Etudiants assignes ({formData.students.length})
-            </h3>
-            <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
-              {filteredStudents.map(student => (
-                <label
-                  key={student.id}
-                  className="flex items-center gap-2 py-2 border-b border-gray-100 cursor-pointer"
-                >
-                  <input
-                    type="checkbox"
-                    checked={formData.students.includes(student.id)}
-                    onChange={() => toggleStudent(student.id)}
-                    className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-0 focus:ring-offset-0"
-                  />
-                  <span className="text-sm text-gray-700">
-                    {student.firstName} {student.lastName}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Milestones */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-medium text-gray-900">Jalons du projet</h3>
-            <button
-              type="button"
-              onClick={addMilestone}
-              className="text-sm text-primary-600 hover:text-primary-700"
-            >
-              + Ajouter un jalon
-            </button>
-          </div>
-          <div className="space-y-2">
-            {formData.milestones.map((milestone, index) => (
-              <div key={index} className="flex items-center gap-2 py-3 border-b border-gray-100">
-                <input
-                  type="checkbox"
-                  checked={milestone.completed}
-                  onChange={(e) => updateMilestone(index, 'completed', e.target.checked)}
-                  className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-0 focus:ring-offset-0"
-                />
+      <form onSubmit={handleSubmit}>
+        <Stack gap={6}>
+          {/* Basic Info */}
+          <Stack gap={3}>
+            <Text variant="value">Informations generales</Text>
+            <Grid columns={2} gap={4}>
+              <FormField label="Nom du projet" required className="col-span-2">
                 <Input
                   type="text"
-                  value={milestone.title}
-                  onChange={(e) => updateMilestone(index, 'title', e.target.value)}
-                  placeholder="Titre du jalon"
-                  className="flex-1"
+                  required
+                  value={formData.name}
+                  onChange={(e) => handleChange('name', e.target.value)}
+                  placeholder="Mon super projet"
                 />
+              </FormField>
+              <FormField label="Description" required className="col-span-2">
+                <Textarea
+                  required
+                  value={formData.description}
+                  onChange={(e) => handleChange('description', e.target.value)}
+                  rows={3}
+                  placeholder="Description detaillee du projet..."
+                />
+              </FormField>
+              <FormField label="Type" required>
+                <Select
+                  required
+                  value={formData.type}
+                  onChange={(e) => handleChange('type', e.target.value)}
+                >
+                  {PROJECT_TYPES.map(type => (
+                    <option key={type.value} value={type.value}>{type.label}</option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField label="Promotion" required>
+                <Select
+                  required
+                  value={formData.promotionId}
+                  onChange={(e) => handleChange('promotionId', e.target.value)}
+                >
+                  <option value="">Selectionner une promotion</option>
+                  {promotions.map(p => (
+                    <option key={p.id} value={p.id}>{p.name}</option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField label="Date de debut" required>
                 <Input
                   type="date"
-                  value={milestone.date}
-                  onChange={(e) => updateMilestone(index, 'date', e.target.value)}
-                  className="w-auto"
+                  required
+                  value={formData.startDate}
+                  onChange={(e) => handleChange('startDate', e.target.value)}
                 />
-                <IconButton icon={Trash2} variant="danger-ghost" onClick={() => removeMilestone(index)} />
-              </div>
-            ))}
-            {formData.milestones.length === 0 && (
-              <p className="text-sm text-gray-500 text-center py-4">
-                Aucun jalon defini. Cliquez sur "Ajouter un jalon" pour commencer.
-              </p>
-            )}
-          </div>
-        </div>
+              </FormField>
+              <FormField label="Date de fin" required>
+                <Input
+                  type="date"
+                  required
+                  value={formData.endDate}
+                  onChange={(e) => handleChange('endDate', e.target.value)}
+                />
+              </FormField>
+              <FormField label="Statut">
+                <Select
+                  value={formData.status}
+                  onChange={(e) => handleChange('status', e.target.value)}
+                >
+                  {Object.entries(PROJECT_STATUSES).map(([key, config]) => (
+                    <option key={key} value={key}>{config.label}</option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField label="Nom de l equipe (optionnel)">
+                <Input
+                  type="text"
+                  value={formData.team}
+                  onChange={(e) => handleChange('team', e.target.value)}
+                  placeholder="Team Alpha"
+                />
+              </FormField>
+              <FormField label="Repository Git (URL)" className="col-span-2">
+                <Input
+                  type="url"
+                  value={formData.repository}
+                  onChange={(e) => handleChange('repository', e.target.value)}
+                  placeholder="https://github.com/username/project"
+                />
+              </FormField>
+            </Grid>
+          </Stack>
+
+          {/* Technologies */}
+          <Stack gap={3}>
+            <Text variant="value">Technologies utilisees</Text>
+            <Inline gap={2} className="mb-3">
+              <Select
+                value={selectedTech}
+                onChange={(e) => setSelectedTech(e.target.value)}
+              >
+                <option value="">Selectionner une technologie</option>
+                {TECH_STACK.map(tech => (
+                  <option key={tech} value={tech}>{tech}</option>
+                ))}
+              </Select>
+              <button
+                type="button"
+                onClick={addTechnology}
+                className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg"
+              >
+                Ajouter
+              </button>
+            </Inline>
+            <Flex gap={2} wrap>
+              {formData.technologies.map(tech => (
+                <Inline key={tech} gap={1} className="px-2 py-1 text-xs text-primary-600">
+                  <Text variant="small">{tech}</Text>
+                  <button
+                    type="button"
+                    onClick={() => removeTechnology(tech)}
+                    className="text-sm text-primary-600 hover:text-primary-700"
+                  >
+                    <X size={14} strokeWidth={1.5} />
+                  </button>
+                </Inline>
+              ))}
+            </Flex>
+          </Stack>
+
+          {/* Student Assignment */}
+          {formData.promotionId && (
+            <Stack gap={3}>
+              <Text variant="value">
+                Etudiants assignes ({formData.students.length})
+              </Text>
+              <Grid columns={2} gap={2} className="max-h-48 overflow-y-auto">
+                {filteredStudents.map(student => (
+                  <label
+                    key={student.id}
+                    className="flex items-center gap-2 py-2 border-b border-gray-100 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={formData.students.includes(student.id)}
+                      onChange={() => toggleStudent(student.id)}
+                      className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-0 focus:ring-offset-0"
+                    />
+                    <Text variant="body" className="text-gray-700">
+                      {student.firstName} {student.lastName}
+                    </Text>
+                  </label>
+                ))}
+              </Grid>
+            </Stack>
+          )}
+
+          {/* Milestones */}
+          <Stack gap={3}>
+            <Flex justify="between" align="center">
+              <Text variant="value">Jalons du projet</Text>
+              <button
+                type="button"
+                onClick={addMilestone}
+                className="text-sm text-primary-600 hover:text-primary-700"
+              >
+                + Ajouter un jalon
+              </button>
+            </Flex>
+            <Stack gap={2}>
+              {formData.milestones.map((milestone, index) => (
+                <Flex key={index} align="center" gap={2} className="py-3 border-b border-gray-100">
+                  <input
+                    type="checkbox"
+                    checked={milestone.completed}
+                    onChange={(e) => updateMilestone(index, 'completed', e.target.checked)}
+                    className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-0 focus:ring-offset-0"
+                  />
+                  <Input
+                    type="text"
+                    value={milestone.title}
+                    onChange={(e) => updateMilestone(index, 'title', e.target.value)}
+                    placeholder="Titre du jalon"
+                    className="flex-1"
+                  />
+                  <Input
+                    type="date"
+                    value={milestone.date}
+                    onChange={(e) => updateMilestone(index, 'date', e.target.value)}
+                    className="w-auto"
+                  />
+                  <IconButton icon={Trash2} variant="danger-ghost" onClick={() => removeMilestone(index)} />
+                </Flex>
+              ))}
+              {formData.milestones.length === 0 && (
+                <Center className="py-4">
+                  <Text variant="body" muted as="p">
+                    Aucun jalon defini. Cliquez sur "Ajouter un jalon" pour commencer.
+                  </Text>
+                </Center>
+              )}
+            </Stack>
+          </Stack>
+        </Stack>
       </form>
     </Modal>
   );
@@ -471,9 +468,9 @@ function ProjectDetailModal({ project, onClose, onEdit }) {
         </Button>
       }
     >
-      <div className="space-y-6">
+      <Stack gap={6}>
         {/* Status badges */}
-        <div className="flex items-center gap-2">
+        <Inline gap={2}>
           <StatusBadge status={project.status} />
           <Badge variant="purple">
             {PROJECT_TYPES.find(t => t.value === project.type)?.label}
@@ -481,7 +478,7 @@ function ProjectDetailModal({ project, onClose, onEdit }) {
           {project.team && (
             <Badge variant="info">{project.team}</Badge>
           )}
-        </div>
+        </Inline>
 
         {/* Tabs */}
         <Tabs value={activeTab} onChange={setActiveTab}>
@@ -493,84 +490,80 @@ function ProjectDetailModal({ project, onClose, onEdit }) {
 
         {/* Tab Content */}
         {activeTab === 'overview' && (
-          <div className="space-y-4">
+          <Stack gap={4}>
             {/* Stats row */}
-            <div className="flex gap-8">
+            <StatsGrid columns={3}>
               <StatCard
                 icon={Calendar}
                 label="Periode"
                 value={`${new Date(project.startDate).toLocaleDateString('fr-FR')} - ${new Date(project.endDate).toLocaleDateString('fr-FR')}`}
-                color="blue"
               />
               <StatCard
                 icon={Users}
                 label="Equipe"
                 value={`${projectStudents.length} membre${projectStudents.length > 1 ? 's' : ''}`}
-                color="green"
               />
               <StatCard
                 icon={Target}
                 label="Progression"
                 value={`${progress}%`}
-                color="purple"
               />
-            </div>
+            </StatsGrid>
 
             {/* Technologies */}
             {project.technologies && project.technologies.length > 0 && (
-              <div className="py-4 border-b border-gray-100">
-                <h3 className="text-sm font-medium text-gray-900 mb-2 flex items-center gap-2">
+              <Stack gap={2} className="py-4 border-b border-gray-100">
+                <Inline gap={2}>
                   <Code size={14} strokeWidth={1.5} />
-                  Technologies utilisees
-                </h3>
-                <div className="flex flex-wrap gap-2">
+                  <Text variant="value">Technologies utilisees</Text>
+                </Inline>
+                <Flex gap={2} wrap>
                   {project.technologies.map(tech => (
-                    <span key={tech} className="text-xs text-gray-500">
+                    <Small key={tech} muted>
                       {tech}
-                    </span>
+                    </Small>
                   ))}
-                </div>
-              </div>
+                </Flex>
+              </Stack>
             )}
 
             {/* Repository */}
             {project.repository && (
-              <div className="py-4 border-b border-gray-100">
-                <h3 className="text-sm font-medium text-gray-900 mb-2 flex items-center gap-2">
+              <Stack gap={2} className="py-4 border-b border-gray-100">
+                <Inline gap={2}>
                   <GitBranch size={14} strokeWidth={1.5} />
-                  Repository Git
-                </h3>
-                <a
+                  <Text variant="value">Repository Git</Text>
+                </Inline>
+                <TextLink
                   href={project.repository}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
+                  external
+                  className="flex items-center gap-2"
                 >
-                  {project.repository}
+                  <Text variant="small">{project.repository}</Text>
                   <ExternalLink size={14} strokeWidth={1.5} />
-                </a>
-              </div>
+                </TextLink>
+              </Stack>
             )}
-          </div>
+          </Stack>
         )}
 
         {activeTab === 'team' && (
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium text-gray-900">Membres de l equipe ({projectStudents.length})</h3>
+          <Stack gap={2}>
+            <Text variant="value">Membres de l equipe ({projectStudents.length})</Text>
             {projectStudents.map(student => (
-              <div key={student.id} className="flex items-center gap-4 py-4 border-b border-gray-100">
-                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white text-sm font-medium">
+              <Flex key={student.id} align="center" gap={4} className="py-4 border-b border-gray-100">
+                <Flex align="center" justify="center" className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-500 to-violet-500 text-white text-sm font-medium">
                   {student.firstName[0]}{student.lastName[0]}
-                </div>
-                <div className="flex-1">
-                  <p className="font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-                  <p className="text-sm text-gray-500">{student.email}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-semibold text-primary-600">{student.gpa.toFixed(2)}</p>
-                  <p className="text-xs text-gray-400">GPA</p>
-                </div>
-              </div>
+                </Flex>
+                <Stack gap={0} className="flex-1">
+                  <Text variant="h4">{student.firstName} {student.lastName}</Text>
+                  <Text variant="body" muted as="p">{student.email}</Text>
+                </Stack>
+                <Stack gap={0} className="text-right">
+                  <Strong className="text-primary-600">{student.gpa.toFixed(2)}</Strong>
+                  <Caption>GPA</Caption>
+                </Stack>
+              </Flex>
             ))}
             {projectStudents.length === 0 && (
               <EmptyState
@@ -579,17 +572,19 @@ function ProjectDetailModal({ project, onClose, onEdit }) {
                 description="Aucun etudiant n'est assigne a ce projet"
               />
             )}
-          </div>
+          </Stack>
         )}
 
         {activeTab === 'milestones' && (
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium text-gray-900">Jalons du projet</h3>
+          <Stack gap={2}>
+            <Text variant="value">Jalons du projet</Text>
             {project.milestones && project.milestones.length > 0 ? (
               project.milestones.map((milestone, index) => (
-                <div
+                <Flex
                   key={index}
-                  className="flex items-center gap-4 py-4 border-b border-gray-100"
+                  align="center"
+                  gap={4}
+                  className="py-4 border-b border-gray-100"
                 >
                   <button
                     onClick={() => toggleMilestone(index)}
@@ -601,18 +596,18 @@ function ProjectDetailModal({ project, onClose, onEdit }) {
                   >
                     {milestone.completed && <CheckCircle size={14} strokeWidth={1.5} className="text-white" />}
                   </button>
-                  <div className="flex-1">
-                    <p className={`font-medium ${milestone.completed ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
+                  <Stack gap={0} className="flex-1">
+                    <Text variant="h4" className={milestone.completed ? 'text-gray-400 line-through' : ''}>
                       {milestone.title}
-                    </p>
-                    <p className="text-sm text-gray-500">
+                    </Text>
+                    <Text variant="body" muted as="p">
                       {new Date(milestone.date).toLocaleDateString('fr-FR')}
-                    </p>
-                  </div>
+                    </Text>
+                  </Stack>
                   {milestone.completed && (
                     <Badge variant="success" dot>Complete</Badge>
                   )}
-                </div>
+                </Flex>
               ))
             ) : (
               <EmptyState
@@ -621,14 +616,13 @@ function ProjectDetailModal({ project, onClose, onEdit }) {
                 description="Aucun jalon defini pour ce projet"
               />
             )}
-          </div>
+          </Stack>
         )}
 
         {activeTab === 'evaluations' && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-sm font-medium text-gray-900 mb-3">Ajouter une evaluation</h3>
-              <div className="space-y-3">
+          <Stack gap={6}>
+            <Stack gap={3}>
+              <Text variant="value">Ajouter une evaluation</Text>
                 <FormField label="Critere">
                   <Input
                     type="text"
@@ -637,7 +631,7 @@ function ProjectDetailModal({ project, onClose, onEdit }) {
                     placeholder="Ex: Qualite du code, Design, Documentation..."
                   />
                 </FormField>
-                <div className="grid grid-cols-2 gap-3">
+                <Grid columns={2} gap={3}>
                   <FormField label="Note (/20)">
                     <Input
                       type="number"
@@ -658,51 +652,48 @@ function ProjectDetailModal({ project, onClose, onEdit }) {
                       placeholder="Optionnel"
                     />
                   </FormField>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddEvaluation}
-                  className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg"
-                >
-                  Ajouter l evaluation
-                </button>
-              </div>
-            </div>
+                </Grid>
+              <button
+                type="button"
+                onClick={handleAddEvaluation}
+                className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg"
+              >
+                Ajouter l evaluation
+              </button>
+            </Stack>
 
-            <div>
-              <h3 className="text-sm font-medium text-gray-900 mb-3">Evaluations existantes</h3>
+            <Stack gap={3}>
+              <Text variant="value">Evaluations existantes</Text>
               {project.evaluations && project.evaluations.length > 0 ? (
-                <div className="space-y-2">
+                <Stack gap={2}>
                   {project.evaluations.map(evaluation => (
-                    <div key={evaluation.id} className="py-4 border-b border-gray-100">
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex-1">
-                          <p className="font-medium text-gray-900">{evaluation.criterion}</p>
-                          <p className="text-sm text-gray-500">
+                    <Stack key={evaluation.id} gap={2} className="py-4 border-b border-gray-100">
+                      <Flex justify="between" align="start">
+                        <Stack gap={0} className="flex-1">
+                          <Text variant="h4">{evaluation.criterion}</Text>
+                          <Text variant="body" muted as="p">
                             Par {evaluation.evaluator} - {new Date(evaluation.date).toLocaleDateString('fr-FR')}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-xl font-semibold text-primary-600">{evaluation.score}</p>
-                          <p className="text-xs text-gray-400">/20</p>
-                        </div>
-                      </div>
+                          </Text>
+                        </Stack>
+                        <Stack gap={0} className="text-right">
+                          <Strong className="text-xl text-primary-600">{evaluation.score}</Strong>
+                          <Caption>/20</Caption>
+                        </Stack>
+                      </Flex>
                       {evaluation.comment && (
-                        <p className="text-sm text-gray-600 mt-2">
+                        <Text variant="body" className="text-gray-600">
                           {evaluation.comment}
-                        </p>
+                        </Text>
                       )}
-                    </div>
+                    </Stack>
                   ))}
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-gray-900">Moyenne generale</span>
-                      <span className="text-2xl font-semibold text-primary-600">
-                        {(project.evaluations.reduce((acc, e) => acc + parseFloat(e.score), 0) / project.evaluations.length).toFixed(2)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                  <Flex justify="between" align="center" className="py-4 border-b border-gray-100">
+                    <Strong>Moyenne generale</Strong>
+                    <Strong className="text-2xl text-primary-600">
+                      {(project.evaluations.reduce((acc, e) => acc + parseFloat(e.score), 0) / project.evaluations.length).toFixed(2)}
+                    </Strong>
+                  </Flex>
+                </Stack>
               ) : (
                 <EmptyState
                   icon={Award}
@@ -710,10 +701,10 @@ function ProjectDetailModal({ project, onClose, onEdit }) {
                   description="Aucune evaluation pour ce projet"
                 />
               )}
-            </div>
-          </div>
+            </Stack>
+          </Stack>
         )}
-      </div>
+      </Stack>
     </Modal>
   );
 }
@@ -782,7 +773,7 @@ export default function Projects() {
   };
 
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {/* Header */}
       <PageHeader
         title="Projets Etudiants"
@@ -795,15 +786,15 @@ export default function Projects() {
       />
 
       {/* Stats */}
-      <div className="flex gap-8">
-        <StatCard icon={Target} label="Total" value={stats.total} color="blue" />
-        <StatCard icon={Clock} label="En cours" value={stats.inProgress} color="orange" />
-        <StatCard icon={CheckCircle} label="Termines" value={stats.completed} color="green" />
-        <StatCard icon={Award} label="Progression moy." value={`${stats.avgProgress}%`} color="purple" />
-      </div>
+      <StatsGrid columns={4}>
+        <StatCard icon={Target} label="Total" value={stats.total} />
+        <StatCard icon={Clock} label="En cours" value={stats.inProgress} />
+        <StatCard icon={CheckCircle} label="Termines" value={stats.completed} />
+        <StatCard icon={Award} label="Progression moy." value={`${stats.avgProgress}%`} />
+      </StatsGrid>
 
       {/* Filters */}
-      <div className="flex items-center gap-4 flex-wrap">
+      <Flex gap={4} wrap>
         <SearchInput
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -837,27 +828,27 @@ export default function Projects() {
             <option key={key} value={key}>{config.label}</option>
           ))}
         </Select>
-      </div>
+      </Flex>
 
       {/* Results count */}
-      <div className="text-xs text-gray-400">
+      <Caption>
         {filteredProjects.length} resultat{filteredProjects.length > 1 ? 's' : ''} trouve{filteredProjects.length > 1 ? 's' : ''}
-      </div>
+      </Caption>
 
       {/* Projects Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <Grid columns={3} gap={4}>
         {filteredProjects.map(project => (
-          <div key={project.id} className="border border-gray-100 rounded-lg px-4">
+          <Card key={project.id} bordered className="px-4">
             <ProjectCard
               project={project}
               onClick={setSelectedProject}
               onEdit={handleEdit}
               onDelete={handleDelete}
             />
-          </div>
+          </Card>
         ))}
         {filteredProjects.length === 0 && (
-          <div className="col-span-full">
+          <Stack className="col-span-full">
             <EmptyState
               icon={Target}
               title="Aucun projet trouve"
@@ -866,9 +857,9 @@ export default function Projects() {
               actionLabel="Creer un projet"
               actionIcon={Plus}
             />
-          </div>
+          </Stack>
         )}
-      </div>
+      </Grid>
 
       {/* Add/Edit Modal */}
       {showAddModal && (
@@ -890,6 +881,6 @@ export default function Projects() {
           onEdit={() => handleEdit(selectedProject)}
         />
       )}
-    </div>
+    </Stack>
   );
 }

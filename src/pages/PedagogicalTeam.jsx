@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useAppStore } from '../store/appStore';
 import {
-  StatCard, StatsGrid, Modal, PageHeader, EmptyState, Badge, Avatar,
+  Page, PageHeader, StatsGrid, StatCard, Modal, EmptyState, Badge, Avatar,
   Button, IconButton, FormField, Input, Select, Checkbox,
-  FilterBar, FilterSelect
+  FilterBar, FilterSelect, Grid, Flex, Stack, Inline, Card, CardContent,
+  InfoRow, Title, Muted, ContentGrid, Divider
 } from '../components/ui';
 import {
   Users, Plus, Mail, Phone, BookOpen, Edit2, Trash2,
@@ -25,78 +26,77 @@ function PedagoCard({ pedago, modules, onEdit, onDelete }) {
   );
 
   return (
-    <div className="py-4 border-b border-gray-100 last:border-b-0">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <Avatar
-            firstName={pedago.firstName}
-            lastName={pedago.lastName}
-            size="md"
-            shape="square"
-          />
-          <div>
-            <h3 className="text-sm font-medium text-gray-900">{pedago.firstName} {pedago.lastName}</h3>
-            <Badge variant={role?.variant || 'default'} size="sm">
-              {role?.label || pedago.role}
-            </Badge>
-          </div>
-        </div>
-        <div className="flex gap-1">
-          <IconButton
-            icon={Edit2}
-            variant="ghost"
-            size="sm"
-            onClick={() => onEdit(pedago)}
-          />
-          <IconButton
-            icon={Trash2}
-            variant="danger-ghost"
-            size="sm"
-            onClick={() => onDelete(pedago.id)}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-1.5 mb-3 pl-12">
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          <Mail size={14} strokeWidth={1.5} />
-          <span>{pedago.email}</span>
-        </div>
-        {pedago.phone && (
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Phone size={14} strokeWidth={1.5} />
-            <span>{pedago.phone}</span>
-          </div>
-        )}
-        {pedago.specialization && (
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Award size={14} strokeWidth={1.5} />
-            <span>{pedago.specialization}</span>
-          </div>
-        )}
-      </div>
-
-      {pedagogoModules.length > 0 && (
-        <div className="pl-12">
-          <div className="flex items-center gap-2 mb-1.5">
-            <BookOpen size={14} strokeWidth={1.5} className="text-gray-400" />
-            <span className="text-xs text-gray-400">Modules ({pedagogoModules.length})</span>
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {pedagogoModules.slice(0, 3).map(module => (
-              <Badge key={module.id} variant="info" size="sm">
-                {module.code}
+    <Card className="py-4 border-b border-gray-100 last:border-b-0">
+      <CardContent>
+        <Flex justify="between" align="start" className="mb-3">
+          <Inline gap={3}>
+            <Avatar
+              firstName={pedago.firstName}
+              lastName={pedago.lastName}
+              size="md"
+              shape="square"
+            />
+            <Stack gap={1}>
+              <Title>{pedago.firstName} {pedago.lastName}</Title>
+              <Badge variant={role?.variant || 'default'} size="sm">
+                {role?.label || pedago.role}
               </Badge>
-            ))}
-            {pedagogoModules.length > 3 && (
-              <Badge variant="default" size="sm">
-                +{pedagogoModules.length - 3}
-              </Badge>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+            </Stack>
+          </Inline>
+          <Inline gap={1}>
+            <IconButton
+              icon={Edit2}
+              variant="ghost"
+              size="sm"
+              onClick={() => onEdit(pedago)}
+            />
+            <IconButton
+              icon={Trash2}
+              variant="danger-ghost"
+              size="sm"
+              onClick={() => onDelete(pedago.id)}
+            />
+          </Inline>
+        </Flex>
+
+        <Stack gap={1} className="mb-3 pl-12">
+          <InfoRow icon={Mail}>
+            {pedago.email}
+          </InfoRow>
+          {pedago.phone && (
+            <InfoRow icon={Phone}>
+              {pedago.phone}
+            </InfoRow>
+          )}
+          {pedago.specialization && (
+            <InfoRow icon={Award}>
+              {pedago.specialization}
+            </InfoRow>
+          )}
+        </Stack>
+
+        {pedagogoModules.length > 0 && (
+          <Stack gap={1} className="pl-12">
+            <Inline gap={2}>
+              <BookOpen size={14} strokeWidth={1.5} className="text-gray-400" />
+              <Muted>Modules ({pedagogoModules.length})</Muted>
+            </Inline>
+            <Inline gap={1} wrap>
+              {pedagogoModules.slice(0, 3).map(module => (
+                <Badge key={module.id} variant="info" size="sm">
+                  {module.code}
+                </Badge>
+              ))}
+              {pedagogoModules.length > 3 && (
+                <Badge variant="default" size="sm">
+                  +{pedagogoModules.length - 3}
+                </Badge>
+              )}
+            </Inline>
+          </Stack>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -145,95 +145,97 @@ function AddEditPedagoModal({ pedago, modules, onClose, onSave }) {
       size="lg"
       footer={footer}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <FormField label="Prenom" required>
-            <Input
-              type="text"
-              required
-              value={formData.firstName}
-              onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-            />
-          </FormField>
-          <FormField label="Nom" required>
-            <Input
-              type="text"
-              required
-              value={formData.lastName}
-              onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-            />
-          </FormField>
-        </div>
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
+          <ContentGrid columns={2}>
+            <FormField label="Prenom" required>
+              <Input
+                type="text"
+                required
+                value={formData.firstName}
+                onChange={(e) => setFormData({...formData, firstName: e.target.value})}
+              />
+            </FormField>
+            <FormField label="Nom" required>
+              <Input
+                type="text"
+                required
+                value={formData.lastName}
+                onChange={(e) => setFormData({...formData, lastName: e.target.value})}
+              />
+            </FormField>
+          </ContentGrid>
 
-        <div className="grid grid-cols-2 gap-4">
-          <FormField label="Email" required>
-            <Input
-              type="email"
-              required
-              value={formData.email}
-              onChange={(e) => setFormData({...formData, email: e.target.value})}
-            />
-          </FormField>
-          <FormField label="Telephone">
-            <Input
-              type="tel"
-              value={formData.phone}
-              onChange={(e) => setFormData({...formData, phone: e.target.value})}
-            />
-          </FormField>
-        </div>
+          <ContentGrid columns={2}>
+            <FormField label="Email" required>
+              <Input
+                type="email"
+                required
+                value={formData.email}
+                onChange={(e) => setFormData({...formData, email: e.target.value})}
+              />
+            </FormField>
+            <FormField label="Telephone">
+              <Input
+                type="tel"
+                value={formData.phone}
+                onChange={(e) => setFormData({...formData, phone: e.target.value})}
+              />
+            </FormField>
+          </ContentGrid>
 
-        <div className="grid grid-cols-2 gap-4">
-          <FormField label="Role" required>
+          <ContentGrid columns={2}>
+            <FormField label="Role" required>
+              <Select
+                required
+                value={formData.role}
+                onChange={(e) => setFormData({...formData, role: e.target.value})}
+              >
+                {ROLES.map(role => (
+                  <option key={role.id} value={role.id}>{role.label}</option>
+                ))}
+              </Select>
+            </FormField>
+            <FormField label="Specialisation">
+              <Input
+                type="text"
+                value={formData.specialization}
+                onChange={(e) => setFormData({...formData, specialization: e.target.value})}
+                placeholder="Ex: Mathematiques, Informatique..."
+              />
+            </FormField>
+          </ContentGrid>
+
+          <FormField label="Modules assignes">
+            <Card bordered className="max-h-48 overflow-y-auto">
+              {modules.length === 0 ? (
+                <Muted className="block text-center py-2">Aucun module disponible</Muted>
+              ) : (
+                <Stack gap={1}>
+                  {modules.map(module => (
+                    <Checkbox
+                      key={module.id}
+                      label={`${module.code} - ${module.name}`}
+                      checked={formData.moduleIds.includes(module.id)}
+                      onChange={() => toggleModule(module.id)}
+                    />
+                  ))}
+                </Stack>
+              )}
+            </Card>
+            <Muted className="mt-1">{formData.moduleIds.length} module(s) selectionne(s)</Muted>
+          </FormField>
+
+          <FormField label="Statut">
             <Select
-              required
-              value={formData.role}
-              onChange={(e) => setFormData({...formData, role: e.target.value})}
+              value={formData.status}
+              onChange={(e) => setFormData({...formData, status: e.target.value})}
             >
-              {ROLES.map(role => (
-                <option key={role.id} value={role.id}>{role.label}</option>
-              ))}
+              <option value="active">Actif</option>
+              <option value="inactive">Inactif</option>
             </Select>
           </FormField>
-          <FormField label="Specialisation">
-            <Input
-              type="text"
-              value={formData.specialization}
-              onChange={(e) => setFormData({...formData, specialization: e.target.value})}
-              placeholder="Ex: Mathematiques, Informatique..."
-            />
-          </FormField>
-        </div>
-
-        <FormField label="Modules assignes">
-          <div className="bg-gray-50 rounded-lg p-3 max-h-48 overflow-y-auto">
-            {modules.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-2">Aucun module disponible</p>
-            ) : (
-              <div className="space-y-1">
-                {modules.map(module => (
-                  <Checkbox
-                    key={module.id}
-                    label={`${module.code} - ${module.name}`}
-                    checked={formData.moduleIds.includes(module.id)}
-                    onChange={() => toggleModule(module.id)}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-          <p className="text-xs text-gray-400 mt-1">{formData.moduleIds.length} module(s) selectionne(s)</p>
-        </FormField>
-
-        <FormField label="Statut">
-          <Select
-            value={formData.status}
-            onChange={(e) => setFormData({...formData, status: e.target.value})}
-          >
-            <option value="active">Actif</option>
-            <option value="inactive">Inactif</option>
-          </Select>
-        </FormField>
+        </Stack>
       </form>
     </Modal>
   );
@@ -282,8 +284,7 @@ export default function PedagogicalTeam() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <Page>
       <PageHeader
         title="Equipe Pedagogique"
         subtitle={`${stats.total} membre(s) actif(s)`}
@@ -298,7 +299,6 @@ export default function PedagogicalTeam() {
         }
       />
 
-      {/* Stats */}
       <StatsGrid columns={4}>
         <StatCard icon={Users} label="Total" value={stats.total} color="blue" />
         <StatCard icon={GraduationCap} label="Enseignants" value={stats.teachers} color="green" />
@@ -306,7 +306,6 @@ export default function PedagogicalTeam() {
         <StatCard icon={UserCheck} label="Tuteurs" value={stats.tutors} color="orange" />
       </StatsGrid>
 
-      {/* Filters */}
       <FilterBar
         search={searchQuery}
         onSearchChange={setSearchQuery}
@@ -322,9 +321,8 @@ export default function PedagogicalTeam() {
         />
       </FilterBar>
 
-      {/* Team Grid */}
       {filteredTeam.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6">
+        <Grid columns={3} gap={6}>
           {filteredTeam.map(pedago => (
             <PedagoCard
               key={pedago.id}
@@ -334,7 +332,7 @@ export default function PedagogicalTeam() {
               onDelete={handleDelete}
             />
           ))}
-        </div>
+        </Grid>
       ) : (
         <EmptyState
           icon={Users}
@@ -346,7 +344,6 @@ export default function PedagogicalTeam() {
         />
       )}
 
-      {/* Modal */}
       {showAddModal && (
         <AddEditPedagoModal
           pedago={editingPedago}
@@ -355,6 +352,6 @@ export default function PedagogicalTeam() {
           onSave={handleSave}
         />
       )}
-    </div>
+    </Page>
   );
 }

@@ -1,12 +1,15 @@
 import { useState, useEffect } from 'react';
 import {
-  ClipboardList, Search, Filter, ChevronRight, User, FileText,
-  CreditCard, Shield, Users, CheckCircle2, XCircle, Clock,
-  AlertTriangle, RefreshCw, Plus, MessageSquare, X, ChevronDown,
-  PlayCircle, UserPlus,
+  ClipboardList, User, FileText, CreditCard, Shield, Users,
+  CheckCircle2, RefreshCw, MessageSquare, PlayCircle, ChevronRight,
 } from 'lucide-react';
 import useEnrollmentStore from '../store/enrollmentStore';
-import { LoadingSpinner } from '../components/ui';
+import {
+  Page, PageHeader, StatsGrid, StatCard, FilterBar, FilterSelect,
+  DataTable, Modal, Stack, Flex, Inline, Divider,
+  Badge, ProgressBar, Button, IconButton, Input, SubHeader, Muted,
+  LoadingSpinner, EmptyState,
+} from '../components/ui';
 import { ENROLLMENT_STEP_ORDER, ENROLLMENT_STEP_LABELS } from '../constants/admissionStatus';
 
 const STEP_ICONS = {
@@ -20,26 +23,34 @@ const STEP_ICONS = {
 };
 
 const STATUS_CONFIG = {
-  pending: { label: 'En attente', color: 'bg-gray-500/10 text-gray-600', dot: 'bg-gray-400' },
-  in_progress: { label: 'En cours', color: 'bg-blue-500/10 text-blue-600', dot: 'bg-blue-500' },
-  completed: { label: 'Inscrit', color: 'bg-emerald-500/10 text-emerald-600', dot: 'bg-emerald-500' },
-  abandoned: { label: 'Abandonne', color: 'bg-red-500/10 text-red-600', dot: 'bg-red-500' },
-  cancelled: { label: 'Annule', color: 'bg-gray-500/10 text-gray-500', dot: 'bg-gray-400' },
-  admitted: { label: 'Admis', color: 'bg-amber-500/10 text-amber-600', dot: 'bg-amber-500' },
+  pending: { label: 'En attente', variant: 'default' },
+  in_progress: { label: 'En cours', variant: 'info' },
+  completed: { label: 'Inscrit', variant: 'success' },
+  abandoned: { label: 'Abandonne', variant: 'error' },
+  cancelled: { label: 'Annule', variant: 'default' },
+  admitted: { label: 'Admis', variant: 'warning' },
 };
 
-const STEP_STATUS_COLORS = {
-  pending: 'bg-gray-500/10 text-gray-600',
-  in_progress: 'bg-blue-500/10 text-blue-600',
-  completed: 'bg-emerald-500/10 text-emerald-600',
-  skipped: 'bg-gray-500/10 text-gray-400',
-  sent: 'bg-amber-500/10 text-amber-600',
-  partially_signed: 'bg-amber-500/10 text-amber-600',
+const STEP_STATUS_VARIANTS = {
+  pending: 'default',
+  in_progress: 'info',
+  completed: 'success',
+  skipped: 'default',
+  sent: 'warning',
+  partially_signed: 'warning',
 };
+
+const STATUS_OPTIONS = [
+  { value: '', label: 'Tous' },
+  { value: 'admitted', label: 'Admis (a inscrire)' },
+  { value: 'in_progress', label: 'En cours' },
+  { value: 'completed', label: 'Inscrits' },
+  { value: 'abandoned', label: 'Abandonnes' },
+];
 
 export default function Enrollments() {
   const {
-    enrollments, admittedCandidates, stats, loading, error,
+    enrollments, admittedCandidates, stats, loading,
     fetchEnrollments, fetchStats, fetchEnrollment, createEnrollment,
     currentEnrollment, updateStep, finalizeEnrollment,
     abandonEnrollment, addNote, clearCurrent,
@@ -99,7 +110,7 @@ export default function Enrollments() {
     // Add real enrollments
     for (const enrollment of enrollments) {
       if (statusFilter && statusFilter !== 'admitted' && enrollment.status !== statusFilter) continue;
-      if (statusFilter === 'admitted') continue; // Only show candidates when filtering "admitted"
+      if (statusFilter === 'admitted') continue;
 
       const snap = enrollment.candidateSnapshot || {};
       const matchesSearch = !search || [
@@ -132,7 +143,6 @@ export default function Enrollments() {
     setCreatingFor(candidate._id);
     try {
       const enrollment = await createEnrollment(candidate._id, null, null);
-      // Refresh list and open the new enrollment
       await fetchEnrollments();
       fetchStats();
       if (enrollment?._id) {
@@ -190,6 +200,11 @@ export default function Enrollments() {
     }
   };
 
+  const handleCloseDetail = () => {
+    setShowDetail(false);
+    clearCurrent();
+  };
+
   // Calculate progress for an enrollment
   const getProgress = (enrollment) => {
     if (!enrollment?.config?.steps) return 0;
@@ -223,303 +238,296 @@ export default function Enrollments() {
   const completedCount = stats?.completed || 0;
   const totalCount = (stats?.total || 0) + admittedCount;
 
+  // Table columns configuration
+  const columns = [
+    {
+      key: 'candidate',
+      label: 'Candidat',
+      render: (_, row) => {
+        const snap = row.candidateSnapshot || {};
+        return (
+          <Stack gap={0}>
+            <span className="font-medium text-gray-900">
+              {snap.firstName} {snap.lastName}
+            </span>
+            <Muted>{snap.email}</Muted>
+          </Stack>
+        );
+      },
+    },
+    {
+      key: 'program',
+      label: 'Programme',
+      render: (_, row) => {
+        const snap = row.candidateSnapshot || {};
+        return row.cursusId?.name || snap.program || '-';
+      },
+    },
+    {
+      key: 'progress',
+      label: 'Progression',
+      render: (_, row) => {
+        if (row.type === 'candidate') {
+          return <Muted>-</Muted>;
+        }
+        return (
+          <Inline gap={2}>
+            <ProgressBar
+              value={row.progress}
+              size="sm"
+              color={row.progress === 100 ? 'success' : 'primary'}
+              className="w-24"
+            />
+            <Muted>{row.progress}%</Muted>
+          </Inline>
+        );
+      },
+    },
+    {
+      key: 'currentStep',
+      label: 'Etape',
+      muted: true,
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      render: (_, row) => {
+        const cfg = STATUS_CONFIG[row.status] || STATUS_CONFIG.pending;
+        return <Badge variant={cfg.variant} dot>{cfg.label}</Badge>;
+      },
+    },
+    {
+      key: 'createdAt',
+      label: 'Date',
+      muted: true,
+      render: (val) => new Date(val).toLocaleDateString('fr-FR'),
+    },
+    {
+      key: 'actions',
+      label: '',
+      render: (_, row) => {
+        if (row.type === 'candidate') {
+          const isCreating = creatingFor === row._id;
+          return (
+            <Button
+              variant="primary"
+              size="sm"
+              icon={isCreating ? undefined : PlayCircle}
+              loading={isCreating}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleStartEnrollment(row.candidate);
+              }}
+            >
+              Demarrer
+            </Button>
+          );
+        }
+        return <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />;
+      },
+    },
+  ];
+
+  const handleRowClick = (row) => {
+    if (row.type !== 'candidate') {
+      setSelectedId(row._id);
+    }
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Inscriptions</h1>
-          <p className="text-gray-500 mt-1">Pipeline d'inscription post-admission</p>
-        </div>
-        <button
-          onClick={() => { fetchEnrollments(); fetchStats(); }}
-          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-        >
-          <RefreshCw size={14} strokeWidth={1.5} />
-          Actualiser
-        </button>
-      </div>
+    <Page>
+      <PageHeader
+        title="Inscriptions"
+        subtitle="Pipeline d'inscription post-admission"
+        actions={
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={RefreshCw}
+            onClick={() => { fetchEnrollments(); fetchStats(); }}
+          >
+            Actualiser
+          </Button>
+        }
+      />
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        {[
-          { label: 'Total', value: totalCount, color: 'text-gray-900' },
-          { label: 'Admis (a inscrire)', value: admittedCount, color: 'text-amber-600' },
-          { label: 'En cours', value: inProgressCount, color: 'text-blue-600' },
-          { label: 'Inscrits', value: completedCount, color: 'text-emerald-600' },
-          { label: 'Abandonnes', value: stats?.abandoned || 0, color: 'text-red-600' },
-        ].map((stat, idx, arr) => (
-          <div key={stat.label} className={`py-4 ${idx < arr.length - 1 ? 'border-b md:border-b-0 md:border-r border-gray-100' : ''} px-2`}>
-            <p className="text-sm text-gray-500">{stat.label}</p>
-            <p className={`text-2xl font-bold ${stat.color}`}>{stat.value || 0}</p>
-          </div>
-        ))}
-      </div>
+      <StatsGrid columns={5}>
+        <StatCard label="Total" value={totalCount} color="gray" />
+        <StatCard label="Admis (a inscrire)" value={admittedCount} color="amber" />
+        <StatCard label="En cours" value={inProgressCount} color="blue" />
+        <StatCard label="Inscrits" value={completedCount} color="green" />
+        <StatCard label="Abandonnes" value={stats?.abandoned || 0} color="red" />
+      </StatsGrid>
 
-      {/* Filters */}
-      <div className="flex gap-4">
-        <div className="relative flex-1">
-          <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Rechercher un candidat..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="input w-full pl-10 pr-4"
-          />
-        </div>
-        <select
+      <FilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Rechercher un candidat..."
+      >
+        <FilterSelect
           value={statusFilter}
-          onChange={e => setStatusFilter(e.target.value)}
-          className="input px-4"
-        >
-          <option value="">Tous</option>
-          <option value="admitted">Admis (a inscrire)</option>
-          <option value="in_progress">En cours</option>
-          <option value="completed">Inscrits</option>
-          <option value="abandoned">Abandonnes</option>
-        </select>
-      </div>
+          onChange={setStatusFilter}
+          options={STATUS_OPTIONS.slice(1)}
+          placeholder="Tous"
+        />
+      </FilterBar>
 
-      {/* Table */}
-      <div className="bg-gray-50 rounded-2xl overflow-hidden">
-        {loading && enrollments.length === 0 && admittedCandidates.length === 0 ? (
-          <div className="p-12 flex flex-col items-center justify-center text-gray-500">
-            <LoadingSpinner size="lg" className="mb-4" />
-            <span>Chargement...</span>
-          </div>
-        ) : unifiedList.length === 0 ? (
-          <div className="p-12 text-center text-gray-500">
-            <ClipboardList size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
-            <p className="text-lg font-medium">Aucun candidat admis</p>
-            <p className="text-sm mt-1">Les candidats apparaissent ici quand ils atteignent le statut "Admis" dans le pipeline d'admission.</p>
-          </div>
-        ) : (
-          <table className="w-full">
-            <thead className="bg-gray-100/50">
-              <tr>
-                <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">Candidat</th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">Programme</th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">Progression</th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">Etape</th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">Statut</th>
-                <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 uppercase">Date</th>
-                <th className="px-4 py-3"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {unifiedList.map(item => {
-                const snap = item.candidateSnapshot || {};
-                const statusCfg = STATUS_CONFIG[item.status] || STATUS_CONFIG.pending;
-                const isCandidate = item.type === 'candidate';
-                const isCreating = creatingFor === item._id;
+      {loading && enrollments.length === 0 && admittedCandidates.length === 0 ? (
+        <Stack className="py-12">
+          <Flex justify="center">
+            <LoadingSpinner size="lg" />
+          </Flex>
+          <Flex justify="center">
+            <Muted>Chargement...</Muted>
+          </Flex>
+        </Stack>
+      ) : unifiedList.length === 0 ? (
+        <EmptyState
+          icon={ClipboardList}
+          title="Aucun candidat admis"
+          description="Les candidats apparaissent ici quand ils atteignent le statut 'Admis' dans le pipeline d'admission."
+        />
+      ) : (
+        <DataTable
+          columns={columns}
+          data={unifiedList}
+          onRowClick={handleRowClick}
+          emptyMessage="Aucune inscription"
+          emptyIcon={ClipboardList}
+        />
+      )}
+
+      <Modal
+        isOpen={showDetail && !!currentEnrollment}
+        onClose={handleCloseDetail}
+        title={`${currentEnrollment?.candidateSnapshot?.firstName || ''} ${currentEnrollment?.candidateSnapshot?.lastName || ''}`}
+        subtitle={currentEnrollment?.candidateSnapshot?.email}
+        size="lg"
+        footer={
+          currentEnrollment?.status === 'in_progress' && (
+            <Inline gap={4}>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={handleAbandon}
+              >
+                Abandonner
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={getProgress(currentEnrollment) < 100}
+                onClick={handleFinalize}
+              >
+                Finaliser l'inscription
+              </Button>
+            </Inline>
+          )
+        }
+      >
+        {currentEnrollment && (
+          <Stack gap={6}>
+            <Flex justify="between">
+              <Badge
+                variant={(STATUS_CONFIG[currentEnrollment.status] || STATUS_CONFIG.pending).variant}
+                dot
+              >
+                {(STATUS_CONFIG[currentEnrollment.status] || STATUS_CONFIG.pending).label}
+              </Badge>
+              <Muted>{getProgress(currentEnrollment)}% complete</Muted>
+            </Flex>
+
+            <Stack gap={0}>
+              <SubHeader>Etapes d'inscription</SubHeader>
+              {ENROLLMENT_STEP_ORDER.map(stepKey => {
+                const stepConfig = currentEnrollment.config?.steps?.[stepKey];
+                const stepData = currentEnrollment.steps?.[stepKey] || {};
+                const StepIcon = STEP_ICONS[stepKey] || FileText;
+                const isRequired = stepConfig?.required !== false;
+                const statusVariant = STEP_STATUS_VARIANTS[stepData.status] || 'default';
+
+                if (!stepConfig) return null;
 
                 return (
-                  <tr
-                    key={`${item.type}-${item._id}`}
-                    className={`hover:bg-gray-100/50 transition-colors ${isCandidate ? 'bg-amber-50/30' : 'cursor-pointer'}`}
-                    onClick={() => !isCandidate && setSelectedId(item._id)}
-                  >
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-gray-900">
-                        {snap.firstName} {snap.lastName}
-                      </div>
-                      <div className="text-sm text-gray-500">{snap.email}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-sm text-gray-700">
-                        {item.cursusId?.name || snap.program || '-'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      {isCandidate ? (
-                        <span className="text-xs text-gray-400 italic">-</span>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${item.progress === 100 ? 'bg-emerald-500' : 'bg-primary-500'}`}
-                              style={{ width: `${item.progress}%` }}
-                            />
-                          </div>
-                          <span className="text-xs text-gray-500">{item.progress}%</span>
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="text-sm text-gray-600">{item.currentStep}</span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${statusCfg.color}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${statusCfg.dot}`} />
-                        {statusCfg.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-gray-500">
-                      {new Date(item.createdAt).toLocaleDateString('fr-FR')}
-                    </td>
-                    <td className="px-4 py-3">
-                      {isCandidate ? (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleStartEnrollment(item.candidate);
-                          }}
-                          disabled={isCreating}
-                          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
-                        >
-                          {isCreating ? (
-                            <LoadingSpinner size="sm" />
-                          ) : (
-                            <PlayCircle size={14} strokeWidth={1.5} />
-                          )}
-                          Demarrer
-                        </button>
-                      ) : (
-                        <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
-                      )}
-                    </td>
-                  </tr>
+                  <Stack key={stepKey} gap={1} className="py-4 border-b border-gray-100 last:border-0">
+                    <Flex justify="between">
+                      <Inline gap={3}>
+                        <StepIcon
+                          size={14}
+                          strokeWidth={1.5}
+                          className={
+                            stepData.status === 'completed'
+                              ? 'text-emerald-500'
+                              : stepData.status === 'skipped'
+                              ? 'text-gray-400'
+                              : 'text-gray-600'
+                          }
+                        />
+                        <Stack gap={0}>
+                          <span className="font-medium text-gray-900 text-sm">
+                            {ENROLLMENT_STEP_LABELS[stepKey] || stepKey}
+                          </span>
+                          {!isRequired && <Muted>Optionnel</Muted>}
+                          {stepData.skipReason && <Muted className="italic">{stepData.skipReason}</Muted>}
+                        </Stack>
+                      </Inline>
+                      <Inline gap={2}>
+                        <Badge variant={statusVariant} size="sm">
+                          {stepData.status === 'completed' ? 'Fait' : stepData.status === 'skipped' ? 'Ignore' : stepData.status === 'in_progress' ? 'En cours' : 'En attente'}
+                        </Badge>
+                        {stepData.status === 'pending' && isRequired && currentEnrollment.status === 'in_progress' && stepKey !== 'final_validation' && (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => handleCompleteStep(stepKey)}
+                          >
+                            Valider
+                          </Button>
+                        )}
+                      </Inline>
+                    </Flex>
+                    {stepData.completedAt && (
+                      <Muted className="ml-7">
+                        Complete le {new Date(stepData.completedAt).toLocaleDateString('fr-FR')}
+                      </Muted>
+                    )}
+                  </Stack>
                 );
               })}
-            </tbody>
-          </table>
-        )}
-      </div>
+            </Stack>
 
-      {/* Detail Panel (slide-over) */}
-      {showDetail && currentEnrollment && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px]" onClick={() => { setShowDetail(false); clearCurrent(); }} />
-          <div className="relative w-full max-w-lg bg-white border border-gray-100 rounded-lg shadow-xl overflow-y-auto">
-            <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex justify-between items-center z-10">
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">
-                  {currentEnrollment.candidateSnapshot?.firstName} {currentEnrollment.candidateSnapshot?.lastName}
-                </h2>
-                <p className="text-sm text-gray-500">{currentEnrollment.candidateSnapshot?.email}</p>
-              </div>
-              <button onClick={() => { setShowDetail(false); clearCurrent(); }} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
-                <X size={14} strokeWidth={1.5} />
-              </button>
-            </div>
+            <Divider />
 
-            <div className="p-6 space-y-6">
-              {/* Status & Progress */}
-              <div className="flex items-center justify-between">
-                <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium ${(STATUS_CONFIG[currentEnrollment.status] || STATUS_CONFIG.pending).color}`}>
-                  {(STATUS_CONFIG[currentEnrollment.status] || STATUS_CONFIG.pending).label}
-                </span>
-                <span className="text-sm text-gray-500">
-                  {getProgress(currentEnrollment)}% complete
-                </span>
-              </div>
-
-              {/* Steps */}
-              <div>
-                <h3 className="text-sm font-semibold text-gray-700 uppercase mb-3">Etapes d'inscription</h3>
-                {ENROLLMENT_STEP_ORDER.map(stepKey => {
-                  const stepConfig = currentEnrollment.config?.steps?.[stepKey];
-                  const stepData = currentEnrollment.steps?.[stepKey] || {};
-                  const StepIcon = STEP_ICONS[stepKey] || FileText;
-                  const isRequired = stepConfig?.required !== false;
-                  const statusColor = STEP_STATUS_COLORS[stepData.status] || STEP_STATUS_COLORS.pending;
-
-                  if (!stepConfig) return null;
-
-                  return (
-                    <div key={stepKey} className="py-4 border-b border-gray-100">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <StepIcon size={14} strokeWidth={1.5} className={stepData.status === 'completed' ? 'text-emerald-500' : stepData.status === 'skipped' ? 'text-gray-400' : 'text-gray-600'} />
-                          <div>
-                            <p className="font-medium text-gray-900 text-sm">
-                              {ENROLLMENT_STEP_LABELS[stepKey] || stepKey}
-                            </p>
-                            {!isRequired && (
-                              <p className="text-xs text-gray-400">Optionnel</p>
-                            )}
-                            {stepData.skipReason && (
-                              <p className="text-xs text-gray-400 italic">{stepData.skipReason}</p>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className={`px-2 py-0.5 rounded-lg text-xs font-medium ${statusColor}`}>
-                            {stepData.status === 'completed' ? 'Fait' : stepData.status === 'skipped' ? 'Ignore' : stepData.status === 'in_progress' ? 'En cours' : 'En attente'}
-                          </span>
-                          {stepData.status === 'pending' && isRequired && currentEnrollment.status === 'in_progress' && stepKey !== 'final_validation' && (
-                            <button
-                              onClick={() => handleCompleteStep(stepKey)}
-                              className="text-sm text-primary-600 hover:text-primary-700"
-                            >
-                              Valider
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      {stepData.completedAt && (
-                        <p className="text-xs text-gray-400 mt-2 ml-8">
-                          Complete le {new Date(stepData.completedAt).toLocaleDateString('fr-FR')}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Actions */}
-              {currentEnrollment.status === 'in_progress' && (
-                <div className="flex gap-4 pt-2">
-                  <button
-                    onClick={handleFinalize}
-                    className="text-sm text-emerald-600 hover:text-emerald-700 font-medium disabled:opacity-50"
-                    disabled={getProgress(currentEnrollment) < 100}
-                  >
-                    Finaliser l'inscription
-                  </button>
-                  <button
-                    onClick={handleAbandon}
-                    className="text-sm text-red-600 hover:text-red-700 font-medium"
-                  >
-                    Abandonner
-                  </button>
-                </div>
-              )}
-
-              {/* Notes */}
-              <div>
-                <h3 className="text-sm font-semibold text-gray-700 uppercase mb-3">Notes</h3>
-                <div className="flex gap-2 mb-3">
-                  <input
-                    type="text"
-                    placeholder="Ajouter une note..."
-                    value={noteText}
-                    onChange={e => setNoteText(e.target.value)}
-                    onKeyDown={e => e.key === 'Enter' && handleAddNote()}
-                    className="input flex-1"
-                  />
-                  <button
-                    onClick={handleAddNote}
-                    disabled={!noteText.trim()}
-                    className="text-sm text-primary-600 hover:text-primary-700 disabled:opacity-50 px-2"
-                  >
-                    <MessageSquare size={14} strokeWidth={1.5} />
-                  </button>
-                </div>
+            <Stack gap={3}>
+              <SubHeader>Notes</SubHeader>
+              <Inline gap={2}>
+                <Input
+                  type="text"
+                  placeholder="Ajouter une note..."
+                  value={noteText}
+                  onChange={e => setNoteText(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && handleAddNote()}
+                  className="flex-1"
+                />
+                <IconButton
+                  icon={MessageSquare}
+                  variant="primary"
+                  onClick={handleAddNote}
+                  disabled={!noteText.trim()}
+                />
+              </Inline>
+              <Stack gap={0}>
                 {currentEnrollment.notes?.map((note, i) => (
-                  <div key={i} className="py-4 border-b border-gray-100">
-                    <p className="text-sm text-gray-700">{note.content}</p>
-                    <p className="text-xs text-gray-400 mt-1">
-                      {new Date(note.createdAt).toLocaleDateString('fr-FR')}
-                    </p>
-                  </div>
+                  <Stack key={i} gap={1} className="py-3 border-b border-gray-100 last:border-0">
+                    <span className="text-sm text-gray-700">{note.content}</span>
+                    <Muted>{new Date(note.createdAt).toLocaleDateString('fr-FR')}</Muted>
+                  </Stack>
                 ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+              </Stack>
+            </Stack>
+          </Stack>
+        )}
+      </Modal>
+    </Page>
   );
 }

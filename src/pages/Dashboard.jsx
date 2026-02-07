@@ -6,73 +6,90 @@ import {
 import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 import { useAuthStore } from '../store/authStore';
-import { StatCard, StatsGrid, PageHeader, SectionHeader } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  SectionHeader,
+  StatsGrid,
+  StatCard,
+  Grid,
+  Flex,
+  Stack,
+  Inline,
+  Divider,
+  Card,
+  CardContent,
+  DataList,
+  EmptyState,
+  Button,
+  ProgressBar,
+  Text,
+  Caption,
+  Small
+} from '../components/ui';
 
-function QuickAction({ icon: Icon, label, onClick }) {
+function QuickActionItem(props) {
+  const { icon: ItemIcon, label, onClick } = props;
   return (
-    <button
+    <Flex
+      justify="between"
+      align="center"
+      className="py-3 border-b border-gray-100 hover:bg-gray-50/50 transition-colors cursor-pointer group"
       onClick={onClick}
-      className="flex items-center gap-3 py-3 border-b border-gray-100 hover:bg-gray-50/50 transition-colors group w-full"
     >
-      <Icon size={14} strokeWidth={1.5} className="text-primary-500" />
-      <span className="text-sm text-gray-700">{label}</span>
-      <ChevronRight size={14} strokeWidth={1.5} className="text-gray-300 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-    </button>
+      <Inline gap={3}>
+        <ItemIcon size={14} strokeWidth={1.5} className="text-primary-500" />
+        <Text variant="body" className="text-gray-700">{label}</Text>
+      </Inline>
+      <ChevronRight size={14} strokeWidth={1.5} className="text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity" />
+    </Flex>
   );
 }
 
-function PromotionRow({ promo, studentCount, onClick }) {
+function PromotionRowContent({ promo, studentCount }) {
   const attendanceRate = promo.attendanceRate || 0;
   return (
-    <div
-      onClick={onClick}
-      className="flex items-center justify-between py-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50/50 transition-colors"
-    >
-      <div className="flex items-center gap-3">
+    <Flex justify="between" align="center" className="py-3 px-4">
+      <Inline gap={3}>
         <GraduationCap size={14} strokeWidth={1.5} className="text-primary-500" />
-        <div>
-          <p className="text-sm font-medium text-gray-900">{promo.name}</p>
-          <p className="text-xs text-gray-400">{promo.program}</p>
-        </div>
-      </div>
-      <div className="flex items-center gap-6 text-xs">
-        <div className="text-right">
-          <p className="font-medium text-gray-900">{studentCount}</p>
-          <p className="text-gray-400">etudiants</p>
-        </div>
-        <div className="text-right w-16">
-          <p className="font-medium text-gray-900">{attendanceRate}%</p>
-          <div className="w-full bg-gray-100 rounded-full h-1.5 mt-1">
-            <div
-              className="bg-primary-500 h-1.5 rounded-full"
-              style={{ width: `${attendanceRate}%` }}
-            />
-          </div>
-        </div>
+        <Stack gap={0}>
+          <Text variant="value">{promo.name}</Text>
+          <Caption>{promo.program}</Caption>
+        </Stack>
+      </Inline>
+      <Inline gap={6}>
+        <Stack gap={0} className="text-right">
+          <Small className="font-medium text-gray-900">{studentCount}</Small>
+          <Caption>etudiants</Caption>
+        </Stack>
+        <Stack gap={1} className="text-right w-16">
+          <Small className="font-medium text-gray-900">{attendanceRate}%</Small>
+          <ProgressBar value={attendanceRate} size="sm" color="primary" />
+        </Stack>
         <ChevronRight size={14} strokeWidth={1.5} className="text-gray-300" />
-      </div>
-    </div>
+      </Inline>
+    </Flex>
   );
 }
 
-function AlertItem({ student }) {
+function AlertItemContent({ student }) {
   const issues = [];
   if (student.attendanceRate < 80) issues.push(`${student.attendanceRate}% presence`);
   if (student.gpa < 2.5) issues.push(`GPA ${student.gpa}`);
 
   return (
-    <div className="flex items-center justify-between py-3 border-b border-gray-100">
-      <div className="flex items-center gap-3">
-        <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-600">
+    <Flex justify="between" align="center" className="py-3 px-4">
+      <Inline gap={3}>
+        <Flex align="center" justify="center" className="w-7 h-7 rounded-lg bg-gray-100 text-xs font-medium text-gray-600">
           {student.firstName[0]}{student.lastName[0]}
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-          <p className="text-xs text-gray-400">{student.promoName}</p>
-        </div>
-      </div>
-      <p className="text-xs text-red-500">{issues.join(' / ')}</p>
-    </div>
+        </Flex>
+        <Stack gap={0}>
+          <Text variant="value">{student.firstName} {student.lastName}</Text>
+          <Caption>{student.promoName}</Caption>
+        </Stack>
+      </Inline>
+      <Small className="text-red-500">{issues.join(' / ')}</Small>
+    </Flex>
   );
 }
 
@@ -100,8 +117,14 @@ export default function Dashboard() {
     { label: 'Pointer la presence', icon: Calendar, onClick: () => setActiveModule('attendance') },
   ];
 
+  // Prepare promotions data for DataList
+  const promotionsData = promotions.slice(0, 4).map(promo => ({
+    ...promo,
+    studentCount: students.filter(s => s.promotionId === (promo._id || promo.id)).length
+  }));
+
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <Page className="max-w-6xl mx-auto">
       {/* Header */}
       <PageHeader
         title={`Bonjour, ${user?.firstName || 'Utilisateur'}`}
@@ -110,7 +133,7 @@ export default function Dashboard() {
       />
 
       {/* Metrics */}
-      <StatsGrid columns={4} className="py-4 border-b border-gray-100">
+      <StatsGrid columns={4} className="py-4">
         <StatCard
           icon={Users}
           label="Etudiants actifs"
@@ -141,90 +164,106 @@ export default function Dashboard() {
         />
       </StatsGrid>
 
-      <div className="grid grid-cols-3 gap-8">
-        {/* Left column - Promotions */}
-        <div className="col-span-2 space-y-8">
-          {/* Promotions */}
-          <section>
+      <Divider />
+
+      <Grid columns={3} gap={8}>
+        {/* Left column - Promotions & Alerts */}
+        <Stack gap={8} className="col-span-2">
+          {/* Promotions Section */}
+          <Card>
             <SectionHeader
               title="Promotions"
               actions={
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={ArrowRight}
+                  iconPosition="right"
                   onClick={() => setActiveModule('promotions')}
-                  className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
                 >
-                  Tout voir <ArrowRight size={14} strokeWidth={1.5} />
-                </button>
+                  Tout voir
+                </Button>
               }
               className="mb-4"
             />
-
-            <div>
+            <CardContent>
               {promotions.length > 0 ? (
-                promotions.slice(0, 4).map(promo => {
-                  const studentCount = students.filter(s => s.promotionId === (promo._id || promo.id)).length;
-                  return (
-                    <PromotionRow
+                <DataList
+                  data={promotionsData}
+                  pageSize={4}
+                  renderItem={(promo) => (
+                    <Card
                       key={promo._id || promo.id}
-                      promo={promo}
-                      studentCount={studentCount}
+                      hover
                       onClick={() => setActiveModule('promotions')}
-                    />
-                  );
-                })
+                    >
+                      <PromotionRowContent
+                        promo={promo}
+                        studentCount={promo.studentCount}
+                      />
+                    </Card>
+                  )}
+                  emptyIcon={GraduationCap}
+                  emptyMessage="Aucune promotion"
+                />
               ) : (
-                <div className="py-12 text-center border border-gray-100 rounded-lg">
-                  <GraduationCap size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-3" />
-                  <p className="text-sm text-gray-500 mb-4">Aucune promotion</p>
-                  <button
-                    onClick={() => setActiveModule('promotions')}
-                    className="text-sm text-primary-600 hover:text-primary-700"
-                  >
-                    Creer une promotion
-                  </button>
-                </div>
+                <EmptyState
+                  icon={GraduationCap}
+                  title="Aucune promotion"
+                  action={() => setActiveModule('promotions')}
+                  actionLabel="Creer une promotion"
+                />
               )}
-            </div>
-          </section>
+            </CardContent>
+          </Card>
 
-          {/* Alerts */}
+          {/* Alerts Section */}
           {studentsAtRisk.length > 0 && (
-            <section>
+            <Card>
               <SectionHeader
                 title="Etudiants a surveiller"
                 subtitle={`${studentsAtRisk.length} etudiants`}
                 className="mb-4"
               />
-
-              <div className="border border-gray-100 rounded-lg p-4">
-                <div>
-                  {studentsAtRisk.slice(0, 4).map(student => (
-                    <AlertItem key={student._id || student.id} student={student} />
-                  ))}
-                </div>
+              <CardContent>
+                <Card bordered>
+                  <DataList
+                    data={studentsAtRisk}
+                    pageSize={4}
+                    renderItem={(student) => (
+                      <AlertItemContent key={student._id || student.id} student={student} />
+                    )}
+                    emptyIcon={AlertCircle}
+                    emptyMessage="Aucun etudiant a surveiller"
+                  />
+                </Card>
                 {studentsAtRisk.length > 4 && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setActiveModule('students')}
-                    className="text-sm text-primary-600 hover:text-primary-700 mt-4"
+                    className="mt-4"
                   >
                     Voir les {studentsAtRisk.length - 4} autres
-                  </button>
+                  </Button>
                 )}
-              </div>
-            </section>
+              </CardContent>
+            </Card>
           )}
-        </div>
+        </Stack>
 
         {/* Right column - Quick Actions */}
-        <div>
+        <Card>
           <SectionHeader title="Actions rapides" className="mb-4" />
-          <div>
-            {quickActions.map((action, i) => (
-              <QuickAction key={i} {...action} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
+          <CardContent>
+            <Stack gap={0}>
+              {quickActions.map((action, i) => (
+                <QuickActionItem key={i} {...action} />
+              ))}
+            </Stack>
+          </CardContent>
+        </Card>
+      </Grid>
+    </Page>
   );
 }

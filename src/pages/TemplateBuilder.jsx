@@ -5,14 +5,36 @@ import {
   Layers, Move, MousePointer, Grid, Eye, Download,
   Edit, Copy, ExternalLink, List
 } from 'lucide-react';
-
-// Icon wrapper for consistent sizing
-const Icon = ({ icon: IconComponent, className = '' }) => (
-  <IconComponent size={14} strokeWidth={1.5} className={className} />
-);
 import { apiService } from '../services/apiService';
 import useNavigationStore from '../store/navigationStore';
-import { LoadingSpinner } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  Card,
+  CardContent,
+  Stack,
+  Flex,
+  Inline,
+  Center,
+  Divider,
+  FormField,
+  Input,
+  SearchInput,
+  Select,
+  Button,
+  IconButton,
+  Alert,
+  Badge,
+  EmptyState,
+  LoadingSpinner,
+  SubHeader,
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong,
+  Label,
+} from '../components/ui';
 
 /**
  * TemplateBuilder - PDF Template Editor for DocuSeal Integration
@@ -1010,353 +1032,353 @@ export default function TemplateBuilder() {
     signature: 'Signature',
   };
 
+  // Step indicator component
+  const StepIndicator = () => (
+    <Inline gap={2}>
+      {[1, 2, 3].map((step) => (
+        <Inline key={step} gap={1}>
+          <Center
+            className={`w-8 h-8 rounded-full text-sm font-medium ${
+              currentStep >= step
+                ? 'bg-primary-500 text-white'
+                : 'bg-gray-100 text-gray-500'
+            }`}
+          >
+            {step}
+          </Center>
+          {step < 3 && (
+            <Flex
+              className={`w-12 h-1 rounded-full ${
+                currentStep > step ? 'bg-primary-500' : 'bg-gray-100'
+              }`}
+            />
+          )}
+        </Inline>
+      ))}
+    </Inline>
+  );
+
+  // Progress labels component
+  const ProgressLabels = () => (
+    <Inline gap={8} justify="end" className="mt-2">
+      <Text variant="small" className={currentStep >= 1 ? 'font-medium text-primary-600' : ''}>
+        Upload PDF
+      </Text>
+      <Text variant="small" className={currentStep >= 2 ? 'font-medium text-primary-600' : ''}>
+        Add Fields
+      </Text>
+      <Text variant="small" className={currentStep >= 3 ? 'font-medium text-primary-600' : ''}>
+        Save Template
+      </Text>
+    </Inline>
+  );
+
   return (
-    <div className="flex flex-col h-screen bg-gray-50">
+    <Page className="h-screen bg-gray-50">
       {/* Header */}
-      <div className="px-6 py-5 border-b border-gray-100">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">PDF Template Builder</h1>
-            <p className="text-sm text-gray-500 mt-1">
-              Create DocuSeal templates by mapping CRM fields to PDF positions
-            </p>
-          </div>
-
-          {/* Step Indicator */}
-          <div className="flex items-center gap-2">
-            {[1, 2, 3].map((step) => (
-              <div key={step} className="flex items-center">
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                    currentStep >= step
-                      ? 'bg-primary-500 text-white'
-                      : 'bg-gray-100 text-gray-500'
-                  }`}
-                >
-                  {step}
-                </div>
-                {step < 3 && (
-                  <div
-                    className={`w-12 h-1 mx-1 rounded-full ${
-                      currentStep > step ? 'bg-primary-500' : 'bg-gray-100'
-                    }`}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Progress Labels */}
-        <div className="flex items-center justify-end gap-12 mt-2 text-xs text-gray-500">
-          <span className={currentStep >= 1 ? 'font-medium text-primary-600' : ''}>
-            Upload PDF
-          </span>
-          <span className={currentStep >= 2 ? 'font-medium text-primary-600' : ''}>
-            Add Fields
-          </span>
-          <span className={currentStep >= 3 ? 'font-medium text-primary-600' : ''}>
-            Save Template
-          </span>
-        </div>
-      </div>
+      <Stack gap={2} className="px-6 py-5 border-b border-gray-100">
+        <Flex justify="between" align="start">
+          <Stack gap={1}>
+            <PageHeader
+              title="PDF Template Builder"
+              subtitle="Create DocuSeal templates by mapping CRM fields to PDF positions"
+            />
+          </Stack>
+          <StepIndicator />
+        </Flex>
+        <ProgressLabels />
+      </Stack>
 
       {/* Alert Messages */}
       {error && (
-        <div className="mx-6 mt-4 p-4 border border-red-200 rounded-lg flex items-start gap-3">
-          <Icon icon={AlertCircle} className="text-red-600 flex-shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-red-900">Error</p>
-            <p className="text-sm text-red-700 mt-1">{error}</p>
-          </div>
-          <button
-            onClick={() => setError(null)}
-            className="text-sm text-red-600 hover:text-red-700"
+        <Card bordered className="mx-6 mt-4">
+          <Alert
+            variant="error"
+            title="Error"
+            dismissible
+            onDismiss={() => setError(null)}
           >
-            <Icon icon={X} />
-          </button>
-        </div>
+            {error}
+          </Alert>
+        </Card>
       )}
 
       {success && (
-        <div className="mx-6 mt-4 p-4 border border-emerald-200 rounded-lg flex items-start gap-3">
-          <Icon icon={CheckCircle} className="text-emerald-600 flex-shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-emerald-900">Success</p>
-            <p className="text-sm text-emerald-700 mt-1">{success}</p>
-          </div>
-        </div>
+        <Card bordered className="mx-6 mt-4">
+          <Alert variant="success" title="Success">
+            {success}
+          </Alert>
+        </Card>
       )}
 
       {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden">
+      <Flex align="stretch" className="flex-1 overflow-hidden">
         {/* Left Sidebar - CRM Fields */}
-        <div className="w-80 border-r border-gray-100 flex flex-col">
-          <div className="p-4">
-            <h2 className="text-lg font-semibold text-gray-900 mb-3">CRM Fields</h2>
+        <Stack gap={0} className="w-80 border-r border-gray-100">
+          <Stack gap={3} className="p-4">
+            <SubHeader>CRM Fields</SubHeader>
 
             {/* Search */}
-            <div className="relative">
-              <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search fields..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 border border-gray-100 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary-500"
-              />
-            </div>
+            <SearchInput
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search fields..."
+            />
 
             {selectedCrmField && (
-              <div className="mt-3 p-3 border border-primary-200 rounded-lg">
-                <p className="text-xs font-medium text-primary-900 mb-1">Selected Field:</p>
-                <p className="text-sm font-semibold text-primary-700">{selectedCrmField.name}</p>
+              <Card bordered className="border-primary-200">
+                <CardContent>
+                  <Stack gap={2}>
+                    <Stack gap={1}>
+                      <Text variant="small" className="font-medium text-primary-900">Selected Field:</Text>
+                      <Text variant="body" className="font-semibold text-primary-700">{selectedCrmField.name}</Text>
+                    </Stack>
 
-                {/* Signer selector for non-signature fields */}
-                {!selectedCrmField.defaultSignerId && (
-                  <div className="mt-2">
-                    <label className="text-xs text-primary-800 block mb-1">Assigner a:</label>
-                    <select
-                      value={selectedSigner}
-                      onChange={(e) => setSelectedSigner(parseInt(e.target.value))}
-                      className="w-full text-xs px-2 py-1.5 border border-gray-100 rounded-lg focus:ring-1 focus:ring-primary-500"
-                    >
-                      {signers.map(s => (
-                        <option key={s.id} value={s.id}>{s.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                    {/* Signer selector for non-signature fields */}
+                    {!selectedCrmField.defaultSignerId && (
+                      <FormField label="Assigner a:">
+                        <Select
+                          value={selectedSigner}
+                          onChange={(e) => setSelectedSigner(parseInt(e.target.value))}
+                          fullWidth
+                        >
+                          {signers.map(s => (
+                            <option key={s.id} value={s.id}>{s.name}</option>
+                          ))}
+                        </Select>
+                      </FormField>
+                    )}
 
-                {/* Auto-assign info for signature fields */}
-                {selectedCrmField.defaultSignerId && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full"
-                      style={{ backgroundColor: getSignerById(selectedCrmField.defaultSignerId)?.color }}
-                    />
-                    <span className="text-xs text-primary-700">
-                      Auto: {getSignerById(selectedCrmField.defaultSignerId)?.name}
-                    </span>
-                  </div>
-                )}
+                    {/* Auto-assign info for signature fields */}
+                    {selectedCrmField.defaultSignerId && (
+                      <Inline gap={2}>
+                        <span
+                          className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                          style={{ backgroundColor: getSignerById(selectedCrmField.defaultSignerId)?.color }}
+                        />
+                        <Small className="text-primary-700">
+                          Auto: {getSignerById(selectedCrmField.defaultSignerId)?.name}
+                        </Small>
+                      </Inline>
+                    )}
 
-                <p className="text-xs text-primary-600 mt-2">
-                  Click and drag on the PDF to place this field
-                </p>
-                <button
-                  onClick={() => setSelectedCrmField(null)}
-                  className="mt-2 text-sm text-primary-600 hover:text-primary-700"
-                >
-                  Cancel
-                </button>
-              </div>
+                    <Small className="text-primary-600">
+                      Click and drag on the PDF to place this field
+                    </Small>
+                    <Button variant="ghost" size="sm" onClick={() => setSelectedCrmField(null)}>
+                      Cancel
+                    </Button>
+                  </Stack>
+                </CardContent>
+              </Card>
             )}
 
             {/* Signers Legend */}
             {pdfFile && (
-              <div className="mt-4 p-3 border border-gray-100 rounded-lg">
-                <p className="text-xs font-semibold text-gray-700 mb-2 uppercase">Signataires</p>
-                <div className="space-y-1.5">
-                  {signers.map(signer => (
-                    <div key={signer.id} className="flex items-center gap-2">
-                      <span
-                        className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: signer.color }}
-                      />
-                      <span className="text-xs text-gray-700">{signer.name}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs text-gray-500 mt-2 italic">
-                  Les champs signature sont auto-assignes au signataire correspondant.
-                </p>
-              </div>
+              <Card bordered>
+                <CardContent>
+                  <Stack gap={2}>
+                    <SubHeader>Signataires</SubHeader>
+                    <Stack gap={1}>
+                      {signers.map(signer => (
+                        <Inline key={signer.id} gap={2}>
+                          <span
+                            className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                            style={{ backgroundColor: signer.color }}
+                          />
+                          <Small>{signer.name}</Small>
+                        </Inline>
+                      ))}
+                    </Stack>
+                    <Small muted className="italic">
+                      Les champs signature sont auto-assignes au signataire correspondant.
+                    </Small>
+                  </Stack>
+                </CardContent>
+              </Card>
             )}
-          </div>
+          </Stack>
 
           {/* Fields List */}
-          <div className="flex-1 overflow-y-auto p-4 pt-0">
+          <Stack gap={6} className="flex-1 overflow-y-auto p-4 pt-0">
             {Object.entries(groupedFields).map(([category, fields]) => (
-              <div key={category} className="mb-6">
-                <h3 className="text-xs font-semibold text-gray-500 uppercase mb-2">
-                  {categoryLabels[category] || category}
-                </h3>
-                <div className="space-y-1">
+              <Stack key={category} gap={2}>
+                <SubHeader>{categoryLabels[category] || category}</SubHeader>
+                <Stack gap={1}>
                   {fields.map((field) => {
                     const isPlaced = placedFields.some(f => f.crmFieldId === field.id);
                     const isSelected = selectedCrmField?.id === field.id;
 
                     return (
-                      <button
+                      <Card
                         key={field.id}
-                        onClick={() => setSelectedCrmField(field)}
-                        disabled={!pdfFile}
-                        className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                        bordered
+                        hover={!!pdfFile}
+                        onClick={() => pdfFile && setSelectedCrmField(field)}
+                        className={`cursor-pointer ${
                           isSelected
-                            ? 'border border-primary-200 text-primary-900'
+                            ? 'border-primary-200 text-primary-900'
                             : isPlaced
-                            ? 'border border-emerald-200 text-emerald-900'
-                            : 'border border-gray-100 text-gray-700 hover:border-gray-200'
-                        } ${!pdfFile ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                            ? 'border-emerald-200 text-emerald-900'
+                            : 'border-gray-100 text-gray-700'
+                        } ${!pdfFile ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-medium">{field.name}</span>
-                          {isPlaced && <Icon icon={Check} className="text-emerald-600" />}
-                        </div>
-                        <span className="text-xs text-gray-500">
-                          {field.type} {field.required && '(required)'}
-                        </span>
-                      </button>
+                        <CardContent>
+                          <Flex justify="between" align="center">
+                            <Text variant="value">{field.name}</Text>
+                            {isPlaced && <Check size={14} strokeWidth={1.5} className="text-emerald-600" />}
+                          </Flex>
+                          <Small muted>
+                            {field.type} {field.required && '(required)'}
+                          </Small>
+                        </CardContent>
+                      </Card>
                     );
                   })}
-                </div>
-              </div>
+                </Stack>
+              </Stack>
             ))}
-          </div>
-        </div>
+          </Stack>
+        </Stack>
 
         {/* Center - PDF Viewer */}
-        <div className="flex-1 flex flex-col bg-gray-50">
+        <Stack gap={0} className="flex-1 bg-gray-50">
           {!pdfFile ? (
             // Upload Area + Existing Templates
-            <div className="flex-1 overflow-y-auto p-8">
-              <div className="max-w-4xl mx-auto space-y-8">
+            <Stack gap={8} className="flex-1 overflow-y-auto p-8">
+              <Stack gap={8} className="max-w-4xl mx-auto">
                 {/* Upload New Template Section */}
-                <div className="border border-gray-100 rounded-lg p-8 text-center">
-                  <div className="w-12 h-12 mx-auto mb-4 border border-gray-100 rounded-lg flex items-center justify-center">
-                    <Upload size={14} strokeWidth={1.5} className="text-primary-500" />
-                  </div>
-                  <h2 className="text-lg font-semibold text-gray-900 mb-2">
-                    {editingTemplateId ? 'Charger le PDF pour modifier' : 'Creer un nouveau template'}
-                  </h2>
-                  <p className="text-sm text-gray-600 mb-4">
-                    {editingTemplateId
-                      ? `Uploadez le PDF original de "${templateName}" pour modifier les champs`
-                      : 'Uploadez un fichier PDF pour commencer a creer votre template'
-                    }
-                  </p>
-                  <div className="flex items-center justify-center gap-3">
-                    <label className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-2 cursor-pointer">
-                      <Icon icon={Upload} />
-                      Choisir un PDF
-                      <input
-                        type="file"
-                        accept="application/pdf"
-                        onChange={(e) => {
-                          handleFileUpload(e);
-                          setShowTemplateList(false);
-                        }}
-                        className="hidden"
-                      />
-                    </label>
-                    {editingTemplateId && (
-                      <button
-                        onClick={() => {
-                          setEditingTemplateId(null);
-                          setTemplateName('');
-                          setPlacedFields([]);
-                          setSuccess(null);
-                        }}
-                        className="text-sm text-gray-600 hover:text-gray-700"
-                      >
-                        Annuler
-                      </button>
-                    )}
-                  </div>
-                </div>
+                <Card bordered className="p-8 text-center">
+                  <CardContent>
+                    <Center className="w-12 h-12 mx-auto mb-4 border border-gray-100 rounded-lg">
+                      <Upload size={14} strokeWidth={1.5} className="text-primary-500" />
+                    </Center>
+                    <Stack gap={2} align="center">
+                      <Heading level={3}>
+                        {editingTemplateId ? 'Charger le PDF pour modifier' : 'Creer un nouveau template'}
+                      </Heading>
+                      <Text variant="body" muted>
+                        {editingTemplateId
+                          ? `Uploadez le PDF original de "${templateName}" pour modifier les champs`
+                          : 'Uploadez un fichier PDF pour commencer a creer votre template'
+                        }
+                      </Text>
+                      <Inline gap={3}>
+                        <Label className="text-primary-600 hover:text-primary-700 inline-flex items-center gap-2 cursor-pointer">
+                          <Upload size={14} strokeWidth={1.5} />
+                          Choisir un PDF
+                          <input
+                            type="file"
+                            accept="application/pdf"
+                            onChange={(e) => {
+                              handleFileUpload(e);
+                              setShowTemplateList(false);
+                            }}
+                            className="hidden"
+                          />
+                        </Label>
+                        {editingTemplateId && (
+                          <Button
+                            variant="ghost"
+                            onClick={() => {
+                              setEditingTemplateId(null);
+                              setTemplateName('');
+                              setPlacedFields([]);
+                              setSuccess(null);
+                            }}
+                          >
+                            Annuler
+                          </Button>
+                        )}
+                      </Inline>
+                    </Stack>
+                  </CardContent>
+                </Card>
 
                 {/* Info about editing existing templates */}
                 {!editingTemplateId && (
-                  <div className="border border-primary-200 rounded-lg p-4">
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 border border-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <Icon icon={List} className="text-primary-600" />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-primary-900 mb-1">Modifier un template existant ?</h3>
-                        <p className="text-sm text-primary-700">
-                          Pour modifier un template existant, rendez-vous dans le module{' '}
-                          <strong>Documents & Templates</strong> et cliquez sur l'icone de modification
-                          a cote du template souhaite.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  <Card bordered className="border-primary-200 p-4">
+                    <CardContent>
+                      <Inline gap={3} align="start">
+                        <Center className="w-8 h-8 border border-gray-100 rounded-lg flex-shrink-0">
+                          <List size={14} strokeWidth={1.5} className="text-primary-600" />
+                        </Center>
+                        <Stack gap={1}>
+                          <Strong className="text-primary-900">Modifier un template existant ?</Strong>
+                          <Text variant="body" className="text-primary-700">
+                            Pour modifier un template existant, rendez-vous dans le module{' '}
+                            <Strong>Documents & Templates</Strong> et cliquez sur l'icone de modification
+                            a cote du template souhaite.
+                          </Text>
+                        </Stack>
+                      </Inline>
+                    </CardContent>
+                  </Card>
                 )}
-              </div>
-            </div>
+              </Stack>
+            </Stack>
           ) : (
             <>
               {/* PDF Toolbar */}
-              <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <span className="text-sm font-medium text-gray-700">
+              <Flex justify="between" align="center" className="px-4 py-3 border-b border-gray-100">
+                <Inline gap={4}>
+                  <Text variant="value">
                     {pdfFile.name}
-                  </span>
-                  <button
-                    onClick={resetForm}
-                    className="text-sm text-red-600 hover:text-red-700"
-                  >
+                  </Text>
+                  <Button variant="danger-ghost" size="sm" onClick={resetForm}>
                     Remove
-                  </button>
-                </div>
+                  </Button>
+                </Inline>
 
-                <div className="flex items-center gap-6">
+                <Inline gap={6}>
                   {/* Page Navigation */}
                   {numPages > 1 && (
-                    <div className="flex items-center gap-2">
-                      <button
+                    <Inline gap={2}>
+                      <IconButton
+                        icon={ChevronLeft}
                         onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                         disabled={currentPage === 1}
-                        className="p-1.5 text-gray-600 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Previous Page"
-                      >
-                        <Icon icon={ChevronLeft} />
-                      </button>
-                      <span className="text-sm font-medium text-gray-700 min-w-[80px] text-center">
+                      />
+                      <Text variant="value" className="min-w-[80px] text-center">
                         Page {currentPage} / {numPages}
-                      </span>
-                      <button
+                      </Text>
+                      <IconButton
+                        icon={ChevronRight}
                         onClick={() => setCurrentPage(Math.min(numPages, currentPage + 1))}
                         disabled={currentPage === numPages}
-                        className="p-1.5 text-gray-600 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Next Page"
-                      >
-                        <Icon icon={ChevronRight} />
-                      </button>
-                    </div>
+                      />
+                    </Inline>
                   )}
 
                   {/* Zoom Controls */}
-                  <div className="flex items-center gap-2">
-                    <button
+                  <Inline gap={2}>
+                    <IconButton
+                      icon={ZoomOut}
                       onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}
-                      className="p-1.5 text-gray-600 hover:text-gray-700"
                       title="Zoom Out"
-                    >
-                      <Icon icon={ZoomOut} />
-                    </button>
-                    <span className="text-sm font-medium text-gray-700 w-16 text-center">
+                    />
+                    <Text variant="value" className="w-16 text-center">
                       {Math.round(zoom * 100)}%
-                    </span>
-                    <button
+                    </Text>
+                    <IconButton
+                      icon={ZoomIn}
                       onClick={() => setZoom(Math.min(2, zoom + 0.1))}
-                      className="p-1.5 text-gray-600 hover:text-gray-700"
                       title="Zoom In"
-                    >
-                      <Icon icon={ZoomIn} />
-                    </button>
-                  </div>
-                </div>
-              </div>
+                    />
+                  </Inline>
+                </Inline>
+              </Flex>
 
               {/* PDF Canvas */}
-              <div
+              <Flex
                 ref={containerRef}
-                className="flex-1 overflow-auto p-8 flex items-start justify-center"
+                align="start"
+                justify="center"
+                className="flex-1 overflow-auto p-8"
               >
-                <div className="bg-white shadow-lg rounded-lg relative" style={{ display: 'inline-block' }}>
+                <Card className="bg-white shadow-lg rounded-lg relative" style={{ display: 'inline-block' }}>
                   {/* PDF Layer (Static) */}
                   <canvas
                     ref={pdfCanvasRef}
@@ -1376,194 +1398,184 @@ export default function TemplateBuilder() {
                     }
                     style={{ display: 'block', position: 'relative' }}
                   />
-                </div>
-              </div>
+                </Card>
+              </Flex>
             </>
           )}
-        </div>
+        </Stack>
 
         {/* Right Sidebar - Placed Fields */}
-        <div className="w-80 border-l border-gray-100 flex flex-col">
-          <div className="p-4">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Placed Fields ({placedFields.length})
-            </h2>
-          </div>
+        <Stack gap={0} className="w-80 border-l border-gray-100">
+          <Stack gap={0} className="p-4">
+            <SubHeader>Placed Fields ({placedFields.length})</SubHeader>
+          </Stack>
 
           {/* Placed Fields List */}
-          <div className="flex-1 overflow-y-auto p-4 pt-0">
+          <Stack gap={0} className="flex-1 overflow-y-auto p-4 pt-0">
             {placedFields.length === 0 ? (
-              <div className="text-center py-8">
-                <Layers size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-3" />
-                <p className="text-sm text-gray-500">No fields placed yet</p>
-                <p className="text-xs text-gray-400 mt-1">
-                  Select a field and draw on the PDF
-                </p>
-              </div>
+              <EmptyState
+                icon={Layers}
+                title="No fields placed yet"
+                description="Select a field and draw on the PDF"
+              />
             ) : (
-              <div className="space-y-4">
+              <Stack gap={4}>
                 {/* Group fields by page */}
                 {Array.from({ length: numPages }, (_, i) => i + 1).map(pageNum => {
                   const pageFields = placedFields.filter(f => f.page === pageNum);
                   if (pageFields.length === 0) return null;
 
                   return (
-                    <div key={pageNum} className="space-y-2">
-                      <div className="flex items-center justify-between px-2">
-                        <h3 className="text-xs font-semibold text-gray-500 uppercase">
-                          Page {pageNum}
-                        </h3>
-                        <span className="text-xs text-gray-400">
+                    <Stack key={pageNum} gap={2}>
+                      <Flex justify="between" align="center" className="px-2">
+                        <SubHeader>Page {pageNum}</SubHeader>
+                        <Caption>
                           {pageFields.length} field{pageFields.length !== 1 ? 's' : ''}
-                        </span>
-                      </div>
+                        </Caption>
+                      </Flex>
 
-                      {pageFields.map((field) => {
-                        const isSelected = selectedPlacedField === field.id;
-                        const isHovered = hoveredField === field.id;
-                        const isOnCurrentPage = field.page === currentPage;
-                        const fieldSigner = getSignerById(field.signerId);
+                      <Stack gap={2}>
+                        {pageFields.map((field) => {
+                          const isSelected = selectedPlacedField === field.id;
+                          const isHovered = hoveredField === field.id;
+                          const isOnCurrentPage = field.page === currentPage;
+                          const fieldSigner = getSignerById(field.signerId);
 
-                        return (
-                          <div
-                            key={field.id}
-                            onClick={() => {
-                              setSelectedPlacedField(field.id);
-                              if (!isOnCurrentPage) {
-                                setCurrentPage(field.page);
-                              }
-                            }}
-                            onMouseEnter={() => setHoveredField(field.id)}
-                            onMouseLeave={() => setHoveredField(null)}
-                            className={`p-3 rounded-lg transition-all cursor-pointer border ${
-                              isSelected
-                                ? 'border-amber-200'
-                                : isHovered
-                                ? 'border-gray-200'
-                                : isOnCurrentPage
-                                ? 'border-gray-100 hover:border-gray-200'
-                                : 'border-gray-100 hover:border-gray-200 opacity-60'
-                            }`}
-                            style={{
-                              borderLeftWidth: '3px',
-                              borderLeftColor: isSelected ? '#f59e0b' : fieldSigner?.color || '#e5e7eb',
-                            }}
-                          >
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-2">
-                                  <p className={`text-sm font-medium ${isSelected ? 'text-amber-900' : 'text-gray-900'}`}>
-                                    {getFieldDisplayLabel(field)}
-                                  </p>
-                                </div>
-                                <p className="text-xs text-gray-500 mt-1">
-                                  {field.type}
-                                  {!isOnCurrentPage && ' - Click to view'}
-                                </p>
+                          return (
+                            <Card
+                              key={field.id}
+                              bordered
+                              hover
+                              onClick={() => {
+                                setSelectedPlacedField(field.id);
+                                if (!isOnCurrentPage) {
+                                  setCurrentPage(field.page);
+                                }
+                              }}
+                              onMouseEnter={() => setHoveredField(field.id)}
+                              onMouseLeave={() => setHoveredField(null)}
+                              className={`cursor-pointer ${
+                                isSelected
+                                  ? 'border-amber-200'
+                                  : isHovered
+                                  ? 'border-gray-200'
+                                  : isOnCurrentPage
+                                  ? 'border-gray-100'
+                                  : 'border-gray-100 opacity-60'
+                              }`}
+                              style={{
+                                borderLeftWidth: '3px',
+                                borderLeftColor: isSelected ? '#f59e0b' : fieldSigner?.color || '#e5e7eb',
+                              }}
+                            >
+                              <CardContent>
+                                <Flex justify="between" align="start">
+                                  <Stack gap={1} className="flex-1">
+                                    <Inline gap={2}>
+                                      <Text variant="value" className={isSelected ? 'text-amber-900' : ''}>
+                                        {getFieldDisplayLabel(field)}
+                                      </Text>
+                                    </Inline>
+                                    <Small muted>
+                                      {field.type}
+                                      {!isOnCurrentPage && ' - Click to view'}
+                                    </Small>
 
-                                {/* Signer Assignment */}
-                                <div className="mt-2">
-                                  <label className="text-xs text-gray-500 block mb-1">Signataire:</label>
-                                  <select
-                                    value={field.signerId}
-                                    onClick={(e) => e.stopPropagation()}
-                                    onChange={(e) => {
+                                    {/* Signer Assignment */}
+                                    <FormField label="Signataire:" className="mt-2">
+                                      <Select
+                                        value={field.signerId}
+                                        onClick={(e) => e.stopPropagation()}
+                                        onChange={(e) => {
+                                          e.stopPropagation();
+                                          const newSignerId = parseInt(e.target.value);
+                                          setPlacedFields(placedFields.map(f =>
+                                            f.id === field.id ? { ...f, signerId: newSignerId } : f
+                                          ));
+                                        }}
+                                        fullWidth
+                                        style={{ borderLeft: `3px solid ${fieldSigner?.color}` }}
+                                      >
+                                        {signers.map(s => (
+                                          <option key={s.id} value={s.id}>
+                                            {s.name}
+                                          </option>
+                                        ))}
+                                      </Select>
+                                    </FormField>
+                                  </Stack>
+                                  <IconButton
+                                    icon={Trash2}
+                                    variant="danger-ghost"
+                                    onClick={(e) => {
                                       e.stopPropagation();
-                                      const newSignerId = parseInt(e.target.value);
-                                      setPlacedFields(placedFields.map(f =>
-                                        f.id === field.id ? { ...f, signerId: newSignerId } : f
-                                      ));
+                                      deleteField(field.id);
                                     }}
-                                    className="w-full text-xs px-2 py-1.5 border border-gray-100 rounded-lg focus:ring-1 focus:ring-primary-500 focus:outline-none"
-                                    style={{ borderLeft: `3px solid ${fieldSigner?.color}` }}
-                                  >
-                                    {signers.map(s => (
-                                      <option key={s.id} value={s.id}>
-                                        {s.name}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </div>
-                              </div>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  deleteField(field.id);
-                                }}
-                                className="p-1 text-sm text-red-600 hover:text-red-700 flex-shrink-0"
-                                title="Delete field"
-                              >
-                                <Icon icon={Trash2} />
-                              </button>
-                            </div>
-                            {isSelected && (
-                              <div className="mt-2 pt-2 border-t border-amber-200">
-                                <p className="text-xs text-amber-700 font-medium">
-                                  Selected - Drag to move, resize with handles
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                                    title="Delete field"
+                                  />
+                                </Flex>
+                                {isSelected && (
+                                  <Stack className="mt-2 pt-2 border-t border-amber-200">
+                                    <Small className="text-amber-700 font-medium">
+                                      Selected - Drag to move, resize with handles
+                                    </Small>
+                                  </Stack>
+                                )}
+                              </CardContent>
+                            </Card>
+                          );
+                        })}
+                      </Stack>
+                    </Stack>
                   );
                 })}
-              </div>
+              </Stack>
             )}
-          </div>
+          </Stack>
 
           {/* Save Template */}
           {pdfFile && (
-            <div className="p-4 border-t border-gray-100">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Nom du Template
-              </label>
-              <input
-                type="text"
-                value={templateName}
-                onChange={(e) => setTemplateName(e.target.value)}
-                placeholder="ex: Contrat d'inscription etudiant"
-                className="w-full px-3 py-2 border border-gray-100 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 mb-3"
-              />
+            <Stack gap={3} className="p-4 border-t border-gray-100">
+              <FormField label="Nom du Template">
+                <Input
+                  type="text"
+                  value={templateName}
+                  onChange={(e) => setTemplateName(e.target.value)}
+                  placeholder="ex: Contrat d'inscription etudiant"
+                />
+              </FormField>
 
-              <button
+              <Button
+                icon={Save}
                 onClick={handleSubmitTemplate}
-                disabled={loading || !templateName.trim() || placedFields.length === 0}
-                className="w-full flex items-center justify-center gap-2 text-sm text-primary-600 hover:text-primary-700 py-2.5 border border-gray-100 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                loading={loading}
+                disabled={!templateName.trim() || placedFields.length === 0}
+                className="w-full"
               >
-                {loading ? (
-                  <>
-                    <LoadingSpinner size="sm" />
-                    {editingTemplateId ? 'Mise a jour...' : 'Creation...'}
-                  </>
-                ) : (
-                  <>
-                    <Icon icon={Save} />
-                    {editingTemplateId ? 'Mettre a jour le template' : 'Creer le template'}
-                  </>
-                )}
-              </button>
-
-              <p className="text-xs text-gray-500 text-center mt-2">
-                {editingTemplateId
-                  ? 'Un nouveau template sera cree (l\'ancien sera remplace)'
-                  : 'Ceci creera un nouveau template dans DocuSeal'
+                {loading
+                  ? (editingTemplateId ? 'Mise a jour...' : 'Creation...')
+                  : (editingTemplateId ? 'Mettre a jour le template' : 'Creer le template')
                 }
-              </p>
+              </Button>
+
+              <Center>
+                <Small muted className="text-center">
+                  {editingTemplateId
+                    ? 'Un nouveau template sera cree (l\'ancien sera remplace)'
+                    : 'Ceci creera un nouveau template dans DocuSeal'
+                  }
+                </Small>
+              </Center>
 
               {editingTemplateId && (
-                <button
-                  onClick={resetForm}
-                  className="w-full mt-2 text-sm text-gray-600 hover:text-gray-700"
-                >
+                <Button variant="ghost" onClick={resetForm} className="w-full">
                   Annuler la modification
-                </button>
+                </Button>
               )}
-            </div>
+            </Stack>
           )}
-        </div>
-      </div>
-    </div>
+        </Stack>
+      </Flex>
+    </Page>
   );
 }

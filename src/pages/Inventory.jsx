@@ -4,7 +4,6 @@ import {
   Plus,
   Edit,
   Trash2,
-  X,
   CheckCircle,
   Clock,
   Monitor,
@@ -33,6 +32,7 @@ import {
   Info,
 } from 'lucide-react';
 import {
+  Page,
   PageHeader,
   StatCard,
   StatsGrid,
@@ -40,6 +40,31 @@ import {
   FilterSelect,
   EmptyState,
   LoadingSpinner,
+  Modal,
+  Button,
+  IconButton,
+  Badge,
+  Grid,
+  Card,
+  CardHeader,
+  CardContent,
+  CardFooter,
+  Stack,
+  Flex,
+  Inline,
+  ContentGrid,
+  LabelValue,
+  ActionBar,
+  Title,
+  InfoRow,
+  Divider,
+  Center,
+  DataList,
+  FormField,
+  Input,
+  Select,
+  Textarea,
+  Checkbox,
 } from '../components/ui';
 import apiService from '../services/apiService';
 
@@ -89,75 +114,59 @@ function InventoryCard({ item, onView, onEdit, onDelete }) {
   const CategoryIcon = category?.icon || Box;
 
   return (
-    <div className="py-4 border-b border-gray-100 group">
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className={`w-11 h-11 ${category?.color} rounded-xl flex items-center justify-center`}>
-            <CategoryIcon size={14} strokeWidth={1.5} />
-          </div>
-          <div>
-            <h4 className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
-              {item.name}
-            </h4>
-            <p className="text-xs text-gray-500">{item.code}</p>
-          </div>
-        </div>
-        <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${status.color}`}>
-          {status.label}
-        </span>
-      </div>
+    <Card bordered hover className="group">
+      <CardHeader>
+        <Flex justify="between" align="start">
+          <Inline gap={3}>
+            <Center className={`w-11 h-11 ${category?.color} rounded-xl`}>
+              <CategoryIcon size={14} strokeWidth={1.5} />
+            </Center>
+            <Stack gap={0}>
+              <Title className="group-hover:text-primary-600 transition-colors">
+                {item.name}
+              </Title>
+              <Badge variant="default" size="sm">{item.code}</Badge>
+            </Stack>
+          </Inline>
+          <Badge className={`px-2.5 py-1 rounded-lg ${status.color}`}>
+            {status.label}
+          </Badge>
+        </Flex>
+      </CardHeader>
 
-      <div className="space-y-2 text-sm text-gray-600 mb-4">
-        {item.roomName && (
-          <div className="flex items-center gap-2">
-            <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
-            <span>{item.roomName}</span>
-          </div>
-        )}
-        {item.brand && (
-          <div className="flex items-center gap-2">
-            <Tag size={14} strokeWidth={1.5} className="text-gray-400" />
-            <span>{item.brand} {item.model && `- ${item.model}`}</span>
-          </div>
-        )}
-        <div className="flex items-center gap-2">
-          <Info size={14} strokeWidth={1.5} className="text-gray-400" />
-          <span className={`px-2 py-0.5 rounded-lg text-xs ${condition.color}`}>
-            {condition.label}
-          </span>
-        </div>
-      </div>
+      <CardContent>
+        <Stack gap={2}>
+          {item.roomName && (
+            <InfoRow icon={MapPin}>{item.roomName}</InfoRow>
+          )}
+          {item.brand && (
+            <InfoRow icon={Tag}>
+              {item.brand} {item.model && `- ${item.model}`}
+            </InfoRow>
+          )}
+          <InfoRow icon={Info}>
+            <Badge className={`px-2 py-0.5 rounded-lg ${condition.color}`}>
+              {condition.label}
+            </Badge>
+          </InfoRow>
+        </Stack>
+      </CardContent>
 
-      <div className="flex items-center justify-between pt-4">
-        {item.purchasePrice ? (
-          <span className="text-sm font-medium text-gray-900">
-            {item.purchasePrice.toLocaleString()} FCFA
-          </span>
-        ) : (
-          <span className="text-sm text-gray-400">-</span>
-        )}
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => onView(item)}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            <Eye size={14} strokeWidth={1.5} className="text-gray-500" />
-          </button>
-          <button
-            onClick={() => onEdit(item)}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            <Edit size={14} strokeWidth={1.5} className="text-gray-500" />
-          </button>
-          <button
-            onClick={() => onDelete(item._id)}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            <Trash2 size={14} strokeWidth={1.5} className="text-red-500" />
-          </button>
-        </div>
-      </div>
-    </div>
+      <CardFooter>
+        <Flex justify="between" className="w-full">
+          {item.purchasePrice ? (
+            <Title>{item.purchasePrice.toLocaleString()} FCFA</Title>
+          ) : (
+            <Badge variant="default">-</Badge>
+          )}
+          <Inline gap={1}>
+            <IconButton icon={Eye} onClick={() => onView(item)} />
+            <IconButton icon={Edit} onClick={() => onEdit(item)} />
+            <IconButton icon={Trash2} variant="danger-ghost" onClick={() => onDelete(item._id)} />
+          </Inline>
+        </Flex>
+      </CardFooter>
+    </Card>
   );
 }
 
@@ -166,223 +175,201 @@ function InventoryDetailModal({ item, onClose }) {
   const status = STATUS_CONFIG[item.status] || STATUS_CONFIG.operational;
   const condition = CONDITION_CONFIG[item.condition] || CONDITION_CONFIG.good;
   const CategoryIcon = category?.icon || Box;
+  const StatusIcon = status.icon;
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-lg">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-4">
-              <div className={`w-14 h-14 ${category?.color} rounded-lg flex items-center justify-center`}>
-                <CategoryIcon size={14} strokeWidth={1.5} />
-              </div>
-              <div>
-                <h2 className="text-xl font-semibold text-gray-900">{item.name}</h2>
-                <p className="text-gray-500">{item.code}</p>
-              </div>
-            </div>
-            <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700">
-              <X size={14} strokeWidth={1.5} className="text-gray-500" />
-            </button>
-          </div>
-        </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={
+        <Flex gap={4}>
+          <Center className={`w-14 h-14 ${category?.color} rounded-lg`}>
+            <CategoryIcon size={14} strokeWidth={1.5} />
+          </Center>
+          <Stack gap={0}>
+            <span className="text-xl font-semibold text-gray-900">{item.name}</span>
+            <Badge variant="default">{item.code}</Badge>
+          </Stack>
+        </Flex>
+      }
+      size="lg"
+      footer={
+        <ActionBar align="between" className="w-full">
+          <Button icon={QrCode} variant="secondary">
+            Generer QR Code
+          </Button>
+          <Button onClick={onClose}>
+            Fermer
+          </Button>
+        </ActionBar>
+      }
+    >
+      <Stack gap={6}>
+        {/* Statut et condition */}
+        <ContentGrid columns={2}>
+          <Stack gap={2}>
+            <Title>Statut</Title>
+            <Inline>
+              <Badge className={`px-3 py-1.5 rounded-lg ${status.color}`}>
+                <Inline gap={1}>
+                  <StatusIcon size={14} strokeWidth={1.5} />
+                  {status.label}
+                </Inline>
+              </Badge>
+            </Inline>
+          </Stack>
+          <Stack gap={2}>
+            <Title>Condition</Title>
+            <Badge className={`px-3 py-1.5 rounded-lg ${condition.color}`}>
+              {condition.label}
+            </Badge>
+          </Stack>
+        </ContentGrid>
 
-        <div className="p-6 pt-0 space-y-6">
-          {/* Statut et condition */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="py-4 border-b border-gray-100">
-              <p className="text-sm text-gray-500 mb-2">Statut</p>
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium ${status.color}`}>
-                <status.icon size={14} strokeWidth={1.5} />
-                {status.label}
-              </span>
-            </div>
-            <div className="py-4 border-b border-gray-100">
-              <p className="text-sm text-gray-500 mb-2">Condition</p>
-              <span className={`inline-flex px-3 py-1.5 rounded-lg text-sm font-medium ${condition.color}`}>
-                {condition.label}
-              </span>
-            </div>
-          </div>
+        <Divider />
 
-          {/* Informations generales */}
-          <div className="space-y-3">
-            <h3 className="font-medium text-gray-900 flex items-center gap-2">
-              <Info size={14} strokeWidth={1.5} className="text-gray-400" />
-              Informations generales
-            </h3>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="py-4 border-b border-gray-100">
-                <p className="text-xs text-gray-500">Categorie</p>
-                <p className="font-medium text-gray-900 mt-1">{category?.label || item.category}</p>
-              </div>
-              {item.brand && (
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-xs text-gray-500">Marque</p>
-                  <p className="font-medium text-gray-900 mt-1">{item.brand}</p>
-                </div>
-              )}
-              {item.model && (
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-xs text-gray-500">Modele</p>
-                  <p className="font-medium text-gray-900 mt-1">{item.model}</p>
-                </div>
-              )}
-              {item.serialNumber && (
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-xs text-gray-500">N de serie</p>
-                  <p className="font-medium text-gray-900 mt-1">{item.serialNumber}</p>
-                </div>
-              )}
-            </div>
-          </div>
+        {/* Informations generales */}
+        <Stack gap={3}>
+          <Inline gap={2}>
+            <Info size={14} strokeWidth={1.5} className="text-gray-400" />
+            <Title>Informations generales</Title>
+          </Inline>
+          <ContentGrid columns={2}>
+            <LabelValue label="Categorie" value={category?.label || item.category} />
+            {item.brand && <LabelValue label="Marque" value={item.brand} />}
+            {item.model && <LabelValue label="Modele" value={item.model} />}
+            {item.serialNumber && <LabelValue label="N de serie" value={item.serialNumber} />}
+          </ContentGrid>
+        </Stack>
 
-          {/* Localisation */}
-          {(item.roomName || item.buildingName) && (
-            <div className="space-y-3">
-              <h3 className="font-medium text-gray-900 flex items-center gap-2">
+        {/* Localisation */}
+        {(item.roomName || item.buildingName) && (
+          <>
+            <Divider />
+            <Stack gap={3}>
+              <Inline gap={2}>
                 <Building2 size={14} strokeWidth={1.5} className="text-gray-400" />
-                Localisation
-              </h3>
-              <div className="grid grid-cols-2 gap-3">
-                {item.buildingName && (
-                  <div className="py-4 border-b border-gray-100">
-                    <p className="text-xs text-gray-500">Batiment</p>
-                    <p className="font-medium text-gray-900 mt-1">{item.buildingName}</p>
-                  </div>
-                )}
-                {item.roomName && (
-                  <div className="py-4 border-b border-gray-100">
-                    <p className="text-xs text-gray-500">Salle</p>
-                    <p className="font-medium text-gray-900 mt-1">{item.roomName}</p>
-                  </div>
-                )}
-                {item.floor && (
-                  <div className="py-4 border-b border-gray-100">
-                    <p className="text-xs text-gray-500">Etage</p>
-                    <p className="font-medium text-gray-900 mt-1">{item.floor}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+                <Title>Localisation</Title>
+              </Inline>
+              <ContentGrid columns={2}>
+                {item.buildingName && <LabelValue label="Batiment" value={item.buildingName} />}
+                {item.roomName && <LabelValue label="Salle" value={item.roomName} />}
+                {item.floor && <LabelValue label="Etage" value={item.floor} />}
+              </ContentGrid>
+            </Stack>
+          </>
+        )}
 
-          {/* Informations financieres */}
-          <div className="space-y-3">
-            <h3 className="font-medium text-gray-900 flex items-center gap-2">
-              <DollarSign size={14} strokeWidth={1.5} className="text-gray-400" />
-              Informations financieres
-            </h3>
-            <div className="grid grid-cols-2 gap-3">
-              {item.purchasePrice && (
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-xs text-gray-500">Prix d achat</p>
-                  <p className="font-semibold text-gray-900 mt-1">{item.purchasePrice.toLocaleString()} FCFA</p>
-                </div>
-              )}
-              {item.purchaseDate && (
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-xs text-gray-500">Date d achat</p>
-                  <p className="font-medium text-gray-900 mt-1">
-                    {new Date(item.purchaseDate).toLocaleDateString('fr-FR')}
-                  </p>
-                </div>
-              )}
-              {item.supplier && (
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-xs text-gray-500">Fournisseur</p>
-                  <p className="font-medium text-gray-900 mt-1">{item.supplier}</p>
-                </div>
-              )}
-              {item.depreciation && (
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-xs text-gray-500">Valeur actuelle estimee</p>
-                  <p className="font-medium text-gray-900 mt-1">{item.depreciation.currentValue?.toLocaleString()} FCFA</p>
-                  <p className="text-xs text-gray-500 mt-1">Depreciation: {item.depreciation.rate}%</p>
-                </div>
-              )}
-            </div>
-          </div>
+        {/* Informations financieres */}
+        <Divider />
+        <Stack gap={3}>
+          <Inline gap={2}>
+            <DollarSign size={14} strokeWidth={1.5} className="text-gray-400" />
+            <Title>Informations financieres</Title>
+          </Inline>
+          <ContentGrid columns={2}>
+            {item.purchasePrice && (
+              <LabelValue
+                label="Prix d achat"
+                value={<span className="font-semibold">{item.purchasePrice.toLocaleString()} FCFA</span>}
+              />
+            )}
+            {item.purchaseDate && (
+              <LabelValue
+                label="Date d achat"
+                value={new Date(item.purchaseDate).toLocaleDateString('fr-FR')}
+              />
+            )}
+            {item.supplier && <LabelValue label="Fournisseur" value={item.supplier} />}
+            {item.depreciation && (
+              <Stack gap={1}>
+                <LabelValue
+                  label="Valeur actuelle estimee"
+                  value={`${item.depreciation.currentValue?.toLocaleString()} FCFA`}
+                />
+                <Badge variant="default" size="sm">Depreciation: {item.depreciation.rate}%</Badge>
+              </Stack>
+            )}
+          </ContentGrid>
+        </Stack>
 
-          {/* Maintenance */}
-          {(item.lastMaintenanceDate || item.nextMaintenanceDate) && (
-            <div className="space-y-3">
-              <h3 className="font-medium text-gray-900 flex items-center gap-2">
+        {/* Maintenance */}
+        {(item.lastMaintenanceDate || item.nextMaintenanceDate) && (
+          <>
+            <Divider />
+            <Stack gap={3}>
+              <Inline gap={2}>
                 <Wrench size={14} strokeWidth={1.5} className="text-gray-400" />
-                Maintenance
-              </h3>
-              <div className="grid grid-cols-2 gap-3">
+                <Title>Maintenance</Title>
+              </Inline>
+              <ContentGrid columns={2}>
                 {item.lastMaintenanceDate && (
-                  <div className="py-4 border-b border-gray-100">
-                    <p className="text-xs text-gray-500">Derniere maintenance</p>
-                    <p className="font-medium text-gray-900 mt-1">
-                      {new Date(item.lastMaintenanceDate).toLocaleDateString('fr-FR')}
-                    </p>
-                  </div>
+                  <LabelValue
+                    label="Derniere maintenance"
+                    value={new Date(item.lastMaintenanceDate).toLocaleDateString('fr-FR')}
+                  />
                 )}
                 {item.nextMaintenanceDate && (
-                  <div className={`py-4 border-b border-gray-100 ${item.maintenanceDue ? 'bg-amber-500/10' : ''}`}>
-                    <p className="text-xs text-gray-500">Prochaine maintenance</p>
-                    <p className={`font-medium mt-1 ${item.maintenanceDue ? 'text-amber-600' : 'text-gray-900'}`}>
-                      {new Date(item.nextMaintenanceDate).toLocaleDateString('fr-FR')}
-                      {item.maintenanceDue && <span className="text-xs ml-2">(due)</span>}
-                    </p>
-                  </div>
+                  <Card className={item.maintenanceDue ? 'bg-amber-500/10 p-2 rounded-lg' : ''}>
+                    <LabelValue
+                      label="Prochaine maintenance"
+                      value={
+                        <Inline gap={2}>
+                          <span className={item.maintenanceDue ? 'text-amber-600' : ''}>
+                            {new Date(item.nextMaintenanceDate).toLocaleDateString('fr-FR')}
+                          </span>
+                          {item.maintenanceDue && <Badge variant="warning" size="sm">(due)</Badge>}
+                        </Inline>
+                      }
+                    />
+                  </Card>
                 )}
-              </div>
-            </div>
-          )}
+              </ContentGrid>
+            </Stack>
+          </>
+        )}
 
-          {/* Notes */}
-          {item.notes && (
-            <div className="py-4 border-b border-gray-100">
-              <p className="text-sm text-gray-500 mb-1">Notes</p>
-              <p className="text-gray-700">{item.notes}</p>
-            </div>
-          )}
+        {/* Notes */}
+        {item.notes && (
+          <>
+            <Divider />
+            <LabelValue label="Notes" value={item.notes} />
+          </>
+        )}
 
-          {/* Historique des mouvements */}
-          {item.movementHistory && item.movementHistory.length > 0 && (
-            <div className="space-y-3">
-              <h3 className="font-medium text-gray-900 flex items-center gap-2">
+        {/* Historique des mouvements */}
+        {item.movementHistory && item.movementHistory.length > 0 && (
+          <>
+            <Divider />
+            <Stack gap={3}>
+              <Inline gap={2}>
                 <History size={14} strokeWidth={1.5} className="text-gray-400" />
-                Historique des mouvements
-              </h3>
-              <div className="space-y-2 max-h-40 overflow-y-auto">
+                <Title>Historique des mouvements</Title>
+              </Inline>
+              <Stack gap={2} className="max-h-40 overflow-y-auto">
                 {item.movementHistory.slice().reverse().map((movement, idx) => (
-                  <div key={idx} className="py-4 border-b border-gray-100 text-sm">
-                    <div className="flex items-center justify-between">
-                      <span className="text-gray-600">
+                  <Card key={idx} bordered className="p-3">
+                    <Flex justify="between">
+                      <Badge variant="default">
                         {movement.fromRoom} - {movement.toRoom}
-                      </span>
-                      <span className="text-xs text-gray-400">
+                      </Badge>
+                      <Badge variant="default" size="sm">
                         {new Date(movement.date).toLocaleDateString('fr-FR')}
-                      </span>
-                    </div>
+                      </Badge>
+                    </Flex>
                     {movement.reason && (
-                      <p className="text-xs text-gray-500 mt-1">{movement.reason}</p>
+                      <Badge variant="default" size="sm" className="mt-1">
+                        {movement.reason}
+                      </Badge>
                     )}
-                  </div>
+                  </Card>
                 ))}
-              </div>
-            </div>
-          )}
-
-          <div className="flex gap-3 pt-2">
-            <button className="text-sm text-primary-600 hover:text-primary-700 flex-1 flex items-center justify-center gap-2">
-              <QrCode size={14} strokeWidth={1.5} />
-              Generer QR Code
-            </button>
-            <button
-              onClick={onClose}
-              className="text-sm text-primary-600 hover:text-primary-700 px-6"
-            >
-              Fermer
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+              </Stack>
+            </Stack>
+          </>
+        )}
+      </Stack>
+    </Modal>
   );
 }
 
@@ -485,137 +472,135 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-lg">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900">
-              {editItem ? 'Modifier l equipement' : 'Nouvel equipement'}
-            </h2>
-            <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700">
-              <X size={14} strokeWidth={1.5} className="text-gray-500" />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-6">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={editItem ? 'Modifier l equipement' : 'Nouvel equipement'}
+      size="lg"
+      footer={
+        <ActionBar>
+          <Button variant="secondary" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button
+            variant="primary-solid"
+            onClick={handleSubmit}
+            loading={isSubmitting}
+          >
+            {editItem ? 'Enregistrer' : 'Ajouter'}
+          </Button>
+        </ActionBar>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={6}>
           {/* Informations de base */}
-          <div className="space-y-4">
-            <h3 className="font-medium text-gray-900 text-sm">Informations de base</h3>
+          <Stack gap={4}>
+            <Title>Informations de base</Title>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Nom de l equipement *</label>
-              <input
+            <FormField label="Nom de l equipement" required>
+              <Input
                 type="text"
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="Ex: MacBook Pro 14"
-                className="input w-full"
               />
-            </div>
+            </FormField>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Categorie *</label>
-                <select
+            <ContentGrid columns={2}>
+              <FormField label="Categorie" required>
+                <Select
+                  fullWidth
                   required
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="input w-full"
                 >
                   {CATEGORIES.map(c => (
                     <option key={c.id} value={c.id}>{c.label}</option>
                   ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Statut *</label>
-                <select
+                </Select>
+              </FormField>
+              <FormField label="Statut" required>
+                <Select
+                  fullWidth
                   required
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  className="input w-full"
                 >
                   {Object.entries(STATUS_CONFIG).map(([key, val]) => (
                     <option key={key} value={key}>{val.label}</option>
                   ))}
-                </select>
-              </div>
-            </div>
+                </Select>
+              </FormField>
+            </ContentGrid>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Condition</label>
-                <select
+            <ContentGrid columns={2}>
+              <FormField label="Condition">
+                <Select
+                  fullWidth
                   value={formData.condition}
                   onChange={(e) => setFormData({ ...formData, condition: e.target.value })}
-                  className="input w-full"
                 >
                   {Object.entries(CONDITION_CONFIG).map(([key, val]) => (
                     <option key={key} value={key}>{val.label}</option>
                   ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Quantite</label>
-                <input
+                </Select>
+              </FormField>
+              <FormField label="Quantite">
+                <Input
                   type="number"
                   min="1"
                   value={formData.quantity}
                   onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-                  className="input w-full"
                 />
-              </div>
-            </div>
-          </div>
+              </FormField>
+            </ContentGrid>
+          </Stack>
+
+          <Divider />
 
           {/* Marque et modele */}
-          <div className="space-y-4">
-            <h3 className="font-medium text-gray-900 text-sm">Marque et modele</h3>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Marque</label>
-                <input
+          <Stack gap={4}>
+            <Title>Marque et modele</Title>
+            <ContentGrid columns={3}>
+              <FormField label="Marque">
+                <Input
                   type="text"
                   value={formData.brand}
                   onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
                   placeholder="Ex: Apple"
-                  className="input w-full"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Modele</label>
-                <input
+              </FormField>
+              <FormField label="Modele">
+                <Input
                   type="text"
                   value={formData.model}
                   onChange={(e) => setFormData({ ...formData, model: e.target.value })}
                   placeholder="Ex: Pro 14"
-                  className="input w-full"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">N de serie</label>
-                <input
+              </FormField>
+              <FormField label="N de serie">
+                <Input
                   type="text"
                   value={formData.serialNumber}
                   onChange={(e) => setFormData({ ...formData, serialNumber: e.target.value })}
                   placeholder="Ex: SN-2023-001"
-                  className="input w-full"
                 />
-              </div>
-            </div>
-          </div>
+              </FormField>
+            </ContentGrid>
+          </Stack>
+
+          <Divider />
 
           {/* Localisation */}
-          <div className="space-y-4">
-            <h3 className="font-medium text-gray-900 text-sm">Localisation</h3>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Salle</label>
-              <select
+          <Stack gap={4}>
+            <Title>Localisation</Title>
+            <FormField label="Salle">
+              <Select
+                fullWidth
                 value={formData.roomId || ''}
                 onChange={(e) => handleRoomChange(e.target.value)}
-                className="input w-full"
               >
                 <option value="">Non assigne (stockage)</option>
                 {rooms.map(room => (
@@ -623,99 +608,69 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
                     {room.name} ({room.code}) - {room.building}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </FormField>
 
-            <div className="flex items-center gap-6">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={formData.isFixedEquipment}
-                  onChange={(e) => setFormData({ ...formData, isFixedEquipment: e.target.checked })}
-                  className="w-4 h-4 text-primary-500 rounded-lg bg-gray-100"
-                />
-                <span className="text-sm text-gray-700">Equipement fixe (installe dans la salle)</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={formData.isReservable}
-                  onChange={(e) => setFormData({ ...formData, isReservable: e.target.checked })}
-                  className="w-4 h-4 text-primary-500 rounded-lg bg-gray-100"
-                />
-                <span className="text-sm text-gray-700">Reservable</span>
-              </label>
-            </div>
-          </div>
+            <Inline gap={6}>
+              <Checkbox
+                label="Equipement fixe (installe dans la salle)"
+                checked={formData.isFixedEquipment}
+                onChange={(e) => setFormData({ ...formData, isFixedEquipment: e.target.checked })}
+              />
+              <Checkbox
+                label="Reservable"
+                checked={formData.isReservable}
+                onChange={(e) => setFormData({ ...formData, isReservable: e.target.checked })}
+              />
+            </Inline>
+          </Stack>
+
+          <Divider />
 
           {/* Informations d achat */}
-          <div className="space-y-4">
-            <h3 className="font-medium text-gray-900 text-sm">Informations d achat</h3>
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date d achat</label>
-                <input
+          <Stack gap={4}>
+            <Title>Informations d achat</Title>
+            <ContentGrid columns={3}>
+              <FormField label="Date d achat">
+                <Input
                   type="date"
                   value={formData.purchaseDate}
                   onChange={(e) => setFormData({ ...formData, purchaseDate: e.target.value })}
-                  className="input w-full"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Prix (FCFA)</label>
-                <input
+              </FormField>
+              <FormField label="Prix (FCFA)">
+                <Input
                   type="number"
                   value={formData.purchasePrice}
                   onChange={(e) => setFormData({ ...formData, purchasePrice: e.target.value })}
                   placeholder="0"
-                  className="input w-full"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Fournisseur</label>
-                <input
+              </FormField>
+              <FormField label="Fournisseur">
+                <Input
                   type="text"
                   value={formData.supplier}
                   onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
                   placeholder="Ex: Tech CI"
-                  className="input w-full"
                 />
-              </div>
-            </div>
-          </div>
+              </FormField>
+            </ContentGrid>
+          </Stack>
+
+          <Divider />
 
           {/* Notes */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
-            <textarea
+          <FormField label="Notes">
+            <Textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               rows={2}
               placeholder="Informations supplementaires..."
-              className="input w-full"
             />
-          </div>
-
-          <div className="flex gap-3 pt-2">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="text-sm text-primary-600 hover:text-primary-700 flex-1 flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {isSubmitting && <LoadingSpinner size="sm" />}
-              {editItem ? 'Enregistrer' : 'Ajouter'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-primary-600 hover:text-primary-700 px-6"
-            >
-              Annuler
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          </FormField>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
@@ -826,10 +781,14 @@ export default function Inventory() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <LoadingSpinner size="md" />
-        <span className="ml-3 text-gray-600">Chargement de l inventaire...</span>
-      </div>
+      <Page>
+        <Center className="h-64">
+          <Inline gap={3}>
+            <LoadingSpinner size="md" />
+            <span className="text-gray-600">Chargement de l inventaire...</span>
+          </Inline>
+        </Center>
+      </Page>
     );
   }
 
@@ -845,32 +804,31 @@ export default function Inventory() {
   ];
 
   return (
-    <div className="space-y-6">
+    <Page>
       {/* Page Header */}
       <PageHeader
         title="Inventaire"
         subtitle="Gestion des equipements et actifs"
         actions={
-          <>
-            <button
+          <Inline gap={2}>
+            <Button
+              icon={RefreshCw}
+              variant="secondary"
               onClick={() => fetchData(true)}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
             >
-              <RefreshCw size={14} strokeWidth={1.5} />
               Actualiser
-            </button>
-            <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2">
-              <Download size={14} strokeWidth={1.5} />
+            </Button>
+            <Button icon={Download} variant="secondary">
               Exporter
-            </button>
-            <button
+            </Button>
+            <Button
+              icon={Plus}
+              variant="primary-solid"
               onClick={() => { setEditItem(null); setShowAddModal(true); }}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
             >
-              <Plus size={14} strokeWidth={1.5} />
               Ajouter
-            </button>
-          </>
+            </Button>
+          </Inline>
         }
       />
 
@@ -925,19 +883,19 @@ export default function Inventory() {
       </FilterBar>
 
       {/* Inventory Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {filteredInventory.map(item => (
-          <InventoryCard
-            key={item._id}
-            item={item}
-            onView={setSelectedItem}
-            onEdit={(item) => { setEditItem(item); setShowAddModal(true); }}
-            onDelete={handleDelete}
-          />
-        ))}
-      </div>
-
-      {filteredInventory.length === 0 && (
+      {filteredInventory.length > 0 ? (
+        <Grid columns={4} gap={4}>
+          {filteredInventory.map(item => (
+            <InventoryCard
+              key={item._id}
+              item={item}
+              onView={setSelectedItem}
+              onEdit={(item) => { setEditItem(item); setShowAddModal(true); }}
+              onDelete={handleDelete}
+            />
+          ))}
+        </Grid>
+      ) : (
         <EmptyState
           icon={Package}
           title="Aucun equipement trouve"
@@ -972,6 +930,6 @@ export default function Inventory() {
           onSave={handleSave}
         />
       )}
-    </div>
+    </Page>
   );
 }

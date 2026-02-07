@@ -1,25 +1,50 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Search, Download, Eye, Check,
+  Download, Eye, Check,
   ChevronRight, BookOpen, Users, Award, TrendingUp,
   BarChart3, AlertTriangle
 } from 'lucide-react';
 import { useApiStore } from '../store/apiStore';
-import { useAppStore } from '../store/appStore';
 import {
-  LoadingSpinner,
-  Modal,
-  Button,
-  SearchInput,
-  Select,
-  Table,
-  TableHead,
-  TableBody,
-  TableRow,
-  TableHeader,
-  TableCell,
+  Page,
+  PageHeader,
+  StatsGrid,
   StatCard,
-  Badge
+  FilterBar,
+  FilterSelect,
+  DataTable,
+  DataList,
+  Grid,
+  Card,
+  CardHeader,
+  CardContent,
+  CardFooter,
+  Modal,
+  Stack,
+  Flex,
+  Inline,
+  ContentGrid,
+  LabelValue,
+  ActionBar,
+  Button,
+  Badge,
+  Tabs,
+  Tab,
+  TabList,
+  TabItem,
+  EmptyState,
+  LoadingState,
+  Avatar,
+  Divider,
+  Center,
+  Muted,
+  Title,
+  SearchField,
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong
 } from '../components/ui';
 
 function GradeBadge({ grade, type = 'numeric' }) {
@@ -45,43 +70,46 @@ function GradeBadge({ grade, type = 'numeric' }) {
   return <Badge variant={variant}>{numGrade.toFixed(1)}</Badge>;
 }
 
-function ModuleCard({ module, grades, students, onClick }) {
+function ModuleCard({ module, grades, onClick }) {
   const moduleGrades = grades.filter(g => g.moduleId === (module._id || module.id));
   const avgGrade = moduleGrades.length > 0
     ? moduleGrades.reduce((sum, g) => sum + (g.percentage || g.grade), 0) / moduleGrades.length
     : null;
 
   return (
-    <div
-      onClick={() => onClick(module)}
-      className="border border-gray-100 rounded-lg p-4 hover:border-gray-200 transition-all cursor-pointer"
-    >
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <BookOpen size={14} strokeWidth={1.5} className="text-primary-600" />
-          <div>
-            <h3 className="text-sm font-medium text-gray-900">{module.name}</h3>
-            <p className="text-xs text-gray-400">{module.code}</p>
-          </div>
-        </div>
-        <Badge variant="info">{module.credits} ECTS</Badge>
-      </div>
+    <Card bordered hover onClick={() => onClick(module)}>
+      <CardHeader>
+        <Flex justify="between" align="start">
+          <Inline gap={3}>
+            <BookOpen size={14} strokeWidth={1.5} className="text-primary-600" />
+            <Stack gap={0}>
+              <Title>{module.name}</Title>
+              <Muted>{module.code}</Muted>
+            </Stack>
+          </Inline>
+          <Badge variant="info">{module.credits} ECTS</Badge>
+        </Flex>
+      </CardHeader>
 
-      <p className="text-xs text-gray-500 mb-3 line-clamp-2">{module.description}</p>
+      <CardContent>
+        <Muted className="line-clamp-2">{module.description}</Muted>
+      </CardContent>
 
-      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-        <div className="flex items-center gap-1.5 text-xs text-gray-400">
-          <Users size={14} strokeWidth={1.5} />
-          {moduleGrades.length} note(s)
-        </div>
-        {avgGrade && (
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-400">Moyenne:</span>
-            <GradeBadge grade={avgGrade} />
-          </div>
-        )}
-      </div>
-    </div>
+      <CardFooter>
+        <Flex justify="between" className="w-full">
+          <Inline gap={1}>
+            <Users size={14} strokeWidth={1.5} className="text-gray-400" />
+            <Muted>{moduleGrades.length} note(s)</Muted>
+          </Inline>
+          {avgGrade && (
+            <Inline gap={2}>
+              <Muted>Moyenne:</Muted>
+              <GradeBadge grade={avgGrade} />
+            </Inline>
+          )}
+        </Flex>
+      </CardFooter>
+    </Card>
   );
 }
 
@@ -203,6 +231,7 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
       max: Math.max(...values).toFixed(1),
       passed: values.filter(v => v >= 10).length,
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gradeEntries, students]);
 
   const hasGradingScale = module.gradingScale && module.gradingScale.length > 0;
@@ -210,48 +239,71 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
   // Student detail view for grading scale
   if (selectedStudent && hasGradingScale) {
     return (
-      <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-        <div className="bg-white border border-gray-100 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
-          <div className="px-5 py-4 border-b border-gray-100">
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => setSelectedStudent(null)}
-                className="text-sm text-primary-600 hover:text-primary-700"
-              >
-                Retour
-              </button>
-              <button
-                onClick={onClose}
-                className="p-1 text-gray-400 hover:text-gray-600"
-              >
-                <span className="sr-only">Fermer</span>
-                &times;
-              </button>
-            </div>
-            <div className="flex items-center gap-3 mt-3">
-              <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 text-sm font-medium">
-                {selectedStudent.firstName[0]}{selectedStudent.lastName[0]}
-              </div>
-              <div>
-                <h2 className="text-base font-medium text-gray-900">
-                  {selectedStudent.firstName} {selectedStudent.lastName}
-                </h2>
-                <p className="text-xs text-gray-400">{module.name} - {module.code}</p>
-              </div>
-            </div>
-          </div>
+      <Modal
+        isOpen={true}
+        onClose={onClose}
+        title={`${selectedStudent.firstName} ${selectedStudent.lastName}`}
+        subtitle={`${module.name} - ${module.code}`}
+        size="lg"
+        footer={
+          <ActionBar align="between" className="w-full">
+            <Button variant="secondary" onClick={() => setSelectedStudent(null)}>
+              Retour a la liste
+            </Button>
+            <Button
+              variant="primary-solid"
+              icon={Check}
+              onClick={() => {
+                const finalGrade = calculateFinalGrade(selectedStudent.id);
+                if (finalGrade) {
+                  const numGrade = parseFloat(finalGrade);
+                  const gradeToSave = {
+                    studentId: selectedStudent.id,
+                    moduleId: module.id,
+                    grade: numGrade,
+                    breakdown: gradeEntries[selectedStudent.id].breakdown,
+                    letterGrade: numGrade >= 16 ? 'A' : numGrade >= 14 ? 'B' : numGrade >= 12 ? 'C' : numGrade >= 10 ? 'D' : 'F',
+                    status: 'validated',
+                    date: new Date().toISOString().split('T')[0],
+                  };
+                  onSave([gradeToSave]);
+                  setSelectedStudent(null);
+                }
+              }}
+              disabled={!calculateFinalGrade(selectedStudent.id)}
+            >
+              Enregistrer cette note
+            </Button>
+          </ActionBar>
+        }
+      >
+        <Stack gap={3}>
+          <Flex gap={3} align="center">
+            <Avatar
+              firstName={selectedStudent.firstName}
+              lastName={selectedStudent.lastName}
+              size="lg"
+              shape="square"
+            />
+            <Stack gap={0}>
+              <Title>{selectedStudent.firstName} {selectedStudent.lastName}</Title>
+              <Muted>{module.name} - {module.code}</Muted>
+            </Stack>
+          </Flex>
 
-          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+          <Divider />
+
+          <Stack gap={3}>
             {module.gradingScale.map((item, index) => (
-              <div key={index} className="border border-gray-100 rounded-lg p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">{item.name}</p>
-                    <p className="text-xs text-gray-400 capitalize">{item.type}</p>
-                  </div>
+              <Card key={index} bordered>
+                <Flex justify="between" align="start" className="mb-3">
+                  <Stack gap={0}>
+                    <Title>{item.name}</Title>
+                    <Muted className="capitalize">{item.type}</Muted>
+                  </Stack>
                   <Badge variant="info">{item.weight}%</Badge>
-                </div>
-                <div className="flex items-center gap-3">
+                </Flex>
+                <Flex gap={3} align="center">
                   <input
                     type="number"
                     min="0"
@@ -262,300 +314,281 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
                     className="flex-1 px-3 py-2 text-sm bg-gray-50 rounded-lg text-center font-medium focus:bg-gray-100 focus:outline-none"
                     placeholder="--"
                   />
-                  <span className="text-xs text-gray-400">/20</span>
+                  <Muted>/20</Muted>
                   {gradeEntries[selectedStudent.id]?.breakdown[item.name] && (
                     <GradeBadge grade={gradeEntries[selectedStudent.id].breakdown[item.name]} />
                   )}
-                </div>
-              </div>
+                </Flex>
+              </Card>
             ))}
-          </div>
+          </Stack>
 
-          <div className="px-5 py-4 border-t border-gray-100 space-y-4">
-            <div className="border border-gray-100 rounded-lg p-4 flex items-center justify-between">
-              <span className="text-sm font-medium text-gray-900">Note finale calculee</span>
-              <div className="flex items-center gap-3">
+          <Divider />
+
+          <Card bordered>
+            <Flex justify="between" align="center">
+              <Title>Note finale calculee</Title>
+              <Inline gap={3}>
                 {calculateFinalGrade(selectedStudent.id) ? (
                   <>
-                    <span className="text-2xl font-semibold text-gray-900">
+                    <Strong className="text-2xl">
                       {calculateFinalGrade(selectedStudent.id)}
-                    </span>
-                    <span className="text-xs text-gray-400">/20</span>
+                    </Strong>
+                    <Muted>/20</Muted>
                     <GradeBadge grade={calculateFinalGrade(selectedStudent.id)} />
                   </>
                 ) : (
-                  <span className="text-xs text-gray-400">Aucune note saisie</span>
+                  <Muted>Aucune note saisie</Muted>
                 )}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <Button variant="secondary" onClick={() => setSelectedStudent(null)}>
-                Retour a la liste
-              </Button>
-              <Button
-                variant="primary-solid"
-                icon={Check}
-                onClick={() => {
-                  const finalGrade = calculateFinalGrade(selectedStudent.id);
-                  if (finalGrade) {
-                    const numGrade = parseFloat(finalGrade);
-                    const gradeToSave = {
-                      studentId: selectedStudent.id,
-                      moduleId: module.id,
-                      grade: numGrade,
-                      breakdown: gradeEntries[selectedStudent.id].breakdown,
-                      letterGrade: numGrade >= 16 ? 'A' : numGrade >= 14 ? 'B' : numGrade >= 12 ? 'C' : numGrade >= 10 ? 'D' : 'F',
-                      status: 'validated',
-                      date: new Date().toISOString().split('T')[0],
-                    };
-                    onSave([gradeToSave]);
-                    setSelectedStudent(null);
-                  }
-                }}
-                disabled={!calculateFinalGrade(selectedStudent.id)}
-              >
-                Enregistrer cette note
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
+              </Inline>
+            </Flex>
+          </Card>
+        </Stack>
+      </Modal>
     );
   }
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <BookOpen size={14} strokeWidth={1.5} className="text-primary-600" />
-              <div>
-                <h2 className="text-base font-medium text-gray-900">{module.name}</h2>
-                <p className="text-xs text-gray-400">{module.code} - {module.credits} credits ECTS</p>
-              </div>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-1 text-gray-400 hover:text-gray-600"
-            >
-              <span className="sr-only">Fermer</span>
-              &times;
-            </button>
-          </div>
-
-          {stats && (
-            <div className="flex items-center gap-6 py-3 border-t border-gray-100">
-              <StatCard icon={BarChart3} label="NOTES" value={stats.count} color="gray" />
-              <StatCard icon={TrendingUp} label="MOYENNE" value={stats.avg} color="blue" />
-              <StatCard label="MIN" value={stats.min} color="red" />
-              <StatCard label="MAX" value={stats.max} color="green" />
-              <StatCard icon={Check} label="VALIDES" value={stats.passed} color="green" />
-            </div>
-          )}
-
-          {hasGradingScale && (
-            <div className="border border-gray-100 rounded-lg p-3 mt-4">
-              <p className="text-xs text-gray-400 uppercase tracking-wide mb-2">
-                Bareme de notation
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {module.gradingScale.map((item, i) => (
-                  <span key={i} className="text-xs text-gray-600">
-                    {item.name} ({item.weight}%)
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="mt-4">
-            <SearchInput
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Rechercher un etudiant..."
-              className="max-w-xs"
-            />
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4">
-          {hasGradingScale ? (
-            <div className="space-y-2">
-              {filteredStudents.map(student => {
-                const finalGrade = calculateFinalGrade(student.id);
-                return (
-                  <div
-                    key={student.id}
-                    onClick={() => setSelectedStudent(student)}
-                    className="flex items-center gap-4 p-3 border border-gray-100 rounded-lg hover:border-gray-200 cursor-pointer transition-colors"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 text-xs font-medium">
-                      {student.firstName[0]}{student.lastName[0]}
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-                      <p className="text-xs text-gray-400">{student.matricule}</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      {finalGrade ? (
-                        <>
-                          <span className="text-sm font-semibold text-gray-900">{finalGrade}</span>
-                          <span className="text-xs text-gray-400">/20</span>
-                          <GradeBadge grade={finalGrade} />
-                        </>
-                      ) : (
-                        <span className="text-xs text-gray-400">Non note</span>
-                      )}
-                      <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {filteredStudents.map(student => (
-                <div key={student.id} className="flex items-center gap-4 p-3 border border-gray-100 rounded-lg">
-                  <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 text-xs font-medium">
-                    {student.firstName[0]}{student.lastName[0]}
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-                    <p className="text-xs text-gray-400">{student.matricule}</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="number"
-                      min="0"
-                      max="20"
-                      step="0.5"
-                      value={gradeEntries[student.id]?.final || ''}
-                      onChange={(e) => handleLegacyGradeChange(student.id, e.target.value)}
-                      className="w-20 px-3 py-2 text-sm bg-gray-50 rounded-lg text-center font-medium focus:bg-gray-100 focus:outline-none"
-                      placeholder="--"
-                    />
-                    <span className="text-xs text-gray-400">/20</span>
-                    {gradeEntries[student.id]?.final && (
-                      <GradeBadge grade={gradeEntries[student.id].final} />
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-between">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={module.name}
+      subtitle={`${module.code} - ${module.credits} credits ECTS`}
+      size="full"
+      footer={
+        <ActionBar align="between" className="w-full">
           <Button variant="secondary" onClick={onClose}>
             Annuler
           </Button>
           <Button variant="primary-solid" icon={Check} onClick={handleSave}>
             Publier les notes
           </Button>
-        </div>
-      </div>
-    </div>
+        </ActionBar>
+      }
+    >
+      <Stack gap={4}>
+        {stats && (
+          <Flex gap={6} align="center" className="py-3 border-b border-gray-100">
+            <StatCard icon={BarChart3} label="NOTES" value={stats.count} color="gray" />
+            <StatCard icon={TrendingUp} label="MOYENNE" value={stats.avg} color="blue" />
+            <StatCard label="MIN" value={stats.min} color="red" />
+            <StatCard label="MAX" value={stats.max} color="green" />
+            <StatCard icon={Check} label="VALIDES" value={stats.passed} color="green" />
+          </Flex>
+        )}
+
+        {hasGradingScale && (
+          <Card bordered className="p-3">
+            <Muted className="uppercase tracking-wide mb-2 block">Bareme de notation</Muted>
+            <Flex wrap gap={2}>
+              {module.gradingScale.map((item, i) => (
+                <Muted key={i}>{item.name} ({item.weight}%)</Muted>
+              ))}
+            </Flex>
+          </Card>
+        )}
+
+        <SearchField
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Rechercher un etudiant..."
+          className="max-w-xs"
+        />
+
+        {hasGradingScale ? (
+          <DataList
+            data={filteredStudents}
+            pageSize={20}
+            emptyMessage="Aucun etudiant"
+            emptyIcon={Users}
+            renderItem={(student) => {
+              const finalGrade = calculateFinalGrade(student.id);
+              return (
+                <Flex
+                  key={student.id}
+                  gap={4}
+                  className="p-3 hover:bg-gray-50 cursor-pointer transition-colors"
+                  onClick={() => setSelectedStudent(student)}
+                >
+                  <Avatar
+                    firstName={student.firstName}
+                    lastName={student.lastName}
+                    size="sm"
+                    shape="square"
+                  />
+                  <Stack gap={0} className="flex-1">
+                    <Title>{student.firstName} {student.lastName}</Title>
+                    <Muted>{student.matricule}</Muted>
+                  </Stack>
+                  <Inline gap={3}>
+                    {finalGrade ? (
+                      <>
+                        <Text variant="value">{finalGrade}</Text>
+                        <Muted>/20</Muted>
+                        <GradeBadge grade={finalGrade} />
+                      </>
+                    ) : (
+                      <Muted>Non note</Muted>
+                    )}
+                    <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
+                  </Inline>
+                </Flex>
+              );
+            }}
+          />
+        ) : (
+          <DataList
+            data={filteredStudents}
+            pageSize={20}
+            emptyMessage="Aucun etudiant"
+            emptyIcon={Users}
+            renderItem={(student) => (
+              <Flex key={student.id} gap={4} className="p-3">
+                <Avatar
+                  firstName={student.firstName}
+                  lastName={student.lastName}
+                  size="sm"
+                  shape="square"
+                />
+                <Stack gap={0} className="flex-1">
+                  <Title>{student.firstName} {student.lastName}</Title>
+                  <Muted>{student.matricule}</Muted>
+                </Stack>
+                <Inline gap={3}>
+                  <input
+                    type="number"
+                    min="0"
+                    max="20"
+                    step="0.5"
+                    value={gradeEntries[student.id]?.final || ''}
+                    onChange={(e) => handleLegacyGradeChange(student.id, e.target.value)}
+                    className="w-20 px-3 py-2 text-sm bg-gray-50 rounded-lg text-center font-medium focus:bg-gray-100 focus:outline-none"
+                    placeholder="--"
+                  />
+                  <Muted>/20</Muted>
+                  {gradeEntries[student.id]?.final && (
+                    <GradeBadge grade={gradeEntries[student.id].final} />
+                  )}
+                </Inline>
+              </Flex>
+            )}
+          />
+        )}
+      </Stack>
+    </Modal>
   );
 }
 
 function StudentGradesView({ student, grades, modules, onClose }) {
   const studentGrades = grades.filter(g => g.studentId === student.id);
 
+  const columns = [
+    {
+      key: 'module',
+      label: 'Module',
+      render: (_, grade) => {
+        const module = modules.find(m => m.id === grade.moduleId);
+        return (
+          <Stack gap={0}>
+            <Title>{module?.name || 'Module inconnu'}</Title>
+            <Muted>{module?.code}</Muted>
+          </Stack>
+        );
+      }
+    },
+    {
+      key: 'credits',
+      label: 'Credits',
+      align: 'center',
+      render: (_, grade) => {
+        const module = modules.find(m => m.id === grade.moduleId);
+        return module?.credits || '-';
+      }
+    },
+    {
+      key: 'grade',
+      label: 'Note',
+      align: 'center',
+      render: (_, grade) => <GradeBadge grade={grade.grade} />
+    },
+    {
+      key: 'letterGrade',
+      label: 'Lettre',
+      align: 'center',
+      render: (_, grade) => <GradeBadge grade={grade.letterGrade} type="letter" />
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      align: 'center',
+      render: (_, grade) => (
+        <Badge variant={grade.grade >= 10 ? 'success' : 'error'} dot>
+          {grade.grade >= 10 ? 'Valide' : 'Non valide'}
+        </Badge>
+      )
+    }
+  ];
+
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 text-sm font-medium">
-                {student.firstName[0]}{student.lastName[0]}
-              </div>
-              <div>
-                <h2 className="text-base font-medium text-gray-900">{student.firstName} {student.lastName}</h2>
-                <p className="text-xs text-gray-400">{student.matricule} - {student.promoName}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                <p className="text-xl font-semibold text-gray-900">{student.gpa.toFixed(2)}</p>
-                <p className="text-xs text-gray-400 uppercase tracking-wide">GPA</p>
-              </div>
-              <button
-                onClick={onClose}
-                className="p-1 text-gray-400 hover:text-gray-600"
-              >
-                <span className="sr-only">Fermer</span>
-                &times;
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-6 pt-4 mt-4 border-t border-gray-100">
-            <StatCard icon={BookOpen} label="MODULES" value={studentGrades.length} color="blue" />
-            <StatCard icon={Award} label="CREDITS" value={student.credits} color="green" />
-            <StatCard icon={Check} label="VALIDES" value={studentGrades.filter(g => g.grade >= 10).length} color="green" />
-            <StatCard icon={TrendingUp} label="PROGRESSION" value={`${Math.round((student.credits / student.totalCredits) * 100)}%`} color="purple" />
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4">
-          <div className="border border-gray-100 rounded-lg overflow-hidden">
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableHeader>Module</TableHeader>
-                  <TableHeader align="center">Credits</TableHeader>
-                  <TableHeader align="center">Note</TableHeader>
-                  <TableHeader align="center">Lettre</TableHeader>
-                  <TableHeader align="center">Statut</TableHeader>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {studentGrades.map(grade => {
-                  const module = modules.find(m => m.id === grade.moduleId);
-                  return (
-                    <TableRow key={grade.id}>
-                      <TableCell>
-                        <p className="text-sm font-medium text-gray-900">{module?.name || 'Module inconnu'}</p>
-                        <p className="text-xs text-gray-400">{module?.code}</p>
-                      </TableCell>
-                      <TableCell align="center">{module?.credits || '-'}</TableCell>
-                      <TableCell align="center">
-                        <GradeBadge grade={grade.grade} />
-                      </TableCell>
-                      <TableCell align="center">
-                        <GradeBadge grade={grade.letterGrade} type="letter" />
-                      </TableCell>
-                      <TableCell align="center">
-                        <Badge variant={grade.grade >= 10 ? 'success' : 'error'} dot>
-                          {grade.grade >= 10 ? 'Valide' : 'Non valide'}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-            {studentGrades.length === 0 && (
-              <div className="p-8 text-center text-xs text-gray-400">
-                Aucune note enregistree
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-between">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={`${student.firstName} ${student.lastName}`}
+      subtitle={`${student.matricule} - ${student.promoName}`}
+      size="lg"
+      footer={
+        <ActionBar align="between" className="w-full">
           <Button variant="secondary" onClick={onClose}>
             Fermer
           </Button>
           <Button variant="primary-solid" icon={Download}>
             Exporter releve
           </Button>
-        </div>
-      </div>
-    </div>
+        </ActionBar>
+      }
+    >
+      <Stack gap={4}>
+        <Flex gap={3} align="center">
+          <Avatar
+            firstName={student.firstName}
+            lastName={student.lastName}
+            size="lg"
+            shape="square"
+          />
+          <Stack gap={0} className="flex-1">
+            <Title>{student.firstName} {student.lastName}</Title>
+            <Muted>{student.matricule} - {student.promoName}</Muted>
+          </Stack>
+          <Stack gap={0} className="text-right">
+            <Strong className="text-xl">{student.gpa.toFixed(2)}</Strong>
+            <Muted className="uppercase tracking-wide">GPA</Muted>
+          </Stack>
+        </Flex>
+
+        <StatsGrid columns={4}>
+          <StatCard icon={BookOpen} label="MODULES" value={studentGrades.length} color="blue" />
+          <StatCard icon={Award} label="CREDITS" value={student.credits} color="green" />
+          <StatCard icon={Check} label="VALIDES" value={studentGrades.filter(g => g.grade >= 10).length} color="green" />
+          <StatCard icon={TrendingUp} label="PROGRESSION" value={`${Math.round((student.credits / student.totalCredits) * 100)}%`} color="purple" />
+        </StatsGrid>
+
+        {studentGrades.length > 0 ? (
+          <DataTable
+            columns={columns}
+            data={studentGrades}
+            pageSize={10}
+            emptyMessage="Aucune note enregistree"
+            emptyIcon={BookOpen}
+          />
+        ) : (
+          <EmptyState
+            icon={BookOpen}
+            title="Aucune note enregistree"
+            description="Cet etudiant n'a pas encore de notes."
+          />
+        )}
+      </Stack>
+    </Modal>
   );
 }
 
@@ -574,8 +607,6 @@ export default function Grades() {
     addGrade: apiAddGrade,
   } = useApiStore();
 
-  const { cursus } = useAppStore();
-
   const [activeView, setActiveView] = useState('modules');
   const [selectedModule, setSelectedModule] = useState(null);
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -587,6 +618,7 @@ export default function Grades() {
     fetchModules();
     fetchGrades();
     fetchPromotions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const validGrades = useMemo(() => {
@@ -628,206 +660,234 @@ export default function Grades() {
 
   if (loading.students || loading.modules || loading.grades || loading.promotions) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <LoadingSpinner size="lg" className="mx-auto mb-4" />
-          <p className="text-xs text-gray-400">Chargement des notes...</p>
-        </div>
-      </div>
+      <Page>
+        <Center className="h-96">
+          <Stack gap={4} className="text-center">
+            <LoadingState size="lg" className="mx-auto" />
+            <Muted>Chargement des notes...</Muted>
+          </Stack>
+        </Center>
+      </Page>
     );
   }
 
   if (errors.students || errors.modules || errors.grades || errors.promotions) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500 mx-auto mb-4" />
-          <p className="text-sm font-medium text-gray-900 mb-2">Erreur de chargement</p>
-          <p className="text-xs text-gray-400 mb-4">
-            {errors.students || errors.modules || errors.grades || errors.promotions}
-          </p>
-          <Button
-            variant="primary-solid"
-            onClick={() => {
-              fetchStudents();
-              fetchModules();
-              fetchGrades();
-              fetchPromotions();
-            }}
-          >
-            Reessayer
-          </Button>
-        </div>
-      </div>
+      <Page>
+        <Center className="h-96">
+          <Stack gap={4} className="text-center">
+            <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500 mx-auto" />
+            <Title>Erreur de chargement</Title>
+            <Muted>
+              {errors.students || errors.modules || errors.grades || errors.promotions}
+            </Muted>
+            <Button
+              variant="primary-solid"
+              onClick={() => {
+                fetchStudents();
+                fetchModules();
+                fetchGrades();
+                fetchPromotions();
+              }}
+            >
+              Reessayer
+            </Button>
+          </Stack>
+        </Center>
+      </Page>
     );
   }
 
-  const views = [
-    { id: 'modules', label: 'Par Module', icon: BookOpen },
-    { id: 'students', label: 'Par Etudiant', icon: Users },
-    { id: 'rankings', label: 'Classement', icon: Award },
+  const promoOptions = [
+    { value: 'all', label: 'Toutes les promotions' },
+    ...promotions.map(p => ({ value: p._id || p.id, label: p.name }))
+  ];
+
+  const studentColumns = [
+    {
+      key: 'student',
+      label: 'Etudiant',
+      render: (_, student) => (
+        <Flex gap={3} align="center">
+          <Avatar
+            firstName={student.firstName}
+            lastName={student.lastName}
+            size="sm"
+            shape="square"
+          />
+          <Stack gap={0}>
+            <Title>{student.firstName} {student.lastName}</Title>
+            <Muted>{student.matricule}</Muted>
+          </Stack>
+        </Flex>
+      )
+    },
+    {
+      key: 'promoName',
+      label: 'Promotion',
+      render: (value) => <Text variant="body" muted>{value}</Text>
+    },
+    {
+      key: 'gpa',
+      label: 'GPA',
+      align: 'center',
+      sortable: true,
+      render: (value) => (
+        <Text variant="value" className={value >= 3.5 ? 'text-emerald-600' : value >= 2.5 ? 'text-primary-600' : 'text-red-600'}>
+          {value.toFixed(2)}
+        </Text>
+      )
+    },
+    {
+      key: 'credits',
+      label: 'Credits',
+      align: 'center',
+      render: (value, row) => <Text variant="body" muted>{value}/{row.totalCredits}</Text>
+    },
+    {
+      key: 'modulesGraded',
+      label: 'Modules notes',
+      align: 'center',
+      render: (_, row) => {
+        const studentGrades = grades.filter(g => g.studentId === row.id);
+        return <Text variant="body" muted>{studentGrades.length}</Text>;
+      }
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      align: 'right',
+      render: (_, row) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={Eye}
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedStudent(row);
+          }}
+        />
+      )
+    }
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-medium text-gray-900">Gestion des Notes</h1>
-          <p className="text-xs text-gray-400 mt-1">Saisie et consultation des resultats academiques</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 border border-gray-100 rounded-lg p-1">
-            {views.map(view => (
-              <button
-                key={view.id}
-                onClick={() => setActiveView(view.id)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg transition-all ${
-                  activeView === view.id
-                    ? 'bg-gray-900 text-white'
-                    : 'text-gray-500 hover:text-gray-900'
-                }`}
-              >
-                <view.icon size={14} strokeWidth={1.5} />
-                <span className="hidden md:inline">{view.label}</span>
-              </button>
-            ))}
-          </div>
-          <Button variant="primary-solid" icon={Download}>
-            Exporter
-          </Button>
-        </div>
-      </div>
+    <Page>
+      <PageHeader
+        title="Gestion des Notes"
+        subtitle="Saisie et consultation des resultats academiques"
+        actions={
+          <Flex gap={3} align="center">
+            <TabList value={activeView} onChange={setActiveView}>
+              <TabItem value="modules" icon={BookOpen}>
+                <Inline gap={1}>
+                  <BookOpen size={14} strokeWidth={1.5} />
+                  <Text variant="body" className="hidden md:inline">Par Module</Text>
+                </Inline>
+              </TabItem>
+              <TabItem value="students" icon={Users}>
+                <Inline gap={1}>
+                  <Users size={14} strokeWidth={1.5} />
+                  <Text variant="body" className="hidden md:inline">Par Etudiant</Text>
+                </Inline>
+              </TabItem>
+              <TabItem value="rankings" icon={Award}>
+                <Inline gap={1}>
+                  <Award size={14} strokeWidth={1.5} />
+                  <Text variant="body" className="hidden md:inline">Classement</Text>
+                </Inline>
+              </TabItem>
+            </TabList>
+            <Button variant="primary-solid" icon={Download}>
+              Exporter
+            </Button>
+          </Flex>
+        }
+      />
 
-      <div className="flex items-center gap-4">
-        <SearchInput
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Rechercher..."
-          className="w-64"
-        />
-        <Select
+      <FilterBar
+        search={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Rechercher..."
+      >
+        <FilterSelect
           value={filterPromo}
-          onChange={(e) => setFilterPromo(e.target.value)}
-          className="w-auto"
-        >
-          <option value="all">Toutes les promotions</option>
-          {promotions.map(p => (
-            <option key={p._id || p.id} value={p._id || p.id}>{p.name}</option>
-          ))}
-        </Select>
-      </div>
+          onChange={setFilterPromo}
+          options={promoOptions}
+        />
+      </FilterBar>
 
       {activeView === 'modules' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <Grid columns={3} gap={4}>
           {filteredModules.map(module => (
             <ModuleCard
               key={module._id || module.id}
               module={module}
               grades={validGrades}
-              students={filteredStudents}
               onClick={setSelectedModule}
             />
           ))}
-        </div>
+        </Grid>
       )}
 
       {activeView === 'students' && (
-        <div className="border border-gray-100 rounded-lg overflow-hidden">
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableHeader>Etudiant</TableHeader>
-                <TableHeader>Promotion</TableHeader>
-                <TableHeader align="center">GPA</TableHeader>
-                <TableHeader align="center">Credits</TableHeader>
-                <TableHeader align="center">Modules notes</TableHeader>
-                <TableHeader align="right">Actions</TableHeader>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredStudents.map(student => {
-                const studentGrades = grades.filter(g => g.studentId === student.id);
-                return (
-                  <TableRow key={student.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 text-xs font-medium">
-                          {student.firstName[0]}{student.lastName[0]}
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-                          <p className="text-xs text-gray-400">{student.matricule}</p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm text-gray-600">{student.promoName}</span>
-                    </TableCell>
-                    <TableCell align="center">
-                      <span className={`text-sm font-medium ${student.gpa >= 3.5 ? 'text-emerald-600' : student.gpa >= 2.5 ? 'text-primary-600' : 'text-red-600'}`}>
-                        {student.gpa.toFixed(2)}
-                      </span>
-                    </TableCell>
-                    <TableCell align="center">
-                      <span className="text-sm text-gray-600">{student.credits}/{student.totalCredits}</span>
-                    </TableCell>
-                    <TableCell align="center">
-                      <span className="text-sm text-gray-600">{studentGrades.length}</span>
-                    </TableCell>
-                    <TableCell align="right">
-                      <button
-                        onClick={() => setSelectedStudent(student)}
-                        className="p-1 text-gray-400 hover:text-gray-600"
-                      >
-                        <Eye size={14} strokeWidth={1.5} />
-                      </button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+        <DataTable
+          columns={studentColumns}
+          data={filteredStudents}
+          pageSize={20}
+          emptyMessage="Aucun etudiant trouve"
+          emptyIcon={Users}
+          onRowClick={setSelectedStudent}
+        />
       )}
 
       {activeView === 'rankings' && (
-        <div className="border border-gray-100 rounded-lg overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-100">
-            <h3 className="text-sm font-medium text-gray-900 flex items-center gap-2">
+        <Card bordered>
+          <CardHeader>
+            <Inline gap={2}>
               <Award size={14} strokeWidth={1.5} className="text-amber-500" />
-              Classement General
-            </h3>
-          </div>
-          <div>
-            {rankings.map((student, index) => (
-              <div key={student.id} className="flex items-center gap-4 px-5 py-3 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-medium ${
-                  index === 0 ? 'bg-amber-100 text-amber-600' :
-                  index === 1 ? 'bg-gray-100 text-gray-600' :
-                  index === 2 ? 'bg-orange-100 text-orange-600' :
-                  'bg-gray-50 text-gray-400'
-                }`}>
-                  {index + 1}
-                </div>
-                <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-600 text-sm font-medium">
-                  {student.firstName[0]}{student.lastName[0]}
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-                  <p className="text-xs text-gray-400">{student.promoName}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-lg font-semibold text-gray-900">{student.gpa.toFixed(2)}</p>
-                  <p className="text-xs text-gray-400 uppercase tracking-wide">GPA</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-medium text-gray-900">{student.credits}</p>
-                  <p className="text-xs text-gray-400 uppercase tracking-wide">credits</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+              <Title>Classement General</Title>
+            </Inline>
+          </CardHeader>
+          <CardContent>
+            <DataList
+              data={rankings}
+              pageSize={20}
+              emptyMessage="Aucun etudiant"
+              emptyIcon={Users}
+              renderItem={(student, index) => (
+                <Flex key={student.id} gap={4} className="px-2 py-3 hover:bg-gray-50 transition-colors">
+                  <Center className={`w-8 h-8 rounded-lg text-sm font-medium ${
+                    index === 0 ? 'bg-amber-100 text-amber-600' :
+                    index === 1 ? 'bg-gray-100 text-gray-600' :
+                    index === 2 ? 'bg-orange-100 text-orange-600' :
+                    'bg-gray-50 text-gray-400'
+                  }`}>
+                    {index + 1}
+                  </Center>
+                  <Avatar
+                    firstName={student.firstName}
+                    lastName={student.lastName}
+                    size="md"
+                    shape="square"
+                  />
+                  <Stack gap={0} className="flex-1">
+                    <Title>{student.firstName} {student.lastName}</Title>
+                    <Muted>{student.promoName}</Muted>
+                  </Stack>
+                  <Stack gap={0} className="text-right">
+                    <Strong className="text-lg">{student.gpa.toFixed(2)}</Strong>
+                    <Muted className="uppercase tracking-wide">GPA</Muted>
+                  </Stack>
+                  <Stack gap={0} className="text-right">
+                    <Text variant="value">{student.credits}</Text>
+                    <Muted className="uppercase tracking-wide">credits</Muted>
+                  </Stack>
+                </Flex>
+              )}
+            />
+          </CardContent>
+        </Card>
       )}
 
       {selectedModule && (
@@ -848,6 +908,6 @@ export default function Grades() {
           onClose={() => setSelectedStudent(null)}
         />
       )}
-    </div>
+    </Page>
   );
 }

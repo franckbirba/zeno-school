@@ -194,7 +194,7 @@ router.post('/send', requireRole('admin', 'director', 'pedagogy', 'staff'), asyn
       expiresAt,
       metadata,
       // sendEmail is ignored - we always use Resend for emails, not DocuSeal
-      // eslint-disable-next-line no-unused-vars
+       
       sendEmail = false,
     } = req.body;
 

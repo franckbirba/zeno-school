@@ -1,18 +1,54 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Calendar, Clock, MapPin, Users, Monitor, Plus, ChevronLeft, ChevronRight,
-  Filter, Download, Edit2, Trash2, Copy, Move, AlertCircle, CheckCircle,
-  Video, School, FileText, Award, Play, X, Save, MoreVertical, ArrowRight, UserCheck, XCircle
+  Calendar as CalendarIcon, Clock, MapPin, Users, Monitor, Plus, ChevronLeft, ChevronRight,
+  Download, Edit2, Trash2, Copy, Move, AlertCircle, CheckCircle,
+  Video, School, FileText, Award, Play, X, MoreVertical, ArrowRight, UserCheck, XCircle
 } from 'lucide-react';
 import {
-  StatCard,
-  StatsGrid,
-  LoadingSpinner,
+  Page,
   PageHeader,
   FilterBar,
   FilterSelect,
   TabList,
-  TabItem
+  TabItem,
+  StatCard,
+  StatsGrid,
+  LoadingSpinner,
+  Modal,
+  ModalFooter,
+  Card,
+  CardContent,
+  Grid,
+  Flex,
+  Stack,
+  Inline,
+  Divider,
+  ContentGrid,
+  LabelValue,
+  InfoRow,
+  ActionBar,
+  Title,
+  Muted,
+  Button,
+  IconButton,
+  FormField,
+  Input,
+  Select,
+  Textarea,
+  Badge,
+  EmptyState,
+  Alert,
+  Center,
+  Calendar,
+  CalendarHeader,
+  CalendarDay,
+  CalendarEvent,
+  WeekView,
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong
 } from '../components/ui';
 import { useAdmissionsStore } from '../store/admissionsStore';
 import apiService from '../services/apiService';
@@ -24,19 +60,19 @@ const EVENT_TYPES = {
   tp: { label: 'TP', color: 'bg-green-500', icon: Monitor },
   defense: { label: 'Soutenance', color: 'bg-red-500', icon: Award },
   exam: { label: 'Examen', color: 'bg-yellow-500', icon: FileText },
-  meeting: { label: 'Réunion', color: 'bg-indigo-500', icon: Users },
-  period: { label: 'Période', color: 'bg-cyan-500', icon: Calendar },
+  meeting: { label: 'Reunion', color: 'bg-indigo-500', icon: Users },
+  period: { label: 'Periode', color: 'bg-cyan-500', icon: CalendarIcon },
   online: { label: 'En ligne', color: 'bg-teal-500', icon: Video },
   recruitment: { label: 'Recrutement', color: 'bg-pink-500', icon: UserCheck },
   masterclass: { label: 'Masterclass', color: 'bg-violet-600', icon: Users },
   intervention: { label: 'Intervention', color: 'bg-fuchsia-500', icon: Users },
   admission_campaign: { label: 'Campagne admission', color: 'bg-rose-500', icon: UserCheck },
   admission_interview: { label: 'Entretien admission', color: 'bg-amber-500', icon: Users },
-  other: { label: 'Autre', color: 'bg-gray-500', icon: Calendar },
+  other: { label: 'Autre', color: 'bg-gray-500', icon: CalendarIcon },
 };
 
 const DELIVERY_MODES = {
-  onsite: { label: 'Présentiel', icon: School, color: 'text-blue-600' },
+  onsite: { label: 'Presentiel', icon: School, color: 'text-blue-600' },
   online: { label: 'En ligne', icon: Video, color: 'text-green-600' },
   hybrid: { label: 'Hybride', icon: Monitor, color: 'text-purple-600' },
 };
@@ -53,20 +89,22 @@ function CompactEventCard({ event, rooms, onClick }) {
   const room = event.roomId ? rooms.find(r => r.id === event.roomId) : null;
 
   return (
-    <div
+    <Card
+      hover
       onClick={() => onClick && onClick(event)}
-      className={`${eventType.color} rounded-lg p-2 mb-1 cursor-pointer hover:opacity-90 transition-all text-white text-xs group`}
-      title={`${event.title}\n${event.startTime} - ${event.endTime}\n${room?.name || 'Pas de salle'}\n${event.instructor || ''}`}
+      className={`${eventType.color} rounded-lg p-2 mb-1 text-white text-xs`}
     >
-      <div className="font-semibold truncate">{event.startTime}</div>
-      <div className="truncate opacity-90">{event.title}</div>
-      {room && (
-        <div className="flex items-center gap-1 mt-1 opacity-75">
-          <MapPin size={14} strokeWidth={1.5} />
-          <span className="truncate text-[10px]">{room.name}</span>
-        </div>
-      )}
-    </div>
+      <Stack gap={1}>
+        <Title className="text-white text-xs">{event.startTime}</Title>
+        <Muted className="text-white/90 truncate">{event.title}</Muted>
+        {room && (
+          <Inline gap={1} className="opacity-75">
+            <MapPin size={14} strokeWidth={1.5} />
+            <Muted className="text-white truncate text-[10px]">{room.name}</Muted>
+          </Inline>
+        )}
+      </Stack>
+    </Card>
   );
 }
 
@@ -83,88 +121,80 @@ function DetailedEventCard({ event, rooms, onEdit, onDelete, onDuplicate, onClic
   const duration = event.duration || 0;
 
   return (
-    <div
+    <Card
+      bordered
+      hover
       onClick={() => onClick && onClick(event)}
-      className="border border-gray-100 rounded-lg p-5 hover:border-gray-200 transition-all cursor-pointer group"
+      className="group"
     >
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3 flex-1">
-          <div className={`w-9 h-9 ${eventType.color} rounded-lg flex items-center justify-center flex-shrink-0`}>
-            <EventIcon size={14} strokeWidth={1.5} className="text-white" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h4 className="font-semibold text-gray-900 truncate">{event.title}</h4>
-            <p className="text-sm text-gray-500 truncate">{event.moduleCode}</p>
-          </div>
-        </div>
-        {!event.isAdmission && (
-          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button
-              onClick={(e) => { e.stopPropagation(); onEdit(event); }}
-              className="text-sm text-primary-600 hover:text-primary-700 px-2 py-1 transition-colors"
-              title="Modifier"
-            >
-              <Edit2 size={14} strokeWidth={1.5} />
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); onDuplicate(event); }}
-              className="text-sm text-primary-600 hover:text-primary-700 px-2 py-1 transition-colors"
-              title="Dupliquer"
-            >
-              <Copy size={14} strokeWidth={1.5} />
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); onDelete(event._id || event.id); }}
-              className="text-sm text-red-600 hover:text-red-700 px-2 py-1 transition-colors"
-              title="Supprimer"
-            >
-              <Trash2 size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        )}
-        {event.isAdmission && (
-          <div className="text-xs text-gray-500 border border-gray-100 px-2 py-1 rounded">
-            Depuis le module Admissions
-          </div>
-        )}
-      </div>
+      <CardContent>
+        <Flex justify="between" align="start" className="mb-4">
+          <Inline gap={3}>
+            <Center className={`w-9 h-9 ${eventType.color} rounded-lg flex-shrink-0`}>
+              <EventIcon size={14} strokeWidth={1.5} className="text-white" />
+            </Center>
+            <Stack gap={0}>
+              <Title>{event.title}</Title>
+              <Muted>{event.moduleCode}</Muted>
+            </Stack>
+          </Inline>
+          {!event.isAdmission && (
+            <Inline gap={1} className="opacity-0 group-hover:opacity-100 transition-opacity">
+              <IconButton
+                icon={Edit2}
+                variant="primary"
+                size="sm"
+                onClick={(e) => { e.stopPropagation(); onEdit(event); }}
+                title="Modifier"
+              />
+              <IconButton
+                icon={Copy}
+                variant="primary"
+                size="sm"
+                onClick={(e) => { e.stopPropagation(); onDuplicate(event); }}
+                title="Dupliquer"
+              />
+              <IconButton
+                icon={Trash2}
+                variant="danger"
+                size="sm"
+                onClick={(e) => { e.stopPropagation(); onDelete(event._id || event.id); }}
+                title="Supprimer"
+              />
+            </Inline>
+          )}
+          {event.isAdmission && (
+            <Badge variant="default">Depuis le module Admissions</Badge>
+          )}
+        </Flex>
 
-      <div className="space-y-2 text-sm">
-        <div className="flex items-center gap-2 text-gray-600">
-          <Clock size={14} strokeWidth={1.5} />
-          <span>{startTime} - {endTime} ({duration}h)</span>
-        </div>
-        <div className="flex items-center gap-2 text-gray-600">
-          <DeliveryIcon size={14} strokeWidth={1.5} className={deliveryMode.color} />
-          <span>{deliveryMode.label}</span>
-        </div>
-        {room && (
-          <div className="flex items-center gap-2 text-gray-600">
-            <MapPin size={14} strokeWidth={1.5} />
-            <span>{room.name} (Cap: {room.capacity})</span>
-          </div>
-        )}
-        {event.instructor && (
-          <div className="flex items-center gap-2 text-gray-600">
-            <Users size={14} strokeWidth={1.5} />
-            <span>{event.instructor}</span>
-          </div>
-        )}
-      </div>
+        <Stack gap={2}>
+          <InfoRow icon={Clock}>{startTime} - {endTime} ({duration}h)</InfoRow>
+          <InfoRow icon={DeliveryIcon} className={deliveryMode.color}>{deliveryMode.label}</InfoRow>
+          {room && (
+            <InfoRow icon={MapPin}>{room.name} (Cap: {room.capacity})</InfoRow>
+          )}
+          {event.instructor && (
+            <InfoRow icon={Users}>{event.instructor}</InfoRow>
+          )}
+        </Stack>
 
-      {event.status && (
-        <div className="mt-4 pt-4 border-t border-gray-50">
-          <span className={`text-xs px-2 py-1 rounded font-medium ${
-            event.status === 'confirmed' ? 'bg-green-500/10 text-green-600' :
-            event.status === 'tentative' ? 'bg-yellow-500/10 text-yellow-600' :
-            'bg-gray-500/10 text-gray-600'
-          }`}>
-            {event.status === 'confirmed' ? 'Confirme' :
-             event.status === 'tentative' ? 'Provisoire' : 'Brouillon'}
-          </span>
-        </div>
-      )}
-    </div>
+        {event.status && (
+          <>
+            <Divider className="my-4" />
+            <Badge
+              variant={
+                event.status === 'confirmed' ? 'success' :
+                event.status === 'tentative' ? 'warning' : 'default'
+              }
+            >
+              {event.status === 'confirmed' ? 'Confirme' :
+               event.status === 'tentative' ? 'Provisoire' : 'Brouillon'}
+            </Badge>
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -183,7 +213,7 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
       deliveryMode: 'onsite',
       roomId: '',
       pedagogoIds: [],
-      instructor: '', // Kept for backward compatibility, will be computed
+      instructor: '',
       capacity: 0,
       description: '',
       status: 'draft',
@@ -193,19 +223,12 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
 
     if (!event) return defaultData;
 
-    // Handle existing events - convert old format to new
     const pedagogoIds = event.pedagogoIds || [];
-
-    // If no pedagogoIds but has instructorId (old format), migrate it
     if (pedagogoIds.length === 0 && event.instructorId) {
       pedagogoIds.push(event.instructorId);
     }
 
-    return {
-      ...defaultData,
-      ...event,
-      pedagogoIds,
-    };
+    return { ...defaultData, ...event, pedagogoIds };
   });
 
   const [selectedPedagoToAdd, setSelectedPedagoToAdd] = useState('');
@@ -214,15 +237,8 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
   const selectedPromotion = promotions.find(p => p.id === formData.promotionId);
   const promoStudents = students.filter(s => s.promotionId === formData.promotionId);
 
-  // Get pedagogical team members assigned to this module
-  const modulePedagos = selectedModule
-    ? pedagogicalTeam.filter(p => p.moduleIds?.includes(selectedModule.id))
-    : [];
-
   const handleModuleChange = (moduleId) => {
     const module = modules.find(m => m.id === moduleId);
-
-    // Get pedagogos assigned to this module
     const assignedPedagos = module
       ? pedagogicalTeam.filter(p => p.moduleIds?.includes(module.id))
       : [];
@@ -254,24 +270,14 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    // Compute instructor field from pedagogoIds for backward compatibility
     const selectedPedagos = pedagogicalTeam.filter(p => formData.pedagogoIds.includes(p.id));
     const instructor = selectedPedagos.map(p => `${p.firstName} ${p.lastName}`).join(' & ');
-
-    onSave({
-      ...formData,
-      instructor,
-    });
+    onSave({ ...formData, instructor });
   };
 
   const addPedago = (pedagoId) => {
     if (!pedagoId || formData.pedagogoIds.includes(pedagoId)) return;
-
-    setFormData({
-      ...formData,
-      pedagogoIds: [...formData.pedagogoIds, pedagoId],
-    });
+    setFormData({ ...formData, pedagogoIds: [...formData.pedagogoIds, pedagoId] });
     setSelectedPedagoToAdd('');
   };
 
@@ -283,54 +289,37 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
   };
 
   const generateDefenseSlots = () => {
-    // Use selected pedagogos from the event instead of module pedagogos
     const eventPedagos = pedagogicalTeam.filter(p => formData.pedagogoIds.includes(p.id));
-
-    if (!formData.promotionId || eventPedagos.length === 0) {
-      console.log('Veuillez sélectionner une promotion et ajouter au moins un intervenant');
-      return;
-    }
+    if (!formData.promotionId || eventPedagos.length === 0) return;
 
     const studentsCount = promoStudents.length;
-    const pedagosCount = eventPedagos.length;
+    if (studentsCount === 0) return;
 
-    if (studentsCount === 0) {
-      console.log('Aucun étudiant dans cette promotion');
-      return;
-    }
-
-    // Get slot duration and work mode from module's defense phase configuration
     const defensePhase = selectedModule?.phases?.find(p => p.type === 'defense' || p.type === 'exam');
-    const slotDuration = defensePhase?.defenseSlotDuration || 30; // Default to 30 minutes if not configured
+    const slotDuration = defensePhase?.defenseSlotDuration || 30;
     const workMode = defensePhase?.workMode || 'individual';
     const groupSizeMin = defensePhase?.groupSizeMin || 1;
     const groupSizeMax = defensePhase?.groupSizeMax || 1;
 
-    // Calculate number of slots needed based on work mode
     let totalSlotsNeeded;
     if (workMode === 'individual') {
-      totalSlotsNeeded = studentsCount; // 1 slot per student
+      totalSlotsNeeded = studentsCount;
     } else if (workMode === 'pair') {
-      totalSlotsNeeded = Math.ceil(studentsCount / 2); // 1 slot per pair
+      totalSlotsNeeded = Math.ceil(studentsCount / 2);
     } else {
-      // For groups, use average group size
       const avgGroupSize = Math.ceil((groupSizeMin + groupSizeMax) / 2);
       totalSlotsNeeded = Math.ceil(studentsCount / avgGroupSize);
     }
 
-    // Calculate slots per pedago
-    const slotsPerPedago = Math.ceil(totalSlotsNeeded / pedagosCount);
-
+    const slotsPerPedago = Math.ceil(totalSlotsNeeded / eventPedagos.length);
     const generatedSlots = [];
     let slotIndex = 0;
 
-    // Distribute slots among pedagogos
     eventPedagos.forEach((pedago, pedagoIndex) => {
       const pedagoSlots = pedagoIndex === eventPedagos.length - 1
-        ? totalSlotsNeeded - slotIndex // Last pedago takes remaining slots
+        ? totalSlotsNeeded - slotIndex
         : Math.min(slotsPerPedago, totalSlotsNeeded - slotIndex);
 
-      // Generate time slots for this pedago
       let currentTime = new Date(`2000-01-01T${formData.startTime}`);
 
       for (let i = 0; i < pedagoSlots; i++) {
@@ -348,25 +337,14 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
           assignedPedago: `${pedago.firstName} ${pedago.lastName}`,
           pedagoId: pedago.id,
         });
-
         slotIndex++;
       }
     });
 
-    setFormData({
-      ...formData,
-      defenseSlots: generatedSlots,
-      autoGenerateSlots: true,
-    });
-
-    const workModeLabel = workMode === 'individual' ? 'individuel' :
-                          workMode === 'pair' ? 'en binôme' :
-                          `en groupe de ${groupSizeMin}-${groupSizeMax}`;
-    console.log(`${generatedSlots.length} créneaux générés pour ${studentsCount} étudiants (${workModeLabel}), répartis entre ${pedagosCount} pédago(s)`);
+    setFormData({ ...formData, defenseSlots: generatedSlots, autoGenerateSlots: true });
   };
 
   const addDefenseSlot = () => {
-    // Use first selected pedagogo as default, or empty if none
     const firstPedago = formData.pedagogoIds.length > 0
       ? pedagogicalTeam.find(p => p.id === formData.pedagogoIds[0])
       : null;
@@ -397,372 +375,313 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 rounded-t-lg">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">
-              {event ? 'Modifier l\'evenement' : 'Nouvel evenement'}
-            </h2>
-            <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700 p-1 transition-colors">
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-5">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={event ? "Modifier l'evenement" : 'Nouvel evenement'}
+      size="lg"
+      footer={
+        <ModalFooter>
+          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <Button variant="primary-solid" onClick={handleSubmit}>
+            {event ? 'Enregistrer' : "Creer l'evenement"}
+          </Button>
+        </ModalFooter>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={5}>
           {/* Type & Module */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Type d'evenement *</label>
-              <select
+          <ContentGrid columns={2}>
+            <FormField label="Type d'evenement" required>
+              <Select
+                fullWidth
                 required
                 value={formData.type}
                 onChange={(e) => setFormData({...formData, type: e.target.value})}
-                className="input w-full"
               >
                 {Object.entries(EVENT_TYPES).map(([key, val]) => (
                   <option key={key} value={key}>{val.label}</option>
                 ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Module *</label>
-              <select
+              </Select>
+            </FormField>
+            <FormField label="Module" required>
+              <Select
+                fullWidth
                 required
                 value={formData.moduleId}
                 onChange={(e) => handleModuleChange(e.target.value)}
-                className="input w-full"
               >
                 <option value="">Selectionner un module</option>
                 {modules.map(m => (
                   <option key={m.id} value={m.id}>{m.code} - {m.name}</option>
                 ))}
-              </select>
-            </div>
-          </div>
+              </Select>
+            </FormField>
+          </ContentGrid>
 
           {/* Title & Promotion */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Titre *</label>
-              <input
+          <ContentGrid columns={2}>
+            <FormField label="Titre" required>
+              <Input
                 type="text"
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({...formData, title: e.target.value})}
                 placeholder="Ex: Introduction au C"
-                className="input w-full"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Promotion *</label>
-              <select
+            </FormField>
+            <FormField label="Promotion" required>
+              <Select
+                fullWidth
                 required
                 value={formData.promotionId}
                 onChange={(e) => setFormData({...formData, promotionId: e.target.value})}
-                className="input w-full"
               >
                 <option value="">Selectionner une promotion</option>
                 {promotions.map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
-              </select>
-            </div>
-          </div>
+              </Select>
+            </FormField>
+          </ContentGrid>
 
           {/* Date & Time */}
-          <div className="grid grid-cols-4 gap-4">
-            <div className="col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
-              <input
+          <Grid columns={4} gap={4}>
+            <FormField label="Date" required className="col-span-2">
+              <Input
                 type="date"
                 required
                 value={formData.date}
                 onChange={(e) => setFormData({...formData, date: e.target.value})}
-                className="input w-full"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Debut *</label>
-              <select
+            </FormField>
+            <FormField label="Debut" required>
+              <Select
+                fullWidth
                 required
                 value={formData.startTime}
                 onChange={(e) => handleTimeChange('startTime', e.target.value)}
-                className="input w-full"
               >
                 {TIME_SLOTS.map(time => (
                   <option key={time} value={time}>{time}</option>
                 ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Fin *</label>
-              <select
+              </Select>
+            </FormField>
+            <FormField label="Fin" required>
+              <Select
+                fullWidth
                 required
                 value={formData.endTime}
                 onChange={(e) => handleTimeChange('endTime', e.target.value)}
-                className="input w-full"
               >
                 {TIME_SLOTS.map(time => (
                   <option key={time} value={time}>{time}</option>
                 ))}
-              </select>
-            </div>
-          </div>
+              </Select>
+            </FormField>
+          </Grid>
 
           {/* Delivery Mode & Room */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Mode de livraison *</label>
-              <select
+          <ContentGrid columns={2}>
+            <FormField label="Mode de livraison" required>
+              <Select
+                fullWidth
                 required
                 value={formData.deliveryMode}
                 onChange={(e) => setFormData({...formData, deliveryMode: e.target.value})}
-                className="input w-full"
               >
                 {Object.entries(DELIVERY_MODES).map(([key, val]) => (
                   <option key={key} value={key}>{val.label}</option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </FormField>
             {formData.deliveryMode !== 'online' && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Salle</label>
-                <select
+              <FormField label="Salle">
+                <Select
+                  fullWidth
                   value={formData.roomId}
                   onChange={(e) => {
                     const room = rooms.find(r => r.id === e.target.value);
-                    setFormData({
-                      ...formData,
-                      roomId: e.target.value,
-                      capacity: room?.capacity || 0
-                    });
+                    setFormData({ ...formData, roomId: e.target.value, capacity: room?.capacity || 0 });
                   }}
-                  className="input w-full"
                 >
                   <option value="">Aucune salle</option>
                   {rooms.map(r => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} (Cap: {r.capacity})
-                    </option>
+                    <option key={r.id} value={r.id}>{r.name} (Cap: {r.capacity})</option>
                   ))}
-                </select>
-              </div>
+                </Select>
+              </FormField>
             )}
-          </div>
+          </ContentGrid>
 
-          {/* Intervenants (Pedagogos) - Multi-select with chips */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Intervenants</label>
-
-            {/* Selected pedagogos as chips */}
+          {/* Intervenants */}
+          <FormField label="Intervenants">
             {formData.pedagogoIds.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-3">
+              <Inline gap={2} wrap className="mb-3">
                 {formData.pedagogoIds.map(pedagoId => {
                   const pedago = pedagogicalTeam.find(p => p.id === pedagoId);
                   if (!pedago) return null;
-
                   return (
-                    <div
-                      key={pedagoId}
-                      className="inline-flex items-center gap-1.5 px-2 py-1 border border-primary-200 text-primary-600 rounded text-sm font-medium"
-                    >
-                      <Users size={14} strokeWidth={1.5} />
-                      <span>{pedago.firstName} {pedago.lastName}</span>
-                      <button
-                        type="button"
-                        onClick={() => removePedago(pedagoId)}
-                        className="hover:text-primary-700 p-0.5 transition-colors"
-                      >
-                        <XCircle size={14} strokeWidth={1.5} />
-                      </button>
-                    </div>
+                    <Badge key={pedagoId} variant="info" className="px-2 py-1">
+                      <Inline gap={1}>
+                        <Users size={14} strokeWidth={1.5} />
+                        <Text variant="small">{pedago.firstName} {pedago.lastName}</Text>
+                        <IconButton
+                          icon={XCircle}
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => removePedago(pedagoId)}
+                        />
+                      </Inline>
+                    </Badge>
                   );
                 })}
-              </div>
+              </Inline>
             )}
-
-            {/* Add pedagogo selector */}
-            <div className="flex gap-2">
-              <select
+            <Inline gap={2}>
+              <Select
+                className="flex-1"
                 value={selectedPedagoToAdd}
                 onChange={(e) => setSelectedPedagoToAdd(e.target.value)}
-                className="input flex-1"
               >
                 <option value="">Ajouter un intervenant...</option>
                 {pedagogicalTeam
                   .filter(p => !formData.pedagogoIds.includes(p.id))
                   .map(p => (
-                    <option key={p.id} value={p.id}>
-                      {p.firstName} {p.lastName} ({p.role})
-                    </option>
+                    <option key={p.id} value={p.id}>{p.firstName} {p.lastName} ({p.role})</option>
                   ))}
-              </select>
-              <button
-                type="button"
+              </Select>
+              <Button
+                variant="secondary"
+                icon={Plus}
                 onClick={() => addPedago(selectedPedagoToAdd)}
                 disabled={!selectedPedagoToAdd}
-                className="text-sm text-primary-600 hover:text-primary-700 px-3 py-2 border border-gray-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-              </button>
-            </div>
-          </div>
+              />
+            </Inline>
+          </FormField>
 
-          {/* Defense Slots - Only for defense type */}
+          {/* Defense Slots */}
           {formData.type === 'defense' && (
-            <div className="border border-gray-100 rounded-lg p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h4 className="font-semibold text-gray-900">Creneaux de soutenance</h4>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {formData.promotionId && (
-                      <>
-                        {promoStudents.length} etudiant(s) - {formData.pedagogoIds.length} intervenant(s) selectionne(s)
-                        {selectedModule?.phases?.find(p => p.type === 'defense' || p.type === 'exam') && (
-                          <> - {selectedModule.phases.find(p => p.type === 'defense' || p.type === 'exam').defenseSlotDuration || 30}min/creneau</>
-                        )}
-                      </>
-                    )}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
+            <Card bordered className="p-5">
+              <Flex justify="between" align="start" className="mb-4">
+                <Stack gap={1}>
+                  <Title>Creneaux de soutenance</Title>
+                  {formData.promotionId && (
+                    <Muted>
+                      {promoStudents.length} etudiant(s) - {formData.pedagogoIds.length} intervenant(s) selectionne(s)
+                      {selectedModule?.phases?.find(p => p.type === 'defense' || p.type === 'exam') && (
+                        <> - {selectedModule.phases.find(p => p.type === 'defense' || p.type === 'exam').defenseSlotDuration || 30}min/creneau</>
+                      )}
+                    </Muted>
+                  )}
+                </Stack>
+                <Inline gap={2}>
+                  <Button
+                    variant="secondary"
+                    icon={CheckCircle}
                     onClick={generateDefenseSlots}
                     disabled={!formData.promotionId || formData.pedagogoIds.length === 0}
-                    className="text-sm text-green-600 hover:text-green-700 px-3 py-1.5 border border-green-200 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    title="Genere automatiquement les creneaux pour tous les etudiants"
                   >
-                    <CheckCircle size={14} strokeWidth={1.5} className="inline mr-1" />
                     Generer auto
-                  </button>
-                  <button
-                    type="button"
-                    onClick={addDefenseSlot}
-                    className="text-sm text-primary-600 hover:text-primary-700 px-3 py-1.5 border border-gray-200 rounded-lg transition-colors"
-                  >
-                    <Plus size={14} strokeWidth={1.5} className="inline mr-1" />
+                  </Button>
+                  <Button variant="secondary" icon={Plus} onClick={addDefenseSlot}>
                     Ajouter
-                  </button>
-                </div>
-              </div>
+                  </Button>
+                </Inline>
+              </Flex>
 
               {formData.pedagogoIds.length === 0 && (
-                <div className="mb-4 p-3 border border-yellow-200 rounded-lg">
-                  <p className="text-sm text-yellow-600">
-                    <AlertCircle size={14} strokeWidth={1.5} className="inline mr-1" />
-                    Aucun intervenant selectionne. Ajoutez des intervenants ci-dessus pour la generation automatique des creneaux.
-                  </p>
-                </div>
+                <Alert variant="warning" className="mb-4">
+                  Aucun intervenant selectionne. Ajoutez des intervenants ci-dessus pour la generation automatique des creneaux.
+                </Alert>
               )}
 
-              <div className="space-y-2 max-h-64 overflow-y-auto">
+              <Stack gap={2} className="max-h-64 overflow-y-auto">
                 {(formData.defenseSlots || []).map((slot, idx) => (
-                  <div key={slot.id} className="flex items-center gap-2 p-3 border border-gray-50 rounded-lg">
-                    <span className="text-sm font-medium text-gray-700 w-8">{idx + 1}.</span>
-                    <select
-                      value={slot.startTime}
-                      onChange={(e) => {
-                        const newSlots = [...formData.defenseSlots];
-                        newSlots[idx].startTime = e.target.value;
-                        setFormData({...formData, defenseSlots: newSlots});
-                      }}
-                      className="input px-2 py-1.5 text-sm"
-                    >
-                      {TIME_SLOTS.map(time => (
-                        <option key={time} value={time}>{time}</option>
-                      ))}
-                    </select>
-                    <span className="text-gray-400">-</span>
-                    <select
-                      value={slot.endTime}
-                      onChange={(e) => {
-                        const newSlots = [...formData.defenseSlots];
-                        newSlots[idx].endTime = e.target.value;
-                        setFormData({...formData, defenseSlots: newSlots});
-                      }}
-                      className="input px-2 py-1.5 text-sm"
-                    >
-                      {TIME_SLOTS.map(time => (
-                        <option key={time} value={time}>{time}</option>
-                      ))}
-                    </select>
-                    {slot.assignedPedago && (
-                      <span className="text-xs text-blue-600 px-2 py-1 border border-blue-100 rounded">
-                        {slot.assignedPedago}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => removeDefenseSlot(slot.id)}
-                      className="ml-auto text-sm text-red-600 hover:text-red-700 p-1.5 transition-colors"
-                    >
-                      <Trash2 size={14} strokeWidth={1.5} />
-                    </button>
-                  </div>
+                  <Card key={slot.id} bordered className="p-3">
+                    <Inline gap={2}>
+                      <Muted className="w-8">{idx + 1}.</Muted>
+                      <Select
+                        value={slot.startTime}
+                        onChange={(e) => {
+                          const newSlots = [...formData.defenseSlots];
+                          newSlots[idx].startTime = e.target.value;
+                          setFormData({...formData, defenseSlots: newSlots});
+                        }}
+                        className="px-2 py-1.5 text-sm"
+                      >
+                        {TIME_SLOTS.map(time => (
+                          <option key={time} value={time}>{time}</option>
+                        ))}
+                      </Select>
+                      <Muted>-</Muted>
+                      <Select
+                        value={slot.endTime}
+                        onChange={(e) => {
+                          const newSlots = [...formData.defenseSlots];
+                          newSlots[idx].endTime = e.target.value;
+                          setFormData({...formData, defenseSlots: newSlots});
+                        }}
+                        className="px-2 py-1.5 text-sm"
+                      >
+                        {TIME_SLOTS.map(time => (
+                          <option key={time} value={time}>{time}</option>
+                        ))}
+                      </Select>
+                      {slot.assignedPedago && (
+                        <Badge variant="info">{slot.assignedPedago}</Badge>
+                      )}
+                      <IconButton
+                        icon={Trash2}
+                        variant="danger"
+                        size="sm"
+                        onClick={() => removeDefenseSlot(slot.id)}
+                        className="ml-auto"
+                      />
+                    </Inline>
+                  </Card>
                 ))}
                 {formData.defenseSlots?.length === 0 && (
-                  <p className="text-sm text-gray-500 text-center py-6">
-                    Aucun creneau. Utilisez "Generer auto" ou "Ajouter" pour creer des creneaux.
-                  </p>
+                  <Center className="py-6">
+                    <Muted>Aucun creneau. Utilisez "Generer auto" ou "Ajouter" pour creer des creneaux.</Muted>
+                  </Center>
                 )}
-              </div>
-            </div>
+              </Stack>
+            </Card>
           )}
 
           {/* Description */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <textarea
+          <FormField label="Description">
+            <Textarea
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}
               rows={3}
               placeholder="Notes et details supplementaires..."
-              className="input w-full"
             />
-          </div>
+          </FormField>
 
           {/* Status */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Statut</label>
-            <select
+          <FormField label="Statut">
+            <Select
+              fullWidth
               value={formData.status}
               onChange={(e) => setFormData({...formData, status: e.target.value})}
-              className="input w-full"
             >
               <option value="draft">Brouillon</option>
               <option value="tentative">Provisoire</option>
               <option value="confirmed">Confirme</option>
-            </select>
-          </div>
-
-          {/* Actions */}
-          <div className="flex gap-3 pt-6 border-t border-gray-100">
-            <button
-              type="submit"
-              className="text-sm text-white bg-primary-600 hover:bg-primary-700 flex-1 py-2.5 rounded-lg transition-colors font-medium"
-            >
-              {event ? 'Enregistrer' : 'Creer l\'evenement'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-600 hover:text-gray-700 px-6 py-2.5 border border-gray-200 rounded-lg transition-colors"
-            >
-              Annuler
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+            </Select>
+          </FormField>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
 function BulkShiftModal({ onClose, onShift }) {
   const [shiftDays, setShiftDays] = useState(1);
-  const [shiftType, setShiftType] = useState('forward'); // 'forward' or 'backward'
+  const [shiftType, setShiftType] = useState('forward');
 
   const handleShift = () => {
     const days = shiftType === 'forward' ? shiftDays : -shiftDays;
@@ -771,94 +690,162 @@ function BulkShiftModal({ onClose, onShift }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-md">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900">Decaler le planning</h2>
-          <p className="text-sm text-gray-500 mt-1">Tous les evenements seront deplaces</p>
-        </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Decaler le planning"
+      subtitle="Tous les evenements seront deplaces"
+      size="sm"
+      footer={
+        <ModalFooter>
+          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <Button variant="primary-solid" onClick={handleShift}>Decaler le planning</Button>
+        </ModalFooter>
+      }
+    >
+      <Stack gap={4}>
+        <FormField label="Direction">
+          <Grid columns={2} gap={3}>
+            <Card
+              bordered
+              hover
+              onClick={() => setShiftType('forward')}
+              className={`p-3 text-center ${shiftType === 'forward' ? 'border-primary-200' : ''}`}
+            >
+              <ArrowRight className="mx-auto mb-1" size={14} strokeWidth={1.5} />
+              <Title>Avancer</Title>
+            </Card>
+            <Card
+              bordered
+              hover
+              onClick={() => setShiftType('backward')}
+              className={`p-3 text-center ${shiftType === 'backward' ? 'border-primary-200' : ''}`}
+            >
+              <ChevronLeft className="mx-auto mb-1" size={14} strokeWidth={1.5} />
+              <Title>Reculer</Title>
+            </Card>
+          </Grid>
+        </FormField>
 
-        <div className="px-5 py-4 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Direction</label>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setShiftType('forward')}
-                className={`p-3 rounded-lg border transition-all ${
-                  shiftType === 'forward'
-                    ? 'border-primary-200 text-primary-600'
-                    : 'border-gray-100 text-gray-600 hover:border-gray-200'
-                }`}
-              >
-                <ArrowRight className="mx-auto mb-1" size={14} strokeWidth={1.5} />
-                <p className="text-sm font-medium">Avancer</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShiftType('backward')}
-                className={`p-3 rounded-lg border transition-all ${
-                  shiftType === 'backward'
-                    ? 'border-primary-200 text-primary-600'
-                    : 'border-gray-100 text-gray-600 hover:border-gray-200'
-                }`}
-              >
-                <ChevronLeft className="mx-auto mb-1" size={14} strokeWidth={1.5} />
-                <p className="text-sm font-medium">Reculer</p>
-              </button>
-            </div>
-          </div>
+        <FormField label="Nombre de jours">
+          <Input
+            type="number"
+            min="1"
+            max="365"
+            value={shiftDays}
+            onChange={(e) => setShiftDays(parseInt(e.target.value))}
+          />
+        </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nombre de jours
-            </label>
-            <input
-              type="number"
-              min="1"
-              max="365"
-              value={shiftDays}
-              onChange={(e) => setShiftDays(parseInt(e.target.value))}
-              className="input w-full"
-            />
-          </div>
+        <Alert variant="warning">
+          Cette action deplacera tous les evenements de {shiftDays} jour(s) {shiftType === 'forward' ? 'en avant' : 'en arriere'}.
+        </Alert>
+      </Stack>
+    </Modal>
+  );
+}
 
-          <div className="border border-yellow-200 rounded-lg p-3">
-            <p className="text-sm text-yellow-600">
-              <AlertCircle size={14} strokeWidth={1.5} className="inline mr-1" />
-              Cette action deplacera tous les evenements de {shiftDays} jour(s) {shiftType === 'forward' ? 'en avant' : 'en arriere'}.
-            </p>
-          </div>
-        </div>
+function EventDetailModal({ event, rooms, onClose, onEdit, onDuplicate, onDelete }) {
+  if (!event) return null;
 
-        <div className="px-5 py-4 border-t border-gray-100 flex gap-3">
-          <button
-            onClick={handleShift}
-            className="text-sm text-white bg-primary-600 hover:bg-primary-700 flex-1 py-2.5 rounded-lg transition-colors font-medium"
+  const eventType = EVENT_TYPES[event.type] || EVENT_TYPES.other;
+  const EventIcon = eventType.icon;
+  const room = event.roomId ? rooms.find(r => r.id === event.roomId) : null;
+
+  return (
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={event.title}
+      size="lg"
+      footer={
+        <ModalFooter className="justify-between">
+          <Button variant="primary" icon={Copy} onClick={() => onDuplicate(event)}>Dupliquer</Button>
+          <Button
+            variant="danger"
+            icon={Trash2}
+            onClick={() => {
+              if (confirm('Etes-vous sur de vouloir supprimer cet evenement ?')) {
+                onDelete(event._id || event.id);
+                onClose();
+              }
+            }}
           >
-            Decaler le planning
-          </button>
-          <button
-            onClick={onClose}
-            className="text-sm text-gray-600 hover:text-gray-700 px-6 py-2.5 border border-gray-200 rounded-lg transition-colors"
-          >
-            Annuler
-          </button>
-        </div>
-      </div>
-    </div>
+            Supprimer
+          </Button>
+        </ModalFooter>
+      }
+    >
+      <Stack gap={4}>
+        <Inline gap={3}>
+          <Center className={`w-10 h-10 ${eventType.color} rounded-lg`}>
+            <EventIcon size={14} strokeWidth={1.5} className="text-white" />
+          </Center>
+          <LabelValue label="Type" value={eventType.label} />
+        </Inline>
+
+        <ContentGrid columns={2}>
+          <LabelValue
+            label="Date"
+            value={new Date(event.date).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          />
+          <LabelValue
+            label="Horaires"
+            value={`${event.startTime} - ${event.endTime} (${event.duration}h)`}
+          />
+        </ContentGrid>
+
+        {room && (
+          <Stack gap={1}>
+            <Muted>Salle</Muted>
+            <InfoRow icon={MapPin}>{room.name} (Capacite: {room.capacity})</InfoRow>
+          </Stack>
+        )}
+
+        {event.instructor && (
+          <Stack gap={1}>
+            <Muted>Intervenant(s)</Muted>
+            <InfoRow icon={Users}>{event.instructor}</InfoRow>
+          </Stack>
+        )}
+
+        {event.moduleCode && (
+          <LabelValue label="Module" value={event.moduleCode} />
+        )}
+
+        {event.deliveryMode && (
+          <LabelValue
+            label="Mode de livraison"
+            value={DELIVERY_MODES[event.deliveryMode]?.label || event.deliveryMode}
+          />
+        )}
+
+        {event.description && (
+          <LabelValue label="Description" value={event.description} />
+        )}
+
+        {event.status && (
+          <Stack gap={1}>
+            <Muted>Statut</Muted>
+            <Badge
+              variant={
+                event.status === 'confirmed' ? 'success' :
+                event.status === 'tentative' ? 'warning' : 'default'
+              }
+            >
+              {event.status === 'confirmed' ? 'Confirme' :
+               event.status === 'tentative' ? 'Provisoire' : 'Brouillon'}
+            </Badge>
+          </Stack>
+        )}
+      </Stack>
+    </Modal>
   );
 }
 
 export default function Planning() {
-  // Get admission data from store (kept for admission events integration)
-  const {
-    campaigns,
-    interviews,
-    candidates: admissionCandidates,
-  } = useAdmissionsStore();
+  const { campaigns, interviews, candidates: admissionCandidates } = useAdmissionsStore();
 
-  // Local state for data from API
   const [planningEvents, setPlanningEvents] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [modules, setModules] = useState([]);
@@ -868,7 +855,6 @@ export default function Planning() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Fetch all reference data from API
   const fetchReferenceData = async () => {
     try {
       const [roomsData, modulesData, promotionsData, studentsData, usersData] = await Promise.all([
@@ -879,34 +865,23 @@ export default function Planning() {
         apiService.getUsers(),
       ]);
 
-      // Transform rooms to have both id and _id for compatibility
       setRooms((roomsData || []).map(room => ({ ...room, id: room._id })));
-
-      // Transform modules to have both id and _id
       setModules((modulesData || []).map(m => ({ ...m, id: m._id })));
-
-      // Transform promotions to have both id and _id
       setPromotions((promotionsData || []).map(p => ({ ...p, id: p._id })));
-
-      // Transform students to have both id and _id
       setStudents((studentsData.students || studentsData || []).map(s => ({ ...s, id: s._id })));
 
-      // Filter users to get pedagogical team (teachers, pedagogy staff)
       const pedagogues = (usersData.users || usersData || [])
         .filter(u => ['pedagogy', 'teacher', 'director', 'staff'].includes(u.role))
         .map(u => ({ ...u, id: u._id }));
       setPedagogicalTeam(pedagogues);
     } catch (error) {
-      console.error('Erreur lors du chargement des données:', error);
+      console.error('Erreur lors du chargement des donnees:', error);
     }
   };
 
-  // Helper to normalize event data from API
   const normalizeEvent = (e) => ({
     ...e,
-    // Ensure date is in YYYY-MM-DD format for grouping
     date: e.date ? new Date(e.date).toISOString().split('T')[0] : e.date,
-    // Extract IDs if populated objects are returned
     roomId: e.roomId?._id || e.roomId || '',
     roomName: e.roomId?.name || e.roomName || '',
     moduleId: e.moduleId?._id || e.moduleId || '',
@@ -914,7 +889,6 @@ export default function Planning() {
     moduleName: e.moduleId?.name || e.moduleName || '',
     promotionId: e.promotionId?._id || e.promotionId || '',
     promotionName: e.promotionId?.name || e.promotionName || '',
-    // Handle pedagogos array
     pedagogoIds: (e.pedagogoIds || []).map(p => p?._id || p),
     instructor: e.instructor || (e.pedagogoIds || [])
       .filter(p => p?.firstName)
@@ -922,23 +896,20 @@ export default function Planning() {
       .join(' & ') || '',
   });
 
-  // Fetch planning events from API
   const fetchPlanningEvents = async (params = {}) => {
     try {
       setIsLoading(true);
       const response = await apiService.getPlanningEvents(params);
-      // API returns { events, total, ... }
       const events = (response.events || []).map(normalizeEvent);
       setPlanningEvents(events);
     } catch (error) {
-      console.error('Erreur lors du chargement des événements:', error);
+      console.error('Erreur lors du chargement des evenements:', error);
       setPlanningEvents([]);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Initial fetch
   useEffect(() => {
     const initializeData = async () => {
       await fetchReferenceData();
@@ -953,7 +924,7 @@ export default function Planning() {
     const firstDay = new Date(now.setDate(now.getDate() - now.getDay() + 1));
     return firstDay.toISOString().split('T')[0];
   });
-  const [viewMode, setViewMode] = useState('week'); // 'week', 'day', 'month', 'gantt'
+  const [viewMode, setViewMode] = useState('week');
   const [selectedDay, setSelectedDay] = useState(new Date().toISOString().split('T')[0]);
   const [selectedMonth, setSelectedMonth] = useState(() => {
     const now = new Date();
@@ -967,7 +938,6 @@ export default function Planning() {
   const [draggedEvent, setDraggedEvent] = useState(null);
   const [dragOverDate, setDragOverDate] = useState(null);
 
-  // Get week dates
   const getWeekDates = (startDate) => {
     const dates = [];
     const start = new Date(startDate);
@@ -981,14 +951,11 @@ export default function Planning() {
 
   const weekDates = getWeekDates(selectedWeek);
 
-  // Convertir les campagnes et interviews en événements de planning
   const admissionEvents = useMemo(() => {
     const events = [];
 
-    // Ajouter les campagnes d'admission
     campaigns.forEach(campaign => {
       if (campaign.startDate && campaign.endDate) {
-        // Créer un événement pour la période complète de la campagne
         events.push({
           id: `campaign-${campaign.id}`,
           type: 'admission_campaign',
@@ -1006,16 +973,14 @@ export default function Planning() {
       }
     });
 
-    // Ajouter les entretiens planifiés
     interviews.forEach(interview => {
       if (interview.dateTime) {
         const datetime = new Date(interview.dateTime);
         const date = datetime.toISOString().split('T')[0];
         const startTime = datetime.toTimeString().substring(0, 5);
-        const endDateTime = new Date(datetime.getTime() + 60 * 60 * 1000); // +1h par défaut
+        const endDateTime = new Date(datetime.getTime() + 60 * 60 * 1000);
         const endTime = endDateTime.toTimeString().substring(0, 5);
 
-        // Trouver le candidat pour afficher son nom
         const candidate = admissionCandidates.find(c => c.id === interview.candidateId);
         const candidateName = candidate ? `${candidate.firstName} ${candidate.lastName}` : 'Candidat';
 
@@ -1026,10 +991,10 @@ export default function Planning() {
           date,
           startTime,
           endTime,
-          promotionId: null, // Les entretiens ne sont pas liés à une promo spécifique
+          promotionId: null,
           moduleCode: 'ADMISSION',
           instructor: interview.interviewer,
-          description: `Entretien d'admission (${interview.interviewType || 'non spécifié'})`,
+          description: `Entretien d'admission (${interview.interviewType || 'non specifie'})`,
           isAdmission: true,
           admissionInterviewId: interview.id,
         });
@@ -1039,12 +1004,10 @@ export default function Planning() {
     return events;
   }, [campaigns, interviews, admissionCandidates]);
 
-  // Combiner les événements du planning avec les événements d'admission
   const allEvents = useMemo(() => {
     return [...planningEvents, ...admissionEvents];
   }, [planningEvents, admissionEvents]);
 
-  // Filter events by promo and type only (for month and gantt views)
   const baseFilteredEvents = useMemo(() => {
     return allEvents.filter(e => {
       const matchPromo = selectedPromo === 'all' || e.promotionId === selectedPromo;
@@ -1053,7 +1016,6 @@ export default function Planning() {
     });
   }, [allEvents, selectedPromo, filterType]);
 
-  // Filter events for week view (includes week filter)
   const filteredEvents = useMemo(() => {
     if (viewMode === 'week') {
       return baseFilteredEvents.filter(e => {
@@ -1064,14 +1026,11 @@ export default function Planning() {
         return eventDate >= weekStart && eventDate <= weekEnd;
       });
     }
-    // For day view, no week filtering needed - eventsByDate will filter by selectedDay
     return baseFilteredEvents;
   }, [baseFilteredEvents, selectedWeek, viewMode]);
 
-  // Group events by date
   const eventsByDate = useMemo(() => {
     const grouped = {};
-    // Use baseFilteredEvents for month view to show all events
     const eventsToGroup = viewMode === 'month' ? baseFilteredEvents : filteredEvents;
 
     eventsToGroup.forEach(event => {
@@ -1081,7 +1040,6 @@ export default function Planning() {
       grouped[event.date].push(event);
     });
 
-    // Sort events by start time
     Object.keys(grouped).forEach(date => {
       grouped[date].sort((a, b) => a.startTime.localeCompare(b.startTime));
     });
@@ -1093,13 +1051,11 @@ export default function Planning() {
     try {
       setIsSaving(true);
       if (editEvent && editEvent._id) {
-        // Update existing event
         const updatedEvent = await apiService.updatePlanningEvent(editEvent._id, eventData);
         setPlanningEvents(prev =>
           prev.map(e => e._id === editEvent._id ? normalizeEvent(updatedEvent) : e)
         );
       } else {
-        // Create new event
         const newEvent = await apiService.createPlanningEvent(eventData);
         setPlanningEvents(prev => [...prev, normalizeEvent(newEvent)]);
       }
@@ -1107,32 +1063,30 @@ export default function Planning() {
       setEditEvent(null);
     } catch (error) {
       console.error('Erreur lors de l\'enregistrement:', error);
-      alert('Erreur lors de l\'enregistrement de l\'événement');
+      alert('Erreur lors de l\'enregistrement de l\'evenement');
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleDeleteEvent = async (id) => {
-    // Don't allow deleting admission events (they start with 'campaign-' or 'interview-')
     if (typeof id === 'string' && (id.startsWith('campaign-') || id.startsWith('interview-'))) {
-      alert('Les événements d\'admission ne peuvent pas être supprimés depuis cette page.');
+      alert('Les evenements d\'admission ne peuvent pas etre supprimes depuis cette page.');
       return;
     }
 
-    if (confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
+    if (confirm('Etes-vous sur de vouloir supprimer cet evenement ?')) {
       try {
         await apiService.deletePlanningEvent(id);
         setPlanningEvents(prev => prev.filter(e => e._id !== id));
       } catch (error) {
         console.error('Erreur lors de la suppression:', error);
-        alert('Erreur lors de la suppression de l\'événement');
+        alert('Erreur lors de la suppression de l\'evenement');
       }
     }
   };
 
   const handleDuplicateEvent = async (event) => {
-    // For admission events, just open modal with a copy
     if (event.isAdmission) {
       setEditEvent({ ...event, _id: null, id: null, date: event.date, isAdmission: false });
       setShowEventModal(true);
@@ -1143,12 +1097,10 @@ export default function Planning() {
       const duplicatedEvent = await apiService.duplicatePlanningEvent(event._id, event.date);
       const normalized = normalizeEvent(duplicatedEvent);
       setPlanningEvents(prev => [...prev, normalized]);
-      // Open modal with duplicated event for editing
       setEditEvent(normalized);
       setShowEventModal(true);
     } catch (error) {
       console.error('Erreur lors de la duplication:', error);
-      // Fallback to local duplication
       setEditEvent({ ...event, _id: null, id: null, date: event.date });
       setShowEventModal(true);
     }
@@ -1158,14 +1110,13 @@ export default function Planning() {
     if (selectedPromo !== 'all') {
       try {
         await apiService.shiftPlanningEvents(selectedPromo, days);
-        // Refresh events
         await fetchPlanningEvents();
       } catch (error) {
-        console.error('Erreur lors du décalage:', error);
-        alert('Erreur lors du décalage du planning');
+        console.error('Erreur lors du decalage:', error);
+        alert('Erreur lors du decalage du planning');
       }
     } else {
-      alert('Veuillez sélectionner une promotion pour décaler le planning');
+      alert('Veuillez selectionner une promotion pour decaler le planning');
     }
   };
 
@@ -1190,20 +1141,15 @@ export default function Planning() {
     setSelectedMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
   };
 
-  // Get all days in the month (including padding for calendar grid)
   const getMonthDays = (yearMonth) => {
     const [year, month] = yearMonth.split('-').map(Number);
     const firstDay = new Date(year, month - 1, 1);
     const lastDay = new Date(year, month, 0);
 
-    // Get the day of week for the first day (0 = Sunday, 1 = Monday, etc.)
     let firstDayOfWeek = firstDay.getDay();
-    // Convert Sunday (0) to 7 for Monday-based week
     firstDayOfWeek = firstDayOfWeek === 0 ? 7 : firstDayOfWeek;
 
     const days = [];
-
-    // Add padding days from previous month
     const prevMonthLastDay = new Date(year, month - 1, 0);
     for (let i = firstDayOfWeek - 2; i >= 0; i--) {
       const date = new Date(prevMonthLastDay);
@@ -1211,12 +1157,10 @@ export default function Planning() {
       days.push({ date, isCurrentMonth: false });
     }
 
-    // Add current month days
     for (let day = 1; day <= lastDay.getDate(); day++) {
       days.push({ date: new Date(year, month - 1, day), isCurrentMonth: true });
     }
 
-    // Add padding days from next month to complete the grid (7 columns)
     const remainingDays = 7 - (days.length % 7);
     if (remainingDays < 7) {
       for (let day = 1; day <= remainingDays; day++) {
@@ -1227,7 +1171,6 @@ export default function Planning() {
     return days;
   };
 
-  // Drag & Drop handlers
   const handleDragStart = (e, event) => {
     setDraggedEvent(event);
     e.dataTransfer.effectAllowed = 'move';
@@ -1254,48 +1197,39 @@ export default function Planning() {
 
     if (!draggedEvent) return;
 
-    // Don't do anything if dropped on the same day or if it's an admission event
     if (draggedEvent.date === targetDateStr || draggedEvent.isAdmission) {
       setDraggedEvent(null);
       setDragOverDate(null);
       return;
     }
 
-    // Update the event with the new date via API
     try {
-      const updatedEvent = {
-        ...draggedEvent,
-        date: targetDateStr,
-      };
+      const updatedEvent = { ...draggedEvent, date: targetDateStr };
       const savedEvent = await apiService.updatePlanningEvent(draggedEvent._id, updatedEvent);
       setPlanningEvents(prev =>
         prev.map(e => e._id === draggedEvent._id ? normalizeEvent(savedEvent) : e)
       );
     } catch (error) {
-      console.error('Erreur lors du déplacement:', error);
-      alert('Erreur lors du déplacement de l\'événement');
+      console.error('Erreur lors du deplacement:', error);
+      alert('Erreur lors du deplacement de l\'evenement');
     }
 
     setDraggedEvent(null);
     setDragOverDate(null);
   };
 
-  // Function to detect overlapping events and assign columns
   const getEventLayout = (events) => {
     if (events.length === 0) return [];
 
-    // Convert time to minutes for easier comparison
     const timeToMinutes = (timeStr) => {
       const [h, m] = timeStr.split(':').map(Number);
       return h * 60 + m;
     };
 
-    // Sort events by start time
     const sortedEvents = [...events].sort((a, b) =>
       timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
     );
 
-    // Assign columns to events
     const layout = sortedEvents.map(event => ({
       ...event,
       column: 0,
@@ -1304,35 +1238,24 @@ export default function Planning() {
       endMinutes: timeToMinutes(event.endTime)
     }));
 
-    // Find overlapping events and assign columns
     for (let i = 0; i < layout.length; i++) {
       const current = layout[i];
       const overlapping = [current];
 
-      // Find all events that overlap with current
       for (let j = 0; j < layout.length; j++) {
         if (i === j) continue;
         const other = layout[j];
-
-        // Check if they overlap
-        if (
-          (other.startMinutes < current.endMinutes && other.endMinutes > current.startMinutes)
-        ) {
+        if (other.startMinutes < current.endMinutes && other.endMinutes > current.startMinutes) {
           overlapping.push(other);
         }
       }
 
-      // Assign columns based on overlaps
       if (overlapping.length > 1) {
         overlapping.sort((a, b) => a.startMinutes - b.startMinutes);
-
         const usedColumns = new Set();
-        overlapping.forEach((event, idx) => {
-          // Find first available column
+        overlapping.forEach((event) => {
           let column = 0;
-          while (usedColumns.has(column)) {
-            column++;
-          }
+          while (usedColumns.has(column)) column++;
           event.column = column;
           event.totalColumns = overlapping.length;
           usedColumns.add(column);
@@ -1350,95 +1273,76 @@ export default function Planning() {
     hoursScheduled: filteredEvents.reduce((sum, e) => sum + (parseFloat(e.duration) || 0), 0),
   };
 
-  // Prepare promotion options for FilterSelect
   const promotionOptions = promotions.map(p => ({ value: p.id, label: p.name }));
-
-  // Prepare event type options for FilterSelect
   const eventTypeOptions = Object.entries(EVENT_TYPES).map(([key, val]) => ({
     value: key,
     label: val.label
   }));
 
+  // Convert events to Calendar component format
+  const calendarEvents = useMemo(() => {
+    return baseFilteredEvents.map(e => {
+      const eventType = EVENT_TYPES[e.type] || EVENT_TYPES.other;
+      const colorMap = {
+        'bg-purple-500': 'purple',
+        'bg-orange-500': 'orange',
+        'bg-blue-500': 'blue',
+        'bg-green-500': 'green',
+        'bg-red-500': 'red',
+        'bg-yellow-500': 'orange',
+        'bg-indigo-500': 'primary',
+        'bg-cyan-500': 'blue',
+        'bg-teal-500': 'green',
+        'bg-pink-500': 'purple',
+        'bg-violet-600': 'purple',
+        'bg-fuchsia-500': 'purple',
+        'bg-rose-500': 'red',
+        'bg-amber-500': 'orange',
+        'bg-gray-500': 'gray',
+      };
+      return {
+        ...e,
+        color: colorMap[eventType.color] || 'gray',
+      };
+    });
+  }, [baseFilteredEvents]);
+
   return (
-    <div className="space-y-6">
+    <Page>
       {/* Header */}
       <PageHeader
         title="Planning & Planification"
         subtitle="Gestion des emplois du temps et reservations"
         actions={
-          <>
-            <button
-              onClick={() => setShowBulkShiftModal(true)}
-              className="text-sm text-primary-600 hover:text-primary-700 px-4 py-2 border border-gray-200 rounded-lg transition-colors font-medium flex items-center gap-2"
-            >
-              <Move size={14} strokeWidth={1.5} />
+          <Inline gap={2}>
+            <Button variant="secondary" icon={Move} onClick={() => setShowBulkShiftModal(true)}>
               Decaler planning
-            </button>
-            <button
-              onClick={() => { setEditEvent(null); setShowEventModal(true); }}
-              className="text-sm text-white bg-primary-600 hover:bg-primary-700 px-4 py-2 rounded-lg transition-colors font-medium flex items-center gap-2"
-            >
-              <Plus size={14} strokeWidth={1.5} />
+            </Button>
+            <Button variant="primary-solid" icon={Plus} onClick={() => { setEditEvent(null); setShowEventModal(true); }}>
               Nouvel evenement
-            </button>
-          </>
+            </Button>
+          </Inline>
         }
       />
 
       {/* Stats */}
       <StatsGrid columns={4}>
-        <StatCard
-          icon={Calendar}
-          label="Evenements"
-          value={stats.totalEvents}
-          color="primary"
-        />
-        <StatCard
-          icon={CheckCircle}
-          label="Confirmes"
-          value={stats.confirmedEvents}
-          color="green"
-        />
-        <StatCard
-          icon={MapPin}
-          label="Salles reservees"
-          value={stats.roomsBooked}
-          color="purple"
-        />
-        <StatCard
-          icon={Clock}
-          label="Heures planifiees"
-          value={`${stats.hoursScheduled}h`}
-          color="orange"
-        />
+        <StatCard icon={CalendarIcon} label="Evenements" value={stats.totalEvents} color="primary" />
+        <StatCard icon={CheckCircle} label="Confirmes" value={stats.confirmedEvents} color="green" />
+        <StatCard icon={MapPin} label="Salles reservees" value={stats.roomsBooked} color="purple" />
+        <StatCard icon={Clock} label="Heures planifiees" value={`${stats.hoursScheduled}h`} color="orange" />
       </StatsGrid>
 
       {/* Filters & Navigation */}
       <FilterBar
         actions={
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => navigateWeek('prev')}
-              className="text-sm text-gray-500 hover:text-gray-700 p-2 transition-colors"
-            >
-              <ChevronLeft size={14} strokeWidth={1.5} />
-            </button>
-            <button
-              onClick={goToToday}
-              className="text-sm text-primary-600 hover:text-primary-700 px-3 py-1.5 border border-gray-100 rounded-lg transition-colors font-medium"
-            >
-              Aujourd'hui
-            </button>
-            <button
-              onClick={() => navigateWeek('next')}
-              className="text-sm text-gray-500 hover:text-gray-700 p-2 transition-colors"
-            >
-              <ChevronRight size={14} strokeWidth={1.5} />
-            </button>
-          </div>
+          <Inline gap={2}>
+            <IconButton icon={ChevronLeft} variant="ghost" onClick={() => navigateWeek('prev')} />
+            <Button variant="secondary" onClick={goToToday}>Aujourd'hui</Button>
+            <IconButton icon={ChevronRight} variant="ghost" onClick={() => navigateWeek('next')} />
+          </Inline>
         }
       >
-        {/* View Mode Selector using TabList */}
         <TabList value={viewMode} onChange={setViewMode}>
           <TabItem value="week">Semaine</TabItem>
           <TabItem value="day">Jour</TabItem>
@@ -1463,18 +1367,18 @@ export default function Planning() {
 
       {/* Loading indicator */}
       {isLoading && (
-        <div className="flex items-center justify-center py-12">
+        <Center className="py-12">
           <LoadingSpinner size="md" className="text-primary-600" />
-          <span className="ml-3 text-gray-600">Chargement des evenements...</span>
-        </div>
+          <Muted className="ml-3">Chargement des evenements...</Muted>
+        </Center>
       )}
 
-      {/* Week View - Timeline Grid */}
+      {/* Week View */}
       {!isLoading && viewMode === 'week' && (
-        <div className="border border-gray-100 rounded-lg overflow-hidden">
+        <Card bordered className="overflow-hidden">
           {/* Header with days */}
-          <div className="grid grid-cols-[80px_repeat(5,1fr)] border-b border-gray-200 sticky top-0 bg-white z-10">
-            <div className="p-3 border-r border-gray-200"></div>
+          <Flex className="border-b border-gray-200 sticky top-0 bg-white z-10">
+            <Stack gap={0} className="w-20 p-3 border-r border-gray-200" />
             {weekDates.map((date, idx) => {
               const isToday = date.toISOString().split('T')[0] === new Date().toISOString().split('T')[0];
               const dayName = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'][idx];
@@ -1483,79 +1387,65 @@ export default function Planning() {
               const periods = dayEvents.filter(e => e.isPeriod);
 
               return (
-                <div
+                <Stack
                   key={idx}
-                  className={`border-r border-gray-200 last:border-r-0 ${
-                    isToday ? 'bg-primary-50' : ''
-                  }`}
+                  gap={0}
+                  className={`flex-1 border-r border-gray-200 last:border-r-0 ${isToday ? 'bg-primary-50' : ''}`}
                 >
-                  <div className="text-center p-3">
-                    <p className="text-xs font-medium text-gray-500">{dayName}</p>
-                    <p className={`text-xl font-bold mt-1 ${
-                      isToday ? 'text-primary-600' : 'text-gray-900'
-                    }`}>
+                  <Center className="flex-col p-3">
+                    <Text variant="value" muted>{dayName}</Text>
+                    <Title className={`text-xl mt-1 ${isToday ? 'text-primary-600' : ''}`}>
                       {date.getDate()}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {date.toLocaleDateString('fr-FR', { month: 'short' })}
-                    </p>
-                  </div>
-                  {/* Display periods as badges */}
+                    </Title>
+                    <Muted>{date.toLocaleDateString('fr-FR', { month: 'short' })}</Muted>
+                  </Center>
                   {periods.length > 0 && (
-                    <div className="px-2 pb-2 space-y-1">
+                    <Stack gap={1} className="px-2 pb-2">
                       {periods.map(period => {
                         const periodType = EVENT_TYPES[period.type] || EVENT_TYPES.period;
                         return (
-                          <div
+                          <Card
                             key={period._id || period.id}
-                            className={`${periodType.color} bg-opacity-20 border-l-2 ${periodType.color.replace('bg-', 'border-')} px-2 py-1 rounded text-[10px] cursor-pointer hover:bg-opacity-30 transition-all`}
+                            hover
                             onClick={() => setSelectedEventDetail(period)}
-                            title={period.description}
+                            className={`${periodType.color} bg-opacity-20 border-l-2 ${periodType.color.replace('bg-', 'border-')} px-2 py-1 rounded text-[10px]`}
                           >
-                            <div className={`font-semibold ${periodType.color.replace('bg-', 'text-').replace('500', '700')}`}>
+                            <Title className={`text-[10px] font-semibold ${periodType.color.replace('bg-', 'text-').replace('500', '700')}`}>
                               {period.title}
-                            </div>
-                          </div>
+                            </Title>
+                          </Card>
                         );
                       })}
-                    </div>
+                    </Stack>
                   )}
-                </div>
+                </Stack>
               );
             })}
-          </div>
+          </Flex>
 
           {/* Timeline Grid */}
-          <div className="relative overflow-y-auto max-h-[700px]">
-            {/* Hour rows */}
+          <Stack gap={0} className="relative overflow-y-auto max-h-[700px]">
             {Array.from({ length: 18 }, (_, i) => i + 6).map(hour => (
-              <div key={hour} className="grid grid-cols-[80px_repeat(5,1fr)] border-b border-gray-100">
-                {/* Hour label */}
-                <div className="p-2 text-xs text-gray-500 font-medium border-r border-gray-200 bg-gray-50">
-                  {String(hour).padStart(2, '0')}:00
-                </div>
+              <Flex key={hour} className="border-b border-gray-100">
+                <Center className="w-20 p-2 border-r border-gray-200 bg-gray-50">
+                  <Text variant="value" muted>{String(hour).padStart(2, '0')}:00</Text>
+                </Center>
 
-                {/* Day columns */}
                 {weekDates.map((date, idx) => {
                   const dateStr = date.toISOString().split('T')[0];
                   const dayEvents = eventsByDate[dateStr] || [];
-
-                  // Filter out periods from timeline (they're shown in header)
                   const timelineEvents = dayEvents.filter(e => !e.isPeriod);
-
-                  // Get layout with overlap detection
                   const eventsWithLayout = getEventLayout(timelineEvents);
-
-                  // Filter events that start during this hour
                   const hourStartingEvents = eventsWithLayout.filter(event => {
                     const [startHour] = event.startTime.split(':').map(Number);
                     return startHour === hour;
                   });
 
                   return (
-                    <div
+                    <Stack
                       key={idx}
-                      className={`relative min-h-[60px] border-r border-gray-200 last:border-r-0 transition-colors ${
+                      gap={0}
+                      className={`relative flex-1 min-h-[60px] border-r border-gray-200 last:border-r-0 transition-colors ${
                         dragOverDate === dateStr ? 'bg-primary-100' : ''
                       }`}
                       onDragOver={(e) => handleDragOver(e, dateStr)}
@@ -1565,29 +1455,25 @@ export default function Planning() {
                       {hourStartingEvents.map(event => {
                         const [startHour, startMin] = event.startTime.split(':').map(Number);
                         const [endHour, endMin] = event.endTime.split(':').map(Number);
-
-                        // Calculate position and height
-                        const startOffset = (startMin / 60) * 60; // pixels from top
+                        const startOffset = (startMin / 60) * 60;
                         const durationMinutes = (endHour * 60 + endMin) - (startHour * 60 + startMin);
-                        const height = (durationMinutes / 60) * 60; // 60px per hour
-
-                        // Calculate horizontal position for overlapping events
+                        const height = (durationMinutes / 60) * 60;
                         const widthPercent = 100 / event.totalColumns;
                         const leftPercent = widthPercent * event.column;
-
                         const eventType = EVENT_TYPES[event.type] || EVENT_TYPES.other;
                         const room = event.roomId ? rooms.find(r => r.id === event.roomId) : null;
 
                         return (
-                          <div
+                          <Card
                             key={event._id || event.id}
+                            hover
                             draggable={!event.isPeriod}
                             onDragStart={(e) => handleDragStart(e, event)}
                             onDragEnd={handleDragEnd}
                             onClick={(e) => {
                               if (!draggedEvent) setSelectedEventDetail(event);
                             }}
-                            className={`absolute ${eventType.color} bg-opacity-90 hover:bg-opacity-100 rounded-lg p-2 cursor-move transition-all border-l-4 border-white overflow-hidden shadow-sm ${
+                            className={`absolute ${eventType.color} bg-opacity-90 hover:bg-opacity-100 rounded-lg p-2 cursor-move border-l-4 border-white overflow-hidden shadow-sm ${
                               (draggedEvent?._id || draggedEvent?.id) === (event._id || event.id) ? 'opacity-50' : ''
                             }`}
                             style={{
@@ -1596,465 +1482,322 @@ export default function Planning() {
                               left: `${leftPercent}%`,
                               width: `${widthPercent - 1}%`,
                             }}
-                            title={`${event.title}\n${event.startTime} - ${event.endTime}\n${room?.name || 'Pas de salle'}\n(Glisser-déposer pour déplacer)`}
                           >
-                            <div className="text-white h-full flex flex-col">
-                              <div className="text-xs font-bold truncate">{event.startTime}</div>
-                              <div className="text-xs truncate font-medium">{event.title}</div>
+                            <Stack gap={0} className="text-white h-full">
+                              <Title className="text-xs text-white font-bold truncate">{event.startTime}</Title>
+                              <Muted className="text-xs text-white truncate font-medium">{event.title}</Muted>
                               {room && height > 50 && (
-                                <div className="text-[10px] opacity-75 truncate flex items-center gap-1 mt-1">
+                                <Inline gap={1} className="text-[10px] text-white/75 truncate mt-1">
                                   <MapPin size={8} />
-                                  {room.name}
-                                </div>
+                                  <Caption className="text-white/75">{room.name}</Caption>
+                                </Inline>
                               )}
-                            </div>
-                          </div>
+                            </Stack>
+                          </Card>
                         );
                       })}
-                    </div>
+                    </Stack>
                   );
                 })}
-              </div>
+              </Flex>
             ))}
-          </div>
-        </div>
+          </Stack>
+        </Card>
       )}
 
       {/* Day View */}
       {!isLoading && viewMode === 'day' && (
-        <div className="border border-gray-100 rounded-lg overflow-hidden p-5">
-          <div className="mb-4">
-            <input
+        <Card bordered className="p-5">
+          <Stack gap={4}>
+            <Input
               type="date"
               value={selectedDay}
               onChange={(e) => setSelectedDay(e.target.value)}
-              className="px-3 py-2 border border-gray-100 rounded-lg text-sm focus:ring-1 focus:ring-primary-500"
+              className="w-auto"
             />
-          </div>
-          <div className="grid grid-cols-1 gap-3">
-            {(eventsByDate[selectedDay] || []).map(event => (
-              <DetailedEventCard
-                key={event._id || event.id}
-                event={event}
-                rooms={rooms}
-                onEdit={(e) => { setEditEvent(e); setShowEventModal(true); }}
-                onDelete={handleDeleteEvent}
-                onDuplicate={handleDuplicateEvent}
-                onClick={() => setSelectedEventDetail(event)}
-              />
-            ))}
-            {(!eventsByDate[selectedDay] || eventsByDate[selectedDay].length === 0) && (
-              <div className="text-center py-12 text-gray-400">
-                Aucun evenement pour ce jour
-              </div>
-            )}
-          </div>
-        </div>
+            <Grid columns={1} gap={3}>
+              {(eventsByDate[selectedDay] || []).map(event => (
+                <DetailedEventCard
+                  key={event._id || event.id}
+                  event={event}
+                  rooms={rooms}
+                  onEdit={(e) => { setEditEvent(e); setShowEventModal(true); }}
+                  onDelete={handleDeleteEvent}
+                  onDuplicate={handleDuplicateEvent}
+                  onClick={() => setSelectedEventDetail(event)}
+                />
+              ))}
+              {(!eventsByDate[selectedDay] || eventsByDate[selectedDay].length === 0) && (
+                <EmptyState
+                  icon={CalendarIcon}
+                  title="Aucun evenement pour ce jour"
+                  action={() => { setEditEvent(null); setShowEventModal(true); }}
+                  actionLabel="Ajouter un evenement"
+                  actionIcon={Plus}
+                />
+              )}
+            </Grid>
+          </Stack>
+        </Card>
       )}
 
       {/* Month View */}
       {!isLoading && viewMode === 'month' && (
-        <div className="border border-gray-100 rounded-lg overflow-hidden">
-          {/* Month navigation */}
-          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-            <button
-              onClick={() => navigateMonth('prev')}
-              className="text-sm text-gray-500 hover:text-gray-700 p-2 transition-colors"
-            >
-              <ChevronLeft size={14} strokeWidth={1.5} />
-            </button>
-            <h2 className="text-lg font-semibold text-gray-900">
-              {new Date(selectedMonth + '-01').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
-            </h2>
-            <button
-              onClick={() => navigateMonth('next')}
-              className="text-sm text-gray-500 hover:text-gray-700 p-2 transition-colors"
-            >
-              <ChevronRight size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-
-          {/* Calendar grid */}
-          <div className="p-4">
-            {/* Day headers */}
-            <div className="grid grid-cols-7 gap-1 mb-2">
-              {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(day => (
-                <div key={day} className="text-center text-xs font-medium text-gray-500 py-2">
-                  {day}
-                </div>
-              ))}
-            </div>
-
-            {/* Calendar days */}
-            <div className="grid grid-cols-7 gap-1">
-              {getMonthDays(selectedMonth).map((dayInfo, idx) => {
-                const dateStr = dayInfo.date.toISOString().split('T')[0];
-                const dayEvents = eventsByDate[dateStr] || [];
-                const periods = dayEvents.filter(e => e.isPeriod);
-                const regularEvents = dayEvents.filter(e => !e.isPeriod);
-                const isToday = dateStr === new Date().toISOString().split('T')[0];
-
-                return (
-                  <div
-                    key={idx}
-                    className={`min-h-[100px] border rounded p-2 transition-colors ${
-                      dayInfo.isCurrentMonth ? '' : 'bg-gray-50/50'
-                    } ${isToday ? 'border-primary-300' : 'border-gray-100'} ${
-                      dragOverDate === dateStr ? 'border-primary-300' : ''
-                    }`}
-                    onDragOver={(e) => handleDragOver(e, dateStr)}
-                    onDragLeave={handleDragLeave}
-                    onDrop={(e) => handleDrop(e, dateStr)}
-                  >
-                    <div className={`text-sm font-semibold mb-1 ${
-                      dayInfo.isCurrentMonth ? 'text-gray-900' : 'text-gray-400'
-                    } ${isToday ? 'text-primary-600' : ''}`}>
-                      {dayInfo.date.getDate()}
-                    </div>
-
-                    {/* Periods as mini badges */}
-                    {periods.length > 0 && (
-                      <div className="space-y-0.5 mb-1">
-                        {periods.slice(0, 1).map(period => {
-                          const periodType = EVENT_TYPES[period.type] || EVENT_TYPES.period;
-                          return (
-                            <div
-                              key={period.id}
-                              className={`text-[9px] px-1 py-0.5 rounded ${periodType.color} bg-opacity-20 truncate`}
-                              title={period.title}
-                            >
-                              {period.title}
-                            </div>
-                          );
-                        })}
-                        {periods.length > 1 && (
-                          <div className="text-[8px] text-gray-500">+{periods.length - 1}</div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Regular events as dots */}
-                    <div className="space-y-0.5">
-                      {regularEvents.slice(0, 3).map(event => {
-                        const eventType = EVENT_TYPES[event.type] || EVENT_TYPES.other;
-                        return (
-                          <div
-                            key={event._id || event.id}
-                            draggable
-                            onDragStart={(e) => handleDragStart(e, event)}
-                            onDragEnd={handleDragEnd}
-                            onClick={() => setSelectedEventDetail(event)}
-                            className={`text-[9px] px-1 py-0.5 rounded ${eventType.color} text-white truncate cursor-move hover:opacity-80 transition-opacity`}
-                            title={`${event.startTime} - ${event.title}`}
-                          >
-                            {event.startTime} {event.title}
-                          </div>
-                        );
-                      })}
-                      {regularEvents.length > 3 && (
-                        <div className="text-[8px] text-gray-500 pl-1">+{regularEvents.length - 3} autres</div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <Calendar
+          date={new Date(selectedMonth + '-01')}
+          events={calendarEvents}
+          onDateClick={(date) => {
+            setSelectedDay(date.toISOString().split('T')[0]);
+            setViewMode('day');
+          }}
+          onEventClick={(event) => setSelectedEventDetail(event)}
+          onPrevMonth={() => navigateMonth('prev')}
+          onNextMonth={() => navigateMonth('next')}
+        />
       )}
 
       {/* Gantt View */}
       {!isLoading && viewMode === 'gantt' && (() => {
-        // Get promotions to display
         const promosToDisplay = selectedPromo === 'all'
           ? promotions
           : promotions.filter(p => p.id === selectedPromo);
 
         if (promosToDisplay.length === 0) {
           return (
-            <div className="border border-gray-100 rounded-lg overflow-hidden p-5">
-              <div className="text-center py-12 text-gray-400">
-                <AlertCircle size={14} strokeWidth={1.5} className="mx-auto mb-4 opacity-50" />
-                <p>Aucune promotion trouvee</p>
-              </div>
-            </div>
+            <Card bordered className="p-5">
+              <EmptyState
+                icon={AlertCircle}
+                title="Aucune promotion trouvee"
+              />
+            </Card>
           );
         }
 
-        // Get all events for displayed promotions
-        const allEvents = planningEvents
+        const ganttEvents = planningEvents
           .filter(e => promosToDisplay.some(p => p.id === e.promotionId))
           .filter(e => filterType === 'all' || e.type === filterType)
           .sort((a, b) => a.date.localeCompare(b.date));
 
-        if (allEvents.length === 0) {
+        if (ganttEvents.length === 0) {
           return (
-            <div className="border border-gray-100 rounded-lg overflow-hidden p-5">
-              <div className="text-center py-12 text-gray-400">
-                <AlertCircle size={14} strokeWidth={1.5} className="mx-auto mb-4 opacity-50" />
-                <p>Aucun evenement planifie</p>
-              </div>
-            </div>
+            <Card bordered className="p-5">
+              <EmptyState
+                icon={AlertCircle}
+                title="Aucun evenement planifie"
+              />
+            </Card>
           );
         }
 
-        // Determine timeline based on actual promotions' start and end dates
-        // Use the earliest start date and latest end date from promotions with events
         const promosWithEvents = promosToDisplay.filter(p =>
-          allEvents.some(e => e.promotionId === p.id)
+          ganttEvents.some(e => e.promotionId === p.id)
         );
 
         let startDate, endDate;
-
         if (promosWithEvents.length > 0) {
-          // Get actual promotion dates if available
-          const promoStartDates = promosWithEvents
-            .filter(p => p.startDate)
-            .map(p => new Date(p.startDate));
-          const promoEndDates = promosWithEvents
-            .filter(p => p.endDate)
-            .map(p => new Date(p.endDate));
+          const promoStartDates = promosWithEvents.filter(p => p.startDate).map(p => new Date(p.startDate));
+          const promoEndDates = promosWithEvents.filter(p => p.endDate).map(p => new Date(p.endDate));
 
-          // Use promotion dates if available, otherwise fallback to event dates
-          if (promoStartDates.length > 0) {
-            startDate = new Date(Math.min(...promoStartDates));
-          } else {
-            startDate = new Date(allEvents[0].date);
-          }
+          startDate = promoStartDates.length > 0
+            ? new Date(Math.min(...promoStartDates))
+            : new Date(ganttEvents[0].date);
 
-          if (promoEndDates.length > 0) {
-            endDate = new Date(Math.max(...promoEndDates));
-          } else {
-            endDate = new Date(allEvents[allEvents.length - 1].date);
-          }
+          endDate = promoEndDates.length > 0
+            ? new Date(Math.max(...promoEndDates))
+            : new Date(ganttEvents[ganttEvents.length - 1].date);
         } else {
-          // Fallback to event dates
-          startDate = new Date(allEvents[0].date);
-          endDate = new Date(allEvents[allEvents.length - 1].date);
+          startDate = new Date(ganttEvents[0].date);
+          endDate = new Date(ganttEvents[ganttEvents.length - 1].date);
         }
 
-        // Calculate total days and weeks
         const totalDays = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
-        const totalWeeks = Math.ceil(totalDays / 7);
 
-        // Group events by promotion, module, then show each event individually
         const ganttData = [];
         promosToDisplay.forEach(promo => {
-          const promoEvents = allEvents.filter(e => e.promotionId === promo.id);
-
+          const promoEvents = ganttEvents.filter(e => e.promotionId === promo.id);
           if (promoEvents.length === 0) return;
 
           const eventsByModule = {};
           promoEvents.forEach(event => {
             const moduleKey = event.moduleCode || 'Autres';
             if (!eventsByModule[moduleKey]) {
-              eventsByModule[moduleKey] = {
-                events: [],
-                moduleId: event.moduleId,
-              };
+              eventsByModule[moduleKey] = { events: [], moduleId: event.moduleId };
             }
             eventsByModule[moduleKey].events.push(event);
           });
 
-          // Sort events within each module by date
           Object.values(eventsByModule).forEach(module => {
             module.events.sort((a, b) => new Date(a.date) - new Date(b.date));
           });
 
-          ganttData.push({
-            promo,
-            modules: eventsByModule,
-          });
+          ganttData.push({ promo, modules: eventsByModule });
         });
 
         return (
-          <div className="border border-gray-100 rounded-lg">
-            {/* Header section - not scrollable */}
-            <div className="px-5 py-4 border-b border-gray-100">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">
+          <Card bordered>
+            <Stack gap={0}>
+              {/* Header */}
+              <Flex justify="between" className="px-5 py-4 border-b border-gray-100">
+                <Stack gap={1}>
+                  <Heading level={3}>
                     Vue Gantt - Planning {selectedPromo === 'all' ? 'Global' : 'Promotion'}
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
+                  </Heading>
+                  <Muted>
                     Du {startDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} au {endDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} - {totalDays} jours
-                  </p>
-                </div>
-              </div>
-            </div>
+                  </Muted>
+                </Stack>
+              </Flex>
 
-            {/* Timeline header - Sticky - colle sous le header principal (h-16 = 64px) */}
-            <div className="sticky top-16 bg-white z-20 border-b border-gray-100">
-              <div className="overflow-x-auto px-5">
-                <div className="min-w-[1200px]">
-                  <div className="flex py-3">
-                    <div className="w-80 flex-shrink-0 font-medium text-gray-700 text-sm">
-                      {selectedPromo === 'all' ? 'Promotion / Module' : 'Module'}
-                    </div>
-                    <div className="flex-1 relative h-12">
-                      {/* Month markers */}
-                      {(() => {
-                        const months = [];
-                        const currentDate = new Date(startDate);
-                        while (currentDate <= endDate) {
-                          const monthStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-                          const monthEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+              {/* Timeline header */}
+              <Stack gap={0} className="sticky top-16 bg-white z-20 border-b border-gray-100">
+                <Flex className="overflow-x-auto px-5">
+                  <Stack gap={0} className="min-w-[1200px]">
+                    <Flex className="py-3">
+                      <Stack gap={0} className="w-80 flex-shrink-0">
+                        <Text variant="value" muted>
+                          {selectedPromo === 'all' ? 'Promotion / Module' : 'Module'}
+                        </Text>
+                      </Stack>
+                      <Stack gap={0} className="flex-1 relative h-12">
+                        {(() => {
+                          const months = [];
+                          const currentDate = new Date(startDate);
+                          while (currentDate <= endDate) {
+                            const monthStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+                            const monthEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+                            const displayStart = monthStart < startDate ? startDate : monthStart;
+                            const displayEnd = monthEnd > endDate ? endDate : monthEnd;
+                            const monthStartOffset = ((displayStart - startDate) / (1000 * 60 * 60 * 24)) / totalDays * 100;
+                            const monthWidth = ((displayEnd - displayStart) / (1000 * 60 * 60 * 24)) / totalDays * 100;
 
-                          const displayStart = monthStart < startDate ? startDate : monthStart;
-                          const displayEnd = monthEnd > endDate ? endDate : monthEnd;
+                            months.push(
+                              <Stack
+                                key={`${currentDate.getFullYear()}-${currentDate.getMonth()}`}
+                                gap={0}
+                                className="absolute border-r border-gray-300"
+                                style={{ left: `${monthStartOffset}%`, width: `${monthWidth}%`, height: '100%' }}
+                              >
+                                <Title className="px-2">
+                                  {currentDate.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' })}
+                                </Title>
+                              </Stack>
+                            );
+                            currentDate.setMonth(currentDate.getMonth() + 1);
+                          }
+                          return months;
+                        })()}
+                      </Stack>
+                    </Flex>
+                  </Stack>
+                </Flex>
+              </Stack>
 
-                          const monthStartOffset = ((displayStart - startDate) / (1000 * 60 * 60 * 24)) / totalDays * 100;
-                          const monthWidth = ((displayEnd - displayStart) / (1000 * 60 * 60 * 24)) / totalDays * 100;
+              {/* Gantt rows */}
+              <Stack gap={0} className="p-6 pt-0">
+                <Stack gap={0} className="overflow-x-auto mt-6">
+                  <Stack gap={0} className="min-w-[1200px]">
+                    {ganttData.map(({ promo, modules: eventsByModule }) => (
+                      <Stack key={promo.id} gap={0} className="mb-8">
+                        {selectedPromo === 'all' && (
+                          <Flex className="mb-3 bg-primary-50 p-3 rounded-lg border-l-4 border-primary-500">
+                            <Strong className="w-80 flex-shrink-0 text-primary-700">{promo.name}</Strong>
+                            <Muted className="flex-1">
+                              {Object.keys(eventsByModule).length} module(s) - {ganttEvents.filter(e => e.promotionId === promo.id).length} evenement(s)
+                            </Muted>
+                          </Flex>
+                        )}
 
-                          months.push(
-                            <div
-                              key={`${currentDate.getFullYear()}-${currentDate.getMonth()}`}
-                              className="absolute border-r border-gray-300"
-                              style={{
-                                left: `${monthStartOffset}%`,
-                                width: `${monthWidth}%`,
-                                height: '100%'
-                              }}
-                            >
-                              <div className="text-sm font-semibold text-gray-700 px-2">
-                                {currentDate.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' })}
-                              </div>
-                            </div>
-                          );
+                        <Stack gap={1}>
+                          {Object.entries(eventsByModule).map(([moduleCode, { events }]) => {
+                            const module = modules.find(m => m.code === moduleCode);
+                            const eventsByPhase = {};
+                            events.forEach(event => {
+                              const baseTitle = event.title.replace(/\s*\(\d+\/\d+\)\s*$/, '').trim();
+                              if (!eventsByPhase[baseTitle]) eventsByPhase[baseTitle] = [];
+                              eventsByPhase[baseTitle].push(event);
+                            });
 
-                          currentDate.setMonth(currentDate.getMonth() + 1);
-                        }
-                        return months;
-                      })()}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+                            return (
+                              <Stack key={`${promo.id}-${moduleCode}`} gap={1}>
+                                <Flex className="py-1 bg-gray-50 rounded px-2 mt-3">
+                                  <Stack gap={0} className="w-80 flex-shrink-0 pr-4">
+                                    <Title className="text-sm truncate" title={module?.name}>
+                                      {selectedPromo === 'all' && <Muted className="mr-2">|</Muted>}
+                                      {moduleCode}
+                                    </Title>
+                                  </Stack>
+                                  <Muted className="flex-1">
+                                    {Object.keys(eventsByPhase).length} phase{Object.keys(eventsByPhase).length > 1 ? 's' : ''} - {events.length} evenement{events.length > 1 ? 's' : ''}
+                                  </Muted>
+                                </Flex>
 
-            {/* Scrollable content */}
-            <div className="p-6 pt-0">
-              <div className="overflow-x-auto mt-6">
-                <div className="min-w-[1200px]">
+                                {Object.entries(eventsByPhase).map(([phaseTitle, phaseEvents]) => {
+                                  const sortedEvents = [...phaseEvents].sort((a, b) => new Date(a.date) - new Date(b.date));
+                                  const firstEvent = sortedEvents[0];
+                                  const lastEvent = sortedEvents[sortedEvents.length - 1];
+                                  const phaseStartDate = new Date(firstEvent.date);
+                                  const phaseEndDate = new Date(lastEvent.date);
+                                  const phaseStartOffset = ((phaseStartDate - startDate) / (1000 * 60 * 60 * 24)) / totalDays * 100;
+                                  const phaseDuration = ((phaseEndDate - phaseStartDate) / (1000 * 60 * 60 * 24) + 1) / totalDays * 100;
+                                  const eventType = EVENT_TYPES[firstEvent.type] || EVENT_TYPES.other;
 
-                  {/* Gantt rows grouped by promotion */}
-                  {ganttData.map(({ promo, modules: eventsByModule }) => (
-                    <div key={promo.id} className="mb-8">
-                      {/* Promotion header (only if showing multiple promos) */}
-                      {selectedPromo === 'all' && (
-                        <div className="flex items-center mb-3 bg-primary-50 p-3 rounded-lg border-l-4 border-primary-500">
-                          <div className="w-80 flex-shrink-0 font-bold text-primary-700 text-base">
-                            {promo.name}
-                          </div>
-                          <div className="flex-1 text-sm text-gray-600">
-                            {Object.keys(eventsByModule).length} module(s) • {allEvents.filter(e => e.promotionId === promo.id).length} événement(s)
-                          </div>
-                        </div>
-                      )}
+                                  return (
+                                    <Flex key={phaseTitle} className="group hover:bg-gray-50 py-1 px-2 rounded transition-colors">
+                                      <Stack gap={0} className="w-80 flex-shrink-0 pr-4 pl-6">
+                                        <Title className="text-xs truncate" title={phaseTitle}>{phaseTitle}</Title>
+                                        <Muted className="text-[10px] mt-0.5">
+                                          {phaseStartDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} - {phaseEndDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+                                          {sortedEvents.length > 1 && ` - ${sortedEvents.length} session${sortedEvents.length > 1 ? 's' : ''}`}
+                                        </Muted>
+                                      </Stack>
+                                      <Stack gap={0} className="flex-1 relative h-8 bg-gray-50 rounded border border-gray-200">
+                                        <Card
+                                          hover
+                                          className={`absolute h-full ${eventType.color} rounded flex items-center px-2 border border-white`}
+                                          style={{
+                                            left: `${Math.max(0, phaseStartOffset)}%`,
+                                            width: `${Math.max(phaseDuration, 1.5)}%`,
+                                          }}
+                                          onClick={() => setSelectedEventDetail(firstEvent)}
+                                        >
+                                          <Inline gap={1} className="w-full">
+                                            <Title className="text-white text-[10px] font-bold truncate">{eventType.label}</Title>
+                                            {sortedEvents.length > 1 && (
+                                              <Badge className="ml-auto bg-white/30 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
+                                                {sortedEvents.length}
+                                              </Badge>
+                                            )}
+                                          </Inline>
+                                        </Card>
+                                      </Stack>
+                                    </Flex>
+                                  );
+                                })}
+                              </Stack>
+                            );
+                          })}
+                        </Stack>
+                      </Stack>
+                    ))}
+                  </Stack>
+                </Stack>
 
-                      {/* Module rows - Group events by phase name */}
-                      <div className="space-y-1">
-                        {Object.entries(eventsByModule).map(([moduleCode, { events, moduleId }]) => {
-                          const module = modules.find(m => m.code === moduleCode);
-
-                          // Group events by base title (remove (X/Y) pattern)
-                          const eventsByPhase = {};
-                          events.forEach(event => {
-                            // Extract base title by removing (1/4), (2/4) etc.
-                            const baseTitle = event.title.replace(/\s*\(\d+\/\d+\)\s*$/, '').trim();
-                            if (!eventsByPhase[baseTitle]) {
-                              eventsByPhase[baseTitle] = [];
-                            }
-                            eventsByPhase[baseTitle].push(event);
-                          });
-
-                          return (
-                            <div key={`${promo.id}-${moduleCode}`} className="space-y-1">
-                              {/* Module header */}
-                              <div className="flex items-center py-1 bg-gray-50 rounded px-2 mt-3">
-                                <div className="w-80 flex-shrink-0 pr-4">
-                                  <div className="font-bold text-gray-800 text-sm truncate" title={module?.name}>
-                                    {selectedPromo === 'all' && <span className="text-gray-400 mr-2">└</span>}
-                                    {moduleCode}
-                                  </div>
-                                </div>
-                                <div className="flex-1 text-xs text-gray-500">
-                                  {Object.keys(eventsByPhase).length} phase{Object.keys(eventsByPhase).length > 1 ? 's' : ''} • {events.length} événement{events.length > 1 ? 's' : ''}
-                                </div>
-                              </div>
-
-                              {/* Phases grouped */}
-                              {Object.entries(eventsByPhase).map(([phaseTitle, phaseEvents]) => {
-                                // Sort events by date
-                                const sortedEvents = [...phaseEvents].sort((a, b) => new Date(a.date) - new Date(b.date));
-                                const firstEvent = sortedEvents[0];
-                                const lastEvent = sortedEvents[sortedEvents.length - 1];
-
-                                const phaseStartDate = new Date(firstEvent.date);
-                                const phaseEndDate = new Date(lastEvent.date);
-
-                                const phaseStartOffset = ((phaseStartDate - startDate) / (1000 * 60 * 60 * 24)) / totalDays * 100;
-                                const phaseDuration = ((phaseEndDate - phaseStartDate) / (1000 * 60 * 60 * 24) + 1) / totalDays * 100;
-
-                                const eventType = EVENT_TYPES[firstEvent.type] || EVENT_TYPES.other;
-
-                                return (
-                                  <div key={phaseTitle} className="flex items-center group hover:bg-gray-50 py-1 px-2 rounded transition-colors">
-                                    <div className="w-80 flex-shrink-0 pr-4 pl-6">
-                                      <div className="font-medium text-gray-700 text-xs truncate" title={phaseTitle}>
-                                        {phaseTitle}
-                                      </div>
-                                      <div className="text-[10px] text-gray-500 mt-0.5">
-                                        {phaseStartDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} - {phaseEndDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
-                                        {sortedEvents.length > 1 && ` • ${sortedEvents.length} session${sortedEvents.length > 1 ? 's' : ''}`}
-                                      </div>
-                                    </div>
-                                    <div className="flex-1 relative h-8 bg-gray-50 rounded border border-gray-200">
-                                      <div
-                                        className={`absolute h-full ${eventType.color} rounded flex items-center px-2 cursor-pointer hover:opacity-90 transition-all hover:shadow-md border border-white`}
-                                        style={{
-                                          left: `${Math.max(0, phaseStartOffset)}%`,
-                                          width: `${Math.max(phaseDuration, 1.5)}%`,
-                                        }}
-                                        onClick={() => setSelectedEventDetail(firstEvent)}
-                                        title={`${phaseTitle}\n${phaseStartDate.toLocaleDateString('fr-FR')} - ${phaseEndDate.toLocaleDateString('fr-FR')}\nType: ${eventType.label}\n${sortedEvents.length} session(s)\nCliquer pour voir les détails`}
-                                      >
-                                        <span className="text-white text-[10px] font-bold truncate">
-                                          {eventType.label}
-                                        </span>
-                                        {sortedEvents.length > 1 && (
-                                          <span className="ml-auto bg-white/30 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
-                                            {sortedEvents.length}
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Legend */}
-              <div className="mt-6 pt-4 border-t border-gray-100">
-                <p className="text-sm font-medium text-gray-600 mb-3">Legende des types d'evenements :</p>
-                <div className="flex flex-wrap gap-4">
-                  {Object.entries(EVENT_TYPES).slice(0, 6).map(([key, val]) => (
-                    <div key={key} className="flex items-center gap-2">
-                      <div className={`w-3 h-3 ${val.color} rounded`}></div>
-                      <span className="text-sm text-gray-600">{val.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+                {/* Legend */}
+                <Divider className="mt-6 pt-4" />
+                <Stack gap={3} className="mt-4">
+                  <Text variant="value" muted>Legende des types d'evenements :</Text>
+                  <Inline gap={4} wrap>
+                    {Object.entries(EVENT_TYPES).slice(0, 6).map(([key, val]) => (
+                      <Inline key={key} gap={2}>
+                        <Stack gap={0} className={`w-3 h-3 ${val.color} rounded`} />
+                        <Muted>{val.label}</Muted>
+                      </Inline>
+                    ))}
+                  </Inline>
+                </Stack>
+              </Stack>
+            </Stack>
+          </Card>
         );
       })()}
 
@@ -2079,147 +1822,20 @@ export default function Planning() {
         />
       )}
 
-      {/* Event Detail Modal */}
       {selectedEventDetail && (
-        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={() => setSelectedEventDetail(null)}>
-          <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 rounded-t-lg">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-gray-900">{selectedEventDetail.title}</h2>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => {
-                      setEditEvent(selectedEventDetail);
-                      setShowEventModal(true);
-                      setSelectedEventDetail(null);
-                    }}
-                    className="text-sm text-primary-600 hover:text-primary-700 px-3 py-1.5 border border-gray-200 rounded-lg transition-colors flex items-center gap-2"
-                  >
-                    <Edit2 size={14} strokeWidth={1.5} />
-                    Modifier
-                  </button>
-                  <button onClick={() => setSelectedEventDetail(null)} className="text-sm text-gray-500 hover:text-gray-700 p-1.5 transition-colors">
-                    <X size={14} strokeWidth={1.5} />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-5 space-y-4">
-              <div className="flex items-center gap-3">
-                {(() => {
-                  const eventType = EVENT_TYPES[selectedEventDetail.type] || EVENT_TYPES.other;
-                  const EventIcon = eventType.icon;
-                  return (
-                    <>
-                      <div className={`w-10 h-10 ${eventType.color} rounded-lg flex items-center justify-center`}>
-                        <EventIcon size={14} strokeWidth={1.5} className="text-white" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500">Type</p>
-                        <p className="font-medium text-gray-900">{eventType.label}</p>
-                      </div>
-                    </>
-                  );
-                })()}
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Date</p>
-                  <p className="font-medium text-gray-900">{new Date(selectedEventDetail.date).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Horaires</p>
-                  <p className="font-medium text-gray-900">{selectedEventDetail.startTime} - {selectedEventDetail.endTime} ({selectedEventDetail.duration}h)</p>
-                </div>
-              </div>
-
-              {selectedEventDetail.roomId && (() => {
-                const room = rooms.find(r => r.id === selectedEventDetail.roomId);
-                return room ? (
-                  <div>
-                    <p className="text-sm text-gray-500 mb-1">Salle</p>
-                    <div className="flex items-center gap-2">
-                      <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
-                      <p className="font-medium text-gray-900">{room.name} (Capacite: {room.capacity})</p>
-                    </div>
-                  </div>
-                ) : null;
-              })()}
-
-              {selectedEventDetail.instructor && (
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Intervenant(s)</p>
-                  <div className="flex items-center gap-2">
-                    <Users size={14} strokeWidth={1.5} className="text-gray-400" />
-                    <p className="font-medium text-gray-900">{selectedEventDetail.instructor}</p>
-                  </div>
-                </div>
-              )}
-
-              {selectedEventDetail.moduleCode && (
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Module</p>
-                  <p className="font-medium text-gray-900">{selectedEventDetail.moduleCode}</p>
-                </div>
-              )}
-
-              {selectedEventDetail.deliveryMode && (
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Mode de livraison</p>
-                  <p className="font-medium text-gray-900">
-                    {DELIVERY_MODES[selectedEventDetail.deliveryMode]?.label || selectedEventDetail.deliveryMode}
-                  </p>
-                </div>
-              )}
-
-              {selectedEventDetail.description && (
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Description</p>
-                  <p className="text-gray-900">{selectedEventDetail.description}</p>
-                </div>
-              )}
-
-              {selectedEventDetail.status && (
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">Statut</p>
-                  <span className={`inline-block px-2 py-1 rounded text-sm font-medium ${
-                    selectedEventDetail.status === 'confirmed' ? 'bg-green-50 text-green-600 border border-green-100' :
-                    selectedEventDetail.status === 'tentative' ? 'bg-yellow-50 text-yellow-600 border border-yellow-100' :
-                    'bg-gray-50 text-gray-600 border border-gray-100'
-                  }`}>
-                    {selectedEventDetail.status === 'confirmed' ? 'Confirme' :
-                     selectedEventDetail.status === 'tentative' ? 'Provisoire' : 'Brouillon'}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <div className="border-t border-gray-100 px-5 py-4 flex gap-3">
-              <button
-                onClick={() => handleDuplicateEvent(selectedEventDetail)}
-                className="text-sm text-primary-600 hover:text-primary-700 flex-1 px-4 py-2 border border-gray-200 rounded-lg transition-colors font-medium flex items-center justify-center gap-2"
-              >
-                <Copy size={14} strokeWidth={1.5} />
-                Dupliquer
-              </button>
-              <button
-                onClick={() => {
-                  if (confirm('Etes-vous sur de vouloir supprimer cet evenement ?')) {
-                    handleDeleteEvent(selectedEventDetail.id);
-                    setSelectedEventDetail(null);
-                  }
-                }}
-                className="text-sm text-red-600 hover:text-red-700 flex-1 px-4 py-2 border border-red-200 rounded-lg transition-colors font-medium flex items-center justify-center gap-2"
-              >
-                <Trash2 size={14} strokeWidth={1.5} />
-                Supprimer
-              </button>
-            </div>
-          </div>
-        </div>
+        <EventDetailModal
+          event={selectedEventDetail}
+          rooms={rooms}
+          onClose={() => setSelectedEventDetail(null)}
+          onEdit={() => {
+            setEditEvent(selectedEventDetail);
+            setShowEventModal(true);
+            setSelectedEventDetail(null);
+          }}
+          onDuplicate={handleDuplicateEvent}
+          onDelete={handleDeleteEvent}
+        />
       )}
-    </div>
+    </Page>
   );
 }

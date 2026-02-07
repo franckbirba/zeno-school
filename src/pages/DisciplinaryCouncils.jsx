@@ -1,34 +1,60 @@
 import React, { useState, useEffect } from 'react';
 import {
   Gavel,
-  Calendar,
   Plus,
   X,
-  Search,
   Eye,
   User,
-  MapPin,
-  AlertTriangle,
   AlertOctagon,
-  FileText,
   RefreshCw,
   Clock,
   CheckCircle,
-  Send,
-  Users,
-  MessageSquare,
-  Scale,
   Play,
   ChevronRight,
   Mail,
   Phone,
   History,
-  XCircle,
-  ClipboardCheck
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import apiService from '../services/apiService';
-import { LoadingSpinner } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  StatsGrid,
+  StatCard,
+  FilterBar,
+  FilterSelect,
+  DataTable,
+  Modal,
+  Stack,
+  Flex,
+  Inline,
+  ContentGrid,
+  LabelValue,
+  ActionBar,
+  Title,
+  Muted,
+  Badge,
+  Button,
+  IconButton,
+  FormField,
+  Input,
+  Select,
+  Textarea,
+  Tabs,
+  Tab,
+  TabPanel,
+  EmptyState,
+  LoadingSpinner,
+  Center,
+  Divider,
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong,
+  Label,
+} from '../components/ui';
 
 const COUNCIL_STATUS = {
   incident_reported: { label: 'Incident signale', color: 'bg-red-500/10 text-red-600', step: 1 },
@@ -122,55 +148,59 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
     onClose();
   };
 
-  if (!isOpen) return null;
+  const modalFooter = (
+    <ActionBar>
+      <Button variant="ghost" onClick={onClose}>Annuler</Button>
+      <Button
+        type="submit"
+        form="incident-form"
+        loading={submitting}
+        disabled={!formData.studentId}
+      >
+        Signaler l'incident
+      </Button>
+    </ActionBar>
+  );
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">Signaler un incident</h3>
-          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-        <div className="p-5">
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Student Selection */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Etudiant concerne *</label>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Signaler un incident"
+      size="lg"
+      footer={modalFooter}
+    >
+      <form id="incident-form" onSubmit={handleSubmit}>
+        <Stack gap={4}>
+          <FormField label="Etudiant concerne" required>
             {selectedStudent ? (
-              <div className="flex items-center justify-between py-3 border-b border-gray-100">
-                <div className="flex items-center gap-3">
+              <Flex justify="between" className="py-3 border-b border-gray-100">
+                <Inline gap={3}>
                   <User size={14} strokeWidth={1.5} className="text-red-600" />
-                  <div>
-                    <p className="font-medium text-gray-900">{selectedStudent.firstName} {selectedStudent.lastName}</p>
-                    <p className="text-xs text-gray-500">{selectedStudent.matricule} - {selectedStudent.promotionName}</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
+                  <Stack gap={0}>
+                    <Text variant="value">{selectedStudent.firstName} {selectedStudent.lastName}</Text>
+                    <Muted>{selectedStudent.matricule} - {selectedStudent.promotionName}</Muted>
+                  </Stack>
+                </Inline>
+                <IconButton
+                  icon={X}
+                  variant="ghost"
                   onClick={() => setFormData({ ...formData, studentId: '' })}
-                  className="text-sm text-gray-500 hover:text-red-500"
-                >
-                  <X size={14} strokeWidth={1.5} />
-                </button>
-              </div>
+                />
+              </Flex>
             ) : (
-              <div>
-                <div className="relative mb-2">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-                  <input
-                    type="text"
-                    value={studentSearch}
-                    onChange={(e) => setStudentSearch(e.target.value)}
-                    className="input w-full pl-10"
-                    placeholder="Rechercher un etudiant..."
-                  />
-                </div>
-                <div className="max-h-48 overflow-y-auto">
+              <Stack gap={2}>
+                <Input
+                  type="text"
+                  value={studentSearch}
+                  onChange={(e) => setStudentSearch(e.target.value)}
+                  placeholder="Rechercher un etudiant..."
+                />
+                <Stack gap={0} className="max-h-48 overflow-y-auto">
                   {filteredStudents.length === 0 ? (
-                    <p className="text-center text-gray-500 py-4">Aucun etudiant trouve</p>
+                    <Center className="py-4">
+                      <Muted>Aucun etudiant trouve</Muted>
+                    </Center>
                   ) : (
                     filteredStudents.slice(0, 10).map(student => (
                       <button
@@ -180,106 +210,80 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
                           setFormData({ ...formData, studentId: student._id });
                           setStudentSearch('');
                         }}
-                        className="w-full flex items-center gap-3 py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors text-left"
+                        className="w-full py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors text-left"
                       >
-                        <User size={14} strokeWidth={1.5} className="text-gray-600" />
-                        <div>
-                          <p className="font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-                          <p className="text-xs text-gray-500">{student.matricule}</p>
-                        </div>
+                        <Inline gap={3}>
+                          <User size={14} strokeWidth={1.5} className="text-gray-600" />
+                          <Stack gap={0}>
+                            <Text variant="value">{student.firstName} {student.lastName}</Text>
+                            <Muted>{student.matricule}</Muted>
+                          </Stack>
+                        </Inline>
                       </button>
                     ))
                   )}
-                </div>
-              </div>
+                </Stack>
+              </Stack>
             )}
-          </div>
+          </FormField>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Categorie *</label>
-              <select
+          <ContentGrid columns={2}>
+            <FormField label="Categorie" required>
+              <Select
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="input w-full"
+                fullWidth
                 required
               >
                 {INCIDENT_CATEGORIES.map(cat => (
                   <option key={cat.id} value={cat.id}>{cat.label}</option>
                 ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date de l'incident *</label>
-              <input
+              </Select>
+            </FormField>
+            <FormField label="Date de l'incident" required>
+              <Input
                 type="date"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="input w-full"
                 required
               />
-            </div>
-          </div>
+            </FormField>
+          </ContentGrid>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description de l'incident *</label>
-            <textarea
+          <FormField label="Description de l'incident" required>
+            <Textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="input w-full"
-              rows="4"
+              rows={4}
               placeholder="Decrivez les faits en detail..."
               required
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Lieu</label>
-            <input
+          <FormField label="Lieu">
+            <Input
               type="text"
               value={formData.location}
               onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              className="input w-full"
               placeholder="Ex: Salle de cours B102"
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Temoins (separes par des virgules)</label>
-            <input
+          <FormField label="Temoins (separes par des virgules)">
+            <Input
               type="text"
               value={formData.witnesses}
               onChange={(e) => setFormData({ ...formData, witnesses: e.target.value })}
-              className="input w-full"
               placeholder="Ex: Jean Dupont, Marie Martin"
             />
-          </div>
-
-          <div className="flex gap-3 justify-end pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-500 hover:text-gray-700"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="text-sm text-primary-600 hover:text-primary-700 disabled:opacity-50"
-            >
-              {submitting ? 'Creation...' : 'Signaler l\'incident'}
-            </button>
-          </div>
-        </form>
-        </div>
-      </div>
-    </div>
+          </FormField>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
 function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
-  const { user } = useAuthStore();
   const [activeTab, setActiveTab] = useState('incident');
   const [scheduleForm, setScheduleForm] = useState({
     scheduledDate: '',
@@ -304,7 +308,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
   const [newFactor, setNewFactor] = useState({ type: 'mitigating', value: '' });
   const [newCondition, setNewCondition] = useState('');
 
-  if (!isOpen || !council) return null;
+  if (!council) return null;
 
   const status = COUNCIL_STATUS[council.status] || COUNCIL_STATUS.incident_reported;
   const category = INCIDENT_CATEGORIES.find(c => c.id === council.incident?.category);
@@ -367,7 +371,6 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
     }
   };
 
-  // Workflow steps
   const steps = [
     { id: 'incident_reported', label: 'Incident' },
     { id: 'scheduled', label: 'Planifie' },
@@ -379,574 +382,490 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
 
   const currentStepIndex = steps.findIndex(s => s.id === council.status);
 
-  return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-5xl w-full mx-4 max-h-[95vh] overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Gavel size={14} strokeWidth={1.5} className="text-primary-600" />
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">Conseil de Discipline</h3>
-                <p className="text-sm text-gray-500">{council.sessionCode}</p>
-              </div>
-              <span className={`px-3 py-1 rounded-full text-sm font-medium ${status.color}`}>
-                {status.label}
-              </span>
-            </div>
-            <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
+  const modalFooter = (
+    <Flex justify="between" className="w-full">
+      {(council.status === 'scheduled' || council.status === 'convocations_sent') ? (
+        <Button variant="ghost" icon={Play} onClick={handleStart}>
+          Demarrer la session
+        </Button>
+      ) : (
+        <span />
+      )}
+      <Button variant="ghost" onClick={onClose}>Fermer</Button>
+    </Flex>
+  );
 
-          {/* Workflow Progress */}
-          <div className="flex items-center gap-2 mt-4">
-            {steps.map((step, index) => {
-              const isCompleted = index < currentStepIndex;
-              const isCurrent = index === currentStepIndex;
-              return (
-                <React.Fragment key={step.id}>
-                  <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium ${
-                    isCompleted ? 'text-green-600' :
-                    isCurrent ? 'text-amber-600' :
-                    'text-gray-500'
-                  }`}>
-                    {isCompleted ? <CheckCircle size={14} strokeWidth={1.5} /> : <Clock size={14} strokeWidth={1.5} />}
-                    {step.label}
-                  </div>
-                  {index < steps.length - 1 && (
-                    <ChevronRight size={14} strokeWidth={1.5} className="text-gray-300" />
-                  )}
-                </React.Fragment>
-              );
-            })}
-          </div>
-        </div>
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={
+        <Inline gap={3}>
+          <Gavel size={14} strokeWidth={1.5} className="text-primary-600" />
+          <Stack gap={0}>
+            <span>Conseil de Discipline</span>
+            <Muted>{council.sessionCode}</Muted>
+          </Stack>
+          <Badge className={status.color}>{status.label}</Badge>
+        </Inline>
+      }
+      size="full"
+      footer={modalFooter}
+    >
+      <Stack gap={4}>
+        {/* Workflow Progress */}
+        <Inline gap={2} className="flex-wrap">
+          {steps.map((step, index) => {
+            const isCompleted = index < currentStepIndex;
+            const isCurrent = index === currentStepIndex;
+            return (
+              <React.Fragment key={step.id}>
+                <Inline gap={2} className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  isCompleted ? 'text-green-600' :
+                  isCurrent ? 'text-amber-600' :
+                  'text-gray-500'
+                }`}>
+                  {isCompleted ? <CheckCircle size={14} strokeWidth={1.5} /> : <Clock size={14} strokeWidth={1.5} />}
+                  <span>{step.label}</span>
+                </Inline>
+                {index < steps.length - 1 && (
+                  <ChevronRight size={14} strokeWidth={1.5} className="text-gray-300" />
+                )}
+              </React.Fragment>
+            );
+          })}
+        </Inline>
+
+        <Divider />
 
         {/* Tabs */}
-        <div className="flex px-5 border-b border-gray-100">
-          {['incident', 'student', 'deliberation', 'decision'].map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-3 text-sm font-medium transition-colors ${
-                activeTab === tab
-                  ? 'text-primary-600 border-b-2 border-primary-600'
-                  : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {tab === 'incident' ? 'Incident' :
-               tab === 'student' ? 'Etudiant' :
-               tab === 'deliberation' ? 'Deliberation' : 'Decision'}
-            </button>
-          ))}
-        </div>
+        <Tabs value={activeTab} onChange={setActiveTab}>
+          <Tab value="incident">Incident</Tab>
+          <Tab value="student">Etudiant</Tab>
+          <Tab value="deliberation">Deliberation</Tab>
+          <Tab value="decision">Decision</Tab>
+        </Tabs>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-5">
-          {/* Incident Tab */}
-          {activeTab === 'incident' && council.incident && (
-            <div className="space-y-4">
-              <div className="py-4 border-b border-gray-100">
-                <div className="flex items-center gap-2 mb-2">
+        {/* Incident Tab */}
+        <TabPanel value="incident" activeValue={activeTab}>
+          {council.incident && (
+            <Stack gap={4}>
+              <Stack gap={2} className="py-4 border-b border-gray-100">
+                <Inline gap={2}>
                   <AlertOctagon size={14} strokeWidth={1.5} className="text-red-600" />
-                  <span className={`font-medium ${category?.color || 'text-gray-600'}`}>
+                  <Text variant="value" className={category?.color || 'text-gray-600'}>
                     {category?.label || 'Incident'}
-                  </span>
-                </div>
-                <p className="text-gray-800">{council.incident.description}</p>
-              </div>
+                  </Text>
+                </Inline>
+                <Text variant="body">{council.incident.description}</Text>
+              </Stack>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-sm text-gray-600 mb-1">Date de l'incident</p>
-                  <p className="font-medium text-gray-900">
-                    {new Date(council.incident.date).toLocaleDateString('fr-FR')}
-                  </p>
-                </div>
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-sm text-gray-600 mb-1">Lieu</p>
-                  <p className="font-medium text-gray-900">{council.incident.location || '-'}</p>
-                </div>
-              </div>
+              <ContentGrid columns={2}>
+                <LabelValue
+                  label="Date de l'incident"
+                  value={new Date(council.incident.date).toLocaleDateString('fr-FR')}
+                />
+                <LabelValue
+                  label="Lieu"
+                  value={council.incident.location || '-'}
+                />
+              </ContentGrid>
 
               {council.incident.witnesses && council.incident.witnesses.length > 0 && (
-                <div className="py-4 border-b border-gray-100">
-                  <h4 className="font-medium text-gray-900 mb-2">Temoins</h4>
-                  <div className="flex flex-wrap gap-2">
+                <Stack gap={2}>
+                  <Title>Temoins</Title>
+                  <Inline gap={2} className="flex-wrap">
                     {council.incident.witnesses.map((witness, i) => (
-                      <span key={i} className="text-sm text-gray-700">
+                      <Text variant="body" key={i}>
                         {witness}{i < council.incident.witnesses.length - 1 ? ',' : ''}
-                      </span>
+                      </Text>
                     ))}
-                  </div>
-                </div>
+                  </Inline>
+                </Stack>
               )}
 
-              <div className="text-sm text-gray-500">
+              <Muted>
                 Signale par {council.incident.reportedBy} le {new Date(council.createdAt).toLocaleDateString('fr-FR')}
-              </div>
+              </Muted>
 
               {/* Schedule Form */}
               {council.status === 'incident_reported' && (
-                <div className="py-4 border-b border-gray-100">
-                  <h4 className="font-medium text-gray-900 mb-4">Planifier le conseil</h4>
-                  <div className="grid grid-cols-3 gap-4 mb-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
-                      <input
+                <Stack gap={4} className="py-4 border-t border-gray-100">
+                  <Title>Planifier le conseil</Title>
+                  <ContentGrid columns={3}>
+                    <FormField label="Date">
+                      <Input
                         type="date"
                         value={scheduleForm.scheduledDate}
                         onChange={(e) => setScheduleForm({ ...scheduleForm, scheduledDate: e.target.value })}
-                        className="input w-full"
                       />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Heure</label>
-                      <input
+                    </FormField>
+                    <FormField label="Heure">
+                      <Input
                         type="time"
                         value={scheduleForm.startTime}
                         onChange={(e) => setScheduleForm({ ...scheduleForm, startTime: e.target.value })}
-                        className="input w-full"
                       />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Lieu</label>
-                      <input
+                    </FormField>
+                    <FormField label="Lieu">
+                      <Input
                         type="text"
                         value={scheduleForm.location}
                         onChange={(e) => setScheduleForm({ ...scheduleForm, location: e.target.value })}
-                        className="input w-full"
                         placeholder="Salle du conseil"
                       />
-                    </div>
-                  </div>
-                  <button
+                    </FormField>
+                  </ContentGrid>
+                  <Button
                     onClick={handleSchedule}
                     disabled={!scheduleForm.scheduledDate}
-                    className="text-sm text-primary-600 hover:text-primary-700 disabled:opacity-50"
                   >
                     Planifier le conseil
-                  </button>
-                </div>
+                  </Button>
+                </Stack>
               )}
-            </div>
+            </Stack>
           )}
+        </TabPanel>
 
-          {/* Student Tab */}
-          {activeTab === 'student' && council.student && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-4 py-4 border-b border-gray-100">
+        {/* Student Tab */}
+        <TabPanel value="student" activeValue={activeTab}>
+          {council.student && (
+            <Stack gap={4}>
+              <Flex gap={4} className="py-4 border-b border-gray-100">
                 <User size={14} strokeWidth={1.5} className="text-primary-600" />
-                <div>
-                  <h4 className="text-lg font-semibold text-gray-900">{council.student.name}</h4>
-                  <p className="text-sm text-gray-500">{council.student.matricule}</p>
-                </div>
-              </div>
+                <Stack gap={0}>
+                  <Strong className="text-lg">{council.student.name}</Strong>
+                  <Muted>{council.student.matricule}</Muted>
+                </Stack>
+              </Flex>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-sm text-gray-600 mb-1">Programme</p>
-                  <p className="font-medium text-gray-900">{council.student.program || '-'}</p>
-                </div>
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-sm text-gray-600 mb-1">Promotion</p>
-                  <p className="font-medium text-gray-900">{council.student.promotion || '-'}</p>
-                </div>
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-sm text-gray-600 mb-1 flex items-center gap-1">
-                    <Mail size={14} strokeWidth={1.5} /> Email
-                  </p>
-                  <p className="font-medium text-gray-900">{council.student.email || '-'}</p>
-                </div>
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-sm text-gray-600 mb-1 flex items-center gap-1">
-                    <Phone size={14} strokeWidth={1.5} /> Telephone
-                  </p>
-                  <p className="font-medium text-gray-900">{council.student.phone || '-'}</p>
-                </div>
-              </div>
+              <ContentGrid columns={2}>
+                <LabelValue label="Programme" value={council.student.program || '-'} />
+                <LabelValue label="Promotion" value={council.student.promotion || '-'} />
+                <LabelValue
+                  label={<Inline gap={1}><Mail size={14} strokeWidth={1.5} /> Email</Inline>}
+                  value={council.student.email || '-'}
+                />
+                <LabelValue
+                  label={<Inline gap={1}><Phone size={14} strokeWidth={1.5} /> Telephone</Inline>}
+                  value={council.student.phone || '-'}
+                />
+              </ContentGrid>
 
               {/* Convocations */}
               {council.convocations && council.convocations.length > 0 && (
-                <div>
-                  <h4 className="font-medium text-gray-900 mb-3">Convocations</h4>
-                  <div>
+                <Stack gap={3}>
+                  <Title>Convocations</Title>
+                  <Stack gap={0}>
                     {council.convocations.map((conv, i) => (
-                      <div key={i} className="flex items-center justify-between py-4 border-b border-gray-100">
-                        <div>
-                          <p className="font-medium text-gray-900">{conv.name}</p>
-                          <p className="text-xs text-gray-500">{conv.type} - {conv.email}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
+                      <Flex key={i} justify="between" className="py-4 border-b border-gray-100">
+                        <Stack gap={0}>
+                          <Text variant="value">{conv.name}</Text>
+                          <Muted>{conv.type} - {conv.email}</Muted>
+                        </Stack>
+                        <Inline gap={2}>
                           {conv.attended !== undefined && (
-                            <span className={`text-xs font-medium ${
-                              conv.attended ? 'text-green-600' : 'text-red-600'
-                            }`}>
+                            <Badge variant={conv.attended ? 'success' : 'error'}>
                               {conv.attended ? 'Present' : 'Absent'}
-                            </span>
+                            </Badge>
                           )}
                           {conv.confirmed && (
-                            <span className="text-xs font-medium text-primary-600">
-                              Confirme
-                            </span>
+                            <Badge variant="info">Confirme</Badge>
                           )}
-                        </div>
-                      </div>
+                        </Inline>
+                      </Flex>
                     ))}
-                  </div>
-                </div>
+                  </Stack>
+                </Stack>
               )}
-            </div>
+            </Stack>
           )}
+        </TabPanel>
 
-          {/* Deliberation Tab */}
-          {activeTab === 'deliberation' && (
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Declaration de l'etudiant</label>
-                <textarea
-                  value={deliberationForm.studentStatement || council.deliberation?.studentStatement || ''}
-                  onChange={(e) => setDeliberationForm({ ...deliberationForm, studentStatement: e.target.value })}
-                  className="input w-full"
-                  rows="3"
-                  placeholder="Ce que l'etudiant a declare..."
-                />
-              </div>
+        {/* Deliberation Tab */}
+        <TabPanel value="deliberation" activeValue={activeTab}>
+          <Stack gap={4}>
+            <FormField label="Declaration de l'etudiant">
+              <Textarea
+                value={deliberationForm.studentStatement || council.deliberation?.studentStatement || ''}
+                onChange={(e) => setDeliberationForm({ ...deliberationForm, studentStatement: e.target.value })}
+                rows={3}
+                placeholder="Ce que l'etudiant a declare..."
+              />
+            </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Declaration des parents (si presents)</label>
-                <textarea
-                  value={deliberationForm.parentStatement || council.deliberation?.parentStatement || ''}
-                  onChange={(e) => setDeliberationForm({ ...deliberationForm, parentStatement: e.target.value })}
-                  className="input w-full"
-                  rows="3"
-                  placeholder="Ce que les parents ont declare..."
-                />
-              </div>
+            <FormField label="Declaration des parents (si presents)">
+              <Textarea
+                value={deliberationForm.parentStatement || council.deliberation?.parentStatement || ''}
+                onChange={(e) => setDeliberationForm({ ...deliberationForm, parentStatement: e.target.value })}
+                rows={3}
+                placeholder="Ce que les parents ont declare..."
+              />
+            </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Resume des discussions</label>
-                <textarea
-                  value={deliberationForm.discussionSummary || council.deliberation?.discussionSummary || ''}
-                  onChange={(e) => setDeliberationForm({ ...deliberationForm, discussionSummary: e.target.value })}
-                  className="input w-full"
-                  rows="4"
-                  placeholder="Points principaux de la discussion..."
-                />
-              </div>
+            <FormField label="Resume des discussions">
+              <Textarea
+                value={deliberationForm.discussionSummary || council.deliberation?.discussionSummary || ''}
+                onChange={(e) => setDeliberationForm({ ...deliberationForm, discussionSummary: e.target.value })}
+                rows={4}
+                placeholder="Points principaux de la discussion..."
+              />
+            </FormField>
 
-              <div className="grid grid-cols-2 gap-6">
-                {/* Mitigating Factors */}
-                <div>
-                  <label className="block text-sm font-medium text-green-600 mb-2">Circonstances attenuantes</label>
-                  <div className="mb-2">
-                    {(deliberationForm.mitigatingFactors.length > 0 ? deliberationForm.mitigatingFactors : council.deliberation?.mitigatingFactors || []).map((factor, i) => (
-                      <div key={i} className="flex items-center justify-between py-2 border-b border-gray-100 text-sm">
-                        <span className="text-green-700">{factor}</span>
-                        <button
-                          onClick={() => setDeliberationForm({
-                            ...deliberationForm,
-                            mitigatingFactors: deliberationForm.mitigatingFactors.filter((_, idx) => idx !== i)
-                          })}
-                          className="text-green-600 hover:text-green-800"
-                        >
-                          <X size={14} strokeWidth={1.5} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+            <ContentGrid columns={2}>
+              {/* Mitigating Factors */}
+              <Stack gap={2}>
+                <Text variant="value" className="text-green-600">Circonstances attenuantes</Text>
+                <Stack gap={0}>
+                  {(deliberationForm.mitigatingFactors.length > 0 ? deliberationForm.mitigatingFactors : council.deliberation?.mitigatingFactors || []).map((factor, i) => (
+                    <Flex key={i} justify="between" className="py-2 border-b border-gray-100">
+                      <Text variant="body" className="text-green-700">{factor}</Text>
+                      <IconButton
+                        icon={X}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setDeliberationForm({
+                          ...deliberationForm,
+                          mitigatingFactors: deliberationForm.mitigatingFactors.filter((_, idx) => idx !== i)
+                        })}
+                      />
+                    </Flex>
+                  ))}
+                </Stack>
+              </Stack>
 
-                {/* Aggravating Factors */}
-                <div>
-                  <label className="block text-sm font-medium text-red-600 mb-2">Circonstances aggravantes</label>
-                  <div className="mb-2">
-                    {(deliberationForm.aggravatingFactors.length > 0 ? deliberationForm.aggravatingFactors : council.deliberation?.aggravatingFactors || []).map((factor, i) => (
-                      <div key={i} className="flex items-center justify-between py-2 border-b border-gray-100 text-sm">
-                        <span className="text-red-700">{factor}</span>
-                        <button
-                          onClick={() => setDeliberationForm({
-                            ...deliberationForm,
-                            aggravatingFactors: deliberationForm.aggravatingFactors.filter((_, idx) => idx !== i)
-                          })}
-                          className="text-red-600 hover:text-red-800"
-                        >
-                          <X size={14} strokeWidth={1.5} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              {/* Aggravating Factors */}
+              <Stack gap={2}>
+                <Text variant="value" className="text-red-600">Circonstances aggravantes</Text>
+                <Stack gap={0}>
+                  {(deliberationForm.aggravatingFactors.length > 0 ? deliberationForm.aggravatingFactors : council.deliberation?.aggravatingFactors || []).map((factor, i) => (
+                    <Flex key={i} justify="between" className="py-2 border-b border-gray-100">
+                      <Text variant="body" className="text-red-700">{factor}</Text>
+                      <IconButton
+                        icon={X}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setDeliberationForm({
+                          ...deliberationForm,
+                          aggravatingFactors: deliberationForm.aggravatingFactors.filter((_, idx) => idx !== i)
+                        })}
+                      />
+                    </Flex>
+                  ))}
+                </Stack>
+              </Stack>
+            </ContentGrid>
 
-              {/* Add factor */}
-              <div className="flex gap-2">
-                <select
-                  value={newFactor.type}
-                  onChange={(e) => setNewFactor({ ...newFactor, type: e.target.value })}
-                  className="input"
-                >
-                  <option value="mitigating">Attenuante</option>
-                  <option value="aggravating">Aggravante</option>
-                </select>
-                <input
-                  type="text"
-                  value={newFactor.value}
-                  onChange={(e) => setNewFactor({ ...newFactor, value: e.target.value })}
-                  className="input flex-1"
-                  placeholder="Ajouter une circonstance..."
-                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addFactor())}
-                />
-                <button
-                  onClick={addFactor}
-                  className="text-sm text-primary-600 hover:text-primary-700 px-3"
-                >
-                  <Plus size={14} strokeWidth={1.5} />
-                </button>
-              </div>
+            {/* Add factor */}
+            <Inline gap={2}>
+              <Select
+                value={newFactor.type}
+                onChange={(e) => setNewFactor({ ...newFactor, type: e.target.value })}
+              >
+                <option value="mitigating">Attenuante</option>
+                <option value="aggravating">Aggravante</option>
+              </Select>
+              <Input
+                type="text"
+                value={newFactor.value}
+                onChange={(e) => setNewFactor({ ...newFactor, value: e.target.value })}
+                className="flex-1"
+                placeholder="Ajouter une circonstance..."
+                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addFactor())}
+              />
+              <IconButton icon={Plus} onClick={addFactor} />
+            </Inline>
 
-              {(council.status === 'in_progress' || council.status === 'deliberation') && (
-                <button
-                  onClick={handleSaveDeliberation}
-                  className="text-sm text-primary-600 hover:text-primary-700"
-                >
-                  Enregistrer la deliberation
-                </button>
-              )}
-            </div>
-          )}
+            {(council.status === 'in_progress' || council.status === 'deliberation') && (
+              <Button onClick={handleSaveDeliberation}>
+                Enregistrer la deliberation
+              </Button>
+            )}
+          </Stack>
+        </TabPanel>
 
-          {/* Decision Tab */}
-          {activeTab === 'decision' && (
-            <div className="space-y-4">
-              {council.decision?.type ? (
-                // Show existing decision
-                <div className="py-4 border-b border-gray-100">
-                  <h4 className="font-medium text-gray-900 mb-4">Decision rendue</h4>
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-sm text-gray-600 mb-1">Sanction</p>
-                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                        DECISION_TYPES.find(d => d.id === council.decision.type)?.color || 'bg-gray-500/10 text-gray-600'
-                      }`}>
+        {/* Decision Tab */}
+        <TabPanel value="decision" activeValue={activeTab}>
+          <Stack gap={4}>
+            {council.decision?.type ? (
+              // Show existing decision
+              <Stack gap={4} className="py-4 border-b border-gray-100">
+                <Title>Decision rendue</Title>
+                <Stack gap={4}>
+                  <LabelValue
+                    label="Sanction"
+                    value={
+                      <Badge className={DECISION_TYPES.find(d => d.id === council.decision.type)?.color || 'bg-gray-500/10 text-gray-600'}>
                         {DECISION_TYPES.find(d => d.id === council.decision.type)?.label || council.decision.type}
-                      </span>
-                    </div>
-                    {council.decision.details && (
-                      <div>
-                        <p className="text-sm text-gray-600 mb-1">Details</p>
-                        <p className="text-gray-900">{council.decision.details}</p>
-                      </div>
-                    )}
-                    {council.decision.duration && (
-                      <div>
-                        <p className="text-sm text-gray-600 mb-1">Duree</p>
-                        <p className="text-gray-900">{council.decision.duration}</p>
-                      </div>
-                    )}
-                    {council.decision.tigHours && (
-                      <div>
-                        <p className="text-sm text-gray-600 mb-1">Heures de TIG</p>
-                        <p className="text-gray-900">{council.decision.tigHours}h</p>
-                      </div>
-                    )}
-                    {council.decision.conditions && council.decision.conditions.length > 0 && (
-                      <div>
-                        <p className="text-sm text-gray-600 mb-1">Conditions</p>
-                        <ul className="list-disc list-inside text-gray-900">
-                          {council.decision.conditions.map((cond, i) => (
-                            <li key={i}>{cond}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {council.decision.votingResult && (
-                      <div className="flex items-center gap-4 text-sm">
-                        <span className="text-green-600">Pour: {council.decision.votingResult.for}</span>
-                        <span className="text-red-600">Contre: {council.decision.votingResult.against}</span>
-                        <span className="text-gray-500">Abstentions: {council.decision.votingResult.abstain}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                // Decision form
-                <>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Type de decision *</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {DECISION_TYPES.map(decision => (
-                        <button
-                          key={decision.id}
-                          type="button"
-                          onClick={() => setDecisionForm({ ...decisionForm, type: decision.id })}
-                          className={`p-3 rounded-xl text-left transition-all ${
-                            decisionForm.type === decision.id
-                              ? 'bg-primary-500/10 ring-2 ring-primary-500'
-                              : 'bg-gray-50 hover:bg-gray-100'
-                          }`}
-                        >
-                          <span className={`text-sm font-medium ${
-                            decisionForm.type === decision.id ? 'text-primary-600' : 'text-gray-700'
-                          }`}>
-                            {decision.label}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Details de la decision</label>
-                    <textarea
-                      value={decisionForm.details}
-                      onChange={(e) => setDecisionForm({ ...decisionForm, details: e.target.value })}
-                      className="input w-full"
-                      rows="3"
-                      placeholder="Motivation de la decision..."
-                    />
-                  </div>
-
-                  {decisionForm.type === 'temporary_exclusion' && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Duree de l'exclusion</label>
-                      <input
-                        type="text"
-                        value={decisionForm.duration}
-                        onChange={(e) => setDecisionForm({ ...decisionForm, duration: e.target.value })}
-                        className="input w-full"
-                        placeholder="Ex: 3 jours, 1 semaine"
-                      />
-                    </div>
+                      </Badge>
+                    }
+                  />
+                  {council.decision.details && (
+                    <LabelValue label="Details" value={council.decision.details} />
                   )}
-
-                  {decisionForm.type === 'tig' && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Heures de TIG</label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={decisionForm.tigHours}
-                        onChange={(e) => setDecisionForm({ ...decisionForm, tigHours: e.target.value })}
-                        className="input w-full"
-                        placeholder="Nombre d'heures"
-                      />
-                    </div>
+                  {council.decision.duration && (
+                    <LabelValue label="Duree" value={council.decision.duration} />
                   )}
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Conditions (optionnel)</label>
-                    <div className="flex gap-2 mb-2">
-                      <input
-                        type="text"
-                        value={newCondition}
-                        onChange={(e) => setNewCondition(e.target.value)}
-                        className="input flex-1"
-                        placeholder="Ajouter une condition..."
-                        onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCondition())}
-                      />
-                      <button
-                        type="button"
-                        onClick={addCondition}
-                        className="text-sm text-primary-600 hover:text-primary-700 px-3"
-                      >
-                        <Plus size={14} strokeWidth={1.5} />
-                      </button>
-                    </div>
-                    {decisionForm.conditions.length > 0 && (
-                      <ul>
-                        {decisionForm.conditions.map((cond, i) => (
-                          <li key={i} className="flex items-center justify-between py-2 border-b border-gray-100 text-sm">
-                            <span>{cond}</span>
-                            <button
-                              onClick={() => setDecisionForm({
-                                ...decisionForm,
-                                conditions: decisionForm.conditions.filter((_, idx) => idx !== i)
-                              })}
-                              className="text-gray-400 hover:text-red-500"
-                            >
-                              <X size={14} strokeWidth={1.5} />
-                            </button>
-                          </li>
+                  {council.decision.tigHours && (
+                    <LabelValue label="Heures de TIG" value={`${council.decision.tigHours}h`} />
+                  )}
+                  {council.decision.conditions && council.decision.conditions.length > 0 && (
+                    <Stack gap={1}>
+                      <Small muted>Conditions</Small>
+                      <ul className="list-disc list-inside text-gray-900">
+                        {council.decision.conditions.map((cond, i) => (
+                          <li key={i}>{cond}</li>
                         ))}
                       </ul>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Date d'effet</label>
-                    <input
-                      type="date"
-                      value={decisionForm.effectiveDate}
-                      onChange={(e) => setDecisionForm({ ...decisionForm, effectiveDate: e.target.value })}
-                      className="input w-full"
-                    />
-                  </div>
-
-                  {council.status === 'deliberation' && (
-                    <button
-                      onClick={handleRecordDecision}
-                      disabled={!decisionForm.type}
-                      className="text-sm text-primary-600 hover:text-primary-700 disabled:opacity-50"
-                    >
-                      Enregistrer la decision
-                    </button>
+                    </Stack>
                   )}
-                </>
-              )}
+                  {council.decision.votingResult && (
+                    <Inline gap={4}>
+                      <Text variant="body" className="text-green-600">Pour: {council.decision.votingResult.for}</Text>
+                      <Text variant="body" className="text-red-600">Contre: {council.decision.votingResult.against}</Text>
+                      <Text variant="body" muted>Abstentions: {council.decision.votingResult.abstain}</Text>
+                    </Inline>
+                  )}
+                </Stack>
+              </Stack>
+            ) : (
+              // Decision form
+              <Stack gap={4}>
+                <FormField label="Type de decision" required>
+                  <ContentGrid columns={3}>
+                    {DECISION_TYPES.map(decision => (
+                      <button
+                        key={decision.id}
+                        type="button"
+                        onClick={() => setDecisionForm({ ...decisionForm, type: decision.id })}
+                        className={`p-3 rounded-xl text-left transition-all ${
+                          decisionForm.type === decision.id
+                            ? 'bg-primary-500/10 ring-2 ring-primary-500'
+                            : 'bg-gray-50 hover:bg-gray-100'
+                        }`}
+                      >
+                        <Text variant="value" className={
+                          decisionForm.type === decision.id ? 'text-primary-600' : 'text-gray-700'
+                        }>
+                          {decision.label}
+                        </Text>
+                      </button>
+                    ))}
+                  </ContentGrid>
+                </FormField>
 
-              {/* Appeal section */}
-              {council.appeal?.requested && (
-                <div className="py-4 border-b border-gray-100">
-                  <h4 className="font-medium text-gray-900 mb-4 flex items-center gap-2">
-                    <History size={14} strokeWidth={1.5} />
-                    Appel
-                  </h4>
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-medium text-violet-700">
-                        Statut: {council.appeal.outcome === 'pending' ? 'En attente' :
-                                council.appeal.outcome === 'upheld' ? 'Maintenue' :
-                                council.appeal.outcome === 'modified' ? 'Modifiee' : 'Annulee'}
-                      </span>
-                      <span className="text-xs text-violet-600">
-                        {new Date(council.appeal.requestDate).toLocaleDateString('fr-FR')}
-                      </span>
-                    </div>
-                    {council.appeal.reason && (
-                      <p className="text-sm text-violet-700">{council.appeal.reason}</p>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                <FormField label="Details de la decision">
+                  <Textarea
+                    value={decisionForm.details}
+                    onChange={(e) => setDecisionForm({ ...decisionForm, details: e.target.value })}
+                    rows={3}
+                    placeholder="Motivation de la decision..."
+                  />
+                </FormField>
 
-        {/* Footer Actions */}
-        <div className="px-5 py-4 border-t border-gray-100 flex justify-between">
-          <div>
-            {(council.status === 'scheduled' || council.status === 'convocations_sent') && (
-              <button
-                onClick={handleStart}
-                className="text-sm text-amber-600 hover:text-amber-700 flex items-center gap-2"
-              >
-                <Play size={14} strokeWidth={1.5} />
-                Demarrer la session
-              </button>
+                {decisionForm.type === 'temporary_exclusion' && (
+                  <FormField label="Duree de l'exclusion">
+                    <Input
+                      type="text"
+                      value={decisionForm.duration}
+                      onChange={(e) => setDecisionForm({ ...decisionForm, duration: e.target.value })}
+                      placeholder="Ex: 3 jours, 1 semaine"
+                    />
+                  </FormField>
+                )}
+
+                {decisionForm.type === 'tig' && (
+                  <FormField label="Heures de TIG">
+                    <Input
+                      type="number"
+                      min="1"
+                      value={decisionForm.tigHours}
+                      onChange={(e) => setDecisionForm({ ...decisionForm, tigHours: e.target.value })}
+                      placeholder="Nombre d'heures"
+                    />
+                  </FormField>
+                )}
+
+                <FormField label="Conditions (optionnel)">
+                  <Inline gap={2}>
+                    <Input
+                      type="text"
+                      value={newCondition}
+                      onChange={(e) => setNewCondition(e.target.value)}
+                      className="flex-1"
+                      placeholder="Ajouter une condition..."
+                      onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCondition())}
+                    />
+                    <IconButton icon={Plus} onClick={addCondition} />
+                  </Inline>
+                  {decisionForm.conditions.length > 0 && (
+                    <Stack gap={0} className="mt-2">
+                      {decisionForm.conditions.map((cond, i) => (
+                        <Flex key={i} justify="between" className="py-2 border-b border-gray-100">
+                          <Text variant="body">{cond}</Text>
+                          <IconButton
+                            icon={X}
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setDecisionForm({
+                              ...decisionForm,
+                              conditions: decisionForm.conditions.filter((_, idx) => idx !== i)
+                            })}
+                          />
+                        </Flex>
+                      ))}
+                    </Stack>
+                  )}
+                </FormField>
+
+                <FormField label="Date d'effet">
+                  <Input
+                    type="date"
+                    value={decisionForm.effectiveDate}
+                    onChange={(e) => setDecisionForm({ ...decisionForm, effectiveDate: e.target.value })}
+                  />
+                </FormField>
+
+                {council.status === 'deliberation' && (
+                  <Button
+                    onClick={handleRecordDecision}
+                    disabled={!decisionForm.type}
+                  >
+                    Enregistrer la decision
+                  </Button>
+                )}
+              </Stack>
             )}
-          </div>
-          <button
-            onClick={onClose}
-            className="text-sm text-gray-500 hover:text-gray-700"
-          >
-            Fermer
-          </button>
-        </div>
-      </div>
-    </div>
+
+            {/* Appeal section */}
+            {council.appeal?.requested && (
+              <Stack gap={4} className="py-4 border-t border-gray-100">
+                <Inline gap={2}>
+                  <History size={14} strokeWidth={1.5} />
+                  <Title>Appel</Title>
+                </Inline>
+                <Stack gap={2} className="py-4 border-b border-gray-100">
+                  <Flex justify="between">
+                    <Text variant="value" className="text-violet-700">
+                      Statut: {council.appeal.outcome === 'pending' ? 'En attente' :
+                              council.appeal.outcome === 'upheld' ? 'Maintenue' :
+                              council.appeal.outcome === 'modified' ? 'Modifiee' : 'Annulee'}
+                    </Text>
+                    <Muted className="text-violet-600">
+                      {new Date(council.appeal.requestDate).toLocaleDateString('fr-FR')}
+                    </Muted>
+                  </Flex>
+                  {council.appeal.reason && (
+                    <Text variant="body" className="text-violet-700">{council.appeal.reason}</Text>
+                  )}
+                </Stack>
+              </Stack>
+            )}
+          </Stack>
+        </TabPanel>
+      </Stack>
+    </Modal>
   );
 }
 
@@ -1006,9 +925,9 @@ export default function DisciplinaryCouncils() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-96">
+      <Center className="h-96">
         <LoadingSpinner size="lg" />
-      </div>
+      </Center>
     );
   }
 
@@ -1020,188 +939,167 @@ export default function DisciplinaryCouncils() {
     appealed: councils.filter(c => c.status === 'appealed').length,
   };
 
+  const statusOptions = [
+    { value: 'all', label: 'Tous les statuts' },
+    { value: 'incident_reported', label: 'Incident signale' },
+    { value: 'scheduled', label: 'Planifie' },
+    { value: 'convocations_sent', label: 'Convocations envoyees' },
+    { value: 'in_progress', label: 'En cours' },
+    { value: 'deliberation', label: 'Deliberation' },
+    { value: 'decided', label: 'Decision prise' },
+    { value: 'appealed', label: 'En appel' },
+    { value: 'closed', label: 'Cloture' },
+  ];
+
+  const columns = [
+    {
+      key: 'sessionCode',
+      label: 'Dossier',
+      render: (_, council) => (
+        <Stack gap={0}>
+          <Text variant="value">{council.sessionCode}</Text>
+          <Muted>{new Date(council.createdAt).toLocaleDateString('fr-FR')}</Muted>
+        </Stack>
+      ),
+    },
+    {
+      key: 'student',
+      label: 'Etudiant',
+      render: (_, council) => (
+        <Inline gap={3}>
+          <User size={14} strokeWidth={1.5} className="text-primary-600" />
+          <Stack gap={0}>
+            <Text variant="value">{council.student?.name}</Text>
+            <Muted>{council.student?.matricule}</Muted>
+          </Stack>
+        </Inline>
+      ),
+    },
+    {
+      key: 'incident',
+      label: 'Incident',
+      render: (_, council) => {
+        const cat = INCIDENT_CATEGORIES.find(c => c.id === council.incident?.category);
+        return (
+          <Stack gap={0}>
+            <Text variant="value" className={cat?.color || 'text-gray-600'}>
+              {cat?.label || 'Incident'}
+            </Text>
+            <Muted className="truncate max-w-xs">{council.incident?.description}</Muted>
+          </Stack>
+        );
+      },
+    },
+    {
+      key: 'scheduledDate',
+      label: 'Date conseil',
+      render: (_, council) => council.scheduledDate ? (
+        <Text variant="body">
+          {new Date(council.scheduledDate).toLocaleDateString('fr-FR')}
+        </Text>
+      ) : (
+        <Muted>Non planifie</Muted>
+      ),
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      render: (_, council) => {
+        const st = COUNCIL_STATUS[council.status] || COUNCIL_STATUS.incident_reported;
+        return <Badge className={st.color}>{st.label}</Badge>;
+      },
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      align: 'right',
+      render: (_, council) => (
+        <Button variant="ghost" icon={Eye} onClick={() => setSelectedCouncil(council)}>
+          Gerer
+        </Button>
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Conseils de Discipline</h1>
-          <p className="text-gray-500 mt-1">Gestion des incidents et procedures disciplinaires</p>
-        </div>
-        <div className="flex gap-3">
-          <button
-            onClick={fetchCouncils}
-            className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-2"
-          >
-            <RefreshCw size={14} strokeWidth={1.5} />
-            Actualiser
-          </button>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            Signaler un incident
-          </button>
-        </div>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-5 gap-4">
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <Gavel size={14} strokeWidth={1.5} className="text-primary-600" />
-            <span className="text-sm font-medium text-gray-600">Total Dossiers</span>
-          </div>
-          <p className="text-2xl font-semibold text-gray-900">{stats.total}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <AlertOctagon size={14} strokeWidth={1.5} className="text-orange-500" />
-            <span className="text-sm font-medium text-gray-600">En attente</span>
-          </div>
-          <p className="text-2xl font-semibold text-orange-600">{stats.pending}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <Play size={14} strokeWidth={1.5} className="text-amber-500" />
-            <span className="text-sm font-medium text-gray-600">En cours</span>
-          </div>
-          <p className="text-2xl font-semibold text-amber-600">{stats.inProgress}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <CheckCircle size={14} strokeWidth={1.5} className="text-green-500" />
-            <span className="text-sm font-medium text-gray-600">Decides</span>
-          </div>
-          <p className="text-2xl font-semibold text-green-600">{stats.decided}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <History size={14} strokeWidth={1.5} className="text-violet-500" />
-            <span className="text-sm font-medium text-gray-600">En appel</span>
-          </div>
-          <p className="text-2xl font-semibold text-violet-600">{stats.appealed}</p>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-            <input
-              type="text"
-              placeholder="Rechercher par code ou etudiant..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="input w-full pl-10"
-            />
-          </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="input"
-          >
-            <option value="all">Tous les statuts</option>
-            <option value="incident_reported">Incident signale</option>
-            <option value="scheduled">Planifie</option>
-            <option value="convocations_sent">Convocations envoyees</option>
-            <option value="in_progress">En cours</option>
-            <option value="deliberation">Deliberation</option>
-            <option value="decided">Decision prise</option>
-            <option value="appealed">En appel</option>
-            <option value="closed">Cloture</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Councils List */}
-      <div>
-        {filteredCouncils.length === 0 ? (
-          <div className="text-center py-12">
-            <Gavel size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
-            <p className="text-gray-500">Aucun conseil de discipline</p>
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="text-sm text-primary-600 hover:text-primary-700 mt-4"
-            >
+    <Page>
+      <PageHeader
+        title="Conseils de Discipline"
+        subtitle="Gestion des incidents et procedures disciplinaires"
+        actions={
+          <Inline gap={3}>
+            <Button variant="ghost" icon={RefreshCw} onClick={fetchCouncils}>
+              Actualiser
+            </Button>
+            <Button icon={Plus} onClick={() => setShowCreateModal(true)}>
               Signaler un incident
-            </button>
-          </div>
-        ) : (
-          <table className="w-full">
-            <thead className="border-b border-gray-100">
-              <tr>
-                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Dossier</th>
-                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Etudiant</th>
-                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Incident</th>
-                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date conseil</th>
-                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
-                <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredCouncils.map((council, index) => {
-                const status = COUNCIL_STATUS[council.status] || COUNCIL_STATUS.incident_reported;
-                const category = INCIDENT_CATEGORIES.find(c => c.id === council.incident?.category);
-                return (
-                  <tr key={index} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                    <td className="px-5 py-4">
-                      <p className="font-medium text-gray-900">{council.sessionCode}</p>
-                      <p className="text-xs text-gray-500">
-                        {new Date(council.createdAt).toLocaleDateString('fr-FR')}
-                      </p>
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <User size={14} strokeWidth={1.5} className="text-primary-600" />
-                        <div>
-                          <p className="font-medium text-gray-900">{council.student?.name}</p>
-                          <p className="text-xs text-gray-500">{council.student?.matricule}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className={`font-medium ${category?.color || 'text-gray-600'}`}>
-                        {category?.label || 'Incident'}
-                      </span>
-                      <p className="text-xs text-gray-500 truncate max-w-xs">
-                        {council.incident?.description}
-                      </p>
-                    </td>
-                    <td className="px-5 py-4">
-                      {council.scheduledDate ? (
-                        <p className="text-sm text-gray-900">
-                          {new Date(council.scheduledDate).toLocaleDateString('fr-FR')}
-                        </p>
-                      ) : (
-                        <span className="text-gray-400 text-xs">Non planifie</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className={`text-xs font-medium ${status.color}`}>
-                        {status.label}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-right">
-                      <button
-                        onClick={() => setSelectedCouncil(council)}
-                        className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-1"
-                      >
-                        <Eye size={14} strokeWidth={1.5} />
-                        Gerer
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
+            </Button>
+          </Inline>
+        }
+      />
 
-      {/* Modals */}
+      <StatsGrid columns={5}>
+        <StatCard
+          icon={Gavel}
+          label="Total Dossiers"
+          value={stats.total}
+          color="primary"
+        />
+        <StatCard
+          icon={AlertOctagon}
+          label="En attente"
+          value={stats.pending}
+          color="orange"
+        />
+        <StatCard
+          icon={Play}
+          label="En cours"
+          value={stats.inProgress}
+          color="amber"
+        />
+        <StatCard
+          icon={CheckCircle}
+          label="Decides"
+          value={stats.decided}
+          color="green"
+        />
+        <StatCard
+          icon={History}
+          label="En appel"
+          value={stats.appealed}
+          color="purple"
+        />
+      </StatsGrid>
+
+      <FilterBar
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Rechercher par code ou etudiant..."
+      >
+        <FilterSelect
+          value={statusFilter}
+          onChange={setStatusFilter}
+          options={statusOptions}
+        />
+      </FilterBar>
+
+      {filteredCouncils.length === 0 ? (
+        <EmptyState
+          icon={Gavel}
+          title="Aucun conseil de discipline"
+          action={() => setShowCreateModal(true)}
+          actionLabel="Signaler un incident"
+        />
+      ) : (
+        <DataTable
+          columns={columns}
+          data={filteredCouncils}
+          emptyMessage="Aucun conseil de discipline"
+          emptyIcon={Gavel}
+          onRowClick={setSelectedCouncil}
+        />
+      )}
+
       <CreateIncidentModal
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
@@ -1221,6 +1119,6 @@ export default function DisciplinaryCouncils() {
           }
         }}
       />
-    </div>
+    </Page>
   );
 }

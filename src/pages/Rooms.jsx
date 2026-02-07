@@ -43,32 +43,73 @@ import {
   ExternalLink,
   Info,
 } from 'lucide-react';
-import { LoadingSpinner, PageHeader, EmptyState, FilterSelect, FilterBar } from '../components/ui';
-// Room reservations are now fetched from API (Planning + Events modules)
+import {
+  Page,
+  PageHeader,
+  Stack,
+  Grid,
+  Flex,
+  Inline,
+  Card,
+  CardHeader,
+  CardContent,
+  CardFooter,
+  Modal,
+  Button,
+  IconButton,
+  Badge,
+  StatCard,
+  StatsGrid,
+  FilterBar,
+  FilterSelect,
+  SearchInput,
+  FormField,
+  Input,
+  Select,
+  Textarea,
+  Checkbox,
+  LoadingSpinner,
+  EmptyState,
+  LabelValue,
+  ContentGrid,
+  InfoRow,
+  Title,
+  Muted,
+  Divider,
+  TabList,
+  TabItem,
+  Center,
+  Text,
+  Heading,
+  Label,
+  Caption,
+  Small,
+  Strong,
+} from '../components/ui';
 import apiService from '../services/apiService';
 import useNavigationStore from '../store/navigationStore';
 
 const ROOM_TYPE_LABELS = {
   classroom: 'Salle de classe',
-  amphitheater: 'Amphithéâtre',
-  meeting_room: 'Salle de réunion',
+  amphitheater: 'Amphitheatre',
+  meeting_room: 'Salle de reunion',
   computer_lab: 'Salle informatique',
   workshop: 'Atelier',
-  conference_room: 'Salle de conférence',
+  conference_room: 'Salle de conference',
   other: 'Autre',
 };
 
 const EQUIPMENT_OPTIONS = [
-  { id: 'projector', label: 'Vidéoprojecteur', icon: Monitor },
+  { id: 'projector', label: 'Videoprojecteur', icon: Monitor },
   { id: 'whiteboard', label: 'Tableau blanc', icon: Monitor },
   { id: 'smartboard', label: 'Tableau interactif', icon: Monitor },
-  { id: 'video_conference', label: 'Visioconférence', icon: Wifi },
+  { id: 'video_conference', label: 'Visioconference', icon: Wifi },
   { id: 'computers', label: 'Ordinateurs', icon: Monitor },
   { id: 'air_conditioning', label: 'Climatisation', icon: Wind },
   { id: 'sound_system', label: 'Sonorisation', icon: Monitor },
   { id: 'microphone', label: 'Micro', icon: Monitor },
   { id: 'webcam', label: 'Webcam', icon: Monitor },
-  { id: 'screen', label: 'Écran', icon: Monitor },
+  { id: 'screen', label: 'Ecran', icon: Monitor },
 ];
 
 const EQUIPMENT_LABELS = EQUIPMENT_OPTIONS.reduce((acc, eq) => {
@@ -76,30 +117,29 @@ const EQUIPMENT_LABELS = EQUIPMENT_OPTIONS.reduce((acc, eq) => {
   return acc;
 }, {});
 
-// Inventory category labels and icons for equipment from inventory module
 const INVENTORY_CATEGORY_CONFIG = {
   computer: { label: 'Ordinateur', icon: Monitor, color: 'blue' },
   laptop: { label: 'Portable', icon: Laptop, color: 'indigo' },
   printer: { label: 'Imprimante', icon: Printer, color: 'gray' },
-  projector: { label: 'Vidéoprojecteur', icon: Monitor, color: 'purple' },
-  screen: { label: 'Écran', icon: Tv, color: 'cyan' },
-  network: { label: 'Réseau', icon: Wifi, color: 'green' },
+  projector: { label: 'Videoprojecteur', icon: Monitor, color: 'purple' },
+  screen: { label: 'Ecran', icon: Tv, color: 'cyan' },
+  network: { label: 'Reseau', icon: Wifi, color: 'green' },
   server: { label: 'Serveur', icon: Server, color: 'slate' },
   audiovisual: { label: 'Audiovisuel', icon: Speaker, color: 'pink' },
   climate: { label: 'Climatisation', icon: Thermometer, color: 'sky' },
   furniture: { label: 'Mobilier', icon: Armchair, color: 'amber' },
   whiteboard: { label: 'Tableau', icon: Monitor, color: 'emerald' },
-  security: { label: 'Sécurité', icon: Camera, color: 'red' },
+  security: { label: 'Securite', icon: Camera, color: 'red' },
   other: { label: 'Autre', icon: Package, color: 'gray' },
 };
 
 const INVENTORY_STATUS_CONFIG = {
-  operational: { label: 'Opérationnel', color: 'emerald', icon: CheckCircle2 },
+  operational: { label: 'Operationnel', color: 'emerald', icon: CheckCircle2 },
   in_use: { label: 'En utilisation', color: 'blue', icon: Check },
   maintenance: { label: 'Maintenance', color: 'amber', icon: Wrench },
-  repair: { label: 'En réparation', color: 'orange', icon: Wrench },
+  repair: { label: 'En reparation', color: 'orange', icon: Wrench },
   broken: { label: 'Hors service', color: 'red', icon: XCircle },
-  retired: { label: 'Retiré', color: 'gray', icon: XCircle },
+  retired: { label: 'Retire', color: 'gray', icon: XCircle },
   storage: { label: 'Stockage', color: 'slate', icon: Package },
 };
 
@@ -109,54 +149,47 @@ const INVENTORY_CONDITION_CONFIG = {
   good: { label: 'Bon', color: 'blue' },
   fair: { label: 'Correct', color: 'amber' },
   poor: { label: 'Mauvais', color: 'orange' },
-  damaged: { label: 'Endommagé', color: 'red' },
+  damaged: { label: 'Endommage', color: 'red' },
 };
 
 const EVENT_TYPES = {
-  // Planning events
   course: { label: 'Cours', color: 'bg-blue-500', icon: BookOpen },
   kickoff: { label: 'Kickoff', color: 'bg-green-500', icon: Users },
   tp: { label: 'TP', color: 'bg-purple-500', icon: Code },
   defense: { label: 'Soutenance', color: 'bg-orange-500', icon: GraduationCap },
   exam: { label: 'Examen', color: 'bg-red-500', icon: Shield },
-  period: { label: 'Période', color: 'bg-yellow-500', icon: Calendar },
+  period: { label: 'Periode', color: 'bg-yellow-500', icon: Calendar },
   masterclass: { label: 'Masterclass', color: 'bg-violet-600', icon: Users },
   intervention: { label: 'Intervention', color: 'bg-fuchsia-500', icon: Users },
-  meeting: { label: 'Réunion', color: 'bg-indigo-500', icon: Users },
-  // Campus events
+  meeting: { label: 'Reunion', color: 'bg-indigo-500', icon: Users },
   meetup: { label: 'Meetup', color: 'bg-cyan-500', icon: Users },
   hackathon: { label: 'Hackathon', color: 'bg-indigo-500', icon: Code },
   demo_day: { label: 'Demo Day', color: 'bg-teal-500', icon: Users },
-  student_association: { label: 'Association Étudiante', color: 'bg-pink-500', icon: Users },
+  student_association: { label: 'Association Etudiante', color: 'bg-pink-500', icon: Users },
   workshop: { label: 'Workshop', color: 'bg-amber-500', icon: BookOpen },
-  conference: { label: 'Conférence', color: 'bg-violet-500', icon: Users },
+  conference: { label: 'Conference', color: 'bg-violet-500', icon: Users },
   other: { label: 'Autre', color: 'bg-gray-500', icon: Calendar },
 };
 
 export default function Rooms() {
-  // Rooms from backend
   const [rooms, setRooms] = useState([]);
   const [loadingRooms, setLoadingRooms] = useState(true);
   const [showRoomManagement, setShowRoomManagement] = useState(false);
   const [editRoom, setEditRoom] = useState(null);
   const [showRoomModal, setShowRoomModal] = useState(false);
 
-  // All room events from multiple sources (Planning + Events)
   const [allRoomReservations, setAllRoomReservations] = useState([]);
   const [loadingReservations, setLoadingReservations] = useState(true);
 
-  // Buildings configuration from settings
   const [buildings, setBuildings] = useState([]);
   const [selectedBuildingFilter, setSelectedBuildingFilter] = useState('all');
 
-  // Load rooms, buildings and reservations from backend
   useEffect(() => {
     fetchRooms();
     fetchBuildings();
     fetchAllReservations();
   }, []);
 
-  // Fetch all reservations from Planning and Events APIs
   const fetchAllReservations = async () => {
     setLoadingReservations(true);
     try {
@@ -165,7 +198,6 @@ export default function Rooms() {
         apiService.getEvents(),
       ]);
 
-      // Normalize planning events
       const planningEvents = (planningResponse.events || [])
         .filter(e => e.roomId)
         .map(e => ({
@@ -181,7 +213,6 @@ export default function Rooms() {
           source: 'planning',
         }));
 
-      // Normalize events
       const events = (eventsResponse || [])
         .filter(e => e.roomId)
         .map(e => ({
@@ -221,7 +252,6 @@ export default function Rooms() {
     setLoadingRooms(true);
     try {
       const data = await apiService.getRooms();
-      // Transform backend data to match expected format
       const transformedRooms = data.map(room => ({
         id: room._id,
         _id: room._id,
@@ -241,7 +271,6 @@ export default function Rooms() {
       setRooms(transformedRooms);
     } catch (error) {
       console.error('Error fetching rooms:', error);
-      // Fallback to empty array if API fails
       setRooms([]);
     } finally {
       setLoadingRooms(false);
@@ -256,7 +285,7 @@ export default function Rooms() {
       setEditRoom(null);
     } catch (error) {
       console.error('Error creating room:', error);
-      alert('Erreur lors de la création de la salle');
+      alert('Erreur lors de la creation de la salle');
     }
   };
 
@@ -268,12 +297,12 @@ export default function Rooms() {
       setEditRoom(null);
     } catch (error) {
       console.error('Error updating room:', error);
-      alert('Erreur lors de la mise à jour de la salle');
+      alert('Erreur lors de la mise a jour de la salle');
     }
   };
 
   const handleDeleteRoom = async (roomId) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cette salle ?')) return;
+    if (!confirm('Etes-vous sur de vouloir supprimer cette salle ?')) return;
     try {
       await apiService.deleteRoom(roomId);
       await fetchRooms();
@@ -283,7 +312,7 @@ export default function Rooms() {
     }
   };
 
-  const [viewMode, setViewMode] = useState('week'); // 'day', 'week', 'month'
+  const [viewMode, setViewMode] = useState('week');
   const [selectedWeek, setSelectedWeek] = useState(() => {
     const now = new Date();
     const firstDay = new Date(now.setDate(now.getDate() - now.getDay() + 1));
@@ -296,37 +325,31 @@ export default function Rooms() {
   });
 
   const [showEventModal, setShowEventModal] = useState(false);
-  const [showEventDetailModal, setShowEventDetailModal] = useState(false); // For Events module events (read-only)
+  const [showEventDetailModal, setShowEventDetailModal] = useState(false);
   const [editEvent, setEditEvent] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const { navigateTo } = useNavigationStore();
 
-  // Handle event click based on source
   const handleEventClick = (event) => {
     if (event.source === 'events') {
-      // Events module - show read-only detail modal
       setEditEvent(event);
       setShowEventDetailModal(true);
     } else {
-      // Planning module - show editable modal
       setEditEvent(event);
       setShowEventModal(true);
     }
   };
 
-  // Navigate to Events module with selected event
   const handleOpenInEventsModule = (eventId) => {
     setShowEventDetailModal(false);
     setEditEvent(null);
     navigateTo('events', { selectedEventId: eventId });
   };
 
-  // Show ALL events that use rooms (from both Planning and Events modules)
   const allRoomEvents = useMemo(() => {
     return allRoomReservations;
   }, [allRoomReservations]);
 
-  // Get week dates
   const weekDates = useMemo(() => {
     const start = new Date(selectedWeek);
     return Array.from({ length: 7 }, (_, i) => {
@@ -335,41 +358,6 @@ export default function Rooms() {
       return date;
     });
   }, [selectedWeek]);
-
-  // Get month calendar days
-  const getMonthDays = (yearMonth) => {
-    const [year, month] = yearMonth.split('-').map(Number);
-    const firstDay = new Date(year, month - 1, 1);
-    const lastDay = new Date(year, month, 0);
-
-    let firstDayOfWeek = firstDay.getDay();
-    firstDayOfWeek = firstDayOfWeek === 0 ? 7 : firstDayOfWeek;
-
-    const days = [];
-
-    // Padding days from previous month
-    const prevMonthLastDay = new Date(year, month - 1, 0);
-    for (let i = firstDayOfWeek - 2; i >= 0; i--) {
-      const date = new Date(prevMonthLastDay);
-      date.setDate(prevMonthLastDay.getDate() - i);
-      days.push({ date, isCurrentMonth: false });
-    }
-
-    // Current month days
-    for (let day = 1; day <= lastDay.getDate(); day++) {
-      days.push({ date: new Date(year, month - 1, day), isCurrentMonth: true });
-    }
-
-    // Padding days from next month
-    const remainingDays = 7 - (days.length % 7);
-    if (remainingDays < 7) {
-      for (let day = 1; day <= remainingDays; day++) {
-        days.push({ date: new Date(year, month, day), isCurrentMonth: false });
-      }
-    }
-
-    return days;
-  };
 
   const navigateWeek = (direction) => {
     const current = new Date(selectedWeek);
@@ -392,7 +380,6 @@ export default function Rooms() {
     setSelectedDay(now.toISOString().split('T')[0]);
   };
 
-  // Group events by room and date
   const getEventsByRoomAndDate = (dateStr) => {
     const result = {};
     rooms.forEach(room => {
@@ -403,7 +390,6 @@ export default function Rooms() {
     return result;
   };
 
-  // Group events by date for month view
   const eventsByDate = useMemo(() => {
     const grouped = {};
     allRoomEvents.forEach(event => {
@@ -428,777 +414,304 @@ export default function Rooms() {
     return `${String(hour).padStart(2, '0')}:00`;
   });
 
+  // Stats
+  const totalRooms = rooms.length;
+  const availableRooms = rooms.filter(r => r.status === 'available').length;
+  const totalCapacity = rooms.reduce((sum, r) => sum + (r.capacity || 0), 0);
+  const todayEvents = allRoomEvents.filter(e => e.date === new Date().toISOString().split('T')[0]).length;
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <Page>
       <PageHeader
         title="Gestion des Salles"
         subtitle="Visualisez la disponibilite des salles et organisez des evenements campus"
         actions={
-          <>
-            <button
+          <Inline gap={3}>
+            <Button
+              variant="secondary"
+              icon={Settings}
               onClick={() => setShowRoomManagement(!showRoomManagement)}
-              className={`text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 ${
-                showRoomManagement ? 'text-primary-700' : ''
-              }`}
             >
-              <Settings size={14} strokeWidth={1.5} />
               Gerer les salles
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="primary"
+              icon={Plus}
               onClick={() => { setEditEvent(null); setShowEventModal(true); }}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
             >
-              <Plus size={14} strokeWidth={1.5} />
               Nouvel evenement
-            </button>
-          </>
+            </Button>
+          </Inline>
         }
       />
 
+      {/* Stats */}
+      <StatsGrid columns={4}>
+        <StatCard
+          icon={Building2}
+          label="Total salles"
+          value={totalRooms}
+          color="primary"
+        />
+        <StatCard
+          icon={Check}
+          label="Disponibles"
+          value={availableRooms}
+          color="green"
+        />
+        <StatCard
+          icon={Users}
+          label="Capacite totale"
+          value={totalCapacity}
+          color="purple"
+        />
+        <StatCard
+          icon={Calendar}
+          label="Evenements aujourd'hui"
+          value={todayEvents}
+          color="amber"
+        />
+      </StatsGrid>
+
       {/* Room Management Panel */}
       {showRoomManagement && (
-        <div className="bg-gray-50 rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="heading-2 text-gray-900">Configuration des salles</h2>
-              <p className="text-sm text-gray-500 mt-1">Gerez les salles du campus</p>
-            </div>
-            <div className="flex gap-3">
-              <button
-                onClick={fetchRooms}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-              >
-                <RefreshCw size={14} strokeWidth={1.5} className={loadingRooms ? 'animate-spin' : ''} />
-                Actualiser
-              </button>
-              <button
-                onClick={() => { setEditRoom(null); setShowRoomModal(true); }}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Nouvelle salle
-              </button>
-            </div>
-          </div>
+        <Card bordered className="bg-gray-50">
+          <CardHeader>
+            <Flex justify="between" align="start">
+              <Stack gap={1}>
+                <Title>Configuration des salles</Title>
+                <Muted>Gerez les salles du campus</Muted>
+              </Stack>
+              <Inline gap={3}>
+                <Button
+                  variant="secondary"
+                  icon={RefreshCw}
+                  onClick={fetchRooms}
+                  loading={loadingRooms}
+                >
+                  Actualiser
+                </Button>
+                <Button
+                  variant="primary"
+                  icon={Plus}
+                  onClick={() => { setEditRoom(null); setShowRoomModal(true); }}
+                >
+                  Nouvelle salle
+                </Button>
+              </Inline>
+            </Flex>
+          </CardHeader>
 
-          {/* Building filter */}
-          {buildings.length > 0 && rooms.length > 0 && (
-            <FilterBar className="mb-4">
-              <span className="text-sm font-medium text-gray-700">Filtrer par batiment :</span>
-              <FilterSelect
-                value={selectedBuildingFilter}
-                onChange={setSelectedBuildingFilter}
-                options={[
-                  { value: 'all', label: 'Tous les batiments' },
-                  ...buildings.filter(b => b.active !== false).map(building => ({
-                    value: building.name,
-                    label: `${building.name}${building.code ? ` (${building.code})` : ''}`
-                  })),
-                  { value: 'other', label: 'Autres / Non assigne' }
-                ]}
+          <CardContent>
+            {buildings.length > 0 && rooms.length > 0 && (
+              <FilterBar className="mb-4">
+                <Muted>Filtrer par batiment :</Muted>
+                <FilterSelect
+                  value={selectedBuildingFilter}
+                  onChange={setSelectedBuildingFilter}
+                  options={[
+                    { value: 'all', label: 'Tous les batiments' },
+                    ...buildings.filter(b => b.active !== false).map(building => ({
+                      value: building.name,
+                      label: `${building.name}${building.code ? ` (${building.code})` : ''}`
+                    })),
+                    { value: 'other', label: 'Autres / Non assigne' }
+                  ]}
+                />
+              </FilterBar>
+            )}
+
+            {loadingRooms ? (
+              <Center className="py-8">
+                <Stack gap={2} className="items-center">
+                  <LoadingSpinner size="md" />
+                  <Muted>Chargement des salles...</Muted>
+                </Stack>
+              </Center>
+            ) : rooms.length === 0 ? (
+              <EmptyState
+                icon={Building2}
+                title="Aucune salle configuree"
+                description="Commencez par creer votre premiere salle"
+                action={() => { setEditRoom(null); setShowRoomModal(true); }}
+                actionLabel="Creer la premiere salle"
+                actionIcon={Plus}
+                className="bg-white rounded-lg border border-gray-100"
               />
-            </FilterBar>
-          )}
+            ) : (
+              <Stack gap={6}>
+                {(() => {
+                  const roomsByBuilding = {};
+                  const filteredRooms = selectedBuildingFilter === 'all'
+                    ? rooms
+                    : selectedBuildingFilter === 'other'
+                      ? rooms.filter(r => !buildings.some(b => b.name === r.building))
+                      : rooms.filter(r => r.building === selectedBuildingFilter);
 
-          {loadingRooms ? (
-            <div className="text-center py-8">
-              <LoadingSpinner size="md" className="mx-auto mb-2" />
-              <p className="text-gray-500">Chargement des salles...</p>
-            </div>
-          ) : rooms.length === 0 ? (
-            <EmptyState
-              icon={Building2}
-              title="Aucune salle configuree"
-              description="Commencez par creer votre premiere salle"
-              action={() => { setEditRoom(null); setShowRoomModal(true); }}
-              actionLabel="Creer la premiere salle"
-              actionIcon={Plus}
-              className="bg-white rounded-lg border border-gray-100"
-            />
-          ) : (
-            <div className="space-y-6">
-              {(() => {
-                // Group rooms by building
-                const roomsByBuilding = {};
-                const filteredRooms = selectedBuildingFilter === 'all'
-                  ? rooms
-                  : selectedBuildingFilter === 'other'
-                    ? rooms.filter(r => !buildings.some(b => b.name === r.building))
-                    : rooms.filter(r => r.building === selectedBuildingFilter);
-
-                filteredRooms.forEach(room => {
-                  const buildingName = room.building || 'Non assigné';
-                  if (!roomsByBuilding[buildingName]) {
-                    roomsByBuilding[buildingName] = [];
-                  }
-                  roomsByBuilding[buildingName].push(room);
-                });
-
-                // Sort buildings alphabetically
-                const sortedBuildings = Object.keys(roomsByBuilding).sort((a, b) => {
-                  if (a === 'Non assigné') return 1;
-                  if (b === 'Non assigné') return -1;
-                  return a.localeCompare(b);
-                });
-
-                if (sortedBuildings.length === 0) {
-                  return (
-                    <EmptyState
-                      icon={Building2}
-                      title="Aucune salle dans ce batiment"
-                      description="Selectionnez un autre batiment ou creez une nouvelle salle"
-                    />
-                  );
-                }
-
-                return sortedBuildings.map(buildingName => {
-                  const buildingRooms = roomsByBuilding[buildingName];
-                  const buildingInfo = buildings.find(b => b.name === buildingName);
-
-                  // Group rooms by floor within building
-                  const roomsByFloor = {};
-                  buildingRooms.forEach(room => {
-                    const floorName = room.floor || 'Non spécifié';
-                    if (!roomsByFloor[floorName]) {
-                      roomsByFloor[floorName] = [];
+                  filteredRooms.forEach(room => {
+                    const buildingName = room.building || 'Non assigne';
+                    if (!roomsByBuilding[buildingName]) {
+                      roomsByBuilding[buildingName] = [];
                     }
-                    roomsByFloor[floorName].push(room);
+                    roomsByBuilding[buildingName].push(room);
                   });
 
-                  // Sort floors by level if building info available
-                  const sortedFloors = Object.keys(roomsByFloor).sort((a, b) => {
-                    if (!buildingInfo?.floors) return a.localeCompare(b);
-                    const floorA = buildingInfo.floors.find(f => f.name === a);
-                    const floorB = buildingInfo.floors.find(f => f.name === b);
-                    const levelA = floorA?.level ?? 999;
-                    const levelB = floorB?.level ?? 999;
-                    return levelA - levelB;
+                  const sortedBuildings = Object.keys(roomsByBuilding).sort((a, b) => {
+                    if (a === 'Non assigne') return 1;
+                    if (b === 'Non assigne') return -1;
+                    return a.localeCompare(b);
                   });
 
-                  return (
-                    <div key={buildingName} className="bg-white rounded-2xl overflow-hidden">
-                      {/* Building header */}
-                      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
-                            <Building2 size={14} strokeWidth={1.5} className="text-primary-500" />
-                          </div>
-                          <div>
-                            <h3 className="font-semibold text-gray-900">{buildingName}</h3>
-                            {buildingInfo?.address && (
-                              <p className="text-xs text-gray-500">{buildingInfo.address}</p>
-                            )}
-                          </div>
-                        </div>
-                        <span className="text-sm text-gray-500">
-                          {buildingRooms.length} salle{buildingRooms.length > 1 ? 's' : ''}
-                        </span>
-                      </div>
+                  if (sortedBuildings.length === 0) {
+                    return (
+                      <EmptyState
+                        icon={Building2}
+                        title="Aucune salle dans ce batiment"
+                        description="Selectionnez un autre batiment ou creez une nouvelle salle"
+                      />
+                    );
+                  }
 
-                      {/* Rooms grouped by floor */}
-                      <div className="p-4 space-y-4">
-                        {sortedFloors.map(floorName => (
-                          <div key={floorName}>
-                            <div className="flex items-center gap-2 mb-2">
-                              <Layers size={14} strokeWidth={1.5} className="text-gray-400" />
-                              <span className="text-sm font-medium text-gray-600">{floorName}</span>
-                              <span className="text-xs text-gray-400">({roomsByFloor[floorName].length})</span>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 ml-5">
-                              {roomsByFloor[floorName].map(room => (
-                                <div
-                                  key={room.id}
-                                  className="py-4 border-b border-gray-100 transition-all"
-                                >
-                                  <div className="flex items-start justify-between mb-3">
-                                    <div className="flex items-center gap-3">
-                                      <div
-                                        className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold"
-                                        style={{ backgroundColor: room.color || '#013AFB' }}
-                                      >
-                                        {room.name?.charAt(0) || 'S'}
-                                      </div>
-                                      <div>
-                                        <h3 className="font-semibold text-gray-900">{room.name}</h3>
-                                        <p className="text-xs text-gray-500">{room.code}</p>
-                                      </div>
-                                    </div>
-                                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                      room.status === 'available' ? 'bg-emerald-500/10 text-emerald-600' :
-                                      room.status === 'maintenance' ? 'bg-amber-500/10 text-amber-600' :
-                                      'bg-gray-500/10 text-gray-600'
-                                    }`}>
-                                      {room.status === 'available' ? 'Disponible' :
-                                       room.status === 'maintenance' ? 'Maintenance' : 'Indisponible'}
-                                    </span>
-                                  </div>
+                  return sortedBuildings.map(buildingName => {
+                    const buildingRooms = roomsByBuilding[buildingName];
+                    const buildingInfo = buildings.find(b => b.name === buildingName);
 
-                                  <div className="space-y-2 text-sm text-gray-600 mb-4">
-                                    <div className="flex items-center gap-2">
-                                      <Users size={14} strokeWidth={1.5} />
-                                      <span>{room.capacity} places</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                      <Building2 size={14} strokeWidth={1.5} />
-                                      <span className="capitalize">{ROOM_TYPE_LABELS[room.type] || room.type}</span>
-                                    </div>
-                                  </div>
+                    const roomsByFloor = {};
+                    buildingRooms.forEach(room => {
+                      const floorName = room.floor || 'Non specifie';
+                      if (!roomsByFloor[floorName]) {
+                        roomsByFloor[floorName] = [];
+                      }
+                      roomsByFloor[floorName].push(room);
+                    });
 
-                                  {/* Equipements depuis l'inventaire */}
-                                  {room.inventoryEquipment && room.inventoryEquipment.length > 0 && (
-                                    <div className="flex flex-wrap gap-1 mb-3">
-                                      {room.inventoryEquipment.slice(0, 3).map(eq => {
-                                        const categoryConfig = INVENTORY_CATEGORY_CONFIG[eq.category] || INVENTORY_CATEGORY_CONFIG.other;
-                                        const statusConfig = INVENTORY_STATUS_CONFIG[eq.status] || INVENTORY_STATUS_CONFIG.operational;
-                                        const CategoryIcon = categoryConfig.icon;
-                                        return (
-                                          <span
-                                            key={eq.inventoryId}
-                                            className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-${categoryConfig.color}-500/10 text-${categoryConfig.color}-600`}
-                                          >
-                                            <CategoryIcon size={14} strokeWidth={1.5} />
-                                            {eq.name}
-                                            {eq.status !== 'operational' && eq.status !== 'in_use' && (
-                                              <span className={`w-1.5 h-1.5 rounded-full bg-${statusConfig.color}-500`} />
-                                            )}
-                                          </span>
-                                        );
-                                      })}
-                                      {room.inventoryEquipment.length > 3 && (
-                                        <span className="text-xs px-2 py-0.5 bg-gray-500/10 text-gray-600 rounded-full">
-                                          +{room.inventoryEquipment.length - 3} equip.
-                                        </span>
-                                      )}
-                                    </div>
-                                  )}
+                    const sortedFloors = Object.keys(roomsByFloor).sort((a, b) => {
+                      if (!buildingInfo?.floors) return a.localeCompare(b);
+                      const floorA = buildingInfo.floors.find(f => f.name === a);
+                      const floorB = buildingInfo.floors.find(f => f.name === b);
+                      const levelA = floorA?.level ?? 999;
+                      const levelB = floorB?.level ?? 999;
+                      return levelA - levelB;
+                    });
 
-                                  {/* Equipements herites (ancien systeme) */}
-                                  {room.equipment && room.equipment.length > 0 && (!room.inventoryEquipment || room.inventoryEquipment.length === 0) && (
-                                    <div className="flex flex-wrap gap-1 mb-3">
-                                      {room.equipment.slice(0, 3).map(eq => (
-                                        <span key={eq} className="text-xs px-2 py-0.5 bg-gray-500/10 text-gray-600 rounded-full">
-                                          {EQUIPMENT_LABELS[eq] || eq}
-                                        </span>
-                                      ))}
-                                      {room.equipment.length > 3 && (
-                                        <span className="text-xs px-2 py-0.5 bg-gray-500/10 text-gray-600 rounded-full">
-                                          +{room.equipment.length - 3}
-                                        </span>
-                                      )}
-                                    </div>
-                                  )}
+                    return (
+                      <Card key={buildingName} bordered className="bg-white overflow-hidden">
+                        <CardHeader className="border-b border-gray-100">
+                          <Flex justify="between" align="center">
+                            <Inline gap={3}>
+                              <Center className="w-10 h-10 bg-primary-500/10 rounded-xl">
+                                <Building2 size={14} strokeWidth={1.5} className="text-primary-500" />
+                              </Center>
+                              <Stack gap={0}>
+                                <Title>{buildingName}</Title>
+                                {buildingInfo?.address && (
+                                  <Muted>{buildingInfo.address}</Muted>
+                                )}
+                              </Stack>
+                            </Inline>
+                            <Muted>
+                              {buildingRooms.length} salle{buildingRooms.length > 1 ? 's' : ''}
+                            </Muted>
+                          </Flex>
+                        </CardHeader>
 
-                                  <div className="flex gap-2 pt-3">
-                                    <button
-                                      onClick={() => { setEditRoom(room); setShowRoomModal(true); }}
-                                      className="flex-1 text-sm text-primary-600 hover:text-primary-700 flex items-center justify-center gap-1"
-                                    >
-                                      <Edit2 size={14} strokeWidth={1.5} />
-                                      Modifier
-                                    </button>
-                                    <button
-                                      onClick={() => handleDeleteRoom(room._id || room.id)}
-                                      className="text-sm text-red-600 hover:text-red-700"
-                                    >
-                                      <Trash2 size={14} strokeWidth={1.5} />
-                                    </button>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                });
-              })()}
-            </div>
-          )}
-        </div>
+                        <CardContent>
+                          <Stack gap={4}>
+                            {sortedFloors.map(floorName => (
+                              <Stack key={floorName} gap={2}>
+                                <Inline gap={2}>
+                                  <Layers size={14} strokeWidth={1.5} className="text-gray-400" />
+                                  <Muted className="font-medium">{floorName}</Muted>
+                                  <Muted>({roomsByFloor[floorName].length})</Muted>
+                                </Inline>
+                                <Grid columns={3} gap={3} className="ml-5">
+                                  {roomsByFloor[floorName].map(room => (
+                                    <RoomCard
+                                      key={room.id}
+                                      room={room}
+                                      onEdit={() => { setEditRoom(room); setShowRoomModal(true); }}
+                                      onDelete={() => handleDeleteRoom(room._id || room.id)}
+                                    />
+                                  ))}
+                                </Grid>
+                              </Stack>
+                            ))}
+                          </Stack>
+                        </CardContent>
+                      </Card>
+                    );
+                  });
+                })()}
+              </Stack>
+            )}
+          </CardContent>
+        </Card>
       )}
 
       {/* Filters & Navigation */}
-      <div className="bg-gray-50 rounded-2xl p-4">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-3">
-            {/* View Mode Selector */}
-            <div className="flex bg-gray-100 rounded-xl p-1">
-              <button
-                onClick={() => setViewMode('week')}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  viewMode === 'week' ? 'bg-white text-gray-900' : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Semaine
-              </button>
-              <button
-                onClick={() => setViewMode('day')}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  viewMode === 'day' ? 'bg-white text-gray-900' : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Jour
-              </button>
-              <button
-                onClick={() => setViewMode('month')}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  viewMode === 'month' ? 'bg-white text-gray-900' : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Mois
-              </button>
-            </div>
-          </div>
+      <Card bordered className="bg-gray-50">
+        <CardContent>
+          <Flex justify="between" align="center" wrap className="gap-4">
+            <TabList value={viewMode} onChange={setViewMode}>
+              <TabItem value="week">Semaine</TabItem>
+              <TabItem value="day">Jour</TabItem>
+              <TabItem value="month">Mois</TabItem>
+            </TabList>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => viewMode === 'month' ? navigateMonth('prev') : navigateWeek('prev')}
-              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
-            >
-              <ChevronLeft size={14} strokeWidth={1.5} />
-            </button>
-            <button
-              onClick={goToToday}
-              className="text-sm text-primary-600 hover:text-primary-700"
-            >
-              Aujourd'hui
-            </button>
-            <button
-              onClick={() => viewMode === 'month' ? navigateMonth('next') : navigateWeek('next')}
-              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
-            >
-              <ChevronRight size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-      </div>
+            <Inline gap={3}>
+              <IconButton
+                icon={ChevronLeft}
+                onClick={() => viewMode === 'month' ? navigateMonth('prev') : navigateWeek('prev')}
+              />
+              <Button variant="ghost" onClick={goToToday}>
+                Aujourd'hui
+              </Button>
+              <IconButton
+                icon={ChevronRight}
+                onClick={() => viewMode === 'month' ? navigateMonth('next') : navigateWeek('next')}
+              />
+            </Inline>
+          </Flex>
+        </CardContent>
+      </Card>
 
-      {/* Week View - Google Calendar Style */}
+      {/* Week View */}
       {viewMode === 'week' && (
-        <div className="bg-gray-50 rounded-2xl overflow-hidden">
-          {/* Header with days */}
-          <div className="grid grid-cols-[60px_repeat(7,1fr)] bg-white sticky top-0 z-20">
-            <div className="p-2 text-[10px] text-gray-400"></div>
-            {weekDates.map((date, idx) => {
-              const isToday = date.toISOString().split('T')[0] === new Date().toISOString().split('T')[0];
-              const dayName = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][idx];
-
-              return (
-                <div
-                  key={idx}
-                  className={`p-2 ${
-                    isToday ? 'bg-primary-500/5' : ''
-                  }`}
-                >
-                  <div className="text-center">
-                    <p className={`text-xs font-semibold ${isToday ? 'text-primary-500' : 'text-gray-500'}`}>
-                      {dayName}
-                    </p>
-                    <p className={`text-2xl font-bold ${isToday ? 'text-primary-500' : 'text-gray-900'}`}>
-                      {date.getDate()}
-                    </p>
-                    <p className="text-[10px] text-gray-400">
-                      {date.toLocaleDateString('fr-FR', { month: 'short' })}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Timeline */}
-          <div className="relative bg-white">
-            <div className="grid grid-cols-[60px_repeat(7,1fr)]">
-              {/* Time labels column */}
-              <div className="bg-gray-50">
-                {TIME_SLOTS.map(time => (
-                  <div key={time} className="h-14 p-1 text-[10px] text-gray-400 text-right pr-2">
-                    {time}
-                  </div>
-                ))}
-              </div>
-
-              {/* Day columns */}
-              {weekDates.map((date, dayIdx) => {
-                const dateStr = date.toISOString().split('T')[0];
-                const isToday = dateStr === new Date().toISOString().split('T')[0];
-
-                // Get all events for this day across all rooms
-                let dayEvents = allRoomEvents.filter(e => e.date === dateStr);
-
-                // Detect overlapping events and assign columns
-                const eventsWithLayout = [];
-                dayEvents.forEach(event => {
-                  const startMinutes = timeToMinutes(event.startTime);
-                  const endMinutes = timeToMinutes(event.endTime);
-
-                  // Find overlapping events
-                  let column = 0;
-                  let maxColumn = 0;
-
-                  eventsWithLayout.forEach(existing => {
-                    const existingStart = timeToMinutes(existing.startTime);
-                    const existingEnd = timeToMinutes(existing.endTime);
-
-                    // Check if they overlap
-                    if (startMinutes < existingEnd && endMinutes > existingStart) {
-                      maxColumn = Math.max(maxColumn, existing.column + 1);
-                      if (existing.column === column) {
-                        column = maxColumn;
-                      }
-                    }
-                  });
-
-                  eventsWithLayout.push({
-                    ...event,
-                    column,
-                    totalColumns: Math.max(maxColumn + 1, column + 1),
-                  });
-                });
-
-                // Update totalColumns for all overlapping groups
-                eventsWithLayout.forEach(event => {
-                  const startMinutes = timeToMinutes(event.startTime);
-                  const endMinutes = timeToMinutes(event.endTime);
-
-                  let maxCols = event.totalColumns;
-                  eventsWithLayout.forEach(other => {
-                    const otherStart = timeToMinutes(other.startTime);
-                    const otherEnd = timeToMinutes(other.endTime);
-
-                    if (startMinutes < otherEnd && endMinutes > otherStart) {
-                      maxCols = Math.max(maxCols, other.totalColumns);
-                    }
-                  });
-                  event.totalColumns = maxCols;
-                });
-
-                return (
-                  <div
-                    key={dayIdx}
-                    className={`relative ${isToday ? 'bg-primary-500/5' : ''}`}
-                  >
-                    {/* Hour grid */}
-                    {TIME_SLOTS.map((time, idx) => (
-                      <div
-                        key={time}
-                        className="h-14 border-b border-gray-50"
-                      ></div>
-                    ))}
-
-                    {/* Events positioned absolutely */}
-                    {eventsWithLayout.map(event => {
-                      const startMinutes = timeToMinutes(event.startTime);
-                      const endMinutes = timeToMinutes(event.endTime);
-                      const topOffset = ((startMinutes - 480) / 60) * 56; // 480 = 8*60, 56px per hour
-                      const height = ((endMinutes - startMinutes) / 60) * 56;
-
-                      const eventType = EVENT_TYPES[event.type] || EVENT_TYPES.other;
-                      const room = rooms.find(r => r.id === event.roomId);
-
-                      // Calculate width and left position based on column
-                      const width = 100 / event.totalColumns;
-                      const left = (event.column * width);
-
-                      return (
-                        <div
-                          key={event.id}
-                          className={`absolute ${eventType.color} rounded-xl p-1.5 cursor-pointer hover:opacity-90 transition-all overflow-hidden z-10`}
-                          style={{
-                            top: `${topOffset}px`,
-                            height: `${Math.max(height, 28)}px`,
-                            left: `${left}%`,
-                            width: `${width - 1}%`,
-                          }}
-                          onClick={() => handleEventClick(event)}
-                          title={`${room?.name}\n${event.title}\n${event.startTime} - ${event.endTime}`}
-                        >
-                          <div className="text-white">
-                            <p className="font-bold text-[10px] leading-tight truncate">{room?.name}</p>
-                            <p className="font-semibold text-[11px] leading-tight truncate">{event.title}</p>
-                            <p className="text-[9px] opacity-90 leading-tight">{event.startTime}</p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <WeekCalendarView
+          weekDates={weekDates}
+          allRoomEvents={allRoomEvents}
+          rooms={rooms}
+          timeSlots={TIME_SLOTS}
+          timeToMinutes={timeToMinutes}
+          onEventClick={handleEventClick}
+        />
       )}
 
-      {/* Day View - Compact Matrix */}
+      {/* Day View */}
       {viewMode === 'day' && (
-        <div className="bg-gray-50 rounded-2xl overflow-hidden">
-          {/* Day header */}
-          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-            <button
-              onClick={() => {
-                const date = new Date(selectedDay);
-                date.setDate(date.getDate() - 1);
-                setSelectedDay(date.toISOString().split('T')[0]);
-              }}
-              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
-            >
-              <ChevronLeft size={14} strokeWidth={1.5} />
-            </button>
-            <h2 className="heading-2 text-gray-900">
-              {new Date(selectedDay).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-            </h2>
-            <button
-              onClick={() => {
-                const date = new Date(selectedDay);
-                date.setDate(date.getDate() + 1);
-                setSelectedDay(date.toISOString().split('T')[0]);
-              }}
-              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
-            >
-              <ChevronRight size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-
-          {/* Compact timeline table */}
-          <div className="overflow-x-auto bg-white">
-            <table className="w-full border-collapse">
-              <thead className="sticky top-0 bg-gray-50 z-10">
-                <tr>
-                  <th className="p-2 text-left text-sm font-bold text-gray-700 min-w-[140px]">
-                    Salle
-                  </th>
-                  {TIME_SLOTS.map(time => (
-                    <th key={time} className="p-1 text-[10px] font-semibold text-gray-500 min-w-[45px]">
-                      {time.split(':')[0]}h
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rooms.map(room => {
-                  const events = getEventsByRoomAndDate(selectedDay)[room.id] || [];
-
-                  return (
-                    <tr key={room.id} className="hover:bg-gray-50">
-                      <td className="p-2 bg-gray-50">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 bg-primary-500 rounded-xl flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
-                            {room.name.charAt(0)}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-gray-900 truncate">{room.name}</p>
-                            <p className="text-[10px] text-gray-500">{room.capacity}p</p>
-                          </div>
-                        </div>
-                      </td>
-                      {TIME_SLOTS.map((time, idx) => {
-                        const hour = parseInt(time.split(':')[0]);
-
-                        // Check if this hour is occupied
-                        const occupyingEvent = events.find(event => {
-                          const startHour = parseInt(event.startTime.split(':')[0]);
-                          const endHour = parseInt(event.endTime.split(':')[0]);
-                          const endMinutes = parseInt(event.endTime.split(':')[1]);
-                          return hour >= startHour && (hour < endHour || (hour === endHour && endMinutes > 0));
-                        });
-
-                        const eventType = occupyingEvent ? EVENT_TYPES[occupyingEvent.type] || EVENT_TYPES.other : null;
-
-                        return (
-                          <td
-                            key={time}
-                            className={`p-0 h-14 relative group ${
-                              occupyingEvent ? 'cursor-pointer' : ''
-                            }`}
-                            onClick={() => {
-                              if (occupyingEvent) {
-                                setEditEvent(occupyingEvent);
-                                setShowEventModal(true);
-                              }
-                            }}
-                            title={occupyingEvent ? `${occupyingEvent.title}\n${occupyingEvent.startTime} - ${occupyingEvent.endTime}` : ''}
-                          >
-                            {occupyingEvent ? (
-                              <div className={`h-full ${eventType.color} hover:opacity-90 transition-all flex items-center justify-center rounded-lg m-0.5`}>
-                                <span className="text-white text-[9px] font-bold transform -rotate-45 whitespace-nowrap">
-                                  {occupyingEvent.title.substring(0, 10)}
-                                </span>
-                              </div>
-                            ) : (
-                              <div className="h-full bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors flex items-center justify-center rounded-lg m-0.5">
-                                <Check size={14} strokeWidth={1.5} className="text-emerald-400 opacity-0 group-hover:opacity-100" />
-                              </div>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Legend */}
-          <div className="p-4 bg-gray-50 border-t border-gray-200 flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-green-50 border border-green-200 rounded"></div>
-              <span className="text-xs text-gray-600">Disponible</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-blue-500 rounded"></div>
-              <span className="text-xs text-gray-600">Occupé</span>
-            </div>
-          </div>
-        </div>
+        <DayCalendarView
+          selectedDay={selectedDay}
+          setSelectedDay={setSelectedDay}
+          rooms={rooms}
+          timeSlots={TIME_SLOTS}
+          getEventsByRoomAndDate={getEventsByRoomAndDate}
+          onEventClick={handleEventClick}
+        />
       )}
 
-      {/* Month View - Availability Overview */}
+      {/* Month View */}
       {viewMode === 'month' && (
-        <div className="bg-white border border-gray-100 rounded-lg overflow-hidden">
-          {/* Month navigation */}
-          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-            <button
-              onClick={() => navigateMonth('prev')}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ChevronLeft size={14} strokeWidth={1.5} />
-            </button>
-            <h2 className="text-xl font-bold text-gray-900">
-              {new Date(selectedMonth + '-01').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
-            </h2>
-            <button
-              onClick={() => navigateMonth('next')}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ChevronRight size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-
-          {/* Compact availability matrix */}
-          <div className="p-4">
-            <div className="grid gap-4">
-              {rooms.map(room => {
-                const [year, month] = selectedMonth.split('-').map(Number);
-                const firstDay = new Date(year, month - 1, 1);
-                const lastDay = new Date(year, month, 0);
-                const totalDays = lastDay.getDate();
-
-                return (
-                  <div key={room.id} className="py-4 border-b border-gray-100">
-                    {/* Room header */}
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-lg flex items-center justify-center text-white font-bold text-xs">
-                          {room.name.charAt(0)}
-                        </div>
-                        <div>
-                          <p className="text-sm font-bold text-gray-900">{room.name}</p>
-                          <p className="text-[10px] text-gray-500">{room.capacity} places</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Days availability grid */}
-                    <div className="flex flex-wrap gap-1">
-                      {Array.from({ length: totalDays }, (_, i) => {
-                        const day = i + 1;
-                        const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                        const dayEvents = (eventsByDate[dateStr] || []).filter(e => e.roomId === room.id);
-                        const isToday = dateStr === new Date().toISOString().split('T')[0];
-
-                        // Calculate occupancy percentage
-                        let totalOccupiedHours = 0;
-                        dayEvents.forEach(event => {
-                          const startMinutes = timeToMinutes(event.startTime);
-                          const endMinutes = timeToMinutes(event.endTime);
-                          totalOccupiedHours += (endMinutes - startMinutes) / 60;
-                        });
-                        const occupancyPercent = (totalOccupiedHours / 14) * 100; // 14 hours workday (8-22)
-
-                        let bgColor = 'bg-green-100';
-                        let textColor = 'text-green-700';
-                        if (occupancyPercent > 75) {
-                          bgColor = 'bg-red-100';
-                          textColor = 'text-red-700';
-                        } else if (occupancyPercent > 50) {
-                          bgColor = 'bg-orange-100';
-                          textColor = 'text-orange-700';
-                        } else if (occupancyPercent > 25) {
-                          bgColor = 'bg-yellow-100';
-                          textColor = 'text-yellow-700';
-                        }
-
-                        return (
-                          <div
-                            key={day}
-                            className={`w-8 h-8 ${bgColor} ${isToday ? 'ring-2 ring-emerald-500' : ''} rounded flex items-center justify-center text-[10px] font-semibold ${textColor} cursor-pointer hover:opacity-80 transition-opacity`}
-                            title={`${day} - ${dayEvents.length} événement(s)\n${Math.round(occupancyPercent)}% occupé`}
-                            onClick={() => {
-                              setSelectedDay(dateStr);
-                              setViewMode('day');
-                            }}
-                          >
-                            {day}
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Quick events list */}
-                    {(() => {
-                      const roomMonthEvents = allRoomEvents.filter(e => {
-                        if (e.roomId !== room.id) return false;
-                        const eventDate = new Date(e.date);
-                        return eventDate >= firstDay && eventDate <= lastDay;
-                      }).slice(0, 3);
-
-                      return roomMonthEvents.length > 0 ? (
-                        <div className="mt-2 pt-2 border-t border-gray-100 space-y-1">
-                          {roomMonthEvents.map(event => (
-                            <div
-                              key={event.id}
-                              className="flex items-center justify-between text-[10px] text-gray-600 hover:bg-gray-50 p-1 rounded cursor-pointer"
-                              onClick={() => handleEventClick(event)}
-                            >
-                              <span className="truncate flex-1">{event.title}</span>
-                              <span className="text-gray-400 ml-2">{new Date(event.date).getDate()}/{month}</span>
-                            </div>
-                          ))}
-                        </div>
-                      ) : null;
-                    })()}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Legend */}
-          <div className="py-4 border-t border-gray-100">
-            <p className="text-xs font-semibold text-gray-700 mb-2">Taux d'occupation :</p>
-            <div className="flex items-center gap-4 flex-wrap">
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-green-100 rounded border border-green-200"></div>
-                <span className="text-xs text-gray-600">0-25%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-yellow-100 rounded border border-yellow-200"></div>
-                <span className="text-xs text-gray-600">25-50%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-orange-100 rounded border border-orange-200"></div>
-                <span className="text-xs text-gray-600">50-75%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 bg-red-100 rounded border border-red-200"></div>
-                <span className="text-xs text-gray-600">75-100%</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <MonthCalendarView
+          selectedMonth={selectedMonth}
+          navigateMonth={navigateMonth}
+          rooms={rooms}
+          allRoomEvents={allRoomEvents}
+          eventsByDate={eventsByDate}
+          timeToMinutes={timeToMinutes}
+          setSelectedDay={setSelectedDay}
+          setViewMode={setViewMode}
+          onEventClick={handleEventClick}
+        />
       )}
 
       {/* Event Modal */}
@@ -1218,18 +731,16 @@ export default function Rooms() {
                   promotionId: null,
                 });
               }
-              // Refresh reservations
               await fetchAllReservations();
               setShowEventModal(false);
               setEditEvent(null);
             } catch (error) {
               console.error('Error saving event:', error);
-              // Handle room conflict errors
               if (error.response?.status === 409 || error.error?.includes('disponible')) {
                 const conflicts = error.response?.data?.conflicts || error.conflicts || [];
-                let message = 'La salle n\'est pas disponible pour ce créneau.';
+                let message = 'La salle n\'est pas disponible pour ce creneau.';
                 if (conflicts.length > 0) {
-                  message += '\n\nCréneaux en conflit:\n' + conflicts.map(c => `- ${c.title}: ${c.startTime} - ${c.endTime}`).join('\n');
+                  message += '\n\nCreneaux en conflit:\n' + conflicts.map(c => `- ${c.title}: ${c.startTime} - ${c.endTime}`).join('\n');
                 }
                 alert(message);
               } else {
@@ -1251,7 +762,7 @@ export default function Rooms() {
         />
       )}
 
-      {/* Event Detail Modal (Read-only for Events module events) */}
+      {/* Event Detail Modal */}
       {showEventDetailModal && editEvent && (
         <EventDetailReadOnlyModal
           event={editEvent}
@@ -1276,7 +787,484 @@ export default function Rooms() {
           }}
         />
       )}
-    </div>
+    </Page>
+  );
+}
+
+// Room Card Component
+function RoomCard({ room, onEdit, onDelete }) {
+  const statusVariant = room.status === 'available' ? 'success' :
+    room.status === 'maintenance' ? 'warning' : 'default';
+  const statusLabel = room.status === 'available' ? 'Disponible' :
+    room.status === 'maintenance' ? 'Maintenance' : 'Indisponible';
+
+  return (
+    <Card bordered className="bg-white">
+      <CardContent>
+        <Stack gap={3}>
+          <Flex justify="between" align="start">
+            <Inline gap={3}>
+              <Center
+                className="w-10 h-10 rounded-xl text-white font-bold"
+                style={{ backgroundColor: room.color || '#013AFB' }}
+              >
+                {room.name?.charAt(0) || 'S'}
+              </Center>
+              <Stack gap={0}>
+                <Title>{room.name}</Title>
+                <Muted>{room.code}</Muted>
+              </Stack>
+            </Inline>
+            <Badge variant={statusVariant} dot>{statusLabel}</Badge>
+          </Flex>
+
+          <Stack gap={2}>
+            <InfoRow icon={Users}>{room.capacity} places</InfoRow>
+            <InfoRow icon={Building2}>{ROOM_TYPE_LABELS[room.type] || room.type}</InfoRow>
+          </Stack>
+
+          {room.inventoryEquipment && room.inventoryEquipment.length > 0 && (
+            <Inline gap={1} wrap>
+              {room.inventoryEquipment.slice(0, 3).map(eq => {
+                const categoryConfig = INVENTORY_CATEGORY_CONFIG[eq.category] || INVENTORY_CATEGORY_CONFIG.other;
+                const CategoryIcon = categoryConfig.icon;
+                return (
+                  <Badge key={eq.inventoryId} variant="default">
+                    <CategoryIcon size={12} strokeWidth={1.5} />
+                    {eq.name}
+                  </Badge>
+                );
+              })}
+              {room.inventoryEquipment.length > 3 && (
+                <Badge variant="default">+{room.inventoryEquipment.length - 3} equip.</Badge>
+              )}
+            </Inline>
+          )}
+
+          {room.equipment && room.equipment.length > 0 && (!room.inventoryEquipment || room.inventoryEquipment.length === 0) && (
+            <Inline gap={1} wrap>
+              {room.equipment.slice(0, 3).map(eq => (
+                <Badge key={eq} variant="default">{EQUIPMENT_LABELS[eq] || eq}</Badge>
+              ))}
+              {room.equipment.length > 3 && (
+                <Badge variant="default">+{room.equipment.length - 3}</Badge>
+              )}
+            </Inline>
+          )}
+        </Stack>
+      </CardContent>
+
+      <CardFooter>
+        <Button variant="primary" icon={Edit2} onClick={onEdit} className="flex-1">
+          Modifier
+        </Button>
+        <IconButton icon={Trash2} variant="danger" onClick={onDelete} />
+      </CardFooter>
+    </Card>
+  );
+}
+
+// Week Calendar View Component
+function WeekCalendarView({ weekDates, allRoomEvents, rooms, timeSlots, timeToMinutes, onEventClick }) {
+  return (
+    <Card bordered className="bg-gray-50 overflow-hidden">
+      <CardContent className="p-0">
+        {/* Header with days */}
+        <Grid columns={1} className="sticky top-0 z-20 bg-white">
+          <Flex className="border-b border-gray-100">
+            <Center className="w-[60px] p-2" />
+            {weekDates.map((date, idx) => {
+              const isToday = date.toISOString().split('T')[0] === new Date().toISOString().split('T')[0];
+              const dayName = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][idx];
+
+              return (
+                <Center
+                  key={idx}
+                  className={`flex-1 p-2 ${isToday ? 'bg-primary-500/5' : ''}`}
+                >
+                  <Stack gap={0} className="items-center">
+                    <Muted className={`font-semibold ${isToday ? 'text-primary-500' : ''}`}>
+                      {dayName}
+                    </Muted>
+                    <Text variant="stat" className={isToday ? 'text-primary-500' : ''}>
+                      {date.getDate()}
+                    </Text>
+                    <Muted>{date.toLocaleDateString('fr-FR', { month: 'short' })}</Muted>
+                  </Stack>
+                </Center>
+              );
+            })}
+          </Flex>
+        </Grid>
+
+        {/* Timeline */}
+        <Flex className="bg-white">
+          {/* Time labels column */}
+          <Stack gap={0} className="w-[60px] bg-gray-50">
+            {timeSlots.map(time => (
+              <Center key={time} className="h-14 pr-2">
+                <Muted>{time}</Muted>
+              </Center>
+            ))}
+          </Stack>
+
+          {/* Day columns */}
+          {weekDates.map((date, dayIdx) => {
+            const dateStr = date.toISOString().split('T')[0];
+            const isToday = dateStr === new Date().toISOString().split('T')[0];
+
+            let dayEvents = allRoomEvents.filter(e => e.date === dateStr);
+
+            const eventsWithLayout = [];
+            dayEvents.forEach(event => {
+              const startMinutes = timeToMinutes(event.startTime);
+              const endMinutes = timeToMinutes(event.endTime);
+
+              let column = 0;
+              let maxColumn = 0;
+
+              eventsWithLayout.forEach(existing => {
+                const existingStart = timeToMinutes(existing.startTime);
+                const existingEnd = timeToMinutes(existing.endTime);
+
+                if (startMinutes < existingEnd && endMinutes > existingStart) {
+                  maxColumn = Math.max(maxColumn, existing.column + 1);
+                  if (existing.column === column) {
+                    column = maxColumn;
+                  }
+                }
+              });
+
+              eventsWithLayout.push({
+                ...event,
+                column,
+                totalColumns: Math.max(maxColumn + 1, column + 1),
+              });
+            });
+
+            eventsWithLayout.forEach(event => {
+              const startMinutes = timeToMinutes(event.startTime);
+              const endMinutes = timeToMinutes(event.endTime);
+
+              let maxCols = event.totalColumns;
+              eventsWithLayout.forEach(other => {
+                const otherStart = timeToMinutes(other.startTime);
+                const otherEnd = timeToMinutes(other.endTime);
+
+                if (startMinutes < otherEnd && endMinutes > otherStart) {
+                  maxCols = Math.max(maxCols, other.totalColumns);
+                }
+              });
+              event.totalColumns = maxCols;
+            });
+
+            return (
+              <Stack
+                key={dayIdx}
+                gap={0}
+                className={`flex-1 relative ${isToday ? 'bg-primary-500/5' : ''}`}
+              >
+                {timeSlots.map((time) => (
+                  <Center key={time} className="h-14 border-b border-gray-50" />
+                ))}
+
+                {eventsWithLayout.map(event => {
+                  const startMinutes = timeToMinutes(event.startTime);
+                  const endMinutes = timeToMinutes(event.endTime);
+                  const topOffset = ((startMinutes - 480) / 60) * 56;
+                  const height = ((endMinutes - startMinutes) / 60) * 56;
+
+                  const eventType = EVENT_TYPES[event.type] || EVENT_TYPES.other;
+                  const room = rooms.find(r => r.id === event.roomId);
+
+                  const width = 100 / event.totalColumns;
+                  const left = (event.column * width);
+
+                  return (
+                    <Center
+                      key={event.id}
+                      className={`absolute ${eventType.color} rounded-xl p-1.5 cursor-pointer hover:opacity-90 transition-all overflow-hidden z-10`}
+                      style={{
+                        top: `${topOffset}px`,
+                        height: `${Math.max(height, 28)}px`,
+                        left: `${left}%`,
+                        width: `${width - 1}%`,
+                      }}
+                      onClick={() => onEventClick(event)}
+                      title={`${room?.name}\n${event.title}\n${event.startTime} - ${event.endTime}`}
+                    >
+                      <Stack gap={0} className="text-white w-full">
+                        <Strong className="text-[10px] leading-tight truncate">{room?.name}</Strong>
+                        <Strong className="text-[11px] leading-tight truncate">{event.title}</Strong>
+                        <Muted className="text-white/90 text-[9px]">{event.startTime}</Muted>
+                      </Stack>
+                    </Center>
+                  );
+                })}
+              </Stack>
+            );
+          })}
+        </Flex>
+      </CardContent>
+    </Card>
+  );
+}
+
+// Day Calendar View Component
+function DayCalendarView({ selectedDay, setSelectedDay, rooms, timeSlots, getEventsByRoomAndDate, onEventClick }) {
+  return (
+    <Card bordered className="bg-gray-50 overflow-hidden">
+      <CardHeader className="border-b border-gray-100">
+        <Flex justify="between" align="center">
+          <IconButton
+            icon={ChevronLeft}
+            onClick={() => {
+              const date = new Date(selectedDay);
+              date.setDate(date.getDate() - 1);
+              setSelectedDay(date.toISOString().split('T')[0]);
+            }}
+          />
+          <Title>
+            {new Date(selectedDay).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          </Title>
+          <IconButton
+            icon={ChevronRight}
+            onClick={() => {
+              const date = new Date(selectedDay);
+              date.setDate(date.getDate() + 1);
+              setSelectedDay(date.toISOString().split('T')[0]);
+            }}
+          />
+        </Flex>
+      </CardHeader>
+
+      <CardContent className="p-0 overflow-x-auto bg-white">
+        <Stack gap={0}>
+          {/* Header */}
+          <Flex className="sticky top-0 bg-gray-50 z-10 border-b border-gray-100">
+            <Center className="min-w-[140px] p-2">
+              <Title>Salle</Title>
+            </Center>
+            {timeSlots.map(time => (
+              <Center key={time} className="min-w-[45px] p-1">
+                <Muted className="font-semibold">{time.split(':')[0]}h</Muted>
+              </Center>
+            ))}
+          </Flex>
+
+          {/* Rows */}
+          {rooms.map(room => {
+            const events = getEventsByRoomAndDate(selectedDay)[room.id] || [];
+
+            return (
+              <Flex key={room.id} className="hover:bg-gray-50 border-b border-gray-50">
+                <Center className="min-w-[140px] p-2 bg-gray-50">
+                  <Inline gap={2}>
+                    <Center className="w-8 h-8 bg-primary-500 rounded-xl text-white font-bold text-xs flex-shrink-0">
+                      {room.name.charAt(0)}
+                    </Center>
+                    <Stack gap={0} className="min-w-0">
+                      <Title className="truncate">{room.name}</Title>
+                      <Muted>{room.capacity}p</Muted>
+                    </Stack>
+                  </Inline>
+                </Center>
+                {timeSlots.map((time) => {
+                  const hour = parseInt(time.split(':')[0]);
+
+                  const occupyingEvent = events.find(event => {
+                    const startHour = parseInt(event.startTime.split(':')[0]);
+                    const endHour = parseInt(event.endTime.split(':')[0]);
+                    const endMinutes = parseInt(event.endTime.split(':')[1]);
+                    return hour >= startHour && (hour < endHour || (hour === endHour && endMinutes > 0));
+                  });
+
+                  const eventType = occupyingEvent ? EVENT_TYPES[occupyingEvent.type] || EVENT_TYPES.other : null;
+
+                  return (
+                    <Center
+                      key={time}
+                      className={`min-w-[45px] h-14 relative group ${occupyingEvent ? 'cursor-pointer' : ''}`}
+                      onClick={() => {
+                        if (occupyingEvent) {
+                          onEventClick(occupyingEvent);
+                        }
+                      }}
+                      title={occupyingEvent ? `${occupyingEvent.title}\n${occupyingEvent.startTime} - ${occupyingEvent.endTime}` : ''}
+                    >
+                      {occupyingEvent ? (
+                        <Center className={`h-full w-full ${eventType.color} hover:opacity-90 transition-all rounded-lg m-0.5`}>
+                          <Strong className="text-white text-[9px] transform -rotate-45 whitespace-nowrap">
+                            {occupyingEvent.title.substring(0, 10)}
+                          </Strong>
+                        </Center>
+                      ) : (
+                        <Center className="h-full w-full bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors rounded-lg m-0.5">
+                          <Check size={14} strokeWidth={1.5} className="text-emerald-400 opacity-0 group-hover:opacity-100" />
+                        </Center>
+                      )}
+                    </Center>
+                  );
+                })}
+              </Flex>
+            );
+          })}
+        </Stack>
+      </CardContent>
+
+      <CardFooter className="bg-gray-50 border-t border-gray-200">
+        <Inline gap={4}>
+          <Inline gap={2}>
+            <Center className="w-4 h-4 bg-green-50 border border-green-200 rounded" />
+            <Muted>Disponible</Muted>
+          </Inline>
+          <Inline gap={2}>
+            <Center className="w-4 h-4 bg-blue-500 rounded" />
+            <Muted>Occupe</Muted>
+          </Inline>
+        </Inline>
+      </CardFooter>
+    </Card>
+  );
+}
+
+// Month Calendar View Component
+function MonthCalendarView({ selectedMonth, navigateMonth, rooms, allRoomEvents, eventsByDate, timeToMinutes, setSelectedDay, setViewMode, onEventClick }) {
+  const [year, month] = selectedMonth.split('-').map(Number);
+  const firstDay = new Date(year, month - 1, 1);
+  const lastDay = new Date(year, month, 0);
+  const totalDays = lastDay.getDate();
+
+  return (
+    <Card bordered className="bg-white overflow-hidden">
+      <CardHeader className="border-b border-gray-100">
+        <Flex justify="between" align="center">
+          <IconButton icon={ChevronLeft} onClick={() => navigateMonth('prev')} />
+          <Title className="text-xl">
+            {new Date(selectedMonth + '-01').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
+          </Title>
+          <IconButton icon={ChevronRight} onClick={() => navigateMonth('next')} />
+        </Flex>
+      </CardHeader>
+
+      <CardContent>
+        <Stack gap={4}>
+          {rooms.map(room => {
+            const roomMonthEvents = allRoomEvents.filter(e => {
+              if (e.roomId !== room.id) return false;
+              const eventDate = new Date(e.date);
+              return eventDate >= firstDay && eventDate <= lastDay;
+            });
+
+            return (
+              <Card key={room.id} bordered className="border-b border-gray-100">
+                <CardHeader>
+                  <Flex justify="between" align="center">
+                    <Inline gap={2}>
+                      <Center className="w-8 h-8 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-lg text-white font-bold text-xs">
+                        {room.name.charAt(0)}
+                      </Center>
+                      <Stack gap={0}>
+                        <Title>{room.name}</Title>
+                        <Muted>{room.capacity} places</Muted>
+                      </Stack>
+                    </Inline>
+                  </Flex>
+                </CardHeader>
+
+                <CardContent>
+                  {/* Days availability grid */}
+                  <Inline gap={1} wrap>
+                    {Array.from({ length: totalDays }, (_, i) => {
+                      const day = i + 1;
+                      const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                      const dayEvents = (eventsByDate[dateStr] || []).filter(e => e.roomId === room.id);
+                      const isToday = dateStr === new Date().toISOString().split('T')[0];
+
+                      let totalOccupiedHours = 0;
+                      dayEvents.forEach(event => {
+                        const startMinutes = timeToMinutes(event.startTime);
+                        const endMinutes = timeToMinutes(event.endTime);
+                        totalOccupiedHours += (endMinutes - startMinutes) / 60;
+                      });
+                      const occupancyPercent = (totalOccupiedHours / 14) * 100;
+
+                      let bgColor = 'bg-green-100';
+                      let textColor = 'text-green-700';
+                      if (occupancyPercent > 75) {
+                        bgColor = 'bg-red-100';
+                        textColor = 'text-red-700';
+                      } else if (occupancyPercent > 50) {
+                        bgColor = 'bg-orange-100';
+                        textColor = 'text-orange-700';
+                      } else if (occupancyPercent > 25) {
+                        bgColor = 'bg-yellow-100';
+                        textColor = 'text-yellow-700';
+                      }
+
+                      return (
+                        <Center
+                          key={day}
+                          className={`w-8 h-8 ${bgColor} ${isToday ? 'ring-2 ring-emerald-500' : ''} rounded text-[10px] font-semibold ${textColor} cursor-pointer hover:opacity-80 transition-opacity`}
+                          title={`${day} - ${dayEvents.length} evenement(s)\n${Math.round(occupancyPercent)}% occupe`}
+                          onClick={() => {
+                            setSelectedDay(dateStr);
+                            setViewMode('day');
+                          }}
+                        >
+                          {day}
+                        </Center>
+                      );
+                    })}
+                  </Inline>
+
+                  {/* Quick events list */}
+                  {roomMonthEvents.slice(0, 3).length > 0 && (
+                    <Stack gap={1} className="mt-2 pt-2 border-t border-gray-100">
+                      {roomMonthEvents.slice(0, 3).map(event => (
+                        <Flex
+                          key={event.id}
+                          justify="between"
+                          className="text-[10px] text-gray-600 hover:bg-gray-50 p-1 rounded cursor-pointer"
+                          onClick={() => onEventClick(event)}
+                        >
+                          <Text variant="body" className="truncate flex-1">{event.title}</Text>
+                          <Muted className="ml-2">{new Date(event.date).getDate()}/{month}</Muted>
+                        </Flex>
+                      ))}
+                    </Stack>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </Stack>
+      </CardContent>
+
+      <CardFooter className="border-t border-gray-100">
+        <Stack gap={2}>
+          <Muted className="font-semibold">Taux d'occupation :</Muted>
+          <Inline gap={4} wrap>
+            <Inline gap={2}>
+              <Center className="w-4 h-4 bg-green-100 rounded border border-green-200" />
+              <Muted>0-25%</Muted>
+            </Inline>
+            <Inline gap={2}>
+              <Center className="w-4 h-4 bg-yellow-100 rounded border border-yellow-200" />
+              <Muted>25-50%</Muted>
+            </Inline>
+            <Inline gap={2}>
+              <Center className="w-4 h-4 bg-orange-100 rounded border border-orange-200" />
+              <Muted>50-75%</Muted>
+            </Inline>
+            <Inline gap={2}>
+              <Center className="w-4 h-4 bg-red-100 rounded border border-red-200" />
+              <Muted>75-100%</Muted>
+            </Inline>
+          </Inline>
+        </Stack>
+      </CardFooter>
+    </Card>
   );
 }
 
@@ -1304,230 +1292,188 @@ function EventModal({ event, rooms, onClose, onSave, onDelete }) {
     onSave(formData);
   };
 
-  const selectedRoom = rooms.find(r => r.id === formData.roomId);
-
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900">
-            {event ? 'Modifier l\'événement' : 'Nouvel événement campus'}
-          </h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={event ? 'Modifier l\'evenement' : 'Nouvel evenement campus'}
+      size="lg"
+      footer={
+        <Inline gap={3}>
+          {onDelete && (
+            <Button
+              variant="danger"
+              icon={Trash2}
+              onClick={() => {
+                if (confirm('Etes-vous sur de vouloir supprimer cet evenement ?')) {
+                  onDelete();
+                }
+              }}
+            >
+              Supprimer
+            </Button>
+          )}
+          <Button variant="secondary" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button variant="primary-solid" onClick={handleSubmit}>
+            {event ? 'Mettre a jour' : 'Creer l\'evenement'}
+          </Button>
+        </Inline>
+      }
+    >
+      <Stack gap={4}>
+        <FormField label="Titre" required>
+          <Input
+            type="text"
+            value={formData.title}
+            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+            required
+          />
+        </FormField>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Titre</label>
-            <input
-              type="text"
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
+        <FormField label="Type d'evenement">
+          <Select
+            value={formData.type}
+            onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+            fullWidth
+          >
+            {Object.entries(EVENT_TYPES).map(([key, val]) => (
+              <option key={key} value={key}>{val.label}</option>
+            ))}
+          </Select>
+        </FormField>
+
+        <ContentGrid columns={2}>
+          <FormField label="Date" required>
+            <Input
+              type="date"
+              value={formData.date}
+              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
               required
             />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Type d'événement</label>
-            <select
-              value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
+          </FormField>
+          <FormField label="Salle" required>
+            <Select
+              value={formData.roomId}
+              onChange={(e) => setFormData({ ...formData, roomId: e.target.value })}
+              fullWidth
+              required
             >
-              {Object.entries(EVENT_TYPES).map(([key, val]) => (
-                <option key={key} value={key}>{val.label}</option>
+              {rooms.map(room => (
+                <option key={room.id} value={room.id}>
+                  {room.name} ({room.capacity} places)
+                </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </FormField>
+        </ContentGrid>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
-              <input
-                type="date"
-                value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Salle</label>
-              <select
-                value={formData.roomId}
-                onChange={(e) => setFormData({ ...formData, roomId: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                required
-              >
-                {rooms.map(room => (
-                  <option key={room.id} value={room.id}>
-                    {room.name} ({room.capacity} places)
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Heure de début</label>
-              <input
-                type="time"
-                value={formData.startTime}
-                onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Heure de fin</label>
-              <input
-                type="time"
-                value={formData.endTime}
-                onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Organisateur</label>
-            <input
-              type="text"
-              value={formData.organizer}
-              onChange={(e) => setFormData({ ...formData, organizer: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-              placeholder="Nom de l'organisateur ou de l'association"
+        <ContentGrid columns={2}>
+          <FormField label="Heure de debut" required>
+            <Input
+              type="time"
+              value={formData.startTime}
+              onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+              required
             />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 min-h-[100px]"
-              placeholder="Description de l'événement..."
+          </FormField>
+          <FormField label="Heure de fin" required>
+            <Input
+              type="time"
+              value={formData.endTime}
+              onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+              required
             />
-          </div>
+          </FormField>
+        </ContentGrid>
 
-          <div className="flex gap-3 pt-4">
-            <button
-              type="submit"
-              className="flex-1 px-6 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-medium"
-            >
-              {event ? 'Mettre à jour' : 'Créer l\'événement'}
-            </button>
-            {onDelete && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
-                    onDelete();
-                  }
-                }}
-                className="px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors font-medium flex items-center gap-2"
-              >
-                <Trash2 size={14} strokeWidth={1.5} />
-                Supprimer
-              </button>
-            )}
-          </div>
-        </form>
-      </div>
-    </div>
+        <FormField label="Organisateur">
+          <Input
+            type="text"
+            value={formData.organizer}
+            onChange={(e) => setFormData({ ...formData, organizer: e.target.value })}
+            placeholder="Nom de l'organisateur ou de l'association"
+          />
+        </FormField>
+
+        <FormField label="Description">
+          <Textarea
+            value={formData.description}
+            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            placeholder="Description de l'evenement..."
+            rows={4}
+          />
+        </FormField>
+      </Stack>
+    </Modal>
   );
 }
 
-// Event Detail Read-Only Modal Component (for Events module events)
+// Event Detail Read-Only Modal Component
 function EventDetailReadOnlyModal({ event, rooms, onClose, onOpenInModule }) {
   const room = rooms.find(r => r.id === event.roomId || r._id === event.roomId);
   const eventType = EVENT_TYPES[event.type] || EVENT_TYPES.other;
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-lg overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-xl ${eventType.color} bg-opacity-20 flex items-center justify-center`}>
-                <Calendar size={14} strokeWidth={1.5} className="text-gray-700" />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">{event.title}</h2>
-                <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${eventType.color} bg-opacity-20`}>
-                  {eventType.label}
-                </span>
-              </div>
-            </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={event.title}
+      subtitle={eventType.label}
+      size="md"
+      footer={
+        <Button variant="primary" icon={ExternalLink} onClick={onOpenInModule}>
+          Ouvrir dans le module Evenements
+        </Button>
+      }
+    >
+      <Stack gap={4}>
+        {/* Info banner */}
+        <Card bordered className="bg-blue-50">
+          <CardContent>
+            <Inline gap={3}>
+              <Info size={14} strokeWidth={1.5} className="text-blue-600 flex-shrink-0" />
+              <Stack gap={1}>
+                <Title className="text-blue-700">Evenement du module Evenements</Title>
+                <Muted className="text-blue-600">Pour modifier cet evenement, accedez au module Evenements.</Muted>
+              </Stack>
+            </Inline>
+          </CardContent>
+        </Card>
 
-        <div className="p-6 space-y-4">
-          {/* Info banner */}
-          <div className="flex items-start gap-3 py-4 border-b border-gray-100">
-            <Info size={14} strokeWidth={1.5} className="text-blue-600 mt-0.5 flex-shrink-0" />
-            <div className="text-sm text-blue-700">
-              <p className="font-medium">Événement du module Événements</p>
-              <p className="text-blue-600">Pour modifier cet événement, accédez au module Événements.</p>
-            </div>
-          </div>
-
-          {/* Event details */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 py-4 border-b border-gray-100">
-              <Calendar size={14} strokeWidth={1.5} className="text-gray-500" />
-              <div>
-                <p className="text-sm text-gray-500">Date</p>
-                <p className="font-medium text-gray-900">
-                  {new Date(event.date).toLocaleDateString('fr-FR', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric'
-                  })}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 py-4 border-b border-gray-100">
-              <Clock size={14} strokeWidth={1.5} className="text-gray-500" />
-              <div>
-                <p className="text-sm text-gray-500">Horaires</p>
-                <p className="font-medium text-gray-900">{event.startTime} - {event.endTime}</p>
-              </div>
-            </div>
-
-            {room && (
-              <div className="flex items-center gap-3 py-4 border-b border-gray-100">
-                <MapPin size={14} strokeWidth={1.5} className="text-gray-500" />
-                <div>
-                  <p className="text-sm text-gray-500">Salle</p>
-                  <p className="font-medium text-gray-900">{room.name || event.roomName}</p>
-                  {room.building && <p className="text-sm text-gray-500">{room.building}</p>}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Action button */}
-          <button
-            onClick={onOpenInModule}
-            className="w-full flex items-center justify-center gap-2 text-sm text-primary-600 hover:text-primary-700 transition-colors font-medium py-3"
-          >
-            <ExternalLink size={14} strokeWidth={1.5} />
-            Ouvrir dans le module Événements
-          </button>
-        </div>
-      </div>
-    </div>
+        {/* Event details */}
+        <Stack gap={0}>
+          <LabelValue
+            label="Date"
+            value={new Date(event.date).toLocaleDateString('fr-FR', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric'
+            })}
+            horizontal
+          />
+          <LabelValue
+            label="Horaires"
+            value={`${event.startTime} - ${event.endTime}`}
+            horizontal
+          />
+          {room && (
+            <LabelValue
+              label="Salle"
+              value={
+                <Stack gap={0}>
+                  <Text variant="value">{room.name || event.roomName}</Text>
+                  {room.building && <Muted>{room.building}</Muted>}
+                </Stack>
+              }
+              horizontal
+            />
+          )}
+        </Stack>
+      </Stack>
+    </Modal>
   );
 }
 
@@ -1562,16 +1508,13 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
 
     if (!room) return defaultData;
 
-    // Try to find the building/floor IDs from existing room data
     let buildingId = room.buildingId || '';
     let floorId = room.floorId || '';
 
-    // If we have building name but no ID, try to find the matching building
     if (!buildingId && room.building && buildings.length > 0) {
       const matchingBuilding = buildings.find(b => b.name === room.building || b.code === room.building);
       if (matchingBuilding) {
         buildingId = matchingBuilding.id;
-        // Also try to find matching floor
         if (!floorId && room.floor && matchingBuilding.floors) {
           const matchingFloor = matchingBuilding.floors.find(f => f.name === room.floor);
           if (matchingFloor) {
@@ -1601,27 +1544,22 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
   const [submitting, setSubmitting] = useState(false);
   const [useManualInput, setUseManualInput] = useState(buildings.length === 0);
 
-  // Inventory equipment state
   const [availableInventory, setAvailableInventory] = useState([]);
   const [loadingInventory, setLoadingInventory] = useState(true);
   const [inventorySearchTerm, setInventorySearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const inventorySyncedRef = useRef(false);
 
-  // Fetch available inventory equipment
   useEffect(() => {
     const fetchInventory = async () => {
       setLoadingInventory(true);
       try {
-        // Get all equipment that is either not assigned to a room, or assigned to this room
         const data = await apiService.getAvailableEquipmentForRoom(room?._id || room?.id);
         setAvailableInventory(data || []);
       } catch (error) {
         console.error('Error fetching inventory:', error);
-        // Fallback: try to get all inventory
         try {
           const allInventory = await apiService.getInventory();
-          // Filter to show only items that are not fixed to another room
           const available = allInventory.filter(item =>
             !item.roomId ||
             item.roomId === room?._id ||
@@ -1640,26 +1578,21 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
     fetchInventory();
   }, [room]);
 
-  // Sync equipment assigned via Inventory module (roomId) into formData.inventoryEquipment
   useEffect(() => {
-    // Only sync once when inventory is loaded
     if (inventorySyncedRef.current || !room || availableInventory.length === 0) return;
 
     const roomIdStr = (room._id || room.id)?.toString();
     if (!roomIdStr) return;
 
-    // Find items in availableInventory that have roomId matching this room
     const itemsAssignedViaInventory = availableInventory.filter(item => {
       if (!item.roomId) return false;
       const itemRoomId = typeof item.roomId === 'object' ? (item.roomId._id || item.roomId.id) : item.roomId;
       return itemRoomId?.toString() === roomIdStr;
     });
 
-    // Add items to formData if there are any assigned via Inventory
     if (itemsAssignedViaInventory.length > 0) {
       inventorySyncedRef.current = true;
       setFormData(prev => {
-        // Check which items are NOT already in formData.inventoryEquipment
         const missingItems = itemsAssignedViaInventory.filter(item => {
           const itemId = (item._id || item.id)?.toString();
           return !prev.inventoryEquipment.some(eq =>
@@ -1689,7 +1622,6 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
     }
   }, [availableInventory, room]);
 
-  // Filter inventory based on search and category
   const filteredInventory = useMemo(() => {
     return availableInventory.filter(item => {
       const matchesSearch = !inventorySearchTerm ||
@@ -1701,13 +1633,10 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
     });
   }, [availableInventory, inventorySearchTerm, selectedCategory]);
 
-  // Check if an inventory item is selected (either in formData or already assigned to this room via roomId)
   const isInventoryItemSelected = (itemId) => {
-    // Check if in formData.inventoryEquipment
     const inFormData = formData.inventoryEquipment.some(eq => eq.inventoryId === itemId || eq.inventoryId === itemId.toString());
     if (inFormData) return true;
 
-    // Check if the item has roomId matching this room (assigned via Inventory module)
     if (room?._id || room?.id) {
       const roomIdStr = (room._id || room.id).toString();
       const item = availableInventory.find(inv => (inv._id || inv.id) === itemId || (inv._id || inv.id)?.toString() === itemId?.toString());
@@ -1720,7 +1649,6 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
     return false;
   };
 
-  // Toggle inventory equipment selection
   const toggleInventoryEquipment = (item) => {
     setFormData(prev => {
       const isSelected = isInventoryItemSelected(item._id);
@@ -1752,7 +1680,6 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
     });
   };
 
-  // Get selected building and its floors
   const selectedBuilding = buildings.find(b => b.id === formData.buildingId);
   const availableFloors = selectedBuilding?.floors?.sort((a, b) => (a.order || 0) - (b.order || 0)) || [];
 
@@ -1783,15 +1710,6 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
     setSubmitting(false);
   };
 
-  const toggleEquipment = (equipmentId) => {
-    setFormData(prev => ({
-      ...prev,
-      equipment: prev.equipment.includes(equipmentId)
-        ? prev.equipment.filter(e => e !== equipmentId)
-        : [...prev.equipment, equipmentId],
-    }));
-  };
-
   const toggleWeekDay = (day) => {
     setFormData(prev => ({
       ...prev,
@@ -1815,303 +1733,257 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900">
-            {room ? 'Modifier la salle' : 'Nouvelle salle'}
-          </h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={room ? 'Modifier la salle' : 'Nouvelle salle'}
+      size="xl"
+      footer={
+        <Inline gap={3}>
+          <Button variant="secondary" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button variant="primary-solid" onClick={handleSubmit} loading={submitting}>
+            {room ? 'Mettre a jour' : 'Creer la salle'}
+          </Button>
+        </Inline>
+      }
+    >
+      <Stack gap={6}>
+        {/* Basic Info Section */}
+        <Stack gap={4}>
+          <Inline gap={2}>
+            <Building2 size={14} strokeWidth={1.5} className="text-emerald-600" />
+            <Title>Informations de base</Title>
+          </Inline>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          {/* Informations de base */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Building2 size={14} strokeWidth={1.5} className="text-emerald-600" />
-              Informations de base
-            </h3>
+          <ContentGrid columns={2}>
+            <FormField label="Code" required>
+              <Input
+                type="text"
+                value={formData.code}
+                onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                placeholder="Ex: SALLE-A1"
+                required
+              />
+            </FormField>
+            <FormField label="Nom" required>
+              <Input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Ex: Salle de conference A"
+                required
+              />
+            </FormField>
+          </ContentGrid>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Code *</label>
-                <input
-                  type="text"
-                  value={formData.code}
-                  onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Ex: SALLE-A1"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Nom *</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                  placeholder="Ex: Salle de conférence A"
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Localisation - Bâtiment et Étage */}
-            <div className="space-y-3">
-              {buildings.length > 0 && !useManualInput ? (
-                <>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Bâtiment *</label>
-                      <select
-                        value={formData.buildingId}
-                        onChange={(e) => handleBuildingChange(e.target.value)}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                        required
-                      >
-                        <option value="">Sélectionner un bâtiment</option>
-                        {buildings.filter(b => b.active !== false).map(building => (
-                          <option key={building.id} value={building.id}>
-                            {building.name} {building.code ? `(${building.code})` : ''}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Étage {availableFloors.length > 0 ? '*' : '(optionnel)'}
-                      </label>
-                      {availableFloors.length > 0 ? (
-                        <select
-                          value={formData.floorId}
-                          onChange={(e) => handleFloorChange(e.target.value)}
-                          className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                          disabled={!formData.buildingId}
-                          required
-                        >
-                          <option value="">
-                            {formData.buildingId ? 'Sélectionner un étage' : 'Choisir d\'abord un bâtiment'}
-                          </option>
-                          {availableFloors.map(floor => (
-                            <option key={floor.id} value={floor.id}>
-                              {floor.name}
-                            </option>
-                          ))}
-                        </select>
-                      ) : formData.buildingId ? (
-                        <div className="space-y-2">
-                          <input
-                            type="text"
-                            value={formData.floor}
-                            onChange={(e) => setFormData({ ...formData, floor: e.target.value, floorId: '' })}
-                            className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                            placeholder="Ex: RDC, 1er étage..."
-                          />
-                          <p className="text-xs text-amber-600">
-                            Ce bâtiment n'a pas d'étages définis. Vous pouvez saisir manuellement ou ajouter des étages dans la gestion des bâtiments.
-                          </p>
-                        </div>
-                      ) : (
-                        <select
-                          className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-gray-50"
-                          disabled
-                        >
-                          <option value="">Choisir d'abord un bâtiment</option>
-                        </select>
-                      )}
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Capacité *</label>
-                      <input
-                        type="number"
-                        value={formData.capacity}
-                        onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) || 0 })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                        min="1"
-                        required
-                      />
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setUseManualInput(true)}
-                    className="text-xs text-gray-500 hover:text-gray-700"
+          {buildings.length > 0 && !useManualInput ? (
+            <Stack gap={2}>
+              <ContentGrid columns={3}>
+                <FormField label="Batiment" required>
+                  <Select
+                    value={formData.buildingId}
+                    onChange={(e) => handleBuildingChange(e.target.value)}
+                    fullWidth
+                    required
                   >
-                    Saisir manuellement
-                  </button>
-                </>
-              ) : (
-                <>
-                  <div className="grid grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Bâtiment *</label>
-                      <input
-                        type="text"
-                        value={formData.building}
-                        onChange={(e) => setFormData({ ...formData, building: e.target.value })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                        placeholder="Ex: Bâtiment A"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Étage</label>
-                      <input
-                        type="text"
-                        value={formData.floor}
-                        onChange={(e) => setFormData({ ...formData, floor: e.target.value })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                        placeholder="Ex: RDC, 1er, 2ème"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Capacité *</label>
-                      <input
-                        type="number"
-                        value={formData.capacity}
-                        onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) || 0 })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                        min="1"
-                        required
-                      />
-                    </div>
-                  </div>
-                  {buildings.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setUseManualInput(false)}
-                      className="text-xs text-emerald-600 hover:text-emerald-700"
+                    <option value="">Selectionner un batiment</option>
+                    {buildings.filter(b => b.active !== false).map(building => (
+                      <option key={building.id} value={building.id}>
+                        {building.name} {building.code ? `(${building.code})` : ''}
+                      </option>
+                    ))}
+                  </Select>
+                </FormField>
+                <FormField label={`Etage ${availableFloors.length > 0 ? '*' : '(optionnel)'}`}>
+                  {availableFloors.length > 0 ? (
+                    <Select
+                      value={formData.floorId}
+                      onChange={(e) => handleFloorChange(e.target.value)}
+                      fullWidth
+                      disabled={!formData.buildingId}
+                      required
                     >
-                      Utiliser la liste des bâtiments
-                    </button>
+                      <option value="">
+                        {formData.buildingId ? 'Selectionner un etage' : 'Choisir d\'abord un batiment'}
+                      </option>
+                      {availableFloors.map(floor => (
+                        <option key={floor.id} value={floor.id}>
+                          {floor.name}
+                        </option>
+                      ))}
+                    </Select>
+                  ) : (
+                    <Input
+                      type="text"
+                      value={formData.floor}
+                      onChange={(e) => setFormData({ ...formData, floor: e.target.value, floorId: '' })}
+                      placeholder="Ex: RDC, 1er etage..."
+                    />
                   )}
-                </>
+                </FormField>
+                <FormField label="Capacite" required>
+                  <Input
+                    type="number"
+                    value={formData.capacity}
+                    onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) || 0 })}
+                    min="1"
+                    required
+                  />
+                </FormField>
+              </ContentGrid>
+              <Button variant="ghost" size="sm" onClick={() => setUseManualInput(true)}>
+                Saisir manuellement
+              </Button>
+            </Stack>
+          ) : (
+            <Stack gap={2}>
+              <ContentGrid columns={3}>
+                <FormField label="Batiment" required>
+                  <Input
+                    type="text"
+                    value={formData.building}
+                    onChange={(e) => setFormData({ ...formData, building: e.target.value })}
+                    placeholder="Ex: Batiment A"
+                    required
+                  />
+                </FormField>
+                <FormField label="Etage">
+                  <Input
+                    type="text"
+                    value={formData.floor}
+                    onChange={(e) => setFormData({ ...formData, floor: e.target.value })}
+                    placeholder="Ex: RDC, 1er, 2eme"
+                  />
+                </FormField>
+                <FormField label="Capacite" required>
+                  <Input
+                    type="number"
+                    value={formData.capacity}
+                    onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) || 0 })}
+                    min="1"
+                    required
+                  />
+                </FormField>
+              </ContentGrid>
+              {buildings.length > 0 && (
+                <Button variant="primary" size="sm" onClick={() => setUseManualInput(false)}>
+                  Utiliser la liste des batiments
+                </Button>
               )}
-            </div>
+            </Stack>
+          )}
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Type de salle</label>
-                <select
-                  value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                >
-                  {Object.entries(ROOM_TYPE_LABELS).map(([key, label]) => (
-                    <option key={key} value={key}>{label}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Statut</label>
-                <select
-                  value={formData.status}
-                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                >
-                  <option value="available">Disponible</option>
-                  <option value="maintenance">En maintenance</option>
-                  <option value="unavailable">Indisponible</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Couleur d'affichage</label>
-              <div className="flex items-center gap-3">
-                <input
-                  type="color"
-                  value={formData.color}
-                  onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                  className="w-12 h-10 rounded-lg cursor-pointer"
-                />
-                <input
-                  type="text"
-                  value={formData.color}
-                  onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                  className="flex-1 px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                  placeholder="#10B981"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Équipements depuis l'inventaire */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Monitor size={14} strokeWidth={1.5} className="text-emerald-600" />
-              Équipements (depuis l'inventaire)
-            </h3>
-
-            {/* Équipements sélectionnés */}
-            {formData.inventoryEquipment.length > 0 && (
-              <div className="space-y-2">
-                <p className="text-sm text-gray-600 font-medium">
-                  {formData.inventoryEquipment.length} équipement(s) sélectionné(s)
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {formData.inventoryEquipment.map(eq => {
-                    const categoryConfig = INVENTORY_CATEGORY_CONFIG[eq.category] || INVENTORY_CATEGORY_CONFIG.other;
-                    const statusConfig = INVENTORY_STATUS_CONFIG[eq.status] || INVENTORY_STATUS_CONFIG.operational;
-                    const CategoryIcon = categoryConfig.icon;
-                    return (
-                      <div
-                        key={eq.inventoryId}
-                        className="flex items-center gap-2 px-3 py-2 bg-emerald-50 border border-emerald-200 rounded-lg"
-                      >
-                        <CategoryIcon size={14} strokeWidth={1.5} className="text-emerald-600" />
-                        <span className="text-sm font-medium text-emerald-800">{eq.name}</span>
-                        <span className={`text-xs px-1.5 py-0.5 rounded bg-${statusConfig.color}-100 text-${statusConfig.color}-700`}>
-                          {statusConfig.label}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => toggleInventoryEquipment({ _id: eq.inventoryId })}
-                          className="p-0.5 hover:bg-emerald-200 rounded"
-                        >
-                          <X size={14} strokeWidth={1.5} className="text-emerald-600" />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Recherche et filtre */}
-            <div className="flex gap-3">
-              <div className="flex-1 relative">
-                <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  type="text"
-                  value={inventorySearchTerm}
-                  onChange={(e) => setInventorySearchTerm(e.target.value)}
-                  placeholder="Rechercher un équipement..."
-                  className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-sm"
-                />
-              </div>
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-sm"
+          <ContentGrid columns={2}>
+            <FormField label="Type de salle">
+              <Select
+                value={formData.type}
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                fullWidth
               >
-                <option value="all">Toutes catégories</option>
-                {Object.entries(INVENTORY_CATEGORY_CONFIG).map(([key, config]) => (
-                  <option key={key} value={key}>{config.label}</option>
+                {Object.entries(ROOM_TYPE_LABELS).map(([key, label]) => (
+                  <option key={key} value={key}>{label}</option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </FormField>
+            <FormField label="Statut">
+              <Select
+                value={formData.status}
+                onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                fullWidth
+              >
+                <option value="available">Disponible</option>
+                <option value="maintenance">En maintenance</option>
+                <option value="unavailable">Indisponible</option>
+              </Select>
+            </FormField>
+          </ContentGrid>
 
-            {/* Liste des équipements disponibles */}
-            <div className="border border-gray-200 rounded-xl max-h-64 overflow-y-auto">
+          <FormField label="Couleur d'affichage">
+            <Inline gap={3}>
+              <input
+                type="color"
+                value={formData.color}
+                onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                className="w-12 h-10 rounded-lg cursor-pointer"
+              />
+              <Input
+                type="text"
+                value={formData.color}
+                onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                placeholder="#10B981"
+              />
+            </Inline>
+          </FormField>
+        </Stack>
+
+        <Divider />
+
+        {/* Equipment Section */}
+        <Stack gap={4}>
+          <Inline gap={2}>
+            <Monitor size={14} strokeWidth={1.5} className="text-emerald-600" />
+            <Title>Equipements (depuis l'inventaire)</Title>
+          </Inline>
+
+          {formData.inventoryEquipment.length > 0 && (
+            <Stack gap={2}>
+              <Muted className="font-medium">
+                {formData.inventoryEquipment.length} equipement(s) selectionne(s)
+              </Muted>
+              <Inline gap={2} wrap>
+                {formData.inventoryEquipment.map(eq => {
+                  const categoryConfig = INVENTORY_CATEGORY_CONFIG[eq.category] || INVENTORY_CATEGORY_CONFIG.other;
+                  const CategoryIcon = categoryConfig.icon;
+                  return (
+                    <Card key={eq.inventoryId} bordered className="bg-emerald-50 border-emerald-200">
+                      <CardContent className="py-2 px-3">
+                        <Inline gap={2}>
+                          <CategoryIcon size={14} strokeWidth={1.5} className="text-emerald-600" />
+                          <Text variant="value" className="text-emerald-800">{eq.name}</Text>
+                          <IconButton
+                            icon={X}
+                            size="sm"
+                            onClick={() => toggleInventoryEquipment({ _id: eq.inventoryId })}
+                            className="text-emerald-600 hover:bg-emerald-200"
+                          />
+                        </Inline>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </Inline>
+            </Stack>
+          )}
+
+          <Inline gap={3}>
+            <SearchInput
+              value={inventorySearchTerm}
+              onChange={(e) => setInventorySearchTerm(e.target.value)}
+              placeholder="Rechercher un equipement..."
+              className="flex-1"
+            />
+            <Select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+            >
+              <option value="all">Toutes categories</option>
+              {Object.entries(INVENTORY_CATEGORY_CONFIG).map(([key, config]) => (
+                <option key={key} value={key}>{config.label}</option>
+              ))}
+            </Select>
+          </Inline>
+
+          <Card bordered className="max-h-64 overflow-y-auto">
+            <CardContent className="p-0">
               {loadingInventory ? (
-                <div className="flex items-center justify-center py-8">
-                  <LoadingSpinner size="md" className="text-emerald-600" />
-                  <span className="ml-2 text-gray-600">Chargement de l'inventaire...</span>
-                </div>
+                <Center className="py-8">
+                  <Inline gap={2}>
+                    <LoadingSpinner size="md" className="text-emerald-600" />
+                    <Muted>Chargement de l'inventaire...</Muted>
+                  </Inline>
+                </Center>
               ) : filteredInventory.length === 0 ? (
                 <EmptyState
                   icon={Package}
@@ -2119,252 +1991,169 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
                   description={inventorySearchTerm ? "Essayez de modifier votre recherche" : undefined}
                 />
               ) : (
-                <div className="divide-y divide-gray-100">
+                <Stack gap={0}>
                   {filteredInventory.map(item => {
                     const isSelected = isInventoryItemSelected(item._id);
                     const categoryConfig = INVENTORY_CATEGORY_CONFIG[item.category] || INVENTORY_CATEGORY_CONFIG.other;
                     const statusConfig = INVENTORY_STATUS_CONFIG[item.status] || INVENTORY_STATUS_CONFIG.operational;
-                    const conditionConfig = INVENTORY_CONDITION_CONFIG[item.condition] || INVENTORY_CONDITION_CONFIG.good;
                     const CategoryIcon = categoryConfig.icon;
-                    const StatusIcon = statusConfig.icon;
                     const isAvailable = ['operational', 'in_use', 'storage'].includes(item.status);
 
                     return (
-                      <button
+                      <Flex
                         key={item._id}
-                        type="button"
-                        onClick={() => isAvailable && toggleInventoryEquipment(item)}
-                        disabled={!isAvailable}
-                        className={`w-full p-3 text-left transition-all flex items-center gap-3 ${
+                        align="center"
+                        gap={3}
+                        className={`p-3 border-b border-gray-100 last:border-0 cursor-pointer transition-all ${
                           isSelected
                             ? 'bg-emerald-50'
                             : isAvailable
                               ? 'hover:bg-gray-50'
                               : 'opacity-50 cursor-not-allowed bg-gray-50'
                         }`}
+                        onClick={() => isAvailable && toggleInventoryEquipment(item)}
                       >
-                        {/* Checkbox */}
-                        <div className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 ${
+                        <Center className={`w-5 h-5 rounded border-2 flex-shrink-0 ${
                           isSelected
                             ? 'bg-emerald-600 border-emerald-600'
                             : 'border-gray-300'
                         }`}>
                           {isSelected && <Check size={14} strokeWidth={1.5} className="text-white" />}
-                        </div>
+                        </Center>
 
-                        {/* Icon */}
-                        <div className={`p-2 rounded-lg bg-${categoryConfig.color}-50 flex-shrink-0`}>
+                        <Center className={`p-2 rounded-lg bg-${categoryConfig.color}-50 flex-shrink-0`}>
                           <CategoryIcon size={14} strokeWidth={1.5} className={`text-${categoryConfig.color}-600`} />
-                        </div>
+                        </Center>
 
-                        {/* Info */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-gray-900 truncate">{item.name}</span>
-                            <span className="text-xs text-gray-400">{item.code}</span>
-                          </div>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-xs text-gray-500">{categoryConfig.label}</span>
-                            {item.brand && (
-                              <span className="text-xs text-gray-400">• {item.brand}</span>
-                            )}
-                          </div>
-                        </div>
+                        <Stack gap={0} className="flex-1 min-w-0">
+                          <Inline gap={2}>
+                            <Text variant="value" className="truncate">{item.name}</Text>
+                            <Muted>{item.code}</Muted>
+                          </Inline>
+                          <Inline gap={2}>
+                            <Muted>{categoryConfig.label}</Muted>
+                            {item.brand && <Muted>- {item.brand}</Muted>}
+                          </Inline>
+                        </Stack>
 
-                        {/* Status & Condition badges */}
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                          <span className={`flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-${statusConfig.color}-50 text-${statusConfig.color}-700`}>
-                            <StatusIcon size={14} strokeWidth={1.5} />
-                            {statusConfig.label}
-                          </span>
-                          <span className={`text-xs px-2 py-1 rounded-full bg-${conditionConfig.color}-50 text-${conditionConfig.color}-700`}>
-                            {conditionConfig.label}
-                          </span>
-                        </div>
-                      </button>
+                        <Badge variant={statusConfig.color === 'emerald' ? 'success' : statusConfig.color === 'amber' ? 'warning' : 'default'}>
+                          {statusConfig.label}
+                        </Badge>
+                      </Flex>
                     );
                   })}
-                </div>
+                </Stack>
               )}
-            </div>
+            </CardContent>
+          </Card>
+        </Stack>
 
-            {/* Légende des statuts */}
-            <div className="flex items-center gap-4 text-xs text-gray-500">
-              <div className="flex items-center gap-1">
-                <CheckCircle2 size={14} strokeWidth={1.5} className="text-emerald-600" />
-                <span>Disponible</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Wrench size={14} strokeWidth={1.5} className="text-amber-600" />
-                <span>Maintenance</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <XCircle size={14} strokeWidth={1.5} className="text-red-600" />
-                <span>Indisponible</span>
-              </div>
-            </div>
-          </div>
+        <Divider />
 
-          {/* Équipements legacy (pour compatibilité) */}
-          {formData.equipment && formData.equipment.length > 0 && (
-            <div className="space-y-4 opacity-60">
-              <h3 className="font-semibold text-gray-700 flex items-center gap-2 text-sm">
-                <AlertTriangle size={14} strokeWidth={1.5} className="text-amber-600" />
-                Équipements hérités (ancien système)
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {formData.equipment.map(eqId => (
-                  <span key={eqId} className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs">
-                    {EQUIPMENT_LABELS[eqId] || eqId}
-                  </span>
-                ))}
-              </div>
-              <p className="text-xs text-gray-500">
-                Ces équipements proviennent de l'ancien système. Vous pouvez les migrer vers l'inventaire.
-              </p>
-            </div>
-          )}
+        {/* Availability Section */}
+        <Stack gap={4}>
+          <Inline gap={2}>
+            <Clock size={14} strokeWidth={1.5} className="text-emerald-600" />
+            <Title>Disponibilite par defaut</Title>
+          </Inline>
 
-          {/* Disponibilité par défaut */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Clock size={14} strokeWidth={1.5} className="text-emerald-600" />
-              Disponibilité par défaut
-            </h3>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Heure d'ouverture</label>
-                <input
-                  type="time"
-                  value={formData.defaultAvailability.startTime}
-                  onChange={(e) => setFormData({
-                    ...formData,
-                    defaultAvailability: { ...formData.defaultAvailability, startTime: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Heure de fermeture</label>
-                <input
-                  type="time"
-                  value={formData.defaultAvailability.endTime}
-                  onChange={(e) => setFormData({
-                    ...formData,
-                    defaultAvailability: { ...formData.defaultAvailability, endTime: e.target.value }
-                  })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Jours de disponibilité</label>
-              <div className="flex gap-2">
-                {WEEK_DAYS.map(day => (
-                  <button
-                    key={day.id}
-                    type="button"
-                    onClick={() => toggleWeekDay(day.id)}
-                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                      formData.defaultAvailability.weekDays.includes(day.id)
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                    }`}
-                  >
-                    {day.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Contraintes */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Settings size={14} strokeWidth={1.5} className="text-emerald-600" />
-              Contraintes de réservation
-            </h3>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Durée min. (minutes)</label>
-                <input
-                  type="number"
-                  value={formData.restrictions.minBookingDuration}
-                  onChange={(e) => setFormData({
-                    ...formData,
-                    restrictions: { ...formData.restrictions, minBookingDuration: parseInt(e.target.value) || 30 }
-                  })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                  min="15"
-                  step="15"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Durée max. (minutes)</label>
-                <input
-                  type="number"
-                  value={formData.restrictions.maxBookingDuration}
-                  onChange={(e) => setFormData({
-                    ...formData,
-                    restrictions: { ...formData.restrictions, maxBookingDuration: parseInt(e.target.value) || 480 }
-                  })}
-                  className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500"
-                  min="30"
-                  step="30"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                id="requiresApproval"
-                checked={formData.restrictions.requiresApproval}
+          <ContentGrid columns={2}>
+            <FormField label="Heure d'ouverture">
+              <Input
+                type="time"
+                value={formData.defaultAvailability.startTime}
                 onChange={(e) => setFormData({
                   ...formData,
-                  restrictions: { ...formData.restrictions, requiresApproval: e.target.checked }
+                  defaultAvailability: { ...formData.defaultAvailability, startTime: e.target.value }
                 })}
-                className="w-4 h-4 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
               />
-              <label htmlFor="requiresApproval" className="text-sm text-gray-700">
-                Les réservations nécessitent une approbation
-              </label>
-            </div>
-          </div>
+            </FormField>
+            <FormField label="Heure de fermeture">
+              <Input
+                type="time"
+                value={formData.defaultAvailability.endTime}
+                onChange={(e) => setFormData({
+                  ...formData,
+                  defaultAvailability: { ...formData.defaultAvailability, endTime: e.target.value }
+                })}
+              />
+            </FormField>
+          </ContentGrid>
 
-          {/* Instructions */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Instructions d'utilisation</label>
-            <textarea
-              value={formData.instructions}
-              onChange={(e) => setFormData({ ...formData, instructions: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 min-h-[80px]"
-              placeholder="Instructions pour les utilisateurs de la salle..."
-            />
-          </div>
+          <FormField label="Jours de disponibilite">
+            <Inline gap={2}>
+              {WEEK_DAYS.map(day => (
+                <Button
+                  key={day.id}
+                  variant={formData.defaultAvailability.weekDays.includes(day.id) ? 'primary-solid' : 'secondary'}
+                  size="sm"
+                  onClick={() => toggleWeekDay(day.id)}
+                >
+                  {day.label}
+                </Button>
+              ))}
+            </Inline>
+          </FormField>
+        </Stack>
 
-          {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-gray-200">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors font-medium"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 px-6 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-medium disabled:opacity-50"
-            >
-              {submitting ? 'Enregistrement...' : room ? 'Mettre à jour' : 'Créer la salle'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <Divider />
+
+        {/* Restrictions Section */}
+        <Stack gap={4}>
+          <Inline gap={2}>
+            <Settings size={14} strokeWidth={1.5} className="text-emerald-600" />
+            <Title>Contraintes de reservation</Title>
+          </Inline>
+
+          <ContentGrid columns={2}>
+            <FormField label="Duree min. (minutes)">
+              <Input
+                type="number"
+                value={formData.restrictions.minBookingDuration}
+                onChange={(e) => setFormData({
+                  ...formData,
+                  restrictions: { ...formData.restrictions, minBookingDuration: parseInt(e.target.value) || 30 }
+                })}
+                min="15"
+                step="15"
+              />
+            </FormField>
+            <FormField label="Duree max. (minutes)">
+              <Input
+                type="number"
+                value={formData.restrictions.maxBookingDuration}
+                onChange={(e) => setFormData({
+                  ...formData,
+                  restrictions: { ...formData.restrictions, maxBookingDuration: parseInt(e.target.value) || 480 }
+                })}
+                min="30"
+                step="30"
+              />
+            </FormField>
+          </ContentGrid>
+
+          <Checkbox
+            label="Les reservations necessitent une approbation"
+            checked={formData.restrictions.requiresApproval}
+            onChange={(e) => setFormData({
+              ...formData,
+              restrictions: { ...formData.restrictions, requiresApproval: e.target.checked }
+            })}
+          />
+        </Stack>
+
+        <Divider />
+
+        {/* Instructions Section */}
+        <FormField label="Instructions d'utilisation">
+          <Textarea
+            value={formData.instructions}
+            onChange={(e) => setFormData({ ...formData, instructions: e.target.value })}
+            placeholder="Instructions pour les utilisateurs de la salle..."
+            rows={3}
+          />
+        </FormField>
+      </Stack>
+    </Modal>
   );
 }

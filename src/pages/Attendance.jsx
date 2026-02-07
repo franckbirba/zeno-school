@@ -1,22 +1,39 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  ChevronLeft, ChevronRight, Calendar, Check, X, Clock,
-  AlertTriangle, CheckCircle, Download, BarChart3, FileText, Save
+  ChevronLeft, ChevronRight, Calendar as CalendarIcon, Check, X, Clock,
+  AlertTriangle, CheckCircle, Download, BarChart3, FileText, Save, Users
 } from 'lucide-react';
 import {
+  Page,
+  PageHeader,
+  PageSection,
+  SectionHeader,
+  StatsGrid,
   StatCard,
-  LoadingSpinner,
-  Avatar,
-  Button,
-  Select,
-  Badge,
+  FilterBar,
+  FilterSelect,
+  DataList,
   Tabs,
   Tab,
-  PageHeader,
-  FilterBar
+  TabPanel,
+  Stack,
+  Flex,
+  Grid,
+  Inline,
+  Button,
+  Avatar,
+  EmptyState,
+  LoadingState,
+  Center,
+  Muted,
+  Title,
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong
 } from '../components/ui';
 import { useApiStore } from '../store/apiStore';
-import { useAppStore } from '../store/appStore';
 
 const STATUS_CONFIG = {
   P: { label: 'Present', color: 'bg-emerald-500', bgLight: 'bg-emerald-500/10', text: 'text-emerald-600', icon: Check },
@@ -43,81 +60,14 @@ function StatusButton({ status, active, onClick, size = 'normal' }) {
   );
 }
 
-function StatusBadgeLocal({ status }) {
-  const config = STATUS_CONFIG[status];
-  if (!config) return null;
-
-  return (
-    <Badge variant={status === 'P' ? 'success' : status === 'A' ? 'error' : status === 'R' ? 'warning' : 'info'} dot>
-      {config.label}
-    </Badge>
-  );
-}
-
-function StudentAttendanceRow({ student, date, currentStatus, onStatusChange }) {
-  const stats = useMemo(() => {
-    const result = { P: 0, A: 0, J: 0, R: 0 };
-    student.attendanceRecords?.forEach(r => {
-      if (result[r.status] !== undefined) result[r.status]++;
-    });
-    const total = result.P + result.A + result.J + result.R;
-    result.rate = total > 0 ? Math.round((result.P / total) * 100) : 0;
-    return result;
-  }, [student.attendanceRecords]);
-
-  return (
-    <div className={`flex items-center gap-4 py-3 border-b border-gray-100 transition-all ${
-      currentStatus === 'A' ? 'bg-red-500/5' :
-      currentStatus === 'R' ? 'bg-amber-500/5' :
-      ''
-    }`}>
-      {/* Student info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-3">
-          <Avatar
-            firstName={student.firstName}
-            lastName={student.lastName}
-            size="sm"
-            shape="square"
-          />
-          <div>
-            <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-            <p className="text-xs text-gray-400">{student.matricule}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Attendance rate */}
-      <div className="hidden md:block text-center px-4">
-        <p className={`text-base font-semibold tabular-nums ${stats.rate >= 80 ? 'text-emerald-600' : stats.rate >= 60 ? 'text-amber-600' : 'text-red-600'}`}>
-          {stats.rate}%
-        </p>
-        <p className="text-xs text-gray-400">presence</p>
-      </div>
-
-      {/* Status buttons */}
-      <div className="flex gap-1.5">
-        {['P', 'R', 'A', 'J'].map(status => (
-          <StatusButton
-            key={status}
-            status={status}
-            active={currentStatus === status}
-            onClick={() => onStatusChange(student.id, date, status)}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function CalendarCell({ status, day, isToday, isWeekend, onClick }) {
   const config = STATUS_CONFIG[status];
 
   if (isWeekend) {
     return (
-      <div className="w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center text-xs text-gray-300">
-        -
-      </div>
+      <Center className="w-7 h-7 rounded-lg bg-gray-50">
+        <Muted>-</Muted>
+      </Center>
     );
   }
 
@@ -133,8 +83,139 @@ function CalendarCell({ status, day, isToday, isWeekend, onClick }) {
   );
 }
 
+function StudentAttendanceItem({ student, date, currentStatus, onStatusChange }) {
+  const stats = useMemo(() => {
+    const result = { P: 0, A: 0, J: 0, R: 0 };
+    student.attendanceRecords?.forEach(r => {
+      if (result[r.status] !== undefined) result[r.status]++;
+    });
+    const total = result.P + result.A + result.J + result.R;
+    result.rate = total > 0 ? Math.round((result.P / total) * 100) : 0;
+    return result;
+  }, [student.attendanceRecords]);
+
+  const rowBgClass = currentStatus === 'A' ? 'bg-red-500/5' :
+    currentStatus === 'R' ? 'bg-amber-500/5' : '';
+
+  return (
+    <Flex justify="between" className={`py-3 px-4 ${rowBgClass}`}>
+      <Flex gap={3} className="flex-1 min-w-0">
+        <Avatar
+          firstName={student.firstName}
+          lastName={student.lastName}
+          size="sm"
+          shape="square"
+        />
+        <Stack gap={0}>
+          <Title>{student.firstName} {student.lastName}</Title>
+          <Muted>{student.matricule}</Muted>
+        </Stack>
+      </Flex>
+
+      <Flex gap={4}>
+        <Stack gap={0} className="hidden md:flex text-center px-4">
+          <Strong className={`text-base tabular-nums ${stats.rate >= 80 ? 'text-emerald-600' : stats.rate >= 60 ? 'text-amber-600' : 'text-red-600'}`}>
+            {stats.rate}%
+          </Strong>
+          <Muted>presence</Muted>
+        </Stack>
+
+        <Inline gap={1}>
+          {['P', 'R', 'A', 'J'].map(status => (
+            <StatusButton
+              key={status}
+              status={status}
+              active={currentStatus === status}
+              onClick={() => onStatusChange(student.id, date, status)}
+            />
+          ))}
+        </Inline>
+      </Flex>
+    </Flex>
+  );
+}
+
+function AttendanceCalendarTable({
+  students,
+  selectedYear,
+  selectedMonth,
+  getAttendanceStatus,
+  handleStatusChange,
+  getDaysInMonth,
+  isWeekend
+}) {
+  const daysInMonth = getDaysInMonth(selectedYear, selectedMonth);
+
+  const dataWithStats = students.map(student => {
+    const stats = { P: 0, A: 0, J: 0, R: 0 };
+    Array.from({ length: daysInMonth }, (_, i) => {
+      const day = i + 1;
+      const dateStr = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const status = getAttendanceStatus(student.id, dateStr);
+      if (status && stats[status] !== undefined) stats[status]++;
+    });
+    return {
+      ...student,
+      present: stats.P,
+      absent: stats.A,
+      rate: (stats.P + stats.A) > 0 ? Math.round(stats.P / (stats.P + stats.A) * 100) : 0
+    };
+  });
+
+  return (
+    <DataList
+      data={dataWithStats}
+      pageSize={20}
+      emptyMessage="Aucun etudiant"
+      emptyIcon={Users}
+      renderItem={(student, index) => {
+        const rateClass = student.rate >= 80 ? 'text-emerald-600' : student.rate >= 60 ? 'text-amber-600' : 'text-red-600';
+
+        return (
+          <Flex key={student.id || index} className="py-2 px-4 hover:bg-gray-50/50 transition-colors overflow-x-auto">
+            <Flex gap={2} className="sticky left-0 bg-white min-w-[180px] z-10">
+              <Avatar
+                firstName={student.firstName}
+                lastName={student.lastName}
+                size="xs"
+                shape="square"
+              />
+              <Text variant="value">{student.firstName} {student.lastName}</Text>
+            </Flex>
+            <Inline gap={1} className="px-2">
+              {Array.from({ length: daysInMonth }, (_, i) => {
+                const day = i + 1;
+                const dateStr = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const status = getAttendanceStatus(student.id, dateStr);
+                const isWknd = isWeekend(selectedYear, selectedMonth, day);
+                const isToday = new Date().getDate() === day &&
+                               new Date().getMonth() === selectedMonth &&
+                               new Date().getFullYear() === selectedYear;
+                return (
+                  <CalendarCell
+                    key={day}
+                    status={status}
+                    day={day}
+                    isToday={isToday}
+                    isWeekend={isWknd}
+                    onClick={() => !isWknd && handleStatusChange(student.id, dateStr, status === 'P' ? 'A' : 'P')}
+                  />
+                );
+              })}
+            </Inline>
+            <Inline gap={2} className="ml-auto">
+              <Text variant="value" className="text-emerald-600 tabular-nums w-8 text-center">{student.present}</Text>
+              <Text variant="value" className="text-red-600 tabular-nums w-8 text-center">{student.absent}</Text>
+              <Text variant="value" className={`tabular-nums w-10 text-center ${rateClass}`}>{student.rate}%</Text>
+            </Inline>
+          </Flex>
+        );
+      }}
+    />
+  );
+}
+
 export default function Attendance() {
-  // API Store - Primary data source
   const {
     students,
     promotions,
@@ -155,7 +236,6 @@ export default function Attendance() {
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
-  // Fetch data on mount
   useEffect(() => {
     fetchStudents();
     fetchPromotions();
@@ -170,13 +250,11 @@ export default function Attendance() {
     return matchSearch && matchPromo;
   });
 
-  // Get attendance status for a student on a specific date
   const getAttendanceStatus = (studentId, date) => {
     const record = attendance.find(a => a.studentId === studentId && a.date === date);
     return record?.status || null;
   };
 
-  // Calculate today's stats
   const todayStats = useMemo(() => {
     const statusMap = { present: 'P', absent: 'A', late: 'R', excused: 'J' };
     const result = { P: 0, A: 0, J: 0, R: 0, total: 0 };
@@ -237,55 +315,63 @@ export default function Attendance() {
 
   const views = [
     { id: 'call', label: 'Appel', icon: CheckCircle },
-    { id: 'calendar', label: 'Calendrier', icon: Calendar },
+    { id: 'calendar', label: 'Calendrier', icon: CalendarIcon },
     { id: 'stats', label: 'Statistiques', icon: BarChart3 },
+  ];
+
+  const promotionOptions = [
+    { value: 'all', label: 'Toutes les promotions' },
+    ...promotions.map(p => ({ value: p.id, label: p.name }))
   ];
 
   // Loading state
   if (loading.students || loading.attendance || loading.promotions) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <LoadingSpinner size="lg" className="mx-auto mb-4" />
-          <p className="text-sm text-gray-500">Chargement des donnees de presence...</p>
-        </div>
-      </div>
+      <Page>
+        <Center className="h-96">
+          <Stack gap={4} className="text-center">
+            <LoadingState size="lg" />
+            <Muted>Chargement des donnees de presence...</Muted>
+          </Stack>
+        </Center>
+      </Page>
     );
   }
 
   // Error state
   if (errors.students || errors.attendance || errors.promotions) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500 mx-auto mb-4" />
-          <p className="text-sm text-gray-900 font-medium mb-2">Erreur de chargement</p>
-          <p className="text-xs text-gray-500 mb-4">
-            {errors.students || errors.attendance || errors.promotions}
-          </p>
-          <Button
-            variant="primary-solid"
-            onClick={() => {
-              fetchStudents();
-              fetchAttendance();
-              fetchPromotions();
-            }}
-          >
-            Reessayer
-          </Button>
-        </div>
-      </div>
+      <Page>
+        <Center className="h-96">
+          <Stack gap={4} className="text-center">
+            <AlertTriangle size={40} strokeWidth={1.5} className="text-red-500 mx-auto" />
+            <Stack gap={2}>
+              <Title>Erreur de chargement</Title>
+              <Muted>{errors.students || errors.attendance || errors.promotions}</Muted>
+            </Stack>
+            <Button
+              variant="primary-solid"
+              onClick={() => {
+                fetchStudents();
+                fetchAttendance();
+                fetchPromotions();
+              }}
+            >
+              Reessayer
+            </Button>
+          </Stack>
+        </Center>
+      </Page>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <Page>
       <PageHeader
         title="Gestion des Absences"
         subtitle="Suivi de l'assiduite des etudiants"
         actions={
-          <>
+          <Inline gap={2}>
             <Tabs value={activeView} onChange={setActiveView}>
               {views.map(view => (
                 <Tab key={view.id} value={view.id} icon={view.icon}>
@@ -296,58 +382,58 @@ export default function Attendance() {
             <Button variant="primary-solid" icon={Download}>
               Exporter
             </Button>
-          </>
+          </Inline>
         }
       />
 
-      {/* Call View */}
-      {activeView === 'call' && (
-        <div className="space-y-4">
-          {/* Today's header */}
-          <div className="py-4 border-b border-gray-100">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <p className="text-xs text-gray-400 uppercase tracking-wide">Appel du jour</p>
-                <h2 className="text-base font-semibold text-gray-900 mt-1">
+      <TabPanel value="call" activeValue={activeView}>
+        <Stack gap={4}>
+          <PageSection bordered>
+            <Flex justify="between" className="mb-4">
+              <Stack gap={1}>
+                <Muted className="uppercase tracking-wide">Appel du jour</Muted>
+                <Title className="text-base">
                   {new Date(selectedDate).toLocaleDateString('fr-FR', {
                     weekday: 'long',
                     day: 'numeric',
                     month: 'long',
                     year: 'numeric'
                   })}
-                </h2>
-              </div>
-              <div className="text-right">
-                <p className="text-2xl font-semibold text-gray-900 tabular-nums">{todayStats.total}/{filteredStudents.length}</p>
-                <p className="text-xs text-gray-400">pointes</p>
-              </div>
-            </div>
+                </Title>
+              </Stack>
+              <Stack gap={0} className="text-right">
+                <Strong className="text-2xl tabular-nums">
+                  {todayStats.total}/{filteredStudents.length}
+                </Strong>
+                <Muted>pointes</Muted>
+              </Stack>
+            </Flex>
 
-            {/* Quick stats */}
-            <div className="grid grid-cols-4 gap-4">
+            <Grid columns={4} gap={4}>
               {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                <div key={key} className="py-2">
-                  <p className="text-xs text-gray-400 uppercase tracking-wide">{config.label}s</p>
-                  <p className="text-xl font-semibold text-gray-900 tabular-nums mt-0.5">{todayStats[key]}</p>
-                </div>
+                <Stack key={key} gap={0} className="py-2">
+                  <Muted className="uppercase tracking-wide">{config.label}s</Muted>
+                  <Strong className="text-xl tabular-nums mt-0.5">
+                    {todayStats[key]}
+                  </Strong>
+                </Stack>
               ))}
-            </div>
+            </Grid>
 
             {todayStats.total === filteredStudents.length && filteredStudents.length > 0 && (
-              <div className="mt-4 flex items-center gap-2 text-sm text-emerald-600">
+              <Inline gap={2} className="mt-4 text-sm text-emerald-600">
                 <CheckCircle size={14} strokeWidth={1.5} />
                 <span>Appel complet</span>
-              </div>
+              </Inline>
             )}
-          </div>
+          </PageSection>
 
-          {/* Filters */}
           <FilterBar
             search={searchTerm}
             onSearchChange={setSearchTerm}
             searchPlaceholder="Rechercher un etudiant..."
           >
-            <div className="flex items-center gap-1">
+            <Inline gap={1}>
               <button
                 onClick={() => {
                   const d = new Date(selectedDate);
@@ -374,61 +460,66 @@ export default function Attendance() {
               >
                 <ChevronRight size={14} strokeWidth={1.5} />
               </button>
-            </div>
+            </Inline>
 
-            <Select
+            <FilterSelect
               value={selectedPromo}
-              onChange={(e) => setSelectedPromo(e.target.value)}
-              className="w-auto"
-            >
-              <option value="all">Toutes les promotions</option>
-              {promotions.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </Select>
+              onChange={setSelectedPromo}
+              options={promotionOptions}
+            />
           </FilterBar>
 
-          {/* Student list */}
-          <div>
-            {filteredStudents.map(student => (
-              <StudentAttendanceRow
-                key={student.id}
-                student={student}
-                date={selectedDate}
-                currentStatus={getAttendanceStatus(student.id, selectedDate)}
-                onStatusChange={handleStatusChange}
-              />
-            ))}
-          </div>
+          {filteredStudents.length === 0 ? (
+            <EmptyState
+              icon={Users}
+              title="Aucun etudiant"
+              description="Aucun etudiant ne correspond aux criteres de recherche."
+            />
+          ) : (
+            <DataList
+              data={filteredStudents}
+              pageSize={20}
+              emptyMessage="Aucun etudiant"
+              emptyIcon={Users}
+              renderItem={(student, index) => (
+                <StudentAttendanceItem
+                  key={student.id || index}
+                  student={student}
+                  date={selectedDate}
+                  currentStatus={getAttendanceStatus(student.id, selectedDate)}
+                  onStatusChange={handleStatusChange}
+                />
+              )}
+            />
+          )}
 
-          {/* Quick actions */}
-          <div className="flex gap-3 pt-4 border-t border-gray-100">
-            <button
-              onClick={() => {
-                filteredStudents.forEach(s => {
-                  if (!getAttendanceStatus(s.id, selectedDate)) {
-                    handleStatusChange(s.id, selectedDate, 'P');
-                  }
-                });
-              }}
-              className="flex items-center gap-1.5 text-sm text-emerald-600 hover:text-emerald-700 font-medium"
-            >
-              <Check size={14} strokeWidth={1.5} />
-              Tous presents
-            </button>
-            <Button variant="primary-solid" icon={Save}>
-              Enregistrer
-            </Button>
-          </div>
-        </div>
-      )}
+          <PageSection bordered>
+            <Inline gap={3}>
+              <button
+                onClick={() => {
+                  filteredStudents.forEach(s => {
+                    if (!getAttendanceStatus(s.id, selectedDate)) {
+                      handleStatusChange(s.id, selectedDate, 'P');
+                    }
+                  });
+                }}
+                className="flex items-center gap-1.5 text-sm text-emerald-600 hover:text-emerald-700 font-medium"
+              >
+                <Check size={14} strokeWidth={1.5} />
+                Tous presents
+              </button>
+              <Button variant="primary-solid" icon={Save}>
+                Enregistrer
+              </Button>
+            </Inline>
+          </PageSection>
+        </Stack>
+      </TabPanel>
 
-      {/* Calendar View */}
-      {activeView === 'calendar' && (
-        <div className="space-y-4">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+      <TabPanel value="calendar" activeValue={activeView}>
+        <Stack gap={4}>
+          <Flex justify="between">
+            <Inline gap={3}>
               <button
                 onClick={() => {
                   if (selectedMonth === 0) {
@@ -442,9 +533,9 @@ export default function Attendance() {
               >
                 <ChevronLeft size={14} strokeWidth={1.5} />
               </button>
-              <h2 className="text-sm font-medium text-gray-900">
+              <Heading level={3}>
                 {monthNames[selectedMonth]} {selectedYear}
-              </h2>
+              </Heading>
               <button
                 onClick={() => {
                   if (selectedMonth === 11) {
@@ -458,128 +549,45 @@ export default function Attendance() {
               >
                 <ChevronRight size={14} strokeWidth={1.5} />
               </button>
-            </div>
-            <div className="flex items-center gap-2">
-              <Select
+            </Inline>
+            <Inline gap={2}>
+              <FilterSelect
                 value={selectedPromo}
-                onChange={(e) => setSelectedPromo(e.target.value)}
-                className="w-auto"
-              >
-                <option value="all">Toutes les promotions</option>
-                {promotions.map(p => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
-                ))}
-              </Select>
+                onChange={setSelectedPromo}
+                options={promotionOptions}
+              />
               <Button variant="secondary" icon={Download}>
                 Exporter
               </Button>
-            </div>
-          </div>
+            </Inline>
+          </Flex>
 
-          {/* Legend */}
-          <div className="flex items-center gap-4 text-xs py-2 border-b border-gray-100">
+          <Inline gap={4} className="text-xs py-2 border-b border-gray-100">
             {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-              <span key={key} className="flex items-center gap-1.5">
-                <span className={`w-5 h-5 rounded-lg ${config.color} text-white text-[10px] flex items-center justify-center font-medium`}>{key}</span>
-                <span className="text-gray-500">{config.label}</span>
-              </span>
+              <Inline key={key} gap={1}>
+                <span className={`w-5 h-5 rounded-lg ${config.color} text-white text-[10px] flex items-center justify-center font-medium`}>
+                  {key}
+                </span>
+                <Muted>{config.label}</Muted>
+              </Inline>
             ))}
-          </div>
+          </Inline>
 
-          {/* Calendar table */}
-          <div className="border border-gray-100 rounded-lg overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-100">
-                  <th className="sticky left-0 bg-white px-4 py-3 text-left text-xs font-medium text-gray-500 min-w-[180px]">
-                    Etudiant
-                  </th>
-                  {Array.from({ length: getDaysInMonth(selectedYear, selectedMonth) }, (_, i) => i + 1).map(day => {
-                    const isWknd = isWeekend(selectedYear, selectedMonth, day);
-                    const isToday = new Date().getDate() === day &&
-                                   new Date().getMonth() === selectedMonth &&
-                                   new Date().getFullYear() === selectedYear;
-                    return (
-                      <th
-                        key={day}
-                        className={`px-1 py-3 text-center text-xs font-medium w-7 ${
-                          isToday ? 'text-primary-600' :
-                          isWknd ? 'text-gray-300' : 'text-gray-400'
-                        }`}
-                      >
-                        {day}
-                      </th>
-                    );
-                  })}
-                  <th className="px-2 py-3 text-center text-xs font-medium text-emerald-600">P</th>
-                  <th className="px-2 py-3 text-center text-xs font-medium text-red-600">A</th>
-                  <th className="px-2 py-3 text-center text-xs font-medium text-emerald-600">%</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredStudents.map(student => {
-                  const stats = { P: 0, A: 0, J: 0, R: 0 };
-                  const daysInMonth = getDaysInMonth(selectedYear, selectedMonth);
+          <AttendanceCalendarTable
+            students={filteredStudents}
+            selectedYear={selectedYear}
+            selectedMonth={selectedMonth}
+            getAttendanceStatus={getAttendanceStatus}
+            handleStatusChange={handleStatusChange}
+            getDaysInMonth={getDaysInMonth}
+            isWeekend={isWeekend}
+          />
+        </Stack>
+      </TabPanel>
 
-                  return (
-                    <tr key={student.id} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50/50 transition-colors">
-                      <td className="sticky left-0 bg-white px-4 py-2 text-sm text-gray-900">
-                        <div className="flex items-center gap-2">
-                          <Avatar
-                            firstName={student.firstName}
-                            lastName={student.lastName}
-                            size="xs"
-                            shape="square"
-                          />
-                          <span className="font-medium">{student.firstName} {student.lastName}</span>
-                        </div>
-                      </td>
-                      {Array.from({ length: daysInMonth }, (_, i) => {
-                        const day = i + 1;
-                        const dateStr = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                        const status = getAttendanceStatus(student.id, dateStr);
-                        const isWknd = isWeekend(selectedYear, selectedMonth, day);
-                        const isToday = new Date().getDate() === day &&
-                                       new Date().getMonth() === selectedMonth &&
-                                       new Date().getFullYear() === selectedYear;
-
-                        if (status && stats[status] !== undefined) stats[status]++;
-
-                        return (
-                          <td key={day} className="px-1 py-2 text-center">
-                            <CalendarCell
-                              status={status}
-                              day={day}
-                              isToday={isToday}
-                              isWeekend={isWknd}
-                              onClick={() => !isWknd && handleStatusChange(student.id, dateStr, status === 'P' ? 'A' : 'P')}
-                            />
-                          </td>
-                        );
-                      })}
-                      <td className="px-2 py-2 text-center text-sm font-medium text-emerald-600 tabular-nums">{stats.P}</td>
-                      <td className="px-2 py-2 text-center text-sm font-medium text-red-600 tabular-nums">{stats.A}</td>
-                      <td className={`px-2 py-2 text-center text-sm font-medium tabular-nums ${
-                        (stats.P + stats.A) > 0
-                          ? stats.P / (stats.P + stats.A) >= 0.8 ? 'text-emerald-600' : stats.P / (stats.P + stats.A) >= 0.6 ? 'text-amber-600' : 'text-red-600'
-                          : 'text-gray-400'
-                      }`}>
-                        {(stats.P + stats.A) > 0 ? Math.round(stats.P / (stats.P + stats.A) * 100) : 0}%
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* Stats View */}
-      {activeView === 'stats' && (
-        <div className="space-y-6">
-          {/* Global stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <TabPanel value="stats" activeValue={activeView}>
+        <Stack gap={6}>
+          <StatsGrid columns={4}>
             <StatCard
               icon={CheckCircle}
               label="Taux de presence global"
@@ -605,73 +613,87 @@ export default function Attendance() {
               value={todayStats.R}
               color="orange"
             />
-          </div>
+          </StatsGrid>
 
-          {/* Alerts */}
           {filteredStudents.filter(s => s.attendanceRate < 70).length > 0 && (
-            <div className="py-4 border-b border-gray-100">
-              <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
-                <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500" />
-                Alertes Assiduite ({filteredStudents.filter(s => s.attendanceRate < 70).length} etudiants)
-              </h3>
-              <div className="space-y-1">
-                {filteredStudents.filter(s => s.attendanceRate < 70).map(student => (
-                  <div key={student.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
-                    <div className="flex items-center gap-3">
+            <PageSection bordered>
+              <SectionHeader
+                title={
+                  <Inline gap={2}>
+                    <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500" />
+                    <span>Alertes Assiduite ({filteredStudents.filter(s => s.attendanceRate < 70).length} etudiants)</span>
+                  </Inline>
+                }
+              />
+              <DataList
+                data={filteredStudents.filter(s => s.attendanceRate < 70)}
+                pageSize={10}
+                emptyMessage="Aucune alerte"
+                renderItem={(student, index) => (
+                  <Flex key={student.id || index} justify="between" className="py-3 px-4">
+                    <Inline gap={3}>
                       <Avatar
                         firstName={student.firstName}
                         lastName={student.lastName}
                         size="sm"
                         shape="square"
                       />
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-                        <p className="text-xs text-gray-400">{student.matricule}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <div className="text-right">
-                        <p className="text-base font-semibold text-red-600 tabular-nums">{student.attendanceRate}%</p>
-                        <p className="text-xs text-gray-400">presence</p>
-                      </div>
+                      <Stack gap={0}>
+                        <Title>{student.firstName} {student.lastName}</Title>
+                        <Muted>{student.matricule}</Muted>
+                      </Stack>
+                    </Inline>
+                    <Inline gap={4}>
+                      <Stack gap={0} className="text-right">
+                        <Strong className="text-base text-red-600 tabular-nums">
+                          {student.attendanceRate}%
+                        </Strong>
+                        <Muted>presence</Muted>
+                      </Stack>
                       <button className="text-sm text-primary-600 hover:text-primary-700 font-medium">
                         Contacter
                       </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+                    </Inline>
+                  </Flex>
+                )}
+              />
+            </PageSection>
           )}
 
-          {/* Daily chart placeholder */}
-          <div className="py-4">
-            <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
-              <BarChart3 size={14} strokeWidth={1.5} className="text-primary-600" />
-              Presence quotidienne - {monthNames[selectedMonth]} {selectedYear}
-            </h3>
-            <div className="flex items-end gap-1 h-32">
+          <PageSection>
+            <SectionHeader
+              title={
+                <Inline gap={2}>
+                  <BarChart3 size={14} strokeWidth={1.5} className="text-primary-600" />
+                  <span>Presence quotidienne - {monthNames[selectedMonth]} {selectedYear}</span>
+                </Inline>
+              }
+            />
+            <Flex align="end" gap={1} className="h-32">
               {Array.from({ length: Math.min(getDaysInMonth(selectedYear, selectedMonth), 15) }, (_, i) => {
                 const day = i + 1;
                 const isWknd = isWeekend(selectedYear, selectedMonth, day);
                 if (isWknd) return null;
 
-                const rate = 70 + Math.random() * 30;
+                // Deterministic rate based on day (simulated data)
+                const rate = 70 + ((day * 7) % 30);
                 return (
-                  <div key={day} className="flex-1 flex flex-col items-center gap-1">
-                    <div
+                  <Stack key={day} gap={1} className="flex-1 items-center">
+                    <Flex
                       className={`w-full rounded-t transition-all ${rate >= 80 ? 'bg-emerald-500' : rate >= 60 ? 'bg-amber-500' : 'bg-red-500'}`}
                       style={{ height: `${rate}%` }}
                     />
-                    <span className="text-xs text-gray-400">{day}</span>
-                  </div>
+                    <Muted>{day}</Muted>
+                  </Stack>
                 );
               }).filter(Boolean)}
-            </div>
-            <p className="text-xs text-gray-400 mt-3 text-center">Taux de presence par jour</p>
-          </div>
-        </div>
-      )}
-    </div>
+            </Flex>
+            <Center className="mt-3">
+              <Muted>Taux de presence par jour</Muted>
+            </Center>
+          </PageSection>
+        </Stack>
+      </TabPanel>
+    </Page>
   );
 }

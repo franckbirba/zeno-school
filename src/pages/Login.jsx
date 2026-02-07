@@ -1,10 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 
 const iconProps = { size: 14, strokeWidth: 1.5 };
 import { useAuthStore } from '../store/authStore';
-import { LoadingSpinner } from '../components/ui';
+import {
+  LoadingSpinner,
+  Heading,
+  Label,
+  Text,
+  Caption,
+  Strong,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  Center,
+  Alert
+} from '../components/ui';
 
 const GoogleLogo = () => (
   <svg viewBox="0 0 24 24" width="20" height="20">
@@ -51,172 +64,180 @@ export default function Login() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <Flex className="min-h-screen bg-gray-50">
       {/* Left - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-primary-500 p-12 flex-col justify-between">
-        <div>
-          <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mb-8">
-            <span className="text-primary-500 font-bold text-xl">Z</span>
-          </div>
+      <Flex direction="column" justify="between" className="hidden lg:flex lg:w-1/2 bg-primary-500 p-12">
+        <Stack gap={0}>
+          <Center className="w-12 h-12 bg-white rounded-2xl mb-8">
+            <Strong className="text-primary-500 text-xl">Z</Strong>
+          </Center>
           <h1 className="text-4xl font-bold text-white mb-4">Zeno</h1>
           <p className="text-xl text-white/80">Plateforme de gestion scolaire pour Epitech Africa</p>
-        </div>
+        </Stack>
 
-        <div className="space-y-6">
-          <div className="flex items-center gap-4 text-white/90">
-            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+        <Stack gap={6}>
+          <Inline gap={4} className="text-white/90">
+            <Center className="w-10 h-10 rounded-xl bg-white/20">
               <span className="text-lg">1</span>
-            </div>
+            </Center>
             <p>Gestion des admissions et inscriptions</p>
-          </div>
-          <div className="flex items-center gap-4 text-white/90">
-            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+          </Inline>
+          <Inline gap={4} className="text-white/90">
+            <Center className="w-10 h-10 rounded-xl bg-white/20">
               <span className="text-lg">2</span>
-            </div>
+            </Center>
             <p>Suivi pédagogique et notation</p>
-          </div>
-          <div className="flex items-center gap-4 text-white/90">
-            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+          </Inline>
+          <Inline gap={4} className="text-white/90">
+            <Center className="w-10 h-10 rounded-xl bg-white/20">
               <span className="text-lg">3</span>
-            </div>
+            </Center>
             <p>Finance et reporting</p>
-          </div>
-        </div>
+          </Inline>
+        </Stack>
 
-        <p className="text-white/60 text-sm">© 2026 Epitech Africa · Campus Abidjan</p>
-      </div>
+        <Caption className="text-white/60">(C) 2026 Epitech Africa - Campus Abidjan</Caption>
+      </Flex>
 
       {/* Right - Login Form */}
-      <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-md">
+      <Center className="flex-1 p-8">
+        <Stack gap={0} className="w-full max-w-md">
           {/* Mobile Logo */}
-          <div className="lg:hidden text-center mb-8">
-            <div className="w-12 h-12 bg-primary-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <span className="text-white font-bold text-xl">Z</span>
-            </div>
-            <h1 className="text-2xl font-bold text-gray-900">Zeno</h1>
-          </div>
+          <Center className="lg:hidden flex-col mb-8">
+            <Center className="w-12 h-12 bg-primary-500 rounded-2xl mb-4">
+              <Strong className="text-white text-xl">Z</Strong>
+            </Center>
+            <Heading level={1}>Zeno</Heading>
+          </Center>
 
-          <div className="mb-8">
-            <h2 className="text-2xl font-semibold text-gray-900">Connexion</h2>
-            <p className="text-gray-500 mt-1">Accédez à votre espace</p>
-          </div>
+          <Stack gap={1} className="mb-8">
+            <Heading level={1}>Connexion</Heading>
+            <Text variant="body" muted>Accedez a votre espace</Text>
+          </Stack>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {error && (
-              <div className="flex items-center gap-2 p-3 border border-red-200 rounded-lg text-red-600 text-sm">
-                <AlertCircle {...iconProps} />
-                {error}
-              </div>
-            )}
+          <form onSubmit={handleSubmit}>
+            <Stack gap={5}>
+              {error && (
+                <Alert variant="error" className="p-3 border border-red-200 rounded-lg">
+                  {error}
+                </Alert>
+              )}
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
-                placeholder="votre@email.com"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Mot de passe</label>
-              <div className="relative">
+              <Stack gap={1}>
+                <Label className="block">Email</Label>
                 <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none pr-10"
-                  placeholder="••••••••"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
+                  placeholder="votre@email.com"
                   required
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showPassword ? <EyeOff {...iconProps} /> : <Eye {...iconProps} />}
+              </Stack>
+
+              <Stack gap={1}>
+                <Label className="block">Mot de passe</Label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none pr-10"
+                    placeholder="********"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? <EyeOff {...iconProps} /> : <Eye {...iconProps} />}
+                  </button>
+                </div>
+              </Stack>
+
+              <Flex justify="between">
+                <Inline gap={2} className="text-sm text-gray-600">
+                  <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500" />
+                  <span>Se souvenir</span>
+                </Inline>
+                <button type="button" className="text-sm text-primary-500 hover:text-primary-600">
+                  Mot de passe oublie ?
                 </button>
-              </div>
-            </div>
+              </Flex>
 
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm text-gray-600">
-                <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500" />
-                Se souvenir
-              </label>
-              <button type="button" className="text-sm text-primary-500 hover:text-primary-600">
-                Mot de passe oublié ?
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full px-3 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50"
+              >
+                {isLoading ? (
+                  <Inline gap={2} justify="center">
+                    <LoadingSpinner size="sm" className="text-white" />
+                    <span>Connexion...</span>
+                  </Inline>
+                ) : (
+                  'Se connecter'
+                )}
               </button>
-            </div>
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full px-3 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50"
-            >
-              {isLoading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <LoadingSpinner size="sm" className="text-white" /> Connexion...
-                </span>
-              ) : (
-                'Se connecter'
-              )}
-            </button>
-
-            {/* Divider */}
-            <div className="relative py-4">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-200" />
+              {/* Divider */}
+              <div className="relative py-4">
+                <Center className="absolute inset-0">
+                  <div className="w-full border-t border-gray-200" />
+                </Center>
+                <Center className="relative">
+                  <Caption className="px-4 bg-gray-50">ou</Caption>
+                </Center>
               </div>
-              <div className="relative flex justify-center">
-                <span className="px-4 bg-gray-50 text-sm text-gray-400">ou</span>
-              </div>
-            </div>
 
-            {/* OAuth Buttons */}
-            <button
-              type="button"
-              onClick={loginWithGoogle}
-              disabled={isLoading}
-              className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-3"
-            >
-              <GoogleLogo />
-              Continuer avec Google
-            </button>
+              {/* OAuth Buttons */}
+              <button
+                type="button"
+                onClick={loginWithGoogle}
+                disabled={isLoading}
+                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                <Inline gap={3} justify="center">
+                  <GoogleLogo />
+                  <span>Continuer avec Google</span>
+                </Inline>
+              </button>
 
-            <button
-              type="button"
-              onClick={loginWithMicrosoft}
-              disabled={isLoading}
-              className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-3"
-            >
-              <MicrosoftLogo />
-              Continuer avec Microsoft 365
-            </button>
+              <button
+                type="button"
+                onClick={loginWithMicrosoft}
+                disabled={isLoading}
+                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                <Inline gap={3} justify="center">
+                  <MicrosoftLogo />
+                  <span>Continuer avec Microsoft 365</span>
+                </Inline>
+              </button>
+            </Stack>
           </form>
 
           {/* Demo accounts */}
-          <div className="mt-8 pt-8 border-t border-gray-200">
-            <p className="text-sm text-gray-500 text-center mb-4">Comptes démo</p>
-            <div className="grid grid-cols-2 gap-2">
+          <Stack gap={4} className="mt-8 pt-8 border-t border-gray-200">
+            <Center>
+              <Text variant="body" muted>Comptes demo</Text>
+            </Center>
+            <Grid columns={2} gap={2}>
               {demoAccounts.map((account, i) => (
                 <button
                   key={i}
                   onClick={() => { setEmail(account.email); setPassword(account.password); }}
                   className="p-3 border border-gray-100 hover:bg-gray-50 rounded-lg text-left transition-colors"
                 >
-                  <p className="text-sm font-medium text-gray-900">{account.role}</p>
-                  <p className="text-xs text-gray-500 truncate">{account.email}</p>
+                  <Text variant="value">{account.role}</Text>
+                  <Caption className="block truncate">{account.email}</Caption>
                 </button>
               ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+            </Grid>
+          </Stack>
+        </Stack>
+      </Center>
+    </Flex>
   );
 }

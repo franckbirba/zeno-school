@@ -14,19 +14,15 @@ import { useApiStore } from '../store/apiStore';
 import useNavigationStore from '../store/navigationStore';
 import apiService from '../services/apiService';
 import {
-  Calendar,
+  Calendar as CalendarIcon,
   Plus,
-  Search,
   MapPin,
   Clock,
   Users,
-  X,
   Edit,
   Trash2,
   ChevronLeft,
   ChevronRight,
-  Filter,
-  Tag,
   CheckCircle,
   AlertCircle,
   Eye,
@@ -54,25 +50,67 @@ import {
   UserCheck,
   UserX,
   RefreshCw,
-  FileText,
   Target,
   ChevronDown,
-  Check,
-  MailCheck,
   Clock4,
-  Download,
 } from 'lucide-react';
 import { AudienceSelector, InvitationManager, CONTACT_TYPES } from '../components/AudienceSelector';
-import { LoadingSpinner, StatCard, StatsGrid, FilterBar, FilterSelect, EmptyState } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  StatsGrid,
+  StatCard,
+  FilterBar,
+  FilterSelect,
+  DataTable,
+  DataList,
+  Calendar,
+  Grid,
+  Card,
+  CardHeader,
+  CardContent,
+  CardFooter,
+  Modal,
+  Stack,
+  Flex,
+  Inline,
+  ContentGrid,
+  LabelValue,
+  ActionBar,
+  InfoRow,
+  Description,
+  Title,
+  Button,
+  IconButton,
+  Badge,
+  EmptyState,
+  LoadingState,
+  LoadingSpinner,
+  Tabs,
+  Tab,
+  TabPanel,
+  FormField,
+  Input,
+  Select,
+  Textarea,
+  Checkbox,
+  Divider,
+  Center,
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong,
+} from '../components/ui';
 
 // RSVP status config
 const RSVP_STATUS_CONFIG = {
-  invited: { label: 'Invite', color: 'amber', icon: Mail },
-  registered: { label: 'Inscrit', color: 'blue', icon: UserPlus },
-  confirmed: { label: 'Confirme', color: 'emerald', icon: UserCheck },
-  declined: { label: 'Decline', color: 'red', icon: UserX },
+  invited: { label: 'Invite', color: 'warning', icon: Mail },
+  registered: { label: 'Inscrit', color: 'info', icon: UserPlus },
+  confirmed: { label: 'Confirme', color: 'success', icon: UserCheck },
+  declined: { label: 'Decline', color: 'error', icon: UserX },
   waitlist: { label: 'Liste d\'attente', color: 'purple', icon: Clock4 },
-  cancelled: { label: 'Annule', color: 'gray', icon: XCircle },
+  cancelled: { label: 'Annule', color: 'default', icon: XCircle },
 };
 
 // Action types for history
@@ -93,11 +131,11 @@ const ACTION_LABELS = {
 
 // Communication types labels
 const COMMUNICATION_TYPES = {
-  info: { label: 'Information', icon: Info, color: 'blue' },
-  update: { label: 'Mise a jour', icon: RefreshCw, color: 'amber' },
-  postpone: { label: 'Report', icon: Clock, color: 'orange' },
-  cancel: { label: 'Annulation', icon: XCircle, color: 'red' },
-  custom: { label: 'Communication', icon: Mail, color: 'gray' },
+  info: { label: 'Information', icon: Info, color: 'info' },
+  update: { label: 'Mise a jour', icon: RefreshCw, color: 'warning' },
+  postpone: { label: 'Report', icon: Clock, color: 'warning' },
+  cancel: { label: 'Annulation', icon: XCircle, color: 'error' },
+  custom: { label: 'Communication', icon: Mail, color: 'default' },
 };
 
 // Inventory category config for equipment display
@@ -118,497 +156,341 @@ const INVENTORY_CATEGORY_CONFIG = {
 };
 
 const INVENTORY_STATUS_CONFIG = {
-  operational: { label: 'Operationnel', color: 'emerald', icon: CheckCircle },
-  in_use: { label: 'En utilisation', color: 'blue', icon: CheckCircle },
-  maintenance: { label: 'Maintenance', color: 'amber', icon: Wrench },
-  repair: { label: 'En reparation', color: 'orange', icon: Wrench },
-  broken: { label: 'Hors service', color: 'red', icon: XCircle },
+  operational: { label: 'Operationnel', color: 'success', icon: CheckCircle },
+  in_use: { label: 'En utilisation', color: 'info', icon: CheckCircle },
+  maintenance: { label: 'Maintenance', color: 'warning', icon: Wrench },
+  repair: { label: 'En reparation', color: 'warning', icon: Wrench },
+  broken: { label: 'Hors service', color: 'error', icon: XCircle },
 };
 
 const EVENT_TYPES = [
-  { id: 'conference', label: 'Conference', color: 'bg-blue-500', lightColor: 'bg-blue-500/10', textColor: 'text-blue-600' },
-  { id: 'workshop', label: 'Workshop', color: 'bg-purple-500', lightColor: 'bg-purple-500/10', textColor: 'text-purple-600' },
-  { id: 'hackathon', label: 'Hackathon', color: 'bg-orange-500', lightColor: 'bg-orange-500/10', textColor: 'text-orange-600' },
-  { id: 'career', label: 'Career Fair', color: 'bg-green-500', lightColor: 'bg-green-500/10', textColor: 'text-green-600' },
-  { id: 'social', label: 'Social', color: 'bg-pink-500', lightColor: 'bg-pink-500/10', textColor: 'text-pink-600' },
-  { id: 'meeting', label: 'Reunion', color: 'bg-gray-500', lightColor: 'bg-gray-500/10', textColor: 'text-gray-600' },
+  { id: 'conference', label: 'Conference', color: 'blue' },
+  { id: 'workshop', label: 'Workshop', color: 'purple' },
+  { id: 'hackathon', label: 'Hackathon', color: 'orange' },
+  { id: 'career', label: 'Career Fair', color: 'green' },
+  { id: 'social', label: 'Social', color: 'pink' },
+  { id: 'meeting', label: 'Reunion', color: 'gray' },
 ];
 
 const MONTHS = ['Janvier', 'Fevrier', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Aout', 'Septembre', 'Octobre', 'Novembre', 'Decembre'];
 const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
+function getEventTypeConfig(typeId) {
+  return EVENT_TYPES.find(t => t.id === typeId) || EVENT_TYPES[0];
+}
+
 function EventCard({ event, onClick }) {
-  const eventType = EVENT_TYPES.find(t => t.id === event.type) || EVENT_TYPES[0];
+  const eventType = getEventTypeConfig(event.type);
   const eventDate = new Date(event.startDate || event.date);
   const isUpcoming = eventDate >= new Date();
   const isPast = eventDate < new Date();
-  const TypeIcon = Calendar;
 
   return (
-    <div
-      onClick={() => onClick(event)}
-      className={`py-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-all ${
-        isPast ? 'opacity-75' : ''
-      }`}
-    >
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 ${eventType.lightColor} rounded-lg flex items-center justify-center`}>
-            <TypeIcon size={14} strokeWidth={1.5} className={eventType.textColor} />
-          </div>
-          <div>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${eventType.lightColor} ${eventType.textColor}`}>
-              {eventType.label}
-            </span>
-            <h3 className="font-semibold text-gray-900 mt-1 hover:text-primary-600 transition-colors">
-              {event.name || event.title}
-            </h3>
-          </div>
-        </div>
-      </div>
+    <Card bordered hover onClick={() => onClick(event)} className={isPast ? 'opacity-75' : ''}>
+      <CardHeader>
+        <Flex justify="between" align="start">
+          <Inline gap={3}>
+            <Center className={`w-10 h-10 bg-${eventType.color}-500/10 rounded-lg`}>
+              <CalendarIcon size={14} strokeWidth={1.5} className={`text-${eventType.color}-600`} />
+            </Center>
+            <Stack gap={1}>
+              <Badge variant={eventType.color === 'green' ? 'success' : eventType.color === 'orange' ? 'warning' : 'info'}>
+                {eventType.label}
+              </Badge>
+              <Title>{event.name || event.title}</Title>
+            </Stack>
+          </Inline>
+        </Flex>
+      </CardHeader>
 
-      <p className="text-sm text-gray-600 mb-4 line-clamp-2">{event.description}</p>
+      <CardContent>
+        <Description className="line-clamp-2 mb-4">{event.description}</Description>
 
-      <div className="space-y-2 text-sm text-gray-500">
-        <div className="flex items-center gap-2">
-          <Calendar size={14} strokeWidth={1.5} className="text-gray-400" />
-          <span>
+        <Stack gap={2}>
+          <InfoRow icon={CalendarIcon}>
             {eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Clock size={14} strokeWidth={1.5} className="text-gray-400" />
-          <span>{event.startTime} - {event.endTime}</span>
-        </div>
-        {event.roomId ? (
-          <div className="flex items-center gap-2">
-            <Building2 size={14} strokeWidth={1.5} className="text-primary-500" />
-            <span className="text-primary-600 font-medium">
-              {event.roomName || event.location}
-              {event.roomBuilding && <span className="text-gray-400 font-normal"> - {event.roomBuilding}</span>}
-            </span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
-            <span>{event.location || event.venue}</span>
-          </div>
-        )}
-      </div>
+          </InfoRow>
+          <InfoRow icon={Clock}>
+            {event.startTime} - {event.endTime}
+          </InfoRow>
+          {event.roomId ? (
+            <InfoRow icon={Building2}>
+              <Text variant="body" color="primary" className="font-medium">
+                {event.roomName || event.location}
+                {event.roomBuilding && <Caption className="font-normal"> - {event.roomBuilding}</Caption>}
+              </Text>
+            </InfoRow>
+          ) : (
+            <InfoRow icon={MapPin}>
+              {event.location || event.venue}
+            </InfoRow>
+          )}
+        </Stack>
+      </CardContent>
 
-      <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
-        <div className="flex items-center gap-2">
-          <Users size={14} strokeWidth={1.5} className="text-gray-400" />
-          <span className="text-sm text-gray-600">
-            {event.attendees || 0} participants
-          </span>
-        </div>
-        {isUpcoming && (
-          <span className="px-2 py-1 bg-emerald-500/10 text-emerald-600 rounded-full text-xs font-medium">
-            A venir
-          </span>
-        )}
-        {isPast && (
-          <span className="px-2 py-1 bg-gray-500/10 text-gray-600 rounded-full text-xs font-medium">
-            Termine
-          </span>
-        )}
-      </div>
-    </div>
+      <CardFooter>
+        <Flex justify="between" className="w-full">
+          <Inline gap={2}>
+            <Users size={14} strokeWidth={1.5} className="text-gray-400" />
+            <Text variant="body" muted>
+              {event.attendees || 0} participants
+            </Text>
+          </Inline>
+          {isUpcoming && (
+            <Badge variant="success">A venir</Badge>
+          )}
+          {isPast && (
+            <Badge variant="default">Termine</Badge>
+          )}
+        </Flex>
+      </CardFooter>
+    </Card>
   );
 }
 
 function CalendarView({ events, currentDate, onDateChange, onEventClick }) {
-  const year = currentDate.getFullYear();
-  const month = currentDate.getMonth();
-
-  const firstDayOfMonth = new Date(year, month, 1);
-  const lastDayOfMonth = new Date(year, month + 1, 0);
-  const startDay = (firstDayOfMonth.getDay() + 6) % 7; // Adjust for Monday start
-
-  const daysInMonth = lastDayOfMonth.getDate();
-  const days = [];
-
-  // Fill in empty days before the first day of the month
-  for (let i = 0; i < startDay; i++) {
-    days.push(null);
-  }
-
-  // Fill in the days of the month
-  for (let i = 1; i <= daysInMonth; i++) {
-    days.push(i);
-  }
-
-  const getEventsForDay = (day) => {
-    if (!day) return [];
-    const targetDate = new Date(year, month, day);
-    return events.filter(e => {
-      const eventDate = new Date(e.startDate || e.date);
-      return eventDate.getDate() === targetDate.getDate() &&
-             eventDate.getMonth() === targetDate.getMonth() &&
-             eventDate.getFullYear() === targetDate.getFullYear();
+  // Transform events to calendar format
+  const calendarEvents = useMemo(() => {
+    return events.map(event => {
+      const eventType = getEventTypeConfig(event.type);
+      return {
+        ...event,
+        date: new Date(event.startDate || event.date),
+        title: event.name || event.title,
+        color: eventType.color,
+      };
     });
+  }, [events]);
+
+  const handlePrevMonth = () => {
+    const newDate = new Date(currentDate);
+    newDate.setMonth(newDate.getMonth() - 1);
+    onDateChange(newDate);
   };
 
-  const isToday = (day) => {
-    if (!day) return false;
-    const today = new Date();
-    return day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+  const handleNextMonth = () => {
+    const newDate = new Date(currentDate);
+    newDate.setMonth(newDate.getMonth() + 1);
+    onDateChange(newDate);
   };
 
   return (
-    <div className="border border-gray-100 rounded-lg overflow-hidden">
-      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-        <button
-          onClick={() => onDateChange(new Date(year, month - 1, 1))}
-          className="text-sm text-primary-600 hover:text-primary-700"
-        >
-          <ChevronLeft size={14} strokeWidth={1.5} />
-        </button>
-        <h3 className="text-lg font-semibold text-gray-900">
-          {MONTHS[month]} {year}
-        </h3>
-        <button
-          onClick={() => onDateChange(new Date(year, month + 1, 1))}
-          className="text-sm text-primary-600 hover:text-primary-700"
-        >
-          <ChevronRight size={14} strokeWidth={1.5} />
-        </button>
-      </div>
-
-      <div className="p-4">
-        <div className="grid grid-cols-7 gap-1 mb-2">
-          {DAYS.map(day => (
-            <div key={day} className="text-center text-xs font-medium text-gray-500 py-2">
-              {day}
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-7 gap-1">
-          {days.map((day, index) => {
-            const dayEvents = getEventsForDay(day);
-            return (
-              <div
-                key={index}
-                className={`min-h-[100px] p-1 rounded-lg ${
-                  day ? 'bg-white hover:bg-gray-50' : ''
-                } ${isToday(day) ? 'bg-primary-50 ring-1 ring-primary-200' : ''}`}
-              >
-                {day && (
-                  <>
-                    <span className={`text-sm font-medium ${
-                      isToday(day) ? 'text-primary-600' : 'text-gray-700'
-                    }`}>
-                      {day}
-                    </span>
-                    <div className="mt-1 space-y-1">
-                      {dayEvents.slice(0, 2).map(event => {
-                        const type = EVENT_TYPES.find(t => t.id === event.type);
-                        return (
-                          <div
-                            key={event._id || event.id}
-                            onClick={() => onEventClick(event)}
-                            className={`text-xs px-1.5 py-0.5 rounded truncate cursor-pointer ${type?.lightColor} ${type?.textColor}`}
-                          >
-                            {event.name || event.title}
-                          </div>
-                        );
-                      })}
-                      {dayEvents.length > 2 && (
-                        <div className="text-xs text-gray-500 pl-1">
-                          +{dayEvents.length - 2} autres
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+    <Calendar
+      date={currentDate}
+      events={calendarEvents}
+      onEventClick={onEventClick}
+      onPrevMonth={handlePrevMonth}
+      onNextMonth={handleNextMonth}
+    />
   );
 }
 
 function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
-  const eventType = EVENT_TYPES.find(t => t.id === event.type) || EVENT_TYPES[0];
+  const eventType = getEventTypeConfig(event.type);
   const eventDate = new Date(event.startDate || event.date);
   const [activeTab, setActiveTab] = useState('details');
   const [showInvitationManager, setShowInvitationManager] = useState(false);
-  const [invitationMode, setInvitationMode] = useState('invitation'); // 'invitation' | 'reminder' | 'communication'
+  const [invitationMode, setInvitationMode] = useState('invitation');
 
-  // Fonction pour envoyer selon le mode
   const handleSend = async (formData) => {
-    try {
-      let endpoint = '';
-      switch (invitationMode) {
-        case 'reminder':
-          endpoint = `/events/${event._id}/reminders/send`;
-          break;
-        case 'communication':
-          endpoint = `/events/${event._id}/communications/send`;
-          break;
-        case 'invitation':
-        default:
-          endpoint = `/events/${event._id}/invitations/send`;
-      }
-      await apiService.post(endpoint, formData);
-      onRefresh && onRefresh();
-    } catch (error) {
-      throw error;
+    let endpoint = '';
+    switch (invitationMode) {
+      case 'reminder':
+        endpoint = `/events/${event._id}/reminders/send`;
+        break;
+      case 'communication':
+        endpoint = `/events/${event._id}/communications/send`;
+        break;
+      case 'invitation':
+      default:
+        endpoint = `/events/${event._id}/invitations/send`;
     }
+    await apiService.post(endpoint, formData);
+    onRefresh && onRefresh();
   };
 
-  // Ouvrir le manager avec un mode specifique
   const openSendModal = (mode) => {
     setInvitationMode(mode);
     setShowInvitationManager(true);
   };
 
-  // Statistiques d'inscription
   const registrationStats = {
     total: event?.registrations?.length || 0,
     invited: event?.registrations?.filter(r => r.rsvpStatus === 'invited').length || 0,
     registered: event?.registrations?.filter(r => ['registered', 'confirmed'].includes(r.rsvpStatus)).length || 0,
   };
 
-  const tabs = [
-    { id: 'details', label: 'Details', icon: Info },
-    { id: 'registrations', label: 'Inscriptions', icon: Users, count: event?.registrations?.length || 0 },
-    { id: 'history', label: 'Historique', icon: History },
-  ];
-
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className={`h-1 ${eventType.color} flex-shrink-0`}></div>
-
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 flex-shrink-0">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 ${eventType.lightColor} rounded-lg flex items-center justify-center`}>
-                <Calendar size={14} strokeWidth={1.5} className={eventType.textColor} />
-              </div>
-              <div>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${eventType.lightColor} ${eventType.textColor}`}>
-                  {eventType.label}
-                </span>
-                <h2 className="text-xl font-bold text-gray-900 mt-1">{event.name || event.title}</h2>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => onEdit(event)}
-                className="text-sm text-primary-600 hover:text-primary-700"
-                title="Modifier"
-              >
-                <Edit size={14} strokeWidth={1.5} />
-              </button>
-              <button
-                onClick={() => { onDelete(event._id || event.id); onClose(); }}
-                className="text-sm text-red-600 hover:text-red-700"
-                title="Supprimer"
-              >
-                <Trash2 size={14} strokeWidth={1.5} />
-              </button>
-              <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-                <X size={14} strokeWidth={1.5} />
-              </button>
-            </div>
-          </div>
-        </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={event.name || event.title}
+      subtitle={eventType.label}
+      size="lg"
+      footer={
+        !showInvitationManager && (
+          <ActionBar>
+            <Button variant="secondary" onClick={onClose}>Fermer</Button>
+          </ActionBar>
+        )
+      }
+    >
+      <Stack gap={4}>
+        {/* Action buttons */}
+        <Flex justify="end" gap={2}>
+          <IconButton icon={Edit} onClick={() => onEdit(event)} variant="primary" />
+          <IconButton icon={Trash2} onClick={() => { onDelete(event._id || event.id); onClose(); }} variant="danger" />
+        </Flex>
 
         {/* Tabs */}
-        <div className="flex gap-4 px-5 border-b border-gray-100">
-          {tabs.map(tab => {
-            const TabIcon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setShowInvitationManager(false);
-                  setActiveTab(tab.id);
-                }}
-                className={`flex items-center gap-2 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
-                  activeTab === tab.id && !showInvitationManager
-                    ? 'border-primary-600 text-primary-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                <TabIcon size={14} strokeWidth={1.5} />
-                {tab.label}
-                {tab.count !== undefined && tab.count > 0 && (
-                  <span className={`px-1.5 py-0.5 rounded-full text-xs ${
-                    activeTab === tab.id ? 'bg-primary-500/10 text-primary-600' : 'bg-gray-100 text-gray-600'
-                  }`}>
-                    {tab.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <Tabs value={activeTab} onChange={(v) => { setShowInvitationManager(false); setActiveTab(v); }}>
+          <Tab value="details" icon={Info}>Details</Tab>
+          <Tab value="registrations" icon={Users} count={event?.registrations?.length || 0}>Inscriptions</Tab>
+          <Tab value="history" icon={History}>Historique</Tab>
+        </Tabs>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-5">
-          {showInvitationManager ? (
-            <InvitationManager
-              event={event}
-              mode={invitationMode}
-              onClose={() => setShowInvitationManager(false)}
-              onSend={handleSend}
-            />
-          ) : activeTab === 'details' ? (
-            <div className="space-y-4">
-              <p className="text-gray-600">{event.description}</p>
+        {showInvitationManager ? (
+          <InvitationManager
+            event={event}
+            mode={invitationMode}
+            onClose={() => setShowInvitationManager(false)}
+            onSend={handleSend}
+          />
+        ) : (
+          <>
+            <TabPanel value="details" activeValue={activeTab}>
+              <Stack gap={4}>
+                <Description>{event.description}</Description>
 
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 py-3 border-b border-gray-100">
-                  <Calendar className="text-gray-400" size={14} strokeWidth={1.5} />
-                  <div>
-                    <p className="text-sm text-gray-500">Date</p>
-                    <p className="font-medium text-gray-900">
-                      {eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 py-3 border-b border-gray-100">
-                  <Clock className="text-gray-400" size={14} strokeWidth={1.5} />
-                  <div>
-                    <p className="text-sm text-gray-500">Horaires</p>
-                    <p className="font-medium text-gray-900">{event.startTime} - {event.endTime}</p>
-                  </div>
-                </div>
-                {event.roomId ? (
-                  <div className="py-3 border-b border-gray-100">
-                    <div className="flex items-center gap-3">
-                      <Building2 className="text-primary-500" size={14} strokeWidth={1.5} />
-                      <div className="flex-1">
-                        <p className="text-sm text-primary-600">Salle reservee</p>
-                        <p className="font-medium text-primary-900">
-                          {event.roomName || event.location}
-                        </p>
-                        {event.roomBuilding && (
-                          <p className="text-sm text-primary-600">
-                            {event.roomBuilding} {event.roomFloor && `- ${event.roomFloor}`}
-                          </p>
-                        )}
-                      </div>
-                      <CheckCircle size={14} strokeWidth={1.5} className="text-primary-500" />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3 py-3 border-b border-gray-100">
-                    <MapPin className="text-gray-400" size={14} strokeWidth={1.5} />
-                    <div>
-                      <p className="text-sm text-gray-500">Lieu</p>
-                      <p className="font-medium text-gray-900">{event.location || event.venue}</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Audience info */}
-                {event.audience && event.audience.type !== 'everyone' && (
-                  <div className="py-3 border-b border-gray-100">
-                    <div className="flex items-center gap-3">
-                      <Target className="text-indigo-500" size={14} strokeWidth={1.5} />
-                      <div>
-                        <p className="text-sm text-indigo-600">Audience ciblee</p>
-                        <p className="font-medium text-indigo-900">
+                <Stack gap={0}>
+                  <LabelValue
+                    horizontal
+                    label="Date"
+                    value={eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                  />
+                  <LabelValue
+                    horizontal
+                    label="Horaires"
+                    value={`${event.startTime} - ${event.endTime}`}
+                  />
+                  {event.roomId ? (
+                    <LabelValue
+                      horizontal
+                      label="Salle reservee"
+                      value={
+                        <Inline gap={2}>
+                          <Text variant="body" color="primary" className="font-medium">
+                            {event.roomName || event.location}
+                          </Text>
+                          {event.roomBuilding && (
+                            <Caption>{event.roomBuilding}</Caption>
+                          )}
+                          <CheckCircle size={14} strokeWidth={1.5} className="text-primary-500" />
+                        </Inline>
+                      }
+                    />
+                  ) : (
+                    <LabelValue
+                      horizontal
+                      label="Lieu"
+                      value={event.location || event.venue}
+                    />
+                  )}
+                  {event.audience && event.audience.type !== 'everyone' && (
+                    <LabelValue
+                      horizontal
+                      label="Audience ciblee"
+                      value={
+                        <>
                           {event.audience.type === 'specific_types' && event.audience.contactTypes?.join(', ')}
                           {event.audience.type === 'specific_promotions' && event.audience.promotionNames?.join(', ')}
                           {event.audience.type === 'custom' && 'Personnalisee'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* CRM Actions */}
-              <div className="pt-4 space-y-3">
-                <h4 className="font-medium text-gray-900 flex items-center gap-2">
-                  <Mail size={14} strokeWidth={1.5} className="text-primary-600" />
-                  Actions CRM
-                </h4>
-
-                {/* Boutons principaux */}
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    onClick={() => openSendModal('invitation')}
-                    className="text-sm text-primary-600 hover:text-primary-700 flex items-center justify-center gap-2 py-2 border border-gray-100 rounded-lg"
-                  >
-                    <Send size={14} strokeWidth={1.5} />
-                    Envoyer invitations
-                  </button>
-                  <button
-                    onClick={() => setActiveTab('registrations')}
-                    className="text-sm text-primary-600 hover:text-primary-700 flex items-center justify-center gap-2 py-2 border border-gray-100 rounded-lg"
-                  >
-                    <Users size={14} strokeWidth={1.5} />
-                    Voir inscriptions ({registrationStats.total})
-                  </button>
-                </div>
-
-                {/* Boutons secondaires - Rappels et Communications */}
-                <div className="grid grid-cols-2 gap-3">
-                  {registrationStats.total > 0 ? (
-                    <button
-                      onClick={() => openSendModal('reminder')}
-                      className="text-sm text-amber-600 hover:text-amber-700 flex items-center justify-center gap-2 py-2 border border-gray-100 rounded-lg"
-                    >
-                      <RefreshCw size={14} strokeWidth={1.5} />
-                      Envoyer rappels
-                    </button>
-                  ) : (
-                    <div className="flex items-center justify-center gap-2 py-2 text-gray-400 border border-gray-100 rounded-lg text-sm cursor-not-allowed">
-                      <RefreshCw size={14} strokeWidth={1.5} />
-                      Envoyer rappels
-                    </div>
+                        </>
+                      }
+                    />
                   )}
-                  <button
-                    onClick={() => openSendModal('communication')}
-                    className="text-sm text-blue-600 hover:text-blue-700 flex items-center justify-center gap-2 py-2 border border-gray-100 rounded-lg"
-                  >
-                    <Mail size={14} strokeWidth={1.5} />
-                    Communication
-                  </button>
-                </div>
+                </Stack>
 
-                {/* Aide contextuelle pour les rappels */}
-                {registrationStats.total === 0 && (
-                  <p className="text-xs text-gray-500 py-3 border-b border-gray-100">
-                    Les rappels seront disponibles une fois les premieres invitations envoyees.
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : activeTab === 'registrations' ? (
-            <RegistrationList event={event} onRefresh={onRefresh} />
-          ) : activeTab === 'history' ? (
-            <EventActionHistory event={event} />
-          ) : null}
-        </div>
+                {/* CRM Actions */}
+                <Divider />
+                <Stack gap={3}>
+                  <Inline gap={2}>
+                    <Mail size={14} strokeWidth={1.5} className="text-primary-600" />
+                    <Title>Actions CRM</Title>
+                  </Inline>
 
-        {/* Footer - masque quand InvitationManager est affiche */}
-        {!showInvitationManager && (
-          <div className="px-5 py-4 border-t border-gray-100 flex-shrink-0">
-            <button
-              onClick={onClose}
-              className="text-sm text-primary-600 hover:text-primary-700 w-full py-2"
-            >
-              Fermer
-            </button>
-          </div>
+                  <ContentGrid columns={2}>
+                    <Button
+                      variant="secondary"
+                      icon={Send}
+                      onClick={() => openSendModal('invitation')}
+                      className="w-full justify-center"
+                    >
+                      Envoyer invitations
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      icon={Users}
+                      onClick={() => setActiveTab('registrations')}
+                      className="w-full justify-center"
+                    >
+                      Voir inscriptions ({registrationStats.total})
+                    </Button>
+                  </ContentGrid>
+
+                  <ContentGrid columns={2}>
+                    {registrationStats.total > 0 ? (
+                      <Button
+                        variant="secondary"
+                        icon={RefreshCw}
+                        onClick={() => openSendModal('reminder')}
+                        className="w-full justify-center"
+                      >
+                        Envoyer rappels
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        icon={RefreshCw}
+                        disabled
+                        className="w-full justify-center"
+                      >
+                        Envoyer rappels
+                      </Button>
+                    )}
+                    <Button
+                      variant="secondary"
+                      icon={Mail}
+                      onClick={() => openSendModal('communication')}
+                      className="w-full justify-center"
+                    >
+                      Communication
+                    </Button>
+                  </ContentGrid>
+
+                  {registrationStats.total === 0 && (
+                    <Caption>
+                      Les rappels seront disponibles une fois les premieres invitations envoyees.
+                    </Caption>
+                  )}
+                </Stack>
+              </Stack>
+            </TabPanel>
+
+            <TabPanel value="registrations" activeValue={activeTab}>
+              <RegistrationList event={event} onRefresh={onRefresh} />
+            </TabPanel>
+
+            <TabPanel value="history" activeValue={activeTab}>
+              <EventActionHistory event={event} />
+            </TabPanel>
+          </>
         )}
-      </div>
-    </div>
+      </Stack>
+    </Modal>
   );
 }
-
 
 function RegistrationList({ event, onRefresh }) {
   const [statusFilter, setStatusFilter] = useState('all');
@@ -665,126 +547,100 @@ function RegistrationList({ event, onRefresh }) {
     attended: registrations.filter(r => r.attended).length,
   };
 
+  const columns = [
+    {
+      key: 'select',
+      label: (
+        <Checkbox
+          checked={selectedIds.length === filteredRegistrations.length && filteredRegistrations.length > 0}
+          onChange={toggleSelectAll}
+        />
+      ),
+      render: (_, row) => (
+        <Checkbox
+          checked={selectedIds.includes(row.email)}
+          onChange={() => toggleSelect(row.email)}
+        />
+      ),
+    },
+    {
+      key: 'name',
+      label: 'Nom',
+      render: (_, row) => `${row.firstName} ${row.lastName}`,
+    },
+    {
+      key: 'email',
+      label: 'Email',
+      muted: true,
+    },
+    {
+      key: 'rsvpStatus',
+      label: 'Statut',
+      render: (status) => {
+        const config = RSVP_STATUS_CONFIG[status] || RSVP_STATUS_CONFIG.registered;
+        return <Badge variant={config.color}>{config.label}</Badge>;
+      },
+    },
+    {
+      key: 'attended',
+      label: 'Present',
+      align: 'center',
+      render: (attended) => attended ? (
+        <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-500 mx-auto" />
+      ) : (
+        <Caption>-</Caption>
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-4">
+    <Stack gap={4}>
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-3">
-        <div className="py-3 border-b border-gray-100 text-center">
-          <p className="text-lg font-bold text-amber-600">{stats.invited}</p>
-          <p className="text-xs text-amber-600">Invites</p>
-        </div>
-        <div className="py-3 border-b border-gray-100 text-center">
-          <p className="text-lg font-bold text-blue-600">{stats.registered}</p>
-          <p className="text-xs text-blue-600">Inscrits</p>
-        </div>
-        <div className="py-3 border-b border-gray-100 text-center">
-          <p className="text-lg font-bold text-emerald-600">{stats.confirmed}</p>
-          <p className="text-xs text-emerald-600">Confirmes</p>
-        </div>
-        <div className="py-3 border-b border-gray-100 text-center">
-          <p className="text-lg font-bold text-purple-600">{stats.attended}</p>
-          <p className="text-xs text-purple-600">Presents</p>
-        </div>
-      </div>
+      <ContentGrid columns={4}>
+        <LabelValue label="Invites" value={<Strong className="text-lg text-amber-600">{stats.invited}</Strong>} />
+        <LabelValue label="Inscrits" value={<Strong className="text-lg text-blue-600">{stats.registered}</Strong>} />
+        <LabelValue label="Confirmes" value={<Strong className="text-lg text-emerald-600">{stats.confirmed}</Strong>} />
+        <LabelValue label="Presents" value={<Strong className="text-lg text-purple-600">{stats.attended}</Strong>} />
+      </ContentGrid>
 
       {/* Filters */}
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-          <input
-            type="text"
-            placeholder="Rechercher..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="input w-full pl-9 pr-3 py-2"
-          />
-        </div>
-        <select
+      <Flex gap={3}>
+        <Input
+          placeholder="Rechercher..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="flex-1"
+        />
+        <Select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="input px-3 py-2"
         >
           <option value="all">Tous les statuts</option>
           {Object.entries(RSVP_STATUS_CONFIG).map(([key, config]) => (
             <option key={key} value={key}>{config.label}</option>
           ))}
-        </select>
+        </Select>
         {selectedIds.length > 0 && (
-          <button
+          <Button
+            variant="primary"
+            icon={UserCheck}
             onClick={handleMarkAttendance}
-            disabled={marking}
-            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 px-3 py-2"
+            loading={marking}
           >
-            {marking ? <LoadingSpinner size="sm" /> : <UserCheck size={14} strokeWidth={1.5} />}
             Marquer present ({selectedIds.length})
-          </button>
+          </Button>
         )}
-      </div>
+      </Flex>
 
       {/* List */}
-      {filteredRegistrations.length === 0 ? (
-        <div className="py-8 text-center text-gray-500 border-b border-gray-100">
-          <Users size={14} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
-          <p>Aucune inscription trouvee</p>
-        </div>
-      ) : (
-        <div className="border border-gray-100 rounded-lg overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="border-b border-gray-100">
-              <tr>
-                <th className="w-10 py-3 px-4">
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.length === filteredRegistrations.length}
-                    onChange={toggleSelectAll}
-                    className="rounded"
-                  />
-                </th>
-                <th className="text-left py-3 px-4 font-medium text-gray-600">Nom</th>
-                <th className="text-left py-3 px-4 font-medium text-gray-600">Email</th>
-                <th className="text-left py-3 px-4 font-medium text-gray-600">Statut</th>
-                <th className="text-center py-3 px-4 font-medium text-gray-600">Present</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRegistrations.map((reg, idx) => {
-                const statusConfig = RSVP_STATUS_CONFIG[reg.rsvpStatus] || RSVP_STATUS_CONFIG.registered;
-                const StatusIcon = statusConfig.icon;
-                return (
-                  <tr key={reg.email || idx} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
-                    <td className="py-3 px-4">
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.includes(reg.email)}
-                        onChange={() => toggleSelect(reg.email)}
-                        className="rounded"
-                      />
-                    </td>
-                    <td className="py-3 px-4 font-medium text-gray-900">
-                      {reg.firstName} {reg.lastName}
-                    </td>
-                    <td className="py-3 px-4 text-gray-600">{reg.email}</td>
-                    <td className="py-3 px-4">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-${statusConfig.color}-500/10 text-${statusConfig.color}-600`}>
-                        <StatusIcon size={14} strokeWidth={1.5} />
-                        {statusConfig.label}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      {reg.attended ? (
-                        <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-500 mx-auto" />
-                      ) : (
-                        <span className="text-gray-300">-</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+      <DataTable
+        columns={columns}
+        data={filteredRegistrations}
+        emptyMessage="Aucune inscription trouvee"
+        emptyIcon={Users}
+        pageSize={10}
+      />
+    </Stack>
   );
 }
 
@@ -796,31 +652,30 @@ function EventActionHistory({ event }) {
     new Date(b.performedAt) - new Date(a.performedAt)
   );
 
-  // Fonction pour obtenir l'icone selon le type d'action
   const getActionIcon = (action) => {
     switch (action.action) {
       case 'invitation_batch_sent':
       case 'invitation_sent':
-        return { icon: Send, color: 'primary', bg: 'bg-primary-500/10' };
+        return { icon: Send, color: 'info' };
       case 'reminder_sent':
-        return { icon: RefreshCw, color: 'amber', bg: 'bg-amber-500/10' };
-      case 'communication_sent':
+        return { icon: RefreshCw, color: 'warning' };
+      case 'communication_sent': {
         const commType = COMMUNICATION_TYPES[action.details?.communicationType] || COMMUNICATION_TYPES.custom;
-        return { icon: commType.icon, color: commType.color, bg: `bg-${commType.color}-500/10` };
+        return { icon: commType.icon, color: commType.color };
+      }
       case 'registration_added':
-        return { icon: UserPlus, color: 'blue', bg: 'bg-blue-500/10' };
+        return { icon: UserPlus, color: 'info' };
       case 'registration_confirmed':
-        return { icon: UserCheck, color: 'emerald', bg: 'bg-emerald-500/10' };
+        return { icon: UserCheck, color: 'success' };
       case 'registration_cancelled':
-        return { icon: UserX, color: 'red', bg: 'bg-red-500/10' };
+        return { icon: UserX, color: 'error' };
       case 'attendance_marked':
-        return { icon: CheckCircle, color: 'emerald', bg: 'bg-emerald-500/10' };
+        return { icon: CheckCircle, color: 'success' };
       default:
-        return { icon: History, color: 'gray', bg: 'bg-gray-500/10' };
+        return { icon: History, color: 'default' };
     }
   };
 
-  // Fonction pour obtenir le label enrichi
   const getActionLabel = (action) => {
     if (action.action === 'communication_sent') {
       const commType = COMMUNICATION_TYPES[action.details?.communicationType] || COMMUNICATION_TYPES.custom;
@@ -831,132 +686,122 @@ function EventActionHistory({ event }) {
 
   if (sortedHistory.length === 0) {
     return (
-      <div className="py-8 text-center text-gray-500 border-b border-gray-100">
-        <History size={14} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
-        <p>Aucune action enregistree</p>
-        <p className="text-xs mt-1">Les envois d'emails et autres actions apparaitront ici</p>
-      </div>
+      <EmptyState
+        icon={History}
+        title="Aucune action enregistree"
+        description="Les envois d'emails et autres actions apparaitront ici"
+      />
     );
   }
 
   return (
-    <div className="space-y-0 max-h-96 overflow-y-auto">
-      {sortedHistory.map((action, idx) => {
-        const { icon: ActionIcon, color, bg } = getActionIcon(action);
+    <DataList
+      data={sortedHistory}
+      pageSize={10}
+      emptyMessage="Aucune action enregistree"
+      emptyIcon={History}
+      renderItem={(action, idx) => {
+        const { icon: ActionIcon, color } = getActionIcon(action);
         const isExpanded = expandedIdx === idx;
         const isEmailAction = ['invitation_batch_sent', 'invitation_sent', 'reminder_sent', 'communication_sent'].includes(action.action);
 
         return (
-          <div
+          <Card
             key={idx}
-            className={`py-3 border-b border-gray-100 transition-colors ${
-              isExpanded ? 'bg-gray-50' : 'hover:bg-gray-50'
-            }`}
+            hover
+            onClick={() => setExpandedIdx(isExpanded ? null : idx)}
+            className={`px-4 py-3 ${isExpanded ? 'bg-gray-50' : ''}`}
           >
-            <div
-              className="flex items-start gap-3 cursor-pointer"
-              onClick={() => setExpandedIdx(isExpanded ? null : idx)}
-            >
-              <div className={`w-7 h-7 ${bg} rounded-full flex items-center justify-center flex-shrink-0`}>
-                <ActionIcon size={14} strokeWidth={1.5} className={`text-${color}-600`} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="font-medium text-gray-900 text-sm">
-                    {getActionLabel(action)}
-                  </p>
-                  {isEmailAction && action.details?.templateName && (
-                    <span className="px-1.5 py-0.5 bg-gray-200 text-gray-600 rounded text-[10px] truncate max-w-[120px]">
-                      {action.details.templateName}
-                    </span>
-                  )}
-                </div>
-                {action.performedBy?.name && (
-                  <p className="text-xs text-gray-500">par {action.performedBy.name}</p>
-                )}
-                {action.recipientCount !== undefined && (
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className={`text-xs px-1.5 py-0.5 rounded ${
-                      action.failedCount > 0 ? 'bg-amber-500/10 text-amber-600' : 'bg-emerald-500/10 text-emerald-600'
-                    }`}>
-                      {action.successCount || 0}/{action.recipientCount} envoye(s)
-                    </span>
-                    {action.failedCount > 0 && (
-                      <span className="text-xs px-1.5 py-0.5 bg-red-500/10 text-red-600 rounded">
-                        {action.failedCount} echec(s)
-                      </span>
+            <Flex justify="between" align="start">
+              <Inline gap={3}>
+                <Center className={`w-7 h-7 rounded-full bg-${color === 'info' ? 'primary' : color === 'success' ? 'emerald' : color === 'warning' ? 'amber' : color === 'error' ? 'red' : 'gray'}-500/10`}>
+                  <ActionIcon size={14} strokeWidth={1.5} className={`text-${color === 'info' ? 'primary' : color === 'success' ? 'emerald' : color === 'warning' ? 'amber' : color === 'error' ? 'red' : 'gray'}-600`} />
+                </Center>
+                <Stack gap={1}>
+                  <Inline gap={2}>
+                    <Title>{getActionLabel(action)}</Title>
+                    {isEmailAction && action.details?.templateName && (
+                      <Badge variant="default" size="sm">{action.details.templateName}</Badge>
                     )}
-                  </div>
-                )}
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <p className="text-xs text-gray-400">
+                  </Inline>
+                  {action.performedBy?.name && (
+                    <Caption>par {action.performedBy.name}</Caption>
+                  )}
+                  {action.recipientCount !== undefined && (
+                    <Inline gap={2} className="mt-1">
+                      <Badge variant={action.failedCount > 0 ? 'warning' : 'success'} size="sm">
+                        {action.successCount || 0}/{action.recipientCount} envoye(s)
+                      </Badge>
+                      {action.failedCount > 0 && (
+                        <Badge variant="error" size="sm">{action.failedCount} echec(s)</Badge>
+                      )}
+                    </Inline>
+                  )}
+                </Stack>
+              </Inline>
+              <Inline gap={2}>
+                <Caption>
                   {new Date(action.performedAt).toLocaleString('fr-FR', {
                     day: 'numeric',
                     month: 'short',
                     hour: '2-digit',
                     minute: '2-digit'
                   })}
-                </p>
+                </Caption>
                 {isEmailAction && (
                   <ChevronDown size={14} strokeWidth={1.5} className={`text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                 )}
-              </div>
-            </div>
+              </Inline>
+            </Flex>
 
-            {/* Details expandables pour les actions email */}
             {isExpanded && isEmailAction && action.details && (
-              <div className="pt-2 mt-2 border-t border-gray-100">
-                <div className="pl-10 space-y-2 text-xs">
-                  {action.details.subject && (
-                    <div>
-                      <span className="text-gray-500">Sujet : </span>
-                      <span className="text-gray-700 font-medium">{action.details.subject}</span>
-                    </div>
-                  )}
-                  {action.details.fromEmail && (
-                    <div>
-                      <span className="text-gray-500">De : </span>
-                      <span className="text-gray-700">
-                        {action.details.fromName && `${action.details.fromName} `}
-                        &lt;{action.details.fromEmail}&gt;
-                      </span>
-                    </div>
-                  )}
-                  {action.details.targetGroup && (
-                    <div>
-                      <span className="text-gray-500">Destinataires : </span>
-                      <span className="text-gray-700">
-                        {action.details.targetGroup === 'all' && 'Tous'}
-                        {action.details.targetGroup === 'registered' && 'Inscrits'}
-                        {action.details.targetGroup === 'confirmed' && 'Confirmes'}
-                        {action.details.targetGroup === 'invited' && 'Invites'}
-                      </span>
-                    </div>
-                  )}
-                  {action.details.recipientEmails?.length > 0 && (
-                    <div>
-                      <span className="text-gray-500">Emails : </span>
-                      <span className="text-gray-600">
+              <Stack gap={2} className="mt-3 pt-3 border-t border-gray-100 pl-10">
+                {action.details.subject && (
+                  <LabelValue horizontal label="Sujet" value={action.details.subject} />
+                )}
+                {action.details.fromEmail && (
+                  <LabelValue
+                    horizontal
+                    label="De"
+                    value={`${action.details.fromName || ''} <${action.details.fromEmail}>`}
+                  />
+                )}
+                {action.details.targetGroup && (
+                  <LabelValue
+                    horizontal
+                    label="Destinataires"
+                    value={
+                      action.details.targetGroup === 'all' ? 'Tous' :
+                      action.details.targetGroup === 'registered' ? 'Inscrits' :
+                      action.details.targetGroup === 'confirmed' ? 'Confirmes' :
+                      action.details.targetGroup === 'invited' ? 'Invites' : action.details.targetGroup
+                    }
+                  />
+                )}
+                {action.details.recipientEmails?.length > 0 && (
+                  <LabelValue
+                    horizontal
+                    label="Emails"
+                    value={
+                      <>
                         {action.details.recipientEmails.slice(0, 5).join(', ')}
                         {action.details.recipientEmails.length > 5 && ` +${action.details.recipientEmails.length - 5} autres`}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
+                      </>
+                    }
+                  />
+                )}
+              </Stack>
             )}
-          </div>
+          </Card>
         );
-      })}
-    </div>
+      }}
+    />
   );
 }
 
 function AddEventModal({ onClose, onAdd, event }) {
   const isEditing = !!event;
 
-  // Helper to format date for input
   const formatDateForInput = (dateValue) => {
     if (!dateValue) return '';
     const d = new Date(dateValue);
@@ -995,7 +840,6 @@ function AddEventModal({ onClose, onAdd, event }) {
   const [submitting, setSubmitting] = useState(false);
   const [useManualLocation, setUseManualLocation] = useState(!!(event?.location || event?.venue));
 
-  // Load rooms and promotions on mount
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -1014,7 +858,6 @@ function AddEventModal({ onClose, onAdd, event }) {
     fetchData();
   }, []);
 
-  // Check availability when room, date, or times change
   useEffect(() => {
     if (!formData.roomId || !formData.date || !formData.startTime || !formData.endTime) {
       setAvailabilityStatus(null);
@@ -1043,7 +886,6 @@ function AddEventModal({ onClose, onAdd, event }) {
     return () => clearTimeout(debounce);
   }, [formData.roomId, formData.date, formData.startTime, formData.endTime]);
 
-  // Update selected room when roomId changes
   useEffect(() => {
     if (formData.roomId) {
       const room = rooms.find(r => r._id === formData.roomId || r.id === formData.roomId);
@@ -1059,7 +901,6 @@ function AddEventModal({ onClose, onAdd, event }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validate availability if room is selected
     if (formData.roomId && (!availabilityStatus || !availabilityStatus.available)) {
       alert('La salle selectionnee n\'est pas disponible pour ce creneau');
       return;
@@ -1098,7 +939,6 @@ function AddEventModal({ onClose, onAdd, event }) {
     }
   };
 
-  // Group rooms by building
   const roomsByBuilding = useMemo(() => {
     const grouped = {};
     rooms.forEach(room => {
@@ -1110,128 +950,127 @@ function AddEventModal({ onClose, onAdd, event }) {
   }, [rooms]);
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-lg z-10">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">
-              {isEditing ? 'Modifier l\'evenement' : 'Nouvel evenement'}
-            </h2>
-            <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-6">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={isEditing ? 'Modifier l\'evenement' : 'Nouvel evenement'}
+      size="lg"
+      footer={
+        <ActionBar align="between">
+          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <Button
+            variant="primary-solid"
+            onClick={handleSubmit}
+            loading={submitting}
+            disabled={formData.roomId && !availabilityStatus?.available}
+          >
+            {isEditing ? 'Enregistrer les modifications' : 'Creer l\'evenement'}
+          </Button>
+        </ActionBar>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={6}>
           {/* Informations de base */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
+          <Stack gap={4}>
+            <Inline gap={2}>
               <Info size={14} strokeWidth={1.5} className="text-primary-600" />
-              Informations generales
-            </h3>
+              <Title>Informations generales</Title>
+            </Inline>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Titre *</label>
-              <input
+            <FormField label="Titre" required>
+              <Input
                 type="text"
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                 placeholder="Nom de l'evenement"
-                className="input w-full"
               />
-            </div>
+            </FormField>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Type *</label>
-                <select
+            <ContentGrid columns={2}>
+              <FormField label="Type" required>
+                <Select
+                  fullWidth
                   required
                   value={formData.type}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  className="input w-full"
                 >
                   {EVENT_TYPES.map(t => (
                     <option key={t.id} value={t.id}>{t.label}</option>
                   ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Capacite attendue</label>
-                <input
+                </Select>
+              </FormField>
+              <FormField label="Capacite attendue">
+                <Input
                   type="number"
                   min="0"
                   value={formData.capacity}
                   onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) || 0 })}
                   placeholder="Nombre de participants"
-                  className="input w-full"
                 />
-              </div>
-            </div>
+              </FormField>
+            </ContentGrid>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-              <textarea
+            <FormField label="Description">
+              <Textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={2}
                 placeholder="Description de l'evenement..."
-                className="input w-full"
               />
-            </div>
-          </div>
+            </FormField>
+          </Stack>
+
+          <Divider />
 
           {/* Date et horaires */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
+          <Stack gap={4}>
+            <Inline gap={2}>
               <Clock size={14} strokeWidth={1.5} className="text-primary-600" />
-              Date et horaires
-            </h3>
+              <Title>Date et horaires</Title>
+            </Inline>
 
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Date *</label>
-                <input
+            <ContentGrid columns={3}>
+              <FormField label="Date" required>
+                <Input
                   type="date"
                   required
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="input w-full"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Debut *</label>
-                <input
+              </FormField>
+              <FormField label="Debut" required>
+                <Input
                   type="time"
                   required
                   value={formData.startTime}
                   onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                  className="input w-full"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Fin *</label>
-                <input
+              </FormField>
+              <FormField label="Fin" required>
+                <Input
                   type="time"
                   required
                   value={formData.endTime}
                   onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                  className="input w-full"
                 />
-              </div>
-            </div>
-          </div>
+              </FormField>
+            </ContentGrid>
+          </Stack>
+
+          <Divider />
 
           {/* Reservation de salle */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
+          <Stack gap={4}>
+            <Flex justify="between" align="center">
+              <Inline gap={2}>
                 <Building2 size={14} strokeWidth={1.5} className="text-primary-600" />
-                Lieu de l'evenement
-              </h3>
-              <button
-                type="button"
+                <Title>Lieu de l'evenement</Title>
+              </Inline>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   setUseManualLocation(!useManualLocation);
                   if (!useManualLocation) {
@@ -1239,51 +1078,46 @@ function AddEventModal({ onClose, onAdd, event }) {
                     setSelectedRoom(null);
                   }
                 }}
-                className="text-sm text-primary-600 hover:text-primary-700"
               >
                 {useManualLocation ? 'Selectionner une salle' : 'Saisir manuellement'}
-              </button>
-            </div>
+              </Button>
+            </Flex>
 
             {!useManualLocation ? (
-              <>
-                {/* Selection de salle */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Salle {!formData.roomId && '*'}
-                  </label>
+              <Stack gap={4}>
+                <FormField label={`Salle ${!formData.roomId ? '*' : ''}`}>
                   {loadingRooms ? (
-                    <div className="flex items-center gap-2 py-3 border-b border-gray-100">
+                    <Inline gap={2} className="py-3">
                       <LoadingSpinner size="sm" />
-                      <span className="text-sm text-gray-600">Chargement des salles...</span>
-                    </div>
+                      <Description>Chargement des salles...</Description>
+                    </Inline>
                   ) : rooms.length === 0 ? (
-                    <div className="py-4 border-b border-gray-100">
-                      <div className="flex items-start gap-3">
+                    <Card bordered className="p-4">
+                      <Inline gap={3} align="start">
                         <AlertCircle size={14} strokeWidth={1.5} className="text-amber-600 flex-shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-sm font-medium text-amber-800">Aucune salle disponible</p>
-                          <p className="text-xs text-amber-700 mt-1">
+                        <Stack gap={2}>
+                          <Title className="text-amber-800">Aucune salle disponible</Title>
+                          <Description className="text-amber-700">
                             Creez des salles dans le module "Reservation Salles" ou utilisez la saisie manuelle ci-dessus.
-                          </p>
-                          <button
-                            type="button"
+                          </Description>
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={() => {
                               setUseManualLocation(true);
                               setFormData({ ...formData, roomId: '' });
                             }}
-                            className="mt-2 text-sm text-primary-600 hover:text-primary-700"
                           >
                             Saisir un lieu manuellement
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+                          </Button>
+                        </Stack>
+                      </Inline>
+                    </Card>
                   ) : (
-                    <select
+                    <Select
+                      fullWidth
                       value={formData.roomId}
                       onChange={(e) => setFormData({ ...formData, roomId: e.target.value })}
-                      className="input w-full"
                       required={!useManualLocation}
                     >
                       <option value="">Selectionner une salle</option>
@@ -1296,160 +1130,151 @@ function AddEventModal({ onClose, onAdd, event }) {
                           ))}
                         </optgroup>
                       ))}
-                    </select>
+                    </Select>
                   )}
-                </div>
+                </FormField>
 
-                {/* Statut de disponibilite */}
                 {formData.roomId && formData.date && formData.startTime && formData.endTime && (
-                  <div className="py-3 border-b border-gray-100">
+                  <Card bordered className="p-3">
                     {checkingAvailability ? (
-                      <div className="flex items-center gap-2">
-                        <LoadingSpinner size="sm" className="text-gray-600" />
-                        <span className="text-sm text-gray-600">Verification de la disponibilite...</span>
-                      </div>
+                      <Inline gap={2}>
+                        <LoadingSpinner size="sm" />
+                        <Description>Verification de la disponibilite...</Description>
+                      </Inline>
                     ) : availabilityStatus?.available ? (
-                      <div className="flex items-center gap-2">
+                      <Inline gap={2}>
                         <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
-                        <span className="text-sm text-emerald-600 font-medium">Salle disponible pour ce creneau</span>
-                      </div>
+                        <Text variant="value" color="success">Salle disponible pour ce creneau</Text>
+                      </Inline>
                     ) : (
-                      <div>
-                        <div className="flex items-center gap-2">
+                      <Stack gap={2}>
+                        <Inline gap={2}>
                           <XCircle size={14} strokeWidth={1.5} className="text-red-600" />
-                          <span className="text-sm text-red-600 font-medium">Salle non disponible</span>
-                        </div>
+                          <Text variant="value" color="error">Salle non disponible</Text>
+                        </Inline>
                         {availabilityStatus?.reason && (
-                          <p className="text-xs text-red-600 mt-1">{availabilityStatus.reason}</p>
+                          <Text variant="body" color="error">{availabilityStatus.reason}</Text>
                         )}
                         {availabilityStatus?.conflicts?.length > 0 && (
-                          <div className="mt-2 space-y-1">
-                            <p className="text-xs text-red-600 font-medium">Conflits :</p>
+                          <Stack gap={1}>
+                            <Text variant="body" color="error" className="font-medium">Conflits :</Text>
                             {availabilityStatus.conflicts.map((c, idx) => (
-                              <p key={idx} className="text-xs text-red-600">
+                              <Text key={idx} variant="body" color="error">
                                 - {c.title} ({c.startTime} - {c.endTime})
-                              </p>
+                              </Text>
                             ))}
-                          </div>
+                          </Stack>
                         )}
-                      </div>
+                      </Stack>
                     )}
-                  </div>
+                  </Card>
                 )}
 
-                {/* Details de la salle selectionnee */}
                 {selectedRoom && (
-                  <div className="py-4 border-b border-gray-100 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-primary-500/10 rounded-lg flex items-center justify-center">
+                  <Card bordered className="p-4">
+                    <Stack gap={3}>
+                      <Inline gap={3}>
+                        <Center className="w-8 h-8 bg-primary-500/10 rounded-lg">
                           <Home size={14} strokeWidth={1.5} className="text-primary-600" />
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-900">{selectedRoom.name}</p>
-                          <p className="text-sm text-gray-500">
+                        </Center>
+                        <Stack gap={0}>
+                          <Title>{selectedRoom.name}</Title>
+                          <Description>
                             {selectedRoom.building} - {selectedRoom.floor || 'RDC'} - {selectedRoom.capacity} places
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                          </Description>
+                        </Stack>
+                      </Inline>
 
-                    {/* Equipements de la salle */}
-                    {selectedRoom.inventoryEquipment && selectedRoom.inventoryEquipment.length > 0 && (
-                      <div>
-                        <p className="text-xs font-medium text-gray-500 mb-2">Equipements disponibles :</p>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedRoom.inventoryEquipment.map((eq, idx) => {
-                            const categoryConfig = INVENTORY_CATEGORY_CONFIG[eq.category] || INVENTORY_CATEGORY_CONFIG.other;
-                            const statusConfig = INVENTORY_STATUS_CONFIG[eq.status] || INVENTORY_STATUS_CONFIG.operational;
-                            const CategoryIcon = categoryConfig.icon;
-                            const isOperational = ['operational', 'in_use'].includes(eq.status);
+                      {selectedRoom.inventoryEquipment && selectedRoom.inventoryEquipment.length > 0 && (
+                        <Stack gap={2}>
+                          <Text variant="body" className="font-medium">Equipements disponibles :</Text>
+                          <Flex wrap gap={2}>
+                            {selectedRoom.inventoryEquipment.map((eq, idx) => {
+                              const categoryConfig = INVENTORY_CATEGORY_CONFIG[eq.category] || INVENTORY_CATEGORY_CONFIG.other;
+                              const statusConfig = INVENTORY_STATUS_CONFIG[eq.status] || INVENTORY_STATUS_CONFIG.operational;
+                              const CategoryIcon = categoryConfig.icon;
+                              const isOperational = ['operational', 'in_use'].includes(eq.status);
 
-                            return (
-                              <div
-                                key={eq.inventoryId || idx}
-                                className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs ${
-                                  isOperational
-                                    ? `bg-${categoryConfig.color}-500/10 text-${categoryConfig.color}-600`
-                                    : 'bg-amber-500/10 text-amber-600'
-                                }`}
-                              >
-                                <CategoryIcon size={14} strokeWidth={1.5} />
-                                <span>{eq.name}</span>
-                                {!isOperational && (
-                                  <span className="text-[10px] px-1 py-0.5 bg-amber-500/20 rounded">
-                                    {statusConfig.label}
-                                  </span>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
+                              return (
+                                <Badge
+                                  key={eq.inventoryId || idx}
+                                  variant={isOperational ? 'info' : 'warning'}
+                                  size="sm"
+                                >
+                                  <Inline gap={1}>
+                                    <CategoryIcon size={12} strokeWidth={1.5} />
+                                    <span>{eq.name}</span>
+                                    {!isOperational && (
+                                      <Small className="text-[10px]">({statusConfig.label})</Small>
+                                    )}
+                                  </Inline>
+                                </Badge>
+                              );
+                            })}
+                          </Flex>
+                        </Stack>
+                      )}
 
-                    {/* Equipements legacy */}
-                    {(!selectedRoom.inventoryEquipment || selectedRoom.inventoryEquipment.length === 0) &&
-                      selectedRoom.equipment && selectedRoom.equipment.length > 0 && (
-                      <div>
-                        <p className="text-xs font-medium text-gray-500 mb-2">Equipements :</p>
-                        <div className="flex flex-wrap gap-1">
-                          {selectedRoom.equipment.map((eq, idx) => (
-                            <span key={idx} className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-lg text-xs">
-                              {eq}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                      {(!selectedRoom.inventoryEquipment || selectedRoom.inventoryEquipment.length === 0) &&
+                        selectedRoom.equipment && selectedRoom.equipment.length > 0 && (
+                        <Stack gap={2}>
+                          <Text variant="body" className="font-medium">Equipements :</Text>
+                          <Flex wrap gap={1}>
+                            {selectedRoom.equipment.map((eq, idx) => (
+                              <Badge key={idx} variant="default" size="sm">{eq}</Badge>
+                            ))}
+                          </Flex>
+                        </Stack>
+                      )}
+                    </Stack>
+                  </Card>
                 )}
-              </>
+              </Stack>
             ) : (
-              /* Saisie manuelle du lieu */
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Lieu *</label>
-                <input
+              <FormField label="Lieu" required>
+                <Input
                   type="text"
                   required={useManualLocation}
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                   placeholder="Ex: Auditorium externe, Salle partenaire..."
-                  className="input w-full"
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <Caption className="mt-1">
                   Pour un lieu externe au campus, aucune reservation de salle ne sera creee.
-                </p>
-              </div>
+                </Caption>
+              </FormField>
             )}
-          </div>
+          </Stack>
+
+          <Divider />
 
           {/* Audience ciblee */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
+          <Stack gap={4}>
+            <Inline gap={2}>
               <Target size={14} strokeWidth={1.5} className="text-primary-600" />
-              Audience ciblee
-            </h3>
+              <Title>Audience ciblee</Title>
+            </Inline>
             <AudienceSelector
               audience={formData.audience}
               promotions={promotions}
               onChange={(audience) => setFormData({ ...formData, audience })}
             />
-          </div>
+          </Stack>
+
+          <Divider />
 
           {/* Parametres d'inscription */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
+          <Stack gap={4}>
+            <Inline gap={2}>
               <UserPlus size={14} strokeWidth={1.5} className="text-primary-600" />
-              Parametres d'inscription
-            </h3>
+              <Title>Parametres d'inscription</Title>
+            </Inline>
 
-            {/* Toggle inscription requise */}
-            <div className="flex items-center justify-between py-4 border-b border-gray-100">
-              <div>
-                <p className="font-medium text-gray-900 text-sm">Inscription requise</p>
-                <p className="text-xs text-gray-500">Les participants doivent s'inscrire pour participer</p>
-              </div>
+            <Flex justify="between" align="center" className="py-2">
+              <Stack gap={0}>
+                <Title>Inscription requise</Title>
+                <Description>Les participants doivent s'inscrire pour participer</Description>
+              </Stack>
               <button
                 type="button"
                 onClick={() => setFormData({
@@ -1469,18 +1294,13 @@ function AddEventModal({ onClose, onAdd, event }) {
                   }`}
                 />
               </button>
-            </div>
+            </Flex>
 
-            {/* Options supplementaires si inscription requise */}
             {formData.registrationSettings.registrationRequired && (
-              <div className="space-y-3 pl-4 border-l-2 border-gray-200">
-                {/* Nombre max d'inscriptions */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Limite d'inscriptions
-                    </label>
-                    <input
+              <Stack gap={3} className="pl-4 border-l-2 border-gray-200">
+                <ContentGrid columns={2}>
+                  <FormField label="Limite d'inscriptions">
+                    <Input
                       type="number"
                       min="0"
                       value={formData.registrationSettings.maxRegistrations || ''}
@@ -1492,14 +1312,10 @@ function AddEventModal({ onClose, onAdd, event }) {
                         },
                       })}
                       placeholder="0 = illimite"
-                      className="input w-full text-sm"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Date limite d'inscription
-                    </label>
-                    <input
+                  </FormField>
+                  <FormField label="Date limite d'inscription">
+                    <Input
                       type="date"
                       value={formData.registrationSettings.registrationDeadline || ''}
                       onChange={(e) => setFormData({
@@ -1509,95 +1325,68 @@ function AddEventModal({ onClose, onAdd, event }) {
                           registrationDeadline: e.target.value,
                         },
                       })}
-                      className="input w-full text-sm"
                     />
-                  </div>
-                </div>
+                  </FormField>
+                </ContentGrid>
 
-                {/* Options toggles */}
-                <div className="space-y-2">
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formData.registrationSettings.requiresApproval}
-                      onChange={(e) => setFormData({
-                        ...formData,
-                        registrationSettings: {
-                          ...formData.registrationSettings,
-                          requiresApproval: e.target.checked,
-                        },
-                      })}
-                      className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <div>
-                      <span className="text-sm font-medium text-gray-700">Approbation requise</span>
-                      <p className="text-xs text-gray-500">Les inscriptions doivent etre validees par un admin</p>
-                    </div>
-                  </label>
+                <Stack gap={2}>
+                  <Checkbox
+                    label={
+                      <Stack gap={0}>
+                        <Strong>Approbation requise</Strong>
+                        <Description>Les inscriptions doivent etre validees par un admin</Description>
+                      </Stack>
+                    }
+                    checked={formData.registrationSettings.requiresApproval}
+                    onChange={(e) => setFormData({
+                      ...formData,
+                      registrationSettings: {
+                        ...formData.registrationSettings,
+                        requiresApproval: e.target.checked,
+                      },
+                    })}
+                  />
 
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formData.registrationSettings.confirmationRequired}
-                      onChange={(e) => setFormData({
-                        ...formData,
-                        registrationSettings: {
-                          ...formData.registrationSettings,
-                          confirmationRequired: e.target.checked,
-                        },
-                      })}
-                      className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <div>
-                      <span className="text-sm font-medium text-gray-700">Confirmation requise</span>
-                      <p className="text-xs text-gray-500">Les inscrits doivent confirmer leur presence</p>
-                    </div>
-                  </label>
+                  <Checkbox
+                    label={
+                      <Stack gap={0}>
+                        <Strong>Confirmation requise</Strong>
+                        <Description>Les inscrits doivent confirmer leur presence</Description>
+                      </Stack>
+                    }
+                    checked={formData.registrationSettings.confirmationRequired}
+                    onChange={(e) => setFormData({
+                      ...formData,
+                      registrationSettings: {
+                        ...formData.registrationSettings,
+                        confirmationRequired: e.target.checked,
+                      },
+                    })}
+                  />
 
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formData.registrationSettings.allowWaitlist}
-                      onChange={(e) => setFormData({
-                        ...formData,
-                        registrationSettings: {
-                          ...formData.registrationSettings,
-                          allowWaitlist: e.target.checked,
-                        },
-                      })}
-                      className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
-                    />
-                    <div>
-                      <span className="text-sm font-medium text-gray-700">Liste d'attente</span>
-                      <p className="text-xs text-gray-500">Permettre les inscriptions en liste d'attente si complet</p>
-                    </div>
-                  </label>
-                </div>
-              </div>
+                  <Checkbox
+                    label={
+                      <Stack gap={0}>
+                        <Strong>Liste d'attente</Strong>
+                        <Description>Permettre les inscriptions en liste d'attente si complet</Description>
+                      </Stack>
+                    }
+                    checked={formData.registrationSettings.allowWaitlist}
+                    onChange={(e) => setFormData({
+                      ...formData,
+                      registrationSettings: {
+                        ...formData.registrationSettings,
+                        allowWaitlist: e.target.checked,
+                      },
+                    })}
+                  />
+                </Stack>
+              </Stack>
             )}
-          </div>
-
-          {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-gray-100">
-            <button
-              type="submit"
-              disabled={submitting || (formData.roomId && !availabilityStatus?.available)}
-              className="text-sm text-primary-600 hover:text-primary-700 flex-1 flex items-center justify-center gap-2 py-2 border border-gray-100 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {submitting && <LoadingSpinner size="sm" />}
-              {isEditing ? 'Enregistrer les modifications' : 'Creer l\'evenement'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-500 hover:text-gray-700 px-6 py-2"
-            >
-              Annuler
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          </Stack>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
@@ -1614,7 +1403,7 @@ export default function Events() {
 
   const { consumeParams, hasPendingParams } = useNavigationStore();
 
-  const [view, setView] = useState('grid'); // 'grid' | 'calendar' | 'list'
+  const [view, setView] = useState('grid');
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
@@ -1622,25 +1411,28 @@ export default function Events() {
   const [filterType, setFilterType] = useState('all');
   const [currentDate, setCurrentDate] = useState(new Date());
 
-  // TODO: API Migration - Fetch events from backend on component mount
-  // This replaces the old mock data initialization pattern
   useEffect(() => {
     fetchEvents();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Handle navigation from other modules (e.g., Rooms module)
-  useEffect(() => {
+  const pendingEventId = useMemo(() => {
     if (hasPendingParams('events') && events.length > 0) {
       const params = consumeParams();
-      if (params.selectedEventId) {
-        // Find and select the event
-        const event = events.find(e => e._id === params.selectedEventId || e.id === params.selectedEventId);
-        if (event) {
-          setSelectedEvent(event);
-        }
+      return params.selectedEventId || null;
+    }
+    return null;
+  }, [events, hasPendingParams, consumeParams]);
+
+  useEffect(() => {
+    if (pendingEventId) {
+      const event = events.find(e => e._id === pendingEventId || e.id === pendingEventId);
+      if (event) {
+        setSelectedEvent(event);
       }
     }
-  }, [events, hasPendingParams, consumeParams]);
+  }, [pendingEventId, events]);
 
   const filteredEvents = events.filter(e => {
     const matchesSearch = searchQuery === '' ||
@@ -1671,36 +1463,83 @@ export default function Events() {
   // Loading state
   if (loading.events && events.length === 0) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-gray-500">Chargement des evenements...</p>
-        </div>
-      </div>
+      <Page>
+        <LoadingState message="Chargement des evenements..." />
+      </Page>
     );
   }
 
   // Error state
   if (errors.events) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <AlertCircle className="h-6 w-6 text-red-500 mx-auto mb-4" strokeWidth={1.5} />
-          <p className="text-gray-900 font-medium mb-2">Erreur de chargement</p>
-          <p className="text-gray-500 text-sm mb-4">{errors.events}</p>
-          <button
-            onClick={() => fetchEvents()}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            Reessayer
-          </button>
-        </div>
-      </div>
+      <Page>
+        <EmptyState
+          icon={AlertCircle}
+          title="Erreur de chargement"
+          description={errors.events}
+          action={() => fetchEvents()}
+          actionLabel="Reessayer"
+        />
+      </Page>
     );
   }
 
+  const tableColumns = [
+    {
+      key: 'name',
+      label: 'Evenement',
+      render: (_, row) => <Text variant="value">{row.name || row.title}</Text>,
+    },
+    {
+      key: 'type',
+      label: 'Type',
+      render: (type) => {
+        const typeConfig = getEventTypeConfig(type);
+        return <Badge variant={typeConfig.color === 'green' ? 'success' : typeConfig.color === 'orange' ? 'warning' : 'info'}>{typeConfig.label}</Badge>;
+      },
+    },
+    {
+      key: 'startDate',
+      label: 'Date',
+      muted: true,
+      render: (date) => new Date(date).toLocaleDateString('fr-FR'),
+    },
+    {
+      key: 'location',
+      label: 'Lieu',
+      muted: true,
+      render: (_, row) => row.location || row.venue || row.roomName || '-',
+    },
+    {
+      key: 'attendees',
+      label: 'Participants',
+      align: 'center',
+      muted: true,
+      render: (attendees) => attendees || 0,
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      align: 'right',
+      render: (_, row) => (
+        <IconButton icon={Eye} onClick={() => setSelectedEvent(row)} />
+      ),
+    },
+  ];
+
   return (
-    <div className="space-y-6">
+    <Page>
+      {/* Page Header */}
+      <PageHeader
+        title="Evenements"
+        subtitle="Gestion des evenements campus"
+        actions={
+          <Button variant="primary" icon={Plus} onClick={() => setShowAddModal(true)}>
+            Nouvel evenement
+          </Button>
+        }
+      />
+
       {/* Stats */}
       <StatsGrid columns={3}>
         <StatCard
@@ -1716,7 +1555,7 @@ export default function Events() {
           color="emerald"
         />
         <StatCard
-          icon={Calendar}
+          icon={CalendarIcon}
           label="Ce mois-ci"
           value={stats.thisMonth}
           color="purple"
@@ -1729,35 +1568,28 @@ export default function Events() {
         onSearchChange={setSearchQuery}
         searchPlaceholder="Rechercher un evenement..."
         actions={
-          <>
-            <div className="flex items-center gap-1">
-              <button
+          <Inline gap={2}>
+            <Inline gap={1}>
+              <IconButton
+                icon={Grid3X3}
+                variant={view === 'grid' ? 'primary' : 'ghost'}
                 onClick={() => setView('grid')}
-                className={`p-2 transition-colors ${view === 'grid' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
-              >
-                <Grid3X3 size={14} strokeWidth={1.5} />
-              </button>
-              <button
+              />
+              <IconButton
+                icon={CalendarDays}
+                variant={view === 'calendar' ? 'primary' : 'ghost'}
                 onClick={() => setView('calendar')}
-                className={`p-2 transition-colors ${view === 'calendar' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
-              >
-                <CalendarDays size={14} strokeWidth={1.5} />
-              </button>
-              <button
+              />
+              <IconButton
+                icon={List}
+                variant={view === 'list' ? 'primary' : 'ghost'}
                 onClick={() => setView('list')}
-                className={`p-2 transition-colors ${view === 'list' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
-              >
-                <List size={14} strokeWidth={1.5} />
-              </button>
-            </div>
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-            >
-              <Plus size={14} strokeWidth={1.5} />
+              />
+            </Inline>
+            <Button variant="primary" icon={Plus} onClick={() => setShowAddModal(true)}>
               Nouvel evenement
-            </button>
-          </>
+            </Button>
+          </Inline>
         }
       >
         <FilterSelect
@@ -1777,78 +1609,41 @@ export default function Events() {
           onEventClick={setSelectedEvent}
         />
       ) : view === 'grid' ? (
-        <div className="space-y-6">
+        <Stack gap={6}>
           {upcomingEvents.length > 0 && (
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">A venir</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Stack gap={4}>
+              <Heading level={3}>A venir</Heading>
+              <Grid columns={3} gap={6}>
                 {upcomingEvents.map(event => (
-                  <EventCard key={event.id} event={event} onClick={setSelectedEvent} />
+                  <EventCard key={event._id || event.id} event={event} onClick={setSelectedEvent} />
                 ))}
-              </div>
-            </div>
+              </Grid>
+            </Stack>
           )}
           {pastEvents.length > 0 && (
-            <div>
-              <h3 className="text-lg font-semibold text-gray-500 mb-4">Passes</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Stack gap={4}>
+              <Heading level={3} className="text-gray-500">Passes</Heading>
+              <Grid columns={3} gap={6}>
                 {pastEvents.map(event => (
-                  <EventCard key={event.id} event={event} onClick={setSelectedEvent} />
+                  <EventCard key={event._id || event.id} event={event} onClick={setSelectedEvent} />
                 ))}
-              </div>
-            </div>
+              </Grid>
+            </Stack>
           )}
-        </div>
+        </Stack>
       ) : (
-        <div className="border border-gray-100 rounded-lg overflow-hidden">
-          <table className="w-full">
-            <thead className="border-b border-gray-100">
-              <tr>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Evenement</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Type</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Date</th>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Lieu</th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-600">Participants</th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-600">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredEvents.map(event => {
-                const type = EVENT_TYPES.find(t => t.id === event.type);
-                return (
-                  <tr key={event._id || event.id} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
-                    <td className="py-3 px-4">
-                      <span className="font-medium text-gray-900">{event.name || event.title}</span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${type?.lightColor} ${type?.textColor}`}>
-                        {type?.label}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-gray-600">
-                      {new Date(event.startDate || event.date).toLocaleDateString('fr-FR')}
-                    </td>
-                    <td className="py-3 px-4 text-gray-600">{event.location || event.venue || event.roomName || '-'}</td>
-                    <td className="py-3 px-4 text-center text-gray-600">{event.attendees || 0}</td>
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        onClick={() => setSelectedEvent(event)}
-                        className="text-sm text-primary-600 hover:text-primary-700"
-                      >
-                        <Eye size={14} strokeWidth={1.5} />
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={tableColumns}
+          data={filteredEvents}
+          onRowClick={setSelectedEvent}
+          emptyMessage="Aucun evenement trouve"
+          emptyIcon={CalendarIcon}
+        />
       )}
 
       {filteredEvents.length === 0 && (
         <EmptyState
-          icon={Calendar}
+          icon={CalendarIcon}
           title="Aucun evenement trouve"
           description="Creez votre premier evenement pour animer votre campus."
           action={() => setShowAddModal(true)}
@@ -1872,7 +1667,6 @@ export default function Events() {
           }}
           onRefresh={async () => {
             await fetchEvents();
-            // Recuperer l'evenement mis a jour directement depuis l'API
             try {
               const eventId = selectedEvent._id || selectedEvent.id;
               const updatedEvent = await apiService.get(`/events/${eventId}`);
@@ -1904,6 +1698,6 @@ export default function Events() {
           }}
         />
       )}
-    </div>
+    </Page>
   );
 }

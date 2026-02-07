@@ -1,34 +1,64 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import {
-  Search, Filter, Download, Eye, FileText, File, Image, Calendar,
-  User, Users, Building, Tag, ChevronDown, ChevronRight, RefreshCw,
-  FolderOpen, Clock, HardDrive, AlertCircle, X, CheckCircle,
-  FileSignature, GraduationCap, CreditCard, ClipboardList
+  Download, Eye, FileText, File, Calendar,
+  User, Users, RefreshCw,
+  FolderOpen, Clock, HardDrive, AlertCircle, CheckCircle,
+  FileSignature, GraduationCap, CreditCard, ClipboardList, Filter, X
 } from 'lucide-react';
-import { LoadingSpinner } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  FilterBar,
+  FilterSelect,
+  ActiveFilters,
+  DataList,
+  Modal,
+  Stack,
+  Flex,
+  Inline,
+  ContentGrid,
+  StatsGrid,
+  StatCard,
+  LabelValue,
+  Button,
+  IconButton,
+  Toast,
+  useToast,
+  EmptyState,
+  LoadingSpinner,
+  Badge,
+  Center,
+  FormField,
+  Input,
+  Description,
+  Caption,
+  Small,
+  Text,
+  Strong
+} from '../components/ui';
 import apiService from '../services/apiService';
 
 // Document type icons and colors
 const documentTypeConfig = {
   contract: { icon: FileSignature, color: 'text-purple-600', bg: 'bg-purple-500/10', label: 'Contrat' },
   template: { icon: FileText, color: 'text-primary-600', bg: 'bg-primary-500/10', label: 'Template' },
-  identity: { icon: User, color: 'text-green-600', bg: 'bg-green-500/10', label: 'Identité' },
-  diploma: { icon: GraduationCap, color: 'text-yellow-600', bg: 'bg-yellow-500/10', label: 'Diplôme' },
-  transcript: { icon: ClipboardList, color: 'text-indigo-600', bg: 'bg-indigo-500/10', label: 'Relevé' },
+  identity: { icon: User, color: 'text-green-600', bg: 'bg-green-500/10', label: 'Identite' },
+  diploma: { icon: GraduationCap, color: 'text-yellow-600', bg: 'bg-yellow-500/10', label: 'Diplome' },
+  transcript: { icon: ClipboardList, color: 'text-indigo-600', bg: 'bg-indigo-500/10', label: 'Releve' },
   invoice: { icon: CreditCard, color: 'text-red-600', bg: 'bg-red-500/10', label: 'Facture' },
-  receipt: { icon: CreditCard, color: 'text-emerald-600', bg: 'bg-emerald-500/10', label: 'Reçu' },
-  attendance: { icon: Calendar, color: 'text-cyan-600', bg: 'bg-cyan-500/10', label: 'Présence' },
+  receipt: { icon: CreditCard, color: 'text-emerald-600', bg: 'bg-emerald-500/10', label: 'Recu' },
+  attendance: { icon: Calendar, color: 'text-cyan-600', bg: 'bg-cyan-500/10', label: 'Presence' },
   report: { icon: FileText, color: 'text-orange-600', bg: 'bg-orange-500/10', label: 'Rapport' },
   other: { icon: File, color: 'text-gray-600', bg: 'bg-gray-500/10', label: 'Autre' },
 };
 
 // Status configuration
 const statusConfig = {
-  pending: { color: 'text-yellow-600', bg: 'bg-yellow-500/10', label: 'En attente' },
-  signed: { color: 'text-purple-600', bg: 'bg-purple-500/10', label: 'Signé' },
-  completed: { color: 'text-green-600', bg: 'bg-green-500/10', label: 'Complété' },
-  archived: { color: 'text-gray-600', bg: 'bg-gray-500/10', label: 'Archivé' },
-  deleted: { color: 'text-red-600', bg: 'bg-red-500/10', label: 'Supprimé' },
+  pending: { color: 'text-yellow-600', bg: 'bg-yellow-500/10', label: 'En attente', variant: 'warning' },
+  signed: { color: 'text-purple-600', bg: 'bg-purple-500/10', label: 'Signe', variant: 'purple' },
+  completed: { color: 'text-green-600', bg: 'bg-green-500/10', label: 'Complete', variant: 'success' },
+  archived: { color: 'text-gray-600', bg: 'bg-gray-500/10', label: 'Archive', variant: 'default' },
+  deleted: { color: 'text-red-600', bg: 'bg-red-500/10', label: 'Supprime', variant: 'error' },
 };
 
 export default function FileExplorer() {
@@ -58,15 +88,9 @@ export default function FileExplorer() {
   const [viewUrl, setViewUrl] = useState(null);
   const [syncing, setSyncing] = useState(false);
   const [showSyncConfirm, setShowSyncConfirm] = useState(false);
-  const [notification, setNotification] = useState(null); // { type: 'success'|'error'|'info', message, details }
 
-  // Auto-dismiss notification after 5 seconds
-  useEffect(() => {
-    if (notification) {
-      const timer = setTimeout(() => setNotification(null), 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [notification]);
+  // Toast notifications
+  const { toast, showToast, hideToast, toastProps } = useToast();
 
   // Fetch filters on mount
   useEffect(() => {
@@ -138,25 +162,17 @@ export default function FileExplorer() {
       const result = await apiService.post('/documents/explorer/sync');
 
       if (result.success) {
-        let details = `${result.syncedCount} documents synchronisés, ${result.skippedCount} déjà présents`;
+        let details = `${result.syncedCount} documents synchronises, ${result.skippedCount} deja presents`;
         if (result.docusealPending > 0) {
           details += `. ${result.docusealPending} contrats DocuSeal en attente de signature`;
         }
-        setNotification({
-          type: 'success',
-          message: 'Synchronisation terminée',
-          details
-        });
+        showToast(`Synchronisation terminee - ${details}`, 'success');
         fetchDocuments();
         fetchStats();
       }
     } catch (err) {
       console.error('Error syncing documents:', err);
-      setNotification({
-        type: 'error',
-        message: 'Erreur lors de la synchronisation',
-        details: err.message
-      });
+      showToast(`Erreur lors de la synchronisation: ${err.message}`, 'error');
     } finally {
       setSyncing(false);
     }
@@ -171,11 +187,7 @@ export default function FileExplorer() {
       }
     } catch (err) {
       console.error('Error getting view URL:', err);
-      setNotification({
-        type: 'error',
-        message: 'Erreur lors de la récupération du document',
-        details: err.message
-      });
+      showToast(`Erreur lors de la recuperation du document: ${err.message}`, 'error');
     }
   };
 
@@ -183,7 +195,6 @@ export default function FileExplorer() {
     try {
       const result = await apiService.get(`/documents/explorer/${doc._id}/url?download=true`);
       if (result.success) {
-        // Create temporary link and click it
         const link = document.createElement('a');
         link.href = result.url;
         link.download = result.filename || doc.originalFilename;
@@ -193,11 +204,7 @@ export default function FileExplorer() {
       }
     } catch (err) {
       console.error('Error downloading document:', err);
-      setNotification({
-        type: 'error',
-        message: 'Erreur lors du téléchargement',
-        details: err.message
-      });
+      showToast(`Erreur lors du telechargement: ${err.message}`, 'error');
     }
   };
 
@@ -238,514 +245,445 @@ export default function FileExplorer() {
 
   const hasActiveFilters = searchQuery || selectedType || selectedPromotion || selectedStatus || dateFrom || dateTo || selectedTags.length > 0;
 
+  // Build active filters array for ActiveFilters component
+  const activeFiltersList = [];
+  if (searchQuery) {
+    activeFiltersList.push({ key: 'search', label: 'Recherche', value: `"${searchQuery}"` });
+  }
+  if (selectedType) {
+    activeFiltersList.push({ key: 'type', label: 'Type', value: documentTypeConfig[selectedType]?.label });
+  }
+  if (selectedPromotion) {
+    const promo = filters?.promotions?.find(p => p._id === selectedPromotion);
+    activeFiltersList.push({ key: 'promotion', label: 'Promotion', value: promo?.name });
+  }
+  if (selectedStatus) {
+    activeFiltersList.push({ key: 'status', label: 'Statut', value: statusConfig[selectedStatus]?.label });
+  }
+
+  const handleRemoveFilter = (filter) => {
+    switch (filter.key) {
+      case 'search': setSearchQuery(''); break;
+      case 'type': setSelectedType(''); break;
+      case 'promotion': setSelectedPromotion(''); break;
+      case 'status': setSelectedStatus(''); break;
+    }
+    setPage(1);
+  };
+
+  // Build document type options
+  const typeOptions = Object.entries(documentTypeConfig).map(([key, config]) => ({
+    value: key,
+    label: config.label
+  }));
+
+  // Build promotion options
+  const promotionOptions = (filters?.promotions || []).map((promo) => ({
+    value: promo._id,
+    label: promo.name || `${promo.programName} ${promo.startYear}`
+  }));
+
+  // Build status options
+  const statusOptions = Object.entries(statusConfig).map(([key, config]) => ({
+    value: key,
+    label: config.label
+  }));
+
+  // Render document item for DataList
+  const renderDocumentItem = (doc) => {
+    const typeConfig = documentTypeConfig[doc.documentType] || documentTypeConfig.other;
+    const status = statusConfig[doc.status] || statusConfig.completed;
+
+    return (
+      <Flex key={doc._id} justify="between" align="center" className="px-4 py-3 hover:bg-gray-50 transition-colors">
+        <Flex gap={4} className="flex-1 min-w-0">
+          {/* Document Info */}
+          <Inline gap={3} className="flex-1 min-w-0">
+            {getDocumentIcon(doc)}
+            <Stack gap={0} className="min-w-0">
+              <Text variant="value" className="truncate">{doc.originalFilename || doc.filename}</Text>
+              <Small muted className="truncate">{doc.minioKey}</Small>
+            </Stack>
+          </Inline>
+
+          {/* Type & Status */}
+          <Inline gap={2} className="hidden md:flex">
+            <Badge variant={typeConfig.color.includes('purple') ? 'purple' : typeConfig.color.includes('green') ? 'success' : typeConfig.color.includes('red') ? 'error' : 'default'}>
+              {typeConfig.label}
+            </Badge>
+            <Badge variant={status.variant}>
+              {status.label}
+            </Badge>
+          </Inline>
+
+          {/* Association */}
+          <Stack gap={0} className="hidden lg:flex w-32">
+            {doc.associations?.studentName && (
+              <Inline gap={1}>
+                <User size={12} strokeWidth={1.5} className="text-gray-400" />
+                <Text variant="body" className="truncate">{doc.associations.studentName}</Text>
+              </Inline>
+            )}
+            {doc.associations?.candidateName && (
+              <Inline gap={1}>
+                <User size={12} strokeWidth={1.5} className="text-gray-400" />
+                <Text variant="body" className="truncate">{doc.associations.candidateName}</Text>
+              </Inline>
+            )}
+            {doc.associations?.promotionName && (
+              <Inline gap={1}>
+                <Users size={12} strokeWidth={1.5} className="text-gray-400" />
+                <Small muted className="truncate">{doc.associations.promotionName}</Small>
+              </Inline>
+            )}
+            {!doc.associations?.studentName && !doc.associations?.candidateName && (
+              <Text variant="body" muted>-</Text>
+            )}
+          </Stack>
+
+          {/* Date */}
+          <Inline gap={1} className="hidden md:flex w-36">
+            <Clock size={12} strokeWidth={1.5} className="text-gray-400" />
+            <Text variant="body" muted>{formatDate(doc.signedAt || doc.uploadedAt || doc.createdAt)}</Text>
+          </Inline>
+
+          {/* Size */}
+          <Text variant="body" muted className="hidden sm:block w-20 text-right">
+            {formatFileSize(doc.fileSize)}
+          </Text>
+        </Flex>
+
+        {/* Actions */}
+        <Inline gap={1}>
+          <IconButton
+            icon={Eye}
+            variant="primary"
+            onClick={() => handleViewDocument(doc)}
+            title="Voir"
+          />
+          <IconButton
+            icon={Download}
+            variant="primary"
+            onClick={() => handleDownloadDocument(doc)}
+            title="Telecharger"
+          />
+        </Inline>
+      </Flex>
+    );
+  };
+
   return (
-    <div className="p-6 space-y-6">
+    <Page>
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Explorateur de Documents</h1>
-          <p className="text-gray-600">Recherchez et consultez tous les documents stockés</p>
-        </div>
-        <button
-          onClick={() => setShowSyncConfirm(true)}
-          disabled={syncing}
-          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-        >
-          <RefreshCw size={14} strokeWidth={1.5} className={syncing ? 'animate-spin' : ''} />
-          {syncing ? 'Synchronisation...' : 'Synchroniser'}
-        </button>
-      </div>
+      <PageHeader
+        title="Explorateur de Documents"
+        subtitle="Recherchez et consultez tous les documents stockes"
+        actions={
+          <Button
+            variant="ghost"
+            icon={RefreshCw}
+            loading={syncing}
+            onClick={() => setShowSyncConfirm(true)}
+          >
+            {syncing ? 'Synchronisation...' : 'Synchroniser'}
+          </Button>
+        }
+      />
 
       {/* Stats Cards */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="py-4 border-b border-gray-100">
-            <div className="flex items-center gap-3">
-              <FolderOpen size={14} strokeWidth={1.5} className="text-primary-600" />
-              <div>
-                <p className="text-2xl font-bold text-gray-900">{stats.totalDocuments}</p>
-                <p className="text-sm text-gray-500">Documents</p>
-              </div>
-            </div>
-          </div>
-          <div className="py-4 border-b border-gray-100">
-            <div className="flex items-center gap-3">
-              <FileSignature size={14} strokeWidth={1.5} className="text-purple-600" />
-              <div>
-                <p className="text-2xl font-bold text-gray-900">{stats.typeBreakdown?.contract || 0}</p>
-                <p className="text-sm text-gray-500">Contrats signes</p>
-              </div>
-            </div>
-          </div>
-          <div className="py-4 border-b border-gray-100">
-            <div className="flex items-center gap-3">
-              <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
-              <div>
-                <p className="text-2xl font-bold text-gray-900">{stats.statusBreakdown?.completed || 0}</p>
-                <p className="text-sm text-gray-500">Completes</p>
-              </div>
-            </div>
-          </div>
-          <div className="py-4 border-b border-gray-100">
-            <div className="flex items-center gap-3">
-              <HardDrive size={14} strokeWidth={1.5} className="text-blue-600" />
-              <div>
-                <p className="text-2xl font-bold text-gray-900">{formatFileSize(stats.totalSize)}</p>
-                <p className="text-sm text-gray-500">Stockage utilise</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <StatsGrid columns={4}>
+          <StatCard
+            icon={FolderOpen}
+            label="Documents"
+            value={stats.totalDocuments}
+            color="primary"
+          />
+          <StatCard
+            icon={FileSignature}
+            label="Contrats signes"
+            value={stats.typeBreakdown?.contract || 0}
+            color="purple"
+          />
+          <StatCard
+            icon={CheckCircle}
+            label="Completes"
+            value={stats.statusBreakdown?.completed || 0}
+            color="green"
+          />
+          <StatCard
+            icon={HardDrive}
+            label="Stockage utilise"
+            value={formatFileSize(stats.totalSize)}
+            color="primary"
+          />
+        </StatsGrid>
       )}
 
       {/* Search and Filters */}
-      <div className="py-4 border-b border-gray-100">
-        {/* Search Bar */}
-        <div className="flex gap-4">
-          <div className="flex-1 relative">
-            <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Rechercher par nom, etudiant, promotion..."
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
-              className="input w-full pl-10 pr-4"
-            />
-          </div>
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className={`text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 ${
-              showFilters ? 'font-medium' : ''
-            }`}
-          >
-            <Filter size={14} strokeWidth={1.5} />
-            Filtres
-            {hasActiveFilters && (
-              <span className="bg-primary-500 text-white text-xs px-1.5 py-0.5 rounded-full">!</span>
-            )}
-          </button>
-          {hasActiveFilters && (
-            <button
-              onClick={clearFilters}
-              className="text-sm text-red-600 hover:text-red-700 flex items-center gap-2"
-            >
-              <X size={14} strokeWidth={1.5} />
-              Effacer
-            </button>
-          )}
-        </div>
+      <Stack gap={3}>
+        <FilterBar
+          search={searchQuery}
+          onSearchChange={(value) => { setSearchQuery(value); setPage(1); }}
+          searchPlaceholder="Rechercher par nom, etudiant, promotion..."
+          actions={
+            <Inline gap={2}>
+              <Button
+                variant={showFilters ? 'primary' : 'ghost'}
+                icon={Filter}
+                onClick={() => setShowFilters(!showFilters)}
+              >
+                Filtres
+                {hasActiveFilters && (
+                  <span className="ml-1 bg-primary-500 text-white text-xs px-1.5 py-0.5 rounded-full">!</span>
+                )}
+              </Button>
+              {hasActiveFilters && (
+                <Button
+                  variant="danger-ghost"
+                  icon={X}
+                  onClick={clearFilters}
+                >
+                  Effacer
+                </Button>
+              )}
+            </Inline>
+          }
+        >
+          {/* Inline filters can go here */}
+        </FilterBar>
 
-        {/* Filter Panel */}
+        {/* Extended Filter Panel */}
         {showFilters && (
-          <div className="mt-5 pt-5 border-t border-gray-200/50 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {/* Document Type */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Type de document</label>
-              <select
+          <ContentGrid columns={4} className="pt-3 border-t border-gray-100">
+            <FormField label="Type de document">
+              <FilterSelect
                 value={selectedType}
-                onChange={(e) => { setSelectedType(e.target.value); setPage(1); }}
-                className="input w-full"
-              >
-                <option value="">Tous les types</option>
-                {Object.entries(documentTypeConfig).map(([key, config]) => (
-                  <option key={key} value={key}>{config.label}</option>
-                ))}
-              </select>
-            </div>
+                onChange={(value) => { setSelectedType(value); setPage(1); }}
+                options={typeOptions}
+                placeholder="Tous les types"
+                className="w-full"
+              />
+            </FormField>
 
-            {/* Promotion */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Promotion</label>
-              <select
+            <FormField label="Promotion">
+              <FilterSelect
                 value={selectedPromotion}
-                onChange={(e) => { setSelectedPromotion(e.target.value); setPage(1); }}
-                className="input w-full"
-              >
-                <option value="">Toutes les promotions</option>
-                {filters?.promotions?.map((promo) => (
-                  <option key={promo._id} value={promo._id}>
-                    {promo.name || `${promo.programName} ${promo.startYear}`}
-                  </option>
-                ))}
-              </select>
-            </div>
+                onChange={(value) => { setSelectedPromotion(value); setPage(1); }}
+                options={promotionOptions}
+                placeholder="Toutes les promotions"
+                className="w-full"
+              />
+            </FormField>
 
-            {/* Status */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Statut</label>
-              <select
+            <FormField label="Statut">
+              <FilterSelect
                 value={selectedStatus}
-                onChange={(e) => { setSelectedStatus(e.target.value); setPage(1); }}
-                className="input w-full"
-              >
-                <option value="">Tous les statuts</option>
-                {Object.entries(statusConfig).map(([key, config]) => (
-                  <option key={key} value={key}>{config.label}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Date From */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date debut</label>
-              <input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => { setDateFrom(e.target.value); setPage(1); }}
-                className="input w-full"
+                onChange={(value) => { setSelectedStatus(value); setPage(1); }}
+                options={statusOptions}
+                placeholder="Tous les statuts"
+                className="w-full"
               />
-            </div>
+            </FormField>
 
-            {/* Date To */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date fin</label>
-              <input
-                type="date"
-                value={dateTo}
-                onChange={(e) => { setDateTo(e.target.value); setPage(1); }}
-                className="input w-full"
-              />
-            </div>
-          </div>
+            <Flex gap={2}>
+              <FormField label="Date debut" className="flex-1">
+                <Input
+                  type="date"
+                  value={dateFrom}
+                  onChange={(e) => { setDateFrom(e.target.value); setPage(1); }}
+                />
+              </FormField>
+              <FormField label="Date fin" className="flex-1">
+                <Input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => { setDateTo(e.target.value); setPage(1); }}
+                />
+              </FormField>
+            </Flex>
+          </ContentGrid>
         )}
 
-        {/* Active Filters Tags */}
+        {/* Active Filters */}
         {hasActiveFilters && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {searchQuery && (
-              <span className="inline-flex items-center gap-1 px-3 py-1.5 text-primary-600 text-sm font-medium">
-                Recherche: "{searchQuery}"
-                <button onClick={() => setSearchQuery('')} className="hover:text-primary-800"><X size={14} strokeWidth={1.5} /></button>
-              </span>
-            )}
-            {selectedType && (
-              <span className="inline-flex items-center gap-1 px-3 py-1.5 text-purple-600 text-sm font-medium">
-                Type: {documentTypeConfig[selectedType]?.label}
-                <button onClick={() => setSelectedType('')} className="hover:text-purple-800"><X size={14} strokeWidth={1.5} /></button>
-              </span>
-            )}
-            {selectedPromotion && (
-              <span className="inline-flex items-center gap-1 px-3 py-1.5 text-green-600 text-sm font-medium">
-                Promotion: {filters?.promotions?.find(p => p._id === selectedPromotion)?.name}
-                <button onClick={() => setSelectedPromotion('')} className="hover:text-green-800"><X size={14} strokeWidth={1.5} /></button>
-              </span>
-            )}
-            {selectedStatus && (
-              <span className="inline-flex items-center gap-1 px-3 py-1.5 text-yellow-600 text-sm font-medium">
-                Statut: {statusConfig[selectedStatus]?.label}
-                <button onClick={() => setSelectedStatus('')} className="hover:text-yellow-800"><X size={14} strokeWidth={1.5} /></button>
-              </span>
-            )}
-          </div>
+          <ActiveFilters
+            filters={activeFiltersList}
+            onRemove={handleRemoveFilter}
+            onClearAll={clearFilters}
+          />
         )}
-      </div>
+      </Stack>
 
-      {/* Error Message */}
+      {/* Error Alert */}
       {error && (
-        <div className="py-4 border-b border-gray-100 flex items-center gap-3">
-          <AlertCircle size={14} strokeWidth={1.5} className="text-red-600" />
-          <p className="text-red-600 font-medium">{error}</p>
-        </div>
+        <Inline gap={2} className="py-3 text-red-600">
+          <AlertCircle size={14} strokeWidth={1.5} />
+          <Strong>{error}</Strong>
+        </Inline>
       )}
 
       {/* Documents List */}
-      <div className="overflow-hidden">
-        {loading ? (
-          <div className="p-8 text-center">
-            <LoadingSpinner size="md" className="mx-auto mb-2" />
-            <p className="text-gray-500">Chargement des documents...</p>
-          </div>
-        ) : documents.length === 0 ? (
-          <div className="p-8 text-center">
-            <FolderOpen size={14} strokeWidth={1.5} className="text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500 font-medium">Aucun document trouve</p>
-            <p className="text-gray-400 text-sm mt-1">
-              {hasActiveFilters ? 'Essayez de modifier vos filtres' : 'Utilisez le bouton "Synchroniser" pour importer les documents existants'}
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Table Header */}
-            <div className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-gray-100 text-sm font-medium text-gray-500">
-              <div className="col-span-4">Document</div>
-              <div className="col-span-2">Type</div>
-              <div className="col-span-2">Association</div>
-              <div className="col-span-2">Date</div>
-              <div className="col-span-1">Taille</div>
-              <div className="col-span-1 text-right">Actions</div>
-            </div>
+      {loading ? (
+        <Center className="py-12">
+          <Stack gap={2} className="items-center">
+            <LoadingSpinner size="md" />
+            <Text variant="body" muted>Chargement des documents...</Text>
+          </Stack>
+        </Center>
+      ) : documents.length === 0 ? (
+        <EmptyState
+          icon={FolderOpen}
+          title="Aucun document trouve"
+          description={hasActiveFilters ? 'Essayez de modifier vos filtres' : 'Utilisez le bouton "Synchroniser" pour importer les documents existants'}
+          action={hasActiveFilters ? clearFilters : undefined}
+          actionLabel={hasActiveFilters ? 'Effacer les filtres' : undefined}
+        />
+      ) : (
+        <Stack gap={3}>
+          <DataList
+            data={documents}
+            renderItem={renderDocumentItem}
+            pageSize={50}
+            emptyMessage="Aucun document"
+            emptyIcon={FolderOpen}
+          />
 
-            {/* Table Rows */}
-            {documents.map((doc) => {
-              const typeConfig = documentTypeConfig[doc.documentType] || documentTypeConfig.other;
-              const status = statusConfig[doc.status] || statusConfig.completed;
-
-              return (
-                <div
-                  key={doc._id}
-                  className="grid grid-cols-12 gap-4 px-5 py-4 border-b border-gray-100 hover:bg-gray-50 transition-colors items-center"
+          {/* Custom Pagination for server-side pagination */}
+          {pagination && pagination.totalPages > 1 && (
+            <Flex justify="between" align="center">
+              <Text variant="body" muted>
+                {pagination.total} document{pagination.total > 1 ? 's' : ''} trouve{pagination.total > 1 ? 's' : ''}
+              </Text>
+              <Inline gap={2}>
+                <Button
+                  variant="secondary"
+                  onClick={() => setPage(Math.max(1, page - 1))}
+                  disabled={page === 1}
                 >
-                  {/* Document Name */}
-                  <div className="col-span-4 flex items-center gap-3">
-                    {getDocumentIcon(doc)}
-                    <div className="min-w-0">
-                      <p className="font-medium text-gray-900 truncate">{doc.originalFilename || doc.filename}</p>
-                      <p className="text-xs text-gray-500 truncate">{doc.minioKey}</p>
-                    </div>
-                  </div>
-
-                  {/* Type */}
-                  <div className="col-span-2 flex flex-wrap gap-1">
-                    <span className={`inline-flex items-center text-xs font-medium ${typeConfig.color}`}>
-                      {typeConfig.label}
-                    </span>
-                    <span className={`inline-flex items-center text-xs font-medium ${status.color}`}>
-                      {status.label}
-                    </span>
-                  </div>
-
-                  {/* Association */}
-                  <div className="col-span-2 text-sm">
-                    {doc.associations?.studentName && (
-                      <div className="flex items-center gap-1 text-gray-700">
-                        <User size={14} strokeWidth={1.5} />
-                        <span className="truncate">{doc.associations.studentName}</span>
-                      </div>
-                    )}
-                    {doc.associations?.candidateName && (
-                      <div className="flex items-center gap-1 text-gray-700">
-                        <User size={14} strokeWidth={1.5} />
-                        <span className="truncate">{doc.associations.candidateName}</span>
-                      </div>
-                    )}
-                    {doc.associations?.promotionName && (
-                      <div className="flex items-center gap-1 text-gray-500 text-xs">
-                        <Users size={14} strokeWidth={1.5} />
-                        <span className="truncate">{doc.associations.promotionName}</span>
-                      </div>
-                    )}
-                    {!doc.associations?.studentName && !doc.associations?.candidateName && (
-                      <span className="text-gray-400">-</span>
-                    )}
-                  </div>
-
-                  {/* Date */}
-                  <div className="col-span-2 text-sm text-gray-600">
-                    <div className="flex items-center gap-1">
-                      <Clock size={14} strokeWidth={1.5} />
-                      {formatDate(doc.signedAt || doc.uploadedAt || doc.createdAt)}
-                    </div>
-                  </div>
-
-                  {/* Size */}
-                  <div className="col-span-1 text-sm text-gray-600">
-                    {formatFileSize(doc.fileSize)}
-                  </div>
-
-                  {/* Actions */}
-                  <div className="col-span-1 flex items-center justify-end gap-1">
-                    <button
-                      onClick={() => handleViewDocument(doc)}
-                      className="text-sm text-primary-600 hover:text-primary-700"
-                      title="Voir"
-                    >
-                      <Eye size={14} strokeWidth={1.5} />
-                    </button>
-                    <button
-                      onClick={() => handleDownloadDocument(doc)}
-                      className="text-sm text-primary-600 hover:text-primary-700"
-                      title="Telecharger"
-                    >
-                      <Download size={14} strokeWidth={1.5} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </>
-        )}
-      </div>
-
-      {/* Pagination */}
-      {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-600">
-            {pagination.total} document{pagination.total > 1 ? 's' : ''} trouve{pagination.total > 1 ? 's' : ''}
-          </p>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setPage(Math.max(1, page - 1))}
-              disabled={page === 1}
-              className="btn-secondary"
-            >
-              Precedent
-            </button>
-            <span className="text-sm text-gray-600 px-3">
-              Page {page} sur {pagination.totalPages}
-            </span>
-            <button
-              onClick={() => setPage(Math.min(pagination.totalPages, page + 1))}
-              disabled={!pagination.hasMore}
-              className="btn-secondary"
-            >
-              Suivant
-            </button>
-          </div>
-        </div>
+                  Precedent
+                </Button>
+                <Text variant="body" muted className="px-3">
+                  Page {page} sur {pagination.totalPages}
+                </Text>
+                <Button
+                  variant="secondary"
+                  onClick={() => setPage(Math.min(pagination.totalPages, page + 1))}
+                  disabled={!pagination.hasMore}
+                >
+                  Suivant
+                </Button>
+              </Inline>
+            </Flex>
+          )}
+        </Stack>
       )}
 
       {/* Document Viewer Modal */}
-      {selectedDocument && viewUrl && (
-        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-gray-100 rounded-lg max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-              <div className="flex items-center gap-3">
-                {getDocumentIcon(selectedDocument)}
-                <div>
-                  <h3 className="font-semibold text-gray-900">{selectedDocument.originalFilename}</h3>
-                  <p className="text-sm text-gray-500">
-                    {selectedDocument.associations?.studentName || selectedDocument.associations?.candidateName || 'Document'}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => handleDownloadDocument(selectedDocument)}
-                  className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-                >
-                  <Download size={14} strokeWidth={1.5} />
-                  Telecharger
-                </button>
-                <button
-                  onClick={() => { setSelectedDocument(null); setViewUrl(null); }}
-                  className="text-sm text-gray-500 hover:text-gray-700"
-                >
-                  <X size={14} strokeWidth={1.5} />
-                </button>
-              </div>
-            </div>
+      <Modal
+        isOpen={!!(selectedDocument && viewUrl)}
+        onClose={() => { setSelectedDocument(null); setViewUrl(null); }}
+        title={selectedDocument?.originalFilename}
+        subtitle={selectedDocument?.associations?.studentName || selectedDocument?.associations?.candidateName || 'Document'}
+        size="xl"
+        footer={
+          <Inline gap={2}>
+            <Button
+              variant="primary"
+              icon={Download}
+              onClick={() => handleDownloadDocument(selectedDocument)}
+            >
+              Telecharger
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => { setSelectedDocument(null); setViewUrl(null); }}
+            >
+              Fermer
+            </Button>
+          </Inline>
+        }
+      >
+        <Stack gap={4}>
+          {/* Document Preview */}
+          {selectedDocument?.mimeType?.includes('pdf') ? (
+            <iframe
+              src={viewUrl}
+              className="w-full min-h-[500px] rounded-lg border border-gray-100"
+              title={selectedDocument?.originalFilename}
+            />
+          ) : selectedDocument?.mimeType?.includes('image') ? (
+            <Center className="p-4">
+              <img
+                src={viewUrl}
+                alt={selectedDocument?.originalFilename}
+                className="max-w-full max-h-[500px] object-contain rounded-lg"
+              />
+            </Center>
+          ) : (
+            <EmptyState
+              icon={File}
+              title="Previsualisation non disponible"
+              description="Ce type de fichier ne peut pas etre previsualise"
+              action={() => handleDownloadDocument(selectedDocument)}
+              actionLabel="Telecharger le fichier"
+              actionIcon={Download}
+            />
+          )}
 
-            {/* PDF Viewer */}
-            <div className="flex-1 overflow-hidden">
-              {selectedDocument.mimeType?.includes('pdf') ? (
-                <iframe
-                  src={viewUrl}
-                  className="w-full h-full min-h-[600px]"
-                  title={selectedDocument.originalFilename}
-                />
-              ) : selectedDocument.mimeType?.includes('image') ? (
-                <div className="flex items-center justify-center p-4 h-full">
-                  <img
-                    src={viewUrl}
-                    alt={selectedDocument.originalFilename}
-                    className="max-w-full max-h-full object-contain"
-                  />
-                </div>
-              ) : (
-                <div className="flex flex-col items-center justify-center h-full p-8 text-center">
-                  <File size={14} strokeWidth={1.5} className="text-gray-300 mb-4" />
-                  <p className="text-gray-600">Previsualisation non disponible pour ce type de fichier</p>
-                  <button
-                    onClick={() => handleDownloadDocument(selectedDocument)}
-                    className="text-sm text-primary-600 hover:text-primary-700 mt-4 flex items-center gap-2"
-                  >
-                    <Download size={14} strokeWidth={1.5} />
-                    Telecharger le fichier
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Document Details Footer */}
-            <div className="px-5 py-4 border-b border-gray-100 grid grid-cols-4 gap-4 text-sm">
-              <div>
-                <p className="text-gray-500 mb-1">Type</p>
-                <p className="font-medium text-gray-900">{documentTypeConfig[selectedDocument.documentType]?.label || 'Autre'}</p>
-              </div>
-              <div>
-                <p className="text-gray-500 mb-1">Statut</p>
-                <p className="font-medium text-gray-900">{statusConfig[selectedDocument.status]?.label || 'Complete'}</p>
-              </div>
-              <div>
-                <p className="text-gray-500 mb-1">Taille</p>
-                <p className="font-medium text-gray-900">{formatFileSize(selectedDocument.fileSize)}</p>
-              </div>
-              <div>
-                <p className="text-gray-500 mb-1">Date</p>
-                <p className="font-medium text-gray-900">{formatDate(selectedDocument.signedAt || selectedDocument.uploadedAt)}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+          {/* Document Details */}
+          <ContentGrid columns={4} className="pt-4 border-t border-gray-100">
+            <LabelValue
+              label="Type"
+              value={documentTypeConfig[selectedDocument?.documentType]?.label || 'Autre'}
+            />
+            <LabelValue
+              label="Statut"
+              value={statusConfig[selectedDocument?.status]?.label || 'Complete'}
+            />
+            <LabelValue
+              label="Taille"
+              value={formatFileSize(selectedDocument?.fileSize)}
+            />
+            <LabelValue
+              label="Date"
+              value={formatDate(selectedDocument?.signedAt || selectedDocument?.uploadedAt)}
+            />
+          </ContentGrid>
+        </Stack>
+      </Modal>
 
       {/* Sync Confirmation Modal */}
-      {showSyncConfirm && (
-        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-gray-100 rounded-lg max-w-md w-full">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3">
-              <RefreshCw size={14} strokeWidth={1.5} className="text-primary-600" />
-              <h3 className="text-lg font-semibold text-gray-900">Synchroniser les documents</h3>
-            </div>
-            <div className="px-5 py-4">
-              <p className="text-gray-600">
-                Cette operation va importer les documents existants des etudiants et candidats vers le catalogue centralise.
-                Cela peut prendre quelques minutes selon le nombre de documents.
-              </p>
-            </div>
-            <div className="px-5 py-4 border-t border-gray-100 flex justify-end gap-3">
-              <button
-                onClick={() => setShowSyncConfirm(false)}
-                className="text-sm text-gray-600 hover:text-gray-700"
-              >
-                Annuler
-              </button>
-              <button
-                onClick={handleSync}
-                className="text-sm text-primary-600 hover:text-primary-700"
-              >
-                Synchroniser
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <Modal
+        isOpen={showSyncConfirm}
+        onClose={() => setShowSyncConfirm(false)}
+        title="Synchroniser les documents"
+        size="sm"
+        footer={
+          <Inline gap={2}>
+            <Button variant="secondary" onClick={() => setShowSyncConfirm(false)}>
+              Annuler
+            </Button>
+            <Button variant="primary" onClick={handleSync}>
+              Synchroniser
+            </Button>
+          </Inline>
+        }
+      >
+        <Stack gap={3}>
+          <Inline gap={2}>
+            <RefreshCw size={16} strokeWidth={1.5} className="text-primary-600" />
+            <Strong>Importer les documents</Strong>
+          </Inline>
+          <Description>
+            Cette operation va importer les documents existants des etudiants et candidats vers le catalogue centralise.
+            Cela peut prendre quelques minutes selon le nombre de documents.
+          </Description>
+        </Stack>
+      </Modal>
 
-      {/* Notification Toast */}
-      {notification && (
-        <div className={`fixed bottom-4 right-4 max-w-md bg-white border border-gray-100 rounded-lg p-4 z-50 animate-in slide-in-from-right ${
-          notification.type === 'success' ? 'border-l-2 border-l-green-500' :
-          notification.type === 'error' ? 'border-l-2 border-l-red-500' : 'border-l-2 border-l-blue-500'
-        }`}>
-          <div className="flex items-start gap-3">
-            {notification.type === 'success' ? (
-              <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
-            ) : notification.type === 'error' ? (
-              <AlertCircle size={14} strokeWidth={1.5} className="text-red-600" />
-            ) : (
-              <AlertCircle size={14} strokeWidth={1.5} className="text-blue-600" />
-            )}
-            <div className="flex-1">
-              <p className={`font-medium ${
-                notification.type === 'success' ? 'text-green-800' :
-                notification.type === 'error' ? 'text-red-800' : 'text-blue-800'
-              }`}>
-                {notification.message}
-              </p>
-              {notification.details && (
-                <p className="text-sm text-gray-600 mt-1">{notification.details}</p>
-              )}
-            </div>
-            <button
-              onClick={() => setNotification(null)}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+      {/* Toast Notification */}
+      <Toast {...toastProps} duration={5000} />
+    </Page>
   );
 }

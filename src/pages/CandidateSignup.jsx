@@ -1,7 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { Eye, EyeOff, UserPlus, AlertCircle, CheckCircle, Mail } from 'lucide-react';
+import { Eye, EyeOff, UserPlus, CheckCircle, Mail } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
-import { LoadingSpinner } from '../components/ui';
+import {
+  Page,
+  Card,
+  CardContent,
+  Stack,
+  Flex,
+  Inline,
+  Center,
+  ContentGrid,
+  FormField,
+  Input,
+  Button,
+  IconButton,
+  Alert,
+  LoadingSpinner,
+  Description,
+  Title,
+  Muted,
+} from '../components/ui';
 
 export default function CandidateSignup() {
   const { registerCandidate, isLoading, error, clearError } = useAuthStore();
@@ -65,201 +83,203 @@ export default function CandidateSignup() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-        <div className="border border-gray-100 rounded-lg p-8 max-w-md w-full text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-500/10 rounded-lg mb-4">
-            <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
-          </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Compte cree avec succes !</h2>
-          <p className="text-sm text-gray-500 mb-4">
-            Redirection vers votre portail candidat...
-          </p>
-          <LoadingSpinner size="md" className="mx-auto" />
-        </div>
-      </div>
+      <Page className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+        <Center className="w-full max-w-md">
+          <Card bordered className="w-full text-center">
+            <CardContent>
+              <Stack gap={4}>
+                <Center>
+                  <Flex justify="center" className="w-16 h-16 bg-emerald-500/10 rounded-lg">
+                    <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
+                  </Flex>
+                </Center>
+                <Stack gap={2}>
+                  <Title className="text-2xl font-bold text-gray-900">Compte cree avec succes !</Title>
+                  <Description>
+                    Redirection vers votre portail candidat...
+                  </Description>
+                </Stack>
+                <Center>
+                  <LoadingSpinner size="md" />
+                </Center>
+              </Stack>
+            </CardContent>
+          </Card>
+        </Center>
+      </Page>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-      <div className="relative w-full max-w-2xl">
+    <Page className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+      <Stack gap={8} className="w-full max-w-2xl">
         {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-500/10 rounded-lg mb-4">
-            <UserPlus size={14} strokeWidth={1.5} className="text-primary-500" />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900">Bienvenue chez AEIG</h1>
-          <p className="text-sm text-gray-500 mt-2">Creez votre compte candidat pour commencer votre preinscription</p>
+        <Stack gap={4} className="text-center">
+          <Center>
+            <Flex justify="center" className="w-16 h-16 bg-primary-500/10 rounded-lg">
+              <UserPlus size={14} strokeWidth={1.5} className="text-primary-500" />
+            </Flex>
+          </Center>
+          <Stack gap={2}>
+            <Title className="text-3xl font-bold text-gray-900">Bienvenue chez AEIG</Title>
+            <Description>Creez votre compte candidat pour commencer votre preinscription</Description>
+          </Stack>
 
           {invitationEmail && (
-            <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 border border-gray-100 rounded-lg text-primary-600 text-sm">
-              <Mail size={14} strokeWidth={1.5} />
-              Invitation envoyee a : {invitationEmail}
-            </div>
+            <Center>
+              <Card bordered className="inline-flex">
+                <Inline gap={2} className="px-3 py-2 text-primary-600 text-sm">
+                  <Mail size={14} strokeWidth={1.5} />
+                  <span>Invitation envoyee a : {invitationEmail}</span>
+                </Inline>
+              </Card>
+            </Center>
           )}
-        </div>
+        </Stack>
 
         {/* Signup form */}
-        <div className="border border-gray-100 rounded-lg p-8">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {error && (
-              <div className="flex items-center gap-2 p-3 border border-red-200 rounded-lg text-red-600 text-sm">
-                <AlertCircle size={14} strokeWidth={1.5} />
-                {error}
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Prenom *
-                </label>
-                <input
-                  type="text"
-                  name="firstName"
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full border border-gray-200 focus:outline-none focus:border-gray-400"
-                  placeholder="Jean"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nom *
-                </label>
-                <input
-                  type="text"
-                  name="lastName"
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full border border-gray-200 focus:outline-none focus:border-gray-400"
-                  placeholder="Kouassi"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email *
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full border border-gray-200 focus:outline-none focus:border-gray-400 disabled:bg-gray-200 disabled:text-gray-500"
-                placeholder="jean.kouassi@email.com"
-                required
-                disabled={!!invitationEmail}
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Telephone *
-              </label>
-              <input
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full border border-gray-200 focus:outline-none focus:border-gray-400"
-                placeholder="+225 XX XX XX XX XX"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Mot de passe *
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full pr-12 border border-gray-200 focus:outline-none focus:border-gray-400"
-                  placeholder="Entrez votre mot de passe"
-                  required
-                  minLength={8}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-primary-600 hover:text-primary-700 transition-colors"
-                >
-                  {showPassword ? <EyeOff size={14} strokeWidth={1.5} /> : <Eye size={14} strokeWidth={1.5} />}
-                </button>
-              </div>
-              <p className="text-xs text-gray-500 mt-1">Minimum 8 caracteres</p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Confirmer le mot de passe *
-              </label>
-              <div className="relative">
-                <input
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full pr-12 border border-gray-200 focus:outline-none focus:border-gray-400"
-                  placeholder="Confirmez votre mot de passe"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-primary-600 hover:text-primary-700 transition-colors"
-                >
-                  {showConfirmPassword ? <EyeOff size={14} strokeWidth={1.5} /> : <Eye size={14} strokeWidth={1.5} />}
-                </button>
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="px-3 py-2 text-sm bg-gray-900 text-white rounded-lg w-full flex items-center justify-center gap-2 hover:bg-gray-800 transition-colors disabled:opacity-50"
-              >
-                {isLoading ? (
-                  <>
-                    <LoadingSpinner size="sm" />
-                    Creation du compte...
-                  </>
-                ) : (
-                  <>
-                    <UserPlus size={14} strokeWidth={1.5} />
-                    Creer mon compte candidat
-                  </>
+        <Card bordered className="p-8">
+          <CardContent>
+            <form onSubmit={handleSubmit}>
+              <Stack gap={5}>
+                {error && (
+                  <Alert variant="error">
+                    {error}
+                  </Alert>
                 )}
-              </button>
-            </div>
 
-            <div className="text-center text-sm text-gray-500">
-              Vous avez deja un compte ?{' '}
-              <button
-                type="button"
-                onClick={() => window.location.href = '/'}
-                className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
-              >
-                Se connecter
-              </button>
-            </div>
-          </form>
-        </div>
+                <ContentGrid columns={2}>
+                  <FormField label="Prenom" required>
+                    <Input
+                      type="text"
+                      name="firstName"
+                      value={formData.firstName}
+                      onChange={handleChange}
+                      placeholder="Jean"
+                      required
+                    />
+                  </FormField>
+
+                  <FormField label="Nom" required>
+                    <Input
+                      type="text"
+                      name="lastName"
+                      value={formData.lastName}
+                      onChange={handleChange}
+                      placeholder="Kouassi"
+                      required
+                    />
+                  </FormField>
+                </ContentGrid>
+
+                <FormField label="Email" required>
+                  <Input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="jean.kouassi@email.com"
+                    required
+                    disabled={!!invitationEmail}
+                    className={invitationEmail ? 'bg-gray-200 text-gray-500' : ''}
+                  />
+                </FormField>
+
+                <FormField label="Telephone" required>
+                  <Input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="+225 XX XX XX XX XX"
+                    required
+                  />
+                </FormField>
+
+                <FormField label="Mot de passe" required>
+                  <Stack gap={1}>
+                    <Flex gap={0} className="relative">
+                      <Input
+                        type={showPassword ? 'text' : 'password'}
+                        name="password"
+                        value={formData.password}
+                        onChange={handleChange}
+                        placeholder="Entrez votre mot de passe"
+                        required
+                        minLength={8}
+                        className="pr-12"
+                      />
+                      <IconButton
+                        icon={showPassword ? EyeOff : Eye}
+                        variant="ghost"
+                        onClick={() => setShowPassword(!showPassword)}
+                        type="button"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-primary-600 hover:text-primary-700"
+                      />
+                    </Flex>
+                    <Muted>Minimum 8 caracteres</Muted>
+                  </Stack>
+                </FormField>
+
+                <FormField label="Confirmer le mot de passe" required>
+                  <Flex gap={0} className="relative">
+                    <Input
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      name="confirmPassword"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      placeholder="Confirmez votre mot de passe"
+                      required
+                      className="pr-12"
+                    />
+                    <IconButton
+                      icon={showConfirmPassword ? EyeOff : Eye}
+                      variant="ghost"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      type="button"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-primary-600 hover:text-primary-700"
+                    />
+                  </Flex>
+                </FormField>
+
+                <Stack gap={4} className="pt-2">
+                  <Button
+                    type="submit"
+                    variant="primary-solid"
+                    size="lg"
+                    icon={UserPlus}
+                    loading={isLoading}
+                    className="w-full"
+                  >
+                    {isLoading ? 'Creation du compte...' : 'Creer mon compte candidat'}
+                  </Button>
+
+                  <Center>
+                    <Inline gap={1}>
+                      <Muted className="text-sm text-gray-500">Vous avez deja un compte ?</Muted>
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={() => window.location.href = '/'}
+                      >
+                        Se connecter
+                      </Button>
+                    </Inline>
+                  </Center>
+                </Stack>
+              </Stack>
+            </form>
+          </CardContent>
+        </Card>
 
         {/* Footer */}
-        <p className="text-center text-gray-400 text-sm mt-8">
-          2026 AEIG - African Excellence & Innovation Group
-        </p>
-      </div>
-    </div>
+        <Center>
+          <Muted className="text-gray-400 text-sm">
+            2026 AEIG - African Excellence & Innovation Group
+          </Muted>
+        </Center>
+      </Stack>
+    </Page>
   );
 }

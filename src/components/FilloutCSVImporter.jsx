@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Upload, AlertCircle, CheckCircle, FileText, Users, ChevronRight, ArrowRight } from 'lucide-react';
 import { useCrmStore } from '../store/crmStore';
-import { Modal, Button, Card, Alert, Badge, FormField, Select, Table, TableHead, TableBody, TableRow, TableHeader, TableCell, LoadingSpinner, ProgressBar } from './ui';
+import { Modal, Button, Card, Alert, Badge, FormField, Select, Table, TableHead, TableBody, TableRow, TableHeader, TableCell, LoadingSpinner, ProgressBar, Stack, Flex, Inline, Grid, Center, Muted } from './ui';
 
 /**
  * FilloutCSVImporter - Importateur CSV pour les formulaires Fillout
@@ -277,16 +277,16 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
   // Footer content based on current step
   const renderFooter = () => {
     return (
-      <div className="flex items-center justify-between w-full">
-        <div>
+      <Flex justify="between" className="w-full">
+        <Inline gap={2}>
           {file && (
-            <p className="text-sm text-gray-500 flex items-center gap-1.5">
-              <FileText size={16} strokeWidth={1.75} />
-              {file.name}
-            </p>
+            <Inline gap={2}>
+              <FileText size={16} strokeWidth={1.75} className="text-gray-500" />
+              <Muted className="text-sm text-gray-500">{file.name}</Muted>
+            </Inline>
           )}
-        </div>
-        <div className="flex items-center gap-3">
+        </Inline>
+        <Inline gap={3}>
           {step === 1 && (
             <Button variant="secondary" onClick={onClose}>
               Annuler
@@ -326,8 +326,8 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
               Terminer
             </Button>
           )}
-        </div>
-      </div>
+        </Inline>
+      </Flex>
     );
   };
 
@@ -340,10 +340,10 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
       size="xl"
       footer={renderFooter()}
     >
-      <div className="space-y-6">
+      <Stack gap={6}>
         {/* Progress Stepper */}
         <Card className="p-4">
-          <div className="flex items-center justify-between">
+          <Flex justify="between">
             {[
               { num: 1, label: 'Upload' },
               { num: 2, label: 'Configuration' },
@@ -351,18 +351,18 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
               { num: 4, label: 'Import' },
             ].map((s, idx) => (
               <React.Fragment key={s.num}>
-                <div className="flex items-center">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
+                <Inline gap={2}>
+                  <Center className={`w-8 h-8 rounded-full text-sm font-semibold ${
                     step >= s.num ? 'bg-primary-500 text-white' : 'bg-gray-200 text-gray-500'
                   }`}>
                     {s.num}
-                  </div>
-                  <span className={`ml-2 text-sm font-medium ${
+                  </Center>
+                  <span className={`text-sm font-medium ${
                     step >= s.num ? 'text-gray-900' : 'text-gray-500'
                   }`}>
                     {s.label}
                   </span>
-                </div>
+                </Inline>
                 {idx < 3 && (
                   <ChevronRight size={18} strokeWidth={1.75} className={`mx-2 ${
                     step > s.num ? 'text-primary-500' : 'text-gray-300'
@@ -370,12 +370,12 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
                 )}
               </React.Fragment>
             ))}
-          </div>
+          </Flex>
         </Card>
 
         {/* Step 1: Upload */}
         {step === 1 && (
-          <div className="space-y-6">
+          <Stack gap={6}>
             <Card
               hover
               onClick={() => fileInputRef.current?.click()}
@@ -405,12 +405,12 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
             <Alert variant="info" title="Format attendu">
               Fichier CSV avec separateur point-virgule (;) exporte depuis Fillout
             </Alert>
-          </div>
+          </Stack>
         )}
 
         {/* Step 2: Configuration */}
         {step === 2 && parseResult && (
-          <div className="space-y-6">
+          <Stack gap={6}>
             <Alert
               variant="success"
               title={`${parseResult.contacts.length} contacts detectes`}
@@ -420,7 +420,7 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
               )}
             </Alert>
 
-            <div className="space-y-4">
+            <Stack gap={4}>
               <FormField label="Statut dans le pipeline d'admissions">
                 <Select
                   value={selectedStage}
@@ -449,39 +449,39 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
                   ))}
                 </Select>
               </FormField>
-            </div>
+            </Stack>
 
             {parseResult.errors.length > 0 && (
               <Alert variant="error" title="Erreurs detectees">
-                <ul className="space-y-1 max-h-40 overflow-y-auto mt-2">
+                <Stack gap={1} className="max-h-40 overflow-y-auto mt-2">
                   {parseResult.errors.map((error, idx) => (
-                    <li key={idx} className="text-sm">- {error}</li>
+                    <span key={idx} className="text-sm">- {error}</span>
                   ))}
-                </ul>
+                </Stack>
               </Alert>
             )}
-          </div>
+          </Stack>
         )}
 
         {/* Step 3: Preview */}
         {step === 3 && parseResult && (
-          <div className="space-y-4">
+          <Stack gap={4}>
             <Card className="p-4">
               <h4 className="font-semibold text-gray-900 mb-3">Apercu de l'import</h4>
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="text-gray-500">Nombre de contacts:</span>
-                  <span className="ml-2 font-semibold text-gray-900">{parseResult.contacts.length}</span>
-                </div>
-                <div>
-                  <span className="text-gray-500">Statut:</span>
-                  <Badge variant="info" className="ml-2">{ADMISSION_STAGES.find(s => s.value === selectedStage)?.label}</Badge>
-                </div>
-                <div>
-                  <span className="text-gray-500">Type:</span>
-                  <Badge variant="default" className="ml-2">{CONTACT_TYPES.find(t => t.value === selectedType)?.label}</Badge>
-                </div>
-              </div>
+              <Grid columns={2} gap={4} className="text-sm">
+                <Inline gap={2}>
+                  <Muted className="text-gray-500">Nombre de contacts:</Muted>
+                  <span className="font-semibold text-gray-900">{parseResult.contacts.length}</span>
+                </Inline>
+                <Inline gap={2}>
+                  <Muted className="text-gray-500">Statut:</Muted>
+                  <Badge variant="info">{ADMISSION_STAGES.find(s => s.value === selectedStage)?.label}</Badge>
+                </Inline>
+                <Inline gap={2}>
+                  <Muted className="text-gray-500">Type:</Muted>
+                  <Badge variant="default">{CONTACT_TYPES.find(t => t.value === selectedType)?.label}</Badge>
+                </Inline>
+              </Grid>
             </Card>
 
             <Table>
@@ -505,68 +505,73 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
               </TableBody>
             </Table>
             {parseResult.contacts.length > 10 && (
-              <div className="text-center py-2">
-                <span className="text-sm text-gray-500">
+              <Center className="py-2">
+                <Muted className="text-sm text-gray-500">
                   Et {parseResult.contacts.length - 10} autres contacts...
-                </span>
-              </div>
+                </Muted>
+              </Center>
             )}
-          </div>
+          </Stack>
         )}
 
         {/* Step 4: Import Results */}
         {step === 4 && (
-          <div className="space-y-6">
+          <Stack gap={6}>
             {importing ? (
-              <div className="text-center py-12">
-                <LoadingSpinner size="lg" className="mx-auto mb-4" />
-                <p className="text-lg font-semibold text-gray-900">Import en cours...</p>
-                <p className="text-sm text-gray-500 mt-2">
-                  {importResult.imported.length} / {parseResult.contacts.length} contacts importes
-                </p>
-                <div className="mt-4 max-w-xs mx-auto">
-                  <ProgressBar
-                    value={importResult.imported.length}
-                    max={parseResult.contacts.length}
-                    color="primary"
-                  />
-                </div>
-              </div>
+              <Center className="py-12">
+                <Stack gap={4} className="text-center">
+                  <Center>
+                    <LoadingSpinner size="lg" />
+                  </Center>
+                  <p className="text-lg font-semibold text-gray-900">Import en cours...</p>
+                  <Muted className="text-sm text-gray-500">
+                    {importResult.imported.length} / {parseResult.contacts.length} contacts importes
+                  </Muted>
+                  <Center className="max-w-xs mx-auto">
+                    <ProgressBar
+                      value={importResult.imported.length}
+                      max={parseResult.contacts.length}
+                      color="primary"
+                      className="w-full"
+                    />
+                  </Center>
+                </Stack>
+              </Center>
             ) : (
-              <div className="space-y-4">
+              <Stack gap={4}>
                 <Card className="p-6 text-center">
                   <CheckCircle size={48} strokeWidth={1.75} className="text-emerald-500 mx-auto mb-4" />
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">
                     Import termine avec succes
                   </h3>
-                  <div className="flex items-center justify-center gap-6">
-                    <div>
-                      <span className="text-gray-500">Importes:</span>
-                      <Badge variant="success" size="lg" className="ml-2">{importResult.imported.length}</Badge>
-                    </div>
+                  <Flex justify="center" gap={6}>
+                    <Inline gap={2}>
+                      <Muted className="text-gray-500">Importes:</Muted>
+                      <Badge variant="success" size="lg">{importResult.imported.length}</Badge>
+                    </Inline>
                     {importResult.failed.length > 0 && (
-                      <div>
-                        <span className="text-gray-500">Erreurs:</span>
-                        <Badge variant="error" size="lg" className="ml-2">{importResult.failed.length}</Badge>
-                      </div>
+                      <Inline gap={2}>
+                        <Muted className="text-gray-500">Erreurs:</Muted>
+                        <Badge variant="error" size="lg">{importResult.failed.length}</Badge>
+                      </Inline>
                     )}
-                  </div>
+                  </Flex>
                 </Card>
 
                 {importResult.failed.length > 0 && (
                   <Alert variant="error" title="Echecs d'import">
-                    <ul className="space-y-1 mt-2">
+                    <Stack gap={1} className="mt-2">
                       {importResult.failed.map((fail, idx) => (
-                        <li key={idx} className="text-sm">- {fail.contact.email}: {fail.error}</li>
+                        <span key={idx} className="text-sm">- {fail.contact.email}: {fail.error}</span>
                       ))}
-                    </ul>
+                    </Stack>
                   </Alert>
                 )}
-              </div>
+              </Stack>
             )}
-          </div>
+          </Stack>
         )}
-      </div>
+      </Stack>
     </Modal>
   );
 }

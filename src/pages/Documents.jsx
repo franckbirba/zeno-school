@@ -2,20 +2,49 @@ import React, { useState, useEffect } from 'react';
 import { useCrmStore } from '../store/crmStore';
 import useNavigationStore from '../store/navigationStore';
 import {
-  FileText, FileSignature, Plus, Settings, RefreshCw, Calendar,
-  Tag, Clock, CheckCircle, Send, Users, Filter, Search, Edit,
-  Trash2, Copy, History, AlertCircle, Download, Eye, ChevronRight,
-  GitBranch, Zap, Mail, MessageSquare, Pencil, FileCheck, X
+  FileText, FileSignature, Plus, RefreshCw, Calendar,
+  Clock, CheckCircle, Send, Users, Edit,
+  Trash2, History, AlertCircle, Eye, ChevronRight,
+  GitBranch, Zap, Pencil, FileCheck, X
 } from 'lucide-react';
 import { SendContractModal, ContractsTracker } from '../components/contracts';
 import {
+  Page,
   PageHeader,
   StatCard,
   StatsGrid,
   FilterBar,
   FilterSelect,
   EmptyState,
-  LoadingSpinner
+  LoadingSpinner,
+  Tabs,
+  Tab,
+  TabPanel,
+  Modal,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  Card,
+  CardContent,
+  ContentGrid,
+  LabelValue,
+  Badge,
+  Button,
+  IconButton,
+  DataList,
+  FormField,
+  Input,
+  Select,
+  Textarea,
+  Checkbox,
+  Divider,
+  Center,
+  ActionBar,
+  InfoRow,
+  Description,
+  Title,
+  Muted,
 } from '../components/ui';
 
 export default function Documents() {
@@ -77,28 +106,28 @@ export default function Documents() {
   };
 
   return (
-    <div className="space-y-6">
+    <Page>
       {/* Header */}
       <PageHeader
         title="Gestion des Documents"
         subtitle="Templates DocuSeal, versionnement et automatisation des envois"
         actions={
-          <>
+          <Inline gap={3}>
             {syncing && (
-              <div className="flex items-center gap-2 px-4 py-2 bg-primary-500/10 text-primary-600 rounded-xl">
+              <Inline gap={2} className="px-4 py-2 bg-primary-500/10 text-primary-600 rounded-xl">
                 <LoadingSpinner size="sm" />
                 <span className="text-sm font-medium">Synchronisation...</span>
-              </div>
+              </Inline>
             )}
-            <button
+            <Button
+              variant="primary"
+              icon={RefreshCw}
               onClick={handleSyncTemplates}
               disabled={syncing}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 disabled:opacity-50"
             >
-              <RefreshCw size={14} strokeWidth={1.5} />
               Sync DocuSeal
-            </button>
-          </>
+            </Button>
+          </Inline>
         }
       />
 
@@ -130,74 +159,50 @@ export default function Documents() {
         />
       </StatsGrid>
 
-      {/* Tabs */}
-      <div className="bg-gray-50 rounded-2xl">
-        <div className="px-6 pt-4">
-          <nav className="flex gap-1 bg-gray-100 p-1 rounded-xl w-fit">
-            <TabButton
-              active={activeTab === 'templates'}
-              onClick={() => setActiveTab('templates')}
-              icon={FileSignature}
-              label="Templates"
-            />
-            <TabButton
-              active={activeTab === 'contracts'}
-              onClick={() => setActiveTab('contracts')}
-              icon={FileCheck}
-              label="Contrats"
-            />
-            <TabButton
-              active={activeTab === 'automation'}
-              onClick={() => setActiveTab('automation')}
-              icon={Zap}
-              label="Automatisation"
-            />
-            <TabButton
-              active={activeTab === 'history'}
-              onClick={() => setActiveTab('history')}
-              icon={History}
-              label="Historique"
-            />
-          </nav>
-        </div>
+      {/* Tabs Section */}
+      <Card bordered className="bg-gray-50">
+        <CardContent className="p-6">
+          <Stack gap={4}>
+            <Tabs value={activeTab} onChange={setActiveTab}>
+              <Tab value="templates" icon={FileSignature}>Templates</Tab>
+              <Tab value="contracts" icon={FileCheck}>Contrats</Tab>
+              <Tab value="automation" icon={Zap}>Automatisation</Tab>
+              <Tab value="history" icon={History}>Historique</Tab>
+            </Tabs>
 
-        <div className="p-6">
-          {activeTab === 'templates' && (
-            <TemplatesTab
-              templates={filteredTemplates}
-              searchQuery={searchQuery}
-              setSearchQuery={setSearchQuery}
-              filterCategory={filterCategory}
-              setFilterCategory={setFilterCategory}
-              onSelectTemplate={(t) => {
-                setSelectedTemplate(t);
-                setShowConfigModal(true);
-              }}
-              onEditTemplate={handleEditTemplate}
-              onSendContract={(template) => {
-                setTemplateToSend(template);
-                setShowSendModal(true);
-              }}
-            />
-          )}
+            <TabPanel value="templates" activeValue={activeTab}>
+              <TemplatesTab
+                templates={filteredTemplates}
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                filterCategory={filterCategory}
+                setFilterCategory={setFilterCategory}
+                onSelectTemplate={(t) => {
+                  setSelectedTemplate(t);
+                  setShowConfigModal(true);
+                }}
+                onEditTemplate={handleEditTemplate}
+                onSendContract={(template) => {
+                  setTemplateToSend(template);
+                  setShowSendModal(true);
+                }}
+              />
+            </TabPanel>
 
-          {activeTab === 'contracts' && (
-            <ContractsTracker />
-          )}
+            <TabPanel value="contracts" activeValue={activeTab}>
+              <ContractsTracker />
+            </TabPanel>
 
-          {activeTab === 'automation' && (
-            <AutomationTab
-              templates={templates}
-            />
-          )}
+            <TabPanel value="automation" activeValue={activeTab}>
+              <AutomationTab templates={templates} />
+            </TabPanel>
 
-          {activeTab === 'history' && (
-            <HistoryTab
-              documents={documents}
-            />
-          )}
-        </div>
-      </div>
+            <TabPanel value="history" activeValue={activeTab}>
+              <HistoryTab documents={documents} />
+            </TabPanel>
+          </Stack>
+        </CardContent>
+      </Card>
 
       {/* Template Config Modal */}
       {showConfigModal && selectedTemplate && (
@@ -260,27 +265,11 @@ export default function Documents() {
           }}
         />
       )}
-    </div>
+    </Page>
   );
 }
 
 // ===== COMPONENTS =====
-
-function TabButton({ active, onClick, icon: Icon, label }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-        active
-          ? 'bg-white text-gray-900 font-medium'
-          : 'text-gray-500 hover:text-gray-700'
-      }`}
-    >
-      <Icon size={14} strokeWidth={1.5} />
-      <span>{label}</span>
-    </button>
-  );
-}
 
 function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, setFilterCategory, onSelectTemplate, onEditTemplate, onSendContract }) {
   const categoryOptions = [
@@ -293,7 +282,7 @@ function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, 
   ];
 
   return (
-    <div className="space-y-4">
+    <Stack gap={4}>
       {/* Search & Filter */}
       <FilterBar
         search={searchQuery}
@@ -316,7 +305,7 @@ function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, 
           description="Synchronisez depuis DocuSeal pour commencer"
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <Grid columns={3} gap={4}>
           {templates.map(template => (
             <TemplateCard
               key={template.id}
@@ -326,116 +315,121 @@ function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, 
               onSend={() => onSendContract(template)}
             />
           ))}
-        </div>
+        </Grid>
       )}
-    </div>
+    </Stack>
   );
 }
 
 function TemplateCard({ template, onClick, onEdit, onSend }) {
+  const getCategoryColor = (category) => {
+    switch (category) {
+      case 'contract': return 'info';
+      case 'convention': return 'purple';
+      case 'invoice': return 'success';
+      default: return 'default';
+    }
+  };
+
   return (
-    <div className="py-4 border-b border-gray-100 hover:bg-gray-50/50 transition-all group">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-start gap-3 flex-1 min-w-0 cursor-pointer" onClick={onClick}>
-          <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
-            <FileSignature size={14} strokeWidth={1.5} className="text-primary-600" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-gray-900 truncate group-hover:text-primary-600 transition-colors">
-              {template.name}
-            </h3>
-            <p className="text-xs text-gray-400 font-mono">
-              ID: {template.docusealId || template.id}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-1 flex-shrink-0">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onSend();
-            }}
-            className="text-sm text-primary-600 hover:text-primary-700 transition-colors px-2 py-1"
-            title="Envoyer ce contrat"
-          >
-            <Send size={14} strokeWidth={1.5} />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onEdit();
-            }}
-            className="text-sm text-primary-600 hover:text-primary-700 transition-colors px-2 py-1"
-            title="Modifier le template"
-          >
-            <Pencil size={14} strokeWidth={1.5} />
-          </button>
-          <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400 group-hover:text-primary-600 transition-colors cursor-pointer" onClick={onClick} />
-        </div>
-      </div>
+    <Card bordered hover onClick={onClick} className="p-4">
+      <Stack gap={3}>
+        {/* Header */}
+        <Flex justify="between" align="start">
+          <Flex gap={3} align="start" className="flex-1 min-w-0">
+            <Center className="w-10 h-10 bg-primary-500/10 rounded-xl flex-shrink-0">
+              <FileSignature size={14} strokeWidth={1.5} className="text-primary-600" />
+            </Center>
+            <Stack gap={1} className="flex-1 min-w-0">
+              <Title className="truncate">{template.name}</Title>
+              <Muted className="font-mono">ID: {template.docusealId || template.id}</Muted>
+            </Stack>
+          </Flex>
+          <Inline gap={1} className="flex-shrink-0">
+            <IconButton
+              icon={Send}
+              variant="primary"
+              size="sm"
+              onClick={(e) => { e.stopPropagation(); onSend(); }}
+              title="Envoyer ce contrat"
+            />
+            <IconButton
+              icon={Pencil}
+              variant="primary"
+              size="sm"
+              onClick={(e) => { e.stopPropagation(); onEdit(); }}
+              title="Modifier le template"
+            />
+            <IconButton
+              icon={ChevronRight}
+              variant="ghost"
+              size="sm"
+              onClick={onClick}
+            />
+          </Inline>
+        </Flex>
 
-      {/* Category & Version */}
-      <div className="flex items-center gap-2 mb-3">
-        <span className={`px-2 py-1 rounded-lg text-xs font-medium ${
-          template.category === 'contract' ? 'bg-blue-500/10 text-blue-600' :
-          template.category === 'convention' ? 'bg-purple-500/10 text-purple-600' :
-          template.category === 'invoice' ? 'bg-green-500/10 text-green-600' :
-          'bg-gray-100 text-gray-600'
-        }`}>
-          {template.category || 'Non categorise'}
-        </span>
-        {template.version && (
-          <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded-lg text-xs font-medium flex items-center gap-1">
-            <GitBranch size={14} strokeWidth={1.5} />
-            v{template.version}
-          </span>
+        {/* Category & Version */}
+        <Inline gap={2}>
+          <Badge variant={getCategoryColor(template.category)} dot>
+            {template.category || 'Non categorise'}
+          </Badge>
+          {template.version && (
+            <Badge variant="default">
+              <Inline gap={1}>
+                <GitBranch size={12} strokeWidth={1.5} />
+                v{template.version}
+              </Inline>
+            </Badge>
+          )}
+        </Inline>
+
+        {/* Fields Info */}
+        {template.fields && template.fields.length > 0 && (
+          <Stack gap={2}>
+            <Muted className="font-medium">Champs personnalisables:</Muted>
+            <Inline gap={1} wrap>
+              {template.fields.map((field, idx) => (
+                <Badge key={idx} variant="info" className="bg-indigo-500/10">
+                  {field.name || field.label || `Champ ${idx + 1}`}
+                </Badge>
+              ))}
+            </Inline>
+          </Stack>
         )}
-      </div>
 
-      {/* Fields Info */}
-      {template.fields && template.fields.length > 0 && (
-        <div className="mb-3">
-          <p className="text-xs font-medium text-gray-500 mb-2">Champs personnalisables:</p>
-          <div className="flex flex-wrap gap-1">
-            {template.fields.map((field, idx) => (
-              <span key={idx} className="px-2 py-1 bg-indigo-500/10 text-indigo-600 rounded-lg text-xs">
-                {field.name || field.label || `Champ ${idx + 1}`}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+        {/* Submitters/Signataires */}
+        {template.submitters && template.submitters.length > 0 && (
+          <Stack gap={2}>
+            <Muted className="font-medium">Signataires requis:</Muted>
+            <Inline gap={1} wrap>
+              {template.submitters.map((submitter, idx) => (
+                <Badge key={idx} variant="info" className="bg-blue-500/10">
+                  {submitter.name || submitter.role || 'Signataire'}
+                </Badge>
+              ))}
+            </Inline>
+          </Stack>
+        )}
 
-      {/* Submitters/Signataires */}
-      {template.submitters && template.submitters.length > 0 && (
-        <div className="mb-3">
-          <p className="text-xs font-medium text-gray-500 mb-2">Signataires requis:</p>
-          <div className="flex flex-wrap gap-1">
-            {template.submitters.map((submitter, idx) => (
-              <span key={idx} className="px-2 py-1 bg-blue-500/10 text-blue-600 rounded-lg text-xs">
-                {submitter.name || submitter.role || 'Signataire'}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+        {/* Automation Badge */}
+        {template.automation && (
+          <>
+            <Divider />
+            <Inline gap={2}>
+              <Zap size={14} strokeWidth={1.5} className="text-violet-600" />
+              <Badge variant="purple">Process automatise</Badge>
+            </Inline>
+          </>
+        )}
 
-      {/* Automation Badge */}
-      {template.automation && (
-        <div className="pt-3 mt-3 border-t border-gray-100">
-          <div className="flex items-center gap-2 text-xs text-violet-600">
-            <Zap size={14} strokeWidth={1.5} />
-            <span className="font-medium">Process automatise</span>
-          </div>
-        </div>
-      )}
-
-      {/* Created Date */}
-      <div className="pt-3 mt-3 border-t border-gray-100 flex items-center gap-2 text-xs text-gray-400">
-        <Calendar size={14} strokeWidth={1.5} />
-        Cree le {new Date(template.createdAt).toLocaleDateString('fr-FR')}
-      </div>
-    </div>
+        {/* Created Date */}
+        <Divider />
+        <InfoRow icon={Calendar}>
+          Cree le {new Date(template.createdAt).toLocaleDateString('fr-FR')}
+        </InfoRow>
+      </Stack>
+    </Card>
   );
 }
 
@@ -528,227 +522,214 @@ function AutomationTab({ templates }) {
     });
   };
 
+  const getProcessColor = (color) => {
+    switch (color) {
+      case 'blue': return 'bg-blue-500/10 text-blue-600';
+      case 'green': return 'bg-green-500/10 text-green-600';
+      case 'amber': return 'bg-amber-500/10 text-amber-600';
+      default: return 'bg-gray-100 text-gray-600';
+    }
+  };
+
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {/* Process Selection */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <Grid columns={3} gap={4}>
         {automationProcesses.map(process => {
           const Icon = process.icon;
           const isActive = selectedProcess === process.id;
           return (
-            <button
+            <Card
               key={process.id}
+              bordered
+              hover
               onClick={() => setSelectedProcess(process.id)}
-              className={`p-4 rounded-2xl transition-all text-left ${
-                isActive
-                  ? 'bg-primary-500/10 ring-2 ring-primary-500'
-                  : 'bg-white hover:bg-gray-100/50'
-              }`}
+              className={`p-4 ${isActive ? 'ring-2 ring-primary-500 bg-primary-500/10' : 'bg-white'}`}
             >
-              <div className="flex items-start gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                  process.color === 'blue' ? 'bg-blue-500/10 text-blue-600' :
-                  process.color === 'green' ? 'bg-green-500/10 text-green-600' :
-                  'bg-amber-500/10 text-amber-600'
-                }`}>
+              <Flex gap={3} align="start">
+                <Center className={`w-10 h-10 rounded-xl ${getProcessColor(process.color)}`}>
                   <Icon size={14} strokeWidth={1.5} />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-medium text-gray-900 mb-1">{process.name}</h3>
-                  <p className="text-xs text-gray-500">{process.description}</p>
-                </div>
-              </div>
-            </button>
+                </Center>
+                <Stack gap={1} className="flex-1">
+                  <Title>{process.name}</Title>
+                  <Description>{process.description}</Description>
+                </Stack>
+              </Flex>
+            </Card>
           );
         })}
-      </div>
+      </Grid>
 
       {/* Process Configuration */}
       {currentProcess && (
-        <div className="bg-white rounded-2xl p-6 space-y-6">
-          <div>
-            <h3 className="heading-3 mb-4">
-              Configuration : {currentProcess.name}
-            </h3>
-          </div>
+        <Card bordered className="bg-white p-6">
+          <Stack gap={6}>
+            <Title className="text-base">{currentProcess.name}</Title>
 
-          {/* Triggers */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">
-              Declencheurs
-            </label>
-            <div className="space-y-2">
-              {currentProcess.triggers.map((trigger, idx) => (
-                <div key={idx} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                  <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
-                  <span className="text-sm text-gray-900">{trigger}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+            {/* Triggers */}
+            <Stack gap={3}>
+              <FormField label="Declencheurs">
+                <Stack gap={2}>
+                  {currentProcess.triggers.map((trigger, idx) => (
+                    <Card key={idx} className="bg-gray-50 p-3 rounded-xl">
+                      <Inline gap={3}>
+                        <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
+                        <span className="text-sm text-gray-900">{trigger}</span>
+                      </Inline>
+                    </Card>
+                  ))}
+                </Stack>
+              </FormField>
+            </Stack>
 
-          {/* Documents */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">
-              Documents a envoyer
-            </label>
-            <div className="space-y-2">
-              {/* Default documents */}
-              {currentProcess.documents.map((doc, idx) => {
-                const selectedTemplate = processTemplates[selectedProcess]?.[idx];
-                return (
-                  <div key={`default-${idx}`} className={`flex items-center justify-between p-4 rounded-xl ${
-                    selectedTemplate ? 'bg-green-500/10' : 'bg-gray-50'
-                  }`}>
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <FileText size={14} strokeWidth={1.5} className={selectedTemplate ? 'text-green-600' : 'text-gray-400'} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-900">{doc}</p>
-                        {selectedTemplate ? (
-                          <div className="space-y-1 mt-1">
-                            <div className="flex items-center gap-2">
-                              <p className="text-xs text-green-600 truncate">
-                                {selectedTemplate.name}
-                              </p>
-                              {selectedTemplate.version && (
-                                <span className="px-1.5 py-0.5 bg-green-500/10 text-green-600 rounded-lg text-xs">
-                                  v{selectedTemplate.version}
-                                </span>
+            {/* Documents */}
+            <Stack gap={3}>
+              <FormField label="Documents a envoyer">
+                <Stack gap={2}>
+                  {/* Default documents */}
+                  {currentProcess.documents.map((doc, idx) => {
+                    const selectedTemplate = processTemplates[selectedProcess]?.[idx];
+                    return (
+                      <Card
+                        key={`default-${idx}`}
+                        className={`p-4 rounded-xl ${selectedTemplate ? 'bg-green-500/10' : 'bg-gray-50'}`}
+                      >
+                        <Flex justify="between" align="center">
+                          <Flex gap={3} align="start" className="flex-1 min-w-0">
+                            <FileText size={14} strokeWidth={1.5} className={selectedTemplate ? 'text-green-600' : 'text-gray-400'} />
+                            <Stack gap={1} className="flex-1 min-w-0">
+                              <Title>{doc}</Title>
+                              {selectedTemplate ? (
+                                <Stack gap={1}>
+                                  <Inline gap={2}>
+                                    <Badge variant="success" className="truncate">
+                                      {selectedTemplate.name}
+                                    </Badge>
+                                    {selectedTemplate.version && (
+                                      <Badge variant="success">v{selectedTemplate.version}</Badge>
+                                    )}
+                                  </Inline>
+                                  {selectedTemplate.submitters && selectedTemplate.submitters.length > 0 && (
+                                    <Inline gap={1} wrap>
+                                      <Muted>Destinataires:</Muted>
+                                      {selectedTemplate.submitters.map((submitter, sIdx) => (
+                                        <Badge key={sIdx} variant="info" className="bg-blue-500/10">
+                                          {submitter.name || submitter.role || 'Signataire'}
+                                        </Badge>
+                                      ))}
+                                    </Inline>
+                                  )}
+                                </Stack>
+                              ) : (
+                                <Muted>Template a configurer</Muted>
                               )}
-                            </div>
-                            {selectedTemplate.submitters && selectedTemplate.submitters.length > 0 && (
-                              <div className="flex items-center gap-1 flex-wrap">
-                                <span className="text-xs text-gray-500">Destinataires:</span>
-                                {selectedTemplate.submitters.map((submitter, sIdx) => (
-                                  <span key={sIdx} className="px-2 py-0.5 bg-blue-500/10 text-blue-600 rounded-lg text-xs">
-                                    {submitter.name || submitter.role || 'Signataire'}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <p className="text-xs text-gray-500">Template a configurer</p>
-                        )}
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => {
-                        setSelectingForIndex(idx);
-                        setShowTemplateModal(true);
-                      }}
-                      className={`px-3 py-1.5 text-sm rounded-xl transition-colors ${
-                        selectedTemplate
-                          ? 'text-green-600 hover:bg-green-500/20'
-                          : 'text-primary-600 hover:bg-primary-500/10'
-                      }`}
-                    >
-                      {selectedTemplate ? 'Modifier' : 'Selectionner'}
-                    </button>
-                  </div>
-                );
-              })}
+                            </Stack>
+                          </Flex>
+                          <Button
+                            variant={selectedTemplate ? 'secondary' : 'primary'}
+                            size="sm"
+                            onClick={() => {
+                              setSelectingForIndex(idx);
+                              setShowTemplateModal(true);
+                            }}
+                          >
+                            {selectedTemplate ? 'Modifier' : 'Selectionner'}
+                          </Button>
+                        </Flex>
+                      </Card>
+                    );
+                  })}
 
-              {/* Custom documents */}
-              {customDocuments[selectedProcess]?.map((doc, idx) => {
-                const templateIndex = currentProcess.documents.length + idx;
-                const selectedTemplate = processTemplates[selectedProcess]?.[templateIndex];
-                return (
-                  <div key={`custom-${idx}`} className={`flex items-center justify-between p-4 rounded-xl ${
-                    selectedTemplate ? 'bg-green-500/10' : 'bg-gray-50'
-                  }`}>
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <FileText size={14} strokeWidth={1.5} className={selectedTemplate ? 'text-green-600' : 'text-gray-400'} />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className="text-sm font-medium text-gray-900">{doc}</p>
-                          <span className="px-2 py-0.5 bg-blue-500/10 text-blue-600 rounded-lg text-xs">
-                            Personnalise
-                          </span>
-                        </div>
-                        {selectedTemplate ? (
-                          <div className="flex items-center gap-2 mt-1">
-                            <p className="text-xs text-green-600 truncate">
-                              {selectedTemplate.name}
-                            </p>
-                            {selectedTemplate.version && (
-                              <span className="px-1.5 py-0.5 bg-green-500/10 text-green-600 rounded-lg text-xs">
-                                v{selectedTemplate.version}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <p className="text-xs text-gray-500">Template a configurer</p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => {
-                          setSelectingForIndex(templateIndex);
-                          setShowTemplateModal(true);
-                        }}
-                        className={`px-3 py-1.5 text-sm rounded-xl transition-colors ${
-                          selectedTemplate
-                            ? 'text-green-600 hover:bg-green-500/20'
-                            : 'text-primary-600 hover:bg-primary-500/10'
-                        }`}
+                  {/* Custom documents */}
+                  {customDocuments[selectedProcess]?.map((doc, idx) => {
+                    const templateIndex = currentProcess.documents.length + idx;
+                    const selectedTemplate = processTemplates[selectedProcess]?.[templateIndex];
+                    return (
+                      <Card
+                        key={`custom-${idx}`}
+                        className={`p-4 rounded-xl ${selectedTemplate ? 'bg-green-500/10' : 'bg-gray-50'}`}
                       >
-                        {selectedTemplate ? 'Modifier' : 'Selectionner'}
-                      </button>
-                      <button
-                        onClick={() => handleRemoveDocument(idx)}
-                        className="p-1.5 text-red-600 hover:bg-red-500/10 rounded-lg transition-colors"
-                        title="Supprimer"
-                      >
-                        <Trash2 size={14} strokeWidth={1.5} />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+                        <Flex justify="between" align="center">
+                          <Flex gap={3} align="start" className="flex-1 min-w-0">
+                            <FileText size={14} strokeWidth={1.5} className={selectedTemplate ? 'text-green-600' : 'text-gray-400'} />
+                            <Stack gap={1} className="flex-1 min-w-0">
+                              <Inline gap={2}>
+                                <Title>{doc}</Title>
+                                <Badge variant="info">Personnalise</Badge>
+                              </Inline>
+                              {selectedTemplate ? (
+                                <Inline gap={2}>
+                                  <Badge variant="success" className="truncate">
+                                    {selectedTemplate.name}
+                                  </Badge>
+                                  {selectedTemplate.version && (
+                                    <Badge variant="success">v{selectedTemplate.version}</Badge>
+                                  )}
+                                </Inline>
+                              ) : (
+                                <Muted>Template a configurer</Muted>
+                              )}
+                            </Stack>
+                          </Flex>
+                          <Inline gap={2}>
+                            <Button
+                              variant={selectedTemplate ? 'secondary' : 'primary'}
+                              size="sm"
+                              onClick={() => {
+                                setSelectingForIndex(templateIndex);
+                                setShowTemplateModal(true);
+                              }}
+                            >
+                              {selectedTemplate ? 'Modifier' : 'Selectionner'}
+                            </Button>
+                            <IconButton
+                              icon={Trash2}
+                              variant="danger"
+                              size="sm"
+                              onClick={() => handleRemoveDocument(idx)}
+                              title="Supprimer"
+                            />
+                          </Inline>
+                        </Flex>
+                      </Card>
+                    );
+                  })}
 
-              <button
-                onClick={() => setShowAddDocModal(true)}
-                className="w-full p-4 bg-gray-100 rounded-xl text-sm text-gray-600 hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Ajouter un document
-              </button>
-            </div>
-          </div>
+                  <Button
+                    variant="secondary"
+                    icon={Plus}
+                    onClick={() => setShowAddDocModal(true)}
+                    className="w-full justify-center bg-gray-100 hover:bg-gray-200"
+                  >
+                    Ajouter un document
+                  </Button>
+                </Stack>
+              </FormField>
+            </Stack>
 
-          {/* Auto-signature */}
-          <div className="p-4 bg-violet-500/10 rounded-2xl">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5">
-                <input
-                  type="checkbox"
-                  checked={currentProcess.autoSignSchool}
-                  className="w-5 h-5 text-primary-600 rounded-lg bg-gray-100 border-0 focus:ring-2 focus:ring-primary-500"
-                  readOnly
-                />
-              </div>
-              <div className="flex-1">
-                <h4 className="font-medium text-gray-900 mb-1">Signature automatique de l'ecole</h4>
-                <p className="text-sm text-gray-600">
-                  Les documents seront automatiquement signes au nom de l'ecole.
-                  Seuls l'etudiant et ses parents devront signer.
-                </p>
-              </div>
-            </div>
-          </div>
+            {/* Auto-signature */}
+            <Card className="p-4 bg-violet-500/10 rounded-2xl">
+              <Flex gap={3} align="start">
+                <Checkbox checked={currentProcess.autoSignSchool} readOnly />
+                <Stack gap={1} className="flex-1">
+                  <Title>Signature automatique de l'ecole</Title>
+                  <Description>
+                    Les documents seront automatiquement signes au nom de l'ecole.
+                    Seuls l'etudiant et ses parents devront signer.
+                  </Description>
+                </Stack>
+              </Flex>
+            </Card>
 
-          {/* Actions */}
-          <div className="flex gap-3 pt-4">
-            <button className="btn-primary flex-1">
-              Activer l'Automatisation
-            </button>
-            <button className="btn-secondary">
-              Test
-            </button>
-          </div>
-        </div>
+            {/* Actions */}
+            <ActionBar align="between" className="pt-4">
+              <Button variant="secondary">Test</Button>
+              <Button variant="primary-solid" className="flex-1 ml-3">
+                Activer l'Automatisation
+              </Button>
+            </ActionBar>
+          </Stack>
+        </Card>
       )}
 
       {/* Template Selection Modal */}
@@ -770,7 +751,7 @@ function AutomationTab({ templates }) {
           onClose={() => setShowAddDocModal(false)}
         />
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -786,55 +767,36 @@ function AddDocumentModal({ onAdd, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-md w-full">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="heading-3">Ajouter un Document</h2>
-          <button
-            onClick={onClose}
-            className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
-          >
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nom du document
-            </label>
-            <input
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Ajouter un Document"
+      size="sm"
+      footer={
+        <ActionBar>
+          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <Button variant="primary-solid" onClick={handleSubmit}>Ajouter</Button>
+        </ActionBar>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
+          <FormField label="Nom du document">
+            <Input
               type="text"
               value={documentName}
               onChange={(e) => setDocumentName(e.target.value)}
               placeholder="Ex: Attestation de scolarite, Certificat medical..."
-              className="input w-full"
               autoFocus
               required
             />
-            <p className="text-xs text-gray-500 mt-2">
+            <Muted className="mt-2 block">
               Ce document sera ajoute a ce processus d'automatisation
-            </p>
-          </div>
-
-          <div className="flex gap-3 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-secondary flex-1"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="btn-primary flex-1"
-            >
-              Ajouter
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+            </Muted>
+          </FormField>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
@@ -845,161 +807,164 @@ function TemplateSelectionModal({ templates, onSelect, onClose }) {
     searchQuery === '' || t.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-3xl w-full max-h-[80vh] overflow-hidden flex flex-col">
-        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between z-10">
-          <h2 className="heading-3">Selectionner un Template</h2>
-          <button
-            onClick={onClose}
-            className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
-          >
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
+  const getCategoryColor = (category) => {
+    switch (category) {
+      case 'contract': return 'info';
+      case 'convention': return 'purple';
+      case 'invoice': return 'success';
+      default: return 'default';
+    }
+  };
 
+  return (
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Selectionner un Template"
+      size="lg"
+      footer={
+        <Button variant="primary" onClick={onClose}>Annuler</Button>
+      }
+    >
+      <Stack gap={4}>
         {/* Search */}
-        <div className="px-5 py-4">
-          <FilterBar
-            search={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder="Rechercher un template..."
-            className="py-0"
-          />
-        </div>
+        <FilterBar
+          search={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="Rechercher un template..."
+        />
 
         {/* Templates List */}
-        <div className="flex-1 overflow-y-auto px-5 pb-5">
-          {filteredTemplates.length === 0 ? (
-            <EmptyState
-              icon={FileSignature}
-              title="Aucun template trouve"
-            />
-          ) : (
-            <div className="divide-y divide-gray-100">
-              {filteredTemplates.map(template => (
-                <button
-                  key={template.id}
-                  onClick={() => onSelect(template)}
-                  className="w-full text-left py-4 hover:bg-gray-50/50 transition-all"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start gap-3 flex-1 min-w-0">
-                      <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                        <FileSignature size={14} strokeWidth={1.5} className="text-primary-600" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-gray-900 truncate">{template.name}</h3>
-                        <div className="flex items-center gap-2 mt-1">
-                          <p className="text-xs text-gray-400 font-mono">
-                            ID: {template.docusealId || template.id}
-                          </p>
-                          {template.version && (
-                            <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-lg text-xs flex items-center gap-1">
-                              <GitBranch size={14} strokeWidth={1.5} />
+        {filteredTemplates.length === 0 ? (
+          <EmptyState
+            icon={FileSignature}
+            title="Aucun template trouve"
+          />
+        ) : (
+          <DataList
+            data={filteredTemplates}
+            renderItem={(template) => (
+              <Card
+                key={template.id}
+                hover
+                onClick={() => onSelect(template)}
+                className="p-4"
+              >
+                <Flex justify="between" align="start">
+                  <Flex gap={3} align="start" className="flex-1 min-w-0">
+                    <Center className="w-10 h-10 bg-primary-500/10 rounded-xl flex-shrink-0">
+                      <FileSignature size={14} strokeWidth={1.5} className="text-primary-600" />
+                    </Center>
+                    <Stack gap={2} className="flex-1 min-w-0">
+                      <Title className="truncate">{template.name}</Title>
+                      <Inline gap={2}>
+                        <Muted className="font-mono">ID: {template.docusealId || template.id}</Muted>
+                        {template.version && (
+                          <Badge variant="default">
+                            <Inline gap={1}>
+                              <GitBranch size={12} strokeWidth={1.5} />
                               v{template.version}
-                            </span>
-                          )}
-                          {template.category && (
-                            <span className={`px-2 py-0.5 rounded-lg text-xs font-medium ${
-                              template.category === 'contract' ? 'bg-blue-500/10 text-blue-600' :
-                              template.category === 'convention' ? 'bg-purple-500/10 text-purple-600' :
-                              template.category === 'invoice' ? 'bg-green-500/10 text-green-600' :
-                              'bg-gray-100 text-gray-600'
-                            }`}>
-                              {template.category}
-                            </span>
-                          )}
-                        </div>
-                        {template.fields && template.fields.length > 0 && (
-                          <div className="mt-2">
-                            <p className="text-xs font-medium text-gray-500 mb-1">Champs:</p>
-                            <div className="flex flex-wrap gap-1">
-                              {template.fields.map((field, idx) => (
-                                <span key={idx} className="px-2 py-0.5 bg-indigo-500/10 text-indigo-600 rounded-lg text-xs">
-                                  {field.name || field.label || `Champ ${idx + 1}`}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
+                            </Inline>
+                          </Badge>
                         )}
-                        {template.submitters && template.submitters.length > 0 && (
-                          <div className="mt-2">
-                            <p className="text-xs font-medium text-gray-500 mb-1">Signataires:</p>
-                            <div className="flex flex-wrap gap-1">
-                              {template.submitters.map((submitter, idx) => (
-                                <span key={idx} className="px-2 py-0.5 bg-blue-500/10 text-blue-600 rounded-lg text-xs">
-                                  {submitter.name || submitter.role || 'Signataire'}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
+                        {template.category && (
+                          <Badge variant={getCategoryColor(template.category)} dot>
+                            {template.category}
+                          </Badge>
                         )}
-                      </div>
-                    </div>
-                    <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400 flex-shrink-0" />
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="px-5 py-4 border-t border-gray-100">
-          <button
-            onClick={onClose}
-            className="text-sm text-primary-600 hover:text-primary-700 w-full text-center"
-          >
-            Annuler
-          </button>
-        </div>
-      </div>
-    </div>
+                      </Inline>
+                      {template.fields && template.fields.length > 0 && (
+                        <Stack gap={1}>
+                          <Muted className="font-medium">Champs:</Muted>
+                          <Inline gap={1} wrap>
+                            {template.fields.map((field, idx) => (
+                              <Badge key={idx} variant="info" className="bg-indigo-500/10">
+                                {field.name || field.label || `Champ ${idx + 1}`}
+                              </Badge>
+                            ))}
+                          </Inline>
+                        </Stack>
+                      )}
+                      {template.submitters && template.submitters.length > 0 && (
+                        <Stack gap={1}>
+                          <Muted className="font-medium">Signataires:</Muted>
+                          <Inline gap={1} wrap>
+                            {template.submitters.map((submitter, idx) => (
+                              <Badge key={idx} variant="info" className="bg-blue-500/10">
+                                {submitter.name || submitter.role || 'Signataire'}
+                              </Badge>
+                            ))}
+                          </Inline>
+                        </Stack>
+                      )}
+                    </Stack>
+                  </Flex>
+                  <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400 flex-shrink-0" />
+                </Flex>
+              </Card>
+            )}
+            pageSize={10}
+            emptyMessage="Aucun template trouve"
+            emptyIcon={FileSignature}
+          />
+        )}
+      </Stack>
+    </Modal>
   );
 }
 
 function HistoryTab({ documents }) {
+  const getStatusVariant = (status) => {
+    switch (status) {
+      case 'completed': return 'success';
+      case 'signed': return 'warning';
+      case 'viewed': return 'purple';
+      default: return 'info';
+    }
+  };
+
   return (
-    <div className="space-y-4">
+    <Stack gap={4}>
       {documents.length === 0 ? (
         <EmptyState
           icon={History}
           title="Aucun document envoye"
         />
       ) : (
-        <div className="divide-y divide-gray-100">
-          {documents.slice(0, 20).map(doc => (
-            <div key={doc.id} className="flex items-center justify-between py-4 hover:bg-gray-50/50 transition-colors">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center">
-                  <FileText size={14} strokeWidth={1.5} className="text-blue-600" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900">{doc.templateName}</p>
-                  <p className="text-sm text-gray-500">
-                    {new Date(doc.sentAt).toLocaleDateString('fr-FR', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
-                  </p>
-                </div>
-              </div>
-              <span className={`px-3 py-1.5 rounded-xl text-sm font-medium ${
-                doc.status === 'completed' ? 'bg-green-500/10 text-green-600' :
-                doc.status === 'signed' ? 'bg-orange-500/10 text-orange-600' :
-                doc.status === 'viewed' ? 'bg-purple-500/10 text-purple-600' :
-                'bg-blue-500/10 text-blue-600'
-              }`}>
-                {doc.status}
-              </span>
-            </div>
-          ))}
-        </div>
+        <DataList
+          data={documents.slice(0, 20)}
+          renderItem={(doc) => (
+            <Card key={doc.id} hover className="p-4">
+              <Flex justify="between" align="center">
+                <Flex gap={4} align="center">
+                  <Center className="w-10 h-10 bg-blue-500/10 rounded-xl">
+                    <FileText size={14} strokeWidth={1.5} className="text-blue-600" />
+                  </Center>
+                  <Stack gap={1}>
+                    <Title>{doc.templateName}</Title>
+                    <Muted>
+                      {new Date(doc.sentAt).toLocaleDateString('fr-FR', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </Muted>
+                  </Stack>
+                </Flex>
+                <Badge variant={getStatusVariant(doc.status)} dot>
+                  {doc.status}
+                </Badge>
+              </Flex>
+            </Card>
+          )}
+          pageSize={20}
+          emptyMessage="Aucun document envoye"
+          emptyIcon={History}
+        />
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -1018,104 +983,79 @@ function TemplateConfigModal({ template, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between z-10">
-          <h2 className="heading-3">Configuration du Template</h2>
-          <button
-            onClick={onClose}
-            className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
-          >
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-4">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Configuration du Template"
+      size="lg"
+      footer={
+        <ActionBar>
+          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <Button variant="primary-solid" onClick={handleSubmit}>Enregistrer</Button>
+        </ActionBar>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
           {/* Template Info */}
-          <div className="p-4 bg-gray-50 rounded-2xl">
-            <h3 className="font-medium text-gray-900 mb-1">{template.name}</h3>
-            <p className="text-sm text-gray-500">DocuSeal ID: {template.docusealId || template.id}</p>
-          </div>
+          <Card className="bg-gray-50 p-4 rounded-2xl">
+            <Stack gap={1}>
+              <Title>{template.name}</Title>
+              <Muted>DocuSeal ID: {template.docusealId || template.id}</Muted>
+            </Stack>
+          </Card>
 
           {/* Category */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Categorie
-            </label>
-            <select
+          <FormField label="Categorie">
+            <Select
               value={config.category}
               onChange={(e) => setConfig({ ...config, category: e.target.value })}
-              className="input w-full"
+              fullWidth
             >
               <option value="contract">Contrat</option>
               <option value="convention">Convention</option>
               <option value="invoice">Facture</option>
               <option value="certificate">Certificat</option>
               <option value="other">Autre</option>
-            </select>
-          </div>
+            </Select>
+          </FormField>
 
           {/* Version */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Version
-            </label>
-            <input
+          <FormField label="Version">
+            <Input
               type="text"
               value={config.version}
               onChange={(e) => setConfig({ ...config, version: e.target.value })}
-              className="input w-full"
               placeholder="1.0"
             />
-          </div>
+          </FormField>
 
           {/* Active Status */}
-          <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-2xl">
-            <input
-              type="checkbox"
-              checked={config.isActive}
-              onChange={(e) => setConfig({ ...config, isActive: e.target.checked })}
-              className="w-5 h-5 text-primary-600 rounded-lg bg-gray-100 border-0 focus:ring-2 focus:ring-primary-500"
-            />
-            <div>
-              <p className="font-medium text-gray-900">Template actif</p>
-              <p className="text-sm text-gray-500">Ce template peut etre utilise dans les process</p>
-            </div>
-          </div>
+          <Card className="bg-gray-50 p-4 rounded-2xl">
+            <Flex gap={3} align="center">
+              <Checkbox
+                checked={config.isActive}
+                onChange={(e) => setConfig({ ...config, isActive: e.target.checked })}
+              />
+              <Stack gap={1}>
+                <Title>Template actif</Title>
+                <Muted>Ce template peut etre utilise dans les process</Muted>
+              </Stack>
+            </Flex>
+          </Card>
 
           {/* Notes */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Notes / Avenant
-            </label>
-            <textarea
+          <FormField label="Notes / Avenant">
+            <Textarea
               value={config.notes}
               onChange={(e) => setConfig({ ...config, notes: e.target.value })}
               rows={3}
-              className="input w-full"
               placeholder="Notes sur cette version, avenants, changements..."
             />
-          </div>
-
-          {/* Actions */}
-          <div className="flex gap-3 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-secondary flex-1"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="btn-primary flex-1"
-            >
-              Enregistrer
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          </FormField>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
@@ -1161,100 +1101,80 @@ function ContactSelectModal({ isOpen, templateName, onClose, onSelect, onSkip })
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-hidden">
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
-                <Users size={14} strokeWidth={1.5} className="text-primary-600" />
-              </div>
-              <div>
-                <h2 className="font-semibold text-gray-900">Selectionner un contact</h2>
-                <p className="text-gray-500 text-sm">
-                  Pour pre-remplir les champs du contrat "{templateName}"
-                </p>
-              </div>
-            </div>
-            <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Selectionner un contact"
+      subtitle={`Pour pre-remplir les champs du contrat "${templateName}"`}
+      size="lg"
+      footer={
+        <ActionBar align="between" className="w-full">
+          <Button variant="primary" onClick={onSkip}>
+            Continuer sans pre-remplissage
+          </Button>
+          <Button variant="secondary" onClick={onClose}>
+            Annuler
+          </Button>
+        </ActionBar>
+      }
+    >
+      <Stack gap={4}>
         {/* Search */}
-        <div className="px-4 pt-4">
-          <FilterBar
-            search={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder="Rechercher par nom ou email..."
-            className="py-0"
-          />
-        </div>
+        <FilterBar
+          search={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="Rechercher par nom ou email..."
+        />
 
         {/* Contacts List */}
-        <div className="px-4 pb-4 overflow-y-auto max-h-[40vh]">
-          {loading ? (
-            <div className="flex items-center justify-center py-8">
-              <LoadingSpinner size="md" />
-            </div>
-          ) : filteredContacts.length === 0 ? (
-            <EmptyState
-              icon={Users}
-              title={searchQuery ? 'Aucun contact trouve' : 'Aucun contact disponible'}
-              className="py-8"
-            />
-          ) : (
-            <div className="divide-y divide-gray-100">
-              {filteredContacts.slice(0, 20).map((contact) => (
-                <button
-                  key={contact._id}
-                  onClick={() => onSelect(contact)}
-                  className="w-full py-4 hover:bg-gray-50/50 transition-all text-left group flex items-center gap-3"
-                >
-                  <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center text-primary-600 font-semibold">
+        {loading ? (
+          <Center className="py-8">
+            <LoadingSpinner size="md" />
+          </Center>
+        ) : filteredContacts.length === 0 ? (
+          <EmptyState
+            icon={Users}
+            title={searchQuery ? 'Aucun contact trouve' : 'Aucun contact disponible'}
+            className="py-8"
+          />
+        ) : (
+          <DataList
+            data={filteredContacts.slice(0, 20)}
+            renderItem={(contact) => (
+              <Card
+                key={contact._id}
+                hover
+                onClick={() => onSelect(contact)}
+                className="p-4"
+              >
+                <Flex gap={3} align="center">
+                  <Center className="w-10 h-10 bg-primary-500/10 rounded-xl text-primary-600 font-semibold">
                     {(contact.firstName?.[0] || '?').toUpperCase()}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium text-gray-900">
-                      {contact.firstName} {contact.lastName}
-                    </div>
-                    <div className="text-sm text-gray-500 truncate">{contact.email}</div>
-                  </div>
+                  </Center>
+                  <Stack gap={1} className="flex-1 min-w-0">
+                    <Title>{contact.firstName} {contact.lastName}</Title>
+                    <Muted className="truncate">{contact.email}</Muted>
+                  </Stack>
                   {contact.stage && (
-                    <span className="text-xs px-2 py-1 bg-gray-100 rounded-lg text-gray-600">
-                      {contact.stage}
-                    </span>
+                    <Badge variant="default">{contact.stage}</Badge>
                   )}
-                  <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400 group-hover:text-primary-600" />
-                </button>
-              ))}
-              {filteredContacts.length > 20 && (
-                <p className="text-center text-sm text-gray-500 py-2">
-                  +{filteredContacts.length - 20} autres contacts (affinez votre recherche)
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="px-5 py-4 border-t border-gray-100 flex gap-3">
-          <button
-            onClick={onSkip}
-            className="flex-1 text-sm text-primary-600 hover:text-primary-700 transition-colors"
-          >
-            Continuer sans pre-remplissage
-          </button>
-          <button
-            onClick={onClose}
-            className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
-          >
-            Annuler
-          </button>
-        </div>
-      </div>
-    </div>
+                  <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
+                </Flex>
+              </Card>
+            )}
+            pageSize={20}
+            emptyMessage="Aucun contact disponible"
+            emptyIcon={Users}
+          />
+        )}
+        {filteredContacts.length > 20 && (
+          <Center>
+            <Muted>
+              +{filteredContacts.length - 20} autres contacts (affinez votre recherche)
+            </Muted>
+          </Center>
+        )}
+      </Stack>
+    </Modal>
   );
 }

@@ -5,7 +5,10 @@ import {
   Search, RefreshCw, Info, Sparkles
 } from 'lucide-react';
 import apiService from '../services/apiService';
-import { Badge, Button, Alert, LoadingSpinner, EmptyState, Tabs, Tab } from './ui';
+import {
+  Badge, Button, Alert, LoadingSpinner, EmptyState, Tabs, Tab,
+  Card, Stack, Flex, Inline, Grid, Title, Muted, Center
+} from './ui';
 
 // Equipment icons mapping
 const EQUIPMENT_ICONS = {
@@ -238,7 +241,7 @@ export default function RoomBookingSelector({
     const isExpanded = expandedRoom === room._id;
 
     return (
-      <div
+      <Card
         key={room._id}
         className={`bg-gray-50 rounded-2xl transition-all ${
           isSelected
@@ -248,38 +251,39 @@ export default function RoomBookingSelector({
             : 'opacity-75'
         }`}
       >
-        <div
+        <Stack
+          gap={0}
           className="p-4"
           onClick={() => isAvailable && handleSelectRoom(room)}
         >
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
+          <Flex align="start" justify="between">
+            <Stack gap={2} className="flex-1">
+              <Inline gap={2}>
                 <Building2 size={16} strokeWidth={1.75} className={isAvailable ? 'text-primary-600' : 'text-gray-400'} />
                 <span className="font-medium text-gray-900">{room.name}</span>
                 {room.code && (
-                  <span className="text-xs text-gray-500">({room.code})</span>
+                  <Muted>({room.code})</Muted>
                 )}
-              </div>
+              </Inline>
 
-              <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
-                <span className="flex items-center gap-1">
+              <Inline gap={4} className="text-sm text-gray-500">
+                <Inline gap={1}>
                   <MapPin size={14} strokeWidth={1.75} />
-                  {room.building}{room.floor && `, ${room.floor}`}
-                </span>
-                <span className="flex items-center gap-1">
+                  <span>{room.building}{room.floor && `, ${room.floor}`}</span>
+                </Inline>
+                <Inline gap={1}>
                   <Users size={14} strokeWidth={1.75} />
-                  {room.capacity} places
-                </span>
+                  <span>{room.capacity} places</span>
+                </Inline>
                 {room.type && (
                   <Badge variant="default" size="sm">
                     {ROOM_TYPE_LABELS[room.type] || room.type}
                   </Badge>
                 )}
-              </div>
+              </Inline>
 
               {room.equipment && room.equipment.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-3">
+                <Flex wrap gap={1} className="mt-1">
                   {room.equipment.slice(0, 4).map(eq => (
                     <Badge key={eq} variant="info" size="sm">
                       {EQUIPMENT_LABELS[eq] || eq}
@@ -290,11 +294,11 @@ export default function RoomBookingSelector({
                       +{room.equipment.length - 4}
                     </Badge>
                   )}
-                </div>
+                </Flex>
               )}
-            </div>
+            </Stack>
 
-            <div className="flex flex-col items-end gap-2">
+            <Stack gap={2} className="items-end">
               {isAvailable ? (
                 isSelected ? (
                   <Badge variant="info" size="lg">
@@ -327,23 +331,23 @@ export default function RoomBookingSelector({
                   {isExpanded ? <ChevronDown size={14} strokeWidth={1.75} /> : <ChevronRight size={14} strokeWidth={1.75} />}
                 </button>
               )}
-            </div>
-          </div>
+            </Stack>
+          </Flex>
 
           {reason && !isAvailable && (
-            <p className="text-sm text-gray-500 mt-3 flex items-center gap-1">
+            <Inline gap={1} className="text-sm text-gray-500 mt-3">
               <Info size={14} strokeWidth={1.75} />
-              {reason}
-            </p>
+              <span>{reason}</span>
+            </Inline>
           )}
-        </div>
+        </Stack>
 
         {/* Available slots for unavailable rooms */}
         {isExpanded && roomSlots[room._id] && (
-          <div className="border-t border-gray-200 p-4 bg-white/50 rounded-b-2xl">
-            <p className="text-sm font-medium text-gray-900 mb-3">Creneaux disponibles ce jour :</p>
+          <Stack gap={3} className="border-t border-gray-200 p-4 bg-white/50 rounded-b-2xl">
+            <Title>Creneaux disponibles ce jour :</Title>
             {roomSlots[room._id].length > 0 ? (
-              <div className="flex flex-wrap gap-2">
+              <Flex wrap gap={2}>
                 {roomSlots[room._id].map((slot, idx) => (
                   <button
                     key={idx}
@@ -362,22 +366,22 @@ export default function RoomBookingSelector({
                     {slot.startTime} - {slot.endTime}
                   </button>
                 ))}
-              </div>
+              </Flex>
             ) : (
-              <p className="text-sm text-gray-500">Aucun creneau disponible ce jour</p>
+              <Muted className="text-sm">Aucun creneau disponible ce jour</Muted>
             )}
-          </div>
+          </Stack>
         )}
-      </div>
+      </Card>
     );
   };
 
   // Main render
   return (
-    <div className={`space-y-4 ${className}`}>
+    <Stack gap={4} className={className}>
       {/* Header with criteria */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm text-gray-500">
+      <Flex justify="between">
+        <Inline gap={2} className="text-sm text-gray-500">
           <Calendar size={16} strokeWidth={1.75} />
           <span>{date ? new Date(date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Date non definie'}</span>
           {startTime && endTime && (
@@ -394,7 +398,7 @@ export default function RoomBookingSelector({
               <span>{minCapacity}+ places</span>
             </>
           )}
-        </div>
+        </Inline>
 
         <Button
           variant="ghost"
@@ -406,7 +410,7 @@ export default function RoomBookingSelector({
         >
           Actualiser
         </Button>
-      </div>
+      </Flex>
 
       {/* Error */}
       {error && (
@@ -434,13 +438,17 @@ export default function RoomBookingSelector({
 
       {/* Content based on mode */}
       {loading ? (
-        <div className="bg-gray-50 rounded-2xl p-12 text-center">
-          <LoadingSpinner size="lg" className="mx-auto mb-3" />
-          <p className="text-sm text-gray-500">Recherche des disponibilites...</p>
-        </div>
+        <Card className="bg-gray-50 rounded-2xl p-12">
+          <Center>
+            <Stack gap={3} className="items-center">
+              <LoadingSpinner size="lg" />
+              <Muted className="text-sm">Recherche des disponibilites...</Muted>
+            </Stack>
+          </Center>
+        </Card>
       ) : searchMode === 'available' ? (
         // Available rooms
-        <div className="space-y-3">
+        <Stack gap={3}>
           {availableRooms.length > 0 ? (
             availableRooms.map(room => renderRoomCard(room, true))
           ) : (
@@ -452,92 +460,96 @@ export default function RoomBookingSelector({
               actionLabel={suggestions ? 'Voir les alternatives' : undefined}
             />
           )}
-        </div>
+        </Stack>
       ) : searchMode === 'all' ? (
         // All rooms
-        <div className="space-y-3">
+        <Stack gap={3}>
           {availableRooms.map(room => renderRoomCard(room, true))}
           {unavailableRooms.map(({ room, reason }) => renderRoomCard(room, false, reason))}
-        </div>
+        </Stack>
       ) : searchMode === 'suggestions' && suggestions ? (
         // Suggestions
-        <div className="space-y-6">
+        <Stack gap={6}>
           {/* Other rooms at the same time */}
           {suggestions.sameDateTime?.length > 0 && (
-            <div>
-              <h4 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+            <Stack gap={3}>
+              <Inline gap={2} className="text-sm font-medium text-gray-900">
                 <Building2 size={16} strokeWidth={1.75} />
-                Autres salles disponibles au meme moment
-              </h4>
-              <div className="space-y-2">
+                <span>Autres salles disponibles au meme moment</span>
+              </Inline>
+              <Stack gap={2}>
                 {suggestions.sameDateTime.map((sug, idx) => (
-                  <button
+                  <Card
                     key={idx}
                     onClick={() => handleApplySuggestion(sug)}
-                    className="w-full text-left bg-gray-50 rounded-2xl p-4 hover:bg-gray-100/80 transition-colors"
+                    className="w-full text-left bg-gray-50 rounded-2xl p-4 hover:bg-gray-100/80 transition-colors cursor-pointer"
                   >
-                    <div className="flex items-center justify-between">
-                      <div>
+                    <Flex justify="between">
+                      <Inline gap={2}>
                         <span className="font-medium text-gray-900">{sug.room.name}</span>
-                        <span className="text-sm text-gray-500 ml-2">({sug.room.capacity} places)</span>
-                      </div>
+                        <Muted className="text-sm">({sug.room.capacity} places)</Muted>
+                      </Inline>
                       <Badge variant="info" size="lg">
                         Meme creneau
                       </Badge>
-                    </div>
-                  </button>
+                    </Flex>
+                  </Card>
                 ))}
-              </div>
-            </div>
+              </Stack>
+            </Stack>
           )}
 
           {/* Other slots on the same day */}
           {suggestions.sameDayOtherTimes?.length > 0 && (
-            <div>
-              <h4 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+            <Stack gap={3}>
+              <Inline gap={2} className="text-sm font-medium text-gray-900">
                 <Clock size={16} strokeWidth={1.75} />
-                Autres creneaux le meme jour
-              </h4>
-              <div className="flex flex-wrap gap-2">
+                <span>Autres creneaux le meme jour</span>
+              </Inline>
+              <Flex wrap gap={2}>
                 {suggestions.sameDayOtherTimes.map((sug, idx) => (
-                  <button
+                  <Card
                     key={idx}
                     onClick={() => handleApplySuggestion(sug)}
-                    className="bg-gray-50 rounded-xl px-4 py-3 hover:bg-gray-100/80 transition-colors"
+                    className="bg-gray-50 rounded-xl px-4 py-3 hover:bg-gray-100/80 transition-colors cursor-pointer"
                   >
-                    <div className="text-sm font-medium text-gray-900">
-                      {sug.startTime} - {sug.endTime}
-                    </div>
-                    <div className="text-xs text-gray-500">{sug.room.name}</div>
-                  </button>
+                    <Stack gap={0}>
+                      <span className="text-sm font-medium text-gray-900">
+                        {sug.startTime} - {sug.endTime}
+                      </span>
+                      <Muted>{sug.room.name}</Muted>
+                    </Stack>
+                  </Card>
                 ))}
-              </div>
-            </div>
+              </Flex>
+            </Stack>
           )}
 
           {/* Other days */}
           {suggestions.otherDays?.length > 0 && (
-            <div>
-              <h4 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+            <Stack gap={3}>
+              <Inline gap={2} className="text-sm font-medium text-gray-900">
                 <Calendar size={16} strokeWidth={1.75} />
-                Autres jours disponibles
-              </h4>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <span>Autres jours disponibles</span>
+              </Inline>
+              <Grid columns={2} gap={2} className="sm:grid-cols-3">
                 {suggestions.otherDays.slice(0, 6).map((sug, idx) => (
-                  <button
+                  <Card
                     key={idx}
                     onClick={() => handleApplySuggestion(sug)}
-                    className="bg-gray-50 rounded-xl p-4 hover:bg-gray-100/80 transition-colors text-left"
+                    className="bg-gray-50 rounded-xl p-4 hover:bg-gray-100/80 transition-colors text-left cursor-pointer"
                   >
-                    <div className="text-sm font-medium text-gray-900">
-                      {new Date(sug.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}
-                    </div>
-                    <div className="text-xs text-gray-500">{sug.startTime} - {sug.endTime}</div>
-                    <div className="text-xs text-gray-400 mt-1">{sug.room.name}</div>
-                  </button>
+                    <Stack gap={1}>
+                      <span className="text-sm font-medium text-gray-900">
+                        {new Date(sug.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}
+                      </span>
+                      <Muted>{sug.startTime} - {sug.endTime}</Muted>
+                      <Muted className="mt-1">{sug.room.name}</Muted>
+                    </Stack>
+                  </Card>
                 ))}
-              </div>
-            </div>
+              </Grid>
+            </Stack>
           )}
 
           {!suggestions.sameDateTime?.length && !suggestions.sameDayOtherTimes?.length && !suggestions.otherDays?.length && (
@@ -547,7 +559,7 @@ export default function RoomBookingSelector({
               description="Aucune alternative n'est disponible pour ce creneau."
             />
           )}
-        </div>
+        </Stack>
       ) : !date || !startTime || !endTime ? (
         <EmptyState
           icon={Search}
@@ -555,6 +567,6 @@ export default function RoomBookingSelector({
           description="Selectionnez une date et un horaire pour rechercher les salles disponibles."
         />
       ) : null}
-    </div>
+    </Stack>
   );
 }

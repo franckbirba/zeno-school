@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import {
   StatCard,
+  StatsGrid,
   Card,
   CardHeader,
   CardTitle,
@@ -25,6 +26,20 @@ import {
   EmptyState,
   ProgressBar,
   Select,
+  Grid,
+  Stack,
+  Flex,
+  Inline,
+  Divider,
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeader,
+  TableCell,
+  Title,
+  Muted,
+  LabelValue,
 } from './ui';
 
 // Dashboard pour analyser les abandons d'inscription
@@ -91,9 +106,9 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
   });
 
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {/* Stats Cards */}
-      <div className="grid grid-cols-4 gap-6">
+      <StatsGrid columns={4}>
         <StatCard
           icon={Users}
           label="Inscriptions totales"
@@ -123,7 +138,7 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
           subValue=">48h sans activite"
           color="orange"
         />
-      </div>
+      </StatsGrid>
 
       {/* Alerte candidats a risque */}
       {atRiskCandidates.length > 0 && (
@@ -132,102 +147,105 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
           title={`${atRiskCandidates.length} candidat${atRiskCandidates.length > 1 ? 's' : ''} a risque d'abandon`}
           icon={AlertTriangle}
         >
-          <p className="mb-4">
-            Ces candidats n'ont pas mis a jour leur inscription depuis plus de 48h
-          </p>
+          <Stack gap={4}>
+            <Muted>
+              Ces candidats n'ont pas mis a jour leur inscription depuis plus de 48h
+            </Muted>
 
-          <div className="grid grid-cols-2 gap-3">
-            {atRiskCandidates.map(candidate => (
-              <div
-                key={candidate.id}
-                className="bg-white/60 rounded-xl p-4"
-              >
-                <div className="flex items-start justify-between mb-2">
-                  <div>
-                    <p className="font-semibold text-gray-900">
-                      {candidate.firstName} {candidate.lastName}
-                    </p>
-                    <p className="text-sm text-gray-500">{candidate.email}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-gray-500">Progression</p>
-                    <p className="font-semibold text-amber-600">
-                      {candidate.progressPercentage || 0}%
-                    </p>
-                  </div>
-                </div>
+            <Grid columns={2} gap={3}>
+              {atRiskCandidates.map(candidate => (
+                <Card key={candidate.id} className="bg-white/60">
+                  <CardContent>
+                    <Stack gap={3}>
+                      <Flex justify="between" align="start">
+                        <Stack gap={1}>
+                          <Title>
+                            {candidate.firstName} {candidate.lastName}
+                          </Title>
+                          <Muted>{candidate.email}</Muted>
+                        </Stack>
+                        <Stack gap={1} className="text-right">
+                          <Muted>Progression</Muted>
+                          <Title className="text-amber-600">
+                            {candidate.progressPercentage || 0}%
+                          </Title>
+                        </Stack>
+                      </Flex>
 
-                <div className="flex items-center gap-2 mt-3">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    icon={Mail}
-                    onClick={() => onContactCandidate(candidate, 'email')}
-                    className="flex-1"
-                  >
-                    Email
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    icon={Phone}
-                    onClick={() => onContactCandidate(candidate, 'phone')}
-                    className="flex-1"
-                  >
-                    Appeler
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
+                      <Inline gap={2}>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          icon={Mail}
+                          onClick={() => onContactCandidate(candidate, 'email')}
+                          className="flex-1"
+                        >
+                          Email
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          icon={Phone}
+                          onClick={() => onContactCandidate(candidate, 'phone')}
+                          className="flex-1"
+                        >
+                          Appeler
+                        </Button>
+                      </Inline>
+                    </Stack>
+                  </CardContent>
+                </Card>
+              ))}
+            </Grid>
+          </Stack>
         </Alert>
       )}
 
       {/* Analyses */}
-      <div className="grid grid-cols-2 gap-6">
+      <Grid columns={2} gap={6}>
         {/* Abandons par raison */}
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <Flex justify="between" align="center">
               <CardTitle>Raisons d'abandon</CardTitle>
               <PieChart size={18} strokeWidth={1.75} className="text-gray-400" />
-            </div>
+            </Flex>
           </CardHeader>
           <CardContent>
             {Object.keys(abandonmentsByReason).length > 0 ? (
-              <div className="space-y-4">
+              <Stack gap={4}>
                 {Object.entries(abandonmentsByReason)
                   .sort((a, b) => b[1] - a[1])
                   .map(([reason, count]) => {
                     const percentage = Math.round((count / abandonments.length) * 100);
                     return (
-                      <div key={reason}>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm text-gray-600">
+                      <Stack key={reason} gap={2}>
+                        <Flex justify="between" align="center">
+                          <Muted>
                             {REASON_LABELS[reason] || reason}
-                          </span>
-                          <span className="text-sm font-medium text-gray-900">
+                          </Muted>
+                          <Title>
                             {count} ({percentage}%)
-                          </span>
-                        </div>
+                          </Title>
+                        </Flex>
                         <ProgressBar value={percentage} color="danger" size="sm" />
-                      </div>
+                      </Stack>
                     );
                   })}
 
                 {abandonments.length > 0 && (
-                  <div className="mt-6 pt-4 border-t border-gray-200">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-500">Temps moyen avant abandon</span>
-                      <span className="font-medium text-gray-900">
-                        {avgTimeBeforeAbandon} minutes
-                      </span>
-                    </div>
-                  </div>
+                  <Stack gap={0}>
+                    <Divider className="my-4" />
+                    <LabelValue
+                      label="Temps moyen avant abandon"
+                      value={`${avgTimeBeforeAbandon} minutes`}
+                      horizontal
+                    />
+                  </Stack>
                 )}
-              </div>
+              </Stack>
             ) : (
-              <p className="text-gray-500 text-center py-8">Aucun abandon enregistre</p>
+              <Muted className="text-center py-8 block">Aucun abandon enregistre</Muted>
             )}
           </CardContent>
         </Card>
@@ -235,52 +253,53 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
         {/* Abandons par etape */}
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <Flex justify="between" align="center">
               <CardTitle>Etapes d'abandon</CardTitle>
               <BarChart3 size={18} strokeWidth={1.75} className="text-gray-400" />
-            </div>
+            </Flex>
           </CardHeader>
           <CardContent>
             {Object.keys(abandonmentsByStep).length > 0 ? (
-              <div className="space-y-4">
+              <Stack gap={4}>
                 {Object.entries(abandonmentsByStep)
                   .sort((a, b) => parseInt(a[0].split(' ')[1]) - parseInt(b[0].split(' ')[1]))
                   .map(([step, count]) => {
                     const percentage = Math.round((count / abandonments.length) * 100);
                     return (
-                      <div key={step}>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm text-gray-600">{step}</span>
-                          <span className="text-sm font-medium text-gray-900">
+                      <Stack key={step} gap={2}>
+                        <Flex justify="between" align="center">
+                          <Muted>{step}</Muted>
+                          <Title>
                             {count} ({percentage}%)
-                          </span>
-                        </div>
+                          </Title>
+                        </Flex>
                         <ProgressBar value={percentage} color="warning" size="sm" />
-                      </div>
+                      </Stack>
                     );
                   })}
 
                 {abandonments.length > 0 && (
-                  <div className="mt-6 pt-4 border-t border-gray-200">
-                    <p className="text-xs text-gray-500">
+                  <Stack gap={0}>
+                    <Divider className="my-4" />
+                    <Muted>
                       Conseil : Les etapes avec le plus d'abandons necessitent une simplification
-                    </p>
-                  </div>
+                    </Muted>
+                  </Stack>
                 )}
-              </div>
+              </Stack>
             ) : (
-              <p className="text-gray-500 text-center py-8">Aucun abandon enregistre</p>
+              <Muted className="text-center py-8 block">Aucun abandon enregistre</Muted>
             )}
           </CardContent>
         </Card>
-      </div>
+      </Grid>
 
       {/* Liste des inscriptions */}
       <Card className="p-0">
-        <div className="p-6">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Suivi des inscriptions</h3>
-            <div className="flex items-center gap-3">
+        <CardContent className="p-6 pb-0">
+          <Flex justify="between" align="center">
+            <Title className="text-lg">Suivi des inscriptions</Title>
+            <Inline gap={3}>
               {/* Filtres */}
               <Select
                 value={filter}
@@ -296,35 +315,23 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
               <Button variant="secondary" icon={Download}>
                 Exporter
               </Button>
-            </div>
-          </div>
-        </div>
+            </Inline>
+          </Flex>
+        </CardContent>
 
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-100/50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Candidat
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Progression
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Etape actuelle
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Derniere activite
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Statut
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
+        <CardContent className="p-0">
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableHeader>Candidat</TableHeader>
+                <TableHeader>Progression</TableHeader>
+                <TableHeader>Etape actuelle</TableHeader>
+                <TableHeader>Derniere activite</TableHeader>
+                <TableHeader>Statut</TableHeader>
+                <TableHeader>Actions</TableHeader>
+              </TableRow>
+            </TableHead>
+            <TableBody>
               {filteredEnrollments.map(enrollment => {
                 const isAbandoned = abandonments.some(a => a.candidateId === enrollment.candidateId);
                 const isAtRisk = atRiskCandidates.some(c => c.id === enrollment.id);
@@ -338,45 +345,44 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
                 };
 
                 return (
-                  <tr key={enrollment.id} className="hover:bg-gray-50/50">
-                    <td className="px-6 py-4">
-                      <div>
-                        <p className="font-medium text-gray-900">
+                  <TableRow key={enrollment.id}>
+                    <TableCell>
+                      <Stack gap={1}>
+                        <Title>
                           {enrollment.firstName} {enrollment.lastName}
-                        </p>
-                        <p className="text-sm text-gray-500">{enrollment.email}</p>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex-1">
-                          <ProgressBar
-                            value={enrollment.progressPercentage || 0}
-                            color={getProgressColor()}
-                            size="sm"
-                          />
-                        </div>
-                        <span className="text-sm font-medium text-gray-600 min-w-[40px]">
+                        </Title>
+                        <Muted>{enrollment.email}</Muted>
+                      </Stack>
+                    </TableCell>
+                    <TableCell>
+                      <Inline gap={3}>
+                        <ProgressBar
+                          value={enrollment.progressPercentage || 0}
+                          color={getProgressColor()}
+                          size="sm"
+                          className="flex-1"
+                        />
+                        <Title className="min-w-[40px]">
                           {enrollment.progressPercentage || 0}%
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm text-gray-600">
+                        </Title>
+                      </Inline>
+                    </TableCell>
+                    <TableCell>
+                      <Muted>
                         Etape {enrollment.currentStep || 1}/5
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div>
-                        <p className="text-sm text-gray-600">
+                      </Muted>
+                    </TableCell>
+                    <TableCell>
+                      <Stack gap={1}>
+                        <Muted>
                           {lastActivity.toLocaleDateString('fr-FR')}
-                        </p>
-                        <p className="text-xs text-gray-500">
+                        </Muted>
+                        <Muted>
                           Il y a {hoursSinceActivity}h
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
+                        </Muted>
+                      </Stack>
+                    </TableCell>
+                    <TableCell>
                       {isAbandoned ? (
                         <Badge variant="error" size="lg">Abandonne</Badge>
                       ) : isAtRisk ? (
@@ -386,9 +392,9 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
                       ) : (
                         <Badge variant="info" size="lg">En cours</Badge>
                       )}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-1">
+                    </TableCell>
+                    <TableCell>
+                      <Inline gap={1}>
                         <IconButton
                           icon={Eye}
                           variant="ghost"
@@ -413,13 +419,13 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
                             />
                           </>
                         )}
-                      </div>
-                    </td>
-                  </tr>
+                      </Inline>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
 
           {filteredEnrollments.length === 0 && (
             <EmptyState
@@ -429,8 +435,8 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
               className="m-6"
             />
           )}
-        </div>
+        </CardContent>
       </Card>
-    </div>
+    </Stack>
   );
 }

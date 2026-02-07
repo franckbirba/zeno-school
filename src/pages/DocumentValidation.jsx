@@ -6,36 +6,58 @@ import {
   Clock,
   AlertCircle,
   Eye,
-  Download,
-  Filter,
-  Search,
   User,
   Calendar,
-  X,
   Mail,
-  Phone,
-  MapPin,
-  GraduationCap,
-  Briefcase
+  Phone
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { apiUrl } from '../config/api';
-import { LoadingSpinner } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  SectionHeader,
+  StatsGrid,
+  StatCard,
+  FilterBar,
+  FilterSelect,
+  DataList,
+  Modal,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  Divider,
+  ContentGrid,
+  LabelValue,
+  ActionBar,
+  InfoRow,
+  Title,
+  Muted,
+  Description,
+  Badge,
+  Button,
+  Textarea,
+  LoadingSpinner,
+  EmptyState,
+  Card,
+  CardContent
+} from '../components/ui';
 
 const STATUS_CONFIG = {
   pending: {
     label: 'En attente',
-    color: 'bg-amber-500/10 text-amber-600',
+    variant: 'warning',
     icon: Clock,
   },
   approved: {
     label: 'Approuve',
-    color: 'bg-emerald-500/10 text-emerald-600',
+    variant: 'success',
     icon: CheckCircle,
   },
   rejected: {
     label: 'Rejete',
-    color: 'bg-red-500/10 text-red-600',
+    variant: 'error',
     icon: XCircle,
   },
 };
@@ -87,7 +109,6 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
 
   if (!candidate) return null;
 
-  // Determiner les champs pertinents selon le type de document
   const getRelevantFields = () => {
     if (!document) {
       return null;
@@ -200,116 +221,114 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
   const relevantFields = getRelevantFields();
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-7xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">
-              {candidate.firstName} {candidate.lastName}
-            </h2>
-            <p className="text-sm text-gray-500">
-              {document ? DOCUMENT_TYPES[document.type] || document.type : 'Fiche candidat'}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={`${candidate.firstName} ${candidate.lastName}`}
+      subtitle={document ? DOCUMENT_TYPES[document.type] || document.type : 'Fiche candidat'}
+      size="full"
+      footer={
+        <ActionBar align="between" className="w-full">
+          <Button variant="ghost" onClick={onClose}>
+            Fermer
+          </Button>
+          {document && documentUrl && (
+            <Button
+              variant="primary"
+              icon={Eye}
+              onClick={() => window.open(documentUrl, '_blank')}
+            >
+              Ouvrir en plein ecran
+            </Button>
+          )}
+        </ActionBar>
+      }
+    >
+      <Grid columns={2} gap={6} className="h-full">
+        <Stack gap={4} className="overflow-y-auto pr-4">
+          {relevantFields && (
+            <Stack gap={4}>
+              <Title className="text-lg font-semibold sticky top-0 bg-white pb-2">
+                {relevantFields.title}
+              </Title>
 
-        {/* Content - Two columns */}
-        <div className="flex-1 overflow-hidden grid grid-cols-2 gap-6 p-6">
-          {/* Left column - Candidate info */}
-          <div className="overflow-y-auto pr-4">
-            {relevantFields && (
-              <div className="space-y-4">
-                <h3 className="font-semibold text-lg text-gray-900 mb-4 sticky top-0 bg-white pb-2">
-                  {relevantFields.title}
-                </h3>
+              {relevantFields.fields ? (
+                <Stack gap={0}>
+                  {relevantFields.fields.map((field, index) => (
+                    field.value && (
+                      <LabelValue
+                        key={index}
+                        label={field.label}
+                        value={field.value}
+                        horizontal
+                      />
+                    )
+                  ))}
+                </Stack>
+              ) : relevantFields.sections ? (
+                <Stack gap={6}>
+                  {relevantFields.sections.map((section, sectionIndex) => {
+                    const hasValues = section.fields.some(f => f.value);
+                    if (!hasValues) return null;
 
-                {/* Affichage selon structure (fields simple ou sections) */}
-                {relevantFields.fields ? (
-                  // Structure simple avec liste de champs
-                  <div>
-                    {relevantFields.fields.map((field, index) => (
-                      field.value && (
-                        <div key={index} className="py-4 border-b border-gray-100">
-                          <span className="text-xs text-gray-500 block mb-1">{field.label}</span>
-                          <p className="font-medium text-gray-900">{field.value}</p>
-                        </div>
-                      )
-                    ))}
-                  </div>
-                ) : relevantFields.sections ? (
-                  // Structure avec sections
-                  <div className="space-y-6">
-                    {relevantFields.sections.map((section, sectionIndex) => {
-                      const hasValues = section.fields.some(f => f.value);
-                      if (!hasValues) return null;
-
-                      return (
-                        <div key={sectionIndex} className="border-l-4 border-primary-500 pl-4">
-                          <h4 className="font-semibold text-gray-900 mb-3">{section.title}</h4>
-                          <div>
+                    return (
+                      <Card key={sectionIndex} className="border-l-4 border-primary-500 pl-4">
+                        <CardContent>
+                          <Title className="mb-3">{section.title}</Title>
+                          <Stack gap={0}>
                             {section.fields.map((field, fieldIndex) => (
                               field.value && (
-                                <div key={fieldIndex} className="py-4 border-b border-gray-100">
-                                  <span className="text-xs text-gray-500 block mb-1">{field.label}</span>
-                                  <p className="font-medium text-gray-900">{field.value}</p>
-                                </div>
+                                <LabelValue
+                                  key={fieldIndex}
+                                  label={field.label}
+                                  value={field.value}
+                                  horizontal
+                                />
                               )
                             ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : null}
+                          </Stack>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </Stack>
+              ) : null}
 
-                {/* Informations complementaires pour id_card et diploma */}
-                {(document.type === 'id_card' || document.type === 'diploma') && (
-                  <>
-                    <div className="mt-6 pt-6 border-t border-gray-100">
-                      <h4 className="font-semibold text-gray-900 mb-3">Contact</h4>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex items-center gap-2">
-                          <Mail size={14} strokeWidth={1.5} className="text-gray-400" />
-                          <span className="text-gray-900">{candidate.email}</span>
-                        </div>
-                        {candidate.phone && (
-                          <div className="flex items-center gap-2">
-                            <Phone size={14} strokeWidth={1.5} className="text-gray-400" />
-                            <span className="text-gray-900">{candidate.phone}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+              {(document.type === 'id_card' || document.type === 'diploma') && (
+                <Stack gap={4}>
+                  <Divider />
+                  <Stack gap={3}>
+                    <Title>Contact</Title>
+                    <Stack gap={2}>
+                      <InfoRow icon={Mail}>{candidate.email}</InfoRow>
+                      {candidate.phone && (
+                        <InfoRow icon={Phone}>{candidate.phone}</InfoRow>
+                      )}
+                    </Stack>
+                  </Stack>
 
-                    {candidate.program && (
-                      <div className="mt-4">
-                        <h4 className="font-semibold text-gray-900 mb-2">Programme</h4>
-                        <p className="text-gray-900">{candidate.program}</p>
-                        {candidate.intake && (
-                          <p className="text-sm text-gray-600 mt-1">Rentree: {candidate.intake}</p>
-                        )}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+                  {candidate.program && (
+                    <Stack gap={2}>
+                      <Title>Programme</Title>
+                      <Description>{candidate.program}</Description>
+                      {candidate.intake && (
+                        <Muted>Rentree: {candidate.intake}</Muted>
+                      )}
+                    </Stack>
+                  )}
+                </Stack>
+              )}
+            </Stack>
+          )}
+        </Stack>
 
-          {/* Right column - Document preview */}
-          <div className="overflow-hidden border border-gray-100 rounded-lg flex items-center justify-center">
+        <Card bordered className="overflow-hidden flex items-center justify-center h-full">
+          <CardContent className="w-full h-full flex items-center justify-center">
             {loadingUrl ? (
-              <div className="text-center py-12">
-                <LoadingSpinner size="lg" className="mx-auto mb-4" />
-                <p className="text-gray-500">Chargement du document...</p>
-              </div>
+              <Stack gap={4} className="text-center py-12">
+                <LoadingSpinner size="lg" className="mx-auto" />
+                <Description>Chargement du document...</Description>
+              </Stack>
             ) : documentUrl ? (
               <iframe
                 src={documentUrl}
@@ -317,45 +336,26 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
                 title="Document preview"
               />
             ) : document ? (
-              <div className="text-center py-12">
-                <FileText size={14} strokeWidth={1.5} className="text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">Impossible de charger le document</p>
-                <button
+              <Stack gap={4} className="text-center py-12">
+                <FileText size={40} strokeWidth={1.5} className="text-gray-400 mx-auto" />
+                <Description>Impossible de charger le document</Description>
+                <Button
+                  variant="primary"
                   onClick={() => window.open(documentUrl, '_blank')}
-                  className="text-sm text-primary-600 hover:text-primary-700 mt-4"
                 >
                   Ouvrir dans un nouvel onglet
-                </button>
-              </div>
+                </Button>
+              </Stack>
             ) : (
-              <div className="text-center py-12">
-                <FileText size={14} strokeWidth={1.5} className="text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">Aucun document selectionne</p>
-              </div>
+              <Stack gap={4} className="text-center py-12">
+                <FileText size={40} strokeWidth={1.5} className="text-gray-400 mx-auto" />
+                <Description>Aucun document selectionne</Description>
+              </Stack>
             )}
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex-shrink-0 px-5 py-4 border-t border-gray-100 flex justify-between items-center">
-          <button
-            onClick={onClose}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            Fermer
-          </button>
-          {document && documentUrl && (
-            <button
-              onClick={() => window.open(documentUrl, '_blank')}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-            >
-              <Eye size={14} strokeWidth={1.5} />
-              Ouvrir en plein ecran
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+          </CardContent>
+        </Card>
+      </Grid>
+    </Modal>
   );
 }
 
@@ -401,126 +401,115 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
   };
 
   return (
-    <div className="py-4 border-b border-gray-100">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3 flex-1 min-w-0">
-          <FileText size={14} strokeWidth={1.5} className="text-gray-400 flex-shrink-0" />
-          <div className="min-w-0 flex-1">
-            <h4 className="font-medium text-gray-900">{DOCUMENT_TYPES[document.type] || document.type}</h4>
-            <p className="text-sm text-gray-500 truncate">{document.name}</p>
-          </div>
-        </div>
-        <span className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_CONFIG[document.status].color}`}>
-          <StatusIcon size={14} strokeWidth={1.5} />
-          {STATUS_CONFIG[document.status].label}
-        </span>
-      </div>
+    <Card bordered className="p-4">
+      <CardContent>
+        <Stack gap={3}>
+          <Flex justify="between" align="start">
+            <Inline gap={3}>
+              <FileText size={16} strokeWidth={1.5} className="text-gray-400 flex-shrink-0 mt-0.5" />
+              <Stack gap={0}>
+                <Title>{DOCUMENT_TYPES[document.type] || document.type}</Title>
+                <Muted className="truncate">{document.name}</Muted>
+              </Stack>
+            </Inline>
+            <Badge variant={STATUS_CONFIG[document.status].variant} dot>
+              {STATUS_CONFIG[document.status].label}
+            </Badge>
+          </Flex>
 
-      {/* Entity info */}
-      <div className="mb-3 py-3 border-b border-gray-100">
-        <div className="flex items-center gap-2 text-sm">
-          <User size={14} strokeWidth={1.5} className="text-gray-500" />
-          <button
-            onClick={() => entityType === 'candidate' && onViewCandidate(entity, document)}
-            className={`font-medium ${entityType === 'candidate' ? 'text-primary-600 hover:text-primary-700 cursor-pointer' : 'text-gray-900'}`}
-          >
-            {entity.firstName} {entity.lastName}
-          </button>
-          <span className="text-gray-400">-</span>
-          <span className="text-gray-600">{entity.email}</span>
-        </div>
-        {entity.matricule && (
-          <div className="text-xs text-gray-500 mt-1">
-            Matricule: {entity.matricule}
-          </div>
-        )}
-      </div>
+          <Divider />
 
-      <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
-        <div className="flex items-center gap-1">
-          <Calendar size={14} strokeWidth={1.5} />
-          {new Date(document.uploadedAt).toLocaleDateString('fr-FR')}
-        </div>
-        <span className="text-gray-600">
-          {entityType === 'candidate' ? 'Candidat' : 'Etudiant'}
-        </span>
-      </div>
+          <Stack gap={2}>
+            <Inline gap={2}>
+              <User size={14} strokeWidth={1.5} className="text-gray-500" />
+              <Button
+                variant={entityType === 'candidate' ? 'primary' : 'ghost'}
+                size="sm"
+                onClick={() => entityType === 'candidate' && onViewCandidate(entity, document)}
+                className="p-0"
+              >
+                {entity.firstName} {entity.lastName}
+              </Button>
+              <Muted>-</Muted>
+              <Muted>{entity.email}</Muted>
+            </Inline>
+            {entity.matricule && (
+              <Muted>Matricule: {entity.matricule}</Muted>
+            )}
+          </Stack>
 
-      {document.status === 'rejected' && document.rejectionReason && (
-        <div className="mb-3 py-3 border-b border-gray-100">
-          <p className="text-xs text-red-600">
-            <strong>Raison du rejet:</strong> {document.rejectionReason}
-          </p>
-        </div>
-      )}
+          <Flex justify="between" align="center">
+            <Inline gap={1}>
+              <Calendar size={14} strokeWidth={1.5} className="text-gray-400" />
+              <Muted>{new Date(document.uploadedAt).toLocaleDateString('fr-FR')}</Muted>
+            </Inline>
+            <Muted>{entityType === 'candidate' ? 'Candidat' : 'Etudiant'}</Muted>
+          </Flex>
 
-      {document.status === 'pending' && !showValidation && (
-        <div className="flex gap-4">
-          <button
-            onClick={() => setShowValidation(true)}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            Examiner
-          </button>
-          <button
-            onClick={handleViewDocument}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            <Eye size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-      )}
+          {document.status === 'rejected' && document.rejectionReason && (
+            <Card className="bg-red-50 p-2 rounded">
+              <CardContent>
+                <Muted className="text-red-600">
+                  <strong>Raison du rejet:</strong> {document.rejectionReason}
+                </Muted>
+              </CardContent>
+            </Card>
+          )}
 
-      {showValidation && (
-        <div className="space-y-3">
-          <div className="py-3 border-b border-gray-100">
-            <p className="text-xs text-primary-700 mb-2">
-              <strong>Action requise:</strong> Validez ou rejetez ce document
-            </p>
-            <button
-              onClick={handleViewDocument}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-            >
-              <Eye size={14} strokeWidth={1.5} /> Ouvrir le document
-            </button>
-          </div>
+          {document.status === 'pending' && !showValidation && (
+            <Inline gap={4}>
+              <Button variant="primary" size="sm" onClick={() => setShowValidation(true)}>
+                Examiner
+              </Button>
+              <Button variant="ghost" size="sm" icon={Eye} onClick={handleViewDocument} />
+            </Inline>
+          )}
 
-          <textarea
-            placeholder="Raison du rejet (obligatoire pour rejeter)"
-            value={rejectionReason}
-            onChange={(e) => setRejectionReason(e.target.value)}
-            className="input w-full text-sm"
-            rows="2"
-          />
+          {showValidation && (
+            <Stack gap={3}>
+              <Card className="bg-primary-50 p-3 rounded">
+                <CardContent>
+                  <Stack gap={2}>
+                    <Muted className="text-primary-700">
+                      <strong>Action requise:</strong> Validez ou rejetez ce document
+                    </Muted>
+                    <Button variant="primary" size="sm" icon={Eye} onClick={handleViewDocument}>
+                      Ouvrir le document
+                    </Button>
+                  </Stack>
+                </CardContent>
+              </Card>
 
-          <div className="flex gap-4">
-            <button
-              onClick={handleValidate}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-            >
-              <CheckCircle size={14} strokeWidth={1.5} />
-              Approuver
-            </button>
-            <button
-              onClick={handleReject}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-            >
-              <XCircle size={14} strokeWidth={1.5} />
-              Rejeter
-            </button>
-            <button
-              onClick={() => {
-                setShowValidation(false);
-                setRejectionReason('');
-              }}
-              className="text-sm text-primary-600 hover:text-primary-700"
-            >
-              Annuler
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+              <Textarea
+                placeholder="Raison du rejet (obligatoire pour rejeter)"
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                rows={2}
+              />
+
+              <Inline gap={4}>
+                <Button variant="primary" size="sm" icon={CheckCircle} onClick={handleValidate}>
+                  Approuver
+                </Button>
+                <Button variant="danger" size="sm" icon={XCircle} onClick={handleReject}>
+                  Rejeter
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setShowValidation(false);
+                    setRejectionReason('');
+                  }}
+                >
+                  Annuler
+                </Button>
+              </Inline>
+            </Stack>
+          )}
+        </Stack>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -528,8 +517,8 @@ export default function DocumentValidation() {
   const { user, token } = useAuthStore();
   const [pendingDocuments, setPendingDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all'); // all, pending, approved, rejected
-  const [typeFilter, setTypeFilter] = useState('all'); // all, candidate, student
+  const [filter, setFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [selectedDocument, setSelectedDocument] = useState(null);
@@ -622,7 +611,6 @@ export default function DocumentValidation() {
     }
   };
 
-  // Flatten documents with entity info
   const allDocuments = pendingDocuments.flatMap(entity =>
     entity.documents.map(doc => ({
       ...doc,
@@ -631,7 +619,6 @@ export default function DocumentValidation() {
     }))
   );
 
-  // Apply filters
   const filteredDocuments = allDocuments
     .filter(doc => {
       if (filter !== 'all' && doc.status !== filter) return false;
@@ -651,9 +638,21 @@ export default function DocumentValidation() {
     rejected: allDocuments.filter(d => d.status === 'rejected').length,
   };
 
+  const statusFilterOptions = [
+    { value: 'all', label: 'Tous' },
+    { value: 'pending', label: 'En attente' },
+    { value: 'approved', label: 'Approuves' },
+    { value: 'rejected', label: 'Rejetes' },
+  ];
+
+  const typeFilterOptions = [
+    { value: 'all', label: 'Tous' },
+    { value: 'candidate', label: 'Candidats' },
+    { value: 'student', label: 'Etudiants' },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Candidate Details Modal */}
+    <Page>
       {selectedCandidate && (
         <CandidateDetailsModal
           candidate={selectedCandidate}
@@ -663,122 +662,71 @@ export default function DocumentValidation() {
         />
       )}
 
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Validation des documents</h1>
-          <p className="text-gray-600">
-            Examinez et validez les documents administratifs soumis par les candidats et etudiants
-          </p>
-        </div>
-        <button
-          onClick={fetchPendingDocuments}
-          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-        >
-          <AlertCircle size={14} strokeWidth={1.5} />
-          Actualiser
-        </button>
-      </div>
+      <PageHeader
+        title="Validation des documents"
+        subtitle="Examinez et validez les documents administratifs soumis par les candidats et etudiants"
+        actions={
+          <Button variant="primary" icon={AlertCircle} onClick={fetchPendingDocuments}>
+            Actualiser
+          </Button>
+        }
+      />
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500 mb-1">En attente</p>
-              <p className="text-3xl font-bold text-amber-600">{stats.pending}</p>
-            </div>
-            <Clock size={14} strokeWidth={1.5} className="text-amber-600" />
-          </div>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500 mb-1">Approuves</p>
-              <p className="text-3xl font-bold text-emerald-600">{stats.approved}</p>
-            </div>
-            <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
-          </div>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500 mb-1">Rejetes</p>
-              <p className="text-3xl font-bold text-red-600">{stats.rejected}</p>
-            </div>
-            <XCircle size={14} strokeWidth={1.5} className="text-red-600" />
-          </div>
-        </div>
-      </div>
+      <StatsGrid columns={3}>
+        <StatCard
+          icon={Clock}
+          label="En attente"
+          value={stats.pending}
+          color="amber"
+        />
+        <StatCard
+          icon={CheckCircle}
+          label="Approuves"
+          value={stats.approved}
+          color="emerald"
+        />
+        <StatCard
+          icon={XCircle}
+          label="Rejetes"
+          value={stats.rejected}
+          color="red"
+        />
+      </StatsGrid>
 
-      {/* Filters */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              <Search size={14} strokeWidth={1.5} className="inline mr-1" />
-              Rechercher
-            </label>
-            <input
-              type="text"
-              placeholder="Nom, email, matricule..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="input w-full"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              <Filter size={14} strokeWidth={1.5} className="inline mr-1" />
-              Statut
-            </label>
-            <select
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              className="input"
-            >
-              <option value="all">Tous</option>
-              <option value="pending">En attente</option>
-              <option value="approved">Approuves</option>
-              <option value="rejected">Rejetes</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              <Filter size={14} strokeWidth={1.5} className="inline mr-1" />
-              Type
-            </label>
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              className="input"
-            >
-              <option value="all">Tous</option>
-              <option value="candidate">Candidats</option>
-              <option value="student">Etudiants</option>
-            </select>
-          </div>
-        </div>
-      </div>
+      <FilterBar
+        search={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Nom, email, matricule..."
+      >
+        <FilterSelect
+          value={filter}
+          onChange={setFilter}
+          options={statusFilterOptions}
+          placeholder="Statut"
+        />
+        <FilterSelect
+          value={typeFilter}
+          onChange={setTypeFilter}
+          options={typeFilterOptions}
+          placeholder="Type"
+        />
+      </FilterBar>
 
-      {/* Documents list */}
-      <div>
-        <h3 className="font-bold text-gray-900 mb-4 py-4 border-b border-gray-100">
-          Documents ({filteredDocuments.length})
-        </h3>
+      <Stack gap={4}>
+        <SectionHeader title={`Documents (${filteredDocuments.length})`} />
 
         {loading ? (
-          <div className="text-center py-12">
+          <Stack gap={4} className="py-12">
             <LoadingSpinner size="lg" className="mx-auto" />
-            <p className="text-gray-500 mt-4">Chargement...</p>
-          </div>
+            <Description className="text-center">Chargement...</Description>
+          </Stack>
         ) : filteredDocuments.length === 0 ? (
-          <div className="text-center py-12">
-            <FileText size={14} strokeWidth={1.5} className="text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">Aucun document a afficher</p>
-          </div>
+          <EmptyState
+            icon={FileText}
+            title="Aucun document a afficher"
+          />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <Grid columns={3} gap={4}>
             {filteredDocuments.map(doc => (
               <DocumentCard
                 key={`${doc.entityType}-${doc.entity._id || doc.entity.id}-${doc._id || doc.id}`}
@@ -791,9 +739,9 @@ export default function DocumentValidation() {
                 onViewCandidate={handleViewCandidate}
               />
             ))}
-          </div>
+          </Grid>
         )}
-      </div>
-    </div>
+      </Stack>
+    </Page>
   );
 }

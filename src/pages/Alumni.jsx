@@ -10,7 +10,6 @@ import {
   Phone,
   Linkedin,
   Globe,
-  X,
   Star,
   Award,
   TrendingUp,
@@ -19,7 +18,41 @@ import {
   Send
 } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
-import { StatCard, StatsGrid, PageHeader, FilterBar, FilterSelect, EmptyState } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  StatsGrid,
+  StatCard,
+  FilterBar,
+  FilterSelect,
+  Grid,
+  Card,
+  CardFooter,
+  Modal,
+  Stack,
+  Flex,
+  Inline,
+  ContentGrid,
+  LabelValue,
+  InfoRow,
+  ActionBar,
+  Title,
+  Description,
+  Button,
+  IconButton,
+  Badge,
+  Avatar,
+  EmptyState,
+  FormField,
+  Input,
+  Select,
+  Checkbox,
+  Divider,
+  Caption,
+  Small,
+  Text,
+  Strong
+} from '../components/ui';
 
 const GRADUATION_YEARS = [2024, 2023, 2022, 2021, 2020, 2019, 2018];
 
@@ -51,99 +84,99 @@ function AlumniCard({ alumni, onView, onContact }) {
   const country = COUNTRIES.find(c => c.code === alumni.country);
 
   return (
-    <div className="py-4 border-b border-gray-100 group">
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-primary-500 flex items-center justify-center text-white text-sm font-semibold">
-            {alumni.firstName[0]}{alumni.lastName[0]}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
-                {alumni.firstName} {alumni.lastName}
-              </h4>
-              {alumni.isMentor && (
-                <span className="px-2 py-0.5 bg-amber-500/10 text-amber-600 rounded-lg text-xs font-medium flex items-center gap-1">
-                  <Star size={14} strokeWidth={1.5} fill="currentColor" />
-                  Mentor
-                </span>
-              )}
-            </div>
-            <p className="text-sm text-gray-500">{alumni.promotion}</p>
-          </div>
-        </div>
-        <span className="px-2 py-1 bg-gray-200 text-gray-600 rounded-lg text-xs font-medium" title={country?.name}>
-          {country?.abbr}
-        </span>
-      </div>
+    <Card bordered className="group">
+      <Stack gap={4}>
+        <Flex justify="between" align="start">
+          <Inline gap={3}>
+            <Avatar
+              firstName={alumni.firstName}
+              lastName={alumni.lastName}
+              size="lg"
+              shape="square"
+            />
+            <Stack gap={1}>
+              <Inline gap={2}>
+                <Title className="group-hover:text-primary-600 transition-colors">
+                  {alumni.firstName} {alumni.lastName}
+                </Title>
+                {alumni.isMentor && (
+                  <Badge variant="warning" className="bg-amber-500/10">
+                    <Inline gap={1}>
+                      <Star size={14} strokeWidth={1.5} fill="currentColor" />
+                      Mentor
+                    </Inline>
+                  </Badge>
+                )}
+              </Inline>
+              <Description>{alumni.promotion}</Description>
+            </Stack>
+          </Inline>
+          <Badge variant="default" className="bg-gray-200 px-2 py-1 rounded-lg">
+            {country?.abbr}
+          </Badge>
+        </Flex>
 
-      <div className="space-y-2 mb-4">
-        <div className="flex items-center gap-2 text-sm">
-          <Briefcase size={14} strokeWidth={1.5} className="text-gray-400" />
-          <span className="text-gray-900 font-medium">{alumni.currentPosition}</span>
-        </div>
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <Building2 size={14} strokeWidth={1.5} className="text-gray-400" />
-          <span>{alumni.company}</span>
-        </div>
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
-          <span>{alumni.location}, {country?.name}</span>
-        </div>
-      </div>
+        <Stack gap={2}>
+          <InfoRow icon={Briefcase}>
+            <Strong>{alumni.currentPosition}</Strong>
+          </InfoRow>
+          <InfoRow icon={Building2}>{alumni.company}</InfoRow>
+          <InfoRow icon={MapPin}>{alumni.location}, {country?.name}</InfoRow>
+        </Stack>
 
-      <div className="flex flex-wrap gap-1.5 mb-4">
-        {alumni.skills.slice(0, 3).map((skill, i) => (
-          <span key={i} className="px-2 py-0.5 bg-primary-500/10 text-primary-600 rounded-lg text-xs font-medium">
-            {skill}
-          </span>
-        ))}
-        {alumni.skills.length > 3 && (
-          <span className="px-2 py-0.5 bg-gray-200 text-gray-500 rounded-lg text-xs">
-            +{alumni.skills.length - 3}
-          </span>
-        )}
-      </div>
-
-      {alumni.achievements.length > 0 && (
-        <div className="mb-4 p-3 bg-amber-500/10 rounded-xl">
-          <div className="flex items-center gap-1.5 text-xs text-amber-600">
-            <Award size={14} strokeWidth={1.5} />
-            <span className="font-medium">{alumni.achievements[0]}</span>
-          </div>
-        </div>
-      )}
-
-      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-        <div className="flex items-center gap-1">
-          {alumni.linkedin && (
-            <a
-              href={`https://${alumni.linkedin}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 hover:bg-blue-500/10 rounded-xl transition-colors"
-              title="LinkedIn"
-            >
-              <Linkedin size={14} strokeWidth={1.5} className="text-blue-600" />
-            </a>
+        <Inline gap={1} className="flex-wrap">
+          {alumni.skills.slice(0, 3).map((skill, i) => (
+            <Badge key={i} variant="info" className="bg-primary-500/10 px-2 py-0.5 rounded-lg">
+              {skill}
+            </Badge>
+          ))}
+          {alumni.skills.length > 3 && (
+            <Badge variant="default" className="bg-gray-200 px-2 py-0.5 rounded-lg">
+              +{alumni.skills.length - 3}
+            </Badge>
           )}
-          <button
-            onClick={() => onContact(alumni)}
-            className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
-            title="Contacter"
-          >
-            <Mail size={14} strokeWidth={1.5} className="text-gray-500" />
-          </button>
-        </div>
-        <button
-          onClick={() => onView(alumni)}
-          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-        >
-          Voir profil
-          <ExternalLink size={14} strokeWidth={1.5} />
-        </button>
-      </div>
-    </div>
+        </Inline>
+
+        {alumni.achievements.length > 0 && (
+          <Card className="p-3 bg-amber-500/10 rounded-xl">
+            <Inline gap={1}>
+              <Award size={14} strokeWidth={1.5} className="text-amber-600" />
+              <Text variant="small" className="font-medium text-amber-600">{alumni.achievements[0]}</Text>
+            </Inline>
+          </Card>
+        )}
+
+        <CardFooter>
+          <Flex justify="between" className="w-full">
+            <Inline gap={1}>
+              {alumni.linkedin && (
+                <IconButton
+                  icon={Linkedin}
+                  variant="ghost"
+                  onClick={() => window.open(`https://${alumni.linkedin}`, '_blank')}
+                  title="LinkedIn"
+                  className="hover:bg-blue-500/10 text-blue-600"
+                />
+              )}
+              <IconButton
+                icon={Mail}
+                variant="ghost"
+                onClick={() => onContact(alumni)}
+                title="Contacter"
+              />
+            </Inline>
+            <Button
+              variant="primary"
+              icon={ExternalLink}
+              iconPosition="right"
+              onClick={() => onView(alumni)}
+            >
+              Voir profil
+            </Button>
+          </Flex>
+        </CardFooter>
+      </Stack>
+    </Card>
   );
 }
 
@@ -151,155 +184,133 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
   const country = COUNTRIES.find(c => c.code === alumni.country);
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="relative">
-          <div className="h-32 bg-primary-500 rounded-t-lg"></div>
-          <button
-            onClick={onClose}
-            className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors"
-          >
-            <X size={14} strokeWidth={1.5} className="text-white" />
-          </button>
-          <div className="absolute -bottom-12 left-6">
-            <div className="w-24 h-24 rounded-lg bg-primary-500 flex items-center justify-center text-white text-2xl font-semibold">
-              {alumni.firstName[0]}{alumni.lastName[0]}
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-16 px-6 pb-6">
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="heading-2 text-gray-900">
-                  {alumni.firstName} {alumni.lastName}
-                </h2>
-                {alumni.isMentor && (
-                  <span className="px-2 py-1 bg-amber-500/10 text-amber-600 rounded-lg text-xs font-medium flex items-center gap-1">
-                    <Star size={14} strokeWidth={1.5} fill="currentColor" />
-                    Mentor disponible
-                  </span>
-                )}
-              </div>
-              <p className="text-gray-500 mt-1">{alumni.promotion}</p>
-            </div>
-            <span className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium">
-              {country?.abbr}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <div className="py-4 border-b border-gray-100">
-              <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <Briefcase size={14} strokeWidth={1.5} />
-                Poste actuel
-              </div>
-              <p className="font-medium text-gray-900">{alumni.currentPosition}</p>
-              <p className="text-sm text-gray-600">{alumni.company}</p>
-            </div>
-            <div className="py-4 border-b border-gray-100">
-              <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <MapPin size={14} strokeWidth={1.5} />
-                Localisation
-              </div>
-              <p className="font-medium text-gray-900">{alumni.location}</p>
-              <p className="text-sm text-gray-600">{country?.name}</p>
-            </div>
-            <div className="py-4 border-b border-gray-100">
-              <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <Building2 size={14} strokeWidth={1.5} />
-                Secteur
-              </div>
-              <p className="font-medium text-gray-900">{alumni.sector}</p>
-            </div>
-            <div className="py-4 border-b border-gray-100">
-              <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <GraduationCap size={14} strokeWidth={1.5} />
-                Diplome(e) en
-              </div>
-              <p className="font-medium text-gray-900">{alumni.graduationYear}</p>
-            </div>
-          </div>
-
-          {alumni.bio && (
-            <div className="mb-6">
-              <h4 className="heading-3 text-gray-900 mb-2">A propos</h4>
-              <p className="text-gray-600">{alumni.bio}</p>
-            </div>
-          )}
-
-          <div className="mb-6">
-            <h4 className="heading-3 text-gray-900 mb-2">Competences</h4>
-            <div className="flex flex-wrap gap-2">
-              {alumni.skills.map((skill, i) => (
-                <span key={i} className="px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-lg text-sm font-medium">
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {alumni.achievements.length > 0 && (
-            <div className="mb-6">
-              <h4 className="heading-3 text-gray-900 mb-2">Distinctions</h4>
-              <div className="space-y-2">
-                {alumni.achievements.map((achievement, i) => (
-                  <div key={i} className="flex items-center gap-2 p-3 bg-amber-500/10 rounded-lg">
-                    <Award size={14} strokeWidth={1.5} className="text-amber-600" />
-                    <span className="text-sm font-medium text-amber-700">{achievement}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="py-4 border-b border-gray-100 mb-6">
-            <h4 className="heading-3 text-gray-900 mb-3">Contact</h4>
-            <div className="space-y-2">
-              <a href={`mailto:${alumni.email}`} className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors">
-                <Mail size={14} strokeWidth={1.5} />
-                <span>{alumni.email}</span>
-              </a>
-              {alumni.phone && (
-                <a href={`tel:${alumni.phone}`} className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors">
-                  <Phone size={14} strokeWidth={1.5} />
-                  <span>{alumni.phone}</span>
-                </a>
-              )}
-              {alumni.linkedin && (
-                <a href={`https://${alumni.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors">
-                  <Linkedin size={14} strokeWidth={1.5} />
-                  <span>{alumni.linkedin}</span>
-                </a>
-              )}
-            </div>
-          </div>
-
-          <div className="flex gap-3">
-            <button
-              onClick={() => onContact(alumni)}
-              className="btn-primary flex-1 flex items-center justify-center gap-2"
-            >
-              <Send size={14} strokeWidth={1.5} />
-              Contacter
-            </button>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title=""
+      size="lg"
+      footer={
+        <ActionBar align="between" className="w-full">
+          <Button variant="secondary" onClick={onClose}>
+            Fermer
+          </Button>
+          <Inline gap={2}>
             {alumni.isMentor && (
-              <button className="btn-secondary flex items-center justify-center gap-2 px-4">
-                <UserPlus size={14} strokeWidth={1.5} />
+              <Button variant="secondary" icon={UserPlus}>
                 Demander mentorat
-              </button>
+              </Button>
             )}
-            <button
-              onClick={onClose}
-              className="text-sm text-primary-600 hover:text-primary-700 px-4"
-            >
-              Fermer
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+            <Button variant="primary-solid" icon={Send} onClick={() => onContact(alumni)}>
+              Contacter
+            </Button>
+          </Inline>
+        </ActionBar>
+      }
+    >
+      <Stack gap={6}>
+        <Flex justify="between" align="start">
+          <Inline gap={4}>
+            <Avatar
+              firstName={alumni.firstName}
+              lastName={alumni.lastName}
+              size="xl"
+              shape="square"
+            />
+            <Stack gap={1}>
+              <Inline gap={2}>
+                <Title className="text-lg">{alumni.firstName} {alumni.lastName}</Title>
+                {alumni.isMentor && (
+                  <Badge variant="warning" className="bg-amber-500/10">
+                    <Inline gap={1}>
+                      <Star size={14} strokeWidth={1.5} fill="currentColor" />
+                      Mentor disponible
+                    </Inline>
+                  </Badge>
+                )}
+              </Inline>
+              <Description>{alumni.promotion}</Description>
+            </Stack>
+          </Inline>
+          <Badge variant="default" className="bg-gray-100 px-3 py-1.5 rounded-lg text-sm font-medium">
+            {country?.abbr}
+          </Badge>
+        </Flex>
+
+        <ContentGrid columns={2}>
+          <Stack gap={1} className="py-4 border-b border-gray-100">
+            <InfoRow icon={Briefcase}>Poste actuel</InfoRow>
+            <Title>{alumni.currentPosition}</Title>
+            <Description>{alumni.company}</Description>
+          </Stack>
+          <Stack gap={1} className="py-4 border-b border-gray-100">
+            <InfoRow icon={MapPin}>Localisation</InfoRow>
+            <Title>{alumni.location}</Title>
+            <Description>{country?.name}</Description>
+          </Stack>
+          <Stack gap={1} className="py-4 border-b border-gray-100">
+            <InfoRow icon={Building2}>Secteur</InfoRow>
+            <Title>{alumni.sector}</Title>
+          </Stack>
+          <Stack gap={1} className="py-4 border-b border-gray-100">
+            <InfoRow icon={GraduationCap}>Diplome(e) en</InfoRow>
+            <Title>{alumni.graduationYear}</Title>
+          </Stack>
+        </ContentGrid>
+
+        {alumni.bio && (
+          <Stack gap={2}>
+            <Title>A propos</Title>
+            <Description>{alumni.bio}</Description>
+          </Stack>
+        )}
+
+        <Stack gap={2}>
+          <Title>Competences</Title>
+          <Inline gap={2} className="flex-wrap">
+            {alumni.skills.map((skill, i) => (
+              <Badge key={i} variant="info" className="bg-primary-500/10 px-3 py-1.5 rounded-lg text-sm font-medium">
+                {skill}
+              </Badge>
+            ))}
+          </Inline>
+        </Stack>
+
+        {alumni.achievements.length > 0 && (
+          <Stack gap={2}>
+            <Title>Distinctions</Title>
+            <Stack gap={2}>
+              {alumni.achievements.map((achievement, i) => (
+                <Card key={i} className="p-3 bg-amber-500/10 rounded-lg">
+                  <Inline gap={2}>
+                    <Award size={14} strokeWidth={1.5} className="text-amber-600" />
+                    <Text variant="value" className="text-amber-700">{achievement}</Text>
+                  </Inline>
+                </Card>
+              ))}
+            </Stack>
+          </Stack>
+        )}
+
+        <Stack gap={2} className="py-4 border-b border-gray-100">
+          <Title>Contact</Title>
+          <Stack gap={2}>
+            <a href={`mailto:${alumni.email}`} className="text-gray-600 hover:text-primary-600 transition-colors">
+              <InfoRow icon={Mail}>{alumni.email}</InfoRow>
+            </a>
+            {alumni.phone && (
+              <a href={`tel:${alumni.phone}`} className="text-gray-600 hover:text-primary-600 transition-colors">
+                <InfoRow icon={Phone}>{alumni.phone}</InfoRow>
+              </a>
+            )}
+            {alumni.linkedin && (
+              <a href={`https://${alumni.linkedin}`} target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-primary-600 transition-colors">
+                <InfoRow icon={Linkedin}>{alumni.linkedin}</InfoRow>
+              </a>
+            )}
+          </Stack>
+        </Stack>
+      </Stack>
+    </Modal>
   );
 }
 
@@ -348,215 +359,183 @@ function AddAlumniModal({ onClose, onAdd }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-lg">
-          <div className="flex items-center justify-between">
-            <h2 className="heading-2 text-gray-900">Ajouter un alumni</h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={14} strokeWidth={1.5} className="text-gray-500" />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Prenom *</label>
-              <input
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Ajouter un alumni"
+      size="md"
+      footer={
+        <ActionBar>
+          <Button variant="secondary" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button variant="primary-solid" onClick={handleSubmit}>
+            Ajouter l'alumni
+          </Button>
+        </ActionBar>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
+          <ContentGrid columns={2}>
+            <FormField label="Prenom" required>
+              <Input
                 type="text"
                 required
                 value={formData.firstName}
                 onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                className="input w-full"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Nom *</label>
-              <input
+            </FormField>
+            <FormField label="Nom" required>
+              <Input
                 type="text"
                 required
                 value={formData.lastName}
                 onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-                className="input w-full"
               />
-            </div>
-          </div>
+            </FormField>
+          </ContentGrid>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Email *</label>
-            <input
+          <FormField label="Email" required>
+            <Input
               type="email"
               required
               value={formData.email}
               onChange={(e) => setFormData({...formData, email: e.target.value})}
-              className="input w-full"
             />
-          </div>
+          </FormField>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Annee de diplome *</label>
-              <select
+          <ContentGrid columns={2}>
+            <FormField label="Annee de diplome" required>
+              <Select
+                fullWidth
                 required
                 value={formData.graduationYear}
                 onChange={(e) => setFormData({...formData, graduationYear: parseInt(e.target.value)})}
-                className="input w-full"
               >
                 {GRADUATION_YEARS.map(year => (
                   <option key={year} value={year}>{year}</option>
                 ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Promotion *</label>
-              <input
+              </Select>
+            </FormField>
+            <FormField label="Promotion" required>
+              <Input
                 type="text"
                 required
                 value={formData.promotion}
                 onChange={(e) => setFormData({...formData, promotion: e.target.value})}
                 placeholder="Ex: Tek3 2024"
-                className="input w-full"
               />
-            </div>
-          </div>
+            </FormField>
+          </ContentGrid>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Poste actuel *</label>
-              <input
+          <ContentGrid columns={2}>
+            <FormField label="Poste actuel" required>
+              <Input
                 type="text"
                 required
                 value={formData.currentPosition}
                 onChange={(e) => setFormData({...formData, currentPosition: e.target.value})}
                 placeholder="Ex: Software Engineer"
-                className="input w-full"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Entreprise *</label>
-              <input
+            </FormField>
+            <FormField label="Entreprise" required>
+              <Input
                 type="text"
                 required
                 value={formData.company}
                 onChange={(e) => setFormData({...formData, company: e.target.value})}
-                className="input w-full"
               />
-            </div>
-          </div>
+            </FormField>
+          </ContentGrid>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Secteur *</label>
-            <select
+          <FormField label="Secteur" required>
+            <Select
+              fullWidth
               required
               value={formData.sector}
               onChange={(e) => setFormData({...formData, sector: e.target.value})}
-              className="input w-full"
             >
               {SECTORS.map(s => (
                 <option key={s} value={s}>{s}</option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </FormField>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Ville *</label>
-              <input
+          <ContentGrid columns={2}>
+            <FormField label="Ville" required>
+              <Input
                 type="text"
                 required
                 value={formData.location}
                 onChange={(e) => setFormData({...formData, location: e.target.value})}
                 placeholder="Ex: Abidjan"
-                className="input w-full"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Pays *</label>
-              <select
+            </FormField>
+            <FormField label="Pays" required>
+              <Select
+                fullWidth
                 required
                 value={formData.country}
                 onChange={(e) => setFormData({...formData, country: e.target.value})}
-                className="input w-full"
               >
                 {COUNTRIES.map(c => (
                   <option key={c.code} value={c.code}>{c.name}</option>
                 ))}
-              </select>
-            </div>
-          </div>
+              </Select>
+            </FormField>
+          </ContentGrid>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">LinkedIn</label>
-            <input
+          <FormField label="LinkedIn">
+            <Input
               type="text"
               value={formData.linkedin}
               onChange={(e) => setFormData({...formData, linkedin: e.target.value})}
               placeholder="linkedin.com/in/username"
-              className="input w-full"
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Competences</label>
-            <div className="flex gap-2 mb-2">
-              <input
-                type="text"
-                value={newSkill}
-                onChange={(e) => setNewSkill(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
-                placeholder="Ajouter une competence..."
-                className="input flex-1"
-              />
-              <button
-                type="button"
-                onClick={addSkill}
-                className="p-3 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {formData.skills.map((skill, i) => (
-                <span key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-lg text-sm font-medium">
-                  {skill}
-                  <button type="button" onClick={() => removeSkill(i)} className="hover:text-primary-800">
-                    <X size={14} strokeWidth={1.5} />
-                  </button>
-                </span>
-              ))}
-            </div>
-          </div>
+          <FormField label="Competences">
+            <Stack gap={2}>
+              <Inline gap={2}>
+                <Input
+                  type="text"
+                  value={newSkill}
+                  onChange={(e) => setNewSkill(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
+                  placeholder="Ajouter une competence..."
+                  className="flex-1"
+                />
+                <IconButton
+                  icon={Plus}
+                  variant="secondary"
+                  onClick={addSkill}
+                  className="bg-gray-100 hover:bg-gray-200"
+                />
+              </Inline>
+              <Inline gap={2} className="flex-wrap">
+                {formData.skills.map((skill, i) => (
+                  <Badge key={i} variant="info" className="bg-primary-500/10 px-3 py-1.5 rounded-lg text-sm font-medium">
+                    <Inline gap={1}>
+                      {skill}
+                      <button type="button" onClick={() => removeSkill(i)} className="hover:text-primary-800">
+                        <Caption>&times;</Caption>
+                      </button>
+                    </Inline>
+                  </Badge>
+                ))}
+              </Inline>
+            </Stack>
+          </FormField>
 
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="isMentor"
-              checked={formData.isMentor}
-              onChange={(e) => setFormData({...formData, isMentor: e.target.checked})}
-              className="w-4 h-4 text-primary-600 bg-gray-100 rounded focus:ring-primary-500"
-            />
-            <label htmlFor="isMentor" className="text-sm text-gray-700">Disponible comme mentor</label>
-          </div>
-
-          <div className="flex gap-3 pt-4">
-            <button
-              type="submit"
-              className="btn-primary flex-1"
-            >
-              Ajouter l'alumni
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-primary-600 hover:text-primary-700 px-6"
-            >
-              Annuler
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          <Checkbox
+            label="Disponible comme mentor"
+            checked={formData.isMentor}
+            onChange={(e) => setFormData({...formData, isMentor: e.target.checked})}
+          />
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
@@ -602,23 +581,21 @@ export default function Alumni() {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <Page>
       <PageHeader
         title="Reseau Alumni"
         subtitle="Gerez et connectez-vous avec les anciens etudiants"
         actions={
-          <button
+          <Button
+            variant="primary"
+            icon={Plus}
             onClick={() => setShowAddModal(true)}
-            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
           >
-            <Plus size={14} strokeWidth={1.5} />
             Ajouter un alumni
-          </button>
+          </Button>
         }
       />
 
-      {/* Stats */}
       <StatsGrid columns={4}>
         <StatCard
           icon={Users}
@@ -646,7 +623,6 @@ export default function Alumni() {
         />
       </StatsGrid>
 
-      {/* Filters */}
       <FilterBar
         search={searchQuery}
         onSearchChange={setSearchQuery}
@@ -662,32 +638,28 @@ export default function Alumni() {
           onChange={setFilterCountry}
           options={countryOptions}
         />
-        <button
+        <Button
+          variant={filterMentor ? 'primary' : 'secondary'}
+          icon={Star}
           onClick={() => setFilterMentor(!filterMentor)}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg transition-colors font-medium ${
-            filterMentor
-              ? 'bg-amber-500/10 text-amber-600'
-              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-          }`}
+          className={filterMentor ? 'bg-amber-500/10 text-amber-600' : ''}
         >
-          <Star size={14} strokeWidth={1.5} fill={filterMentor ? 'currentColor' : 'none'} />
           Mentors
-        </button>
+        </Button>
       </FilterBar>
 
-      {/* Alumni Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {filteredAlumni.map(member => (
-          <AlumniCard
-            key={member.id}
-            alumni={member}
-            onView={setSelectedAlumni}
-            onContact={handleContact}
-          />
-        ))}
-      </div>
-
-      {filteredAlumni.length === 0 && (
+      {filteredAlumni.length > 0 ? (
+        <Grid columns={4} gap={4}>
+          {filteredAlumni.map(member => (
+            <AlumniCard
+              key={member.id}
+              alumni={member}
+              onView={setSelectedAlumni}
+              onContact={handleContact}
+            />
+          ))}
+        </Grid>
+      ) : (
         <EmptyState
           icon={Users}
           title="Aucun alumni trouve"
@@ -698,7 +670,6 @@ export default function Alumni() {
         />
       )}
 
-      {/* Modals */}
       {selectedAlumni && (
         <AlumniDetailModal
           alumni={selectedAlumni}
@@ -716,6 +687,6 @@ export default function Alumni() {
           }}
         />
       )}
-    </div>
+    </Page>
   );
 }

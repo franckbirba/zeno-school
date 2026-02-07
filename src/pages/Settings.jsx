@@ -1,14 +1,59 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from '../store/authStore';
-import { useAppStore } from '../store/appStore';
 import { validateCurriculumData } from '../utils/importCurriculum';
 import { importCurriculumToAPI, exportCurriculumFromAPI, fetchAllCursus } from '../utils/importCurriculumAPI';
 import { exportAllData, importAllData, clearAllData } from '../utils/dataManager';
 import IntegrationsSettings from '../components/IntegrationsSettings';
 import MigrationPanel from '../components/MigrationPanel';
-import { LoadingSpinner } from '../components/ui';
 import { apiUrl } from '../config/api';
 import { apiService } from '../services/apiService';
+import {
+  Page,
+  PageHeader,
+  SectionHeader,
+  Tabs,
+  Tab,
+  TabPanel,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+  Stack,
+  Flex,
+  Grid,
+  ContentGrid,
+  LabelValue,
+  ActionBar,
+  Divider,
+  Inline,
+  InfoRow,
+  Description,
+  Title,
+  Muted,
+  FormField,
+  Input,
+  Select,
+  Checkbox,
+  SearchInput,
+  Textarea,
+  Button,
+  IconButton,
+  Badge,
+  EmptyState,
+  LoadingState,
+  LoadingSpinner,
+  Alert,
+  Modal,
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeader,
+  TableCell,
+  Avatar,
+} from '../components/ui';
 import {
   Settings as SettingsIcon,
   Users,
@@ -16,16 +61,12 @@ import {
   Bell,
   Palette,
   Database,
-  Key,
   Mail,
   Plus,
-  Search,
   Edit,
   Trash2,
   X,
   Check,
-  Eye,
-  EyeOff,
   Save,
   RefreshCw,
   Lock,
@@ -49,44 +90,43 @@ import {
 } from 'lucide-react';
 
 const ROLES = [
-  { id: 'admin', label: 'Administrateur', description: 'Accès système complet', color: 'bg-red-100 text-red-700' },
-  { id: 'director', label: 'Directeur', description: 'Accès complet à toutes les fonctionnalités', color: 'bg-purple-100 text-purple-700' },
-  { id: 'pedagogy', label: 'Responsable Pédagogique', description: 'Gestion des modules, notes et assiduité', color: 'bg-blue-100 text-blue-700' },
+  { id: 'admin', label: 'Administrateur', description: 'Acces systeme complet', color: 'bg-red-100 text-red-700' },
+  { id: 'director', label: 'Directeur', description: 'Acces complet a toutes les fonctionnalites', color: 'bg-purple-100 text-purple-700' },
+  { id: 'pedagogy', label: 'Responsable Pedagogique', description: 'Gestion des modules, notes et assiduite', color: 'bg-blue-100 text-blue-700' },
   { id: 'admissions', label: 'Responsable Admissions', description: 'Gestion du pipeline candidats', color: 'bg-green-100 text-green-700' },
   { id: 'daf', label: 'Responsable Finance (DAF)', description: 'Gestion des paiements et facturation', color: 'bg-orange-100 text-orange-700' },
-  { id: 'staff', label: 'Personnel', description: 'Accès au personnel et équipe pédagogique', color: 'bg-gray-100 text-gray-700' },
-  { id: 'student', label: 'Étudiant', description: 'Accès au portail étudiant uniquement', color: 'bg-indigo-100 text-indigo-700' },
+  { id: 'staff', label: 'Personnel', description: 'Acces au personnel et equipe pedagogique', color: 'bg-gray-100 text-gray-700' },
+  { id: 'student', label: 'Etudiant', description: 'Acces au portail etudiant uniquement', color: 'bg-indigo-100 text-indigo-700' },
 ];
 
-// Définition des modules et permissions disponibles
 const PERMISSION_MODULES = [
   {
     id: 'students',
-    label: 'Étudiants',
-    icon: '👨‍🎓',
+    label: 'Etudiants',
+    icon: Users,
     permissions: [
-      { id: 'students.view', label: 'Consulter', description: 'Voir la liste des étudiants' },
-      { id: 'students.create', label: 'Créer', description: 'Ajouter de nouveaux étudiants' },
-      { id: 'students.edit', label: 'Modifier', description: 'Modifier les informations étudiants' },
-      { id: 'students.delete', label: 'Supprimer', description: 'Supprimer des étudiants' },
+      { id: 'students.view', label: 'Consulter', description: 'Voir la liste des etudiants' },
+      { id: 'students.create', label: 'Creer', description: 'Ajouter de nouveaux etudiants' },
+      { id: 'students.edit', label: 'Modifier', description: 'Modifier les informations etudiants' },
+      { id: 'students.delete', label: 'Supprimer', description: 'Supprimer des etudiants' },
     ]
   },
   {
     id: 'candidates',
     label: 'Candidats',
-    icon: '📋',
+    icon: ClipboardCheck,
     permissions: [
       { id: 'candidates.view', label: 'Consulter', description: 'Voir les candidatures' },
-      { id: 'candidates.create', label: 'Créer', description: 'Ajouter des candidats' },
+      { id: 'candidates.create', label: 'Creer', description: 'Ajouter des candidats' },
       { id: 'candidates.edit', label: 'Modifier', description: 'Modifier les candidatures' },
       { id: 'candidates.delete', label: 'Supprimer', description: 'Supprimer des candidatures' },
-      { id: 'candidates.pipeline', label: 'Pipeline', description: 'Gérer le pipeline admissions' },
+      { id: 'candidates.pipeline', label: 'Pipeline', description: 'Gerer le pipeline admissions' },
     ]
   },
   {
     id: 'grades',
-    label: 'Notes & Évaluations',
-    icon: '📊',
+    label: 'Notes & Evaluations',
+    icon: SettingsIcon,
     permissions: [
       { id: 'grades.view', label: 'Consulter', description: 'Voir les notes' },
       { id: 'grades.create', label: 'Saisir', description: 'Saisir des notes' },
@@ -97,22 +137,22 @@ const PERMISSION_MODULES = [
   },
   {
     id: 'attendance',
-    label: 'Assiduité',
-    icon: '✅',
+    label: 'Assiduite',
+    icon: Check,
     permissions: [
-      { id: 'attendance.view', label: 'Consulter', description: 'Voir l\'assiduité' },
-      { id: 'attendance.create', label: 'Saisir', description: 'Saisir les présences' },
-      { id: 'attendance.edit', label: 'Modifier', description: 'Modifier les présences' },
-      { id: 'attendance.perdiem', label: 'Per diem', description: 'Gérer les per diem' },
+      { id: 'attendance.view', label: 'Consulter', description: 'Voir l\'assiduite' },
+      { id: 'attendance.create', label: 'Saisir', description: 'Saisir les presences' },
+      { id: 'attendance.edit', label: 'Modifier', description: 'Modifier les presences' },
+      { id: 'attendance.perdiem', label: 'Per diem', description: 'Gerer les per diem' },
     ]
   },
   {
     id: 'modules',
     label: 'Modules & Cursus',
-    icon: '📚',
+    icon: Database,
     permissions: [
       { id: 'modules.view', label: 'Consulter', description: 'Voir les modules' },
-      { id: 'modules.create', label: 'Créer', description: 'Créer des modules' },
+      { id: 'modules.create', label: 'Creer', description: 'Creer des modules' },
       { id: 'modules.edit', label: 'Modifier', description: 'Modifier les modules' },
       { id: 'modules.delete', label: 'Supprimer', description: 'Supprimer des modules' },
     ]
@@ -120,10 +160,10 @@ const PERMISSION_MODULES = [
   {
     id: 'planning',
     label: 'Planning',
-    icon: '📅',
+    icon: SettingsIcon,
     permissions: [
       { id: 'planning.view', label: 'Consulter', description: 'Voir le planning' },
-      { id: 'planning.create', label: 'Créer', description: 'Créer des sessions' },
+      { id: 'planning.create', label: 'Creer', description: 'Creer des sessions' },
       { id: 'planning.edit', label: 'Modifier', description: 'Modifier le planning' },
       { id: 'planning.delete', label: 'Supprimer', description: 'Supprimer des sessions' },
     ]
@@ -131,64 +171,63 @@ const PERMISSION_MODULES = [
   {
     id: 'finance',
     label: 'Finance',
-    icon: '💰',
+    icon: SettingsIcon,
     permissions: [
       { id: 'finance.view', label: 'Consulter', description: 'Voir les finances' },
-      { id: 'finance.payments', label: 'Paiements', description: 'Gérer les paiements' },
+      { id: 'finance.payments', label: 'Paiements', description: 'Gerer les paiements' },
       { id: 'finance.validate', label: 'Valider', description: 'Valider les paiements' },
-      { id: 'finance.reports', label: 'Rapports', description: 'Générer des rapports' },
+      { id: 'finance.reports', label: 'Rapports', description: 'Generer des rapports' },
     ]
   },
   {
     id: 'events',
-    label: 'Événements',
-    icon: '🎉',
+    label: 'Evenements',
+    icon: SettingsIcon,
     permissions: [
-      { id: 'events.view', label: 'Consulter', description: 'Voir les événements' },
-      { id: 'events.create', label: 'Créer', description: 'Créer des événements' },
-      { id: 'events.edit', label: 'Modifier', description: 'Modifier les événements' },
-      { id: 'events.delete', label: 'Supprimer', description: 'Supprimer des événements' },
+      { id: 'events.view', label: 'Consulter', description: 'Voir les evenements' },
+      { id: 'events.create', label: 'Creer', description: 'Creer des evenements' },
+      { id: 'events.edit', label: 'Modifier', description: 'Modifier les evenements' },
+      { id: 'events.delete', label: 'Supprimer', description: 'Supprimer des evenements' },
     ]
   },
   {
     id: 'documents',
     label: 'Documents',
-    icon: '📄',
+    icon: FileJson,
     permissions: [
       { id: 'documents.view', label: 'Consulter', description: 'Voir les documents' },
-      { id: 'documents.upload', label: 'Uploader', description: 'Téléverser des documents' },
-      { id: 'documents.templates', label: 'Templates', description: 'Gérer les templates' },
+      { id: 'documents.upload', label: 'Uploader', description: 'Televerser des documents' },
+      { id: 'documents.templates', label: 'Templates', description: 'Gerer les templates' },
       { id: 'documents.contracts', label: 'Contrats', description: 'Envoyer des contrats' },
     ]
   },
   {
     id: 'inventory',
     label: 'Inventaire',
-    icon: '📦',
+    icon: Database,
     permissions: [
       { id: 'inventory.view', label: 'Consulter', description: 'Voir l\'inventaire' },
-      { id: 'inventory.create', label: 'Créer', description: 'Ajouter des articles' },
+      { id: 'inventory.create', label: 'Creer', description: 'Ajouter des articles' },
       { id: 'inventory.edit', label: 'Modifier', description: 'Modifier l\'inventaire' },
       { id: 'inventory.delete', label: 'Supprimer', description: 'Supprimer des articles' },
     ]
   },
   {
     id: 'settings',
-    label: 'Paramètres',
-    icon: '⚙️',
+    label: 'Parametres',
+    icon: SettingsIcon,
     permissions: [
-      { id: 'settings.view', label: 'Consulter', description: 'Voir les paramètres' },
-      { id: 'settings.users', label: 'Utilisateurs', description: 'Gérer les utilisateurs' },
-      { id: 'settings.roles', label: 'Rôles', description: 'Gérer les rôles' },
-      { id: 'settings.integrations', label: 'Intégrations', description: 'Gérer les intégrations' },
+      { id: 'settings.view', label: 'Consulter', description: 'Voir les parametres' },
+      { id: 'settings.users', label: 'Utilisateurs', description: 'Gerer les utilisateurs' },
+      { id: 'settings.roles', label: 'Roles', description: 'Gerer les roles' },
+      { id: 'settings.integrations', label: 'Integrations', description: 'Gerer les integrations' },
     ]
   },
 ];
 
-// Permissions par défaut pour chaque rôle
 const DEFAULT_ROLE_PERMISSIONS = {
-  admin: ['all'], // Accès total
-  director: ['all'], // Accès total
+  admin: ['all'],
+  director: ['all'],
   pedagogy: [
     'students.view', 'students.create', 'students.edit',
     'candidates.view', 'candidates.edit',
@@ -232,18 +271,18 @@ const DEFAULT_ROLE_PERMISSIONS = {
 
 const TABS = [
   { id: 'users', label: 'Utilisateurs', icon: Users },
-  { id: 'roles', label: 'Rôles & Permissions', icon: Shield },
+  { id: 'roles', label: 'Roles & Permissions', icon: Shield },
   { id: 'admission', label: 'Admission', icon: User },
   { id: 'inscriptions', label: 'Inscriptions', icon: ClipboardCheck },
-  { id: 'integrations', label: 'Intégrations', icon: Plug },
+  { id: 'integrations', label: 'Integrations', icon: Plug },
   { id: 'migration', label: 'Migration MongoDB', icon: Database },
   { id: 'import-export', label: 'Import / Export', icon: FileJson },
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'appearance', label: 'Apparence', icon: Palette },
-  { id: 'general', label: 'Général', icon: SettingsIcon },
+  { id: 'general', label: 'General', icon: SettingsIcon },
 ];
 
-function UserCard({ user, onEdit, onDelete }) {
+function UserCard({ user, onDelete }) {
   const role = ROLES.find(r => r.id === user.role);
   const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim();
   const initials = fullName
@@ -251,33 +290,30 @@ function UserCard({ user, onEdit, onDelete }) {
     : user.email[0].toUpperCase();
 
   return (
-    <div className="border border-gray-100 rounded-lg p-4 hover:border-gray-200 transition-all">
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-sm font-medium">
-            {initials}
-          </div>
-          <div>
-            <h4 className="font-medium text-gray-900">{fullName || 'Sans nom'}</h4>
-            <p className="text-sm text-gray-500">{user.email}</p>
-          </div>
-        </div>
-        <button
+    <Card bordered hover>
+      <Flex justify="between" align="start">
+        <Flex gap={3}>
+          <Avatar firstName={user.firstName} lastName={user.lastName} initials={initials} size="md" />
+          <Stack gap={0}>
+            <Title>{fullName || 'Sans nom'}</Title>
+            <Muted>{user.email}</Muted>
+          </Stack>
+        </Flex>
+        <IconButton
+          icon={Trash2}
+          variant="danger-ghost"
+          size="sm"
           onClick={() => onDelete(user._id)}
-          className="text-sm text-red-500 hover:text-red-600"
-        >
-          <Trash2 size={14} strokeWidth={1.5} />
-        </button>
-      </div>
-      <div className="mt-3 flex items-center justify-between">
-        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${role?.color}`}>
-          {role?.label || user.role}
-        </span>
-        <span className={`text-xs ${user.active !== false ? 'text-green-600' : 'text-gray-400'}`}>
+        />
+      </Flex>
+      <Divider className="my-3" />
+      <Flex justify="between">
+        <Badge className={role?.color}>{role?.label || user.role}</Badge>
+        <Badge variant={user.active !== false ? 'success' : 'default'} dot>
           {user.active !== false ? 'Actif' : 'Inactif'}
-        </span>
-      </div>
-    </div>
+        </Badge>
+      </Flex>
+    </Card>
   );
 }
 
@@ -305,101 +341,80 @@ function AddUserModal({ onClose, onAdd }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg w-full max-w-lg">
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Nouvel utilisateur</h2>
-            <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-          <p className="text-sm text-gray-500 mt-2">L'utilisateur se connectera via Microsoft OAuth</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Prénom *</label>
-              <input
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Nouvel utilisateur"
+      subtitle="L'utilisateur se connectera via Microsoft OAuth"
+      footer={
+        <ActionBar>
+          <Button variant="ghost" onClick={onClose}>Annuler</Button>
+          <Button
+            variant="primary"
+            icon={Save}
+            loading={saving}
+            onClick={handleSubmit}
+          >
+            Creer l'utilisateur
+          </Button>
+        </ActionBar>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
+          <ContentGrid columns={2}>
+            <FormField label="Prenom" required>
+              <Input
                 type="text"
                 required
                 value={formData.firstName}
                 onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                placeholder="Prénom"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                placeholder="Prenom"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
-              <input
+            </FormField>
+            <FormField label="Nom" required>
+              <Input
                 type="text"
                 required
                 value={formData.lastName}
                 onChange={(e) => setFormData({...formData, lastName: e.target.value})}
                 placeholder="Nom"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
               />
-            </div>
-          </div>
+            </FormField>
+          </ContentGrid>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email Microsoft *</label>
-            <input
+          <FormField label="Email Microsoft" required>
+            <Input
               type="email"
               required
               value={formData.email}
               onChange={(e) => setFormData({...formData, email: e.target.value})}
               placeholder="email@epitech.eu"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
-            <p className="text-xs text-gray-500 mt-1">Doit correspondre à l'email Microsoft de l'utilisateur</p>
-          </div>
+            <Muted>Doit correspondre a l'email Microsoft de l'utilisateur</Muted>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Rôle *</label>
-            <select
+          <FormField label="Role" required>
+            <Select
+              fullWidth
               required
               value={formData.role}
               onChange={(e) => setFormData({...formData, role: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             >
               {ROLES.map(r => (
                 <option key={r.id} value={r.id}>{r.label}</option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </FormField>
 
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="active"
-              checked={formData.active}
-              onChange={(e) => setFormData({...formData, active: e.target.checked})}
-              className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-            />
-            <label htmlFor="active" className="text-sm text-gray-700">Compte actif</label>
-          </div>
-
-          <div className="flex gap-3 pt-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex-1 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50 py-2"
-            >
-              {saving ? 'Création...' : 'Créer l\'utilisateur'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-500 hover:text-gray-700 py-2"
-            >
-              Annuler
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          <Checkbox
+            label="Compte actif"
+            checked={formData.active}
+            onChange={(e) => setFormData({...formData, active: e.target.checked})}
+          />
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
@@ -435,7 +450,7 @@ function UsersTab() {
   };
 
   const handleDeleteUser = async (userId) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) return;
+    if (!confirm('Etes-vous sur de vouloir supprimer cet utilisateur ?')) return;
 
     try {
       await apiService.request(`/users/${userId}`, { method: 'DELETE' });
@@ -455,63 +470,54 @@ function UsersTab() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="relative flex-1 md:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-            <input
-              type="text"
-              placeholder="Rechercher un utilisateur..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            />
-          </div>
-          <select
+    <Stack gap={6}>
+      <Flex justify="between" wrap className="gap-4">
+        <Flex gap={3} className="flex-1 md:flex-none">
+          <SearchInput
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Rechercher un utilisateur..."
+            className="w-full md:w-72"
+          />
+          <Select
             value={filterRole}
             onChange={(e) => setFilterRole(e.target.value)}
-            className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           >
-            <option value="all">Tous les rôles</option>
+            <option value="all">Tous les roles</option>
             {ROLES.map(r => (
               <option key={r.id} value={r.id}>{r.label}</option>
             ))}
-          </select>
-        </div>
-        <button
+          </Select>
+        </Flex>
+        <Button
+          variant="primary"
+          icon={Plus}
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium"
         >
-          <Plus size={14} strokeWidth={1.5} />
           Nouvel utilisateur
-        </button>
-      </div>
+        </Button>
+      </Flex>
 
       {loading ? (
-        <div className="text-center py-12">
-          <LoadingSpinner size="md" className="mx-auto text-gray-300 mb-4" />
-          <p className="text-sm text-gray-500">Chargement des utilisateurs...</p>
-        </div>
+        <LoadingState message="Chargement des utilisateurs..." />
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <Grid columns={3} gap={3}>
             {filteredUsers.map(user => (
               <UserCard
                 key={user._id}
                 user={user}
-                onEdit={() => {}}
                 onDelete={handleDeleteUser}
               />
             ))}
-          </div>
+          </Grid>
 
           {filteredUsers.length === 0 && (
-            <div className="text-center py-12">
-              <Users className="mx-auto text-gray-300 mb-4" size={32} strokeWidth={1.5} />
-              <h3 className="text-sm font-medium text-gray-900 mb-1">Aucun utilisateur trouvé</h3>
-              <p className="text-sm text-gray-500">Ajoutez votre premier utilisateur pour commencer.</p>
-            </div>
+            <EmptyState
+              icon={Users}
+              title="Aucun utilisateur trouve"
+              description="Ajoutez votre premier utilisateur pour commencer."
+            />
           )}
         </>
       )}
@@ -522,19 +528,18 @@ function UsersTab() {
           onAdd={handleAddUser}
         />
       )}
-    </div>
+    </Stack>
   );
 }
 
 function RolesTab() {
   const [selectedRole, setSelectedRole] = useState(null);
   const [rolePermissions, setRolePermissions] = useState(DEFAULT_ROLE_PERMISSIONS);
-  const [viewMode, setViewMode] = useState('cards'); // 'cards' or 'matrix'
+  const [viewMode, setViewMode] = useState('cards');
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saveMessage, setSaveMessage] = useState(null);
 
-  // Charger les permissions depuis l'API au montage
   useEffect(() => {
     loadPermissions();
   }, []);
@@ -544,37 +549,31 @@ function RolesTab() {
     try {
       const response = await apiService.get('/permissions');
       if (response.data) {
-        // Convertir le tableau en objet { role: permissions[] }
         const permsMap = {};
         response.data.forEach(rp => {
           permsMap[rp.role] = rp.permissions || [];
         });
-        // Fusionner avec les défauts pour les rôles manquants
         setRolePermissions({ ...DEFAULT_ROLE_PERMISSIONS, ...permsMap });
       }
     } catch (error) {
       console.error('Error loading permissions:', error);
-      // En cas d'erreur, utiliser les permissions par défaut
       setRolePermissions(DEFAULT_ROLE_PERMISSIONS);
     } finally {
       setLoading(false);
     }
   };
 
-  // Vérifier si un rôle a une permission
   const hasPermission = (roleId, permissionId) => {
     const perms = rolePermissions[roleId] || [];
     return perms.includes('all') || perms.includes(permissionId);
   };
 
-  // Vérifier si un rôle a accès à un module (au moins une permission)
   const hasModuleAccess = (roleId, moduleId) => {
     const perms = rolePermissions[roleId] || [];
     if (perms.includes('all')) return true;
     return perms.some(p => p.startsWith(`${moduleId}.`));
   };
 
-  // Compter les permissions d'un module pour un rôle
   const countModulePermissions = (roleId, moduleId) => {
     const perms = rolePermissions[roleId] || [];
     if (perms.includes('all')) {
@@ -584,9 +583,8 @@ function RolesTab() {
     return perms.filter(p => p.startsWith(`${moduleId}.`)).length;
   };
 
-  // Toggle une permission
   const togglePermission = (roleId, permissionId) => {
-    if (roleId === 'admin' || roleId === 'director') return; // Ces rôles ont toujours toutes les permissions
+    if (roleId === 'admin' || roleId === 'director') return;
 
     setRolePermissions(prev => {
       const current = prev[roleId] || [];
@@ -597,7 +595,6 @@ function RolesTab() {
     });
   };
 
-  // Toggle toutes les permissions d'un module
   const toggleModulePermissions = (roleId, moduleId) => {
     if (roleId === 'admin' || roleId === 'director') return;
 
@@ -612,10 +609,8 @@ function RolesTab() {
       const current = prev[roleId] || [];
       let newPerms;
       if (hasAll) {
-        // Retirer toutes les permissions du module
         newPerms = current.filter(p => !p.startsWith(`${moduleId}.`));
       } else {
-        // Ajouter toutes les permissions du module
         const withoutModule = current.filter(p => !p.startsWith(`${moduleId}.`));
         newPerms = [...withoutModule, ...allModulePerms];
       }
@@ -623,19 +618,17 @@ function RolesTab() {
     });
   };
 
-  // Sauvegarder les permissions via l'API
   const savePermissions = async () => {
     setSaving(true);
     setSaveMessage(null);
     try {
-      // Sauvegarder chaque rôle modifiable (pas admin/director)
       const rolesToSave = ['pedagogy', 'daf', 'admissions', 'staff', 'student'];
       for (const role of rolesToSave) {
         await apiService.put(`/permissions/${role}`, {
           permissions: rolePermissions[role] || []
         });
       }
-      setSaveMessage({ type: 'success', text: 'Permissions sauvegardées' });
+      setSaveMessage({ type: 'success', text: 'Permissions sauvegardees' });
       setTimeout(() => setSaveMessage(null), 3000);
     } catch (error) {
       console.error('Error saving permissions:', error);
@@ -645,80 +638,64 @@ function RolesTab() {
     }
   };
 
-  // Réinitialiser aux valeurs par défaut
   const resetPermissions = () => {
     setRolePermissions(DEFAULT_ROLE_PERMISSIONS);
     setSelectedRole(null);
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <LoadingSpinner size="md" className="text-gray-400 mr-3" />
-        <span className="text-gray-500">Chargement des permissions...</span>
-      </div>
-    );
+    return <LoadingState message="Chargement des permissions..." />;
   }
 
   return (
-    <div className="space-y-6">
-      {/* Message de sauvegarde */}
+    <Stack gap={6}>
       {saveMessage && (
-        <div className={`flex items-center gap-2 py-2 text-sm ${
-          saveMessage.type === 'success' ? 'text-green-700' : 'text-red-700'
-        }`}>
-          {saveMessage.type === 'success' ? <CheckCircle size={14} strokeWidth={1.5} /> : <AlertCircle size={14} strokeWidth={1.5} />}
+        <Alert variant={saveMessage.type === 'success' ? 'success' : 'error'}>
           {saveMessage.text}
-        </div>
+        </Alert>
       )}
 
-      {/* Header avec toggle de vue */}
-      <div className="flex items-center justify-between py-4 border-b border-gray-100">
-        <div>
-          <h3 className="text-sm font-medium text-gray-900">Gestion des Roles et Permissions</h3>
-          <p className="text-sm text-gray-500">Configurez les acces pour chaque role</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="flex gap-2 text-sm">
-            <button
-              onClick={() => setViewMode('cards')}
-              className={`px-2 py-1 transition-colors ${
-                viewMode === 'cards' ? 'text-primary-600 border-b-2 border-primary-600' : 'text-gray-500 hover:text-gray-700'
-              }`}
+      <SectionHeader
+        title="Gestion des Roles et Permissions"
+        subtitle="Configurez les acces pour chaque role"
+        actions={
+          <Flex gap={4}>
+            <Flex gap={2}>
+              <Button
+                variant={viewMode === 'cards' ? 'primary' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('cards')}
+              >
+                Cartes
+              </Button>
+              <Button
+                variant={viewMode === 'matrix' ? 'primary' : 'ghost'}
+                size="sm"
+                onClick={() => setViewMode('matrix')}
+              >
+                Matrice
+              </Button>
+            </Flex>
+            <IconButton
+              icon={RefreshCw}
+              variant="ghost"
+              onClick={resetPermissions}
+            />
+            <Button
+              variant="primary"
+              icon={Save}
+              loading={saving}
+              onClick={savePermissions}
             >
-              Cartes
-            </button>
-            <button
-              onClick={() => setViewMode('matrix')}
-              className={`px-2 py-1 transition-colors ${
-                viewMode === 'matrix' ? 'text-primary-600 border-b-2 border-primary-600' : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              Matrice
-            </button>
-          </div>
-          <button
-            onClick={resetPermissions}
-            className="text-sm text-gray-500 hover:text-gray-700"
-            title="Reinitialiser"
-          >
-            <RefreshCw size={14} strokeWidth={1.5} />
-          </button>
-          <button
-            onClick={savePermissions}
-            disabled={saving}
-            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50"
-          >
-            {saving ? <LoadingSpinner size="sm" /> : <Save size={14} strokeWidth={1.5} />}
-            Sauvegarder
-          </button>
-        </div>
-      </div>
+              Sauvegarder
+            </Button>
+          </Flex>
+        }
+      />
 
       {viewMode === 'cards' ? (
         <>
-          {/* Vue Cartes - Liste des roles */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <Grid columns={3} gap={3}>
             {ROLES.map(role => {
               const isSystemRole = role.id === 'admin' || role.id === 'director';
               const permCount = rolePermissions[role.id]?.includes('all')
@@ -726,260 +703,220 @@ function RolesTab() {
                 : rolePermissions[role.id]?.length || 0;
 
               return (
-                <div
+                <Card
                   key={role.id}
-                  className={`border rounded-lg p-4 cursor-pointer transition-all ${
-                    selectedRole === role.id ? 'border-primary-500' : 'border-gray-100 hover:border-gray-200'
-                  }`}
+                  bordered
+                  hover
                   onClick={() => setSelectedRole(selectedRole === role.id ? null : role.id)}
+                  className={selectedRole === role.id ? 'ring-2 ring-primary-500' : ''}
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${role.color}`}>
-                        {role.label}
-                      </span>
-                      {isSystemRole && (
-                        <span className="ml-2 px-1.5 py-0.5 bg-yellow-50 text-yellow-700 rounded text-xs">
-                          Systeme
-                        </span>
-                      )}
-                      <p className="text-sm text-gray-500 mt-2">{role.description}</p>
-                    </div>
-                  </div>
+                  <Stack gap={3}>
+                    <Flex justify="between" align="start">
+                      <Stack gap={2}>
+                        <Flex gap={2}>
+                          <Badge className={role.color}>{role.label}</Badge>
+                          {isSystemRole && (
+                            <Badge variant="warning">Systeme</Badge>
+                          )}
+                        </Flex>
+                        <Description>{role.description}</Description>
+                      </Stack>
+                    </Flex>
 
-                  <div className="pt-3 border-t border-gray-100">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="text-xs text-gray-500">Permissions</p>
-                      <span className="text-xs font-medium text-primary-600">{permCount}</span>
-                    </div>
-                    <div className="flex flex-wrap gap-1">
-                      {PERMISSION_MODULES.map(module => (
-                        hasModuleAccess(role.id, module.id) && (
-                          <span
-                            key={module.id}
-                            className="px-1.5 py-0.5 bg-gray-50 rounded text-xs text-gray-600"
-                          >
-                            {module.icon} {module.label}
-                          </span>
-                        )
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                    <Divider />
+
+                    <Stack gap={2}>
+                      <Flex justify="between">
+                        <Muted>Permissions</Muted>
+                        <Badge variant="info">{permCount}</Badge>
+                      </Flex>
+                      <Flex wrap gap={1}>
+                        {PERMISSION_MODULES.map(module => (
+                          hasModuleAccess(role.id, module.id) && (
+                            <Badge key={module.id} variant="default">
+                              {module.label}
+                            </Badge>
+                          )
+                        ))}
+                      </Flex>
+                    </Stack>
+                  </Stack>
+                </Card>
               );
             })}
-          </div>
+          </Grid>
 
-          {/* Panel de detail du role selectionne */}
           {selectedRole && (
-            <div className="border border-gray-100 rounded-lg overflow-hidden">
-              <div className={`p-4 ${ROLES.find(r => r.id === selectedRole)?.color || 'bg-gray-50'}`}>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium text-sm">
-                      {ROLES.find(r => r.id === selectedRole)?.label}
-                    </h4>
-                    <p className="text-sm opacity-80">
-                      {ROLES.find(r => r.id === selectedRole)?.description}
-                    </p>
-                  </div>
-                  <button
+            <Card bordered>
+              <CardHeader className={ROLES.find(r => r.id === selectedRole)?.color}>
+                <Flex justify="between">
+                  <Stack gap={1}>
+                    <CardTitle>{ROLES.find(r => r.id === selectedRole)?.label}</CardTitle>
+                    <CardDescription>{ROLES.find(r => r.id === selectedRole)?.description}</CardDescription>
+                  </Stack>
+                  <IconButton
+                    icon={X}
+                    variant="ghost"
                     onClick={() => setSelectedRole(null)}
-                    className="text-sm hover:opacity-70"
-                  >
-                    <X size={14} strokeWidth={1.5} />
-                  </button>
-                </div>
-              </div>
+                  />
+                </Flex>
+              </CardHeader>
 
-              <div className="p-4">
+              <CardContent className="pt-4">
                 {(selectedRole === 'admin' || selectedRole === 'director') ? (
-                  <div className="text-center py-8">
-                    <Lock className="mx-auto text-gray-300 mb-4" size={24} strokeWidth={1.5} />
-                    <p className="text-sm text-gray-600">
-                      Ce role systeme dispose de toutes les permissions.
-                    </p>
-                    <p className="text-sm text-gray-500 mt-1">
-                      Les permissions ne peuvent pas etre modifiees.
-                    </p>
-                  </div>
+                  <EmptyState
+                    icon={Lock}
+                    title="Role systeme"
+                    description="Ce role systeme dispose de toutes les permissions. Les permissions ne peuvent pas etre modifiees."
+                  />
                 ) : (
-                  <div className="space-y-4">
+                  <Stack gap={4}>
                     {PERMISSION_MODULES.map(module => {
+                      const ModuleIcon = module.icon;
                       const modulePerms = module.permissions;
                       const grantedCount = modulePerms.filter(p => hasPermission(selectedRole, p.id)).length;
                       const allGranted = grantedCount === modulePerms.length;
 
                       return (
-                        <div key={module.id} className="border border-gray-100 rounded-lg overflow-hidden">
-                          <div
-                            className="flex items-center justify-between p-3 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
+                        <Card key={module.id} bordered>
+                          <Flex
+                            justify="between"
+                            className="p-3 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
                             onClick={() => toggleModulePermissions(selectedRole, module.id)}
                           >
-                            <div className="flex items-center gap-2">
-                              <span className="text-base">{module.icon}</span>
-                              <div>
-                                <h5 className="text-sm font-medium text-gray-900">{module.label}</h5>
-                                <p className="text-xs text-gray-500">
-                                  {grantedCount}/{modulePerms.length} permissions
-                                </p>
-                              </div>
-                            </div>
-                            <div className={`w-4 h-4 rounded flex items-center justify-center ${
-                              allGranted ? 'bg-primary-600 text-white' : grantedCount > 0 ? 'bg-primary-200' : 'bg-gray-200'
-                            }`}>
-                              {allGranted && <Check size={10} strokeWidth={2} />}
-                              {!allGranted && grantedCount > 0 && <span className="w-1.5 h-1.5 bg-primary-600 rounded-sm" />}
-                            </div>
-                          </div>
+                            <Flex gap={2}>
+                              <ModuleIcon size={16} className="text-gray-500" />
+                              <Stack gap={0}>
+                                <Title>{module.label}</Title>
+                                <Muted>{grantedCount}/{modulePerms.length} permissions</Muted>
+                              </Stack>
+                            </Flex>
+                            <Flex
+                              align="center"
+                              justify="center"
+                              className={`w-5 h-5 rounded ${
+                                allGranted ? 'bg-primary-600 text-white' : grantedCount > 0 ? 'bg-primary-200' : 'bg-gray-200'
+                              }`}
+                            >
+                              {allGranted && <Check size={12} />}
+                            </Flex>
+                          </Flex>
 
-                          <div className="p-3 grid grid-cols-2 md:grid-cols-4 gap-2">
+                          <ContentGrid columns={4} className="p-3">
                             {modulePerms.map(perm => (
-                              <label
+                              <Checkbox
                                 key={perm.id}
-                                className="flex items-start gap-2 p-2 rounded hover:bg-gray-50 cursor-pointer"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={hasPermission(selectedRole, perm.id)}
-                                  onChange={() => togglePermission(selectedRole, perm.id)}
-                                  className="mt-0.5 w-3.5 h-3.5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-                                />
-                                <div>
-                                  <p className="text-sm text-gray-900">{perm.label}</p>
-                                  <p className="text-xs text-gray-500">{perm.description}</p>
-                                </div>
-                              </label>
+                                label={
+                                  <Stack gap={0}>
+                                    <span className="text-sm text-gray-900">{perm.label}</span>
+                                    <Muted>{perm.description}</Muted>
+                                  </Stack>
+                                }
+                                checked={hasPermission(selectedRole, perm.id)}
+                                onChange={() => togglePermission(selectedRole, perm.id)}
+                              />
                             ))}
-                          </div>
-                        </div>
+                          </ContentGrid>
+                        </Card>
                       );
                     })}
-                  </div>
+                  </Stack>
                 )}
-              </div>
-            </div>
+              </CardContent>
+            </Card>
           )}
         </>
       ) : (
-        /* Vue Matrice */
-        <div className="border border-gray-100 rounded-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-gray-50">
-                  <th className="sticky left-0 bg-gray-50 px-4 py-3 text-left text-sm font-medium text-gray-900 border-b border-r">
-                    Module / Permission
-                  </th>
-                  {ROLES.filter(r => r.id !== 'student').map(role => (
-                    <th key={role.id} className="px-4 py-3 text-center border-b min-w-[100px]">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${role.color}`}>
-                        {role.label}
-                      </span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {PERMISSION_MODULES.map((module, moduleIdx) => (
-                  <React.Fragment key={module.id}>
-                    {/* Ligne du module */}
-                    <tr className={moduleIdx > 0 ? 'border-t-2' : ''}>
-                      <td className="sticky left-0 bg-gray-100 px-4 py-2 font-medium text-gray-900 border-r">
-                        <span className="flex items-center gap-2">
-                          <span>{module.icon}</span>
-                          {module.label}
-                        </span>
-                      </td>
+        <Card bordered>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableHeader>Module / Permission</TableHeader>
+                {ROLES.filter(r => r.id !== 'student').map(role => (
+                  <TableHeader key={role.id} align="center">
+                    <Badge className={role.color}>{role.label}</Badge>
+                  </TableHeader>
+                ))}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {PERMISSION_MODULES.map((module) => (
+                <React.Fragment key={module.id}>
+                  <TableRow className="bg-gray-50">
+                    <TableCell>
+                      <Flex gap={2}>
+                        <module.icon size={14} className="text-gray-500" />
+                        <Title>{module.label}</Title>
+                      </Flex>
+                    </TableCell>
+                    {ROLES.filter(r => r.id !== 'student').map(role => {
+                      const isSystemRole = role.id === 'admin' || role.id === 'director';
+                      const grantedCount = countModulePermissions(role.id, module.id);
+                      const totalCount = module.permissions.length;
+                      const allGranted = grantedCount === totalCount;
+
+                      return (
+                        <TableCell key={role.id} align="center">
+                          {isSystemRole ? (
+                            <Check size={14} className="text-green-600 mx-auto" />
+                          ) : (
+                            <Button
+                              variant={allGranted ? 'primary-solid' : grantedCount > 0 ? 'secondary' : 'ghost'}
+                              size="sm"
+                              onClick={() => toggleModulePermissions(role.id, module.id)}
+                            >
+                              {allGranted ? <Check size={12} /> : grantedCount > 0 ? grantedCount : ''}
+                            </Button>
+                          )}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                  {module.permissions.map(perm => (
+                    <TableRow key={perm.id}>
+                      <TableCell muted className="pl-8">{perm.label}</TableCell>
                       {ROLES.filter(r => r.id !== 'student').map(role => {
                         const isSystemRole = role.id === 'admin' || role.id === 'director';
-                        const grantedCount = countModulePermissions(role.id, module.id);
-                        const totalCount = module.permissions.length;
-                        const allGranted = grantedCount === totalCount;
+                        const granted = hasPermission(role.id, perm.id);
 
                         return (
-                          <td
-                            key={role.id}
-                            className="px-4 py-2 text-center bg-gray-50"
-                          >
+                          <TableCell key={role.id} align="center">
                             {isSystemRole ? (
-                              <span className="text-green-600">
-                                <Check size={14} strokeWidth={1.5} className="mx-auto" />
-                              </span>
+                              <Check size={14} className="text-green-600 mx-auto" />
                             ) : (
-                              <button
-                                onClick={() => toggleModulePermissions(role.id, module.id)}
-                                className={`w-6 h-6 rounded flex items-center justify-center mx-auto ${
-                                  allGranted
-                                    ? 'bg-green-500 text-white'
-                                    : grantedCount > 0
-                                      ? 'bg-yellow-400 text-white'
-                                      : 'bg-gray-200 hover:bg-gray-300'
-                                }`}
-                              >
-                                {allGranted ? <Check size={12} strokeWidth={2} /> : grantedCount > 0 ? grantedCount : ''}
-                              </button>
+                              <Checkbox
+                                checked={granted}
+                                onChange={() => togglePermission(role.id, perm.id)}
+                              />
                             )}
-                          </td>
+                          </TableCell>
                         );
                       })}
-                    </tr>
-                    {/* Lignes des permissions */}
-                    {module.permissions.map(perm => (
-                      <tr key={perm.id} className="border-t border-gray-100">
-                        <td className="sticky left-0 bg-white px-4 py-2 text-sm text-gray-600 border-r pl-8">
-                          {perm.label}
-                        </td>
-                        {ROLES.filter(r => r.id !== 'student').map(role => {
-                          const isSystemRole = role.id === 'admin' || role.id === 'director';
-                          const granted = hasPermission(role.id, perm.id);
+                    </TableRow>
+                  ))}
+                </React.Fragment>
+              ))}
+            </TableBody>
+          </Table>
 
-                          return (
-                            <td key={role.id} className="px-4 py-2 text-center">
-                              {isSystemRole ? (
-                                <Check size={14} strokeWidth={1.5} className="mx-auto text-green-600" />
-                              ) : (
-                                <input
-                                  type="checkbox"
-                                  checked={granted}
-                                  onChange={() => togglePermission(role.id, perm.id)}
-                                  className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
-                                />
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </React.Fragment>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Legende */}
-          <div className="p-3 bg-gray-50 border-t flex items-center gap-4 text-xs">
-            <span className="text-gray-500">Legende:</span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-4 h-4 rounded bg-green-500 flex items-center justify-center text-white">
-                <Check size={10} strokeWidth={2} />
-              </span>
-              Toutes permissions
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-4 h-4 rounded bg-yellow-400 flex items-center justify-center text-white text-xs">
-                2
-              </span>
-              Permissions partielles
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-4 h-4 rounded bg-gray-200" />
-              Aucune permission
-            </span>
-          </div>
-        </div>
+          <Flex gap={4} className="p-3 bg-gray-50 border-t border-gray-100">
+            <Muted>Legende:</Muted>
+            <Flex gap={1}>
+              <Badge variant="success-solid"><Check size={10} /></Badge>
+              <Muted>Toutes permissions</Muted>
+            </Flex>
+            <Flex gap={1}>
+              <Badge variant="warning-solid">2</Badge>
+              <Muted>Permissions partielles</Muted>
+            </Flex>
+            <Flex gap={1}>
+              <Badge variant="default">-</Badge>
+              <Muted>Aucune permission</Muted>
+            </Flex>
+          </Flex>
+        </Card>
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -999,75 +936,83 @@ function NotificationsTab() {
     setSettings({ ...settings, [key]: !settings[key] });
   };
 
+  const Toggle = ({ checked, onChange }) => (
+    <button
+      onClick={onChange}
+      className={`relative w-10 h-5 rounded-full transition-colors ${
+        checked ? 'bg-primary-600' : 'bg-gray-200'
+      }`}
+    >
+      <span
+        className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform ${
+          checked ? 'translate-x-5' : 'translate-x-0.5'
+        }`}
+      />
+    </button>
+  );
+
   return (
-    <div className="space-y-6">
-      <div className="py-4 border-b border-gray-100">
-        <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
-          <Mail size={14} strokeWidth={1.5} className="text-gray-500" />
-          Notifications par email
-        </h3>
-        <div className="space-y-3">
-          {[
-            { key: 'emailNewStudent', label: 'Nouvel etudiant inscrit' },
-            { key: 'emailPaymentReceived', label: 'Paiement recu' },
-            { key: 'emailPaymentLate', label: 'Paiement en retard' },
-            { key: 'emailNewCandidate', label: 'Nouvelle candidature' },
-          ].map(item => (
-            <div key={item.key} className="flex items-center justify-between py-1">
-              <span className="text-sm text-gray-700">{item.label}</span>
-              <button
-                onClick={() => toggleSetting(item.key)}
-                className={`relative w-10 h-5 rounded-full transition-colors ${
-                  settings[item.key] ? 'bg-primary-600' : 'bg-gray-200'
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform ${
-                    settings[item.key] ? 'translate-x-5' : 'translate-x-0.5'
-                  }`}
+    <Stack gap={6}>
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Mail size={14} className="text-gray-500" />
+            <CardTitle>Notifications par email</CardTitle>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Stack gap={3}>
+            {[
+              { key: 'emailNewStudent', label: 'Nouvel etudiant inscrit' },
+              { key: 'emailPaymentReceived', label: 'Paiement recu' },
+              { key: 'emailPaymentLate', label: 'Paiement en retard' },
+              { key: 'emailNewCandidate', label: 'Nouvelle candidature' },
+            ].map(item => (
+              <Flex key={item.key} justify="between">
+                <span className="text-sm text-gray-700">{item.label}</span>
+                <Toggle
+                  checked={settings[item.key]}
+                  onChange={() => toggleSetting(item.key)}
                 />
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+              </Flex>
+            ))}
+          </Stack>
+        </CardContent>
+      </Card>
 
-      <div className="py-4 border-b border-gray-100">
-        <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
-          <Bell size={14} strokeWidth={1.5} className="text-gray-500" />
-          Notifications push
-        </h3>
-        <div className="space-y-3">
-          {[
-            { key: 'pushAttendance', label: 'Alertes d\'assiduite' },
-            { key: 'pushGrades', label: 'Nouvelles notes publiees' },
-            { key: 'pushEvents', label: 'Rappels d\'evenements' },
-            { key: 'pushDeadlines', label: 'Echeances a venir' },
-          ].map(item => (
-            <div key={item.key} className="flex items-center justify-between py-1">
-              <span className="text-sm text-gray-700">{item.label}</span>
-              <button
-                onClick={() => toggleSetting(item.key)}
-                className={`relative w-10 h-5 rounded-full transition-colors ${
-                  settings[item.key] ? 'bg-primary-600' : 'bg-gray-200'
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform ${
-                    settings[item.key] ? 'translate-x-5' : 'translate-x-0.5'
-                  }`}
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Bell size={14} className="text-gray-500" />
+            <CardTitle>Notifications push</CardTitle>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Stack gap={3}>
+            {[
+              { key: 'pushAttendance', label: 'Alertes d\'assiduite' },
+              { key: 'pushGrades', label: 'Nouvelles notes publiees' },
+              { key: 'pushEvents', label: 'Rappels d\'evenements' },
+              { key: 'pushDeadlines', label: 'Echeances a venir' },
+            ].map(item => (
+              <Flex key={item.key} justify="between">
+                <span className="text-sm text-gray-700">{item.label}</span>
+                <Toggle
+                  checked={settings[item.key]}
+                  onChange={() => toggleSetting(item.key)}
                 />
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+              </Flex>
+            ))}
+          </Stack>
+        </CardContent>
+      </Card>
 
-      <button className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium">
-        <Save size={14} strokeWidth={1.5} />
-        Enregistrer les preferences
-      </button>
-    </div>
+      <ActionBar align="left">
+        <Button variant="primary" icon={Save}>
+          Enregistrer les preferences
+        </Button>
+      </ActionBar>
+    </Stack>
   );
 }
 
@@ -1085,56 +1030,64 @@ function AppearanceTab() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="py-4 border-b border-gray-100">
-        <h3 className="text-sm font-medium text-gray-900 mb-3">Theme</h3>
-        <div className="flex gap-3">
-          <button
-            onClick={() => setTheme('light')}
-            className={`flex-1 p-3 rounded-lg border transition-all ${
-              theme === 'light' ? 'border-primary-500' : 'border-gray-100 hover:border-gray-200'
-            }`}
-          >
-            <Sun className="mx-auto mb-1.5 text-yellow-500" size={18} strokeWidth={1.5} />
-            <p className="text-sm text-gray-900">Clair</p>
-          </button>
-          <button
-            onClick={() => setTheme('dark')}
-            className={`flex-1 p-3 rounded-lg border transition-all ${
-              theme === 'dark' ? 'border-primary-500' : 'border-gray-100 hover:border-gray-200'
-            }`}
-          >
-            <Moon className="mx-auto mb-1.5 text-gray-600" size={18} strokeWidth={1.5} />
-            <p className="text-sm text-gray-900">Sombre</p>
-          </button>
-        </div>
-      </div>
+    <Stack gap={6}>
+      <Card bordered>
+        <CardHeader>
+          <CardTitle>Theme</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Flex gap={3}>
+            <Card
+              bordered
+              hover
+              onClick={() => setTheme('light')}
+              className={`flex-1 p-3 text-center ${theme === 'light' ? 'ring-2 ring-primary-500' : ''}`}
+            >
+              <Sun className="mx-auto mb-1.5 text-yellow-500" size={18} />
+              <Title>Clair</Title>
+            </Card>
+            <Card
+              bordered
+              hover
+              onClick={() => setTheme('dark')}
+              className={`flex-1 p-3 text-center ${theme === 'dark' ? 'ring-2 ring-primary-500' : ''}`}
+            >
+              <Moon className="mx-auto mb-1.5 text-gray-600" size={18} />
+              <Title>Sombre</Title>
+            </Card>
+          </Flex>
+        </CardContent>
+      </Card>
 
-      <div className="py-4 border-b border-gray-100">
-        <h3 className="text-sm font-medium text-gray-900 mb-3">Couleur principale</h3>
-        <div className="flex gap-2">
-          {colors.map(c => (
-            <button
-              key={c.id}
-              onClick={() => setPrimaryColor(c.id)}
-              className={`w-8 h-8 rounded-full ${c.color} transition-transform ${
-                primaryColor === c.id ? 'ring-2 ring-offset-2 ring-primary-500 scale-110' : 'hover:scale-105'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
+      <Card bordered>
+        <CardHeader>
+          <CardTitle>Couleur principale</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Flex gap={2}>
+            {colors.map(c => (
+              <button
+                key={c.id}
+                onClick={() => setPrimaryColor(c.id)}
+                className={`w-8 h-8 rounded-full ${c.color} transition-transform ${
+                  primaryColor === c.id ? 'ring-2 ring-offset-2 ring-primary-500 scale-110' : 'hover:scale-105'
+                }`}
+              />
+            ))}
+          </Flex>
+        </CardContent>
+      </Card>
 
-      <button className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium">
-        <Save size={14} strokeWidth={1.5} />
-        Appliquer les changements
-      </button>
-    </div>
+      <ActionBar align="left">
+        <Button variant="primary" icon={Save}>
+          Appliquer les changements
+        </Button>
+      </ActionBar>
+    </Stack>
   );
 }
 
 function ImportExportTab() {
-  const store = useAppStore();
   const fileInputRef = useRef(null);
   const dataImportRef = useRef(null);
   const [importing, setImporting] = useState(false);
@@ -1144,16 +1097,14 @@ function ImportExportTab() {
   const [dataImportSuccess, setDataImportSuccess] = useState(false);
   const [cursusList, setCursusList] = useState([]);
 
-  // Load cursus list from API for export dropdown
   useEffect(() => {
     const loadCursus = async () => {
       const cursus = await fetchAllCursus();
       setCursusList(cursus);
     };
     loadCursus();
-  }, [importResult]); // Reload after successful import
+  }, [importResult]);
 
-  // Import/Export de toutes les données (localStorage)
   const handleDataImport = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -1162,11 +1113,11 @@ function ImportExportTab() {
       await importAllData(file);
       setDataImportSuccess(true);
       setTimeout(() => {
-        alert('✅ Données importées avec succès ! La page va se recharger.');
+        alert('Donnees importees avec succes ! La page va se recharger.');
         window.location.reload();
       }, 500);
     } catch (error) {
-      alert(`❌ Erreur d'import: ${error.message}`);
+      alert(`Erreur d'import: ${error.message}`);
     }
   };
 
@@ -1179,34 +1130,17 @@ function ImportExportTab() {
     setImportError(null);
 
     try {
-      console.log('📖 Reading file:', file.name);
       const text = await file.text();
-      console.log('✅ File read, size:', text.length);
-
-      console.log('🔍 Parsing JSON...');
       const data = JSON.parse(text);
-      console.log('✅ JSON parsed successfully');
-
-      console.log('🔧 Starting validation...');
       const validatedData = validateCurriculumData(data);
-      console.log('✅ Validation complete');
-
-      console.log('📤 Importing to API...');
       const result = await importCurriculumToAPI(validatedData);
-      console.log('✅ Import successful:', result);
-
       setImportResult(result);
-
-      if (result.errors && result.errors.length > 0) {
-        console.warn('⚠️ Certains modules n\'ont pas pu être importés:', result.errors);
-      }
 
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
     } catch (error) {
-      console.error('❌ ERROR in handleFileSelect:', error);
-      console.error('Stack trace:', error.stack);
+      console.error('ERROR in handleFileSelect:', error);
       setImportError(error.message);
     } finally {
       setImporting(false);
@@ -1215,15 +1149,12 @@ function ImportExportTab() {
 
   const handleExport = async () => {
     if (!selectedCursusForExport) {
-      console.warn('Veuillez sélectionner un cursus à exporter');
+      console.warn('Veuillez selectionner un cursus a exporter');
       return;
     }
 
     try {
-      // Export via API (MongoDB)
       const data = await exportCurriculumFromAPI(selectedCursusForExport);
-
-      // Créer un fichier JSON et le télécharger
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1244,231 +1175,193 @@ function ImportExportTab() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="py-4 border-b border-gray-100">
-        <h2 className="text-sm font-medium text-gray-900">Import / Export de Cursus</h2>
-        <p className="text-sm text-gray-500 mt-1">
-          Importez des cursus complets au format JSON ou exportez vos cursus existants
-        </p>
-      </div>
+    <Stack gap={6}>
+      <SectionHeader
+        title="Import / Export de Cursus"
+        subtitle="Importez des cursus complets au format JSON ou exportez vos cursus existants"
+      />
 
-      {/* Sauvegarde Complete des Donnees */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center gap-2 mb-3">
-          <Database size={14} strokeWidth={1.5} className="text-violet-600" />
-          <div>
-            <h3 className="text-sm font-medium text-gray-900">Sauvegarde Complete</h3>
-            <p className="text-sm text-gray-500">Exportez ou importez toutes les donnees de l'application</p>
-          </div>
-        </div>
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Database size={14} className="text-violet-600" />
+            <Stack gap={0}>
+              <CardTitle>Sauvegarde Complete</CardTitle>
+              <CardDescription>Exportez ou importez toutes les donnees de l'application</CardDescription>
+            </Stack>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Stack gap={4}>
+            <Alert variant="warning" title="Synchronisation entre navigateurs">
+              Les donnees sont stockees localement dans votre navigateur.
+            </Alert>
 
-        <div className="py-3 mb-4">
-          <div className="flex items-start gap-2">
-            <AlertCircle size={14} strokeWidth={1.5} className="text-amber-600 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-gray-600">
-              <p className="font-medium mb-0.5">Synchronisation entre navigateurs</p>
-              <p className="text-gray-500">Les donnees sont stockees localement dans votre navigateur.</p>
-            </div>
-          </div>
-        </div>
+            <Flex gap={4} wrap>
+              <Button variant="primary" icon={Download} onClick={exportAllData}>
+                Exporter toutes les donnees
+              </Button>
 
-        <div className="flex flex-wrap gap-4">
-          <button
-            onClick={exportAllData}
-            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium"
-          >
-            <Download size={14} strokeWidth={1.5} />
-            Exporter toutes les donnees
-          </button>
+              <label>
+                <Button variant="secondary" icon={Upload} as="span">
+                  Importer les donnees
+                </Button>
+                <input
+                  type="file"
+                  ref={dataImportRef}
+                  accept=".json"
+                  onChange={handleDataImport}
+                  className="hidden"
+                />
+              </label>
 
-          <label className="flex items-center gap-1.5 text-sm text-green-600 hover:text-green-700 font-medium cursor-pointer">
-            <Upload size={14} strokeWidth={1.5} />
-            Importer les donnees
-            <input
-              type="file"
-              ref={dataImportRef}
-              accept=".json"
-              onChange={handleDataImport}
-              className="hidden"
-            />
-          </label>
+              <Button variant="danger" icon={Trash2} onClick={clearAllData}>
+                Effacer toutes les donnees
+              </Button>
+            </Flex>
 
-          <button
-            onClick={clearAllData}
-            className="flex items-center gap-1.5 text-sm text-red-500 hover:text-red-600 font-medium"
-          >
-            <Trash2 size={14} strokeWidth={1.5} />
-            Effacer toutes les donnees
-          </button>
-        </div>
+            {dataImportSuccess && (
+              <Alert variant="success">
+                Import reussi ! La page va se recharger...
+              </Alert>
+            )}
+          </Stack>
+        </CardContent>
+      </Card>
 
-        {dataImportSuccess && (
-          <div className="mt-3 flex items-center gap-2 text-sm text-green-700">
-            <CheckCircle size={14} strokeWidth={1.5} />
-            <span>Import reussi ! La page va se recharger...</span>
-          </div>
-        )}
-      </div>
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Upload size={14} className="text-green-600" />
+            <Stack gap={0}>
+              <CardTitle>Importer un cursus</CardTitle>
+              <CardDescription>Importez un cursus complet avec ses modules et phases depuis un fichier JSON</CardDescription>
+            </Stack>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Stack gap={4}>
+            <Alert variant="info" title="Comment ca fonctionne ?">
+              <ol className="list-decimal list-inside space-y-1 mt-2">
+                <li>Telechargez le schema JSON exemple ci-dessous</li>
+                <li>Creez votre fichier JSON en suivant le format documente</li>
+                <li>Importez le fichier ici</li>
+                <li>Assignez les pedagogues via la page Modules</li>
+                <li>Creez une promotion et associez-la au cursus</li>
+                <li>Lancez la planification automatique</li>
+              </ol>
+              <Button
+                variant="primary"
+                icon={Download}
+                size="sm"
+                onClick={handleDownloadSchema}
+                className="mt-3"
+              >
+                Telecharger le schema JSON exemple
+              </Button>
+            </Alert>
 
-      {/* Import Section */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center gap-2 mb-3">
-          <Upload size={14} strokeWidth={1.5} className="text-green-600" />
-          <div>
-            <h3 className="text-sm font-medium text-gray-900">Importer un cursus</h3>
-            <p className="text-sm text-gray-500">Importez un cursus complet avec ses modules et phases depuis un fichier JSON</p>
-          </div>
-        </div>
+            <FormField label="Fichier JSON">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json"
+                onChange={handleFileSelect}
+                className="hidden"
+                id="curriculum-file-input"
+              />
+              <label
+                htmlFor="curriculum-file-input"
+                className={`flex items-center justify-center gap-2 px-4 py-3 border border-dashed rounded-lg cursor-pointer transition-all ${
+                  importing
+                    ? 'border-gray-200 bg-gray-50'
+                    : 'border-gray-200 hover:border-primary-500'
+                }`}
+              >
+                {importing ? (
+                  <Flex gap={2}>
+                    <LoadingSpinner size="sm" />
+                    <Muted>Import en cours...</Muted>
+                  </Flex>
+                ) : (
+                  <Flex gap={2}>
+                    <FileJson size={14} className="text-gray-400" />
+                    <Muted>Cliquez pour selectionner un fichier JSON</Muted>
+                  </Flex>
+                )}
+              </label>
+            </FormField>
 
-        <div className="space-y-4">
-          {/* Documentation et schema */}
-          <div className="py-3">
-            <div className="flex items-start gap-2">
-              <AlertCircle size={14} strokeWidth={1.5} className="text-blue-600 flex-shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <p className="text-sm font-medium text-gray-900 mb-2">Comment ca fonctionne ?</p>
-                <ol className="text-sm text-gray-600 space-y-1 list-decimal list-inside">
-                  <li>Telechargez le schema JSON exemple ci-dessous</li>
-                  <li>Creez votre fichier JSON en suivant le format documente</li>
-                  <li>Importez le fichier ici</li>
-                  <li>Assignez les pedagogues via la page Modules</li>
-                  <li>Creez une promotion et associez-la au cursus</li>
-                  <li>Lancez la planification automatique</li>
-                </ol>
-                <button
-                  onClick={handleDownloadSchema}
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium"
-                >
-                  <Download size={14} strokeWidth={1.5} />
-                  Telecharger le schema JSON exemple
-                </button>
-              </div>
-            </div>
-          </div>
+            {importResult && (
+              <Alert variant="success" title="Import reussi !">
+                <Stack gap={2} className="mt-2">
+                  <LabelValue label="Cursus" value={`${importResult.cursus.name} (${importResult.cursus.code})`} />
+                  <LabelValue label="Modules importes" value={importResult.modulesCount} />
+                  <Card bordered className="max-h-32 overflow-y-auto">
+                    <Muted>Details des modules:</Muted>
+                    <ul className="text-xs text-gray-500 space-y-0.5 mt-1">
+                      {importResult.summary.modulesImported.map((m, idx) => (
+                        <li key={idx}>- {m.code} - {m.name} ({m.phasesCount} phase{m.phasesCount > 1 ? 's' : ''})</li>
+                      ))}
+                    </ul>
+                  </Card>
+                  <Description>
+                    Prochaine etape: Allez dans <strong>Modules</strong> pour assigner les pedagogues
+                  </Description>
+                </Stack>
+              </Alert>
+            )}
 
-          {/* File input */}
-          <div>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json"
-              onChange={handleFileSelect}
-              className="hidden"
-              id="curriculum-file-input"
-            />
-            <label
-              htmlFor="curriculum-file-input"
-              className={`flex items-center justify-center gap-2 px-4 py-3 border border-dashed rounded-lg cursor-pointer transition-all ${
-                importing
-                  ? 'border-gray-200 bg-gray-50'
-                  : 'border-gray-200 hover:border-primary-500'
-              }`}
+            {importError && (
+              <Alert variant="error" title="Erreur d'import">
+                <pre className="text-xs text-red-600 mt-2 overflow-x-auto whitespace-pre-wrap">
+                  {importError}
+                </pre>
+              </Alert>
+            )}
+          </Stack>
+        </CardContent>
+      </Card>
+
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Download size={14} className="text-blue-600" />
+            <Stack gap={0}>
+              <CardTitle>Exporter un cursus</CardTitle>
+              <CardDescription>Exportez un cursus existant au format JSON pour sauvegarde ou partage</CardDescription>
+            </Stack>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Stack gap={3}>
+            <FormField label="Selectionner un cursus a exporter">
+              <Select
+                fullWidth
+                value={selectedCursusForExport}
+                onChange={(e) => setSelectedCursusForExport(e.target.value)}
+              >
+                <option value="">-- Choisir un cursus --</option>
+                {cursusList.map(c => (
+                  <option key={c._id} value={c._id}>
+                    {c.name} ({c.level || 'N/A'})
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+
+            <Button
+              variant="primary"
+              icon={Download}
+              onClick={handleExport}
+              disabled={!selectedCursusForExport}
             >
-              {importing ? (
-                <>
-                  <LoadingSpinner size="sm" className="text-gray-400" />
-                  <span className="text-sm text-gray-500">Import en cours...</span>
-                </>
-              ) : (
-                <>
-                  <FileJson size={14} strokeWidth={1.5} className="text-gray-400" />
-                  <span className="text-sm text-gray-500">
-                    Cliquez pour selectionner un fichier JSON
-                  </span>
-                </>
-              )}
-            </label>
-          </div>
-
-          {/* Import success */}
-          {importResult && (
-            <div className="py-3">
-              <div className="flex items-start gap-2">
-                <CheckCircle size={14} strokeWidth={1.5} className="text-green-600 flex-shrink-0 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-green-700 mb-2">
-                    Import reussi !
-                  </p>
-                  <div className="text-sm text-gray-600 space-y-1">
-                    <p><span className="font-medium">Cursus:</span> {importResult.cursus.name} ({importResult.cursus.code})</p>
-                    <p><span className="font-medium">Modules importes:</span> {importResult.modulesCount}</p>
-                    <div className="mt-2 border border-gray-100 rounded-lg p-3 max-h-32 overflow-y-auto">
-                      <p className="text-xs font-medium text-gray-700 mb-1">Details des modules:</p>
-                      <ul className="text-xs text-gray-500 space-y-0.5">
-                        {importResult.summary.modulesImported.map((m, idx) => (
-                          <li key={idx}>
-                            - {m.code} - {m.name} ({m.phasesCount} phase{m.phasesCount > 1 ? 's' : ''})
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-3">
-                    Prochaine etape: Allez dans <span className="font-medium">Modules</span> pour assigner les pedagogues
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Import error */}
-          {importError && (
-            <div className="py-3">
-              <div className="flex items-start gap-2">
-                <AlertCircle size={14} strokeWidth={1.5} className="text-red-500 flex-shrink-0 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-red-600 mb-2">Erreur d'import</p>
-                  <pre className="text-xs text-red-600 border border-gray-100 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap">
-                    {importError}
-                  </pre>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Export Section */}
-      <div className="py-4">
-        <div className="flex items-center gap-2 mb-3">
-          <Download size={14} strokeWidth={1.5} className="text-blue-600" />
-          <div>
-            <h3 className="text-sm font-medium text-gray-900">Exporter un cursus</h3>
-            <p className="text-sm text-gray-500">Exportez un cursus existant au format JSON pour sauvegarde ou partage</p>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <div>
-            <label className="block text-sm text-gray-600 mb-1.5">
-              Selectionner un cursus a exporter
-            </label>
-            <select
-              value={selectedCursusForExport}
-              onChange={(e) => setSelectedCursusForExport(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
-            >
-              <option value="">-- Choisir un cursus --</option>
-              {cursusList.map(c => (
-                <option key={c._id} value={c._id}>
-                  {c.name} ({c.level || 'N/A'})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            onClick={handleExport}
-            disabled={!selectedCursusForExport}
-            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <Download size={14} strokeWidth={1.5} />
-            Exporter au format JSON
-          </button>
-        </div>
-      </div>
-    </div>
+              Exporter au format JSON
+            </Button>
+          </Stack>
+        </CardContent>
+      </Card>
+    </Stack>
   );
 }
 
@@ -1545,15 +1438,9 @@ function AdmissionTab() {
       });
       if (response.ok) {
         const data = await response.json();
-        console.log('[Settings] Raw templates response:', data);
         const templates = data.templates || data;
-        console.log('[Settings] Extracted templates:', templates);
-        // Show ALL email templates (active or not) for selection
         const emailTemplates = Array.isArray(templates) ? templates.filter(t => t.type === 'email') : [];
-        console.log('[Settings] Filtered email templates:', emailTemplates);
         setEmailTemplates(emailTemplates);
-      } else {
-        console.error('[Settings] Failed to load templates, status:', response.status);
       }
     } catch (error) {
       console.error('Error loading email templates:', error);
@@ -1653,7 +1540,7 @@ function AdmissionTab() {
   const handleSaveTechnicalQuiz = async (index) => {
     const quiz = technicalQuizzes[index];
     if (!quiz.program || !quiz.quizId) {
-      alert('Veuillez sélectionner un programme et un quiz');
+      alert('Veuillez selectionner un programme et un quiz');
       return;
     }
 
@@ -1686,7 +1573,6 @@ function AdmissionTab() {
   const handleSavePipelineTemplates = async () => {
     setSaving(true);
     try {
-      // Sauvegarder tous les templates en une seule fois
       const promises = Object.entries(pipelineEmailTemplates).map(([stage, templateId]) =>
         fetch(apiUrl('settings/admission/pipeline-template'), {
           method: 'PUT',
@@ -1716,268 +1602,256 @@ function AdmissionTab() {
   };
 
   const PIPELINE_STAGES = [
-    { id: 'lead', label: 'Lead', description: 'Email de première prise de contact' },
-    { id: 'preregistered', label: 'Pré-inscrit', description: 'Confirmation de pré-inscription' },
-    { id: 'interview', label: 'Entretien', description: 'Confirmation de créneau d\'entretien' },
+    { id: 'lead', label: 'Lead', description: 'Email de premiere prise de contact' },
+    { id: 'preregistered', label: 'Pre-inscrit', description: 'Confirmation de pre-inscription' },
+    { id: 'interview', label: 'Entretien', description: 'Confirmation de creneau d\'entretien' },
     { id: 'admitted', label: 'Admis', description: 'Annonce d\'admission' },
     { id: 'enrolled', label: 'Inscrit', description: 'Confirmation d\'inscription finale' },
-    { id: 'rejected', label: 'Refusé', description: 'Annonce de refus' },
+    { id: 'rejected', label: 'Refuse', description: 'Annonce de refus' },
   ];
 
   const publishedQuizzes = quizzes.filter(q => q.status === 'published');
 
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {saveSuccess && (
-        <div className="flex items-center gap-2 py-2 text-sm text-green-700">
-          <CheckCircle size={14} strokeWidth={1.5} />
-          <span>Configuration enregistree avec succes !</span>
-        </div>
+        <Alert variant="success">Configuration enregistree avec succes !</Alert>
       )}
 
-      {/* Quiz d'anglais */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center gap-2 mb-3">
-          <Globe size={14} strokeWidth={1.5} className="text-blue-600" />
-          <div>
-            <h3 className="text-sm font-medium text-gray-900">Quiz d'anglais</h3>
-            <p className="text-sm text-gray-500">Quiz obligatoire pour tous les candidats</p>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <div>
-            <label className="block text-sm text-gray-600 mb-1.5">
-              Selectionner le quiz d'anglais
-            </label>
-            <select
-              value={englishQuizId}
-              onChange={(e) => setEnglishQuizId(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
-            >
-              <option value="">-- Aucun quiz selectionne --</option>
-              {publishedQuizzes.map(q => (
-                <option key={q._id} value={q._id}>
-                  {q.name} ({q.type}) - {q.questionCount || 0} questions
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            onClick={handleSaveEnglishQuiz}
-            disabled={saving || !englishQuizId}
-            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {saving ? <LoadingSpinner size="sm" /> : <Save size={14} strokeWidth={1.5} />}
-            Enregistrer le quiz d'anglais
-          </button>
-        </div>
-      </div>
-
-      {/* Email de confirmation de soumission */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center gap-2 mb-3">
-          <Mail size={14} strokeWidth={1.5} className="text-emerald-600" />
-          <div>
-            <h3 className="text-sm font-medium text-gray-900">Email de confirmation</h3>
-            <p className="text-sm text-gray-500">Email envoye apres soumission du dossier</p>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <div>
-            <label className="block text-sm text-gray-600 mb-1.5">
-              Selectionner le template email
-            </label>
-            <select
-              value={submissionEmailTemplateId}
-              onChange={(e) => setSubmissionEmailTemplateId(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
-            >
-              <option value="">-- Aucun template selectionne --</option>
-              {emailTemplates.map(t => (
-                <option key={t._id} value={t._id}>
-                  {t.name} {t.subject ? `- ${t.subject}` : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm text-gray-600 mb-1.5">
-              Email d'expediteur (From)
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={resendFromEmail?.split('@')[0] || ''}
-                onChange={(e) => {
-                  const localPart = e.target.value;
-                  const domain = resendFromEmail?.split('@')[1] || resendDomains[0]?.name || '';
-                  setResendFromEmail(localPart + '@' + domain);
-                }}
-                placeholder="admission"
-                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
-              />
-              <select
-                value={resendFromEmail?.split('@')[1] || ''}
-                onChange={(e) => {
-                  const localPart = resendFromEmail?.split('@')[0] || 'admission';
-                  setResendFromEmail(localPart + '@' + e.target.value);
-                }}
-                className="w-1/2 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Globe size={14} className="text-blue-600" />
+            <Stack gap={0}>
+              <CardTitle>Quiz d'anglais</CardTitle>
+              <CardDescription>Quiz obligatoire pour tous les candidats</CardDescription>
+            </Stack>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Stack gap={3}>
+            <FormField label="Selectionner le quiz d'anglais">
+              <Select
+                fullWidth
+                value={englishQuizId}
+                onChange={(e) => setEnglishQuizId(e.target.value)}
               >
-                <option value="">-- Selectionner un domaine --</option>
-                {resendDomains.map(domain => (
-                  <option key={domain.id} value={domain.name}>
-                    {domain.name}
+                <option value="">-- Aucun quiz selectionne --</option>
+                {publishedQuizzes.map(q => (
+                  <option key={q._id} value={q._id}>
+                    {q.name} ({q.type}) - {q.questionCount || 0} questions
                   </option>
                 ))}
-              </select>
-            </div>
-            <p className="text-xs text-gray-500 mt-1">
-              Email d'expediteur pour les emails d'admission
-            </p>
-          </div>
+              </Select>
+            </FormField>
 
-          <button
-            onClick={handleSaveEmailTemplate}
-            disabled={saving || !submissionEmailTemplateId}
-            className="flex items-center gap-1.5 text-sm text-emerald-600 hover:text-emerald-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {saving ? <LoadingSpinner size="sm" /> : <Save size={14} strokeWidth={1.5} />}
-            Enregistrer la configuration email
-          </button>
-        </div>
-      </div>
+            <Button
+              variant="primary"
+              icon={Save}
+              loading={saving}
+              disabled={!englishQuizId}
+              onClick={handleSaveEnglishQuiz}
+            >
+              Enregistrer le quiz d'anglais
+            </Button>
+          </Stack>
+        </CardContent>
+      </Card>
 
-      {/* Quiz techniques */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <SettingsIcon size={14} strokeWidth={1.5} className="text-violet-600" />
-            <div>
-              <h3 className="text-sm font-medium text-gray-900">Quiz techniques</h3>
-              <p className="text-sm text-gray-500">Configuration des quiz par programme</p>
-            </div>
-          </div>
-          <button
-            onClick={handleAddTechnicalQuiz}
-            className="flex items-center gap-1 text-sm text-primary-600 hover:text-primary-700 font-medium"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            Ajouter
-          </button>
-        </div>
-
-        <div className="space-y-2">
-          {technicalQuizzes.map((tq, index) => (
-            <div key={index} className="flex items-center gap-3 p-3 border border-gray-100 rounded-lg">
-              <div className="flex-1 grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">Programme</label>
-                  <select
-                    value={tq.program}
-                    onChange={(e) => handleUpdateTechnicalQuiz(index, 'program', e.target.value)}
-                    className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
-                  >
-                    <option value="">-- Selectionner --</option>
-                    {cursus.map(c => (
-                      <option key={c._id} value={c.name}>{c.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">Quiz</label>
-                  <select
-                    value={tq.quizId._id || tq.quizId || ''}
-                    onChange={(e) => handleUpdateTechnicalQuiz(index, 'quizId', e.target.value)}
-                    className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
-                  >
-                    <option value="">-- Selectionner --</option>
-                    {publishedQuizzes.map(q => (
-                      <option key={q._id} value={q._id}>
-                        {q.name} ({q.type})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleSaveTechnicalQuiz(index)}
-                  disabled={saving}
-                  className="text-sm text-green-600 hover:text-green-700"
-                  title="Enregistrer"
-                >
-                  <Save size={14} strokeWidth={1.5} />
-                </button>
-                <button
-                  onClick={() => handleRemoveTechnicalQuiz(index)}
-                  className="text-sm text-red-500 hover:text-red-600"
-                  title="Supprimer"
-                >
-                  <Trash2 size={14} strokeWidth={1.5} />
-                </button>
-              </div>
-            </div>
-          ))}
-
-          {technicalQuizzes.length === 0 && (
-            <div className="text-center py-6 text-gray-400">
-              <p className="text-sm">Aucun quiz technique configure</p>
-              <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Templates email par etape du pipeline */}
-      <div className="py-4">
-        <div className="flex items-center gap-2 mb-3">
-          <Mail size={14} strokeWidth={1.5} className="text-purple-600" />
-          <div>
-            <h3 className="text-sm font-medium text-gray-900">Templates email par etape</h3>
-            <p className="text-sm text-gray-500">Associez un template email a chaque colonne du pipeline</p>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          {PIPELINE_STAGES.map(stage => (
-            <div key={stage.id} className="flex items-center gap-3 py-2 border-b border-gray-100 last:border-0">
-              <div className="flex-1">
-                <div className="text-sm text-gray-900">{stage.label}</div>
-                <div className="text-xs text-gray-500">{stage.description}</div>
-              </div>
-              <select
-                value={pipelineEmailTemplates[stage.id] || ''}
-                onChange={(e) => setPipelineEmailTemplates({...pipelineEmailTemplates, [stage.id]: e.target.value})}
-                className="px-2 py-1.5 border border-gray-200 rounded text-sm min-w-[250px]"
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Mail size={14} className="text-emerald-600" />
+            <Stack gap={0}>
+              <CardTitle>Email de confirmation</CardTitle>
+              <CardDescription>Email envoye apres soumission du dossier</CardDescription>
+            </Stack>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Stack gap={3}>
+            <FormField label="Selectionner le template email">
+              <Select
+                fullWidth
+                value={submissionEmailTemplateId}
+                onChange={(e) => setSubmissionEmailTemplateId(e.target.value)}
               >
-                <option value="">-- Aucun template --</option>
+                <option value="">-- Aucun template selectionne --</option>
                 {emailTemplates.map(t => (
                   <option key={t._id} value={t._id}>
-                    {t.name}
+                    {t.name} {t.subject ? `- ${t.subject}` : ''}
                   </option>
                 ))}
-              </select>
-            </div>
-          ))}
-        </div>
+              </Select>
+            </FormField>
 
-        <div className="mt-4">
-          <button
-            onClick={handleSavePipelineTemplates}
-            disabled={saving}
-            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50"
-          >
-            <Save size={14} strokeWidth={1.5} />
-            {saving ? 'Sauvegarde...' : 'Enregistrer tous les templates'}
-          </button>
-        </div>
-      </div>
-    </div>
+            <FormField label="Email d'expediteur (From)">
+              <Flex gap={2}>
+                <Input
+                  type="text"
+                  value={resendFromEmail?.split('@')[0] || ''}
+                  onChange={(e) => {
+                    const localPart = e.target.value;
+                    const domain = resendFromEmail?.split('@')[1] || resendDomains[0]?.name || '';
+                    setResendFromEmail(localPart + '@' + domain);
+                  }}
+                  placeholder="admission"
+                  className="flex-1"
+                />
+                <Select
+                  value={resendFromEmail?.split('@')[1] || ''}
+                  onChange={(e) => {
+                    const localPart = resendFromEmail?.split('@')[0] || 'admission';
+                    setResendFromEmail(localPart + '@' + e.target.value);
+                  }}
+                  className="w-1/2"
+                >
+                  <option value="">-- Selectionner un domaine --</option>
+                  {resendDomains.map(domain => (
+                    <option key={domain.id} value={domain.name}>
+                      {domain.name}
+                    </option>
+                  ))}
+                </Select>
+              </Flex>
+              <Muted>Email d'expediteur pour les emails d'admission</Muted>
+            </FormField>
+
+            <Button
+              variant="primary"
+              icon={Save}
+              loading={saving}
+              disabled={!submissionEmailTemplateId}
+              onClick={handleSaveEmailTemplate}
+            >
+              Enregistrer la configuration email
+            </Button>
+          </Stack>
+        </CardContent>
+      </Card>
+
+      <Card bordered>
+        <CardHeader>
+          <Flex justify="between">
+            <Flex gap={2}>
+              <SettingsIcon size={14} className="text-violet-600" />
+              <Stack gap={0}>
+                <CardTitle>Quiz techniques</CardTitle>
+                <CardDescription>Configuration des quiz par programme</CardDescription>
+              </Stack>
+            </Flex>
+            <Button variant="primary" icon={Plus} size="sm" onClick={handleAddTechnicalQuiz}>
+              Ajouter
+            </Button>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Stack gap={2}>
+            {technicalQuizzes.map((tq, index) => (
+              <Card key={index} bordered>
+                <Flex gap={3}>
+                  <ContentGrid columns={2} className="flex-1">
+                    <FormField label="Programme">
+                      <Select
+                        fullWidth
+                        value={tq.program}
+                        onChange={(e) => handleUpdateTechnicalQuiz(index, 'program', e.target.value)}
+                      >
+                        <option value="">-- Selectionner --</option>
+                        {cursus.map(c => (
+                          <option key={c._id} value={c.name}>{c.name}</option>
+                        ))}
+                      </Select>
+                    </FormField>
+                    <FormField label="Quiz">
+                      <Select
+                        fullWidth
+                        value={tq.quizId._id || tq.quizId || ''}
+                        onChange={(e) => handleUpdateTechnicalQuiz(index, 'quizId', e.target.value)}
+                      >
+                        <option value="">-- Selectionner --</option>
+                        {publishedQuizzes.map(q => (
+                          <option key={q._id} value={q._id}>
+                            {q.name} ({q.type})
+                          </option>
+                        ))}
+                      </Select>
+                    </FormField>
+                  </ContentGrid>
+                  <Flex gap={2}>
+                    <IconButton
+                      icon={Save}
+                      variant="primary"
+                      onClick={() => handleSaveTechnicalQuiz(index)}
+                      disabled={saving}
+                    />
+                    <IconButton
+                      icon={Trash2}
+                      variant="danger-ghost"
+                      onClick={() => handleRemoveTechnicalQuiz(index)}
+                    />
+                  </Flex>
+                </Flex>
+              </Card>
+            ))}
+
+            {technicalQuizzes.length === 0 && (
+              <EmptyState
+                title="Aucun quiz technique configure"
+                description="Cliquez sur 'Ajouter' pour commencer"
+              />
+            )}
+          </Stack>
+        </CardContent>
+      </Card>
+
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Mail size={14} className="text-purple-600" />
+            <Stack gap={0}>
+              <CardTitle>Templates email par etape</CardTitle>
+              <CardDescription>Associez un template email a chaque colonne du pipeline</CardDescription>
+            </Stack>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Stack gap={2}>
+            {PIPELINE_STAGES.map(stage => (
+              <Flex key={stage.id} justify="between" className="py-2 border-b border-gray-100 last:border-0">
+                <Stack gap={0}>
+                  <Title>{stage.label}</Title>
+                  <Muted>{stage.description}</Muted>
+                </Stack>
+                <Select
+                  value={pipelineEmailTemplates[stage.id] || ''}
+                  onChange={(e) => setPipelineEmailTemplates({...pipelineEmailTemplates, [stage.id]: e.target.value})}
+                  className="min-w-[250px]"
+                >
+                  <option value="">-- Aucun template --</option>
+                  {emailTemplates.map(t => (
+                    <option key={t._id} value={t._id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </Select>
+              </Flex>
+            ))}
+          </Stack>
+
+          <ActionBar align="left" className="mt-4">
+            <Button
+              variant="primary"
+              icon={Save}
+              loading={saving}
+              onClick={handleSavePipelineTemplates}
+            >
+              Enregistrer tous les templates
+            </Button>
+          </ActionBar>
+        </CardContent>
+      </Card>
+    </Stack>
   );
 }
 
@@ -1993,117 +1867,117 @@ function GeneralTab() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="py-4 border-b border-gray-100">
-        <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
-          <Building size={14} strokeWidth={1.5} className="text-gray-500" />
-          Informations de l'etablissement
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-sm text-gray-600 mb-1">Nom de l'ecole</label>
-            <input
-              type="text"
-              value={settings.schoolName}
-              onChange={(e) => setSettings({...settings, schoolName: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-600 mb-1">Email de contact</label>
-            <input
-              type="email"
-              value={settings.email}
-              onChange={(e) => setSettings({...settings, email: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-600 mb-1">Telephone</label>
-            <input
-              type="tel"
-              value={settings.phone}
-              onChange={(e) => setSettings({...settings, phone: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            />
-          </div>
-          <div>
-            <label className="block text-sm text-gray-600 mb-1">Adresse</label>
-            <input
-              type="text"
-              value={settings.address}
-              onChange={(e) => setSettings({...settings, address: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            />
-          </div>
-        </div>
-      </div>
+    <Stack gap={6}>
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Building size={14} className="text-gray-500" />
+            <CardTitle>Informations de l'etablissement</CardTitle>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <ContentGrid columns={2}>
+            <FormField label="Nom de l'ecole">
+              <Input
+                type="text"
+                value={settings.schoolName}
+                onChange={(e) => setSettings({...settings, schoolName: e.target.value})}
+              />
+            </FormField>
+            <FormField label="Email de contact">
+              <Input
+                type="email"
+                value={settings.email}
+                onChange={(e) => setSettings({...settings, email: e.target.value})}
+              />
+            </FormField>
+            <FormField label="Telephone">
+              <Input
+                type="tel"
+                value={settings.phone}
+                onChange={(e) => setSettings({...settings, phone: e.target.value})}
+              />
+            </FormField>
+            <FormField label="Adresse">
+              <Input
+                type="text"
+                value={settings.address}
+                onChange={(e) => setSettings({...settings, address: e.target.value})}
+              />
+            </FormField>
+          </ContentGrid>
+        </CardContent>
+      </Card>
 
-      <div className="py-4 border-b border-gray-100">
-        <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
-          <Globe size={14} strokeWidth={1.5} className="text-gray-500" />
-          Localisation
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div>
-            <label className="block text-sm text-gray-600 mb-1">Devise</label>
-            <select
-              value={settings.currency}
-              onChange={(e) => setSettings({...settings, currency: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            >
-              <option value="FCFA">FCFA (XOF)</option>
-              <option value="EUR">Euro (EUR)</option>
-              <option value="USD">Dollar US (USD)</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm text-gray-600 mb-1">Langue</label>
-            <select
-              value={settings.language}
-              onChange={(e) => setSettings({...settings, language: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            >
-              <option value="fr">Francais</option>
-              <option value="en">English</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm text-gray-600 mb-1">Fuseau horaire</label>
-            <select
-              value={settings.timezone}
-              onChange={(e) => setSettings({...settings, timezone: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-            >
-              <option value="Africa/Abidjan">Africa/Abidjan (GMT+0)</option>
-              <option value="Europe/Paris">Europe/Paris (GMT+1)</option>
-            </select>
-          </div>
-        </div>
-      </div>
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Globe size={14} className="text-gray-500" />
+            <CardTitle>Localisation</CardTitle>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <ContentGrid columns={3}>
+            <FormField label="Devise">
+              <Select
+                fullWidth
+                value={settings.currency}
+                onChange={(e) => setSettings({...settings, currency: e.target.value})}
+              >
+                <option value="FCFA">FCFA (XOF)</option>
+                <option value="EUR">Euro (EUR)</option>
+                <option value="USD">Dollar US (USD)</option>
+              </Select>
+            </FormField>
+            <FormField label="Langue">
+              <Select
+                fullWidth
+                value={settings.language}
+                onChange={(e) => setSettings({...settings, language: e.target.value})}
+              >
+                <option value="fr">Francais</option>
+                <option value="en">English</option>
+              </Select>
+            </FormField>
+            <FormField label="Fuseau horaire">
+              <Select
+                fullWidth
+                value={settings.timezone}
+                onChange={(e) => setSettings({...settings, timezone: e.target.value})}
+              >
+                <option value="Africa/Abidjan">Africa/Abidjan (GMT+0)</option>
+                <option value="Europe/Paris">Europe/Paris (GMT+1)</option>
+              </Select>
+            </FormField>
+          </ContentGrid>
+        </CardContent>
+      </Card>
 
-      <div className="py-4 border-b border-gray-100">
-        <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
-          <Database size={14} strokeWidth={1.5} className="text-gray-500" />
-          Donnees
-        </h3>
-        <div className="flex flex-wrap gap-4">
-          <button className="flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
-            <RefreshCw size={14} strokeWidth={1.5} />
-            Exporter les donnees
-          </button>
-          <button className="flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
-            <Database size={14} strokeWidth={1.5} />
-            Sauvegarder
-          </button>
-        </div>
-      </div>
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <Database size={14} className="text-gray-500" />
+            <CardTitle>Donnees</CardTitle>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Flex gap={4} wrap>
+            <Button variant="secondary" icon={RefreshCw}>
+              Exporter les donnees
+            </Button>
+            <Button variant="secondary" icon={Database}>
+              Sauvegarder
+            </Button>
+          </Flex>
+        </CardContent>
+      </Card>
 
-      <button className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium">
-        <Save size={14} strokeWidth={1.5} />
-        Enregistrer les parametres
-      </button>
-    </div>
+      <ActionBar align="left">
+        <Button variant="primary" icon={Save}>
+          Enregistrer les parametres
+        </Button>
+      </ActionBar>
+    </Stack>
   );
 }
 
@@ -2115,7 +1989,7 @@ const ENROLLMENT_STEP_ORDER = [
 const STEP_LABELS = {
   personal_info: 'Informations personnelles',
   documents: 'Documents obligatoires',
-  legal_guardian: 'Responsable légal',
+  legal_guardian: 'Responsable legal',
   financial_guardian: 'Responsable financier',
   first_payment: 'Premier versement',
   contract: 'Signature du contrat',
@@ -2123,18 +1997,18 @@ const STEP_LABELS = {
 };
 
 const STEP_DESCRIPTIONS = {
-  personal_info: 'Compléter les informations personnelles du candidat',
+  personal_info: 'Completer les informations personnelles du candidat',
   documents: 'Collecter les documents administratifs',
-  legal_guardian: 'Informations du responsable légal (pédagogique)',
+  legal_guardian: 'Informations du responsable legal (pedagogique)',
   financial_guardian: 'Informations du responsable financier',
-  first_payment: 'Paiement de la première tranche',
-  contract: 'Signature du contrat de scolarité via DocuSeal',
-  final_validation: 'Validation administrative et création du dossier étudiant',
+  first_payment: 'Paiement de la premiere tranche',
+  contract: 'Signature du contrat de scolarite via DocuSeal',
+  final_validation: 'Validation administrative et creation du dossier etudiant',
 };
 
 const REQUIRED_OPTIONS = [
   { value: true, label: 'Obligatoire' },
-  { value: false, label: 'Désactivé' },
+  { value: false, label: 'Desactive' },
   { value: 'if_minor', label: 'Si mineur' },
 ];
 
@@ -2223,7 +2097,7 @@ function InscriptionsTab() {
     try {
       const parsed = JSON.parse(jsonInput);
       if (!parsed.steps || !parsed.version) {
-        setJsonError('Le JSON doit contenir les clés "version" et "steps"');
+        setJsonError('Le JSON doit contenir les cles "version" et "steps"');
         return;
       }
       setConfig(parsed);
@@ -2237,9 +2111,9 @@ function InscriptionsTab() {
     const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const cursus = cursusList.find(c => c._id === selectedCursusId);
+    const cursusItem = cursusList.find(c => c._id === selectedCursusId);
     a.href = url;
-    a.download = `enrollment-config-${cursus?.name?.toLowerCase().replace(/\s+/g, '-') || 'config'}.json`;
+    a.download = `enrollment-config-${cursusItem?.name?.toLowerCase().replace(/\s+/g, '-') || 'config'}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -2297,277 +2171,243 @@ function InscriptionsTab() {
     }));
   };
 
-  const selectedCursus = cursusList.find(c => c._id === selectedCursusId);
-
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {saveSuccess && (
-        <div className="flex items-center gap-2 py-2 text-sm text-green-700">
-          <CheckCircle size={14} strokeWidth={1.5} />
-          <span>Configuration d'inscription enregistree !</span>
-        </div>
+        <Alert variant="success">Configuration d'inscription enregistree !</Alert>
       )}
 
-      {/* Cursus Selector */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center gap-2 mb-3">
-          <ClipboardCheck size={14} strokeWidth={1.5} className="text-emerald-600" />
-          <div>
-            <h3 className="text-sm font-medium text-gray-900">Pipeline d'inscription par cursus</h3>
-            <p className="text-sm text-gray-500">Configurer les etapes d'inscription pour chaque cursus</p>
-          </div>
-        </div>
+      <Card bordered>
+        <CardHeader>
+          <Flex gap={2}>
+            <ClipboardCheck size={14} className="text-emerald-600" />
+            <Stack gap={0}>
+              <CardTitle>Pipeline d'inscription par cursus</CardTitle>
+              <CardDescription>Configurer les etapes d'inscription pour chaque cursus</CardDescription>
+            </Stack>
+          </Flex>
+        </CardHeader>
+        <CardContent>
+          <Flex gap={3}>
+            <Select
+              fullWidth
+              value={selectedCursusId}
+              onChange={(e) => setSelectedCursusId(e.target.value)}
+              className="flex-1"
+            >
+              {cursusList.map(c => (
+                <option key={c._id} value={c._id}>{c.name} ({c.level})</option>
+              ))}
+            </Select>
+            {isCustom && <Badge variant="warning">Personnalise</Badge>}
+            {!isCustom && config && <Badge variant="default">Par defaut</Badge>}
+          </Flex>
+        </CardContent>
+      </Card>
 
-        <div className="flex items-center gap-3">
-          <select
-            value={selectedCursusId}
-            onChange={(e) => setSelectedCursusId(e.target.value)}
-            className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-          >
-            {cursusList.map(c => (
-              <option key={c._id} value={c._id}>{c.name} ({c.level})</option>
-            ))}
-          </select>
-          {isCustom && (
-            <span className="px-2 py-0.5 bg-amber-50 text-amber-700 text-xs rounded">
-              Personnalise
-            </span>
-          )}
-          {!isCustom && config && (
-            <span className="px-2 py-0.5 bg-gray-50 text-gray-500 text-xs rounded">
-              Par defaut
-            </span>
-          )}
-        </div>
-      </div>
-
-      {loading && (
-        <div className="flex items-center justify-center py-12">
-          <LoadingSpinner size="sm" className="text-gray-400" />
-        </div>
-      )}
+      {loading && <LoadingState />}
 
       {config && !loading && (
         <>
-          {/* Steps Configuration */}
-          <div className="py-4 border-b border-gray-100">
-            <h3 className="text-sm font-medium text-gray-900 mb-3">Etapes du pipeline</h3>
-            <div className="space-y-2">
-              {ENROLLMENT_STEP_ORDER.map((stepKey, idx) => {
-                const stepConfig = config.steps?.[stepKey] || {};
-                const isExpanded = expandedSteps.includes(stepKey);
-                const reqValue = stepConfig.required;
-                const reqLabel = reqValue === 'if_minor' ? 'Si mineur' : reqValue === false ? 'Desactive' : 'Obligatoire';
-                const reqColor = reqValue === false ? 'text-gray-400' : reqValue === 'if_minor' ? 'text-amber-600' : 'text-emerald-600';
+          <Card bordered>
+            <CardHeader>
+              <CardTitle>Etapes du pipeline</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Stack gap={2}>
+                {ENROLLMENT_STEP_ORDER.map((stepKey, idx) => {
+                  const stepConfig = config.steps?.[stepKey] || {};
+                  const isExpanded = expandedSteps.includes(stepKey);
+                  const reqValue = stepConfig.required;
+                  const reqLabel = reqValue === 'if_minor' ? 'Si mineur' : reqValue === false ? 'Desactive' : 'Obligatoire';
+                  const reqVariant = reqValue === false ? 'default' : reqValue === 'if_minor' ? 'warning' : 'success';
 
-                return (
-                  <div key={stepKey} className="border border-gray-100 rounded-lg overflow-hidden">
-                    <button
-                      onClick={() => toggleStep(stepKey)}
-                      className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-50 transition-colors"
-                    >
-                      <span className="w-5 h-5 bg-gray-100 text-gray-600 rounded flex items-center justify-center text-xs">
-                        {idx + 1}
-                      </span>
-                      <span className="flex-1 text-left text-sm text-gray-900">
-                        {STEP_LABELS[stepKey]}
-                      </span>
-                      <span className={`text-xs ${reqColor}`}>
-                        {reqLabel}
-                      </span>
-                      {isExpanded ? <ChevronDown size={14} strokeWidth={1.5} /> : <ChevronRight size={14} strokeWidth={1.5} />}
-                    </button>
+                  return (
+                    <Card key={stepKey} bordered>
+                      <Flex
+                        justify="between"
+                        className="p-3 cursor-pointer hover:bg-gray-50 transition-colors"
+                        onClick={() => toggleStep(stepKey)}
+                      >
+                        <Flex gap={2}>
+                          <Badge variant="default">{idx + 1}</Badge>
+                          <Title>{STEP_LABELS[stepKey]}</Title>
+                        </Flex>
+                        <Flex gap={2}>
+                          <Badge variant={reqVariant}>{reqLabel}</Badge>
+                          {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                        </Flex>
+                      </Flex>
 
-                    {isExpanded && (
-                      <div className="px-3 pb-3 pt-2 border-t border-gray-100 space-y-3">
-                        <p className="text-sm text-gray-500">{STEP_DESCRIPTIONS[stepKey]}</p>
+                      {isExpanded && (
+                        <CardContent className="border-t border-gray-100">
+                          <Stack gap={3}>
+                            <Description>{STEP_DESCRIPTIONS[stepKey]}</Description>
 
-                        {/* Required toggle */}
-                        <div>
-                          <label className="block text-xs text-gray-500 mb-1.5">Condition</label>
-                          <div className="flex gap-2">
-                            {REQUIRED_OPTIONS.filter(opt => {
-                              if (stepKey === 'final_validation' || stepKey === 'personal_info') return opt.value === true;
-                              if (stepKey !== 'legal_guardian') return opt.value !== 'if_minor';
-                              return true;
-                            }).map(opt => (
-                              <button
-                                key={String(opt.value)}
-                                onClick={() => updateStepRequired(stepKey, opt.value)}
-                                className={`px-2 py-1 rounded text-xs transition-colors ${
-                                  String(reqValue) === String(opt.value)
-                                    ? 'bg-primary-600 text-white'
-                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Skip reason when disabled */}
-                        {reqValue === false && (
-                          <div>
-                            <label className="block text-xs text-gray-500 mb-1">Raison du skip</label>
-                            <input
-                              type="text"
-                              value={stepConfig.skipReason || ''}
-                              onChange={(e) => updateStepField(stepKey, 'skipReason', e.target.value)}
-                              placeholder="Ex: Programme boursier - pas de frais"
-                              className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
-                            />
-                          </div>
-                        )}
-
-                        {/* Documents config */}
-                        {stepKey === 'documents' && (
-                          <div>
-                            <label className="block text-xs text-gray-500 mb-1.5">Documents requis</label>
-                            <div className="flex flex-wrap gap-1.5">
-                              {['id_card', 'birth_certificate', 'photo', 'diploma', 'transcript', 'medical_certificate', 'motivation_letter', 'cv'].map(doc => {
-                                const isRequired = stepConfig.requiredDocs?.includes(doc);
-                                const isOptional = stepConfig.optionalDocs?.includes(doc);
-                                return (
-                                  <button
-                                    key={doc}
-                                    onClick={() => {
-                                      const reqDocs = [...(stepConfig.requiredDocs || [])];
-                                      const optDocs = [...(stepConfig.optionalDocs || [])];
-                                      if (isRequired) {
-                                        updateStepField(stepKey, 'requiredDocs', reqDocs.filter(d => d !== doc));
-                                        updateStepField(stepKey, 'optionalDocs', [...optDocs, doc]);
-                                      } else if (isOptional) {
-                                        updateStepField(stepKey, 'optionalDocs', optDocs.filter(d => d !== doc));
-                                      } else {
-                                        updateStepField(stepKey, 'requiredDocs', [...reqDocs, doc]);
-                                      }
-                                    }}
-                                    className={`px-2 py-1 rounded text-xs transition-colors ${
-                                      isRequired ? 'text-emerald-700' :
-                                      isOptional ? 'text-amber-600' :
-                                      'text-gray-400'
-                                    }`}
+                            <FormField label="Condition">
+                              <Flex gap={2}>
+                                {REQUIRED_OPTIONS.filter(opt => {
+                                  if (stepKey === 'final_validation' || stepKey === 'personal_info') return opt.value === true;
+                                  if (stepKey !== 'legal_guardian') return opt.value !== 'if_minor';
+                                  return true;
+                                }).map(opt => (
+                                  <Button
+                                    key={String(opt.value)}
+                                    variant={String(reqValue) === String(opt.value) ? 'primary-solid' : 'secondary'}
+                                    size="sm"
+                                    onClick={() => updateStepRequired(stepKey, opt.value)}
                                   >
-                                    {doc.replace(/_/g, ' ')}
-                                    {isRequired && ' +'}
-                                    {isOptional && ' ~'}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                            <p className="text-xs text-gray-400 mt-1">Cliquer pour alterner : requis (+) - optionnel (~) - desactive</p>
-                          </div>
-                        )}
+                                    {opt.label}
+                                  </Button>
+                                ))}
+                              </Flex>
+                            </FormField>
 
-                        {/* Payment config */}
-                        {stepKey === 'first_payment' && reqValue !== false && (
-                          <div className="grid grid-cols-2 gap-3">
-                            <div>
-                              <label className="block text-xs text-gray-500 mb-1">Montant (FCFA)</label>
-                              <input
-                                type="number"
-                                value={stepConfig.amount || ''}
-                                onChange={(e) => updateStepField(stepKey, 'amount', parseInt(e.target.value) || 0)}
-                                className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs text-gray-500 mb-1">Delai (jours)</label>
-                              <input
-                                type="number"
-                                value={stepConfig.deadline_days || ''}
-                                onChange={(e) => updateStepField(stepKey, 'deadline_days', parseInt(e.target.value) || 0)}
-                                className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
-                              />
-                            </div>
-                          </div>
-                        )}
+                            {reqValue === false && (
+                              <FormField label="Raison du skip">
+                                <Input
+                                  type="text"
+                                  value={stepConfig.skipReason || ''}
+                                  onChange={(e) => updateStepField(stepKey, 'skipReason', e.target.value)}
+                                  placeholder="Ex: Programme boursier - pas de frais"
+                                />
+                              </FormField>
+                            )}
 
-                        {/* Contract signers */}
-                        {stepKey === 'contract' && reqValue !== false && (
-                          <div>
-                            <label className="block text-xs text-gray-500 mb-1.5">Signataires</label>
-                            <div className="flex flex-wrap gap-1.5">
-                              {['student', 'legal_guardian', 'financial_guardian', 'director'].map(signer => {
-                                const isActive = stepConfig.signers?.includes(signer);
-                                return (
-                                  <button
-                                    key={signer}
-                                    onClick={() => {
-                                      const signers = [...(stepConfig.signers || [])];
-                                      if (isActive) {
-                                        updateStepField(stepKey, 'signers', signers.filter(s => s !== signer));
-                                      } else {
-                                        updateStepField(stepKey, 'signers', [...signers, signer]);
-                                      }
-                                    }}
-                                    className={`px-2 py-1 rounded text-xs transition-colors ${
-                                      isActive ? 'text-primary-700' : 'text-gray-400'
-                                    }`}
-                                  >
-                                    {signer.replace(/_/g, ' ')}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+                            {stepKey === 'documents' && (
+                              <FormField label="Documents requis">
+                                <Flex wrap gap={1}>
+                                  {['id_card', 'birth_certificate', 'photo', 'diploma', 'transcript', 'medical_certificate', 'motivation_letter', 'cv'].map(doc => {
+                                    const isRequired = stepConfig.requiredDocs?.includes(doc);
+                                    const isOptional = stepConfig.optionalDocs?.includes(doc);
+                                    return (
+                                      <Button
+                                        key={doc}
+                                        variant={isRequired ? 'primary' : isOptional ? 'secondary' : 'ghost'}
+                                        size="sm"
+                                        onClick={() => {
+                                          const reqDocs = [...(stepConfig.requiredDocs || [])];
+                                          const optDocs = [...(stepConfig.optionalDocs || [])];
+                                          if (isRequired) {
+                                            updateStepField(stepKey, 'requiredDocs', reqDocs.filter(d => d !== doc));
+                                            updateStepField(stepKey, 'optionalDocs', [...optDocs, doc]);
+                                          } else if (isOptional) {
+                                            updateStepField(stepKey, 'optionalDocs', optDocs.filter(d => d !== doc));
+                                          } else {
+                                            updateStepField(stepKey, 'requiredDocs', [...reqDocs, doc]);
+                                          }
+                                        }}
+                                      >
+                                        {doc.replace(/_/g, ' ')}
+                                        {isRequired && ' +'}
+                                        {isOptional && ' ~'}
+                                      </Button>
+                                    );
+                                  })}
+                                </Flex>
+                                <Muted>Cliquer pour alterner : requis (+) - optionnel (~) - desactive</Muted>
+                              </FormField>
+                            )}
 
-          {/* Payment Schedule */}
-          <div className="py-4 border-b border-gray-100">
-            <h3 className="text-sm font-medium text-gray-900 mb-3">Paiement et Scolarite</h3>
-            {config.payment ? (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs text-gray-500 mb-1">Frais de scolarite total (FCFA)</label>
-                    <input
-                      type="number"
-                      value={config.payment.tuitionTotal || ''}
-                      onChange={(e) => updatePaymentField('tuitionTotal', parseInt(e.target.value) || 0)}
-                      className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-gray-500 mb-1">Nombre de tranches</label>
-                    <input
-                      type="number"
-                      value={config.payment.schedule?.length || 0}
-                      readOnly
-                      className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm bg-gray-50"
-                    />
-                  </div>
-                </div>
-                {config.payment.schedule && (
-                  <div>
-                    <label className="block text-xs text-gray-500 mb-1.5">Echeancier</label>
-                    <div className="space-y-1">
-                      {config.payment.schedule.map((installment, idx) => (
-                        <div key={idx} className="flex items-center gap-2 text-sm">
-                          <span className="w-5 h-5 bg-gray-100 rounded text-center leading-5 text-xs text-gray-600">{idx + 1}</span>
-                          <span className="flex-1 text-gray-700">{installment.label}</span>
-                          <span className="text-xs text-gray-500">{installment.percentage}%</span>
-                          <span className="text-xs text-gray-400">J+{installment.deadline_offset_days}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="text-center py-4 text-gray-400">
-                <p className="text-sm">Pas de paiement configure</p>
-                <p className="text-xs mt-1">Ce cursus est finance par un partenaire</p>
-                <button
-                  onClick={() => setConfig(prev => ({
+                            {stepKey === 'first_payment' && reqValue !== false && (
+                              <ContentGrid columns={2}>
+                                <FormField label="Montant (FCFA)">
+                                  <Input
+                                    type="number"
+                                    value={stepConfig.amount || ''}
+                                    onChange={(e) => updateStepField(stepKey, 'amount', parseInt(e.target.value) || 0)}
+                                  />
+                                </FormField>
+                                <FormField label="Delai (jours)">
+                                  <Input
+                                    type="number"
+                                    value={stepConfig.deadline_days || ''}
+                                    onChange={(e) => updateStepField(stepKey, 'deadline_days', parseInt(e.target.value) || 0)}
+                                  />
+                                </FormField>
+                              </ContentGrid>
+                            )}
+
+                            {stepKey === 'contract' && reqValue !== false && (
+                              <FormField label="Signataires">
+                                <Flex wrap gap={1}>
+                                  {['student', 'legal_guardian', 'financial_guardian', 'director'].map(signer => {
+                                    const isActive = stepConfig.signers?.includes(signer);
+                                    return (
+                                      <Button
+                                        key={signer}
+                                        variant={isActive ? 'primary' : 'ghost'}
+                                        size="sm"
+                                        onClick={() => {
+                                          const signers = [...(stepConfig.signers || [])];
+                                          if (isActive) {
+                                            updateStepField(stepKey, 'signers', signers.filter(s => s !== signer));
+                                          } else {
+                                            updateStepField(stepKey, 'signers', [...signers, signer]);
+                                          }
+                                        }}
+                                      >
+                                        {signer.replace(/_/g, ' ')}
+                                      </Button>
+                                    );
+                                  })}
+                                </Flex>
+                              </FormField>
+                            )}
+                          </Stack>
+                        </CardContent>
+                      )}
+                    </Card>
+                  );
+                })}
+              </Stack>
+            </CardContent>
+          </Card>
+
+          <Card bordered>
+            <CardHeader>
+              <CardTitle>Paiement et Scolarite</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {config.payment ? (
+                <Stack gap={3}>
+                  <ContentGrid columns={2}>
+                    <FormField label="Frais de scolarite total (FCFA)">
+                      <Input
+                        type="number"
+                        value={config.payment.tuitionTotal || ''}
+                        onChange={(e) => updatePaymentField('tuitionTotal', parseInt(e.target.value) || 0)}
+                      />
+                    </FormField>
+                    <FormField label="Nombre de tranches">
+                      <Input
+                        type="number"
+                        value={config.payment.schedule?.length || 0}
+                        readOnly
+                        className="bg-gray-50"
+                      />
+                    </FormField>
+                  </ContentGrid>
+                  {config.payment.schedule && (
+                    <FormField label="Echeancier">
+                      <Stack gap={1}>
+                        {config.payment.schedule.map((installment, idx) => (
+                          <Flex key={idx} gap={2}>
+                            <Badge variant="default">{idx + 1}</Badge>
+                            <span className="flex-1 text-sm text-gray-700">{installment.label}</span>
+                            <Muted>{installment.percentage}%</Muted>
+                            <Muted>J+{installment.deadline_offset_days}</Muted>
+                          </Flex>
+                        ))}
+                      </Stack>
+                    </FormField>
+                  )}
+                </Stack>
+              ) : (
+                <EmptyState
+                  title="Pas de paiement configure"
+                  description="Ce cursus est finance par un partenaire"
+                  action={() => setConfig(prev => ({
                     ...prev,
                     payment: {
                       tuitionTotal: 0,
@@ -2577,132 +2417,110 @@ function InscriptionsTab() {
                       ],
                     },
                   }))}
-                  className="mt-2 text-sm text-primary-600 hover:text-primary-700"
-                >
-                  + Ajouter une config de paiement
-                </button>
-              </div>
-            )}
-          </div>
+                  actionLabel="+ Ajouter une config de paiement"
+                />
+              )}
+            </CardContent>
+          </Card>
 
-          {/* Auth Config */}
-          <div className="py-4 border-b border-gray-100">
-            <h3 className="text-sm font-medium text-gray-900 mb-3">Authentification etudiants</h3>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs text-gray-500 mb-1.5">Provider principal</label>
-                <div className="flex gap-2">
-                  {['microsoft', 'google'].map(provider => (
-                    <button
-                      key={provider}
-                      onClick={() => updateAuthField('primaryProvider', provider)}
-                      className={`px-2 py-1 rounded text-xs transition-colors ${
-                        config.auth?.primaryProvider === provider
-                          ? 'bg-primary-600 text-white'
-                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                      }`}
-                    >
-                      {provider === 'microsoft' ? 'Microsoft' : 'Google'}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => updateAuthField('disableGoogleOnMicrosoftLink', !config.auth?.disableGoogleOnMicrosoftLink)}
-                  className="text-gray-400"
-                >
-                  {config.auth?.disableGoogleOnMicrosoftLink ?
-                    <ToggleRight size={20} className="text-primary-600" /> :
-                    <ToggleLeft size={20} />
-                  }
-                </button>
-                <div>
-                  <p className="text-sm text-gray-700">Desactiver Gmail apres liaison Microsoft</p>
-                  <p className="text-xs text-gray-400">Quand un compte Microsoft est lie, l'acces Gmail est coupe</p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <Card bordered>
+            <CardHeader>
+              <CardTitle>Authentification etudiants</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Stack gap={3}>
+                <FormField label="Provider principal">
+                  <Flex gap={2}>
+                    {['microsoft', 'google'].map(provider => (
+                      <Button
+                        key={provider}
+                        variant={config.auth?.primaryProvider === provider ? 'primary-solid' : 'secondary'}
+                        size="sm"
+                        onClick={() => updateAuthField('primaryProvider', provider)}
+                      >
+                        {provider === 'microsoft' ? 'Microsoft' : 'Google'}
+                      </Button>
+                    ))}
+                  </Flex>
+                </FormField>
+                <Flex gap={2}>
+                  <button
+                    onClick={() => updateAuthField('disableGoogleOnMicrosoftLink', !config.auth?.disableGoogleOnMicrosoftLink)}
+                    className="text-gray-400"
+                  >
+                    {config.auth?.disableGoogleOnMicrosoftLink ?
+                      <ToggleRight size={20} className="text-primary-600" /> :
+                      <ToggleLeft size={20} />
+                    }
+                  </button>
+                  <Stack gap={0}>
+                    <Title>Desactiver Gmail apres liaison Microsoft</Title>
+                    <Muted>Quand un compte Microsoft est lie, l'acces Gmail est coupe</Muted>
+                  </Stack>
+                </Flex>
+              </Stack>
+            </CardContent>
+          </Card>
 
-          {/* JSON Import/Export */}
-          <div className="py-4 border-b border-gray-100">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-medium text-gray-900">Import / Export JSON</h3>
-              <div className="flex gap-3">
-                <button
-                  onClick={exportJson}
-                  className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
-                >
-                  <Download size={14} strokeWidth={1.5} />
-                  Exporter
-                </button>
-                <button
-                  onClick={() => setShowJson(!showJson)}
-                  className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
-                >
-                  <Upload size={14} strokeWidth={1.5} />
-                  {showJson ? 'Masquer' : 'Importer'}
-                </button>
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(JSON.stringify(config, null, 2));
-                  }}
-                  className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
-                >
-                  <Copy size={14} strokeWidth={1.5} />
-                  Copier
-                </button>
-              </div>
-            </div>
+          <Card bordered>
+            <CardHeader>
+              <Flex justify="between">
+                <CardTitle>Import / Export JSON</CardTitle>
+                <Flex gap={3}>
+                  <Button variant="ghost" icon={Download} size="sm" onClick={exportJson}>
+                    Exporter
+                  </Button>
+                  <Button variant="ghost" icon={Upload} size="sm" onClick={() => setShowJson(!showJson)}>
+                    {showJson ? 'Masquer' : 'Importer'}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    icon={Copy}
+                    size="sm"
+                    onClick={() => navigator.clipboard.writeText(JSON.stringify(config, null, 2))}
+                  >
+                    Copier
+                  </Button>
+                </Flex>
+              </Flex>
+            </CardHeader>
 
             {showJson && (
-              <div className="space-y-2">
-                <textarea
-                  value={jsonInput}
-                  onChange={(e) => {
-                    setJsonInput(e.target.value);
-                    setJsonError('');
-                  }}
-                  rows={10}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg font-mono text-xs leading-relaxed focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-                {jsonError && (
-                  <p className="text-xs text-red-500 flex items-center gap-1">
-                    <AlertCircle size={12} strokeWidth={1.5} /> {jsonError}
-                  </p>
-                )}
-                <button
-                  onClick={importJson}
-                  className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-                >
-                  Appliquer le JSON
-                </button>
-              </div>
+              <CardContent>
+                <Stack gap={2}>
+                  <Textarea
+                    value={jsonInput}
+                    onChange={(e) => {
+                      setJsonInput(e.target.value);
+                      setJsonError('');
+                    }}
+                    rows={10}
+                    className="font-mono text-xs"
+                  />
+                  {jsonError && (
+                    <Alert variant="error" icon={AlertCircle}>
+                      {jsonError}
+                    </Alert>
+                  )}
+                  <Button variant="primary" size="sm" onClick={importJson}>
+                    Appliquer le JSON
+                  </Button>
+                </Stack>
+              </CardContent>
             )}
-          </div>
+          </Card>
 
-          {/* Save Button */}
-          <div className="flex justify-end gap-4 pt-2">
-            <button
-              onClick={() => loadConfig(selectedCursusId)}
-              className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700"
-            >
-              <RefreshCw size={14} strokeWidth={1.5} />
+          <ActionBar align="right">
+            <Button variant="ghost" icon={RefreshCw} onClick={() => loadConfig(selectedCursusId)}>
               Reinitialiser
-            </button>
-            <button
-              onClick={saveConfig}
-              disabled={saving}
-              className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50"
-            >
-              <Save size={14} strokeWidth={1.5} />
-              {saving ? 'Enregistrement...' : 'Enregistrer la configuration'}
-            </button>
-          </div>
+            </Button>
+            <Button variant="primary" icon={Save} loading={saving} onClick={saveConfig}>
+              Enregistrer la configuration
+            </Button>
+          </ActionBar>
         </>
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -2737,29 +2555,20 @@ export default function Settings() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Tab Navigation */}
-      <div className="border-b border-gray-100">
-        <div className="flex flex-wrap gap-6">
-          {TABS.map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 pb-3 text-sm transition-all border-b-2 -mb-px ${
-                activeTab === tab.id
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              <tab.icon size={14} strokeWidth={1.5} />
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
+    <Page>
+      <PageHeader title="Parametres" subtitle="Configuration du systeme" />
 
-      {/* Tab Content */}
-      {renderTabContent()}
-    </div>
+      <Tabs value={activeTab} onChange={setActiveTab}>
+        {TABS.map(tab => (
+          <Tab key={tab.id} value={tab.id} icon={tab.icon}>
+            {tab.label}
+          </Tab>
+        ))}
+      </Tabs>
+
+      <TabPanel value={activeTab} activeValue={activeTab}>
+        {renderTabContent()}
+      </TabPanel>
+    </Page>
   );
 }

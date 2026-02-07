@@ -28,7 +28,19 @@ import {
   Tab,
   FilterBar,
   FilterSelect,
-  EmptyState
+  EmptyState,
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong,
+  Label,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  Card,
+  Modal
 } from '../components/ui';
 
 const TABS = [
@@ -98,31 +110,21 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <ClipboardCheck size={14} strokeWidth={1.5} className="text-primary-500" />
-            <h3 className="text-sm font-medium text-gray-900">Assigner un TIG</h3>
-          </div>
-          <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+    <Modal isOpen={isOpen} onClose={onClose} title="Assigner un TIG" size="lg">
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
           {/* Student Selection */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Etudiant *</label>
+            <Label className="block mb-2">Etudiant *</Label>
             {selectedStudent ? (
-              <div className="flex items-center justify-between py-4 border-b border-gray-100">
-                <div className="flex items-center gap-3">
+              <Flex justify="between" className="py-4 border-b border-gray-100">
+                <Inline gap={3}>
                   <User size={14} strokeWidth={1.5} className="text-primary-500" />
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">{selectedStudent.firstName} {selectedStudent.lastName}</p>
-                    <p className="text-xs text-gray-500">{selectedStudent.matricule} - {selectedStudent.promotionName}</p>
-                  </div>
-                </div>
+                  <Stack gap={0}>
+                    <Text variant="value">{selectedStudent.firstName} {selectedStudent.lastName}</Text>
+                    <Small muted>{selectedStudent.matricule} - {selectedStudent.promotionName}</Small>
+                  </Stack>
+                </Inline>
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, studentId: '' })}
@@ -130,10 +132,10 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
                 >
                   <X size={14} strokeWidth={1.5} />
                 </button>
-              </div>
+              </Flex>
             ) : (
-              <div>
-                <div className="relative mb-2">
+              <Stack gap={2}>
+                <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
                   <input
                     type="text"
@@ -145,7 +147,7 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
                 </div>
                 <div className="max-h-48 overflow-y-auto border border-gray-100 rounded-lg">
                   {filteredStudents.length === 0 ? (
-                    <p className="text-center text-gray-500 py-4 text-sm">Aucun etudiant trouve</p>
+                    <Text variant="body" muted as="p" className="text-center py-4">Aucun etudiant trouve</Text>
                   ) : (
                     filteredStudents.slice(0, 10).map(student => (
                       <button
@@ -155,23 +157,25 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
                           setFormData({ ...formData, studentId: student._id });
                           setStudentSearch('');
                         }}
-                        className="w-full flex items-center gap-3 py-4 px-3 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors text-left"
+                        className="w-full py-4 px-3 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors text-left"
                       >
-                        <User size={14} strokeWidth={1.5} className="text-gray-600" />
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-                          <p className="text-xs text-gray-500">{student.matricule}</p>
-                        </div>
+                        <Inline gap={3}>
+                          <User size={14} strokeWidth={1.5} className="text-gray-600" />
+                          <Stack gap={0}>
+                            <Text variant="value">{student.firstName} {student.lastName}</Text>
+                            <Small muted>{student.matricule}</Small>
+                          </Stack>
+                        </Inline>
                       </button>
                     ))
                   )}
                 </div>
-              </div>
+              </Stack>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Motif *</label>
+            <Label className="block mb-2">Motif *</Label>
             <input
               type="text"
               value={formData.reason}
@@ -182,9 +186,9 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <Grid columns={2} gap={4}>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Type de TIG</label>
+              <Label className="block mb-2">Type de TIG</Label>
               <select
                 value={formData.tigType}
                 onChange={(e) => setFormData({ ...formData, tigType: e.target.value })}
@@ -197,7 +201,7 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Heures requises *</label>
+              <Label className="block mb-2">Heures requises *</Label>
               <input
                 type="number"
                 min="1"
@@ -208,10 +212,10 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
                 required
               />
             </div>
-          </div>
+          </Grid>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Date limite</label>
+            <Label className="block mb-2">Date limite</Label>
             <input
               type="date"
               value={formData.deadline}
@@ -221,7 +225,7 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+            <Label className="block mb-2">Notes</Label>
             <textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
@@ -231,7 +235,7 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
             />
           </div>
 
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100">
+          <Flex gap={3} justify="end" className="pt-4 border-t border-gray-100">
             <button
               type="button"
               onClick={onClose}
@@ -247,19 +251,19 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
               {submitting ? (
                 <>
                   <LoadingSpinner size="sm" />
-                  Creation...
+                  <Text variant="body">Creation...</Text>
                 </>
               ) : (
                 <>
                   <Plus size={14} strokeWidth={1.5} />
-                  Assigner le TIG
+                  <Text variant="body">Assigner le TIG</Text>
                 </>
               )}
             </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          </Flex>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
@@ -322,182 +326,181 @@ function TIGDetailModal({ isOpen, onClose, tig, tigTypes, onUpdate }) {
     }
   };
 
+  const footer = (
+    <Flex gap={3}>
+      {tig.status === 'assigned' && (
+        <button
+          onClick={handleStart}
+          className="flex-1 text-sm text-primary-600 hover:text-primary-700 flex items-center justify-center gap-2 transition-colors"
+        >
+          <Play size={14} strokeWidth={1.5} />
+          <Text variant="body">Demarrer le TIG</Text>
+        </button>
+      )}
+      {tig.status === 'in_progress' && progress >= 100 && (
+        <button
+          onClick={handleComplete}
+          className="flex-1 text-sm text-green-600 hover:text-green-700 flex items-center justify-center gap-2 transition-colors"
+        >
+          <CheckCircle size={14} strokeWidth={1.5} />
+          <Text variant="body">Marquer comme termine</Text>
+        </button>
+      )}
+      <button
+        onClick={onClose}
+        className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
+      >
+        Fermer
+      </button>
+    </Flex>
+  );
+
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <ClipboardCheck size={14} strokeWidth={1.5} className="text-primary-500" />
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Details du TIG"
+      subtitle={tig.studentName}
+      size="lg"
+      footer={footer}
+    >
+      <Stack gap={6}>
+        {/* Status & Info */}
+        <Grid columns={2} gap={4}>
+          <Card className="py-4 border-b border-gray-100">
+            <Small className="mb-2">Statut</Small>
+            <span className={`px-2 py-1 rounded text-xs font-medium ${status.color}`}>
+              {status.label}
+            </span>
+          </Card>
+          <Card className="py-4 border-b border-gray-100">
+            <Small className="mb-2">Type</Small>
+            <Text variant="value">{tigType?.label || 'Non specifie'}</Text>
+          </Card>
+        </Grid>
+
+        {/* Progress */}
+        <Card className="py-4 border-b border-gray-100">
+          <Flex justify="between" className="mb-2">
+            <Small className="font-medium">Progression</Small>
+            <Text variant="value">
+              {tig.hoursCompleted || 0}h / {tig.hoursRequired}h
+            </Text>
+          </Flex>
+          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div
+              className={`h-full transition-all ${
+                progress >= 100 ? 'bg-green-500' : 'bg-primary-500'
+              }`}
+              style={{ width: `${Math.min(progress, 100)}%` }}
+            />
+          </div>
+          <Small muted className="mt-2">{progress}% complete - {remainingHours}h restantes</Small>
+        </Card>
+
+        {/* Reason & Notes */}
+        <Stack gap={4}>
+          <div>
+            <Heading level={4} className="mb-2">Motif</Heading>
+            <Text variant="body" as="p" className="py-4 border-b border-gray-100">{tig.reason}</Text>
+          </div>
+          {tig.notes && (
             <div>
-              <h3 className="text-sm font-medium text-gray-900">Details du TIG</h3>
-              <p className="text-xs text-gray-500">{tig.studentName}</p>
+              <Heading level={4} className="mb-2">Notes</Heading>
+              <Text variant="body" as="p" className="py-4 border-b border-gray-100">{tig.notes}</Text>
             </div>
-          </div>
-          <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
+          )}
+        </Stack>
 
-        <div className="p-5">
-          {/* Status & Info */}
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <div className="py-4 border-b border-gray-100">
-              <p className="text-xs text-gray-600 mb-2">Statut</p>
-              <span className={`px-2 py-1 rounded text-xs font-medium ${status.color}`}>
-                {status.label}
-              </span>
-            </div>
-            <div className="py-4 border-b border-gray-100">
-              <p className="text-xs text-gray-600 mb-2">Type</p>
-              <p className="text-sm font-medium text-gray-900">{tigType?.label || 'Non specifie'}</p>
-            </div>
-          </div>
-
-          {/* Progress */}
-          <div className="py-4 border-b border-gray-100 mb-6">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-gray-700">Progression</span>
-              <span className="text-sm font-medium text-gray-900">
-                {tig.hoursCompleted || 0}h / {tig.hoursRequired}h
-              </span>
-            </div>
-            <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-              <div
-                className={`h-full transition-all ${
-                  progress >= 100 ? 'bg-green-500' : 'bg-primary-500'
-                }`}
-                style={{ width: `${Math.min(progress, 100)}%` }}
-              />
-            </div>
-            <p className="text-xs text-gray-500 mt-2">{progress}% complete - {remainingHours}h restantes</p>
-          </div>
-
-          {/* Reason & Notes */}
-          <div className="mb-6">
-            <h4 className="text-xs font-medium text-gray-900 mb-2">Motif</h4>
-            <p className="text-sm text-gray-700 py-4 border-b border-gray-100">{tig.reason}</p>
-            {tig.notes && (
-              <>
-                <h4 className="text-xs font-medium text-gray-900 mb-2 mt-4">Notes</h4>
-                <p className="text-sm text-gray-700 py-4 border-b border-gray-100">{tig.notes}</p>
-              </>
-            )}
-          </div>
-
-          {/* Activities List */}
-          <div className="mb-6">
-            <h4 className="text-xs font-medium text-gray-900 mb-3 flex items-center gap-2">
+        {/* Activities List */}
+        <div>
+          <Heading level={4} className="mb-3">
+            <Inline gap={2}>
               <Timer size={14} strokeWidth={1.5} className="text-gray-500" />
-              Activites enregistrees ({tig.activities?.length || 0})
-            </h4>
-            {tig.activities && tig.activities.length > 0 ? (
-              <div className="max-h-48 overflow-y-auto border border-gray-100 rounded-lg">
-                {tig.activities.map((activity, index) => (
-                  <div key={index} className="flex items-center justify-between py-4 px-3 border-b border-gray-100 last:border-b-0">
-                    <div className="flex items-center gap-3">
-                      {activity.validated ? (
-                        <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
-                      ) : (
-                        <Clock size={14} strokeWidth={1.5} className="text-amber-600" />
-                      )}
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">{activity.description}</p>
-                        <p className="text-xs text-gray-500">
-                          Par {activity.supervisor} - {new Date(activity.date).toLocaleDateString('fr-FR')}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-sm font-medium text-gray-900">{activity.hoursWorked}h</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-center text-sm text-gray-500 py-4 border border-gray-100 rounded-lg">Aucune activite enregistree</p>
-            )}
-          </div>
+              <Text variant="value">Activites enregistrees ({tig.activities?.length || 0})</Text>
+            </Inline>
+          </Heading>
+          {tig.activities && tig.activities.length > 0 ? (
+            <div className="max-h-48 overflow-y-auto border border-gray-100 rounded-lg">
+              {tig.activities.map((activity, index) => (
+                <Flex key={index} justify="between" className="py-4 px-3 border-b border-gray-100 last:border-b-0">
+                  <Inline gap={3}>
+                    {activity.validated ? (
+                      <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
+                    ) : (
+                      <Clock size={14} strokeWidth={1.5} className="text-amber-600" />
+                    )}
+                    <Stack gap={0}>
+                      <Text variant="value">{activity.description}</Text>
+                      <Small muted>
+                        Par {activity.supervisor} - {new Date(activity.date).toLocaleDateString('fr-FR')}
+                      </Small>
+                    </Stack>
+                  </Inline>
+                  <Text variant="value">{activity.hoursWorked}h</Text>
+                </Flex>
+              ))}
+            </div>
+          ) : (
+            <Text variant="body" muted as="p" className="text-center py-4 border border-gray-100 rounded-lg">Aucune activite enregistree</Text>
+          )}
         </div>
 
         {/* Add Activity Form */}
         {(tig.status === 'assigned' || tig.status === 'in_progress') && (
-          <div className="px-5 pb-5">
-            <h4 className="text-xs font-medium text-gray-900 mb-3">Enregistrer une activite</h4>
-            <form onSubmit={handleAddActivity} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Heading level={4} className="mb-3">Enregistrer une activite</Heading>
+            <form onSubmit={handleAddActivity}>
+              <Stack gap={4}>
+                <Grid columns={2} gap={4}>
+                  <div>
+                    <Label className="block mb-1">Date</Label>
+                    <input
+                      type="date"
+                      value={activityForm.date}
+                      onChange={(e) => setActivityForm({ ...activityForm, date: e.target.value })}
+                      className="input w-full"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label className="block mb-1">Heures</Label>
+                    <input
+                      type="number"
+                      min="0.5"
+                      max={remainingHours}
+                      step="0.5"
+                      value={activityForm.hoursWorked}
+                      onChange={(e) => setActivityForm({ ...activityForm, hoursWorked: e.target.value })}
+                      className="input w-full"
+                      required
+                    />
+                  </div>
+                </Grid>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Date</label>
+                  <Label className="block mb-1">Description</Label>
                   <input
-                    type="date"
-                    value={activityForm.date}
-                    onChange={(e) => setActivityForm({ ...activityForm, date: e.target.value })}
+                    type="text"
+                    value={activityForm.description}
+                    onChange={(e) => setActivityForm({ ...activityForm, description: e.target.value })}
                     className="input w-full"
+                    placeholder="Taches effectuees..."
                     required
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Heures</label>
-                  <input
-                    type="number"
-                    min="0.5"
-                    max={remainingHours}
-                    step="0.5"
-                    value={activityForm.hoursWorked}
-                    onChange={(e) => setActivityForm({ ...activityForm, hoursWorked: e.target.value })}
-                    className="input w-full"
-                    required
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1">Description</label>
-                <input
-                  type="text"
-                  value={activityForm.description}
-                  onChange={(e) => setActivityForm({ ...activityForm, description: e.target.value })}
-                  className="input w-full"
-                  placeholder="Taches effectuees..."
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full text-sm text-green-600 hover:text-green-700 py-2 border border-gray-100 rounded-lg transition-colors"
-              >
-                {submitting ? 'Enregistrement...' : 'Enregistrer l\'activite'}
-              </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full text-sm text-green-600 hover:text-green-700 py-2 border border-gray-100 rounded-lg transition-colors"
+                >
+                  {submitting ? 'Enregistrement...' : 'Enregistrer l\'activite'}
+                </button>
+              </Stack>
             </form>
           </div>
         )}
-
-        {/* Actions */}
-        <div className="flex gap-3 px-5 py-4 border-t border-gray-100">
-          {tig.status === 'assigned' && (
-            <button
-              onClick={handleStart}
-              className="flex-1 text-sm text-primary-600 hover:text-primary-700 flex items-center justify-center gap-2 transition-colors"
-            >
-              <Play size={14} strokeWidth={1.5} />
-              Demarrer le TIG
-            </button>
-          )}
-          {tig.status === 'in_progress' && progress >= 100 && (
-            <button
-              onClick={handleComplete}
-              className="flex-1 text-sm text-green-600 hover:text-green-700 flex items-center justify-center gap-2 transition-colors"
-            >
-              <CheckCircle size={14} strokeWidth={1.5} />
-              Marquer comme termine
-            </button>
-          )}
-          <button
-            onClick={onClose}
-            className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
-          >
-            Fermer
-          </button>
-        </div>
-      </div>
-    </div>
+      </Stack>
+    </Modal>
   );
 }
 
@@ -550,30 +553,30 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
   };
 
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {saveSuccess && (
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 text-green-600">
+        <Card className="py-4 border-b border-gray-100">
+          <Inline gap={2} className="text-green-600">
             <CheckCircle size={14} strokeWidth={1.5} />
-            <span className="text-sm font-medium">Types de TIG enregistres avec succes !</span>
-          </div>
-        </div>
+            <Text variant="value" color="success">Types de TIG enregistres avec succes !</Text>
+          </Inline>
+        </Card>
       )}
 
       {/* Header */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center gap-3 mb-2">
+      <Card className="py-4 border-b border-gray-100">
+        <Inline gap={3} className="mb-2">
           <ClipboardCheck size={14} strokeWidth={1.5} className="text-primary-500" />
-          <h2 className="text-sm font-medium text-gray-900">Types de TIG</h2>
-        </div>
-        <p className="text-xs text-gray-500">
+          <Heading level={3}>Types de TIG</Heading>
+        </Inline>
+        <Small muted>
           Configurez les types de Travaux d'Interet General disponibles pour l'assignation
-        </p>
-      </div>
+        </Small>
+      </Card>
 
       {/* Existing types */}
-      <div className="border border-gray-100 rounded-lg p-5">
-        <h3 className="text-xs font-medium text-gray-900 mb-4">Types configures ({tigTypes.length})</h3>
+      <Card bordered className="p-5">
+        <Heading level={4} className="mb-4">Types configures ({tigTypes.length})</Heading>
 
         {tigTypes.length === 0 ? (
           <EmptyState
@@ -582,28 +585,29 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
             description="Ajoutez des types ci-dessous pour pouvoir assigner des TIG"
           />
         ) : (
-          <div>
+          <Stack gap={0}>
             {tigTypes.map((type) => (
-              <div
+              <Flex
                 key={type.id}
-                className="flex items-center gap-4 py-4 border-b border-gray-100 last:border-b-0"
+                gap={4}
+                className="py-4 border-b border-gray-100 last:border-b-0"
               >
                 <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-gray-900">{type.label}</span>
-                    <span className="text-xs text-gray-400 font-mono px-2 py-0.5">
+                  <Inline gap={2}>
+                    <Text variant="value">{type.label}</Text>
+                    <Caption className="font-mono px-2 py-0.5">
                       {type.id}
-                    </span>
+                    </Caption>
                     {!type.active && (
-                      <span className="text-xs text-gray-600 px-2 py-0.5">Inactif</span>
+                      <Small className="px-2 py-0.5">Inactif</Small>
                     )}
-                  </div>
+                  </Inline>
                   {type.description && (
-                    <p className="text-xs text-gray-500 mt-1">{type.description}</p>
+                    <Small muted className="mt-1">{type.description}</Small>
                   )}
-                  <p className="text-xs text-gray-400 mt-1">Heures par defaut: {type.defaultHours}h</p>
+                  <Caption className="mt-1">Heures par defaut: {type.defaultHours}h</Caption>
                 </div>
-                <div className="flex items-center gap-2">
+                <Inline gap={2}>
                   <button
                     onClick={() => handleToggleActive(type.id)}
                     className={`text-sm transition-colors ${
@@ -622,23 +626,25 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
                   >
                     <Trash2 size={14} strokeWidth={1.5} />
                   </button>
-                </div>
-              </div>
+                </Inline>
+              </Flex>
             ))}
-          </div>
+          </Stack>
         )}
-      </div>
+      </Card>
 
       {/* Add new type */}
-      <div className="border border-gray-100 rounded-lg p-5">
-        <h3 className="text-xs font-medium text-gray-900 mb-4 flex items-center gap-2">
-          <Plus size={14} strokeWidth={1.5} className="text-primary-500" />
-          Ajouter un type de TIG
-        </h3>
+      <Card bordered className="p-5">
+        <Heading level={4} className="mb-4">
+          <Inline gap={2}>
+            <Plus size={14} strokeWidth={1.5} className="text-primary-500" />
+            <Text variant="value">Ajouter un type de TIG</Text>
+          </Inline>
+        </Heading>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Grid columns={2} gap={4}>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Identifiant *</label>
+            <Label className="block mb-1">Identifiant *</Label>
             <input
               type="text"
               value={newType.id}
@@ -646,10 +652,10 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
               placeholder="ex: cleaning, organization..."
               className="input w-full"
             />
-            <p className="text-xs text-gray-400 mt-1">Identifiant unique sans espaces</p>
+            <Caption className="mt-1">Identifiant unique sans espaces</Caption>
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Libelle *</label>
+            <Label className="block mb-1">Libelle *</Label>
             <input
               type="text"
               value={newType.label}
@@ -659,7 +665,7 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Description</label>
+            <Label className="block mb-1">Description</Label>
             <input
               type="text"
               value={newType.description}
@@ -669,7 +675,7 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Heures par defaut</label>
+            <Label className="block mb-1">Heures par defaut</Label>
             <input
               type="number"
               min="1"
@@ -679,7 +685,7 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
               className="input w-full"
             />
           </div>
-        </div>
+        </Grid>
 
         <button
           onClick={handleAddType}
@@ -687,29 +693,29 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
           className="mt-4 text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 transition-colors disabled:opacity-50"
         >
           <Plus size={14} strokeWidth={1.5} />
-          Ajouter ce type
+          <Text variant="body">Ajouter ce type</Text>
         </button>
-      </div>
+      </Card>
 
       {/* Save button */}
-      <div className="flex justify-end">
+      <Flex justify="end">
         <button
           onClick={handleSave}
           disabled={saving}
           className="text-sm text-green-600 hover:text-green-700 flex items-center gap-2 transition-colors disabled:opacity-50"
         >
           {saving ? <LoadingSpinner size="sm" /> : <Save size={14} strokeWidth={1.5} />}
-          {saving ? 'Enregistrement...' : 'Enregistrer les types de TIG'}
+          <Text variant="body">{saving ? 'Enregistrement...' : 'Enregistrer les types de TIG'}</Text>
         </button>
-      </div>
+      </Flex>
 
       {/* Suggested types */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-start gap-3">
+      <Card className="py-4 border-b border-gray-100">
+        <Flex align="start" gap={3}>
           <AlertCircle size={14} strokeWidth={1.5} className="text-primary-500 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-xs font-medium text-gray-900 mb-2">Types de TIG suggeres</p>
-            <div className="flex flex-wrap gap-2">
+          <Stack gap={2}>
+            <Heading level={4}>Types de TIG suggeres</Heading>
+            <Inline gap={2} wrap>
               {[
                 { id: 'cleaning', label: 'Nettoyage' },
                 { id: 'organization', label: 'Rangement' },
@@ -726,11 +732,11 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
                   + {suggestion.label}
                 </button>
               ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+            </Inline>
+          </Stack>
+        </Flex>
+      </Card>
+    </Stack>
   );
 }
 
@@ -816,14 +822,14 @@ export default function TIGManagement() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-96">
+      <Flex align="center" justify="center" className="h-96">
         <LoadingSpinner size="lg" />
-      </div>
+      </Flex>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {/* Header */}
       <PageHeader
         title="Gestion des TIG"
@@ -872,7 +878,7 @@ export default function TIGManagement() {
 
       {/* Stats Cards */}
       <StatsGrid columns={5}>
-        <StatCard icon={ClipboardCheck} label="Total TIG" value={stats.total} color="primary" highlight />
+        <StatCard icon={ClipboardCheck} label="Total TIG" value={stats.total} color="primary" />
         <StatCard icon={Clock} label="Assignes" value={stats.assigned} color="blue" />
         <StatCard icon={Clock} label="En cours" value={stats.inProgress} color="orange" />
         <StatCard icon={CheckCircle} label="Termines" value={stats.completed} color="green" />
@@ -899,7 +905,7 @@ export default function TIGManagement() {
       </FilterBar>
 
       {/* TIG List */}
-      <div className="border border-gray-100 rounded-lg overflow-hidden">
+      <Card bordered className="overflow-hidden">
         {filteredTigs.length === 0 ? (
           <EmptyState
             icon={ClipboardCheck}
@@ -929,32 +935,32 @@ export default function TIGManagement() {
                 return (
                   <tr key={index} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
+                      <Inline gap={3}>
                         <User size={14} strokeWidth={1.5} className="text-primary-500" />
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">{tig.studentName}</p>
-                          <p className="text-xs text-gray-500">{tig.studentMatricule}</p>
-                        </div>
-                      </div>
+                        <Stack gap={0}>
+                          <Text variant="value">{tig.studentName}</Text>
+                          <Small muted>{tig.studentMatricule}</Small>
+                        </Stack>
+                      </Inline>
                     </td>
                     <td className="px-5 py-4">
-                      <p className="text-sm text-gray-900 max-w-xs truncate">{tig.reason}</p>
+                      <Text variant="body" className="max-w-xs truncate">{tig.reason}</Text>
                     </td>
                     <td className="px-5 py-4">
                       {tigType ? (
-                        <span className="text-xs text-gray-600">
+                        <Small>
                           {tigType.label}
-                        </span>
+                        </Small>
                       ) : (
-                        <span className="text-gray-400 text-xs">-</span>
+                        <Caption>-</Caption>
                       )}
                     </td>
                     <td className="px-5 py-4">
-                      <div className="w-32">
-                        <div className="flex items-center justify-between text-xs mb-1">
-                          <span className="text-gray-600">{tig.hoursCompleted || 0}h / {tig.hoursRequired}h</span>
-                          <span className="font-medium">{progress}%</span>
-                        </div>
+                      <Stack gap={1} className="w-32">
+                        <Flex justify="between" className="text-xs">
+                          <Small>{tig.hoursCompleted || 0}h / {tig.hoursRequired}h</Small>
+                          <Small className="font-medium">{progress}%</Small>
+                        </Flex>
                         <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
                           <div
                             className={`h-full transition-all ${
@@ -963,7 +969,7 @@ export default function TIGManagement() {
                             style={{ width: `${Math.min(progress, 100)}%` }}
                           />
                         </div>
-                      </div>
+                      </Stack>
                     </td>
                     <td className="px-5 py-4">
                       <span className={`px-2 py-1 rounded text-xs font-medium ${status.color}`}>
@@ -972,12 +978,12 @@ export default function TIGManagement() {
                     </td>
                     <td className="px-5 py-4">
                       {tig.deadline ? (
-                        <span className={`text-xs ${isOverdue ? 'text-red-600 font-medium' : 'text-gray-600'}`}>
+                        <Small className={isOverdue ? 'text-red-600 font-medium' : ''}>
                           {isOverdue && <AlertCircle size={14} strokeWidth={1.5} className="inline mr-1" />}
                           {new Date(tig.deadline).toLocaleDateString('fr-FR')}
-                        </span>
+                        </Small>
                       ) : (
-                        <span className="text-gray-400 text-xs">-</span>
+                        <Caption>-</Caption>
                       )}
                     </td>
                     <td className="px-5 py-4 text-right">
@@ -995,7 +1001,7 @@ export default function TIGManagement() {
             </tbody>
           </table>
         )}
-      </div>
+      </Card>
 
       {/* Detail Modal */}
       <TIGDetailModal
@@ -1023,6 +1029,6 @@ export default function TIGManagement() {
       />
         </>
       )}
-    </div>
+    </Stack>
   );
 }

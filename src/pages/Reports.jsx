@@ -5,17 +5,12 @@ import {
   PieChart,
   TrendingUp,
   Download,
-  Calendar,
   Users,
   GraduationCap,
   CreditCard,
   CheckCircle,
-  Clock,
   AlertTriangle,
-  FileText,
-  Filter,
-  ChevronDown,
-  Printer
+  FileText
 } from 'lucide-react';
 import {
   exportStudentsToExcel,
@@ -23,49 +18,49 @@ import {
   exportGradesToExcel,
   generateAttendanceReport
 } from '../utils/exportUtils';
-import { StatCard, StatsGrid, PageHeader, FilterBar, FilterSelect, EmptyState } from '../components/ui';
-
-function ProgressBar({ label, value, max, color }) {
-  const percent = Math.round((value / max) * 100);
-  const colorClasses = {
-    blue: 'bg-primary-500',
-    green: 'bg-emerald-500',
-    purple: 'bg-violet-500',
-    orange: 'bg-amber-500',
-    red: 'bg-red-500',
-  };
-
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-gray-500">{label}</span>
-        <span className="font-medium text-gray-700">{percent}%</span>
-      </div>
-      <div className="h-1 bg-gray-100 rounded-full overflow-hidden">
-        <div
-          className={`h-full ${colorClasses[color]} rounded-full transition-all`}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-    </div>
-  );
-}
+import {
+  Page,
+  PageHeader,
+  SectionHeader,
+  Grid,
+  Stack,
+  Flex,
+  Inline,
+  Divider,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardFooter,
+  StatCard,
+  StatsGrid,
+  FilterBar,
+  FilterSelect,
+  Button,
+  ProgressBar,
+  Alert,
+  EmptyState,
+  LabelValue,
+  ContentGrid,
+  Muted,
+  Title
+} from '../components/ui';
 
 function BarChartSimple({ data, height = 200 }) {
   const maxValue = Math.max(...data.map(d => d.value));
 
   return (
-    <div className="flex items-end justify-between gap-2" style={{ height }}>
+    <Flex align="end" justify="between" gap={2} className={`h-[${height}px]`} style={{ height }}>
       {data.map((item, index) => (
-        <div key={index} className="flex-1 flex flex-col items-center gap-1.5">
-          <div
+        <Stack key={index} gap={1} className="flex-1 items-center">
+          <Flex
             className={`w-2/3 ${item.color} rounded transition-all hover:opacity-80`}
             style={{ height: `${(item.value / maxValue) * 100}%`, minHeight: 2 }}
           />
-          <span className="text-xs text-gray-400">{item.label}</span>
-        </div>
+          <Muted>{item.label}</Muted>
+        </Stack>
       ))}
-    </div>
+    </Flex>
   );
 }
 
@@ -79,7 +74,7 @@ function PieChartSimple({ data, size = 160 }) {
   };
 
   return (
-    <div className="flex items-center gap-6">
+    <Flex align="center" gap={6}>
       <svg viewBox="-1 -1 2 2" width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
         {data.map((slice, index) => {
           const [startX, startY] = getCoordinatesForPercent(cumulativePercent);
@@ -95,37 +90,40 @@ function PieChartSimple({ data, size = 160 }) {
           return <path key={index} d={pathData} fill={slice.color} />;
         })}
       </svg>
-      <div className="space-y-2">
+      <Stack gap={2}>
         {data.map((slice, index) => (
-          <div key={index} className="flex items-center gap-2 text-sm">
-            <div className="w-3 h-3 rounded" style={{ backgroundColor: slice.color }} />
-            <span className="text-gray-600">{slice.label}</span>
+          <Inline key={index} gap={2} className="text-sm">
+            <Flex className="w-3 h-3 rounded" style={{ backgroundColor: slice.color }} />
+            <Muted className="text-gray-600">{slice.label}</Muted>
             <span className="font-medium text-gray-900">{slice.percent}%</span>
-          </div>
+          </Inline>
         ))}
-      </div>
-    </div>
+      </Stack>
+    </Flex>
   );
 }
 
 function ReportCard({ title, description, icon: Icon, onGenerate }) {
   return (
-    <div className="py-4 border-b border-gray-100 last:border-b-0">
-      <div className="flex items-start gap-3">
+    <Card bordered className="p-4">
+      <Flex align="start" gap={3}>
         <Icon className="text-gray-400 mt-0.5" size={14} strokeWidth={1.5} />
-        <div className="flex-1">
-          <h4 className="text-sm font-medium text-gray-900 mb-0.5">{title}</h4>
-          <p className="text-xs text-gray-500 mb-2">{description}</p>
-          <button
+        <Stack gap={2} className="flex-1">
+          <Stack gap={0}>
+            <CardTitle className="text-sm mb-0.5">{title}</CardTitle>
+            <Muted className="text-xs text-gray-500">{description}</Muted>
+          </Stack>
+          <Button
+            variant="primary"
+            size="sm"
+            icon={Download}
             onClick={onGenerate}
-            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 transition-colors"
           >
-            <Download size={14} strokeWidth={1.5} />
             Generer
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </Stack>
+      </Flex>
+    </Card>
   );
 }
 
@@ -251,16 +249,15 @@ export default function Reports() {
   ];
 
   return (
-    <div className="space-y-8">
+    <Page>
       {/* Header */}
       <PageHeader
         title="Rapports et Analyses"
         subtitle="Vue d'ensemble des performances de l'etablissement"
         actions={
-          <button className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 transition-colors">
-            <Download size={14} strokeWidth={1.5} />
+          <Button variant="primary" icon={Download}>
             Exporter
-          </button>
+          </Button>
         }
       />
 
@@ -308,78 +305,121 @@ export default function Reports() {
       </StatsGrid>
 
       {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <Grid columns={2} gap={6}>
         {/* Attendance Evolution */}
-        <div className="border border-gray-100 rounded-lg p-5">
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-sm font-medium text-gray-900">Evolution de l'assiduite</h3>
-            <span className="text-xs text-gray-400">6 derniers mois</span>
-          </div>
-          <BarChartSimple data={monthlyData} />
-        </div>
+        <Card bordered className="p-5">
+          <CardHeader>
+            <Flex justify="between" align="center">
+              <CardTitle className="text-sm">Evolution de l'assiduite</CardTitle>
+              <Muted>6 derniers mois</Muted>
+            </Flex>
+          </CardHeader>
+          <CardContent>
+            <BarChartSimple data={monthlyData} />
+          </CardContent>
+        </Card>
 
         {/* Student Status Distribution */}
-        <div className="border border-gray-100 rounded-lg p-5">
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-sm font-medium text-gray-900">Repartition des statuts</h3>
-          </div>
-          {statusData.length > 0 ? (
-            <PieChartSimple data={statusData} />
-          ) : (
-            <EmptyState
-              icon={PieChart}
-              title="Aucune donnee disponible"
-              description="Les donnees de statut des etudiants apparaitront ici."
-            />
-          )}
-        </div>
+        <Card bordered className="p-5">
+          <CardHeader>
+            <Flex justify="between" align="center">
+              <CardTitle className="text-sm">Repartition des statuts</CardTitle>
+            </Flex>
+          </CardHeader>
+          <CardContent>
+            {statusData.length > 0 ? (
+              <PieChartSimple data={statusData} />
+            ) : (
+              <EmptyState
+                icon={PieChart}
+                title="Aucune donnee disponible"
+                description="Les donnees de statut des etudiants apparaitront ici."
+              />
+            )}
+          </CardContent>
+        </Card>
 
         {/* Students by Promotion */}
-        <div className="border border-gray-100 rounded-lg p-5">
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-sm font-medium text-gray-900">Etudiants par promotion</h3>
-          </div>
-          <BarChartSimple data={promotionData} height={180} />
-        </div>
+        <Card bordered className="p-5">
+          <CardHeader>
+            <Flex justify="between" align="center">
+              <CardTitle className="text-sm">Etudiants par promotion</CardTitle>
+            </Flex>
+          </CardHeader>
+          <CardContent>
+            <BarChartSimple data={promotionData} height={180} />
+          </CardContent>
+        </Card>
 
         {/* Finance Overview */}
-        <div className="border border-gray-100 rounded-lg p-5">
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-sm font-medium text-gray-900">Recouvrement financier</h3>
-          </div>
-          <PieChartSimple data={financeData} />
-          <div className="mt-5 pt-4 border-t border-gray-100">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-gray-400">Montant attendu</span>
-              <span className="font-medium text-gray-700">
-                {totalExpected.toLocaleString()} FCFA
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-xs mt-2">
-              <span className="text-gray-400">Montant collecte</span>
-              <span className="font-medium text-emerald-600">
-                {totalCollected.toLocaleString()} FCFA
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+        <Card bordered className="p-5">
+          <CardHeader>
+            <Flex justify="between" align="center">
+              <CardTitle className="text-sm">Recouvrement financier</CardTitle>
+            </Flex>
+          </CardHeader>
+          <CardContent>
+            <PieChartSimple data={financeData} />
+            <Divider className="my-4" />
+            <Stack gap={2}>
+              <LabelValue
+                label="Montant attendu"
+                value={`${totalExpected.toLocaleString()} FCFA`}
+                horizontal
+              />
+              <LabelValue
+                label="Montant collecte"
+                value={<span className="text-emerald-600">{totalCollected.toLocaleString()} FCFA</span>}
+                horizontal
+              />
+            </Stack>
+          </CardContent>
+        </Card>
+      </Grid>
 
       {/* Progress Metrics */}
-      <div className="border border-gray-100 rounded-lg p-5">
-        <h3 className="text-sm font-medium text-gray-900 mb-5">Indicateurs de performance</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <ProgressBar label="Objectif d'inscription" value={totalStudents} max={100} color="blue" />
-          <ProgressBar label="Taux de retention" value={activeStudents} max={totalStudents || 1} color="green" />
-          <ProgressBar label="Recouvrement financier" value={totalCollected} max={totalExpected || 1} color="purple" />
-          <ProgressBar label="Conversion admissions" value={acceptedCandidates} max={candidates.length || 1} color="orange" />
-        </div>
-      </div>
+      <Card bordered className="p-5">
+        <CardHeader>
+          <CardTitle className="text-sm">Indicateurs de performance</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ContentGrid columns={2}>
+            <ProgressBar
+              value={totalStudents}
+              max={100}
+              color="primary"
+              showLabel
+              label="Objectif d'inscription"
+            />
+            <ProgressBar
+              value={activeStudents}
+              max={totalStudents || 1}
+              color="success"
+              showLabel
+              label="Taux de retention"
+            />
+            <ProgressBar
+              value={totalCollected}
+              max={totalExpected || 1}
+              color="info"
+              showLabel
+              label="Recouvrement financier"
+            />
+            <ProgressBar
+              value={acceptedCandidates}
+              max={candidates.length || 1}
+              color="warning"
+              showLabel
+              label="Conversion admissions"
+            />
+          </ContentGrid>
+        </CardContent>
+      </Card>
 
       {/* Report Templates */}
-      <div>
-        <h3 className="text-sm font-medium text-gray-900 mb-3">Rapports disponibles</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6">
+      <Stack gap={3}>
+        <Title>Rapports disponibles</Title>
+        <Grid columns={3} gap={6}>
           <ReportCard
             title="Rapport d'assiduite"
             description="Statistiques detaillees sur la presence des etudiants par promotion et par periode."
@@ -416,32 +456,32 @@ export default function Reports() {
             icon={FileText}
             onGenerate={() => exportStudentsToExcel(students)}
           />
-        </div>
-      </div>
+        </Grid>
+      </Stack>
 
       {/* Alert Summary */}
-      <div className="border border-gray-100 rounded-lg p-5">
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="text-amber-500 mt-0.5" size={14} strokeWidth={1.5} />
-          <div>
-            <h4 className="text-sm font-medium text-gray-900 mb-2">Points d'attention</h4>
-            <ul className="space-y-1.5 text-xs text-gray-600">
-              <li className="flex items-center gap-2">
-                <span className="w-1 h-1 bg-amber-400 rounded-full"></span>
-                {warningStudents} etudiant(s) en situation d'alerte academique
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="w-1 h-1 bg-amber-400 rounded-full"></span>
-                {Math.round(totalExpected - totalCollected).toLocaleString()} FCFA de paiements en attente
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="w-1 h-1 bg-amber-400 rounded-full"></span>
-                {candidates.filter(c => c.status === 'lead').length} candidat(s) a contacter
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
+      <Card bordered className="p-5">
+        <Alert
+          variant="warning"
+          title="Points d'attention"
+          icon={AlertTriangle}
+        >
+          <Stack gap={1} className="mt-2">
+            <Inline gap={2} className="text-xs text-gray-600">
+              <Flex className="w-1 h-1 bg-amber-400 rounded-full" />
+              {warningStudents} etudiant(s) en situation d'alerte academique
+            </Inline>
+            <Inline gap={2} className="text-xs text-gray-600">
+              <Flex className="w-1 h-1 bg-amber-400 rounded-full" />
+              {Math.round(totalExpected - totalCollected).toLocaleString()} FCFA de paiements en attente
+            </Inline>
+            <Inline gap={2} className="text-xs text-gray-600">
+              <Flex className="w-1 h-1 bg-amber-400 rounded-full" />
+              {candidates.filter(c => c.status === 'lead').length} candidat(s) a contacter
+            </Inline>
+          </Stack>
+        </Alert>
+      </Card>
+    </Page>
   );
 }

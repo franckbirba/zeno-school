@@ -19,7 +19,51 @@ import { ADMISSION_STATUS, isSuccessStatus, isActiveStatus } from '../constants/
 import { PROGRAMS, SOURCES } from '../constants/admissionsConstants';
 import { useTranslation } from '../i18n';
 import { apiUrl } from '../config/api';
-import { LoadingSpinner } from '../components/ui';
+import {
+  LoadingSpinner,
+  Page,
+  PageHeader,
+  PageSection,
+  StatsGrid,
+  StatCard,
+  FilterBar,
+  FilterSelect,
+  Kanban,
+  KanbanColumn,
+  KanbanCard,
+  KanbanCardHeader,
+  KanbanCardBody,
+  KanbanCardFooter,
+  KanbanCardMeta,
+  Modal,
+  Stack,
+  Flex,
+  Inline,
+  Center,
+  ContentGrid,
+  LabelValue,
+  ActionBar,
+  Button,
+  IconButton,
+  Badge,
+  Avatar,
+  Tabs,
+  Tab,
+  TabPanel,
+  EmptyState,
+  Divider,
+  Grid,
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong,
+  Label,
+  Card,
+  CardHeader,
+  CardContent,
+  CardFooter,
+} from '../components/ui';
 import {
   Users,
   Plus,
@@ -189,96 +233,64 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col shadow-sm">
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary-500 flex items-center justify-center text-white text-sm font-medium">
-                {candidate.firstName?.[0]}{candidate.lastName?.[0]}
-              </div>
-              <div>
-                <h2 className="text-base font-medium text-gray-900">
-                  {candidate.firstName} {candidate.lastName}
-                </h2>
-                <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-${stage.color?.replace('bg-', '')}/10 ${stage.textColor} mt-1`}>
-                  <div className={`w-1.5 h-1.5 rounded-full ${stage.color}`}></div>
-                  {stage.label}
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => setIsEditing(!isEditing)}
-                className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
-              >
-                <Edit size={14} strokeWidth={1.5} className="text-gray-500" />
-              </button>
-              <button
-                onClick={() => { onDelete(candidate.id); onClose(); }}
-                className="p-2 hover:bg-red-50 rounded-lg transition-colors"
-              >
-                <Trash2 size={14} strokeWidth={1.5} className="text-red-500" />
-              </button>
-              <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                <X size={14} strokeWidth={1.5} className="text-gray-500" />
-              </button>
-            </div>
-          </div>
-        </div>
-
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      size="xl"
+      title={
+        <Flex gap={3} align="center">
+          <Avatar firstName={candidate.firstName} lastName={candidate.lastName} size="md" shape="square" />
+          <Stack gap={1}>
+            <span>{candidate.firstName} {candidate.lastName}</span>
+            <Badge variant={stage.color?.includes('emerald') ? 'success' : stage.color?.includes('red') ? 'error' : 'info'} dot>
+              {stage.label}
+            </Badge>
+          </Stack>
+        </Flex>
+      }
+      subtitle={
+        <Inline gap={2}>
+          <IconButton icon={Edit} variant="ghost" size="sm" onClick={() => setIsEditing(!isEditing)} />
+          <IconButton icon={Trash2} variant="danger-ghost" size="sm" onClick={() => { onDelete(candidate.id); onClose(); }} />
+        </Inline>
+      }
+    >
+      <Stack gap={4}>
         {/* Tabs */}
-        <div className="px-5 py-3 border-b border-gray-100">
-          <div className="flex gap-1">
-            {tabs.map(tab => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded transition-all text-sm ${
-                    activeTab === tab.id
-                      ? 'text-primary-600 bg-primary-50'
-                      : 'text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  <Icon size={14} strokeWidth={1.5} />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <Tabs value={activeTab} onChange={setActiveTab}>
+          {tabs.map(tab => (
+            <Tab key={tab.id} value={tab.id} icon={tab.icon}>
+              {tab.label}
+            </Tab>
+          ))}
+        </Tabs>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-5">
-          {activeTab === 'info' && (
-            <InfoTab
-              candidate={editedCandidate}
-              isEditing={isEditing}
-              onChange={setEditedCandidate}
-              onSave={handleSave}
-              onCancel={() => { setIsEditing(false); setEditedCandidate(candidate); }}
-              onSendWhatsApp={onSendWhatsApp}
-              programs={programs}
-            />
-          )}
-          {activeTab === 'tests' && (
-            <TestsTab candidate={currentCandidate} />
-          )}
-          {activeTab === 'interviews' && (
-            <InterviewsTab candidate={currentCandidate} onSchedule={onScheduleInterview} onRefresh={refreshCandidate} />
-          )}
-          {activeTab === 'contracts' && (
-            <ContractsTab candidate={candidate} onSend={onSendContract} />
-          )}
-          {activeTab === 'interactions' && (
-            <InteractionsTab candidate={candidate} />
-          )}
-        </div>
-      </div>
-    </div>
+        {/* Tab Panels */}
+        <TabPanel value="info" activeValue={activeTab}>
+          <InfoTab
+            candidate={editedCandidate}
+            isEditing={isEditing}
+            onChange={setEditedCandidate}
+            onSave={handleSave}
+            onCancel={() => { setIsEditing(false); setEditedCandidate(candidate); }}
+            onSendWhatsApp={onSendWhatsApp}
+            programs={programs}
+          />
+        </TabPanel>
+        <TabPanel value="tests" activeValue={activeTab}>
+          <TestsTab candidate={currentCandidate} />
+        </TabPanel>
+        <TabPanel value="interviews" activeValue={activeTab}>
+          <InterviewsTab candidate={currentCandidate} onSchedule={onScheduleInterview} onRefresh={refreshCandidate} />
+        </TabPanel>
+        <TabPanel value="contracts" activeValue={activeTab}>
+          <ContractsTab candidate={candidate} onSend={onSendContract} />
+        </TabPanel>
+        <TabPanel value="interactions" activeValue={activeTab}>
+          <InteractionsTab candidate={candidate} />
+        </TabPanel>
+      </Stack>
+    </Modal>
   );
 }
 
@@ -288,48 +300,48 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
 
   if (isEditing) {
     return (
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Prenom</label>
+      <Stack gap={4}>
+        <Grid columns={2} gap={4}>
+          <Stack gap={1}>
+            <Label className="block">Prenom</Label>
             <input
               type="text"
               value={candidate.firstName}
               onChange={(e) => onChange({ ...candidate, firstName: e.target.value })}
               className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
             />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Nom</label>
+          </Stack>
+          <Stack gap={1}>
+            <Label className="block">Nom</Label>
             <input
               type="text"
               value={candidate.lastName}
               onChange={(e) => onChange({ ...candidate, lastName: e.target.value })}
               className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
             />
-          </div>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
+          </Stack>
+        </Grid>
+        <Stack gap={1}>
+          <Label className="block">Email</Label>
           <input
             type="email"
             value={candidate.email}
             onChange={(e) => onChange({ ...candidate, email: e.target.value })}
             className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Telephone</label>
+        </Stack>
+        <Stack gap={1}>
+          <Label className="block">Telephone</Label>
           <input
             type="tel"
             value={candidate.phone}
             onChange={(e) => onChange({ ...candidate, phone: e.target.value })}
             className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
           />
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Programme</label>
+        </Stack>
+        <Grid columns={2} gap={4}>
+          <Stack gap={1}>
+            <Label className="block">Programme</Label>
             <select
               value={candidate.program}
               onChange={(e) => onChange({ ...candidate, program: e.target.value })}
@@ -339,9 +351,9 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
                 <option key={p.id} value={p.id}>{p.label}</option>
               ))}
             </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Source</label>
+          </Stack>
+          <Stack gap={1}>
+            <Label className="block">Source</Label>
             <select
               value={candidate.source}
               onChange={(e) => onChange({ ...candidate, source: e.target.value })}
@@ -351,15 +363,14 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
                 <option key={s.id} value={s.id}>{s.label}</option>
               ))}
             </select>
-          </div>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Statut</label>
+          </Stack>
+        </Grid>
+        <Stack gap={1}>
+          <Label className="block">Statut</Label>
           <select
             value={candidate.stage || candidate.status}
             onChange={(e) => {
               const updatedCandidate = { ...candidate };
-              // Update both fields to maintain compatibility
               if (candidate._id) {
                 updatedCandidate.stage = e.target.value;
               } else {
@@ -373,9 +384,9 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
               <option key={s.id} value={s.id}>{s.label}</option>
             ))}
           </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Notes</label>
+        </Stack>
+        <Stack gap={1}>
+          <Label className="block">Notes</Label>
           <textarea
             value={
               Array.isArray(candidate.notes)
@@ -386,104 +397,94 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
             rows={3}
             className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
           />
-        </div>
-        <div className="flex gap-3 pt-2">
-          <button
-            onClick={onSave}
-            className="flex-1 bg-primary-500 text-white py-2.5 rounded-xl hover:bg-primary-600 transition-colors font-medium"
-          >
-            Enregistrer
-          </button>
-          <button
-            onClick={onCancel}
-            className="px-6 py-2.5 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors font-medium text-gray-700"
-          >
-            Annuler
-          </button>
-        </div>
-      </div>
+        </Stack>
+        <ActionBar align="left">
+          <Button variant="primary-solid" onClick={onSave}>Enregistrer</Button>
+          <Button variant="secondary" onClick={onCancel}>Annuler</Button>
+        </ActionBar>
+      </Stack>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="py-4 border-b border-gray-100 space-y-3">
-          <div>
-            <label className="text-xs text-gray-500">Contact</label>
-            <div className="mt-1.5 space-y-1.5">
-              <a href={`mailto:${candidate.email}`} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary-600 transition-colors">
-                <Mail size={14} strokeWidth={1.5} />
-                <span>{candidate.email}</span>
-              </a>
-              <a href={`tel:${candidate.phone}`} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary-600 transition-colors">
-                <Phone size={14} strokeWidth={1.5} />
-                <span>{candidate.phone}</span>
-              </a>
-              {candidate.phone && onSendWhatsApp && (
-                <button
-                  onClick={() => onSendWhatsApp(candidate)}
-                  className="flex items-center gap-2 text-sm text-gray-700 hover:text-emerald-600 transition-colors"
-                >
-                  <MessageCircle size={14} strokeWidth={1.5} />
-                  <span>WhatsApp</span>
-                </button>
-              )}
-            </div>
-          </div>
-          <div>
-            <label className="text-xs text-gray-500">Programme souhaite</label>
-            <p className="mt-0.5 text-sm text-gray-900">
-              {programs.find(p => p.id === candidate.program)?.label || candidate.program || 'Non specifie'}
-            </p>
-          </div>
-        </div>
-        <div className="py-4 border-b border-gray-100 space-y-3">
-          <div>
-            <label className="text-xs text-gray-500">Source</label>
-            <p className="mt-0.5 text-sm text-gray-900">
-              {SOURCES.find(s => s.id === candidate.source)?.label}
-            </p>
-          </div>
-          <div>
-            <label className="text-xs text-gray-500">Date de candidature</label>
-            <p className="mt-0.5 text-sm text-gray-900">
-              {new Date(candidate.appliedAt || candidate.createdAt).toLocaleDateString('fr-FR', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-              })}
-            </p>
-          </div>
+    <Stack gap={4}>
+      <ContentGrid columns={2}>
+        <Stack gap={3}>
+          <LabelValue
+            label="Contact"
+            value={
+              <Stack gap={1}>
+                <Inline gap={2}>
+                  <Mail size={14} strokeWidth={1.5} />
+                  <a href={`mailto:${candidate.email}`} className="text-sm text-gray-700 hover:text-primary-600 transition-colors">
+                    {candidate.email}
+                  </a>
+                </Inline>
+                <Inline gap={2}>
+                  <Phone size={14} strokeWidth={1.5} />
+                  <a href={`tel:${candidate.phone}`} className="text-sm text-gray-700 hover:text-primary-600 transition-colors">
+                    {candidate.phone}
+                  </a>
+                </Inline>
+                {candidate.phone && onSendWhatsApp && (
+                  <Button variant="ghost" size="sm" icon={MessageCircle} onClick={() => onSendWhatsApp(candidate)}>
+                    WhatsApp
+                  </Button>
+                )}
+              </Stack>
+            }
+          />
+          <LabelValue
+            label="Programme souhaite"
+            value={programs.find(p => p.id === candidate.program)?.label || candidate.program || 'Non specifie'}
+          />
+        </Stack>
+        <Stack gap={3}>
+          <LabelValue
+            label="Source"
+            value={SOURCES.find(s => s.id === candidate.source)?.label}
+          />
+          <LabelValue
+            label="Date de candidature"
+            value={new Date(candidate.appliedAt || candidate.createdAt).toLocaleDateString('fr-FR', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric'
+            })}
+          />
           {candidate.testScore && (
-            <div>
-              <label className="text-xs text-gray-500">Score du test</label>
-              <p className="mt-0.5 text-sm font-medium text-primary-600">{candidate.testScore}%</p>
-            </div>
+            <LabelValue
+              label="Score du test"
+              value={<span className="font-medium text-primary-600">{candidate.testScore}%</span>}
+            />
           )}
-        </div>
-      </div>
+        </Stack>
+      </ContentGrid>
 
       {candidate.notes && (
-        <div>
-          <label className="text-xs text-gray-500">Notes</label>
-          <div className="mt-1.5 space-y-2">
-            {Array.isArray(candidate.notes) ? (
-              candidate.notes.map((note, idx) => (
-                <div key={note._id || idx} className="py-3 border-b border-gray-100">
-                  <p className="text-sm text-gray-700">{note.content}</p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    {note.author} - {new Date(note.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
-              ))
-            ) : (
-              <p className="text-sm text-gray-700 py-3 border-b border-gray-100">{candidate.notes}</p>
-            )}
-          </div>
-        </div>
+        <Stack gap={2}>
+          <LabelValue
+            label="Notes"
+            value={
+              Array.isArray(candidate.notes) ? (
+                <Stack gap={2}>
+                  {candidate.notes.map((note, idx) => (
+                    <Stack key={note._id || idx} gap={1} className="py-2 border-b border-gray-100">
+                      <Text variant="body">{note.content}</Text>
+                      <Caption>
+                        {note.author} - {new Date(note.createdAt).toLocaleDateString()}
+                      </Caption>
+                    </Stack>
+                  ))}
+                </Stack>
+              ) : (
+                <Text variant="body">{candidate.notes}</Text>
+              )
+            }
+          />
+        </Stack>
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -545,216 +546,205 @@ function TestsTab({ candidate, onInviteToInterview }) {
   };
 
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {loadingTests ? (
-        <div className="text-center py-8 text-gray-500">
-          <LoadingSpinner className="mx-auto mb-3" />
-          <p>Chargement des résultats...</p>
-        </div>
+        <Stack gap={3} className="text-center py-8 text-gray-500">
+          <LoadingSpinner className="mx-auto" />
+          <Text variant="body" muted>Chargement des résultats...</Text>
+        </Stack>
       ) : testResults.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">
-          <Code size={24} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
-          <p className="text-sm">Aucun test passe</p>
-        </div>
+        <Stack gap={2} className="text-center py-8 text-gray-500">
+          <Code size={24} strokeWidth={1.5} className="mx-auto text-gray-300" />
+          <Small>Aucun test passe</Small>
+        </Stack>
       ) : (
-        <div className="space-y-2">
+        <Stack gap={2}>
           {testResults.map((result) => (
-            <div key={result._id} className="py-4 border-b border-gray-100 hover:bg-gray-50 transition-colors">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-semibold">
+            <Card key={result._id} hover className="py-4 border-b border-gray-100">
+              <Flex align="start" justify="between">
+                <Stack gap={3} className="flex-1">
+                  <Inline gap={3}>
+                    <Badge variant="primary">
                       {result.quiz?.name || 'Test'}
-                    </span>
-                    <span className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
-                      result.passed ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-600'
-                    }`}>
+                    </Badge>
+                    <Badge variant={result.passed ? 'success' : 'error'}>
                       {result.passed ? 'Reussi' : 'Echoue'}
-                    </span>
+                    </Badge>
                     {result.flagged && (
-                      <span className="px-3 py-1.5 bg-amber-500/10 text-amber-600 rounded-xl text-xs font-semibold">
+                      <Badge variant="warning">
                         Signale
-                      </span>
+                      </Badge>
                     )}
-                  </div>
+                  </Inline>
 
-                  <div className="grid grid-cols-4 gap-4 mb-3">
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">Score</p>
-                      <p className={`text-2xl font-bold ${getScoreColor(result.score).split(' ')[0]}`}>
+                  <Grid columns={4} gap={4}>
+                    <Stack gap={1}>
+                      <Small muted>Score</Small>
+                      <Text variant="stat" className={getScoreColor(result.score).split(' ')[0]}>
                         {result.score}%
-                      </p>
-                      <p className="text-xs text-gray-400">Note: {getGradeLetter(result.score)}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">Bonnes réponses</p>
-                      <p className="text-lg font-semibold text-gray-900">
+                      </Text>
+                      <Caption>Note: {getGradeLetter(result.score)}</Caption>
+                    </Stack>
+                    <Stack gap={1}>
+                      <Small muted>Bonnes reponses</Small>
+                      <Strong className="text-lg">
                         {result.correctAnswers || 0}/{result.totalQuestions || 0}
-                      </p>
+                      </Strong>
                       {result.totalQuestions === 0 && (
-                        <p className="text-xs text-orange-600">Aucune réponse</p>
+                        <Small className="text-orange-600">Aucune reponse</Small>
                       )}
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">Temps passé</p>
-                      <p className="text-lg font-semibold text-gray-900">
+                    </Stack>
+                    <Stack gap={1}>
+                      <Small muted>Temps passe</Small>
+                      <Strong className="text-lg">
                         {Math.floor(result.timeSpent / 60)}min {result.timeSpent % 60}s
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">Date</p>
-                      <p className="text-sm font-medium text-gray-900">
+                      </Strong>
+                    </Stack>
+                    <Stack gap={1}>
+                      <Small muted>Date</Small>
+                      <Text variant="value">
                         {new Date(result.completedAt).toLocaleDateString('fr-FR', {
                           day: '2-digit',
                           month: 'short',
                           year: 'numeric'
                         })}
-                      </p>
-                      <p className="text-xs text-gray-400">
+                      </Text>
+                      <Caption>
                         {new Date(result.completedAt).toLocaleTimeString('fr-FR', {
                           hour: '2-digit',
                           minute: '2-digit'
                         })}
-                      </p>
-                    </div>
-                  </div>
+                      </Caption>
+                    </Stack>
+                  </Grid>
 
                   {result.categoryBreakdown && result.categoryBreakdown.length > 0 && (
-                    <div className="mb-3">
-                      <p className="text-xs text-gray-500 mb-2">Performance par catégorie</p>
-                      <div className="flex flex-wrap gap-2">
+                    <Stack gap={2}>
+                      <Small muted>Performance par categorie</Small>
+                      <Inline gap={2} wrap>
                         {result.categoryBreakdown.map((cat) => (
-                          <div key={cat.category} className="bg-gray-50 px-3 py-1.5 rounded-lg">
-                            <p className="text-xs font-medium text-gray-700">{cat.category}</p>
-                            <p className="text-sm font-semibold text-gray-900">
+                          <Card key={cat.category} className="bg-gray-50 px-3 py-1.5 rounded-lg">
+                            <Small className="font-medium">{cat.category}</Small>
+                            <Strong className="text-sm block">
                               {cat.correct}/{cat.total} ({cat.percentage}%)
-                            </p>
-                          </div>
+                            </Strong>
+                          </Card>
                         ))}
-                      </div>
-                    </div>
+                      </Inline>
+                    </Stack>
                   )}
 
                   {result.suspiciousActivityCount > 0 && (
-                    <div className="flex items-center gap-2 text-xs text-orange-700 bg-orange-50 px-3 py-2 rounded">
+                    <Inline gap={2} className="text-xs text-orange-700 bg-orange-50 px-3 py-2 rounded">
                       <AlertCircle size={14} />
-                      <span>{result.suspiciousActivityCount} activité(s) suspecte(s) détectée(s)</span>
-                    </div>
+                      <Text variant="small" className="text-orange-700">{result.suspiciousActivityCount} activité(s) suspecte(s) détectée(s)</Text>
+                    </Inline>
                   )}
-                </div>
+                </Stack>
 
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={Eye}
                   onClick={() => handleViewDetails(result)}
-                  className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
                 >
-                  <Eye size={14} strokeWidth={1.5} />
                   Voir details
-                </button>
-              </div>
-            </div>
+                </Button>
+              </Flex>
+            </Card>
           ))}
-        </div>
+        </Stack>
       )}
 
       {/* Modal details du test */}
       {selectedResult && detailedResult && (
-        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-gray-100 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-sm">
-            <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-medium text-gray-900">{detailedResult.quiz?.name}</h3>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  {candidate.firstName} {candidate.lastName} - {new Date(detailedResult.completedAt).toLocaleDateString('fr-FR')}
-                </p>
-              </div>
-              <button onClick={() => { setSelectedResult(null); setDetailedResult(null); }} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                <X size={14} strokeWidth={1.5} />
-              </button>
-            </div>
+        <Modal
+          isOpen={true}
+          onClose={() => { setSelectedResult(null); setDetailedResult(null); }}
+          size="xl"
+          title={detailedResult.quiz?.name}
+          subtitle={`${candidate.firstName} ${candidate.lastName} - ${new Date(detailedResult.completedAt).toLocaleDateString('fr-FR')}`}
+        >
+          <Stack gap={5}>
+            {/* Resume global */}
+            <Card className="py-4 border-b border-gray-100">
+              <Grid columns={4} gap={6}>
+                <Stack gap={2} className="text-center">
+                  <Text variant="body" muted>Score final</Text>
+                  <Text variant="stat" className={`text-4xl ${getScoreColor(detailedResult.score).split(' ')[0]}`}>
+                    {detailedResult.score}%
+                  </Text>
+                  <Text variant="body" muted>Note: {getGradeLetter(detailedResult.score)}</Text>
+                </Stack>
+                <Stack gap={2} className="text-center">
+                  <Text variant="body" muted>Reussite</Text>
+                  <Text variant="stat" className={detailedResult.passed ? 'text-emerald-600' : 'text-red-600'}>
+                    {detailedResult.passed ? 'Reussi' : 'Echoue'}
+                  </Text>
+                </Stack>
+                <Stack gap={2} className="text-center">
+                  <Text variant="body" muted>Bonnes reponses</Text>
+                  <Text variant="stat">
+                    {detailedResult.correctAnswers}/{detailedResult.totalQuestions}
+                  </Text>
+                </Stack>
+                <Stack gap={2} className="text-center">
+                  <Text variant="body" muted>Temps</Text>
+                  <Text variant="stat">
+                    {Math.floor(detailedResult.timeSpent / 60)}min
+                  </Text>
+                </Stack>
+              </Grid>
+            </Card>
 
-            <div className="p-5 space-y-5">
-              {/* Resume global */}
-              <div className="py-4 border-b border-gray-100">
-                <div className="grid grid-cols-4 gap-6">
-                  <div className="text-center">
-                    <p className="text-sm text-gray-600 mb-2">Score final</p>
-                    <p className={`text-4xl font-bold ${getScoreColor(detailedResult.score).split(' ')[0]}`}>
-                      {detailedResult.score}%
-                    </p>
-                    <p className="text-sm text-gray-500 mt-1">Note: {getGradeLetter(detailedResult.score)}</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-sm text-gray-600 mb-2">Reussite</p>
-                    <p className={`text-2xl font-bold ${detailedResult.passed ? 'text-emerald-600' : 'text-red-600'}`}>
-                      {detailedResult.passed ? 'Reussi' : 'Echoue'}
-                    </p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-sm text-gray-600 mb-2">Bonnes réponses</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {detailedResult.correctAnswers}/{detailedResult.totalQuestions}
-                    </p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-sm text-gray-600 mb-2">Temps</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {Math.floor(detailedResult.timeSpent / 60)}min
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Liste des questions et réponses */}
-              {detailedResult.answers && detailedResult.answers.length > 0 && (
-                <div>
-                  <h4 className="text-lg font-bold text-gray-900 mb-4">Réponses détaillées</h4>
-                  <div className="space-y-4">
-                    {detailedResult.answers.map((answer, index) => (
-                      <div key={index} className={`border rounded-lg p-4 ${
-                        answer.isCorrect ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'
-                      }`}>
-                        <div className="flex items-start justify-between mb-2">
-                          <h5 className="font-semibold text-gray-900">Question {index + 1}</h5>
-                          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                            answer.isCorrect ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'
-                          }`}>
-                            {answer.isCorrect ? '✓ Correct' : '✗ Incorrect'} ({answer.points} pts)
-                          </span>
-                        </div>
-                        {answer.question?.text && (
-                          <p className="text-sm text-gray-700 mb-3">{answer.question.text}</p>
-                        )}
-                        <div className="space-y-2">
-                          {answer.question?.choices?.map((choice) => {
-                            const isSelected = answer.selectedChoices?.includes(choice._id.toString());
-                            const isCorrect = choice.isCorrect;
-                            return (
-                              <div key={choice._id} className={`px-3 py-2 rounded-lg text-sm ${
-                                isSelected && isCorrect ? 'bg-green-100 border border-green-300' :
-                                isSelected && !isCorrect ? 'bg-red-100 border border-red-300' :
-                                !isSelected && isCorrect ? 'bg-blue-50 border border-blue-200' :
-                                'bg-white border border-gray-200'
-                              }`}>
-                                <span className="font-medium">
-                                  {isSelected && '→ '}
-                                  {isCorrect && !isSelected && '✓ '}
-                                  {choice.text}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+            {/* Liste des questions et réponses */}
+            {detailedResult.answers && detailedResult.answers.length > 0 && (
+              <Stack gap={4}>
+                <Heading level={3}>Reponses detaillees</Heading>
+                <Stack gap={4}>
+                  {detailedResult.answers.map((answer, index) => (
+                    <Card key={index} className={`border rounded-lg p-4 ${
+                      answer.isCorrect ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'
+                    }`}>
+                      <Flex justify="between" align="start" className="mb-2">
+                        <Strong>Question {index + 1}</Strong>
+                        <Badge variant={answer.isCorrect ? 'success' : 'error'}>
+                          {answer.isCorrect ? '✓ Correct' : '✗ Incorrect'} ({answer.points} pts)
+                        </Badge>
+                      </Flex>
+                      {answer.question?.text && (
+                        <Text variant="body" as="p" className="mb-3">{answer.question.text}</Text>
+                      )}
+                      <Stack gap={2}>
+                        {answer.question?.choices?.map((choice) => {
+                          const isSelected = answer.selectedChoices?.includes(choice._id.toString());
+                          const isCorrect = choice.isCorrect;
+                          return (
+                            <Card key={choice._id} className={`px-3 py-2 rounded-lg text-sm ${
+                              isSelected && isCorrect ? 'bg-green-100 border border-green-300' :
+                              isSelected && !isCorrect ? 'bg-red-100 border border-red-300' :
+                              !isSelected && isCorrect ? 'bg-blue-50 border border-blue-200' :
+                              'bg-white border border-gray-200'
+                            }`}>
+                              <Strong>
+                                {isSelected && '→ '}
+                                {isCorrect && !isSelected && '✓ '}
+                                {choice.text}
+                              </Strong>
+                            </Card>
+                          );
+                        })}
+                      </Stack>
+                    </Card>
+                  ))}
+                </Stack>
+              </Stack>
+            )}
+          </Stack>
+        </Modal>
       )}
 
-    </div>
+    </Stack>
   );
 }
 
@@ -804,24 +794,17 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
   const availableDates = getAvailableDates();
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl shadow-sm">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-medium text-gray-900">Planifier un entretien</h3>
-            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-          <p className="text-xs text-gray-500 mt-0.5">
-            {candidate.firstName} {candidate.lastName}
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div>
-            <label className="block text-xs text-gray-500 mb-2">Type d'entretien</label>
-            <div className="grid grid-cols-3 gap-2">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Planifier un entretien"
+      subtitle={`${candidate.firstName} ${candidate.lastName}`}
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
+          <Stack gap={2}>
+            <Small muted>Type d'entretien</Small>
+            <Grid columns={3} gap={2}>
               {[
                 { id: 'phone', label: 'Telephone', icon: Phone },
                 { id: 'video', label: 'Visioconference', icon: Video },
@@ -840,15 +823,15 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
                   }`}
                 >
                   <Icon size={14} strokeWidth={1.5} className={interviewType === type.id ? 'text-primary-600 mx-auto mb-1.5' : 'text-gray-500 mx-auto mb-1.5'} />
-                  <div className={`text-xs ${interviewType === type.id ? 'text-primary-600' : 'text-gray-600'}`}>{type.label}</div>
+                  <Text variant="small" className={interviewType === type.id ? 'text-primary-600' : 'text-gray-600'}>{type.label}</Text>
                 </button>
               )})}
-            </div>
-          </div>
+            </Grid>
+          </Stack>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">Date</label>
+          <Grid columns={2} gap={4}>
+            <Stack gap={1}>
+              <Small muted>Date</Small>
               <select
                 required
                 value={selectedDate}
@@ -862,10 +845,10 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
                   </option>
                 ))}
               </select>
-            </div>
+            </Stack>
 
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">Heure</label>
+            <Stack gap={1}>
+              <Small muted>Heure</Small>
               <select
                 required
                 value={selectedTime}
@@ -877,11 +860,11 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
                   <option key={time} value={time}>{time}</option>
                 ))}
               </select>
-            </div>
-          </div>
+            </Stack>
+          </Grid>
 
-          <div>
-            <label className="block text-xs text-gray-500 mb-1">Interviewer</label>
+          <Stack gap={1}>
+            <Small muted>Interviewer</Small>
             <input
               type="text"
               required
@@ -890,11 +873,11 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
               className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               placeholder="Nom de l'interviewer"
             />
-          </div>
+          </Stack>
 
           {interviewType === 'in_person' && (
-            <div>
-              <label className="block text-xs text-gray-500 mb-1">Lieu</label>
+            <Stack gap={1}>
+              <Small muted>Lieu</Small>
               <input
                 type="text"
                 value={location}
@@ -902,27 +885,20 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
                 className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
                 placeholder="Salle, bureau, adresse..."
               />
-            </div>
+            </Stack>
           )}
 
-          <div className="flex gap-3 pt-3">
-            <button
-              type="submit"
-              className="flex-1 bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition-colors text-sm font-medium"
-            >
+          <ActionBar className="pt-3">
+            <Button type="submit" variant="primary-solid" className="flex-1">
               Planifier l'entretien
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-600 hover:text-gray-700 px-4"
-            >
+            </Button>
+            <Button type="button" variant="ghost" onClick={onClose}>
               Annuler
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+            </Button>
+          </ActionBar>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
@@ -1055,153 +1031,154 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
   };
 
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {/* Toast Notification */}
       {notification && (
-        <div className={`fixed top-20 right-6 z-50 animate-slide-in-right ${
+        <Card className={`fixed top-20 right-6 z-50 animate-slide-in-right ${
           notification.type === 'success'
             ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
             : 'bg-red-50 border-red-200 text-red-800'
-        } border rounded-md shadow-lg p-4 flex items-start gap-3 max-w-md`}>
-          <div className="flex-shrink-0 mt-0.5">
-            {notification.type === 'success' ? (
-              <CheckCircle className="w-5 h-5 text-emerald-600" />
-            ) : (
-              <XCircle className="w-5 h-5 text-red-600" />
-            )}
-          </div>
-          <div className="flex-1">
-            <p className="font-medium text-sm">{notification.message}</p>
-          </div>
-          <button
-            onClick={() => setNotification(null)}
-            className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        } border rounded-md shadow-lg p-4 max-w-md`}>
+          <Flex gap={3} align="start">
+            <div className="flex-shrink-0 mt-0.5">
+              {notification.type === 'success' ? (
+                <CheckCircle className="w-5 h-5 text-emerald-600" />
+              ) : (
+                <XCircle className="w-5 h-5 text-red-600" />
+              )}
+            </div>
+            <Text variant="value" className="flex-1">{notification.message}</Text>
+            <IconButton
+              icon={X}
+              variant="ghost"
+              size="sm"
+              onClick={() => setNotification(null)}
+            />
+          </Flex>
+        </Card>
       )}
 
       {/* Créneaux d'entretien réservés */}
       {loadingSlots ? (
-        <div className="text-center py-8">
+        <Stack gap={2} className="text-center py-8">
           <LoadingSpinner className="mx-auto" />
-          <p className="text-gray-500 mt-2">Chargement...</p>
-        </div>
+          <Text variant="body" muted>Chargement...</Text>
+        </Stack>
       ) : interviewSlots.length > 0 ? (
-        <div className="space-y-4">
+        <Stack gap={4}>
           {interviewSlots.map(slot => {
             console.log('📝 Slot:', slot._id, 'has interviewNotes:', slot.interviewNotes);
             return (
-            <div key={slot._id} className="bg-white rounded-lg p-4 border border-gray-200">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h4 className="font-semibold text-gray-900">{slot.title}</h4>
-                  <p className="text-sm text-gray-600">
-                    {new Date(slot.date).toLocaleDateString('fr-FR')} à {slot.startTime} - {slot.endTime}
-                  </p>
-                  <p className="text-xs text-gray-500">{slot.location}</p>
-                </div>
-                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                  slot.status === 'booked' ? 'bg-blue-100 text-blue-700' :
-                  slot.status === 'completed' ? 'bg-green-100 text-green-700' :
-                  'bg-gray-100 text-gray-700'
-                }`}>
+            <Card key={slot._id} bordered className="bg-white rounded-lg p-4">
+              <Flex justify="between" align="center" className="mb-3">
+                <Stack gap={1}>
+                  <Strong>{slot.title}</Strong>
+                  <Text variant="body" muted as="p">
+                    {new Date(slot.date).toLocaleDateString('fr-FR')} a {slot.startTime} - {slot.endTime}
+                  </Text>
+                  <Small muted>{slot.location}</Small>
+                </Stack>
+                <Badge variant={
+                  slot.status === 'booked' ? 'info' :
+                  slot.status === 'completed' ? 'success' :
+                  'default'
+                }>
                   {slot.status === 'booked' ? 'Planifié' :
                    slot.status === 'completed' ? 'Effectué' : slot.status}
-                </span>
-              </div>
+                </Badge>
+              </Flex>
 
               {/* Formulaire de saisie des notes */}
               {editingNotes === slot._id ? (
-                <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-                  <h5 className="font-semibold text-gray-900">Saisie des notes d'entretien</h5>
+                <Card className="bg-gray-50 rounded-lg p-4">
+                  <Stack gap={3}>
+                    <Strong>Saisie des notes d'entretien</Strong>
 
-                  {/* Motivation / 7 */}
-                  <div className="border-l-4 border-indigo-500 pl-3">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Motivation <span className="text-indigo-600 font-semibold">/7</span></label>
-                    <div className="flex gap-2 mb-2">
-                      <input
-                        type="number"
-                        min="0"
-                        max="7"
-                        step="0.5"
-                        value={notesForm.motivation.score}
-                        onChange={(e) => setNotesForm({...notesForm, motivation: {...notesForm.motivation, score: e.target.value}})}
-                        className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
-                        placeholder="0"
+                    {/* Motivation / 7 */}
+                    <Stack gap={2} className="border-l-4 border-indigo-500 pl-3">
+                      <Label>Motivation <Strong className="text-indigo-600">/7</Strong></Label>
+                      <Inline gap={2}>
+                        <input
+                          type="number"
+                          min="0"
+                          max="7"
+                          step="0.5"
+                          value={notesForm.motivation.score}
+                          onChange={(e) => setNotesForm({...notesForm, motivation: {...notesForm.motivation, score: e.target.value}})}
+                          className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                          placeholder="0"
+                        />
+                        <Text variant="small" muted className="flex items-center">/ 7</Text>
+                      </Inline>
+                      <textarea
+                        value={notesForm.motivation.comments}
+                        onChange={(e) => setNotesForm({...notesForm, motivation: {...notesForm.motivation, comments: e.target.value}})}
+                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                        rows={2}
+                        placeholder="Commentaires sur la motivation du candidat..."
                       />
-                      <span className="flex items-center text-gray-500 text-sm">/ 7</span>
-                    </div>
-                    <textarea
-                      value={notesForm.motivation.comments}
-                      onChange={(e) => setNotesForm({...notesForm, motivation: {...notesForm.motivation, comments: e.target.value}})}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
-                      rows={2}
-                      placeholder="Commentaires sur la motivation du candidat..."
-                    />
-                  </div>
+                    </Stack>
 
-                  {/* Présentation / 3 */}
-                  <div className="border-l-4 border-emerald-500 pl-3">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Présentation <span className="text-emerald-600 font-semibold">/3</span></label>
-                    <div className="flex gap-2 mb-2">
-                      <input
-                        type="number"
-                        min="0"
-                        max="3"
-                        step="0.5"
-                        value={notesForm.presentation.score}
-                        onChange={(e) => setNotesForm({...notesForm, presentation: {...notesForm.presentation, score: e.target.value}})}
-                        className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
-                        placeholder="0"
+                    {/* Presentation / 3 */}
+                    <Stack gap={2} className="border-l-4 border-emerald-500 pl-3">
+                      <Label>Presentation <Strong className="text-emerald-600">/3</Strong></Label>
+                      <Inline gap={2}>
+                        <input
+                          type="number"
+                          min="0"
+                          max="3"
+                          step="0.5"
+                          value={notesForm.presentation.score}
+                          onChange={(e) => setNotesForm({...notesForm, presentation: {...notesForm.presentation, score: e.target.value}})}
+                          className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                          placeholder="0"
+                        />
+                        <Text variant="small" muted className="flex items-center">/ 3</Text>
+                      </Inline>
+                      <textarea
+                        value={notesForm.presentation.comments}
+                        onChange={(e) => setNotesForm({...notesForm, presentation: {...notesForm.presentation, comments: e.target.value}})}
+                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                        rows={2}
+                        placeholder="Commentaires sur la présentation..."
                       />
-                      <span className="flex items-center text-gray-500 text-sm">/ 3</span>
-                    </div>
-                    <textarea
-                      value={notesForm.presentation.comments}
-                      onChange={(e) => setNotesForm({...notesForm, presentation: {...notesForm.presentation, comments: e.target.value}})}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
-                      rows={2}
-                      placeholder="Commentaires sur la présentation..."
-                    />
-                  </div>
+                    </Stack>
 
-                  {/* Soft Skills / 10 */}
-                  <div className="border-l-4 border-violet-500 pl-3">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Soft Skills <span className="text-violet-600 font-semibold">/10</span></label>
-                    <div className="flex gap-2 mb-2">
-                      <input
-                        type="number"
-                        min="0"
-                        max="10"
-                        step="0.5"
-                        value={notesForm.softSkills.score}
-                        onChange={(e) => setNotesForm({...notesForm, softSkills: {...notesForm.softSkills, score: e.target.value}})}
-                        className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500"
-                        placeholder="0"
+                    {/* Soft Skills / 10 */}
+                    <Stack gap={2} className="border-l-4 border-violet-500 pl-3">
+                      <Label>Soft Skills <Strong className="text-violet-600">/10</Strong></Label>
+                      <Inline gap={2}>
+                        <input
+                          type="number"
+                          min="0"
+                          max="10"
+                          step="0.5"
+                          value={notesForm.softSkills.score}
+                          onChange={(e) => setNotesForm({...notesForm, softSkills: {...notesForm.softSkills, score: e.target.value}})}
+                          className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500"
+                          placeholder="0"
+                        />
+                        <Text variant="small" muted className="flex items-center">/ 10</Text>
+                      </Inline>
+                      <textarea
+                        value={notesForm.softSkills.comments}
+                        onChange={(e) => setNotesForm({...notesForm, softSkills: {...notesForm.softSkills, comments: e.target.value}})}
+                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500"
+                        rows={2}
+                        placeholder="Communication, esprit d'équipe, adaptabilité..."
                       />
-                      <span className="flex items-center text-gray-500 text-sm">/ 10</span>
-                    </div>
-                    <textarea
-                      value={notesForm.softSkills.comments}
-                      onChange={(e) => setNotesForm({...notesForm, softSkills: {...notesForm.softSkills, comments: e.target.value}})}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500"
-                      rows={2}
-                      placeholder="Communication, esprit d'équipe, adaptabilité..."
-                    />
-                  </div>
+                    </Stack>
 
-                  {/* Score total */}
-                  <div className="bg-white rounded-lg p-3 border border-gray-300">
-                    <p className="text-sm font-medium text-gray-600">Score total</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {(parseFloat(notesForm.motivation.score || 0) + parseFloat(notesForm.presentation.score || 0) + parseFloat(notesForm.softSkills.score || 0)).toFixed(1)} <span className="text-lg text-gray-500">/ 20</span>
-                    </p>
-                  </div>
+                    {/* Score total */}
+                    <Card bordered className="bg-white rounded-lg p-3">
+                      <Text variant="value" muted>Score total</Text>
+                      <Text variant="stat">
+                        {(parseFloat(notesForm.motivation.score || 0) + parseFloat(notesForm.presentation.score || 0) + parseFloat(notesForm.softSkills.score || 0)).toFixed(1)} <Text variant="body" muted as="span" className="text-lg">/ 20</Text>
+                      </Text>
+                    </Card>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Décision</label>
+                    <Stack gap={1}>
+                      <Label>Decision</Label>
                     <select
                       value={notesForm.decision}
                       onChange={(e) => setNotesForm({...notesForm, decision: e.target.value})}
@@ -1212,172 +1189,179 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
                       <option value="rejected">Refusé</option>
                       <option value="pending">En attente</option>
                     </select>
-                  </div>
+                    </Stack>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Commentaires</label>
-                    <textarea
-                      value={notesForm.comments}
-                      onChange={(e) => setNotesForm({...notesForm, comments: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
-                      rows={3}
-                      placeholder="Remarques supplémentaires..."
-                    />
-                  </div>
+                    <Stack gap={1}>
+                      <Label>Commentaires</Label>
+                      <textarea
+                        value={notesForm.comments}
+                        onChange={(e) => setNotesForm({...notesForm, comments: e.target.value})}
+                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+                        rows={3}
+                        placeholder="Remarques supplémentaires..."
+                      />
+                    </Stack>
 
-                  <div className="flex gap-2 pt-2">
-                    <button
-                      onClick={() => handleSaveNotes(slot._id)}
-                      className="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
-                    >
-                      Enregistrer
-                    </button>
-                    <button
-                      onClick={() => setEditingNotes(null)}
-                      className="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-                    >
-                      Annuler
-                    </button>
-                  </div>
-                </div>
+                    <ActionBar className="pt-2">
+                      <Button
+                        variant="primary-solid"
+                        onClick={() => handleSaveNotes(slot._id)}
+                        className="flex-1"
+                      >
+                        Enregistrer
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        onClick={() => setEditingNotes(null)}
+                      >
+                        Annuler
+                      </Button>
+                    </ActionBar>
+                  </Stack>
+                </Card>
               ) : slot.interviewNotes ? (
-                <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h5 className="font-semibold text-gray-900">Notes d'entretien</h5>
-                    {/* Score total */}
-                    {(slot.interviewNotes.motivation?.score || slot.interviewNotes.presentation?.score || slot.interviewNotes.softSkills?.score) && (
-                      <div className="bg-white px-3 py-1 rounded-lg border border-gray-300">
-                        <span className="text-lg font-bold text-gray-900">
-                          {(parseFloat(slot.interviewNotes.motivation?.score || 0) + parseFloat(slot.interviewNotes.presentation?.score || 0) + parseFloat(slot.interviewNotes.softSkills?.score || 0)).toFixed(1)}
-                        </span>
-                        <span className="text-sm text-gray-500"> /20</span>
-                      </div>
+                <Card className="bg-gray-50 rounded-lg p-4">
+                  <Stack gap={3}>
+                    <Flex justify="between" align="center">
+                      <Strong>Notes d'entretien</Strong>
+                      {/* Score total */}
+                      {(slot.interviewNotes.motivation?.score || slot.interviewNotes.presentation?.score || slot.interviewNotes.softSkills?.score) && (
+                        <Card bordered className="bg-white px-3 py-1 rounded-lg">
+                          <Strong className="text-lg">
+                            {(parseFloat(slot.interviewNotes.motivation?.score || 0) + parseFloat(slot.interviewNotes.presentation?.score || 0) + parseFloat(slot.interviewNotes.softSkills?.score || 0)).toFixed(1)}
+                          </Strong>
+                          <Small muted> /20</Small>
+                        </Card>
+                      )}
+                    </Flex>
+
+                    {slot.interviewNotes.motivation && (slot.interviewNotes.motivation.score || slot.interviewNotes.motivation.comments) && (
+                      <Stack gap={1} className="border-l-4 border-indigo-500 pl-3">
+                        <Small className="font-medium">Motivation {slot.interviewNotes.motivation.score && <Strong className="text-indigo-600">({slot.interviewNotes.motivation.score}/7)</Strong>}</Small>
+                        {slot.interviewNotes.motivation.comments && <Text variant="body" as="p">{slot.interviewNotes.motivation.comments}</Text>}
+                      </Stack>
                     )}
-                  </div>
 
-                  {slot.interviewNotes.motivation && (slot.interviewNotes.motivation.score || slot.interviewNotes.motivation.comments) && (
-                    <div className="border-l-4 border-indigo-500 pl-3">
-                      <p className="text-xs font-medium text-gray-600">Motivation {slot.interviewNotes.motivation.score && <span className="text-indigo-600 font-semibold">({slot.interviewNotes.motivation.score}/7)</span>}</p>
-                      {slot.interviewNotes.motivation.comments && <p className="text-sm text-gray-900 mt-1">{slot.interviewNotes.motivation.comments}</p>}
-                    </div>
-                  )}
+                    {slot.interviewNotes.presentation && (slot.interviewNotes.presentation.score || slot.interviewNotes.presentation.comments) && (
+                      <Stack gap={1} className="border-l-4 border-emerald-500 pl-3">
+                        <Small className="font-medium">Presentation {slot.interviewNotes.presentation.score && <Strong className="text-emerald-600">({slot.interviewNotes.presentation.score}/3)</Strong>}</Small>
+                        {slot.interviewNotes.presentation.comments && <Text variant="body" as="p">{slot.interviewNotes.presentation.comments}</Text>}
+                      </Stack>
+                    )}
 
-                  {slot.interviewNotes.presentation && (slot.interviewNotes.presentation.score || slot.interviewNotes.presentation.comments) && (
-                    <div className="border-l-4 border-emerald-500 pl-3">
-                      <p className="text-xs font-medium text-gray-600">Présentation {slot.interviewNotes.presentation.score && <span className="text-emerald-600 font-semibold">({slot.interviewNotes.presentation.score}/3)</span>}</p>
-                      {slot.interviewNotes.presentation.comments && <p className="text-sm text-gray-900 mt-1">{slot.interviewNotes.presentation.comments}</p>}
-                    </div>
-                  )}
+                    {slot.interviewNotes.softSkills && (slot.interviewNotes.softSkills.score || slot.interviewNotes.softSkills.comments) && (
+                      <Stack gap={1} className="border-l-4 border-violet-500 pl-3">
+                        <Small className="font-medium">Soft Skills {slot.interviewNotes.softSkills.score && <Strong className="text-violet-600">({slot.interviewNotes.softSkills.score}/10)</Strong>}</Small>
+                        {slot.interviewNotes.softSkills.comments && <Text variant="body" as="p">{slot.interviewNotes.softSkills.comments}</Text>}
+                      </Stack>
+                    )}
 
-                  {slot.interviewNotes.softSkills && (slot.interviewNotes.softSkills.score || slot.interviewNotes.softSkills.comments) && (
-                    <div className="border-l-4 border-violet-500 pl-3">
-                      <p className="text-xs font-medium text-gray-600">Soft Skills {slot.interviewNotes.softSkills.score && <span className="text-violet-600 font-semibold">({slot.interviewNotes.softSkills.score}/10)</span>}</p>
-                      {slot.interviewNotes.softSkills.comments && <p className="text-sm text-gray-900 mt-1">{slot.interviewNotes.softSkills.comments}</p>}
-                    </div>
-                  )}
+                    {slot.interviewNotes.decision && (
+                      <Stack gap={1}>
+                        <Small className="font-medium">Decision</Small>
+                        <Badge variant={
+                          slot.interviewNotes.decision === 'accepted' ? 'success' :
+                          slot.interviewNotes.decision === 'rejected' ? 'error' :
+                          'warning'
+                        }>
+                          {slot.interviewNotes.decision === 'accepted' ? 'Accepté' :
+                           slot.interviewNotes.decision === 'rejected' ? 'Refusé' : 'En attente'}
+                        </Badge>
+                      </Stack>
+                    )}
 
-                  {slot.interviewNotes.decision && (
-                    <div>
-                      <p className="text-xs font-medium text-gray-600">Décision</p>
-                      <span className={`inline-block px-2 py-1 rounded text-xs font-semibold ${
-                        slot.interviewNotes.decision === 'accepted' ? 'bg-green-100 text-green-700' :
-                        slot.interviewNotes.decision === 'rejected' ? 'bg-red-100 text-red-700' :
-                        'bg-yellow-100 text-yellow-700'
-                      }`}>
-                        {slot.interviewNotes.decision === 'accepted' ? 'Accepté' :
-                         slot.interviewNotes.decision === 'rejected' ? 'Refusé' : 'En attente'}
-                      </span>
-                    </div>
-                  )}
+                    {slot.interviewNotes.comments && (
+                      <Stack gap={1}>
+                        <Small className="font-medium">Commentaires generaux</Small>
+                        <Text variant="body">{slot.interviewNotes.comments}</Text>
+                      </Stack>
+                    )}
 
-                  {slot.interviewNotes.comments && (
-                    <div>
-                      <p className="text-xs font-medium text-gray-600">Commentaires généraux</p>
-                      <p className="text-sm text-gray-900">{slot.interviewNotes.comments}</p>
-                    </div>
-                  )}
-
-                  <button
-                    onClick={() => startEditing(slot)}
-                    className="mt-2 text-sm text-indigo-600 hover:text-indigo-700 font-medium"
-                  >
-                    Modifier les notes
-                  </button>
-                </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => startEditing(slot)}
+                      className="mt-2"
+                    >
+                      Modifier les notes
+                    </Button>
+                  </Stack>
+                </Card>
               ) : (
-                <button
+                <Button
+                  variant="secondary"
+                  icon={FileText}
                   onClick={() => startEditing(slot)}
-                  className="w-full mt-2 flex items-center justify-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors font-medium"
+                  className="w-full mt-2"
                 >
-                  <FileText className="w-4 h-4" />
                   Saisir les notes d'entretien
-                </button>
+                </Button>
               )}
-            </div>
+            </Card>
             );
           })}
-        </div>
+        </Stack>
       ) : candidate.interviewInvitedAt ? (
-        <div className="space-y-4">
+        <Stack gap={4}>
           {/* Invitation envoyée */}
-          <div className="bg-emerald-50 border border-emerald-200 rounded-md p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center">
-                <Calendar className="w-5 h-5 text-emerald-600" />
-              </div>
-              <div className="flex-1">
-                <h4 className="font-semibold text-gray-900">Invitation envoyée</h4>
-                <p className="text-sm text-gray-600">
-                  Invitation envoyée le {new Date(candidate.interviewInvitedAt).toLocaleDateString('fr-FR')}
+          <Card className="bg-emerald-50 border border-emerald-200 rounded-md p-4">
+            <Flex gap={3} align="center">
+              <Avatar icon={Calendar} className="bg-emerald-100 text-emerald-600" />
+              <Stack gap={1} className="flex-1">
+                <Strong>Invitation envoyee</Strong>
+                <Text variant="body" muted as="p">
+                  Invitation envoyee le {new Date(candidate.interviewInvitedAt).toLocaleDateString('fr-FR')}
                   {candidate.interviewInvitedBy && ` par ${candidate.interviewInvitedBy}`}
-                </p>
+                </Text>
                 {sessionInfo && (
-                  <p className="text-sm font-medium text-indigo-700 mt-1">
+                  <Text variant="value" className="text-indigo-700" as="p">
                     Session : {sessionInfo.title}
-                  </p>
+                  </Text>
                 )}
-                <p className="text-xs text-gray-500 mt-1">
-                  Le candidat peut maintenant réserver un créneau d'entretien
-                </p>
-              </div>
-            </div>
-          </div>
+                <Small muted>
+                  Le candidat peut maintenant reserver un creneau d'entretien
+                </Small>
+              </Stack>
+            </Flex>
+          </Card>
 
           {/* Renvoyer invitation */}
-          <button
+          <Button
+            variant="secondary"
+            icon={Calendar}
             onClick={() => setShowInviteModal(true)}
-            className="w-full px-4 py-2 bg-white border border-indigo-200 text-indigo-700 rounded-lg hover:bg-indigo-50 transition-colors flex items-center justify-center gap-2"
+            className="w-full"
           >
-            <Calendar size={18} />
             Renvoyer l'invitation
-          </button>
-        </div>
+          </Button>
+        </Stack>
       ) : (
-        <div className="space-y-4">
-          <div className="text-center py-8 text-gray-500">
-            <Calendar className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-            <p>Aucun entretien planifié</p>
-          </div>
+        <Stack gap={4}>
+          <EmptyState
+            icon={Calendar}
+            title="Aucun entretien planifié"
+            description=""
+          />
 
-          {/* Bouton invitation à entretien */}
-          <div className="bg-indigo-50 border border-indigo-200 rounded-md p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="font-semibold text-gray-900 mb-1">Inviter à un entretien</h4>
-                <p className="text-sm text-gray-600">
-                  Invitez le candidat à réserver un créneau d'entretien
-                </p>
-              </div>
-              <button
+          {/* Bouton invitation a entretien */}
+          <Card className="bg-indigo-50 border border-indigo-200 rounded-md p-4">
+            <Flex justify="between" align="center">
+              <Stack gap={1}>
+                <Strong>Inviter a un entretien</Strong>
+                <Text variant="body" muted as="p">
+                  Invitez le candidat a reserver un creneau d'entretien
+                </Text>
+              </Stack>
+              <Button
+                variant="primary-solid"
+                icon={Calendar}
                 onClick={() => setShowInviteModal(true)}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center gap-2 whitespace-nowrap"
               >
-                <Calendar size={18} />
                 Inviter à un entretien
-              </button>
-            </div>
-          </div>
-        </div>
+              </Button>
+            </Flex>
+          </Card>
+        </Stack>
       )}
 
       {/* Modal d'invitation */}
@@ -1394,7 +1378,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
           }}
         />
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -1408,34 +1392,35 @@ function ContractsTab({ candidate, onSend }) {
   };
 
   return (
-    <div className="space-y-6">
-      <button
+    <Stack gap={6}>
+      <Button
+        variant="ghost"
+        size="sm"
+        icon={FileSignature}
         onClick={handleSend}
-        className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
       >
-        <FileSignature size={14} strokeWidth={1.5} />
         Envoyer un contrat
-      </button>
+      </Button>
 
-      <div className="space-y-2">
+      <Stack gap={2}>
         {candidateContracts.map(contract => {
           const template = contractTemplates.find(t => t.id === contract.templateId);
 
           return (
-            <div key={contract.id} className="py-4 border-b border-gray-100">
-              <div className="flex items-center justify-between mb-2">
-                <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                  contract.status === 'signed' || contract.status === 'completed' ? 'bg-emerald-50 text-emerald-600' :
-                  contract.status === 'viewed' ? 'bg-amber-50 text-amber-600' :
-                  'bg-gray-100 text-gray-600'
-                }`}>
+            <Card key={contract.id} className="py-4 border-b border-gray-100">
+              <Flex justify="between" align="center" className="mb-2">
+                <Badge variant={
+                  contract.status === 'signed' || contract.status === 'completed' ? 'success' :
+                  contract.status === 'viewed' ? 'warning' :
+                  'default'
+                }>
                   {contract.status}
-                </span>
-              </div>
-              <p className="text-sm font-medium text-gray-900">{template?.name || 'Template inconnu'}</p>
-              <p className="text-xs text-gray-500 mt-0.5">Envoye le {new Date(contract.sentAt).toLocaleDateString('fr-FR')}</p>
+                </Badge>
+              </Flex>
+              <Text variant="value">{template?.name || 'Template inconnu'}</Text>
+              <Small muted className="mt-0.5">Envoye le {new Date(contract.sentAt).toLocaleDateString('fr-FR')}</Small>
               {contract.signedAt && (
-                <p className="text-xs text-emerald-600 mt-0.5">Signe le {new Date(contract.signedAt).toLocaleDateString('fr-FR')}</p>
+                <Small className="text-emerald-600 mt-0.5">Signe le {new Date(contract.signedAt).toLocaleDateString('fr-FR')}</Small>
               )}
               {contract.viewUrl && (
                 <a href={contract.viewUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary-600 hover:text-primary-700 mt-2 inline-flex items-center gap-1">
@@ -1443,18 +1428,19 @@ function ContractsTab({ candidate, onSend }) {
                   Voir le contrat
                 </a>
               )}
-            </div>
+            </Card>
           );
         })}
 
         {candidateContracts.length === 0 && (
-          <div className="text-center py-8 text-gray-500">
-            <FileSignature size={24} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
-            <p className="text-sm">Aucun contrat envoye</p>
-          </div>
+          <EmptyState
+            icon={FileSignature}
+            title="Aucun contrat envoye"
+            description=""
+          />
         )}
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   );
 }
 
@@ -1485,66 +1471,65 @@ function InteractionsTab({ candidate }) {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2 mb-3">
+    <Stack gap={4}>
+      <Inline gap={2}>
         <History size={14} strokeWidth={1.5} className="text-gray-500" />
-        <h3 className="text-sm font-medium text-gray-900">Historique des interactions</h3>
-        <span className="px-1.5 py-0.5 bg-gray-100 rounded text-xs text-gray-600">{interactions.length}</span>
-      </div>
+        <Text variant="value">Historique des interactions</Text>
+        <Badge variant="default">{interactions.length}</Badge>
+      </Inline>
 
       {interactions.length === 0 && (
-        <div className="text-center py-8 text-gray-500">
-          <History size={24} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
-          <p className="text-sm">Aucune interaction enregistree</p>
-        </div>
+        <EmptyState
+          icon={History}
+          title="Aucune interaction enregistree"
+          description=""
+        />
       )}
 
-      <div className="space-y-2">
+      <Stack gap={2}>
         {interactions.map((interaction) => (
-          <div
+          <Card
             key={interaction.id}
             className={`rounded-lg p-3 ${getInteractionColor(interaction.type)}`}
           >
-            <div className="flex items-start gap-3">
+            <Flex gap={3} align="start">
               <div className="mt-1">
                 {getInteractionIcon(interaction.type)}
               </div>
-              <div className="flex-1">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-medium">{interaction.action}</span>
-                  <span className="text-xs opacity-75">
+              <Stack gap={2} className="flex-1">
+                <Flex justify="between" align="center">
+                  <Strong>{interaction.action}</Strong>
+                  <Caption>
                     {new Date(interaction.createdAt).toLocaleString('fr-FR')}
-                  </span>
-                </div>
+                  </Caption>
+                </Flex>
 
                 {interaction.reason && (
-                  <div className="mt-2 p-2 bg-white/50 rounded text-sm">
-                    <span className="font-medium">Raison: </span>
-                    {interaction.reason}
-                  </div>
+                  <Card className="p-2 bg-white/50 rounded">
+                    <Text variant="small"><Strong>Raison: </Strong>{interaction.reason}</Text>
+                  </Card>
                 )}
 
                 {interaction.notes && (
-                  <div className="mt-2 p-2 bg-white/50 rounded text-sm">
-                    <span className="font-medium">Notes: </span>
-                    {interaction.notes}
-                  </div>
+                  <Card className="p-2 bg-white/50 rounded">
+                    <Text variant="small"><Strong>Notes: </Strong>{interaction.notes}</Text>
+                  </Card>
                 )}
 
-                <div className="mt-2 flex items-center gap-4 text-xs opacity-75">
-                  <span>Par: {interaction.userName}</span>
+                <Inline gap={4} className="text-xs opacity-75">
+                  <Caption>Par: {interaction.userName}</Caption>
                   {interaction.fromStatus && interaction.toStatus && (
-                    <span>
+                    <Caption>
                       {interaction.fromStatus} → {interaction.toStatus}
-                    </span>
+                    </Caption>
                   )}
-                </div>
-              </div>
-            </div>
-          </div>
+                </Inline>
+              </Stack>
+            </Flex>
+          </Card>
         ))}
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   );
 }
 
@@ -1566,21 +1551,16 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-lg shadow-sm">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-medium text-gray-900">Nouveau candidat</h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-              <X size={14} strokeWidth={1.5} className="text-gray-500" />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Prenom *</label>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Nouveau candidat"
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
+          <Grid columns={2} gap={4}>
+            <Stack gap={1}>
+              <Label>Prenom *</Label>
               <input
                 type="text"
                 required
@@ -1588,9 +1568,9 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
                 onChange={(e) => setFormData({...formData, firstName: e.target.value})}
                 className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Nom *</label>
+            </Stack>
+            <Stack gap={1}>
+              <Label>Nom *</Label>
               <input
                 type="text"
                 required
@@ -1598,11 +1578,11 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
                 onChange={(e) => setFormData({...formData, lastName: e.target.value})}
                 className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               />
-            </div>
-          </div>
+            </Stack>
+          </Grid>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Email *</label>
+          <Stack gap={1}>
+            <Label>Email *</Label>
             <input
               type="email"
               required
@@ -1610,10 +1590,10 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
               onChange={(e) => setFormData({...formData, email: e.target.value})}
               className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
             />
-          </div>
+          </Stack>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Telephone</label>
+          <Stack gap={1}>
+            <Label>Telephone</Label>
             <input
               type="tel"
               value={formData.phone}
@@ -1621,11 +1601,11 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
               className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               placeholder="+225 XX XX XX XX XX"
             />
-          </div>
+          </Stack>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Programme *</label>
+          <Grid columns={2} gap={4}>
+            <Stack gap={1}>
+              <Label>Programme *</Label>
               <select
                 required
                 value={formData.program}
@@ -1636,9 +1616,9 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
                   <option key={p.id} value={p.id}>{p.label}</option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Source</label>
+            </Stack>
+            <Stack gap={1}>
+              <Label>Source</Label>
               <select
                 value={formData.source}
                 onChange={(e) => setFormData({...formData, source: e.target.value})}
@@ -1648,11 +1628,11 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
                   <option key={s.id} value={s.id}>{s.label}</option>
                 ))}
               </select>
-            </div>
-          </div>
+            </Stack>
+          </Grid>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Notes</label>
+          <Stack gap={1}>
+            <Label>Notes</Label>
             <textarea
               value={formData.notes}
               onChange={(e) => setFormData({...formData, notes: e.target.value})}
@@ -1660,26 +1640,19 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
               className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               placeholder="Informations supplementaires..."
             />
-          </div>
+          </Stack>
 
-          <div className="flex gap-3 pt-3">
-            <button
-              type="submit"
-              className="flex-1 bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition-colors text-sm font-medium"
-            >
+          <ActionBar className="pt-3">
+            <Button type="submit" variant="primary-solid" className="flex-1">
               Ajouter le candidat
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-600 hover:text-gray-700 px-4"
-            >
+            </Button>
+            <Button type="button" variant="ghost" onClick={onClose}>
               Annuler
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+            </Button>
+          </ActionBar>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
@@ -1716,62 +1689,62 @@ function CampaignDashboard({ campaignId }) {
     : 0;
 
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {/* En-tête */}
-      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg p-6 text-white">
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h2 className="text-2xl font-bold mb-2">{campaign.name}</h2>
-            <div className="flex items-center gap-4 text-sm">
+      <Card className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-lg p-6 text-white">
+        <Flex justify="between" align="start" className="mb-4">
+          <Stack gap={2}>
+            <Heading level={2} className="text-white">{campaign.name}</Heading>
+            <Inline gap={4} className="text-sm">
               {promotion && (
-                <span className="px-3 py-1 bg-white/20 rounded-lg">{promotion.name}</span>
+                <Badge className="bg-white/20">{promotion.name}</Badge>
               )}
-              <span>{new Date(campaign.startDate).toLocaleDateString('fr-FR')} - {new Date(campaign.endDate).toLocaleDateString('fr-FR')}</span>
-              <span>Budget: {campaign.budget.toLocaleString()} FCFA</span>
-            </div>
-          </div>
-        </div>
+              <Text variant="small" className="text-white/90">{new Date(campaign.startDate).toLocaleDateString('fr-FR')} - {new Date(campaign.endDate).toLocaleDateString('fr-FR')}</Text>
+              <Text variant="small" className="text-white/90">Budget: {campaign.budget.toLocaleString()} FCFA</Text>
+            </Inline>
+          </Stack>
+        </Flex>
 
         {/* KPIs principaux */}
-        <div className="grid grid-cols-4 gap-4">
-          <div className="bg-white/10 rounded-lg p-4">
-            <p className="text-sm opacity-90">Total candidats</p>
-            <p className="text-3xl font-bold mt-1">{campaignCandidates.length}</p>
-          </div>
-          <div className="bg-white/10 rounded-lg p-4">
-            <p className="text-sm opacity-90">Acceptés</p>
-            <p className="text-3xl font-bold mt-1">{campaignCandidates.filter(c => isSuccessStatus(c.status)).length}</p>
-          </div>
-          <div className="bg-white/10 rounded-lg p-4">
-            <p className="text-sm opacity-90">Taux conversion</p>
-            <p className="text-3xl font-bold mt-1">{conversionRate}%</p>
-          </div>
-          <div className="bg-white/10 rounded-lg p-4">
-            <p className="text-sm opacity-90">En cours</p>
-            <p className="text-3xl font-bold mt-1">{campaignCandidates.filter(c => isActiveStatus(c.status)).length}</p>
-          </div>
-        </div>
-      </div>
+        <Grid columns={4} gap={4}>
+          <Card className="bg-white/10 rounded-lg p-4">
+            <Text variant="small" className="text-white/90">Total candidats</Text>
+            <Text variant="stat" className="text-white mt-1">{campaignCandidates.length}</Text>
+          </Card>
+          <Card className="bg-white/10 rounded-lg p-4">
+            <Text variant="small" className="text-white/90">Acceptés</Text>
+            <Text variant="stat" className="text-white mt-1">{campaignCandidates.filter(c => isSuccessStatus(c.status)).length}</Text>
+          </Card>
+          <Card className="bg-white/10 rounded-lg p-4">
+            <Text variant="small" className="text-white/90">Taux conversion</Text>
+            <Text variant="stat" className="text-white mt-1">{conversionRate}%</Text>
+          </Card>
+          <Card className="bg-white/10 rounded-lg p-4">
+            <Text variant="small" className="text-white/90">En cours</Text>
+            <Text variant="stat" className="text-white mt-1">{campaignCandidates.filter(c => isActiveStatus(c.status)).length}</Text>
+          </Card>
+        </Grid>
+      </Card>
 
-      <div className="grid grid-cols-2 gap-6">
+      <Grid columns={2} gap={6}>
         {/* Funnel de conversion */}
-        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
-          <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <Card bordered className="bg-white rounded-lg p-6">
+          <Heading level={3} className="mb-4 flex items-center gap-2">
             <TrendingUp className="w-5 h-5" />
             Funnel de conversion
-          </h3>
-          <div className="space-y-3">
+          </Heading>
+          <Stack gap={3}>
             {funnelSteps.map((step, index) => {
               const percentage = funnelSteps[0].count > 0
                 ? Math.round((step.count / funnelSteps[0].count) * 100)
                 : 0;
 
               return (
-                <div key={step.id}>
-                  <div className="flex items-center justify-between text-sm mb-1">
-                    <span className="font-medium text-gray-700">{step.label}</span>
-                    <span className="text-gray-600">{step.count} ({percentage}%)</span>
-                  </div>
+                <Stack key={step.id} gap={1}>
+                  <Flex justify="between" className="text-sm">
+                    <Strong className="text-gray-700">{step.label}</Strong>
+                    <Text variant="small" muted>{step.count} ({percentage}%)</Text>
+                  </Flex>
                   <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-gradient-to-r from-indigo-500 to-purple-500"
@@ -1779,62 +1752,64 @@ function CampaignDashboard({ campaignId }) {
                     />
                   </div>
                   {index < funnelSteps.length - 1 && (
-                    <div className="text-xs text-gray-500 mt-1">
+                    <Caption>
                       Perte: {funnelSteps[index].count - step.count} ({Math.round(((funnelSteps[index].count - step.count) / funnelSteps[index].count) * 100) || 0}%)
-                    </div>
+                    </Caption>
                   )}
-                </div>
+                </Stack>
               );
             })}
-          </div>
-        </div>
+          </Stack>
+        </Card>
 
         {/* Performance par source */}
-        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
-          <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <Card bordered className="bg-white rounded-lg p-6">
+          <Heading level={3} className="mb-4 flex items-center gap-2">
             <Megaphone className="w-5 h-5" />
             Performance par source
-          </h3>
-          <div className="space-y-3">
+          </Heading>
+          <Stack gap={3}>
             {sourceStats.map(source => {
               const convRate = source.count > 0 ? Math.round((source.accepted / source.count) * 100) : 0;
 
               return (
-                <div key={source.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{source.icon}</span>
-                    <div>
-                      <p className="font-medium text-gray-900">{source.label}</p>
-                      <p className="text-xs text-gray-500">Taux conversion: {convRate}%</p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-gray-900">{source.count}</p>
-                    <p className="text-xs text-green-600">{source.accepted} acceptés</p>
-                  </div>
-                </div>
+                <Card key={source.id} className="bg-gray-50 rounded-lg p-3">
+                  <Flex justify="between" align="center">
+                    <Inline gap={3}>
+                      <Text variant="stat">{source.icon}</Text>
+                      <Stack gap={0}>
+                        <Text variant="value">{source.label}</Text>
+                        <Small muted>Taux conversion: {convRate}%</Small>
+                      </Stack>
+                    </Inline>
+                    <Stack gap={0} className="text-right">
+                      <Strong className="text-lg">{source.count}</Strong>
+                      <Small className="text-green-600">{source.accepted} acceptes</Small>
+                    </Stack>
+                  </Flex>
+                </Card>
               );
             })}
-          </div>
-        </div>
-      </div>
+          </Stack>
+        </Card>
+      </Grid>
 
       {/* Objectifs */}
       {progress && progress.goals && progress.goals.length > 0 && (
-        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
-          <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+        <Card bordered className="bg-white rounded-lg p-6">
+          <Heading level={3} className="mb-4 flex items-center gap-2">
             <Target className="w-5 h-5" />
             Progression des objectifs
-          </h3>
-          <div className="grid grid-cols-2 gap-4">
+          </Heading>
+          <Grid columns={2} gap={4}>
             {progress.goals.map(goal => (
-              <div key={goal.id}>
-                <div className="flex items-center justify-between text-sm mb-2">
-                  <span className="font-medium text-gray-700">{goal.name}</span>
-                  <span className="text-gray-600">
+              <Stack key={goal.id} gap={2}>
+                <Flex justify="between" className="text-sm">
+                  <Strong className="text-gray-700">{goal.name}</Strong>
+                  <Text variant="small" muted>
                     {goal.current} / {goal.target}
-                  </span>
-                </div>
+                  </Text>
+                </Flex>
                 <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                   <div
                     className={`h-full transition-all ${
@@ -1845,19 +1820,19 @@ function CampaignDashboard({ campaignId }) {
                     style={{ width: `${Math.min(goal.progress, 100)}%` }}
                   />
                 </div>
-              </div>
+              </Stack>
             ))}
-          </div>
-        </div>
+          </Grid>
+        </Card>
       )}
 
       {/* Pipeline de cette campagne */}
-      <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
-        <h3 className="font-bold text-gray-900 mb-4">Pipeline des candidats</h3>
-        <p className="text-sm text-gray-500 mb-4">Vue détaillée du parcours des candidats de cette campagne</p>
+      <Card bordered className="bg-white rounded-lg p-6">
+        <Heading level={3} className="mb-4">Pipeline des candidats</Heading>
+        <Text variant="body" muted as="p" className="mb-4">Vue detaillee du parcours des candidats de cette campagne</Text>
         {/* Le pipeline sera affiché ici via la vue normale */}
-      </div>
-    </div>
+      </Card>
+    </Stack>
   );
 }
 
@@ -1935,106 +1910,95 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-sm">
-        <div className="px-5 py-4 border-b border-gray-100 bg-emerald-50">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
-                <MessageCircle className="text-emerald-600" size={18} strokeWidth={1.5} />
-              </div>
-              <div>
-                <h2 className="text-base font-medium text-gray-900">Envoyer un message WhatsApp</h2>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  {candidate.firstName} {candidate.lastName} - {candidate.phone || 'Numero manquant'}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <X size={14} strokeWidth={1.5} className="text-gray-500" />
-            </button>
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
-          {!candidate.phone && (
-            <div className="bg-red-50 border border-red-100 rounded-lg p-4 flex items-start gap-3">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={
+        <Flex gap={3} align="center">
+          <Avatar icon={MessageCircle} className="bg-emerald-100 text-emerald-600" />
+          <Stack gap={0}>
+            <span>Envoyer un message WhatsApp</span>
+            <Small muted>
+              {candidate.firstName} {candidate.lastName} - {candidate.phone || 'Numero manquant'}
+            </Small>
+          </Stack>
+        </Flex>
+      }
+    >
+      <Stack gap={4}>
+        {!candidate.phone && (
+          <Card className="bg-red-50 border border-red-100 rounded-lg p-4">
+            <Flex gap={3} align="start">
               <AlertCircle className="text-red-600 flex-shrink-0" size={14} strokeWidth={1.5} />
-              <div>
-                <p className="text-sm font-medium text-red-900">Numero de telephone manquant</p>
-                <p className="text-xs text-red-700 mt-0.5">
+              <Stack gap={1}>
+                <Text variant="value" className="text-red-900">Numero de telephone manquant</Text>
+                <Small className="text-red-700">
                   Veuillez ajouter un numero de telephone au candidat avant d'envoyer un message WhatsApp.
-                </p>
-              </div>
-            </div>
-          )}
+                </Small>
+              </Stack>
+            </Flex>
+          </Card>
+        )}
 
-          <div>
-            <label className="block text-xs text-gray-500 mb-1.5">
-              Template de message
-            </label>
-            <select
-              value={selectedTemplate?.id || ''}
-              onChange={(e) => handleTemplateChange(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors"
-              disabled={whatsappTemplates.length === 0}
-            >
-              {whatsappTemplates.length === 0 ? (
-                <option value="">Chargement des templates...</option>
-              ) : (
-                whatsappTemplates.map(template => (
-                  <option key={template.id} value={template.id}>
-                    {template.name}
-                  </option>
-                ))
-              )}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs text-gray-500 mb-1.5">
-              Message
-            </label>
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              rows={10}
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors font-mono"
-              placeholder="Ecrivez votre message..."
-            />
-            <p className="text-xs text-gray-400 mt-1">
-              {message.length} caracteres
-            </p>
-          </div>
-
-          <div className="bg-gray-50 border border-gray-100 rounded-lg p-3">
-            <p className="text-xs text-gray-600">
-              <span className="font-medium">Astuce :</span> Le message sera ouvert dans WhatsApp Web. Vous pourrez encore le modifier avant de l'envoyer.
-            </p>
-          </div>
-        </div>
-
-        <div className="px-5 py-4 border-t border-gray-100 flex gap-3 justify-end">
-          <button
-            onClick={onClose}
-            className="text-sm text-gray-600 hover:text-gray-700 px-4"
+        <Stack gap={1}>
+          <Small muted>
+            Template de message
+          </Small>
+          <select
+            value={selectedTemplate?.id || ''}
+            onChange={(e) => handleTemplateChange(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors"
+            disabled={whatsappTemplates.length === 0}
           >
+            {whatsappTemplates.length === 0 ? (
+              <option value="">Chargement des templates...</option>
+            ) : (
+              whatsappTemplates.map(template => (
+                <option key={template.id} value={template.id}>
+                  {template.name}
+                </option>
+              ))
+            )}
+          </select>
+        </Stack>
+
+        <Stack gap={1}>
+          <Small muted>
+            Message
+          </Small>
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            rows={10}
+            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors font-mono"
+            placeholder="Ecrivez votre message..."
+          />
+          <Caption>
+            {message.length} caracteres
+          </Caption>
+        </Stack>
+
+        <Card className="bg-gray-50 border border-gray-100 rounded-lg p-3">
+          <Small>
+            <Strong>Astuce :</Strong> Le message sera ouvert dans WhatsApp Web. Vous pourrez encore le modifier avant de l'envoyer.
+          </Small>
+        </Card>
+
+        <ActionBar align="right" className="pt-3 border-t border-gray-100">
+          <Button variant="ghost" onClick={onClose}>
             Annuler
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary-solid"
+            icon={MessageCircle}
             onClick={handleSendWhatsApp}
             disabled={!candidate.phone}
-            className="bg-emerald-600 text-white py-2 px-4 rounded-lg hover:bg-emerald-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
-            <MessageCircle size={14} strokeWidth={1.5} />
             Ouvrir dans WhatsApp
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </ActionBar>
+      </Stack>
+    </Modal>
   );
 }
 
@@ -2112,36 +2076,19 @@ END:VCALENDAR`;
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg shadow-sm max-w-2xl w-full max-h-[90vh] overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-medium text-gray-900">
-                {appointment ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous'}
-              </h2>
-              {candidate && (
-                <p className="text-xs text-gray-500 mt-0.5">
-                  {candidate.firstName} {candidate.lastName} - {candidate.email}
-                </p>
-              )}
-            </div>
-            <button
-              onClick={onClose}
-              className="hover:bg-gray-50 p-2 rounded-lg transition-colors"
-            >
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      size="lg"
+      title={appointment ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous'}
+      subtitle={candidate ? `${candidate.firstName} ${candidate.lastName} - ${candidate.email}` : undefined}
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={6} className="overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Date et Heure */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Date <span className="text-red-500">*</span>
-              </label>
+          <Grid columns={2} gap={4}>
+            <Stack gap={2}>
+              <Label>Date <span className="text-red-500">*</span></Label>
               <input
                 type="date"
                 value={formData.date}
@@ -2149,11 +2096,9 @@ END:VCALENDAR`;
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 required
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Heure <span className="text-red-500">*</span>
-              </label>
+            </Stack>
+            <Stack gap={2}>
+              <Label>Heure <span className="text-red-500">*</span></Label>
               <input
                 type="time"
                 value={formData.time}
@@ -2161,15 +2106,13 @@ END:VCALENDAR`;
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 required
               />
-            </div>
-          </div>
+            </Stack>
+          </Grid>
 
           {/* Type et Lieu */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Type de RDV <span className="text-red-500">*</span>
-              </label>
+          <Grid columns={2} gap={4}>
+            <Stack gap={2}>
+              <Label>Type de RDV <span className="text-red-500">*</span></Label>
               <select
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
@@ -2180,11 +2123,9 @@ END:VCALENDAR`;
                 <option value="visit">Visite campus</option>
                 <option value="other">Autre</option>
               </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Lieu
-              </label>
+            </Stack>
+            <Stack gap={2}>
+              <Label>Lieu</Label>
               <input
                 type="text"
                 value={formData.location}
@@ -2192,15 +2133,13 @@ END:VCALENDAR`;
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 placeholder="Campus Epitech Africa"
               />
-            </div>
-          </div>
+            </Stack>
+          </Grid>
 
           {/* Statut */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Statut
-            </label>
-            <div className="grid grid-cols-3 gap-2">
+          <Stack gap={2}>
+            <Label>Statut</Label>
+            <Grid columns={3} gap={2}>
               {[
                 { value: 'scheduled', label: 'Programmé', color: 'bg-blue-100 text-blue-700' },
                 { value: 'confirmed', label: 'Confirmé', color: 'bg-green-100 text-green-700' },
@@ -2222,14 +2161,12 @@ END:VCALENDAR`;
                   {status.label}
                 </button>
               ))}
-            </div>
-          </div>
+            </Grid>
+          </Stack>
 
           {/* Notes RDV */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Notes / Instructions
-            </label>
+          <Stack gap={2}>
+            <Label>Notes / Instructions</Label>
             <textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
@@ -2237,102 +2174,93 @@ END:VCALENDAR`;
               rows="3"
               placeholder="Documents à apporter, préparation, etc."
             />
-          </div>
+          </Stack>
 
           {/* Section post-RDV (si statut = attended ou no_show) */}
           {(formData.status === 'attended' || formData.status === 'no_show') && (
-            <>
-              <div className="border-t pt-4">
-                <h3 className="font-semibold text-gray-900 mb-3">Compte-rendu du RDV</h3>
+            <Stack gap={4} className="border-t pt-4">
+              <Strong>Compte-rendu du RDV</Strong>
 
-                {formData.status === 'attended' && (
-                  <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Résultat
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { value: 'positive', label: '👍 Positif', color: 'bg-green-100 text-green-700' },
-                        { value: 'neutral', label: '😐 Neutre', color: 'bg-gray-100 text-gray-700' },
-                        { value: 'negative', label: '👎 Négatif', color: 'bg-red-100 text-red-700' },
-                      ].map((outcome) => (
-                        <button
-                          key={outcome.value}
-                          type="button"
-                          onClick={() => setFormData({ ...formData, outcome: outcome.value })}
-                          className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                            formData.outcome === outcome.value
-                              ? outcome.color + ' ring-2 ring-offset-2 ring-indigo-500'
-                              : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-                          }`}
-                        >
-                          {outcome.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              {formData.status === 'attended' && (
+                <Stack gap={2}>
+                  <Label>Resultat</Label>
+                  <Grid columns={3} gap={2}>
+                    {[
+                      { value: 'positive', label: '👍 Positif', color: 'bg-green-100 text-green-700' },
+                      { value: 'neutral', label: '😐 Neutre', color: 'bg-gray-100 text-gray-700' },
+                      { value: 'negative', label: '👎 Négatif', color: 'bg-red-100 text-red-700' },
+                    ].map((outcome) => (
+                      <button
+                        key={outcome.value}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, outcome: outcome.value })}
+                        className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                          formData.outcome === outcome.value
+                            ? outcome.color + ' ring-2 ring-offset-2 ring-indigo-500'
+                            : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                        }`}
+                      >
+                        {outcome.label}
+                      </button>
+                    ))}
+                  </Grid>
+                </Stack>
+              )}
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Notes du RDV
-                  </label>
-                  <textarea
-                    value={formData.attendanceNotes}
-                    onChange={(e) => setFormData({ ...formData, attendanceNotes: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                    rows="4"
-                    placeholder="Comment s'est passé le rendez-vous ? Points discutés, prochaines étapes..."
-                  />
-                </div>
-              </div>
-            </>
+              <Stack gap={2}>
+                <Label>Notes du RDV</Label>
+                <textarea
+                  value={formData.attendanceNotes}
+                  onChange={(e) => setFormData({ ...formData, attendanceNotes: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  rows="4"
+                  placeholder="Comment s'est passé le rendez-vous ? Points discutés, prochaines étapes..."
+                />
+              </Stack>
+            </Stack>
           )}
 
           {/* Actions email/calendrier */}
           {formData.date && formData.time && candidate?.email && (
-            <div className="bg-indigo-50 rounded-md p-4 space-y-2">
-              <p className="text-sm font-medium text-indigo-900 mb-2">Actions rapides</p>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={sendEmailConfirmation}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-white border border-indigo-200 text-indigo-700 rounded-lg hover:bg-indigo-50 transition-colors text-sm font-medium"
-                >
-                  <Mail size={16} />
-                  Envoyer confirmation email
-                </button>
-                <button
-                  type="button"
-                  onClick={generateCalendarInvite}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-white border border-indigo-200 text-indigo-700 rounded-lg hover:bg-indigo-50 transition-colors text-sm font-medium"
-                >
-                  <Calendar size={16} />
-                  Télécharger invitation (.ics)
-                </button>
-              </div>
-            </div>
+            <Card className="bg-indigo-50 p-4">
+              <Stack gap={2}>
+                <Text variant="value" className="text-indigo-900">Actions rapides</Text>
+                <Flex gap={2}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    icon={Mail}
+                    onClick={sendEmailConfirmation}
+                    className="flex-1"
+                  >
+                    Envoyer confirmation email
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    icon={Calendar}
+                    onClick={generateCalendarInvite}
+                    className="flex-1"
+                  >
+                    Télécharger invitation (.ics)
+                  </Button>
+                </Flex>
+              </Stack>
+            </Card>
           )}
-        </form>
+        </Stack>
 
         {/* Footer avec boutons */}
-        <div className="border-t border-gray-100 px-5 py-4 flex items-center justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-sm text-gray-600 hover:text-gray-700 px-4"
-          >
+        <ActionBar className="border-t border-gray-100 pt-4 mt-4" align="right">
+          <Button type="button" variant="ghost" onClick={onClose}>
             Annuler
-          </button>
-          <button
-            onClick={handleSubmit}
-            className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm font-medium"
-          >
+          </Button>
+          <Button type="submit" variant="primary-solid">
             {appointment ? 'Mettre à jour' : 'Créer le rendez-vous'}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </ActionBar>
+      </form>
+    </Modal>
   );
 }
 
@@ -2449,135 +2377,134 @@ function PlanningView({ candidates, onEditSlot }) {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6 h-full flex flex-col">
+    <Card bordered className="bg-white rounded-lg p-6 h-full flex flex-col">
       {/* Header avec navigation */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Planning des créneaux d'entretien</h2>
-          <p className="text-sm text-gray-500 mt-1">
-            {weekSlots.length} créneaux cette semaine
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={today}
-            className="px-3 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-          >
+      <Flex justify="between" align="center" className="mb-6">
+        <Stack gap={1}>
+          <Heading level={2}>Planning des creneaux d'entretien</Heading>
+          <Text variant="body" muted>
+            {weekSlots.length} creneaux cette semaine
+          </Text>
+        </Stack>
+        <Inline gap={3}>
+          <Button variant="secondary" size="sm" onClick={today}>
             Aujourd'hui
-          </button>
-          <div className="flex items-center gap-2 border border-gray-200 rounded-lg overflow-hidden">
-            <button
+          </Button>
+          <Inline gap={0} className="border border-gray-200 rounded-lg overflow-hidden">
+            <IconButton
+              icon={ChevronLeft}
+              variant="ghost"
               onClick={previousWeek}
-              className="px-3 py-2 hover:bg-gray-50 transition-colors"
               title="Semaine précédente"
-            >
-              ‹
-            </button>
-            <div className="px-4 py-2 text-sm font-medium border-x border-gray-200 min-w-[200px] text-center">
+            />
+            <Text variant="value" className="px-4 py-2 border-x border-gray-200 min-w-[200px] text-center">
               {weekDates[0].toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} - {weekDates[6].toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
-            </div>
-            <button
+            </Text>
+            <IconButton
+              icon={ChevronRight}
+              variant="ghost"
               onClick={nextWeek}
-              className="px-3 py-2 hover:bg-gray-50 transition-colors"
               title="Semaine suivante"
-            >
-              ›
-            </button>
-          </div>
-        </div>
-      </div>
+            />
+          </Inline>
+        </Inline>
+      </Flex>
 
       {/* Grille de la semaine */}
       <div className="flex-1 overflow-auto">
-        <div className="grid grid-cols-7 gap-3">
+        <Grid columns={7} gap={3}>
           {weekDates.map((date, index) => {
             const dateStr = date.toISOString().split('T')[0];
             const daySlots = weekSlots.filter(slot => new Date(slot.date).toISOString().split('T')[0] === dateStr);
             const isToday = dateStr === new Date().toISOString().split('T')[0];
 
             return (
-              <div
+              <Card
                 key={index}
-                className={`border rounded-lg p-3 min-h-[200px] ${
-                  isToday ? 'border-indigo-500 bg-indigo-50/30' : 'border-gray-200'
+                className={`p-3 min-h-[200px] ${
+                  isToday ? 'border-indigo-500 bg-indigo-50/30' : ''
                 }`}
               >
-                <div className="text-center mb-3 pb-2 border-b border-gray-200">
-                  <p className="text-xs font-medium text-gray-500 uppercase">
-                    {date.toLocaleDateString('fr-FR', { weekday: 'short' })}
-                  </p>
-                  <p className={`text-lg font-bold ${isToday ? 'text-indigo-600' : 'text-gray-900'}`}>
-                    {date.getDate()}
-                  </p>
-                </div>
+                <Center className="mb-3 pb-2 border-b border-gray-200">
+                  <Stack gap={0}>
+                    <Caption className="uppercase">
+                      {date.toLocaleDateString('fr-FR', { weekday: 'short' })}
+                    </Caption>
+                    <Strong className={isToday ? 'text-indigo-600 text-lg' : 'text-lg'}>
+                      {date.getDate()}
+                    </Strong>
+                  </Stack>
+                </Center>
 
-                <div className="space-y-2">
+                <Stack gap={2}>
                   {daySlots.map((slot) => {
                     const candidate = candidates.find(c => (c._id || c.id) === slot.candidateId);
                     const slotStatus = slot.status === 'booked' ? 'confirmed' : slot.status === 'completed' ? 'attended' : 'available';
                     return (
-                      <div
+                      <Card
                         key={slot._id}
+                        hover
                         onClick={() => {
                           setSelectedSlot(slot);
                           setShowSlotModal(true);
                         }}
-                        className={`p-2 rounded-lg border text-xs cursor-pointer hover:shadow-md transition-all ${getStatusColor(slotStatus)}`}
+                        className={`p-2 text-xs cursor-pointer ${getStatusColor(slotStatus)}`}
                       >
-                        <div className="font-semibold mb-1">{slot.startTime} - {slot.endTime}</div>
-                        <div className="font-medium truncate">{slot.candidateName || 'Disponible'}</div>
-                        <div className="text-xs opacity-75 truncate">{slot.location}</div>
+                        <Strong className="mb-1">{slot.startTime} - {slot.endTime}</Strong>
+                        <Text variant="small" className="font-medium truncate">{slot.candidateName || 'Disponible'}</Text>
+                        <Caption className="truncate">{slot.location}</Caption>
                         {slot.interviewNotes?.decision && (
-                          <div className="mt-1 text-xs">
+                          <Caption className="mt-1">
                             {slot.interviewNotes.decision === 'accepted' && '✅ Accepté'}
                             {slot.interviewNotes.decision === 'rejected' && '❌ Refusé'}
                             {slot.interviewNotes.decision === 'pending' && '⏳ En attente'}
-                          </div>
+                          </Caption>
                         )}
-                      </div>
+                      </Card>
                     );
                   })}
-                </div>
-              </div>
+                </Stack>
+              </Card>
             );
           })}
-        </div>
+        </Grid>
       </div>
 
-      {/* Liste des créneaux à venir */}
-      <div className="mt-6 pt-6 border-t">
-        <h3 className="font-semibold text-gray-900 mb-3">Créneaux réservés à venir (prochains 7 jours)</h3>
-        <div className="grid grid-cols-3 gap-3">
+      {/* Liste des creneaux a venir */}
+      <Stack gap={3} className="mt-6 pt-6 border-t">
+        <Strong>Creneaux reserves a venir (prochains 7 jours)</Strong>
+        <Grid columns={3} gap={3}>
           {weekSlots
             .filter(slot => new Date(slot.date) >= new Date() && slot.status === 'booked')
             .slice(0, 6)
             .map((slot) => {
               const candidate = candidates.find(c => (c._id || c.id) === slot.candidateId);
               return (
-                <div
+                <Card
                   key={slot._id}
+                  hover
                   onClick={() => {
                     setSelectedSlot(slot);
                     setShowSlotModal(true);
                   }}
-                  className="p-3 rounded-lg border border-green-200 bg-green-50 cursor-pointer hover:shadow-md transition-all"
+                  className="p-3 rounded-lg border border-green-200 bg-green-50 cursor-pointer"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-green-700">
+                  <Flex justify="between" align="center" className="mb-2">
+                    <Small className="font-semibold text-green-700">
                       {new Date(slot.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}
-                    </span>
-                    <span className="text-xs text-green-600">{slot.startTime}</span>
-                  </div>
-                  <div className="font-medium text-sm text-green-900 truncate">{slot.candidateName || 'Sans nom'}</div>
-                  <div className="text-xs text-green-600 mt-1 truncate">{slot.location}</div>
-                </div>
+                    </Small>
+                    <Caption className="text-green-600">{slot.startTime}</Caption>
+                  </Flex>
+                  <Text variant="value" className="text-green-900 truncate">{slot.candidateName || 'Sans nom'}</Text>
+                  <Caption className="text-green-600 mt-1 truncate">{slot.location}</Caption>
+                </Card>
               );
             })}
-        </div>
+        </Grid>
         {weekSlots.filter(slot => new Date(slot.date) >= new Date() && slot.status === 'booked').length === 0 && (
-          <p className="text-gray-500 text-sm text-center py-4">Aucun créneau réservé</p>
+          <Text variant="body" muted className="text-center py-4">Aucun creneau reserve</Text>
         )}
-      </div>
+      </Stack>
 
       {/* Modal Détails du créneau */}
       {showSlotModal && selectedSlot && (
@@ -2595,7 +2522,7 @@ function PlanningView({ candidates, onEditSlot }) {
           token={token}
         />
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -3317,307 +3244,167 @@ export default function Admissions() {
   const activeCampaigns = campaigns.filter(c => c.status === 'active');
 
   return (
-    <div className="h-[calc(100vh-120px)] flex flex-col bg-gray-50">
+    <Page className="h-[calc(100vh-120px)] flex flex-col bg-gray-50">
       {/* Header compact avec stats et filtres */}
-      <div className="bg-white p-4">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-5">
-            <h1 className="text-2xl font-semibold text-gray-900">Pipeline Admissions</h1>
-
-            {/* Stats inline compactes */}
-            <div className="flex items-center gap-4 pl-5 border-l border-gray-200">
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-500/10 rounded-xl">
-                <span className="text-sm font-semibold text-blue-600">{stats.total}</span>
-                <span className="text-xs text-blue-600/70">total</span>
-              </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/10 rounded-xl">
-                <span className="text-sm font-semibold text-emerald-600">{stats.conversionRate}%</span>
-                <span className="text-xs text-emerald-600/70">conversion</span>
-              </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 rounded-xl">
-                <span className="text-sm font-semibold text-amber-600">{stats.upcomingInterviews}</span>
-                <span className="text-xs text-amber-600/70">entretiens</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Actions et vue */}
-          <div className="flex items-center gap-3">
-            {/* Toggle vue Kanban/Liste/Planning/Paiements */}
-            <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
-              <button
-                onClick={() => setDisplayMode('kanban')}
-                className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 ${
-                  displayMode === 'kanban' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-                }`}
-                title="Vue Kanban"
-              >
-                <LayoutGrid size={16} />
-                Kanban
-              </button>
-              <button
-                onClick={() => setDisplayMode('list')}
-                className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
-                  displayMode === 'list' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-                }`}
-                title="Vue Liste"
-              >
-                <List size={16} />
-                Liste
-              </button>
-              <button
-                onClick={() => setDisplayMode('planning')}
-                className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
-                  displayMode === 'planning' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-                }`}
-                title="Planning RDV"
-              >
-                <Calendar size={16} />
-                Planning
-              </button>
-              <button
-                onClick={() => setDisplayMode('payments')}
-                className={`px-3 py-2 transition-colors text-sm flex items-center gap-2 border-l border-gray-200 ${
-                  displayMode === 'payments' ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
-                }`}
-                title="Suivi Paiements"
-              >
-                <DollarSign size={16} />
-                Paiements
-              </button>
-            </div>
-
-            {/* Column picker pour Kanban */}
-            {displayMode === 'kanban' && (
-              <div className="relative">
-                <button
-                  onClick={() => setShowColumnPicker(!showColumnPicker)}
-                  className="flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm"
-                  title="Colonnes"
+      <Stack gap={4} className="bg-white p-4">
+        <PageHeader
+          title="Pipeline Admissions"
+          actions={
+            <Flex gap={3} align="center">
+              {/* Toggle vue Kanban/Liste/Planning/Paiements */}
+              <Inline gap={0} className="border border-gray-300 rounded-lg overflow-hidden">
+                <Button
+                  variant={displayMode === 'kanban' ? 'primary-solid' : 'secondary'}
+                  icon={LayoutGrid}
+                  onClick={() => setDisplayMode('kanban')}
+                  className="rounded-none"
                 >
-                  <Eye size={16} className="text-gray-600" />
+                  Kanban
+                </Button>
+                <Button
+                  variant={displayMode === 'list' ? 'primary-solid' : 'secondary'}
+                  icon={List}
+                  onClick={() => setDisplayMode('list')}
+                  className="rounded-none border-l border-gray-200"
+                >
+                  Liste
+                </Button>
+                <Button
+                  variant={displayMode === 'planning' ? 'primary-solid' : 'secondary'}
+                  icon={Calendar}
+                  onClick={() => setDisplayMode('planning')}
+                  className="rounded-none border-l border-gray-200"
+                >
+                  Planning
+                </Button>
+                <Button
+                  variant={displayMode === 'payments' ? 'primary-solid' : 'secondary'}
+                  icon={DollarSign}
+                  onClick={() => setDisplayMode('payments')}
+                  className="rounded-none border-l border-gray-200"
+                >
+                  Paiements
+                </Button>
+              </Inline>
+
+              {/* Column picker pour Kanban */}
+              {displayMode === 'kanban' && (
+                <Button variant="secondary" icon={Eye} onClick={() => setShowColumnPicker(!showColumnPicker)}>
                   Colonnes
-                </button>
-                {showColumnPicker && (
-                  <div className="absolute right-0 top-full mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-64 z-50">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-semibold text-gray-900">Afficher les colonnes</span>
-                      <button
-                        onClick={() => setShowColumnPicker(false)}
-                        className="text-gray-400 hover:text-gray-600"
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                    <div className="space-y-2 max-h-96 overflow-y-auto">
-                      {pipelineStages.map(stage => {
-                        const isHidden = hiddenColumns.includes(stage.id);
-                        return (
-                          <label key={stage.id} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-2 rounded">
-                            <input
-                              type="checkbox"
-                              checked={!isHidden}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setHiddenColumns(hiddenColumns.filter(id => id !== stage.id));
-                                } else {
-                                  setHiddenColumns([...hiddenColumns, stage.id]);
-                                }
-                              }}
-                              className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                            />
-                            <span className="text-sm text-gray-700">{stage.label}</span>
-                            <span className="ml-auto text-xs text-gray-500">
-                              ({getCandidatesByStage(stage.id).length})
-                            </span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                    <div className="mt-3 pt-3 border-t border-gray-200">
-                      <button
-                        onClick={() => setHiddenColumns([])}
-                        className="text-xs text-indigo-600 hover:text-indigo-700 font-medium"
-                      >
-                        Tout afficher
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
+                </Button>
+              )}
 
-            {/* Actions */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setShowBulkSendTests(true)}
-                disabled={filteredCandidates.length === 0}
-                className="flex items-center gap-1.5 px-3 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                title="Envoyer les tests Moodle"
-              >
-                <Send size={16} />
-              </button>
+              {/* Actions */}
+              <Inline gap={2}>
+                <IconButton icon={Send} variant="primary" onClick={() => setShowBulkSendTests(true)} disabled={filteredCandidates.length === 0} />
+                <IconButton icon={Upload} variant="secondary" onClick={() => setShowCSVImport(true)} />
+                <IconButton icon={RefreshCw} variant="secondary" onClick={handleSyncAirtable} />
+                <IconButton icon={Plus} variant="primary" onClick={() => setShowAddModal(true)} />
+                <IconButton icon={BarChart2} variant="ghost" onClick={() => setShowAnalyticsDashboard(true)} />
+                <IconButton icon={Settings} variant="ghost" onClick={() => setShowPipelineSettings(true)} />
+              </Inline>
+            </Flex>
+          }
+        />
 
-              <button
-                onClick={() => setShowCSVImport(true)}
-                className="flex items-center gap-1.5 px-3 py-2 bg-gray-600 text-white text-sm rounded-lg hover:bg-gray-700 transition-colors"
-                title="Import CSV"
-              >
-                <Upload size={16} />
-              </button>
-
-              <button
-                onClick={handleSyncAirtable}
-                className="flex items-center gap-1.5 px-3 py-2 bg-orange-600 text-white text-sm rounded-lg hover:bg-orange-700 transition-colors"
-                title="Synchroniser depuis Airtable"
-              >
-                <RefreshCw size={16} />
-              </button>
-
-              <button
-                onClick={() => setShowAddModal(true)}
-                className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white text-sm rounded-lg hover:bg-emerald-700 transition-colors"
-                title="Nouveau candidat"
-              >
-                <Plus size={16} />
-              </button>
-
-              <button
-                onClick={() => setShowAnalyticsDashboard(true)}
-                className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                title="Analytics"
-              >
-                <BarChart2 size={18} className="text-gray-600" />
-              </button>
-
-              <button
-                onClick={() => setShowPipelineSettings(true)}
-                className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                title="Paramètres du pipeline"
-              >
-                <Settings size={18} className="text-gray-600" />
-              </button>
-            </div>
-          </div>
-        </div>
+        {/* Stats inline compactes */}
+        <StatsGrid columns={3} className="max-w-md">
+          <StatCard label="Total" value={stats.total} color="blue" />
+          <StatCard label="Conversion" value={`${stats.conversionRate}%`} color="green" />
+          <StatCard label="Entretiens" value={stats.upcomingInterviews} color="orange" />
+        </StatsGrid>
 
         {/* Filtres et recherche */}
-        <div className="border-t border-gray-200 px-4 py-2">
-          <div className="flex items-center justify-between gap-3">
-            {/* Recherche et filtres principaux */}
-            <div className="flex items-center gap-2 flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                <input
-                  type="text"
-                  placeholder="Rechercher..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-64 pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                />
-              </div>
-
-              {/* Filtre campagne */}
-              <select
-                value={viewMode}
-                onChange={(e) => setViewMode(e.target.value)}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                <option value="all">📊 Toutes les campagnes ({stats.total})</option>
-                {campaigns.map(campaign => (
-                  <option key={campaign.id} value={campaign.id}>
-                    {campaign.status === 'active' ? '🟢' : campaign.status === 'planned' ? '🔵' : '⚫'} {campaign.name} ({candidates.filter(c => c.campaignId === campaign.id).length})
-                  </option>
-                ))}
-              </select>
-
-              <select
-                value={filterProgram}
-                onChange={(e) => setFilterProgram(e.target.value)}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                <option value="all">Tous les programmes</option>
-                {dynamicPrograms.map(p => (
-                  <option key={p.id} value={p.id}>{p.label}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Bouton filtres avancés */}
-            <button
+        <FilterBar
+          search={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="Rechercher un candidat..."
+          actions={
+            <Button
+              variant={showFilters ? 'primary' : 'secondary'}
+              icon={Filter}
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-sm border rounded-lg transition-colors ${
-                showFilters ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'
-              }`}
             >
-              <Filter size={16} />
               Filtres
               {(filterSource !== 'all' || filterDecision !== 'all' || filterGender !== 'all' || filterCountry !== 'all' || filterAge !== 'all') && (
-                <span className="ml-1 px-1.5 py-0.5 bg-indigo-600 text-white text-xs rounded-full">
+                <Badge variant="info-solid" className="ml-1">
                   {[filterSource, filterDecision, filterGender, filterCountry, filterAge].filter(f => f !== 'all').length}
-                </span>
+                </Badge>
               )}
-            </button>
-          </div>
+            </Button>
+          }
+        >
+          <FilterSelect
+            value={viewMode}
+            onChange={setViewMode}
+            options={[
+              { value: 'all', label: `Toutes les campagnes (${stats.total})` },
+              ...campaigns.map(campaign => ({
+                value: campaign.id,
+                label: `${campaign.name} (${candidates.filter(c => c.campaignId === campaign.id).length})`
+              }))
+            ]}
+          />
+          <FilterSelect
+            value={filterProgram}
+            onChange={setFilterProgram}
+            placeholder="Tous les programmes"
+            options={dynamicPrograms.map(p => ({ value: p.id, label: p.label }))}
+          />
+        </FilterBar>
 
-          {/* Filtres avancés - ligne pliable */}
-          {showFilters && (
-            <div className="mt-2 pt-2 border-t border-gray-200 flex flex-wrap items-center gap-2">
-              <select
-                value={filterSource}
-                onChange={(e) => setFilterSource(e.target.value)}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                <option value="all">Toutes les sources</option>
-                {SOURCES.map(s => (
-                  <option key={s.id} value={s.id}>{s.icon} {s.label}</option>
-                ))}
-              </select>
-              <select
-                value={filterDecision}
-                onChange={(e) => setFilterDecision(e.target.value)}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                <option value="all">Toutes les décisions</option>
-                <option value="Admis">Admis</option>
-                <option value="Non admis">Non admis</option>
-                <option value="Perdu">Perdu</option>
-              </select>
-              <select
-                value={filterGender}
-                onChange={(e) => setFilterGender(e.target.value)}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                <option value="all">Tous les genres</option>
-                <option value="Homme">Homme</option>
-                <option value="Femme">Femme</option>
-              </select>
-              <select
-                value={filterCountry}
-                onChange={(e) => setFilterCountry(e.target.value)}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                <option value="all">Tous les pays</option>
-                {[...new Set(candidates.map(c => c.country).filter(Boolean))].sort().map(country => (
-                  <option key={country} value={country}>{country}</option>
-                ))}
-              </select>
-              <select
-                value={filterAge}
-                onChange={(e) => setFilterAge(e.target.value)}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                <option value="all">Tous les âges</option>
-                <option value="<20">Moins de 20 ans</option>
-                <option value="20-25">20-25 ans</option>
-                <option value="26-30">26-30 ans</option>
-                <option value=">30">Plus de 30 ans</option>
-              </select>
-            </div>
-          )}
-        </div>
+        {/* Filtres avances - ligne pliable */}
+        {showFilters && (
+          <Inline gap={2} wrap className="mt-2 pt-2 border-t border-gray-200">
+            <FilterSelect
+              value={filterSource}
+              onChange={setFilterSource}
+              placeholder="Toutes les sources"
+              options={SOURCES.map(s => ({ value: s.id, label: `${s.icon} ${s.label}` }))}
+            />
+            <FilterSelect
+              value={filterDecision}
+              onChange={setFilterDecision}
+              placeholder="Toutes les decisions"
+              options={[
+                { value: 'Admis', label: 'Admis' },
+                { value: 'Non admis', label: 'Non admis' },
+                { value: 'Perdu', label: 'Perdu' }
+              ]}
+            />
+            <FilterSelect
+              value={filterGender}
+              onChange={setFilterGender}
+              placeholder="Tous les genres"
+              options={[
+                { value: 'Homme', label: 'Homme' },
+                { value: 'Femme', label: 'Femme' }
+              ]}
+            />
+            <FilterSelect
+              value={filterCountry}
+              onChange={setFilterCountry}
+              placeholder="Tous les pays"
+              options={[...new Set(candidates.map(c => c.country).filter(Boolean))].sort().map(country => ({
+                value: country,
+                label: country
+              }))}
+            />
+            <FilterSelect
+              value={filterAge}
+              onChange={setFilterAge}
+              placeholder="Tous les ages"
+              options={[
+                { value: '<20', label: 'Moins de 20 ans' },
+                { value: '20-25', label: '20-25 ans' },
+                { value: '26-30', label: '26-30 ans' },
+                { value: '>30', label: 'Plus de 30 ans' }
+              ]}
+            />
+          </Inline>
+        )}
 
-        {/* Alerte compacte - Préinscrits sans test */}
+        {/* Alerte compacte - Preinscrits sans test */}
         {(() => {
           const preregisteredWithoutTest = filteredCandidates.filter(c =>
             ['preregistered', 'lead'].includes(c.status) && !c.testsSent
@@ -3626,54 +3413,98 @@ export default function Admissions() {
           if (preregisteredWithoutTest.length === 0) return null;
 
           return (
-            <div className="bg-amber-50 border-l-4 border-amber-500 px-4 py-2 flex items-center justify-between">
-              <div className="flex items-center gap-2">
+            <Flex justify="between" align="center" className="bg-amber-50 border-l-4 border-amber-500 px-4 py-2">
+              <Inline gap={2}>
                 <AlertCircle className="text-amber-600" size={18} />
                 <span className="text-sm font-medium text-amber-900">
-                  {preregisteredWithoutTest.length} candidat{preregisteredWithoutTest.length > 1 ? 's' : ''} sans test envoyé
+                  {preregisteredWithoutTest.length} candidat{preregisteredWithoutTest.length > 1 ? 's' : ''} sans test envoye
                 </span>
-              </div>
-              <button
-                onClick={() => setShowBulkSendTests(true)}
-                className="text-sm text-amber-900 underline hover:text-amber-700"
-              >
+              </Inline>
+              <Button variant="ghost" size="sm" onClick={() => setShowBulkSendTests(true)}>
                 Envoyer les tests
-              </button>
-            </div>
+              </Button>
+            </Flex>
           );
         })()}
-      </div>
+      </Stack>
 
-      {/* Zone Kanban - Plein écran */}
-      <div className="flex-1 overflow-hidden p-4">
+      {/* Zone Kanban - Plein ecran */}
+      <Stack gap={0} className="flex-1 overflow-hidden p-4">
         {displayMode === 'kanban' && (
-          <div className="h-full">
-            <div className="flex gap-3 h-full overflow-x-auto pb-4">
-              {pipelineStages
-                .filter(stage => !hiddenColumns.includes(stage.id))
-                .map(stage => (
-                  <PipelineColumn
+          <Kanban className="h-full">
+            {pipelineStages
+              .filter(stage => !hiddenColumns.includes(stage.id))
+              .map(stage => {
+                const stageCandidates = getCandidatesByStage(stage.id);
+                const colorMap = {
+                  'bg-blue-500': 'blue',
+                  'bg-indigo-500': 'primary',
+                  'bg-orange-500': 'orange',
+                  'bg-amber-500': 'amber',
+                  'bg-emerald-500': 'green',
+                  'bg-red-500': 'red',
+                  'bg-purple-500': 'purple',
+                };
+                const kanbanColor = colorMap[stage.color] || 'gray';
+
+                return (
+                  <KanbanColumn
                     key={stage.id}
-                    stage={stage}
-                    candidates={getCandidatesByStage(stage.id)}
-                    onCardClick={setSelectedCandidate}
-                    onDragStart={handleDragStart}
-                    onDrop={handleDrop}
-                    onSendTest={setTestCandidate}
-                    onScheduleInterview={scheduleInterview}
-                    onSendContract={setContractCandidate}
-                    onSendEmail={setEmailCandidate}
-                    pipelineStages={pipelineStages}
-                    onBulkAction={handleBulkAction}
-                  />
-                ))}
-            </div>
-          </div>
+                    title={stage.label}
+                    count={stageCandidates.length}
+                    color={kanbanColor}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const candidateId = e.dataTransfer.getData('candidateId');
+                      handleDrop(candidateId, stage.id);
+                    }}
+                  >
+                    {stageCandidates.length === 0 ? (
+                      <EmptyState
+                        icon={Users}
+                        title="Aucun candidat"
+                        description="Les candidats apparaitront ici"
+                      />
+                    ) : (
+                      stageCandidates.map(candidate => (
+                        <KanbanCard
+                          key={candidate._id || candidate.id}
+                          onClick={() => setSelectedCandidate(candidate)}
+                          draggable
+                          onDragStart={(e) => handleDragStart(e, candidate)}
+                        >
+                          <KanbanCardHeader
+                            title={`${candidate.firstName} ${candidate.lastName}`}
+                            badge={
+                              candidate.testScore && (
+                                <Badge variant={candidate.testScore >= 70 ? 'success' : 'warning'}>
+                                  {candidate.testScore}%
+                                </Badge>
+                              )
+                            }
+                          />
+                          <KanbanCardBody>
+                            <KanbanCardMeta icon={Mail}>{candidate.email}</KanbanCardMeta>
+                            <KanbanCardMeta icon={GraduationCap}>
+                              {dynamicPrograms.find(p => p.id === candidate.program)?.label || candidate.program}
+                            </KanbanCardMeta>
+                          </KanbanCardBody>
+                          <KanbanCardFooter>
+                            <span>{new Date(candidate.appliedAt || candidate.createdAt).toLocaleDateString('fr-FR')}</span>
+                          </KanbanCardFooter>
+                        </KanbanCard>
+                      ))
+                    )}
+                  </KanbanColumn>
+                );
+              })}
+          </Kanban>
         )}
 
         {/* Vue Liste */}
         {displayMode === 'list' && (
-          <div className="bg-white rounded-md shadow-sm border border-gray-200 flex flex-col h-full">
+          <Card bordered className="bg-white rounded-md flex flex-col h-full">
             <div className="flex-1 overflow-auto">
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
@@ -3700,44 +3531,38 @@ export default function Admissions() {
                         className="hover:bg-gray-50 cursor-pointer transition-colors"
                       >
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
-                              <span className="text-indigo-600 font-semibold text-xs">
-                                {candidate.firstName?.[0]}{candidate.lastName?.[0]}
-                              </span>
-                            </div>
-                            <div className="min-w-0">
-                              <p className="font-medium text-sm text-gray-900">{candidate.firstName} {candidate.lastName}</p>
-                              <p className="text-xs text-gray-500 truncate">{candidate.email}</p>
-                            </div>
-                          </div>
+                          <Inline gap={2}>
+                            <Avatar firstName={candidate.firstName} lastName={candidate.lastName} size="sm" />
+                            <Stack gap={0} className="min-w-0">
+                              <Text variant="value">{candidate.firstName} {candidate.lastName}</Text>
+                              <Small muted className="truncate">{candidate.email}</Small>
+                            </Stack>
+                          </Inline>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="text-sm text-gray-900">{program?.label || candidate.program}</span>
+                          <Text variant="body">{program?.label || candidate.program}</Text>
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${stage?.lightColor} ${stage?.textColor}`}>
+                          <Badge className={`${stage?.lightColor} ${stage?.textColor}`}>
                             {stage?.icon} {stage?.label}
-                          </span>
+                          </Badge>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="text-sm text-gray-600">{source?.icon} {source?.label}</span>
+                          <Text variant="body" muted>{source?.icon} {source?.label}</Text>
                         </td>
                         <td className="px-4 py-3">
-                          <span className="text-sm text-gray-600">
+                          <Text variant="body" muted>
                             {new Date(candidate.appliedAt || candidate.createdAt).toLocaleDateString('fr-FR')}
-                          </span>
+                          </Text>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={(e) => { e.stopPropagation(); setSelectedCandidate(candidate); }}
-                              className="p-1.5 text-gray-600 hover:bg-gray-100 rounded transition-colors"
-                              title="Voir détails"
-                            >
-                              <Eye size={16} />
-                            </button>
-                          </div>
+                          <IconButton
+                            icon={Eye}
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => { e.stopPropagation(); setSelectedCandidate(candidate); }}
+                            title="Voir détails"
+                          />
                         </td>
                       </tr>
                     );
@@ -3748,13 +3573,13 @@ export default function Admissions() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200">
-                <div className="flex items-center gap-4">
-                  <p className="text-sm text-gray-600">
-                    Affichage de <span className="font-medium">{startIndex + 1}</span> à{' '}
-                    <span className="font-medium">{Math.min(endIndex, filteredCandidates.length)}</span> sur{' '}
-                    <span className="font-medium">{filteredCandidates.length}</span> candidats
-                  </p>
+              <Flex justify="between" align="center" className="px-4 py-3 border-t border-gray-200">
+                <Inline gap={4}>
+                  <Text variant="body" muted>
+                    Affichage de <Strong>{startIndex + 1}</Strong> à{' '}
+                    <Strong>{Math.min(endIndex, filteredCandidates.length)}</Strong> sur{' '}
+                    <Strong>{filteredCandidates.length}</Strong> candidats
+                  </Text>
                   <select
                     value={itemsPerPage}
                     onChange={(e) => setItemsPerPage(Number(e.target.value))}
@@ -3765,19 +3590,19 @@ export default function Admissions() {
                     <option value={100}>100 par page</option>
                     <option value={200}>200 par page</option>
                   </select>
-                </div>
+                </Inline>
 
-                <div className="flex items-center gap-2">
-                  <button
+                <Inline gap={2}>
+                  <IconButton
+                    icon={ChevronLeft}
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setCurrentPage(currentPage - 1)}
                     disabled={currentPage === 1}
-                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
+                  />
 
                   {/* Page numbers */}
-                  <div className="flex items-center gap-1">
+                  <Inline gap={1}>
                     {(() => {
                       const pages = [];
                       const maxVisible = 5;
@@ -3790,35 +3615,32 @@ export default function Admissions() {
 
                       for (let i = startPage; i <= endPage; i++) {
                         pages.push(
-                          <button
+                          <Button
                             key={i}
+                            variant={i === currentPage ? 'primary-solid' : 'secondary'}
+                            size="sm"
                             onClick={() => setCurrentPage(i)}
-                            className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
-                              i === currentPage
-                                ? 'bg-indigo-600 text-white'
-                                : 'border border-gray-300 hover:bg-gray-50'
-                            }`}
                           >
                             {i}
-                          </button>
+                          </Button>
                         );
                       }
 
                       return pages;
                     })()}
-                  </div>
+                  </Inline>
 
-                  <button
+                  <IconButton
+                    icon={ChevronRight}
+                    variant="secondary"
+                    size="sm"
                     onClick={() => setCurrentPage(currentPage + 1)}
                     disabled={currentPage === totalPages}
-                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-              </div>
+                  />
+                </Inline>
+              </Flex>
             )}
-          </div>
+          </Card>
         )}
 
         {/* Vue Planning */}
@@ -3834,7 +3656,7 @@ export default function Admissions() {
 
         {/* Vue Paiements */}
         {displayMode === 'payments' && (
-          <div className="pb-4">
+          <Stack className="pb-4">
               <PaymentTracker
                 payments={firstPayments}
                 alerts={enrollmentAlerts}
@@ -3890,50 +3712,50 @@ export default function Admissions() {
                   }
                 }}
               />
-            </div>
+            </Stack>
         )}
-      </div>
+      </Stack>
 
       {/* Panel de stats supprimé pour layout épuré */}
       {false && (
-        <div className="hidden">
+        <Stack gap={3} className="hidden">
           {/* Stats Cards */}
-          <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-100 space-y-3">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="font-bold text-gray-900">Statistiques</h3>
-              <button
+          <Card bordered className="p-4">
+            <Flex justify="between" align="center" className="mb-2">
+              <Heading level={3}>Statistiques</Heading>
+              <IconButton
+                icon={X}
+                variant="ghost"
+                size="sm"
                 onClick={() => setShowStatsPanel(false)}
-                className="p-1 hover:bg-gray-100 rounded"
-              >
-                <X size={16} />
-              </button>
-            </div>
+              />
+            </Flex>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-blue-50 rounded-md p-3">
-                <p className="text-xs text-blue-600 mb-1">Total</p>
-                <p className="text-xl font-bold text-blue-900">{stats.total}</p>
-              </div>
-              <div className="bg-green-50 rounded-md p-3">
-                <p className="text-xs text-green-600 mb-1">Conversion</p>
-                <p className="text-xl font-bold text-green-900">{stats.conversionRate}%</p>
-              </div>
-              <div className="bg-purple-50 rounded-md p-3">
-                <p className="text-xs text-purple-600 mb-1">Tests</p>
-                <p className="text-xl font-bold text-purple-900">{stats.byStatus.test_scheduled}</p>
-              </div>
-              <div className="bg-orange-50 rounded-md p-3">
-                <p className="text-xs text-orange-600 mb-1">Entretiens</p>
-                <p className="text-xl font-bold text-orange-900">{stats.upcomingInterviews}</p>
-              </div>
-            </div>
-          </div>
+            <Grid columns={2} gap={3}>
+              <Card className="bg-blue-50 p-3">
+                <Caption className="text-blue-600">Total</Caption>
+                <Text variant="stat" className="text-blue-900">{stats.total}</Text>
+              </Card>
+              <Card className="bg-green-50 p-3">
+                <Caption className="text-green-600">Conversion</Caption>
+                <Text variant="stat" className="text-green-900">{stats.conversionRate}%</Text>
+              </Card>
+              <Card className="bg-purple-50 p-3">
+                <Caption className="text-purple-600">Tests</Caption>
+                <Text variant="stat" className="text-purple-900">{stats.byStatus.test_scheduled}</Text>
+              </Card>
+              <Card className="bg-orange-50 p-3">
+                <Caption className="text-orange-600">Entretiens</Caption>
+                <Text variant="stat" className="text-orange-900">{stats.upcomingInterviews}</Text>
+              </Card>
+            </Grid>
+          </Card>
 
           {/* Campaign Dashboard */}
           {viewMode !== 'all' && viewMode.startsWith('CAMPAIGN-') && (
             <CampaignDashboard campaignId={viewMode} />
           )}
-        </div>
+        </Stack>
       )}
 
       {/* Modals */}
@@ -4116,7 +3938,7 @@ export default function Admissions() {
           }}
         />
       )}
-    </div>
+    </Page>
   );
 }
 
@@ -4164,105 +3986,89 @@ function ProcessTemplatesListModal({ onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col shadow-sm">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
-                <Settings className="w-5 h-5 text-primary-600" />
-              </div>
-              <div>
-                <h2 className="text-base font-medium text-gray-900">Templates de processus d'admission</h2>
-                <p className="text-xs text-gray-500">Gerez les differents workflows d'admission</p>
-              </div>
-            </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-              <X size={14} strokeWidth={1.5} className="text-gray-500" />
-            </button>
-          </div>
-        </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      size="xl"
+      title={
+        <Flex gap={3} align="center">
+          <Avatar icon={Settings} className="bg-primary-100 text-primary-600" />
+          <Stack gap={0}>
+            <span>Templates de processus d'admission</span>
+            <Small muted>Gerez les differents workflows d'admission</Small>
+          </Stack>
+        </Flex>
+      }
+    >
+      <Stack gap={4} className="flex-1 overflow-y-auto">
+        <Flex justify="end">
+          <Button variant="ghost" icon={Plus} onClick={handleCreate}>
+            Nouveau template
+          </Button>
+        </Flex>
 
-        <div className="flex-1 overflow-y-auto p-5">
-          <div className="flex justify-end mb-4">
-            <button
-              onClick={handleCreate}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
-            >
-              <Plus size={14} strokeWidth={1.5} />
-              Nouveau template
-            </button>
-          </div>
-
-          {admissionProcesses.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-200">
-              <Settings className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-              <p className="text-gray-600 mb-4">Aucun template de processus</p>
-              <button
-                onClick={handleCreate}
-                className="text-indigo-600 hover:text-indigo-700 font-medium"
-              >
+        {admissionProcesses.length === 0 ? (
+          <EmptyState
+            icon={Settings}
+            title="Aucun template de processus"
+            description="Créez votre premier template pour commencer"
+            action={
+              <Button variant="primary" onClick={handleCreate}>
                 Créer votre premier template
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {admissionProcesses.map(process => {
-                const promo = promotions.find(p => p.id === process.promotionId);
+              </Button>
+            }
+          />
+        ) : (
+          <Stack gap={3}>
+            {admissionProcesses.map(process => {
+              const promo = promotions.find(p => p.id === process.promotionId);
 
-                return (
-                  <div key={process.id} className="bg-white border border-gray-200 rounded-lg p-4 hover:border-indigo-200 transition-colors">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <h3 className="font-semibold text-gray-900">{process.name}</h3>
-                          {process.isDefault && (
-                            <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-medium rounded">
-                              Par défaut
-                            </span>
-                          )}
-                          {promo && (
-                            <span className="px-2 py-0.5 bg-indigo-100 text-indigo-700 text-xs font-medium rounded">
-                              {promo.name}
-                            </span>
-                          )}
-                        </div>
-                        {process.description && (
-                          <p className="text-sm text-gray-600 mb-3">{process.description}</p>
+              return (
+                <Card key={process.id} bordered hover className="p-4">
+                  <Flex justify="between" align="start">
+                    <Stack gap={2} className="flex-1">
+                      <Inline gap={2}>
+                        <Strong>{process.name}</Strong>
+                        {process.isDefault && (
+                          <Badge variant="success">Par défaut</Badge>
                         )}
-                        <div className="flex flex-wrap gap-1">
-                          {process.stages?.map((stage, idx) => (
-                            <span key={stage.id} className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
-                              {idx + 1}. {stage.label}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 ml-4">
-                        <button
-                          onClick={() => handleEdit(process)}
-                          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                          title="Modifier"
-                        >
-                          <Edit size={16} className="text-gray-600" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(process.id)}
-                          className="p-2 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Supprimer"
-                        >
-                          <Trash2 size={16} className="text-red-600" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+                        {promo && (
+                          <Badge variant="primary">{promo.name}</Badge>
+                        )}
+                      </Inline>
+                      {process.description && (
+                        <Text variant="body" muted>{process.description}</Text>
+                      )}
+                      <Inline gap={1} wrap>
+                        {process.stages?.map((stage, idx) => (
+                          <Badge key={stage.id} variant="default">
+                            {idx + 1}. {stage.label}
+                          </Badge>
+                        ))}
+                      </Inline>
+                    </Stack>
+                    <Inline gap={2} className="ml-4">
+                      <IconButton
+                        icon={Edit}
+                        variant="ghost"
+                        onClick={() => handleEdit(process)}
+                        title="Modifier"
+                      />
+                      <IconButton
+                        icon={Trash2}
+                        variant="danger-ghost"
+                        onClick={() => handleDelete(process.id)}
+                        title="Supprimer"
+                      />
+                    </Inline>
+                  </Flex>
+                </Card>
+              );
+            })}
+          </Stack>
+        )}
+      </Stack>
+    </Modal>
   );
 }
 
@@ -4412,38 +4218,32 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto shadow-sm">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
-                <Settings className="w-5 h-5 text-primary-600" />
-              </div>
-              <div>
-                <h2 className="text-base font-medium text-gray-900">
-                  {isEditing ? 'Modifier le template' : 'Nouveau template de processus'}
-                </h2>
-                <p className="text-xs text-gray-500">Definissez les etapes du parcours d'admission</p>
-              </div>
-            </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-              <X size={14} strokeWidth={1.5} className="text-gray-500" />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      size="xl"
+      title={
+        <Flex gap={3} align="center">
+          <Avatar icon={Settings} className="bg-primary-100 text-primary-600" />
+          <Stack gap={0}>
+            <span>{isEditing ? 'Modifier le template' : 'Nouveau template de processus'}</span>
+            <Small muted>Definissez les etapes du parcours d'admission</Small>
+          </Stack>
+        </Flex>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={6}>
           {/* Informations générales */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+          <Stack gap={4}>
+            <Inline gap={2}>
               <FileText className="w-5 h-5" />
-              Informations générales
-            </h3>
+              <Strong>Informations generales</Strong>
+            </Inline>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Nom du template *</label>
+            <Grid columns={2} gap={4}>
+              <Stack gap={1}>
+                <Label>Nom du template *</Label>
                 <input
                   type="text"
                   required
@@ -4452,9 +4252,9 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   placeholder="Ex: Processus Tek1 Standard"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Promotion cible</label>
+              </Stack>
+              <Stack gap={1}>
+                <Label>Promotion cible</Label>
                 <select
                   value={formData.promotionId}
                   onChange={(e) => setFormData({...formData, promotionId: e.target.value})}
@@ -4467,11 +4267,11 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
                     </option>
                   ))}
                 </select>
-              </div>
-            </div>
+              </Stack>
+            </Grid>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <Stack gap={1}>
+              <Label>Description</Label>
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({...formData, description: e.target.value})}
@@ -4479,9 +4279,9 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
                 className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 placeholder="Décrivez ce processus d'admission..."
               />
-            </div>
+            </Stack>
 
-            <div className="flex items-center gap-2">
+            <Inline gap={2}>
               <input
                 type="checkbox"
                 id="isDefault"
@@ -4489,35 +4289,36 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
                 onChange={(e) => setFormData({...formData, isDefault: e.target.checked})}
                 className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
               />
-              <label htmlFor="isDefault" className="text-sm text-gray-700">
-                Définir comme template par défaut
-              </label>
-            </div>
-          </div>
+              <Text variant="body" as="label" htmlFor="isDefault">
+                Definir comme template par defaut
+              </Text>
+            </Inline>
+          </Stack>
 
           {/* Étapes du processus */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+          <Stack gap={4}>
+            <Flex justify="between" align="center">
+              <Inline gap={2}>
                 <TrendingUp className="w-5 h-5" />
-                Étapes du processus
-              </h3>
-              <button
+                <Strong>Etapes du processus</Strong>
+              </Inline>
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
+                icon={Plus}
                 onClick={addStep}
-                className="flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors text-sm font-medium"
               >
-                <Plus className="w-4 h-4" />
                 Ajouter une étape
-              </button>
-            </div>
+              </Button>
+            </Flex>
 
-            <div className="space-y-3">
+            <Stack gap={3}>
               {formData.steps.map((step, index) => {
                 const stepTypeInfo = stepTypes.find(t => t.id === step.type);
 
                 return (
-                  <div
+                  <Card
                     key={step.id}
                     draggable
                     onDragStart={(e) => handleStepDragStart(e, index)}
@@ -4525,242 +4326,237 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
                     onDragLeave={handleStepDragLeave}
                     onDrop={(e) => handleStepDrop(e, index)}
                     onDragEnd={handleStepDragEnd}
-                    className={`flex items-start gap-3 p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-sm transition-all cursor-move ${
+                    className={`p-4 bg-gray-50 cursor-move ${
                       draggedStepIndex === index ? 'opacity-50 scale-95' : ''
                     }`}
                   >
-                    {/* Drag Handle */}
-                    <div className="flex items-center justify-center w-8 flex-shrink-0 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing pt-8">
-                      <GripVertical size={20} />
-                    </div>
+                    <Flex gap={3} align="start">
+                      {/* Drag Handle */}
+                      <Center className="w-8 flex-shrink-0 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing pt-8">
+                        <GripVertical size={20} />
+                      </Center>
 
-                    {/* Numéro d'ordre */}
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex-shrink-0 mt-7">
-                      {index + 1}
-                    </div>
+                      {/* Numéro d'ordre */}
+                      <Center className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-sm flex-shrink-0 mt-7">
+                        {index + 1}
+                      </Center>
 
-                    {/* Contenu de l'étape */}
-                    <div className="flex-1 space-y-3">
-                      <div className="grid grid-cols-3 gap-3">
-                        <div>
-                          <label className="block text-xs font-medium text-gray-600 mb-1">Nom de l'étape</label>
-                          <input
-                            type="text"
-                            value={step.label}
-                            onChange={(e) => updateStep(step.id, 'label', e.target.value)}
-                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            placeholder="Ex: Entretien RH"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-medium text-gray-600 mb-1">Type d'étape</label>
-                          <select
-                            value={step.type}
-                            onChange={(e) => updateStep(step.id, 'type', e.target.value)}
-                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                          >
-                            {stepTypes.map(type => (
-                              <option key={type.id} value={type.id}>
-                                {type.icon} {type.label}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-xs font-medium text-gray-600 mb-1">Obligatoire</label>
-                          <select
-                            value={step.required ? 'yes' : 'no'}
-                            onChange={(e) => updateStep(step.id, 'required', e.target.value === 'yes')}
-                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                          >
-                            <option value="yes">Oui</option>
-                            <option value="no">Non</option>
-                          </select>
-                        </div>
-                      </div>
+                      {/* Contenu de l'étape */}
+                      <Stack gap={3} className="flex-1">
+                        <Grid columns={3} gap={3}>
+                          <Stack gap={1}>
+                            <Small className="font-medium">Nom de l'etape</Small>
+                            <input
+                              type="text"
+                              value={step.label}
+                              onChange={(e) => updateStep(step.id, 'label', e.target.value)}
+                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                              placeholder="Ex: Entretien RH"
+                            />
+                          </Stack>
+                          <Stack gap={1}>
+                            <Small className="font-medium">Type d'etape</Small>
+                            <select
+                              value={step.type}
+                              onChange={(e) => updateStep(step.id, 'type', e.target.value)}
+                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            >
+                              {stepTypes.map(type => (
+                                <option key={type.id} value={type.id}>
+                                  {type.icon} {type.label}
+                                </option>
+                              ))}
+                            </select>
+                          </Stack>
+                          <Stack gap={1}>
+                            <Small className="font-medium">Obligatoire</Small>
+                            <select
+                              value={step.required ? 'yes' : 'no'}
+                              onChange={(e) => updateStep(step.id, 'required', e.target.value === 'yes')}
+                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            >
+                              <option value="yes">Oui</option>
+                              <option value="no">Non</option>
+                            </select>
+                          </Stack>
+                        </Grid>
 
-                      {/* Configuration spécifique selon le type */}
-                      {stepTypeInfo?.platforms && (
-                        <div>
-                          <label className="block text-xs font-medium text-gray-600 mb-1">Plateforme</label>
-                          <select
-                            value={step.platform || ''}
-                            onChange={(e) => updateStep(step.id, 'platform', e.target.value)}
-                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                          >
-                            <option value="">Sélectionner...</option>
-                            {stepTypeInfo.platforms.map(platform => (
-                              <option key={platform} value={platform}>
-                                {platform.charAt(0).toUpperCase() + platform.slice(1)}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-
-                      {step.type === 'interview' && stepTypeInfo?.types && (
-                        <div>
-                          <label className="block text-xs font-medium text-gray-600 mb-1">Type d'entretien</label>
-                          <select
-                            value={step.interviewType || ''}
-                            onChange={(e) => updateStep(step.id, 'interviewType', e.target.value)}
-                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                          >
-                            <option value="">Sélectionner...</option>
-                            {stepTypeInfo.types.map(type => (
-                              <option key={type} value={type}>
-                                {type === 'phone' ? 'Téléphone' : type === 'video' ? 'Visio' : 'En personne'}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-
-                      {/* NOUVELLE FONCTIONNALITÉ: Deadline configurable par étape */}
-                      <div className="grid grid-cols-3 gap-3">
-                        <div>
-                          <label className="block text-xs font-medium text-gray-600 mb-1">
-                            <Clock className="w-3 h-3 inline mr-1" />
-                            Deadline
-                          </label>
-                          <input
-                            type="number"
-                            min="0"
-                            value={step.deadline?.value || ''}
-                            onChange={(e) => updateStep(step.id, 'deadline', {
-                              ...(step.deadline || {}),
-                              value: parseInt(e.target.value) || 0
-                            })}
-                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            placeholder="Ex: 48"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-medium text-gray-600 mb-1">Unité</label>
-                          <select
-                            value={step.deadline?.unit || 'hours'}
-                            onChange={(e) => updateStep(step.id, 'deadline', {
-                              ...(step.deadline || {}),
-                              unit: e.target.value
-                            })}
-                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                          >
-                            <option value="hours">Heures</option>
-                            <option value="days">Jours</option>
-                            <option value="weeks">Semaines</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-xs font-medium text-gray-600 mb-1">Type</label>
-                          <select
-                            value={step.deadline?.type || 'soft'}
-                            onChange={(e) => updateStep(step.id, 'deadline', {
-                              ...(step.deadline || {}),
-                              type: e.target.value
-                            })}
-                            className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            title={step.deadline?.type === 'hard' ? 'Bloquant: empêche le passage à l\'étape suivante' : 'Non bloquant: simple alerte'}
-                          >
-                            <option value="soft">Soft (alerte)</option>
-                            <option value="hard">Hard (bloquant)</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      {/* Automatisations */}
-                      <div className="mt-3 pt-3 border-t border-gray-200">
-                        <div className="flex items-center justify-between mb-2">
-                          <label className="text-xs font-medium text-gray-700 flex items-center gap-1">
-                            <Zap className="w-3.5 h-3.5 text-amber-500" />
-                            Actions automatiques
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => openAutomationModal(step.id)}
-                            className="text-xs px-2 py-1 bg-amber-50 text-amber-700 rounded hover:bg-amber-100 transition-colors flex items-center gap-1"
-                          >
-                            <Plus className="w-3 h-3" />
-                            Ajouter
-                          </button>
-                        </div>
-
-                        {step.automations && step.automations.length > 0 ? (
-                          <div className="space-y-1.5">
-                            {step.automations.map((automation, autoIdx) => {
-                              const actionType = ACTION_TYPES[automation.type];
-                              return (
-                                <div key={autoIdx} className="flex items-center justify-between gap-2 px-2 py-1.5 bg-white border border-gray-200 rounded text-xs">
-                                  <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                                    <span className="text-sm">{actionType?.icon || '⚡'}</span>
-                                    <span className="font-medium text-gray-700 truncate">{actionType?.label || automation.type}</span>
-                                    {automation.delay > 0 && (
-                                      <span className="text-gray-500">({automation.delay}min)</span>
-                                    )}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => removeAutomationFromStep(step.id, autoIdx)}
-                                    className="p-0.5 text-red-600 hover:bg-red-50 rounded"
-                                    title="Supprimer"
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        ) : (
-                          <p className="text-xs text-gray-400 italic">Aucune action automatique</p>
+                        {/* Configuration spécifique selon le type */}
+                        {stepTypeInfo?.platforms && (
+                          <Stack gap={1}>
+                            <Small className="font-medium">Plateforme</Small>
+                            <select
+                              value={step.platform || ''}
+                              onChange={(e) => updateStep(step.id, 'platform', e.target.value)}
+                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            >
+                              <option value="">Sélectionner...</option>
+                              {stepTypeInfo.platforms.map(platform => (
+                                <option key={platform} value={platform}>
+                                  {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                                </option>
+                              ))}
+                            </select>
+                          </Stack>
                         )}
-                      </div>
-                    </div>
 
-                    {/* Supprimer */}
-                    <button
-                      type="button"
-                      onClick={() => removeStep(step.id)}
-                      className="mt-6 p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-                      title="Supprimer cette étape"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                        {step.type === 'interview' && stepTypeInfo?.types && (
+                          <Stack gap={1}>
+                            <Small className="font-medium">Type d'entretien</Small>
+                            <select
+                              value={step.interviewType || ''}
+                              onChange={(e) => updateStep(step.id, 'interviewType', e.target.value)}
+                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            >
+                              <option value="">Sélectionner...</option>
+                              {stepTypeInfo.types.map(type => (
+                                <option key={type} value={type}>
+                                  {type === 'phone' ? 'Téléphone' : type === 'video' ? 'Visio' : 'En personne'}
+                                </option>
+                              ))}
+                            </select>
+                          </Stack>
+                        )}
+
+                        {/* NOUVELLE FONCTIONNALITÉ: Deadline configurable par étape */}
+                        <Grid columns={3} gap={3}>
+                          <Stack gap={1}>
+                            <Small className="font-medium">
+                              <Clock className="w-3 h-3 inline mr-1" />
+                              Deadline
+                            </Small>
+                            <input
+                              type="number"
+                              min="0"
+                              value={step.deadline?.value || ''}
+                              onChange={(e) => updateStep(step.id, 'deadline', {
+                                ...(step.deadline || {}),
+                                value: parseInt(e.target.value) || 0
+                              })}
+                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                              placeholder="Ex: 48"
+                            />
+                          </Stack>
+                          <Stack gap={1}>
+                            <Small className="font-medium">Unite</Small>
+                            <select
+                              value={step.deadline?.unit || 'hours'}
+                              onChange={(e) => updateStep(step.id, 'deadline', {
+                                ...(step.deadline || {}),
+                                unit: e.target.value
+                              })}
+                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            >
+                              <option value="hours">Heures</option>
+                              <option value="days">Jours</option>
+                              <option value="weeks">Semaines</option>
+                            </select>
+                          </Stack>
+                          <Stack gap={1}>
+                            <Small className="font-medium">Type</Small>
+                            <select
+                              value={step.deadline?.type || 'soft'}
+                              onChange={(e) => updateStep(step.id, 'deadline', {
+                                ...(step.deadline || {}),
+                                type: e.target.value
+                              })}
+                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                              title={step.deadline?.type === 'hard' ? 'Bloquant: empêche le passage à l\'étape suivante' : 'Non bloquant: simple alerte'}
+                            >
+                              <option value="soft">Soft (alerte)</option>
+                              <option value="hard">Hard (bloquant)</option>
+                            </select>
+                          </Stack>
+                        </Grid>
+
+                        {/* Automatisations */}
+                        <Stack gap={2} className="mt-3 pt-3 border-t border-gray-200">
+                          <Flex justify="between" align="center">
+                            <Inline gap={1}>
+                              <Zap className="w-3.5 h-3.5 text-amber-500" />
+                              <Small className="font-medium">Actions automatiques</Small>
+                            </Inline>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              icon={Plus}
+                              onClick={() => openAutomationModal(step.id)}
+                              className="text-xs bg-amber-50 text-amber-700 hover:bg-amber-100"
+                            >
+                              Ajouter
+                            </Button>
+                          </Flex>
+
+                          {step.automations && step.automations.length > 0 ? (
+                            <Stack gap={1}>
+                              {step.automations.map((automation, autoIdx) => {
+                                const actionType = ACTION_TYPES[automation.type];
+                                return (
+                                  <Card key={autoIdx} className="px-2 py-1.5 bg-white text-xs">
+                                    <Flex justify="between" gap={2} align="center">
+                                      <Inline gap={1} className="flex-1 min-w-0">
+                                        <span className="text-sm">{actionType?.icon || '⚡'}</span>
+                                        <Strong className="truncate">{actionType?.label || automation.type}</Strong>
+                                        {automation.delay > 0 && (
+                                          <Caption>({automation.delay}min)</Caption>
+                                        )}
+                                      </Inline>
+                                      <IconButton
+                                        icon={X}
+                                        variant="danger-ghost"
+                                        size="sm"
+                                        onClick={() => removeAutomationFromStep(step.id, autoIdx)}
+                                        title="Supprimer"
+                                      />
+                                    </Flex>
+                                  </Card>
+                                );
+                              })}
+                            </Stack>
+                          ) : (
+                            <Caption className="italic">Aucune action automatique</Caption>
+                          )}
+                        </Stack>
+                      </Stack>
+
+                      {/* Supprimer */}
+                      <IconButton
+                        icon={Trash2}
+                        variant="danger-ghost"
+                        onClick={() => removeStep(step.id)}
+                        title="Supprimer cette étape"
+                        className="mt-6"
+                      />
+                    </Flex>
+                  </Card>
                 );
               })}
 
               {formData.steps.length === 0 && (
-                <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-200">
-                  <Settings className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                  <p className="text-sm">Aucune étape définie</p>
-                  <button
-                    type="button"
-                    onClick={addStep}
-                    className="mt-2 text-sm text-indigo-600 hover:text-indigo-700 font-medium"
-                  >
-                    Ajouter votre première étape
-                  </button>
-                </div>
+                <EmptyState
+                  icon={Settings}
+                  title="Aucune étape définie"
+                  action={
+                    <Button type="button" variant="ghost" onClick={addStep}>
+                      Ajouter votre première étape
+                    </Button>
+                  }
+                />
               )}
-            </div>
-          </div>
+            </Stack>
+          </Stack>
 
-          <div className="flex gap-3 pt-4">
-            <button
-              type="submit"
-              className="flex-1 bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
-            >
+          <ActionBar className="pt-4">
+            <Button type="submit" variant="primary-solid" className="flex-1">
               {isEditing ? 'Mettre à jour le template' : 'Créer le template'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-6 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-            >
+            </Button>
+            <Button type="button" variant="secondary" onClick={onClose}>
               Annuler
-            </button>
-          </div>
-        </form>
-      </div>
+            </Button>
+          </ActionBar>
+        </Stack>
+      </form>
 
       {/* Automation Modal */}
       {showAutomationModal && editingAutomationStepId && (
@@ -4776,7 +4572,7 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
           }}
         />
       )}
-    </div>
+    </Modal>
   );
 }
 
@@ -4803,66 +4599,62 @@ function AutomationConfigModal({ onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-[60] p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[80vh] overflow-y-auto shadow-sm">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
-                <Zap className="w-5 h-5 text-amber-600" />
-              </div>
-              <div>
-                <h3 className="text-base font-medium text-gray-900">Nouvelle automatisation</h3>
-                <p className="text-xs text-gray-500">Configurer une action automatique</p>
-              </div>
-            </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-              <X size={14} strokeWidth={1.5} className="text-gray-500" />
-            </button>
-          </div>
-        </div>
-
-        <div className="p-6 space-y-5">
-          {/* Type d'action */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Type d'action *</label>
-            <div className="grid grid-cols-2 gap-2">
-              {Object.values(ACTION_TYPES).map((action) => (
-                <button
-                  key={action.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedActionType(action.id);
-                    setConfig({});
-                  }}
-                  className={`p-3 rounded-lg border transition-all text-left ${
-                    selectedActionType === action.id
-                      ? 'border-amber-500 bg-amber-50'
-                      : 'border-gray-200 hover:border-gray-300 bg-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl">{action.icon}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium text-sm text-gray-900 truncate">{action.label}</div>
-                      <div className="text-xs text-gray-500 truncate">{action.description}</div>
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      size="lg"
+      className="z-[60]"
+      title={
+        <Flex gap={3} align="center">
+          <Avatar icon={Zap} className="bg-amber-100 text-amber-600" />
+          <Stack gap={0}>
+            <span>Nouvelle automatisation</span>
+            <Small muted>Configurer une action automatique</Small>
+          </Stack>
+        </Flex>
+      }
+    >
+      <Stack gap={5}>
+        {/* Type d'action */}
+        <Stack gap={2}>
+          <Label>Type d'action *</Label>
+          <Grid columns={2} gap={2}>
+            {Object.values(ACTION_TYPES).map((action) => (
+              <Card
+                key={action.id}
+                hover
+                onClick={() => {
+                  setSelectedActionType(action.id);
+                  setConfig({});
+                }}
+                className={`p-3 cursor-pointer ${
+                  selectedActionType === action.id
+                    ? 'border-amber-500 bg-amber-50'
+                    : ''
+                }`}
+              >
+                <Flex gap={2} align="center">
+                  <span className="text-xl">{action.icon}</span>
+                  <Stack gap={0} className="flex-1 min-w-0">
+                    <Strong className="truncate">{action.label}</Strong>
+                    <Small muted className="truncate">{action.description}</Small>
+                  </Stack>
+                </Flex>
+              </Card>
+            ))}
+          </Grid>
+        </Stack>
 
           {/* Configuration spécifique */}
           {actionType && (
             <>
-              <div className="pt-4 border-t border-gray-200">
-                <h4 className="text-sm font-semibold text-gray-900 mb-3">Configuration</h4>
-                <div className="space-y-3">
+              <Stack gap={3} className="pt-4 border-t border-gray-200">
+                <Strong>Configuration</Strong>
+                <Stack gap={3}>
                   {/* Recipients (pour email, WhatsApp, SMS) */}
                   {(actionType.fields?.includes('recipients')) && (
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Destinataires *</label>
+                    <Stack gap={1}>
+                      <Small className="font-medium">Destinataires *</Small>
                       <select
                         value={config.recipients || ''}
                         onChange={(e) => setConfig({...config, recipients: e.target.value})}
@@ -4874,13 +4666,13 @@ function AutomationConfigModal({ onClose, onSave }) {
                         <option value="team">Équipe admission</option>
                         <option value="custom">Email personnalisé</option>
                       </select>
-                    </div>
+                    </Stack>
                   )}
 
                   {/* Template ID */}
                   {(actionType.fields?.includes('templateId')) && (
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Template *</label>
+                    <Stack gap={1}>
+                      <Small className="font-medium">Template *</Small>
                       <input
                         type="text"
                         value={config.templateId || ''}
@@ -4888,13 +4680,13 @@ function AutomationConfigModal({ onClose, onSave }) {
                         placeholder="ID du template"
                         className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
                       />
-                    </div>
+                    </Stack>
                   )}
 
                   {/* Subject (pour email) */}
                   {(actionType.fields?.includes('subject')) && (
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Sujet</label>
+                    <Stack gap={1}>
+                      <Small className="font-medium">Sujet</Small>
                       <input
                         type="text"
                         value={config.subject || ''}
@@ -4902,16 +4694,16 @@ function AutomationConfigModal({ onClose, onSave }) {
                         placeholder="Sujet de l'email"
                         className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
                       />
-                      <p className="text-xs text-gray-500 mt-1">
+                      <Caption>
                         Variables disponibles: {Object.values(CONTEXT_VARIABLES).slice(0, 4).map(v => v.key).join(', ')}
-                      </p>
-                    </div>
+                      </Caption>
+                    </Stack>
                   )}
 
                   {/* Platform (pour documents) */}
                   {(actionType.platforms) && (
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Plateforme *</label>
+                    <Stack gap={1}>
+                      <Small className="font-medium">Plateforme *</Small>
                       <select
                         value={config.platform || ''}
                         onChange={(e) => setConfig({...config, platform: e.target.value})}
@@ -4924,13 +4716,13 @@ function AutomationConfigModal({ onClose, onSave }) {
                           </option>
                         ))}
                       </select>
-                    </div>
+                    </Stack>
                   )}
 
                   {/* Assignee (pour tâches) */}
                   {(actionType.fields?.includes('assignee')) && (
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Assigné à *</label>
+                    <Stack gap={1}>
+                      <Small className="font-medium">Assigne a *</Small>
                       <input
                         type="text"
                         value={config.assignee || ''}
@@ -4938,13 +4730,13 @@ function AutomationConfigModal({ onClose, onSave }) {
                         placeholder="Email du membre de l'équipe"
                         className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
                       />
-                    </div>
+                    </Stack>
                   )}
 
                   {/* Title (pour tâches) */}
                   {(actionType.fields?.includes('title')) && (
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Titre *</label>
+                    <Stack gap={1}>
+                      <Small className="font-medium">Titre *</Small>
                       <input
                         type="text"
                         value={config.title || ''}
@@ -4952,13 +4744,13 @@ function AutomationConfigModal({ onClose, onSave }) {
                         placeholder="Titre de la tâche"
                         className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
                       />
-                    </div>
+                    </Stack>
                   )}
 
                   {/* New Status (pour update_status) */}
                   {(actionType.fields?.includes('newStatus')) && (
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Nouveau statut *</label>
+                    <Stack gap={1}>
+                      <Small className="font-medium">Nouveau statut *</Small>
                       <input
                         type="text"
                         value={config.newStatus || ''}
@@ -4966,15 +4758,15 @@ function AutomationConfigModal({ onClose, onSave }) {
                         placeholder="Statut cible"
                         className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
                       />
-                    </div>
+                    </Stack>
                   )}
-                </div>
-              </div>
+                </Stack>
+              </Stack>
 
               {/* Délai */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Délai d'exécution</label>
-                <div className="flex items-center gap-3">
+              <Stack gap={2}>
+                <Label>Delai d'execution</Label>
+                <Inline gap={3} align="center">
                   <input
                     type="number"
                     min="0"
@@ -4982,33 +4774,28 @@ function AutomationConfigModal({ onClose, onSave }) {
                     onChange={(e) => setDelay(e.target.value)}
                     className="w-32 px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
                   />
-                  <span className="text-sm text-gray-600">minutes après le déclenchement</span>
-                </div>
-                <p className="text-xs text-gray-500 mt-1">
-                  Laisser à 0 pour exécuter immédiatement
-                </p>
-              </div>
+                  <Text variant="body" muted>minutes après le déclenchement</Text>
+                </Inline>
+                <Caption>Laisser à 0 pour exécuter immédiatement</Caption>
+              </Stack>
             </>
           )}
-        </div>
+        </Stack>
 
-        <div className="p-6 border-t border-gray-100 flex gap-3">
-          <button
+        <ActionBar className="border-t border-gray-100 pt-4">
+          <Button
             onClick={handleSave}
             disabled={!selectedActionType}
-            className="flex-1 bg-amber-600 text-white py-2.5 rounded-lg hover:bg-amber-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="primary-solid"
+            className="flex-1"
           >
             Ajouter l'automatisation
-          </button>
-          <button
-            onClick={onClose}
-            className="px-6 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-          >
+          </Button>
+          <Button variant="secondary" onClick={onClose}>
             Annuler
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </ActionBar>
+    </Modal>
   );
 }
 
@@ -5088,35 +4875,31 @@ function CampaignModal({ onClose, onSave }) {
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-sm">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
-                <Megaphone className="w-5 h-5 text-primary-600" />
-              </div>
-              <div>
-                <h2 className="text-base font-medium text-gray-900">Nouvelle campagne d'admission</h2>
-                <p className="text-xs text-gray-500">Definissez les objectifs et canaux de communication</p>
-              </div>
-            </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-              <X size={14} strokeWidth={1.5} className="text-gray-500" />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      size="lg"
+      title={
+        <Flex gap={3} align="center">
+          <Avatar icon={Megaphone} className="bg-primary-100 text-primary-600" />
+          <Stack gap={0}>
+            <span>Nouvelle campagne d'admission</span>
+            <Small muted>Definissez les objectifs et canaux de communication</Small>
+          </Stack>
+        </Flex>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={6}>
           {/* Informations générales */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+          <Stack gap={4}>
+            <Inline gap={2}>
               <Target className="w-5 h-5" />
-              Informations générales
-            </h3>
+              <Strong>Informations generales</Strong>
+            </Inline>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nom de la campagne *</label>
+            <Stack gap={1}>
+              <Label>Nom de la campagne *</Label>
               <input
                 type="text"
                 required
@@ -5125,11 +4908,11 @@ function CampaignModal({ onClose, onSave }) {
                 className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 placeholder="Ex: Rentrée Septembre 2025"
               />
-            </div>
+            </Stack>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Promotion cible *</label>
+            <Grid columns={2} gap={4}>
+              <Stack gap={1}>
+                <Label>Promotion cible *</Label>
                 <select
                   required
                   value={formData.promotionId}
@@ -5143,10 +4926,10 @@ function CampaignModal({ onClose, onSave }) {
                     </option>
                   ))}
                 </select>
-              </div>
+              </Stack>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Template de processus</label>
+              <Stack gap={1}>
+                <Label>Template de processus</Label>
                 <select
                   value={formData.processTemplateId}
                   onChange={(e) => setFormData({...formData, processTemplateId: e.target.value})}
@@ -5159,32 +4942,32 @@ function CampaignModal({ onClose, onSave }) {
                     </option>
                   ))}
                 </select>
-              </div>
-            </div>
+              </Stack>
+            </Grid>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Date de début</label>
+            <Grid columns={2} gap={4}>
+              <Stack gap={1}>
+                <Label>Date de debut</Label>
                 <input
                   type="date"
                   value={formData.startDate}
                   onChange={(e) => setFormData({...formData, startDate: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Date de fin</label>
+              </Stack>
+              <Stack gap={1}>
+                <Label>Date de fin</Label>
                 <input
                   type="date"
                   value={formData.endDate}
                   onChange={(e) => setFormData({...formData, endDate: e.target.value})}
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 />
-              </div>
-            </div>
+              </Stack>
+            </Grid>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Budget (FCFA)</label>
+            <Stack gap={1}>
+              <Label>Budget (FCFA)</Label>
               <input
                 type="number"
                 value={formData.budget}
@@ -5192,136 +4975,130 @@ function CampaignModal({ onClose, onSave }) {
                 className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 placeholder="0"
               />
-            </div>
-          </div>
+            </Stack>
+          </Stack>
 
           {/* Objectifs */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+          <Stack gap={4}>
+            <Flex justify="between" align="center">
+              <Inline gap={2}>
                 <TrendingUp className="w-5 h-5" />
-                Objectifs de la campagne
-              </h3>
-              <button
+                <Strong>Objectifs de la campagne</Strong>
+              </Inline>
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
+                icon={Plus}
                 onClick={addGoal}
-                className="flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors text-sm font-medium"
               >
-                <Plus className="w-4 h-4" />
                 Ajouter un objectif
-              </button>
-            </div>
+              </Button>
+            </Flex>
 
-            <div className="space-y-3">
+            <Stack gap={3}>
               {formData.goals.map((goal, index) => (
-                <div key={goal.id} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
-                  <div className="flex-1 grid grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">Nom de l'objectif</label>
-                      <input
-                        type="text"
-                        value={goal.name}
-                        onChange={(e) => updateGoal(goal.id, 'name', e.target.value)}
-                        className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                        placeholder="Ex: Total candidats"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">Type</label>
-                      <select
-                        value={goal.type}
-                        onChange={(e) => updateGoal(goal.id, 'type', e.target.value)}
-                        className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                      >
-                        <option value="number">Nombre</option>
-                        <option value="percentage">Pourcentage</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-gray-600 mb-1">
-                        Cible {goal.type === 'percentage' && '(%)'}
-                      </label>
-                      <input
-                        type="number"
-                        value={goal.target}
-                        onChange={(e) => updateGoal(goal.id, 'target', parseInt(e.target.value) || 0)}
-                        min="0"
-                        max={goal.type === 'percentage' ? 100 : undefined}
-                        className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                      />
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => removeGoal(goal.id)}
-                    className="mt-6 p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-                    title="Supprimer cet objectif"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
+                <Card key={goal.id} className="p-3 bg-gray-50">
+                  <Flex gap={3} align="start">
+                    <Grid columns={3} gap={3} className="flex-1">
+                      <Stack gap={1}>
+                        <Small className="font-medium">Nom de l'objectif</Small>
+                        <input
+                          type="text"
+                          value={goal.name}
+                          onChange={(e) => updateGoal(goal.id, 'name', e.target.value)}
+                          className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          placeholder="Ex: Total candidats"
+                        />
+                      </Stack>
+                      <Stack gap={1}>
+                        <Small className="font-medium">Type</Small>
+                        <select
+                          value={goal.type}
+                          onChange={(e) => updateGoal(goal.id, 'type', e.target.value)}
+                          className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        >
+                          <option value="number">Nombre</option>
+                          <option value="percentage">Pourcentage</option>
+                        </select>
+                      </Stack>
+                      <Stack gap={1}>
+                        <Small className="font-medium">
+                          Cible {goal.type === 'percentage' && '(%)'}
+                        </Small>
+                        <input
+                          type="number"
+                          value={goal.target}
+                          onChange={(e) => updateGoal(goal.id, 'target', parseInt(e.target.value) || 0)}
+                          min="0"
+                          max={goal.type === 'percentage' ? 100 : undefined}
+                          className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        />
+                      </Stack>
+                    </Grid>
+                    <IconButton
+                      icon={X}
+                      variant="danger-ghost"
+                      size="sm"
+                      onClick={() => removeGoal(goal.id)}
+                      title="Supprimer cet objectif"
+                      className="mt-6"
+                    />
+                  </Flex>
+                </Card>
               ))}
 
               {formData.goals.length === 0 && (
-                <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-200">
-                  <Target className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                  <p className="text-sm">Aucun objectif défini</p>
-                  <button
-                    type="button"
-                    onClick={addGoal}
-                    className="mt-2 text-sm text-indigo-600 hover:text-indigo-700 font-medium"
-                  >
-                    Ajouter votre premier objectif
-                  </button>
-                </div>
+                <EmptyState
+                  icon={Target}
+                  title="Aucun objectif défini"
+                  action={
+                    <Button type="button" variant="ghost" onClick={addGoal}>
+                      Ajouter votre premier objectif
+                    </Button>
+                  }
+                />
               )}
-            </div>
-          </div>
+            </Stack>
+          </Stack>
 
           {/* Canaux de communication */}
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+          <Stack gap={4}>
+            <Inline gap={2}>
               <Megaphone className="w-5 h-5" />
-              Canaux de communication
-            </h3>
+              <Strong>Canaux de communication</Strong>
+            </Inline>
 
-            <div className="grid grid-cols-3 gap-3">
+            <Grid columns={3} gap={3}>
               {channels.map(channel => (
-                <button
+                <Card
                   key={channel.id}
-                  type="button"
+                  hover
                   onClick={() => toggleChannel(channel.id)}
-                  className={`p-3 border rounded-lg transition-all ${
+                  className={`p-3 cursor-pointer text-center ${
                     formData.channels.includes(channel.id)
                       ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                      : 'border-gray-200 hover:border-gray-300'
+                      : ''
                   }`}
                 >
-                  <div className="text-2xl mb-1">{channel.icon}</div>
-                  <div className="text-sm font-medium">{channel.label}</div>
-                </button>
+                  <Text variant="stat" className="mb-1">{channel.icon}</Text>
+                  <Strong>{channel.label}</Strong>
+                </Card>
               ))}
-            </div>
-          </div>
+            </Grid>
+          </Stack>
 
-          <div className="flex gap-3 pt-4">
-            <button
-              type="submit"
-              className="flex-1 bg-indigo-600 text-white py-3 rounded-lg hover:bg-indigo-700 transition-colors font-medium"
-            >
+          <ActionBar className="pt-4">
+            <Button type="submit" variant="primary-solid" className="flex-1">
               Créer la campagne
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-6 py-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-            >
+            </Button>
+            <Button type="button" variant="secondary" onClick={onClose}>
               Annuler
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+            </Button>
+          </ActionBar>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
@@ -5337,166 +5114,153 @@ function AnalyticsDashboardModal({ onClose, getConversionRateByStage, getAverage
   const predictions = getPredictedAcceptances(futureDate.toISOString());
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-6xl max-h-[90vh] overflow-y-auto shadow-sm">
-        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
-                <BarChart2 className="w-5 h-5 text-primary-600" />
-              </div>
-              <div>
-                <h2 className="text-base font-medium text-gray-900">Analytics Dashboard</h2>
-                <p className="text-xs text-gray-500">Statistiques avancees et predictions</p>
-              </div>
-            </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-              <X size={14} strokeWidth={1.5} className="text-gray-500" />
-            </button>
-          </div>
-        </div>
-
-        <div className="p-6 space-y-6">
-          {/* Taux de conversion par étape */}
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-indigo-600" />
-              Taux de conversion par étape
-            </h3>
-            <div className="grid grid-cols-3 gap-4">
-              {Object.entries(conversionByStage).map(([stage, stats]) => (
-                <div key={stage} className="bg-gray-50 rounded-lg p-4">
-                  <h4 className="text-sm font-medium text-gray-700 mb-2 capitalize">{stage.replace(/_/g, ' ')}</h4>
-                  <div className="flex items-end gap-3">
-                    <div className="text-3xl font-bold text-indigo-600">{stats.rate}%</div>
-                    <div className="text-sm text-gray-500 pb-1">
-                      {stats.converted}/{stats.count}
-                    </div>
-                  </div>
-                  <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-indigo-500 transition-all"
-                      style={{ width: `${stats.rate}%` }}
-                    />
-                  </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      size="xl"
+      title={
+        <Flex gap={3} align="center">
+          <Avatar icon={BarChart2} className="bg-primary-100 text-primary-600" />
+          <Stack gap={0}>
+            <span>Analytics Dashboard</span>
+            <Small muted>Statistiques avancees et predictions</Small>
+          </Stack>
+        </Flex>
+      }
+    >
+      <Stack gap={6}>
+        {/* Taux de conversion par étape */}
+        <Stack gap={4}>
+          <Inline gap={2}>
+            <TrendingUp className="w-5 h-5 text-indigo-600" />
+            <Strong>Taux de conversion par étape</Strong>
+          </Inline>
+          <Grid columns={3} gap={4}>
+            {Object.entries(conversionByStage).map(([stage, stats]) => (
+              <Card key={stage} className="bg-gray-50 p-4">
+                <Strong className="capitalize mb-2">{stage.replace(/_/g, ' ')}</Strong>
+                <Flex gap={3} align="end">
+                  <Text variant="stat" className="text-indigo-600">{stats.rate}%</Text>
+                  <Text variant="body" muted className="pb-1">
+                    {stats.converted}/{stats.count}
+                  </Text>
+                </Flex>
+                <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-indigo-500 transition-all"
+                    style={{ width: `${stats.rate}%` }}
+                  />
                 </div>
-              ))}
-            </div>
-          </div>
+              </Card>
+            ))}
+          </Grid>
+        </Stack>
 
-          {/* Temps moyen par étape */}
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-purple-600" />
-              Temps moyen par étape (en jours)
-            </h3>
-            <div className="grid grid-cols-4 gap-4">
-              {Object.entries(averageTime).map(([stage, days]) => (
-                <div key={stage} className="bg-purple-50 rounded-lg p-4 text-center">
-                  <div className="text-xs text-gray-600 mb-1 capitalize">{stage.replace(/_/g, ' ')}</div>
-                  <div className="text-2xl font-bold text-purple-600">{days}</div>
-                  <div className="text-xs text-gray-500 mt-1">jours</div>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* Temps moyen par étape */}
+        <Stack gap={4}>
+          <Inline gap={2}>
+            <Clock className="w-5 h-5 text-purple-600" />
+            <Strong>Temps moyen par étape (en jours)</Strong>
+          </Inline>
+          <Grid columns={4} gap={4}>
+            {Object.entries(averageTime).map(([stage, days]) => (
+              <Card key={stage} className="bg-purple-50 p-4 text-center">
+                <Caption className="capitalize">{stage.replace(/_/g, ' ')}</Caption>
+                <Text variant="stat" className="text-purple-600">{days}</Text>
+                <Caption>jours</Caption>
+              </Card>
+            ))}
+          </Grid>
+        </Stack>
 
-          {/* Stats par source */}
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Target className="w-5 h-5 text-emerald-600" />
-              Performance par source de candidature
-            </h3>
-            <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-              <table className="w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Source</th>
-                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Total</th>
-                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Acceptés</th>
-                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Refusés</th>
-                    <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Taux conversion</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {Object.entries(statsBySource).map(([source, stats]) => (
-                    <tr key={source} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900 capitalize">{source}</td>
-                      <td className="px-4 py-3 text-sm text-center text-gray-700">{stats.total}</td>
-                      <td className="px-4 py-3 text-sm text-center">
-                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
-                          {stats.accepted}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-center">
-                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">
-                          {stats.rejected}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-center">
-                        <div className="flex items-center justify-center gap-2">
-                          <span className="font-semibold text-indigo-600">{stats.conversionRate}%</span>
-                          <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-indigo-500"
-                              style={{ width: `${stats.conversionRate}%` }}
-                            />
-                          </div>
+        {/* Stats par source */}
+        <Stack gap={4}>
+          <Inline gap={2}>
+            <Target className="w-5 h-5 text-emerald-600" />
+            <Strong>Performance par source de candidature</Strong>
+          </Inline>
+          <Card bordered className="overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Source</th>
+                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Total</th>
+                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Acceptés</th>
+                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Refusés</th>
+                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Taux conversion</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {Object.entries(statsBySource).map(([source, stats]) => (
+                  <tr key={source} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-medium text-gray-900 capitalize">{source}</td>
+                    <td className="px-4 py-3 text-sm text-center text-gray-700">{stats.total}</td>
+                    <td className="px-4 py-3 text-sm text-center">
+                      <Badge variant="success">{stats.accepted}</Badge>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-center">
+                      <Badge variant="error">{stats.rejected}</Badge>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-center">
+                      <Flex gap={2} justify="center" align="center">
+                        <Strong className="text-indigo-600">{stats.conversionRate}%</Strong>
+                        <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-indigo-500"
+                            style={{ width: `${stats.conversionRate}%` }}
+                          />
                         </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                      </Flex>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        </Stack>
 
-          {/* Prédictions */}
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Zap className="w-5 h-5 text-amber-600" />
-              Prédictions (30 prochains jours)
-            </h3>
-            <div className="grid grid-cols-4 gap-4">
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4">
-                <div className="text-xs text-blue-700 font-medium mb-1">Actuellement acceptés</div>
-                <div className="text-3xl font-bold text-blue-600">{predictions.currentAccepted}</div>
-              </div>
-              <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-4">
-                <div className="text-xs text-purple-700 font-medium mb-1">En cours de traitement</div>
-                <div className="text-3xl font-bold text-purple-600">{predictions.inProgress}</div>
-              </div>
-              <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-lg p-4">
-                <div className="text-xs text-emerald-700 font-medium mb-1">Acceptations prévues</div>
-                <div className="text-3xl font-bold text-emerald-600">+{predictions.predicted}</div>
-              </div>
-              <div className="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-lg p-4">
-                <div className="text-xs text-indigo-700 font-medium mb-1">Total estimé</div>
-                <div className="text-3xl font-bold text-indigo-600">{predictions.estimatedTotal}</div>
-              </div>
-            </div>
-            <div className="mt-4 bg-amber-50 border border-amber-200 rounded-lg p-4">
-              <div className="flex gap-2">
-                <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                <div className="text-sm text-amber-800">
-                  <p className="font-medium mb-1">Note sur les prédictions</p>
-                  <p>Ces estimations sont basées sur l'historique des conversions et le temps moyen par étape. Les chiffres réels peuvent varier en fonction des actions marketing et de la qualité des leads.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Prédictions */}
+        <Stack gap={4}>
+          <Inline gap={2}>
+            <Zap className="w-5 h-5 text-amber-600" />
+            <Strong>Prédictions (30 prochains jours)</Strong>
+          </Inline>
+          <Grid columns={4} gap={4}>
+            <Card className="bg-gradient-to-br from-blue-50 to-blue-100 p-4">
+              <Caption className="text-blue-700 font-medium">Actuellement acceptés</Caption>
+              <Text variant="stat" className="text-blue-600">{predictions.currentAccepted}</Text>
+            </Card>
+            <Card className="bg-gradient-to-br from-purple-50 to-purple-100 p-4">
+              <Caption className="text-purple-700 font-medium">En cours de traitement</Caption>
+              <Text variant="stat" className="text-purple-600">{predictions.inProgress}</Text>
+            </Card>
+            <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 p-4">
+              <Caption className="text-emerald-700 font-medium">Acceptations prévues</Caption>
+              <Text variant="stat" className="text-emerald-600">+{predictions.predicted}</Text>
+            </Card>
+            <Card className="bg-gradient-to-br from-indigo-50 to-indigo-100 p-4">
+              <Caption className="text-indigo-700 font-medium">Total estimé</Caption>
+              <Text variant="stat" className="text-indigo-600">{predictions.estimatedTotal}</Text>
+            </Card>
+          </Grid>
+          <Card className="bg-amber-50 border-amber-200 p-4">
+            <Flex gap={2}>
+              <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+              <Stack gap={1}>
+                <Strong className="text-amber-800">Note sur les prédictions</Strong>
+                <Text variant="body" className="text-amber-800">Ces estimations sont basées sur l'historique des conversions et le temps moyen par étape. Les chiffres réels peuvent varier en fonction des actions marketing et de la qualité des leads.</Text>
+              </Stack>
+            </Flex>
+          </Card>
+        </Stack>
 
-        <div className="p-6 border-t border-gray-100 bg-gray-50">
-          <button
-            onClick={onClose}
-            className="w-full px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
-          >
+        <ActionBar className="border-t border-gray-100 pt-4 bg-gray-50">
+          <Button onClick={onClose} variant="primary-solid" className="w-full">
             Fermer
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </ActionBar>
+      </Stack>
+    </Modal>
   );
 }
 
@@ -5531,91 +5295,77 @@ function ContractTemplateSelectModal({ isOpen, onClose, onSelect }) {
     t.name?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg shadow-sm max-w-2xl w-full max-h-[80vh] overflow-hidden">
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
-                <FileSignature size={18} className="text-teal-600" />
-              </div>
-              <div>
-                <h2 className="text-base font-medium text-gray-900">Selectionner un template</h2>
-                <p className="text-xs text-gray-500">Choisissez le modele de contrat a envoyer</p>
-              </div>
-            </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg">
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="lg"
+      title={
+        <Flex gap={3} align="center">
+          <Avatar icon={FileSignature} className="bg-teal-100 text-teal-600" />
+          <Stack gap={0}>
+            <span>Selectionner un template</span>
+            <Small muted>Choisissez le modele de contrat a envoyer</Small>
+          </Stack>
+        </Flex>
+      }
+    >
+      <Stack gap={4}>
         {/* Search */}
-        <div className="px-5 py-3 border-b border-gray-100">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Rechercher un template..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-            />
-          </div>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Rechercher un template..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+          />
         </div>
 
         {/* Templates List */}
-        <div className="p-5 overflow-y-auto max-h-[50vh]">
+        <Stack gap={2} className="overflow-y-auto max-h-[50vh]">
           {loading ? (
-            <div className="flex items-center justify-center py-8">
+            <Center className="py-8">
               <LoadingSpinner size="sm" />
-            </div>
+            </Center>
           ) : filteredTemplates.length === 0 ? (
-            <div className="text-center py-8 text-gray-500 text-sm">
-              Aucun template trouve
-            </div>
+            <EmptyState
+              icon={FileText}
+              title="Aucun template trouve"
+            />
           ) : (
-            <div className="space-y-2">
-              {filteredTemplates.map((template) => (
-                <button
-                  key={template.id || template.docusealId}
-                  onClick={() => onSelect(template)}
-                  className="w-full py-3 border-b border-gray-100 hover:bg-gray-50 transition-all text-left group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center text-teal-600">
-                      <FileText size={14} strokeWidth={1.5} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-sm font-medium text-gray-900 truncate">{template.name}</h3>
-                      <p className="text-xs text-gray-500">
-                        {template.submitters?.length || 0} signataire(s)
-                        {template.fields?.length > 0 && ` - ${template.fields.length} champs`}
-                      </p>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-teal-600" />
-                  </div>
-                </button>
-              ))}
-            </div>
+            filteredTemplates.map((template) => (
+              <Card
+                key={template.id || template.docusealId}
+                hover
+                onClick={() => onSelect(template)}
+                className="py-3 cursor-pointer group"
+              >
+                <Flex gap={3} align="center">
+                  <Avatar icon={FileText} size="sm" className="bg-teal-50 text-teal-600" />
+                  <Stack gap={0} className="flex-1 min-w-0">
+                    <Strong className="truncate">{template.name}</Strong>
+                    <Caption>
+                      {template.submitters?.length || 0} signataire(s)
+                      {template.fields?.length > 0 && ` - ${template.fields.length} champs`}
+                    </Caption>
+                  </Stack>
+                  <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-teal-600" />
+                </Flex>
+              </Card>
+            ))
           )}
-        </div>
+        </Stack>
 
         {/* Footer */}
-        <div className="px-5 py-4 border-t border-gray-100">
-          <button
-            onClick={onClose}
-            className="text-sm text-gray-600 hover:text-gray-700"
-          >
+        <ActionBar align="left" className="border-t border-gray-100 pt-4">
+          <Button variant="ghost" onClick={onClose}>
             Annuler
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </ActionBar>
+      </Stack>
+    </Modal>
   );
 }
 

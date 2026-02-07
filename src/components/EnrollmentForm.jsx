@@ -20,6 +20,7 @@ import {
 import {
   Modal,
   Button,
+  IconButton,
   Alert,
   FormField,
   Input,
@@ -27,6 +28,21 @@ import {
   Textarea,
   Checkbox,
   Card,
+  CardHeader,
+  CardContent,
+  CardFooter,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  Center,
+  ProgressBar,
+  Title,
+  Description,
+  Muted,
+  LabelValue,
+  ContentGrid,
+  ActionBar,
 } from './ui';
 
 // Formulaire d'inscription multi-etapes
@@ -211,477 +227,472 @@ export default function EnrollmentForm({ candidate, onComplete, onAbandon, onSav
   };
 
   return (
-    <div className="min-h-screen bg-white py-8 px-4">
-      <div className="max-w-4xl mx-auto">
+    <Stack gap={6} className="min-h-screen bg-white py-8 px-4">
+      <Stack gap={6} className="max-w-4xl mx-auto w-full">
         {/* Header avec progression */}
-        <Card className="mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Inscription Epitech Africa</h1>
-              <p className="text-gray-500 mt-1">
-                {candidate?.firstName} {candidate?.lastName} - {candidate?.program}
-              </p>
-            </div>
-            <button
-              onClick={() => setShowAbandonModal(true)}
-              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
-            >
-              <X size={20} strokeWidth={1.75} className="text-gray-500" />
-            </button>
-          </div>
-
-          {/* Progress bar */}
-          <div className="relative">
-            <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-primary-500 to-primary-600 transition-all duration-500"
-                style={{ width: `${ENROLLMENT_STEPS[currentStep - 1].progress}%` }}
+        <Card bordered className="p-6">
+          <Stack gap={4}>
+            <Flex justify="between" align="start">
+              <Stack gap={1}>
+                <Title className="text-2xl font-bold">Inscription Epitech Africa</Title>
+                <Description>
+                  {candidate?.firstName} {candidate?.lastName} - {candidate?.program}
+                </Description>
+              </Stack>
+              <IconButton
+                icon={X}
+                onClick={() => setShowAbandonModal(true)}
+                variant="secondary"
               />
-            </div>
-            <div className="flex justify-between mt-4">
-              {ENROLLMENT_STEPS.map((step) => {
-                const Icon = step.icon;
-                const isCompleted = formData.completedSteps.includes(step.id);
-                const isCurrent = step.id === currentStep;
+            </Flex>
 
-                return (
-                  <div
-                    key={step.id}
-                    className={`flex flex-col items-center ${
-                      isCurrent ? 'text-primary-600' : isCompleted ? 'text-emerald-600' : 'text-gray-400'
-                    }`}
-                  >
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 ${
-                      isCurrent ? 'bg-primary-500/10' : isCompleted ? 'bg-emerald-500/10' : 'bg-gray-100'
-                    }`}>
-                      <Icon size={18} strokeWidth={1.75} />
-                    </div>
-                    <p className="text-xs text-center max-w-[80px]">{step.name}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+            {/* Progress bar */}
+            <Stack gap={4}>
+              <ProgressBar
+                value={ENROLLMENT_STEPS[currentStep - 1].progress}
+                max={100}
+                size="md"
+                color="primary"
+              />
+              <Flex justify="between">
+                {ENROLLMENT_STEPS.map((step) => {
+                  const Icon = step.icon;
+                  const isCompleted = formData.completedSteps.includes(step.id);
+                  const isCurrent = step.id === currentStep;
+
+                  return (
+                    <Stack key={step.id} gap={2} className="items-center">
+                      <Center className={`w-10 h-10 rounded-full ${
+                        isCurrent ? 'bg-primary-500/10 text-primary-600' :
+                        isCompleted ? 'bg-emerald-500/10 text-emerald-600' :
+                        'bg-gray-100 text-gray-400'
+                      }`}>
+                        <Icon size={18} strokeWidth={1.75} />
+                      </Center>
+                      <Muted className={`text-center max-w-[80px] ${
+                        isCurrent ? 'text-primary-600' :
+                        isCompleted ? 'text-emerald-600' : ''
+                      }`}>
+                        {step.name}
+                      </Muted>
+                    </Stack>
+                  );
+                })}
+              </Flex>
+            </Stack>
+          </Stack>
         </Card>
 
         {/* Form content */}
-        <Card>
-          {/* Etape 1 : Identite & Contact */}
-          {currentStep === 1 && (
-            <div className="space-y-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Informations personnelles</h2>
+        <Card bordered className="p-6">
+          <Stack gap={6}>
+            {/* Etape 1 : Identite & Contact */}
+            {currentStep === 1 && (
+              <Stack gap={6}>
+                <Title className="text-xl font-bold">Informations personnelles</Title>
 
-              <div className="grid grid-cols-2 gap-4">
-                <FormField label="Prenom" required>
-                  <Input
-                    type="text"
-                    value={formData.firstName}
-                    onChange={(e) => handleInputChange('firstName', e.target.value)}
-                    placeholder="Votre prenom"
-                  />
-                </FormField>
-
-                <FormField label="Nom" required>
-                  <Input
-                    type="text"
-                    value={formData.lastName}
-                    onChange={(e) => handleInputChange('lastName', e.target.value)}
-                    placeholder="Votre nom"
-                  />
-                </FormField>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField label="Date de naissance" required>
-                  <Input
-                    type="date"
-                    value={formData.birthDate}
-                    onChange={(e) => handleInputChange('birthDate', e.target.value)}
-                  />
-                </FormField>
-
-                <FormField label="Lieu de naissance" required>
-                  <Input
-                    type="text"
-                    value={formData.birthPlace}
-                    onChange={(e) => handleInputChange('birthPlace', e.target.value)}
-                    placeholder="Ville, Pays"
-                  />
-                </FormField>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField label="Genre" required>
-                  <Select
-                    value={formData.gender}
-                    onChange={(e) => handleInputChange('gender', e.target.value)}
-                  >
-                    <option value="">Selectionner</option>
-                    <option value="M">Masculin</option>
-                    <option value="F">Feminin</option>
-                    <option value="Other">Autre</option>
-                  </Select>
-                </FormField>
-
-                <FormField label="Nationalite" required>
-                  <Input
-                    type="text"
-                    value={formData.nationality}
-                    onChange={(e) => handleInputChange('nationality', e.target.value)}
-                  />
-                </FormField>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField label="Email" required>
-                  <Input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => handleInputChange('email', e.target.value)}
-                    placeholder="votre.email@example.com"
-                  />
-                </FormField>
-
-                <FormField label="Telephone" required>
-                  <Input
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange('phone', e.target.value)}
-                    placeholder="+225 XX XX XX XX XX"
-                  />
-                </FormField>
-              </div>
-
-              <FormField label="Adresse complete" required>
-                <Input
-                  type="text"
-                  value={formData.address}
-                  onChange={(e) => handleInputChange('address', e.target.value)}
-                  placeholder="Rue, quartier..."
-                />
-              </FormField>
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField label="Ville" required>
-                  <Input
-                    type="text"
-                    value={formData.city}
-                    onChange={(e) => handleInputChange('city', e.target.value)}
-                    placeholder="Abidjan, Bouake..."
-                  />
-                </FormField>
-
-                <FormField label="Pays" required>
-                  <Input
-                    type="text"
-                    value={formData.country}
-                    onChange={(e) => handleInputChange('country', e.target.value)}
-                  />
-                </FormField>
-              </div>
-            </div>
-          )}
-
-          {/* Etape 2 : Informations academiques */}
-          {currentStep === 2 && (
-            <div className="space-y-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Parcours academique</h2>
-
-              <FormField label="Dernier diplome obtenu" required>
-                <Select
-                  value={formData.lastDiploma}
-                  onChange={(e) => handleInputChange('lastDiploma', e.target.value)}
-                >
-                  <option value="">Selectionner</option>
-                  <option value="BAC">Baccalaureat</option>
-                  <option value="BAC+2">BAC+2 (BTS, DUT, Licence 2)</option>
-                  <option value="BAC+3">BAC+3 (Licence)</option>
-                  <option value="BAC+4">BAC+4 (Master 1)</option>
-                  <option value="BAC+5">BAC+5 (Master 2)</option>
-                </Select>
-              </FormField>
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField label="Etablissement" required>
-                  <Input
-                    type="text"
-                    value={formData.lastSchool}
-                    onChange={(e) => handleInputChange('lastSchool', e.target.value)}
-                    placeholder="Nom de l'ecole/universite"
-                  />
-                </FormField>
-
-                <FormField label="Annee d'obtention" required>
-                  <Input
-                    type="number"
-                    value={formData.graduationYear}
-                    onChange={(e) => handleInputChange('graduationYear', e.target.value)}
-                    placeholder="2024"
-                    min="1950"
-                    max="2030"
-                  />
-                </FormField>
-              </div>
-
-              <FormField label="Specialisation / Filiere">
-                <Input
-                  type="text"
-                  value={formData.specialization}
-                  onChange={(e) => handleInputChange('specialization', e.target.value)}
-                  placeholder="Sciences, Techniques, Economie..."
-                />
-              </FormField>
-
-              <FormField label="Niveau d'anglais">
-                <Select
-                  value={formData.englishLevel}
-                  onChange={(e) => handleInputChange('englishLevel', e.target.value)}
-                >
-                  <option value="">Selectionner</option>
-                  <option value="A1">Debutant (A1)</option>
-                  <option value="A2">Elementaire (A2)</option>
-                  <option value="B1">Intermediaire (B1)</option>
-                  <option value="B2">Intermediaire superieur (B2)</option>
-                  <option value="C1">Avance (C1)</option>
-                  <option value="C2">Maitrise (C2)</option>
-                </Select>
-              </FormField>
-            </div>
-          )}
-
-          {/* Etape 3 : Documents */}
-          {currentStep === 3 && (
-            <div className="space-y-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Documents requis</h2>
-              <p className="text-gray-500 mb-6">
-                Telechargez les documents suivants au format PDF, JPG ou PNG (max 5MB par fichier)
-              </p>
-
-              {REQUIRED_DOCUMENTS.map((doc) => (
-                <div key={doc.id} className="bg-white rounded-xl p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium text-gray-900">
-                        {doc.label}
-                        {doc.required && <span className="text-red-500 ml-1">*</span>}
-                      </p>
-                      {formData.documents[doc.id] && (
-                        <div className="flex items-center gap-1.5 text-sm text-emerald-600 mt-1">
-                          <Check size={14} strokeWidth={2} />
-                          <span>{formData.documents[doc.id].fileName}</span>
-                        </div>
-                      )}
-                    </div>
-                    <label className="cursor-pointer">
-                      <input
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        onChange={(e) => handleFileUpload(doc.id, e.target.files[0])}
-                        className="hidden"
-                      />
-                      <div className="flex items-center gap-2 px-4 py-2 bg-primary-500/10 text-primary-600 rounded-xl hover:bg-primary-500/20 transition-colors text-sm font-medium">
-                        <Upload size={16} strokeWidth={1.75} />
-                        {formData.documents[doc.id] ? 'Remplacer' : 'Telecharger'}
-                      </div>
-                    </label>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Etape 4 : Informations financieres */}
-          {currentStep === 4 && (
-            <div className="space-y-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Informations financieres</h2>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
-                  Plan de paiement <span className="text-red-500">*</span>
-                </label>
-                <div className="grid grid-cols-2 gap-4">
-                  <button
-                    type="button"
-                    onClick={() => handleInputChange('paymentPlan', 'full')}
-                    className={`p-4 rounded-xl transition-all ${
-                      formData.paymentPlan === 'full'
-                        ? 'bg-primary-500/10 ring-2 ring-primary-500'
-                        : 'bg-white hover:bg-gray-100'
-                    }`}
-                  >
-                    <p className="font-semibold text-gray-900">Paiement integral</p>
-                    <p className="text-sm text-gray-500 mt-1">-5% de reduction</p>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleInputChange('paymentPlan', 'installments')}
-                    className={`p-4 rounded-xl transition-all ${
-                      formData.paymentPlan === 'installments'
-                        ? 'bg-primary-500/10 ring-2 ring-primary-500'
-                        : 'bg-white hover:bg-gray-100'
-                    }`}
-                  >
-                    <p className="font-semibold text-gray-900">Paiement echelonne</p>
-                    <p className="text-sm text-gray-500 mt-1">3 a 6 mensualites</p>
-                  </button>
-                </div>
-              </div>
-
-              <div className="pt-6">
-                <h3 className="font-semibold text-gray-900 mb-4">Informations du tuteur legal / Responsable financier</h3>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField label="Nom complet" required>
+                <Grid columns={2} gap={4}>
+                  <FormField label="Prenom" required>
                     <Input
                       type="text"
-                      value={formData.guardianName}
-                      onChange={(e) => handleInputChange('guardianName', e.target.value)}
-                      placeholder="Nom du tuteur"
+                      value={formData.firstName}
+                      onChange={(e) => handleInputChange('firstName', e.target.value)}
+                      placeholder="Votre prenom"
+                    />
+                  </FormField>
+
+                  <FormField label="Nom" required>
+                    <Input
+                      type="text"
+                      value={formData.lastName}
+                      onChange={(e) => handleInputChange('lastName', e.target.value)}
+                      placeholder="Votre nom"
+                    />
+                  </FormField>
+                </Grid>
+
+                <Grid columns={2} gap={4}>
+                  <FormField label="Date de naissance" required>
+                    <Input
+                      type="date"
+                      value={formData.birthDate}
+                      onChange={(e) => handleInputChange('birthDate', e.target.value)}
+                    />
+                  </FormField>
+
+                  <FormField label="Lieu de naissance" required>
+                    <Input
+                      type="text"
+                      value={formData.birthPlace}
+                      onChange={(e) => handleInputChange('birthPlace', e.target.value)}
+                      placeholder="Ville, Pays"
+                    />
+                  </FormField>
+                </Grid>
+
+                <Grid columns={2} gap={4}>
+                  <FormField label="Genre" required>
+                    <Select
+                      value={formData.gender}
+                      onChange={(e) => handleInputChange('gender', e.target.value)}
+                      fullWidth
+                    >
+                      <option value="">Selectionner</option>
+                      <option value="M">Masculin</option>
+                      <option value="F">Feminin</option>
+                      <option value="Other">Autre</option>
+                    </Select>
+                  </FormField>
+
+                  <FormField label="Nationalite" required>
+                    <Input
+                      type="text"
+                      value={formData.nationality}
+                      onChange={(e) => handleInputChange('nationality', e.target.value)}
+                    />
+                  </FormField>
+                </Grid>
+
+                <Grid columns={2} gap={4}>
+                  <FormField label="Email" required>
+                    <Input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => handleInputChange('email', e.target.value)}
+                      placeholder="votre.email@example.com"
                     />
                   </FormField>
 
                   <FormField label="Telephone" required>
                     <Input
                       type="tel"
-                      value={formData.guardianPhone}
-                      onChange={(e) => handleInputChange('guardianPhone', e.target.value)}
+                      value={formData.phone}
+                      onChange={(e) => handleInputChange('phone', e.target.value)}
                       placeholder="+225 XX XX XX XX XX"
                     />
                   </FormField>
-                </div>
+                </Grid>
 
-                <div className="grid grid-cols-2 gap-4 mt-4">
-                  <FormField label="Lien de parente" required>
-                    <Select
-                      value={formData.guardianRelation}
-                      onChange={(e) => handleInputChange('guardianRelation', e.target.value)}
-                    >
-                      <option value="">Selectionner</option>
-                      <option value="parent">Parent</option>
-                      <option value="sibling">Frere/Soeur</option>
-                      <option value="grandparent">Grand-parent</option>
-                      <option value="uncle_aunt">Oncle/Tante</option>
-                      <option value="sponsor">Parrain/Sponsor</option>
-                      <option value="self">Moi-meme</option>
-                      <option value="other">Autre</option>
-                    </Select>
-                  </FormField>
+                <FormField label="Adresse complete" required>
+                  <Input
+                    type="text"
+                    value={formData.address}
+                    onChange={(e) => handleInputChange('address', e.target.value)}
+                    placeholder="Rue, quartier..."
+                  />
+                </FormField>
 
-                  <FormField label="Profession">
+                <Grid columns={2} gap={4}>
+                  <FormField label="Ville" required>
                     <Input
                       type="text"
-                      value={formData.guardianOccupation}
-                      onChange={(e) => handleInputChange('guardianOccupation', e.target.value)}
-                      placeholder="Profession du tuteur"
+                      value={formData.city}
+                      onChange={(e) => handleInputChange('city', e.target.value)}
+                      placeholder="Abidjan, Bouake..."
                     />
                   </FormField>
-                </div>
-              </div>
-            </div>
-          )}
 
-          {/* Etape 5 : Validation finale */}
-          {currentStep === 5 && (
-            <div className="space-y-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Validation de votre inscription</h2>
-
-              <Alert variant="success" title="Felicitations !">
-                Vous avez complete toutes les etapes de l'inscription.
-              </Alert>
-
-              <div className="bg-white rounded-xl p-6 space-y-4">
-                <h3 className="font-semibold text-gray-900">Recapitulatif</h3>
-
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <p className="text-gray-500">Nom complet</p>
-                    <p className="font-medium text-gray-900">{formData.firstName} {formData.lastName}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500">Email</p>
-                    <p className="font-medium text-gray-900">{formData.email}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500">Programme</p>
-                    <p className="font-medium text-gray-900">{candidate?.program}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500">Dernier diplome</p>
-                    <p className="font-medium text-gray-900">{formData.lastDiploma}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500">Documents fournis</p>
-                    <p className="font-medium text-gray-900">{Object.keys(formData.documents).length} fichiers</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-500">Plan de paiement</p>
-                    <p className="font-medium text-gray-900">
-                      {formData.paymentPlan === 'full' ? 'Integral' : 'Echelonne'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <Alert variant="info">
-                En validant votre inscription, vous confirmez l'exactitude des informations fournies
-                et acceptez les conditions generales d'Epitech Africa.
-              </Alert>
-
-              <Checkbox
-                id="terms"
-                label={
-                  <span>
-                    J'ai lu et j'accepte les{' '}
-                    <a href="#" className="text-primary-600 hover:underline">
-                      conditions generales
-                    </a>
-                  </span>
-                }
-              />
-            </div>
-          )}
-
-          {/* Navigation buttons */}
-          <div className="flex items-center justify-between mt-8 pt-6">
-            <Button
-              variant="ghost"
-              onClick={previousStep}
-              disabled={currentStep === 1}
-              icon={ArrowLeft}
-            >
-              Precedent
-            </Button>
-
-            {currentStep < 5 ? (
-              <Button
-                variant={isStepValid(currentStep) ? 'primary' : 'secondary'}
-                onClick={nextStep}
-                disabled={!isStepValid(currentStep)}
-                icon={ArrowRight}
-                iconPosition="right"
-              >
-                Suivant
-              </Button>
-            ) : (
-              <Button
-                variant="primary"
-                onClick={handleComplete}
-                icon={CheckCircle}
-                className="bg-emerald-500 hover:bg-emerald-600"
-              >
-                Valider mon inscription
-              </Button>
+                  <FormField label="Pays" required>
+                    <Input
+                      type="text"
+                      value={formData.country}
+                      onChange={(e) => handleInputChange('country', e.target.value)}
+                    />
+                  </FormField>
+                </Grid>
+              </Stack>
             )}
-          </div>
+
+            {/* Etape 2 : Informations academiques */}
+            {currentStep === 2 && (
+              <Stack gap={6}>
+                <Title className="text-xl font-bold">Parcours academique</Title>
+
+                <FormField label="Dernier diplome obtenu" required>
+                  <Select
+                    value={formData.lastDiploma}
+                    onChange={(e) => handleInputChange('lastDiploma', e.target.value)}
+                    fullWidth
+                  >
+                    <option value="">Selectionner</option>
+                    <option value="BAC">Baccalaureat</option>
+                    <option value="BAC+2">BAC+2 (BTS, DUT, Licence 2)</option>
+                    <option value="BAC+3">BAC+3 (Licence)</option>
+                    <option value="BAC+4">BAC+4 (Master 1)</option>
+                    <option value="BAC+5">BAC+5 (Master 2)</option>
+                  </Select>
+                </FormField>
+
+                <Grid columns={2} gap={4}>
+                  <FormField label="Etablissement" required>
+                    <Input
+                      type="text"
+                      value={formData.lastSchool}
+                      onChange={(e) => handleInputChange('lastSchool', e.target.value)}
+                      placeholder="Nom de l'ecole/universite"
+                    />
+                  </FormField>
+
+                  <FormField label="Annee d'obtention" required>
+                    <Input
+                      type="number"
+                      value={formData.graduationYear}
+                      onChange={(e) => handleInputChange('graduationYear', e.target.value)}
+                      placeholder="2024"
+                      min="1950"
+                      max="2030"
+                    />
+                  </FormField>
+                </Grid>
+
+                <FormField label="Specialisation / Filiere">
+                  <Input
+                    type="text"
+                    value={formData.specialization}
+                    onChange={(e) => handleInputChange('specialization', e.target.value)}
+                    placeholder="Sciences, Techniques, Economie..."
+                  />
+                </FormField>
+
+                <FormField label="Niveau d'anglais">
+                  <Select
+                    value={formData.englishLevel}
+                    onChange={(e) => handleInputChange('englishLevel', e.target.value)}
+                    fullWidth
+                  >
+                    <option value="">Selectionner</option>
+                    <option value="A1">Debutant (A1)</option>
+                    <option value="A2">Elementaire (A2)</option>
+                    <option value="B1">Intermediaire (B1)</option>
+                    <option value="B2">Intermediaire superieur (B2)</option>
+                    <option value="C1">Avance (C1)</option>
+                    <option value="C2">Maitrise (C2)</option>
+                  </Select>
+                </FormField>
+              </Stack>
+            )}
+
+            {/* Etape 3 : Documents */}
+            {currentStep === 3 && (
+              <Stack gap={6}>
+                <Stack gap={2}>
+                  <Title className="text-xl font-bold">Documents requis</Title>
+                  <Description>
+                    Telechargez les documents suivants au format PDF, JPG ou PNG (max 5MB par fichier)
+                  </Description>
+                </Stack>
+
+                <Stack gap={3}>
+                  {REQUIRED_DOCUMENTS.map((doc) => (
+                    <Card key={doc.id} bordered className="p-4">
+                      <Flex justify="between" align="center">
+                        <Stack gap={1}>
+                          <Title>
+                            {doc.label}
+                            {doc.required && <span className="text-red-500 ml-1">*</span>}
+                          </Title>
+                          {formData.documents[doc.id] && (
+                            <Inline gap={1}>
+                              <Check size={14} strokeWidth={2} className="text-emerald-600" />
+                              <Muted className="text-emerald-600">{formData.documents[doc.id].fileName}</Muted>
+                            </Inline>
+                          )}
+                        </Stack>
+                        <label className="cursor-pointer">
+                          <input
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            onChange={(e) => handleFileUpload(doc.id, e.target.files[0])}
+                            className="hidden"
+                          />
+                          <Inline gap={2} className="px-4 py-2 bg-primary-500/10 text-primary-600 rounded-xl hover:bg-primary-500/20 transition-colors text-sm font-medium">
+                            <Upload size={16} strokeWidth={1.75} />
+                            <span>{formData.documents[doc.id] ? 'Remplacer' : 'Telecharger'}</span>
+                          </Inline>
+                        </label>
+                      </Flex>
+                    </Card>
+                  ))}
+                </Stack>
+              </Stack>
+            )}
+
+            {/* Etape 4 : Informations financieres */}
+            {currentStep === 4 && (
+              <Stack gap={6}>
+                <Title className="text-xl font-bold">Informations financieres</Title>
+
+                <Stack gap={3}>
+                  <FormField label="Plan de paiement" required />
+                  <Grid columns={2} gap={4}>
+                    <Button
+                      variant={formData.paymentPlan === 'full' ? 'primary' : 'secondary'}
+                      onClick={() => handleInputChange('paymentPlan', 'full')}
+                      className={`p-4 rounded-xl h-auto flex-col items-start ${
+                        formData.paymentPlan === 'full'
+                          ? 'bg-primary-500/10 ring-2 ring-primary-500'
+                          : 'bg-white hover:bg-gray-100'
+                      }`}
+                    >
+                      <Title className="font-semibold">Paiement integral</Title>
+                      <Muted>-5% de reduction</Muted>
+                    </Button>
+                    <Button
+                      variant={formData.paymentPlan === 'installments' ? 'primary' : 'secondary'}
+                      onClick={() => handleInputChange('paymentPlan', 'installments')}
+                      className={`p-4 rounded-xl h-auto flex-col items-start ${
+                        formData.paymentPlan === 'installments'
+                          ? 'bg-primary-500/10 ring-2 ring-primary-500'
+                          : 'bg-white hover:bg-gray-100'
+                      }`}
+                    >
+                      <Title className="font-semibold">Paiement echelonne</Title>
+                      <Muted>3 a 6 mensualites</Muted>
+                    </Button>
+                  </Grid>
+                </Stack>
+
+                <Stack gap={4} className="pt-6">
+                  <Title className="font-semibold">Informations du tuteur legal / Responsable financier</Title>
+
+                  <Grid columns={2} gap={4}>
+                    <FormField label="Nom complet" required>
+                      <Input
+                        type="text"
+                        value={formData.guardianName}
+                        onChange={(e) => handleInputChange('guardianName', e.target.value)}
+                        placeholder="Nom du tuteur"
+                      />
+                    </FormField>
+
+                    <FormField label="Telephone" required>
+                      <Input
+                        type="tel"
+                        value={formData.guardianPhone}
+                        onChange={(e) => handleInputChange('guardianPhone', e.target.value)}
+                        placeholder="+225 XX XX XX XX XX"
+                      />
+                    </FormField>
+                  </Grid>
+
+                  <Grid columns={2} gap={4}>
+                    <FormField label="Lien de parente" required>
+                      <Select
+                        value={formData.guardianRelation}
+                        onChange={(e) => handleInputChange('guardianRelation', e.target.value)}
+                        fullWidth
+                      >
+                        <option value="">Selectionner</option>
+                        <option value="parent">Parent</option>
+                        <option value="sibling">Frere/Soeur</option>
+                        <option value="grandparent">Grand-parent</option>
+                        <option value="uncle_aunt">Oncle/Tante</option>
+                        <option value="sponsor">Parrain/Sponsor</option>
+                        <option value="self">Moi-meme</option>
+                        <option value="other">Autre</option>
+                      </Select>
+                    </FormField>
+
+                    <FormField label="Profession">
+                      <Input
+                        type="text"
+                        value={formData.guardianOccupation}
+                        onChange={(e) => handleInputChange('guardianOccupation', e.target.value)}
+                        placeholder="Profession du tuteur"
+                      />
+                    </FormField>
+                  </Grid>
+                </Stack>
+              </Stack>
+            )}
+
+            {/* Etape 5 : Validation finale */}
+            {currentStep === 5 && (
+              <Stack gap={6}>
+                <Title className="text-xl font-bold">Validation de votre inscription</Title>
+
+                <Alert variant="success" title="Felicitations !">
+                  Vous avez complete toutes les etapes de l'inscription.
+                </Alert>
+
+                <Card bordered className="p-6">
+                  <Stack gap={4}>
+                    <Title className="font-semibold">Recapitulatif</Title>
+
+                    <ContentGrid columns={2}>
+                      <LabelValue label="Nom complet" value={`${formData.firstName} ${formData.lastName}`} />
+                      <LabelValue label="Email" value={formData.email} />
+                      <LabelValue label="Programme" value={candidate?.program} />
+                      <LabelValue label="Dernier diplome" value={formData.lastDiploma} />
+                      <LabelValue label="Documents fournis" value={`${Object.keys(formData.documents).length} fichiers`} />
+                      <LabelValue label="Plan de paiement" value={formData.paymentPlan === 'full' ? 'Integral' : 'Echelonne'} />
+                    </ContentGrid>
+                  </Stack>
+                </Card>
+
+                <Alert variant="info">
+                  En validant votre inscription, vous confirmez l'exactitude des informations fournies
+                  et acceptez les conditions generales d'Epitech Africa.
+                </Alert>
+
+                <Checkbox
+                  id="terms"
+                  label={
+                    <span>
+                      J'ai lu et j'accepte les{' '}
+                      <a href="#" className="text-primary-600 hover:underline">
+                        conditions generales
+                      </a>
+                    </span>
+                  }
+                />
+              </Stack>
+            )}
+
+            {/* Navigation buttons */}
+            <ActionBar align="between" className="mt-8 pt-6 border-t border-gray-100">
+              <Button
+                variant="ghost"
+                onClick={previousStep}
+                disabled={currentStep === 1}
+                icon={ArrowLeft}
+              >
+                Precedent
+              </Button>
+
+              {currentStep < 5 ? (
+                <Button
+                  variant={isStepValid(currentStep) ? 'primary-solid' : 'secondary'}
+                  onClick={nextStep}
+                  disabled={!isStepValid(currentStep)}
+                  icon={ArrowRight}
+                  iconPosition="right"
+                >
+                  Suivant
+                </Button>
+              ) : (
+                <Button
+                  variant="primary-solid"
+                  onClick={handleComplete}
+                  icon={CheckCircle}
+                  className="bg-emerald-500 hover:bg-emerald-600"
+                >
+                  Valider mon inscription
+                </Button>
+              )}
+            </ActionBar>
+          </Stack>
         </Card>
 
         {/* Auto-save indicator */}
         {formData.lastSavedAt && (
-          <p className="text-center text-sm text-gray-500 mt-4">
-            Derniere sauvegarde : {new Date(formData.lastSavedAt).toLocaleTimeString('fr-FR')}
-          </p>
+          <Center>
+            <Muted>
+              Derniere sauvegarde : {new Date(formData.lastSavedAt).toLocaleTimeString('fr-FR')}
+            </Muted>
+          </Center>
         )}
-      </div>
+      </Stack>
 
       {/* Modal d'abandon */}
       {showAbandonModal && (
@@ -691,7 +702,7 @@ export default function EnrollmentForm({ candidate, onComplete, onAbandon, onSav
           currentStep={currentStep}
         />
       )}
-    </div>
+    </Stack>
   );
 }
 
@@ -722,33 +733,37 @@ function AbandonModal({ onConfirm, onCancel, currentStep }) {
         </>
       }
     >
-      <div className="space-y-4">
-        <p className="text-gray-500">
+      <Stack gap={4}>
+        <Description>
           Pour nous aider a ameliorer le processus, pouvez-vous nous dire pourquoi ?
-        </p>
+        </Description>
 
-        <div className="space-y-2">
+        <Stack gap={2}>
           {ABANDONMENT_REASONS.map((reason) => (
-            <label
+            <Card
               key={reason.id}
-              className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors ${
+              hover
+              onClick={() => setSelectedReason(reason.id)}
+              className={`p-3 rounded-xl cursor-pointer transition-colors ${
                 selectedReason === reason.id
                   ? 'bg-primary-500/10'
                   : 'bg-white hover:bg-gray-100'
               }`}
             >
-              <input
-                type="radio"
-                name="reason"
-                value={reason.id}
-                checked={selectedReason === reason.id}
-                onChange={(e) => setSelectedReason(e.target.value)}
-                className="w-4 h-4 text-primary-500 focus:ring-primary-500"
-              />
-              <span className="text-sm text-gray-700">{reason.label}</span>
-            </label>
+              <Inline gap={3}>
+                <input
+                  type="radio"
+                  name="reason"
+                  value={reason.id}
+                  checked={selectedReason === reason.id}
+                  onChange={(e) => setSelectedReason(e.target.value)}
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
+                />
+                <Description className="text-gray-700">{reason.label}</Description>
+              </Inline>
+            </Card>
           ))}
-        </div>
+        </Stack>
 
         <Textarea
           value={details}
@@ -756,7 +771,7 @@ function AbandonModal({ onConfirm, onCancel, currentStep }) {
           placeholder="Details supplementaires (optionnel)"
           rows={3}
         />
-      </div>
+      </Stack>
     </Modal>
   );
 }

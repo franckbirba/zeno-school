@@ -2,9 +2,48 @@ import React, { useState, useEffect } from 'react';
 import { useCrmStore } from '../store/crmStore';
 import { useApiStore } from '../store/apiStore';
 import FilloutCSVImporter from '../components/FilloutCSVImporter';
-import { getApiUrl } from '../config/api';
 import apiService from '../services/apiService';
-import { StatCard, StatsGrid, PageHeader, FilterBar, FilterSelect, Tabs, Tab, EmptyState, LoadingSpinner } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  StatCard,
+  StatsGrid,
+  FilterBar,
+  FilterSelect,
+  Tabs,
+  Tab,
+  TabPanel,
+  EmptyState,
+  LoadingSpinner,
+  Modal,
+  Stack,
+  Grid,
+  Flex,
+  Inline,
+  ContentGrid,
+  LabelValue,
+  Card,
+  CardHeader,
+  CardContent,
+  CardFooter,
+  DataList,
+  Button,
+  IconButton,
+  Badge,
+  Avatar,
+  Pagination,
+  SimplePagination,
+  FormField,
+  Input,
+  Select,
+  Textarea,
+  Divider,
+  ActionBar,
+  InfoRow,
+  Title,
+  Muted,
+  Description,
+} from '../components/ui';
 import {
   Users, FileText, Send, Eye, CheckCircle, XCircle,
   Clock, Download, RefreshCw, Plus, Search, Filter,
@@ -25,18 +64,12 @@ const getDocumentUrl = (url) => {
 export default function CRM() {
   const {
     contacts,
-    documents,
     templates,
-    communications,
     addContact,
     updateContact,
-    deleteContact,
     sendDocument,
     syncTemplates,
     syncDocumentsFromDocuSeal,
-    syncDocumentStatus,
-    syncAllPendingDocuments,
-    getPendingDocuments,
     getDocumentsByContact,
     getCommunicationsByContact,
     getCrmStats,
@@ -67,17 +100,17 @@ export default function CRM() {
       setSyncing(true);
       try {
         // Load unified contacts from API (students + candidates + contacts)
-        console.log('🔄 Chargement des contacts unifiés depuis API...');
+        console.log('Chargement des contacts unifies depuis API...');
         const contactsResult = await loadUnifiedContacts();
-        console.log(`✅ ${contactsResult.total} contacts chargés (${contactsResult.sources.students} étudiants, ${contactsResult.sources.candidates} candidats, ${contactsResult.sources.contacts} contacts)`);
+        console.log(`${contactsResult.total} contacts charges (${contactsResult.sources.students} etudiants, ${contactsResult.sources.candidates} candidats, ${contactsResult.sources.contacts} contacts)`);
 
         // Sync templates
         const templateCount = await syncTemplates();
-        console.log(`${templateCount} templates synchronisés`);
+        console.log(`${templateCount} templates synchronises`);
 
         // Sync tous les documents depuis DocuSeal
         const docCount = await syncDocumentsFromDocuSeal();
-        console.log(`${docCount} documents synchronisés depuis DocuSeal`);
+        console.log(`${docCount} documents synchronises depuis DocuSeal`);
       } catch (error) {
         console.error('Erreur d\'initialisation CRM:', error);
       } finally {
@@ -88,25 +121,12 @@ export default function CRM() {
     initCRM();
   }, [loadUnifiedContacts, syncTemplates, syncDocumentsFromDocuSeal]);
 
-  // Fonction pour resynchroniser manuellement les templates
-  const handleSyncTemplates = async () => {
-    setSyncing(true);
-    try {
-      const count = await syncTemplates();
-      console.log(`${count} templates synchronisés`);
-    } catch (error) {
-      console.error('Erreur de synchronisation:', error);
-    } finally {
-      setSyncing(false);
-    }
-  };
-
   // Fonction pour recharger les contacts depuis l'API
   const handleRefreshContacts = async () => {
     setSyncing(true);
     try {
       const result = await loadUnifiedContacts();
-      console.log(`✅ ${result.total} contacts rechargés`);
+      console.log(`${result.total} contacts recharges`);
     } catch (error) {
       console.error('Erreur de rechargement des contacts:', error);
     } finally {
@@ -133,12 +153,12 @@ export default function CRM() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'sent': return 'bg-blue-500/10 text-blue-600';
-      case 'viewed': return 'bg-purple-500/10 text-purple-600';
-      case 'signed': return 'bg-orange-500/10 text-orange-600';
-      case 'completed': return 'bg-green-500/10 text-green-600';
-      case 'declined': return 'bg-red-500/10 text-red-600';
-      default: return 'bg-gray-500/10 text-gray-600';
+      case 'sent': return 'info';
+      case 'viewed': return 'purple';
+      case 'signed': return 'warning';
+      case 'completed': return 'success';
+      case 'declined': return 'error';
+      default: return 'default';
     }
   };
 
@@ -167,7 +187,7 @@ export default function CRM() {
     }
   };
 
-  // Résoudre un conflit en appliquant la nouvelle valeur
+  // Resoudre un conflit en appliquant la nouvelle valeur
   const resolveConflict = (contactId, field, newValue) => {
     updateContact(contactId, { [field]: newValue });
 
@@ -200,7 +220,7 @@ export default function CRM() {
     );
   };
 
-  // Résoudre tous les conflits pour un contact (appliquer toutes les nouvelles valeurs)
+  // Resoudre tous les conflits pour un contact (appliquer toutes les nouvelles valeurs)
   const resolveAllForContact = (contactId) => {
     const conflict = syncConflicts.find(c => c.contactId === contactId);
     if (conflict) {
@@ -220,43 +240,45 @@ export default function CRM() {
   };
 
   return (
-    <div className="space-y-6">
+    <Page>
       {/* Header */}
       <PageHeader
         title="Gestion des Contacts"
         subtitle="Vue centralisee de tous les contacts : etudiants, parents, candidats, partenaires"
         actions={
-          <>
+          <Inline gap={3}>
             {syncing && (
-              <div className="flex items-center gap-2 text-sm text-primary-600">
+              <Inline gap={2}>
                 <LoadingSpinner size="sm" />
-                <span className="text-sm font-medium">Synchronisation...</span>
-              </div>
+                <Muted>Synchronisation...</Muted>
+              </Inline>
             )}
-            <button
+            <Button
+              variant="ghost"
+              icon={RefreshCw}
               onClick={handleRefreshContacts}
               disabled={syncing}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Recharger tous les contacts (etudiants, candidats, contacts)"
+              size="sm"
             >
-              <RefreshCw size={14} strokeWidth={1.5} className={syncing ? 'animate-spin' : ''} />
               Rafraichir Contacts
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              icon={Upload}
               onClick={() => setShowCSVImporter(true)}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
+              size="sm"
             >
-              <Upload size={14} strokeWidth={1.5} />
               Importer CSV Fillout
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              icon={UserPlus}
               onClick={() => setShowAddContactModal(true)}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
+              size="sm"
             >
-              <UserPlus size={14} strokeWidth={1.5} />
               Ajouter un Contact
-            </button>
-          </>
+            </Button>
+          </Inline>
         }
       />
 
@@ -270,7 +292,7 @@ export default function CRM() {
         />
         <StatCard
           icon={GraduationCap}
-          label="Étudiants"
+          label="Etudiants"
           value={contacts.filter(c => c.type === 'student').length}
           color="blue"
         />
@@ -295,8 +317,8 @@ export default function CRM() {
       </StatsGrid>
 
       {/* Main Contacts View */}
-      <div className="border border-gray-100 rounded-lg">
-        <div className="p-6">
+      <Card bordered>
+        <CardContent>
           <ContactsTab
             contacts={paginatedContacts}
             totalContacts={filteredContacts.length}
@@ -326,8 +348,8 @@ export default function CRM() {
             resolveAllForContact={resolveAllForContact}
             ignoreAllForContact={ignoreAllForContact}
           />
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Contact Detail Modal */}
       {showContactModal && selectedContact && (
@@ -362,12 +384,12 @@ export default function CRM() {
               await sendDocument(selectedContact.id, templateId, {
                 type: 'contract',
                 customFields,
-                emailTemplateId: emailTemplateId || undefined, // Only pass if not empty
-                emailOptions: emailOptions || undefined, // Pass from/fromName
+                emailTemplateId: emailTemplateId || undefined,
+                emailOptions: emailOptions || undefined,
               });
-              console.log('Document envoyé avec succès!');
+              console.log('Document envoye avec succes!');
               if (emailTemplateId) {
-                console.log('Email d\'invitation envoyé avec le template:', emailTemplateId);
+                console.log('Email d\'invitation envoye avec le template:', emailTemplateId);
                 console.log('From:', emailOptions?.from, emailOptions?.fromName);
               }
               setShowSendDocModal(false);
@@ -397,15 +419,14 @@ export default function CRM() {
           onImportComplete={(result) => {
             console.log('Import completed:', result);
             setShowCSVImporter(false);
-            // Rafraîchir la liste des contacts
+            // Rafraichir la liste des contacts
             setTimeout(() => {
               window.location.reload();
             }, 500);
           }}
         />
       )}
-
-    </div>
+    </Page>
   );
 }
 
@@ -447,333 +468,262 @@ function ContactsTab({
   ];
 
   return (
-    <div className="space-y-4">
+    <Stack gap={4}>
       {/* Search & Filter */}
       <FilterBar
         search={searchQuery}
         onSearchChange={setSearchQuery}
         searchPlaceholder="Rechercher un contact (nom, email, telephone)..."
-        className="border-b border-gray-100"
       >
         <FilterSelect
           value={filterType}
           onChange={setFilterType}
           options={filterTypeOptions}
-          className="min-w-[180px]"
         />
       </FilterBar>
 
       {/* Contacts List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {contacts.map(contact => {
-          const TypeIcon = getTypeIcon(contact.type);
-          return (
-            <div
-              key={contact.id}
-              className="py-4 border-b border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer px-2"
-              onClick={() => onSelectContact(contact)}
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-primary-500/10 rounded flex items-center justify-center text-primary-600 text-sm font-medium">
-                    {contact.firstName?.[0]}{contact.lastName?.[0]}
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-gray-900 text-sm">
-                      {contact.firstName} {contact.lastName}
-                    </h3>
-                    <div className="flex items-center gap-1 text-xs text-gray-500">
-                      <TypeIcon size={14} strokeWidth={1.5} />
-                      <span className="capitalize">{contact.type || 'Contact'}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+      {contacts.length > 0 ? (
+        <Grid columns={3} gap={4}>
+          {contacts.map(contact => {
+            const TypeIcon = getTypeIcon(contact.type);
+            return (
+              <Card
+                key={contact.id}
+                bordered
+                hover
+                onClick={() => onSelectContact(contact)}
+              >
+                <CardHeader>
+                  <Flex justify="between" align="start">
+                    <Inline gap={3}>
+                      <Avatar
+                        firstName={contact.firstName}
+                        lastName={contact.lastName}
+                        size="sm"
+                        shape="square"
+                      />
+                      <Stack gap={0}>
+                        <Title>{contact.firstName} {contact.lastName}</Title>
+                        <Inline gap={1}>
+                          <TypeIcon size={14} strokeWidth={1.5} className="text-gray-400" />
+                          <Muted className="capitalize">{contact.type || 'Contact'}</Muted>
+                        </Inline>
+                      </Stack>
+                    </Inline>
+                  </Flex>
+                </CardHeader>
 
-              <div className="space-y-1 text-sm text-gray-600 mb-3">
-                {contact.email && (
-                  <div className="flex items-center gap-2">
-                    <Mail size={14} strokeWidth={1.5} />
-                    <span className="truncate">{contact.email}</span>
-                  </div>
-                )}
-                {contact.phone && (
-                  <div className="flex items-center gap-2">
-                    <Phone size={14} strokeWidth={1.5} />
-                    <span>{contact.phone}</span>
-                  </div>
-                )}
-              </div>
+                <CardContent>
+                  <Stack gap={1}>
+                    {contact.email && (
+                      <InfoRow icon={Mail}>
+                        <span className="truncate">{contact.email}</span>
+                      </InfoRow>
+                    )}
+                    {contact.phone && (
+                      <InfoRow icon={Phone}>
+                        {contact.phone}
+                      </InfoRow>
+                    )}
+                  </Stack>
+                </CardContent>
 
-              <div className="flex items-center justify-between pt-3">
-                <div className="flex gap-1">
-                  {contact.tags?.slice(0, 2).map((tag, idx) => (
-                    <span key={idx} className="px-2 py-0.5 text-gray-500 text-xs">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-3">
-                  {contact.email && (
-                    <a
-                      href={`mailto:${contact.email}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="text-sm text-primary-600 hover:text-primary-700"
-                      title="Envoyer un email"
-                    >
-                      <Mail size={14} strokeWidth={1.5} />
-                    </a>
-                  )}
-                  {contact.phone && (
-                    <a
-                      href={`https://wa.me/${contact.phone.replace(/\D/g, '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="text-sm text-primary-600 hover:text-primary-700"
-                      title="WhatsApp"
-                    >
-                      <MessageSquare size={14} strokeWidth={1.5} />
-                    </a>
-                  )}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSendDocument(contact);
-                    }}
-                    className="text-sm text-primary-600 hover:text-primary-700"
-                    title="Envoyer un document"
-                  >
-                    <Send size={14} strokeWidth={1.5} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {contacts.length === 0 && (
+                <CardFooter>
+                  <Flex justify="between" align="center" className="w-full">
+                    <Inline gap={1}>
+                      {contact.tags?.slice(0, 2).map((tag, idx) => (
+                        <Badge key={idx} variant="default" size="sm">{tag}</Badge>
+                      ))}
+                    </Inline>
+                    <Inline gap={2}>
+                      {contact.email && (
+                        <IconButton
+                          icon={Mail}
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            window.location.href = `mailto:${contact.email}`;
+                          }}
+                          title="Envoyer un email"
+                        />
+                      )}
+                      {contact.phone && (
+                        <IconButton
+                          icon={MessageSquare}
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            window.open(`https://wa.me/${contact.phone.replace(/\D/g, '')}`, '_blank');
+                          }}
+                          title="WhatsApp"
+                        />
+                      )}
+                      <IconButton
+                        icon={Send}
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSendDocument(contact);
+                        }}
+                        title="Envoyer un document"
+                      />
+                    </Inline>
+                  </Flex>
+                </CardFooter>
+              </Card>
+            );
+          })}
+        </Grid>
+      ) : (
         <EmptyState
           icon={Users}
-          title="Aucun contact trouvé"
-          description="Essayez de modifier vos critères de recherche ou d'ajouter un nouveau contact."
+          title="Aucun contact trouve"
+          description="Essayez de modifier vos criteres de recherche ou d'ajouter un nouveau contact."
         />
       )}
 
       {/* Modal de resolution des conflits */}
-      {showConflictsModal && syncConflicts.length > 0 && (
-        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-gray-100 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-            {/* Header */}
-            <div className="px-5 py-4 border-b border-gray-100 bg-amber-500/10">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <AlertCircle className="text-amber-600" size={14} strokeWidth={1.5} />
-                  <div>
-                    <h2 className="heading-2 text-gray-900">Conflits de synchronisation</h2>
-                    <p className="text-sm text-amber-600">
-                      {syncConflicts.length} contact{syncConflicts.length > 1 ? 's' : ''} avec des differences detectees
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setShowConflictsModal(false)}
-                  className="text-sm text-primary-600 hover:text-primary-700"
-                >
-                  <X size={14} strokeWidth={1.5} />
-                </button>
-              </div>
-            </div>
+      <Modal
+        isOpen={showConflictsModal && syncConflicts.length > 0}
+        onClose={() => setShowConflictsModal(false)}
+        title="Conflits de synchronisation"
+        subtitle={`${syncConflicts.length} contact${syncConflicts.length > 1 ? 's' : ''} avec des differences detectees`}
+        size="xl"
+      >
+        <Stack gap={6}>
+          {syncConflicts.map((conflict) => (
+            <Card key={conflict.contactId} bordered>
+              <CardHeader>
+                <Flex justify="between" align="center">
+                  <Stack gap={0}>
+                    <Title>{conflict.contactName}</Title>
+                    <Muted>{conflict.email}</Muted>
+                  </Stack>
+                  <Badge variant="info">{conflict.type}</Badge>
+                </Flex>
+              </CardHeader>
 
-            {/* Content */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              {syncConflicts.map((conflict) => (
-                <div key={conflict.contactId} className="border border-gray-100 rounded-lg overflow-hidden">
-                  {/* Contact Header */}
-                  <div className="px-5 py-4 border-b border-gray-100 bg-white">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="font-semibold text-gray-900">{conflict.contactName}</h3>
-                        <p className="text-sm text-gray-500">{conflict.email}</p>
-                      </div>
-                      <span className="px-2 py-1 bg-blue-500/10 text-blue-600 rounded-lg text-xs font-medium">
-                        {conflict.type}
-                      </span>
-                    </div>
-                  </div>
+              <CardContent>
+                <Stack gap={3}>
+                  {conflict.conflicts.map((fieldConflict) => (
+                    <Stack key={fieldConflict.field} gap={2}>
+                      <Flex justify="between" align="center">
+                        <Title>{fieldConflict.label}</Title>
+                        <Badge variant="warning" size="sm">Conflit detecte</Badge>
+                      </Flex>
 
-                  {/* Conflicts List */}
-                  <div className="p-4 space-y-3">
-                    {conflict.conflicts.map((fieldConflict) => (
-                      <div key={fieldConflict.field} className="py-4 border-b border-gray-100">
-                        <div className="flex items-start justify-between mb-3">
-                          <span className="text-sm font-medium text-gray-700">{fieldConflict.label}</span>
-                          <span className="text-xs text-amber-600 font-medium">Conflit detecte</span>
-                        </div>
+                      <ContentGrid columns={2}>
+                        <Stack gap={1}>
+                          <Badge variant="error" size="sm">Valeur actuelle (CRM)</Badge>
+                          <Description>{fieldConflict.oldValue || <em>Vide</em>}</Description>
+                        </Stack>
+                        <Stack gap={1}>
+                          <Badge variant="success" size="sm">Nouvelle valeur (Airtable)</Badge>
+                          <Description>{fieldConflict.newValue}</Description>
+                        </Stack>
+                      </ContentGrid>
 
-                        <div className="grid grid-cols-2 gap-4 mb-3">
-                          {/* Valeur actuelle */}
-                          <div className="py-2">
-                            <p className="text-xs font-medium text-red-600 mb-1">Valeur actuelle (CRM)</p>
-                            <p className="text-sm text-gray-900">{fieldConflict.oldValue || <span className="italic text-gray-400">Vide</span>}</p>
-                          </div>
+                      <Inline gap={4}>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => resolveConflict(conflict.contactId, fieldConflict.field, fieldConflict.newValue)}
+                        >
+                          Appliquer Airtable
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => ignoreConflict(conflict.contactId, fieldConflict.field)}
+                        >
+                          Garder CRM
+                        </Button>
+                      </Inline>
 
-                          {/* Nouvelle valeur */}
-                          <div className="py-2">
-                            <p className="text-xs font-medium text-green-600 mb-1">Nouvelle valeur (Airtable)</p>
-                            <p className="text-sm text-gray-900">{fieldConflict.newValue}</p>
-                          </div>
-                        </div>
+                      <Divider />
+                    </Stack>
+                  ))}
+                </Stack>
+              </CardContent>
 
-                        {/* Actions pour ce champ */}
-                        <div className="flex gap-4 mt-3">
-                          <button
-                            onClick={() => resolveConflict(conflict.contactId, fieldConflict.field, fieldConflict.newValue)}
-                            className="text-sm text-primary-600 hover:text-primary-700"
-                          >
-                            Appliquer Airtable
-                          </button>
-                          <button
-                            onClick={() => ignoreConflict(conflict.contactId, fieldConflict.field)}
-                            className="text-sm text-gray-500 hover:text-gray-700"
-                          >
-                            Garder CRM
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Actions globales pour ce contact */}
-                  <div className="px-5 py-4 border-t border-gray-100 flex gap-4">
-                    <button
-                      onClick={() => resolveAllForContact(conflict.contactId)}
-                      className="text-sm text-primary-600 hover:text-primary-700"
-                    >
-                      Tout appliquer depuis Airtable
-                    </button>
-                    <button
-                      onClick={() => ignoreAllForContact(conflict.contactId)}
-                      className="text-sm text-gray-500 hover:text-gray-700"
-                    >
-                      Tout garder du CRM
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Footer */}
-            <div className="px-5 py-4 border-t border-gray-100 flex justify-between items-center">
-              <p className="text-sm text-gray-600">
-                {syncConflicts.length} contact{syncConflicts.length > 1 ? 's' : ''} en attente de resolution
-              </p>
-              <button
-                onClick={() => setShowConflictsModal(false)}
-                className="text-sm text-primary-600 hover:text-primary-700"
-              >
-                Fermer
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              <CardFooter>
+                <Inline gap={4}>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => resolveAllForContact(conflict.contactId)}
+                  >
+                    Tout appliquer depuis Airtable
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => ignoreAllForContact(conflict.contactId)}
+                  >
+                    Tout garder du CRM
+                  </Button>
+                </Inline>
+              </CardFooter>
+            </Card>
+          ))}
+        </Stack>
+      </Modal>
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-          <div className="flex items-center gap-4">
-            <p className="text-sm text-gray-500">
+        <Flex justify="between" align="center" className="pt-4 border-t border-gray-100">
+          <Inline gap={4}>
+            <Muted>
               {totalContacts > 0 ? (
                 <>
-                  Affichage de <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
-                  <span className="font-medium">{Math.min(currentPage * itemsPerPage, totalContacts)}</span> sur{' '}
-                  <span className="font-medium">{totalContacts}</span> contacts
+                  Affichage de <strong>{(currentPage - 1) * itemsPerPage + 1}</strong> a{' '}
+                  <strong>{Math.min(currentPage * itemsPerPage, totalContacts)}</strong> sur{' '}
+                  <strong>{totalContacts}</strong> contacts
                 </>
               ) : (
                 'Aucun contact'
               )}
-            </p>
-            <select
+            </Muted>
+            <Select
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-              className="px-3 py-1.5 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
             >
               <option value={25}>25 par page</option>
               <option value={50}>50 par page</option>
               <option value={100}>100 par page</option>
               <option value={200}>200 par page</option>
-            </select>
-          </div>
+            </Select>
+          </Inline>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onPageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              className="text-sm text-primary-600 hover:text-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft size={14} strokeWidth={1.5} />
-            </button>
-
-            <div className="flex gap-1">
-              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                // Afficher max 5 pages autour de la page courante
-                let pageNum;
-                if (totalPages <= 5) {
-                  pageNum = i + 1;
-                } else if (currentPage <= 3) {
-                  pageNum = i + 1;
-                } else if (currentPage >= totalPages - 2) {
-                  pageNum = totalPages - 4 + i;
-                } else {
-                  pageNum = currentPage - 2 + i;
-                }
-
-                return (
-                  <button
-                    key={pageNum}
-                    onClick={() => onPageChange(pageNum)}
-                    className={`px-2 py-1 text-sm transition-colors ${
-                      currentPage === pageNum
-                        ? 'text-primary-600 font-medium'
-                        : 'text-gray-500 hover:text-gray-700'
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={() => onPageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className="text-sm text-primary-600 hover:text-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronRight size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
+          <SimplePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={onPageChange}
+          />
+        </Flex>
       )}
-    </div>
+    </Stack>
   );
 }
 
-function ContactModal({ contact, documents, communications, onClose, onSendDocument, getStatusColor, getStatusIcon }) {
+function ContactModal({ contact, documents, onClose, onSendDocument, getStatusColor, getStatusIcon }) {
   const { getContactHistory, updateContact } = useCrmStore();
   const { students } = useApiStore();
   const history = getContactHistory(contact.id);
-  const [activeTab, setActiveTab] = useState('info'); // info, documents, legal, financial, history
+  const [activeTab, setActiveTab] = useState('info');
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState(contact);
 
-  // Trouver l'étudiant lié (pour les parents)
+  // Trouver l'etudiant lie (pour les parents)
   const linkedStudent = contact.linkedStudentId
     ? students.find(s => s.id === contact.linkedStudentId)
     : null;
 
-  // Fonction pour obtenir l'icône appropriée selon le type d'événement
+  // Fonction pour obtenir l'icone appropriee selon le type d'evenement
   const getEventIcon = (type) => {
     switch (type) {
       case 'contact_created': return UserPlus;
@@ -786,16 +736,16 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
     }
   };
 
-  // Fonction pour obtenir la couleur selon le type d'événement
+  // Fonction pour obtenir la couleur selon le type d'evenement
   const getEventColor = (type) => {
     switch (type) {
-      case 'contact_created': return 'bg-blue-100 text-blue-600';
-      case 'contact_updated': return 'bg-purple-100 text-purple-600';
-      case 'document_sent': return 'bg-indigo-100 text-indigo-600';
-      case 'document_viewed': return 'bg-yellow-100 text-yellow-600';
-      case 'document_signed': return 'bg-green-100 text-green-600';
-      case 'communication': return 'bg-gray-100 text-gray-600';
-      default: return 'bg-gray-100 text-gray-600';
+      case 'contact_created': return 'info';
+      case 'contact_updated': return 'purple';
+      case 'document_sent': return 'info';
+      case 'document_viewed': return 'warning';
+      case 'document_signed': return 'success';
+      case 'communication': return 'default';
+      default: return 'default';
     }
   };
 
@@ -806,1417 +756,1186 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
 
   const getDocumentStatusColor = (status) => {
     switch (status) {
-      case 'validated': return 'bg-green-100 text-green-700';
-      case 'received': return 'bg-blue-100 text-blue-700';
-      case 'pending': return 'bg-yellow-100 text-yellow-700';
-      case 'missing': return 'bg-red-100 text-red-700';
-      default: return 'bg-gray-100 text-gray-700';
+      case 'validated': return 'success';
+      case 'received': return 'info';
+      case 'pending': return 'warning';
+      case 'missing': return 'error';
+      default: return 'default';
     }
   };
 
-  const getDocumentStatusIcon = (status) => {
-    switch (status) {
-      case 'validated': return CheckCircle2;
-      case 'received': return Eye;
-      case 'pending': return Clock;
-      case 'missing': return AlertCircle;
-      default: return File;
-    }
-  };
-
-  // Si c'est un étudiant, afficher les onglets détaillés
+  // Si c'est un etudiant, afficher les onglets detailles
   const isStudent = contact.type === 'student' || contact.type === 'candidate';
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 z-10">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="heading-2 text-gray-900">
-                {contact.firstName} {contact.lastName}
-              </h2>
-              <p className="text-sm text-gray-500 capitalize">{contact.type || 'Contact'}</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => setIsEditing(!isEditing)}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-              >
-                <Edit size={14} strokeWidth={1.5} />
-                {isEditing ? 'Annuler' : 'Modifier'}
-              </button>
-              <button
-                onClick={onClose}
-                className="text-sm text-primary-600 hover:text-primary-700"
-              >
-                <X size={14} strokeWidth={1.5} />
-              </button>
-            </div>
-          </div>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={`${contact.firstName} ${contact.lastName}`}
+      subtitle={contact.type || 'Contact'}
+      size="xl"
+      footer={
+        isEditing ? (
+          <Button variant="primary" onClick={handleSave}>
+            Enregistrer les modifications
+          </Button>
+        ) : null
+      }
+    >
+      <Stack gap={4}>
+        <Flex justify="end">
+          <Button
+            variant="ghost"
+            icon={Edit}
+            size="sm"
+            onClick={() => setIsEditing(!isEditing)}
+          >
+            {isEditing ? 'Annuler' : 'Modifier'}
+          </Button>
+        </Flex>
 
-          {/* Tabs pour etudiants */}
-          {isStudent && (
-            <Tabs value={activeTab} onChange={setActiveTab} className="mt-4">
-              <Tab value="info" icon={User}>Informations</Tab>
-              <Tab value="documents" icon={File}>Documents Admin</Tab>
-              <Tab value="legal" icon={UserCircle}>Repr. Legal</Tab>
-              <Tab value="financial" icon={CreditCard}>Repr. Financier</Tab>
-              <Tab value="history" icon={Clock}>Historique</Tab>
-            </Tabs>
-          )}
-        </div>
+        {/* Tabs pour etudiants */}
+        {isStudent && (
+          <Tabs value={activeTab} onChange={setActiveTab}>
+            <Tab value="info" icon={User}>Informations</Tab>
+            <Tab value="documents" icon={File}>Documents Admin</Tab>
+            <Tab value="legal" icon={UserCircle}>Repr. Legal</Tab>
+            <Tab value="financial" icon={CreditCard}>Repr. Financier</Tab>
+            <Tab value="history" icon={Clock}>Historique</Tab>
+          </Tabs>
+        )}
 
-        <div className="flex-1 overflow-y-auto p-6">
-          {isStudent ? (
-            // TAB-BASED VIEW FOR STUDENTS
-            <div className="space-y-6">
-              {/* INFO TAB */}
-              {activeTab === 'info' && (
-                <div className="space-y-6">
-                  {/* Personal Information */}
-                  <div className="py-4 border-b border-gray-100 space-y-4">
-                    <h3 className="font-semibold text-gray-900 mb-4">Informations Personnelles</h3>
+        {isStudent ? (
+          // TAB-BASED VIEW FOR STUDENTS
+          <Stack gap={6}>
+            {/* INFO TAB */}
+            <TabPanel value="info" activeValue={activeTab}>
+              <Stack gap={4}>
+                {/* Personal Information */}
+                <Stack gap={4}>
+                  <Title>Informations Personnelles</Title>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Email</label>
-                        {isEditing ? (
-                          <input
-                            type="email"
-                            value={formData.email || ''}
-                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.email || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Téléphone</label>
-                        {isEditing ? (
-                          <input
-                            type="tel"
-                            value={formData.phone || ''}
-                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.phone || '-'}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">WhatsApp</label>
-                        {isEditing ? (
-                          <input
-                            type="tel"
-                            value={formData.whatsapp || ''}
-                            onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.whatsapp || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Genre</label>
-                        {isEditing ? (
-                          <div className="flex gap-4">
-                            <label className="flex items-center gap-2">
-                              <input
-                                type="radio"
-                                name="gender"
-                                value="M"
-                                checked={formData.gender === 'M'}
-                                onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                                className="text-primary-600"
-                              />
-                              <span className="text-sm">M</span>
-                            </label>
-                            <label className="flex items-center gap-2">
-                              <input
-                                type="radio"
-                                name="gender"
-                                value="F"
-                                checked={formData.gender === 'F'}
-                                onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                                className="text-primary-600"
-                              />
-                              <span className="text-sm">F</span>
-                            </label>
-                            <label className="flex items-center gap-2">
-                              <input
-                                type="radio"
-                                name="gender"
-                                value="Autre"
-                                checked={formData.gender === 'Autre'}
-                                onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                                className="text-primary-600"
-                              />
-                              <span className="text-sm">Autre</span>
-                            </label>
-                          </div>
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.gender || '-'}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Date de naissance</label>
-                        {isEditing ? (
-                          <input
-                            type="date"
-                            value={formData.birthDate || ''}
-                            onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.birthDate || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Lieu de naissance</label>
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={formData.birthPlace || ''}
-                            onChange={(e) => setFormData({ ...formData, birthPlace: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.birthPlace || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Nationalité</label>
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={formData.nationality || ''}
-                            onChange={(e) => setFormData({ ...formData, nationality: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.nationality || '-'}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Numéro étudiant</label>
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={formData.studentNumber || ''}
-                            onChange={(e) => setFormData({ ...formData, studentNumber: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.studentNumber || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Situation matrimoniale</label>
-                        {isEditing ? (
-                          <select
-                            value={formData.maritalStatus || ''}
-                            onChange={(e) => setFormData({ ...formData, maritalStatus: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          >
-                            <option value="">Sélectionner...</option>
-                            <option value="Célibataire">Célibataire</option>
-                            <option value="Marié(e)">Marié(e)</option>
-                            <option value="Divorcé(e)">Divorcé(e)</option>
-                            <option value="Veuf(ve)">Veuf(ve)</option>
-                          </select>
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.maritalStatus || '-'}</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Address */}
-                  <div className="py-4 border-b border-gray-100 space-y-4">
-                    <h3 className="font-semibold text-gray-900 mb-4">Adresse</h3>
-
-                    <div>
-                      <label className="text-sm text-gray-500 mb-1 block">Rue</label>
+                  <ContentGrid columns={2}>
+                    <FormField label="Email">
                       {isEditing ? (
-                        <input
-                          type="text"
-                          value={formData.address?.street || ''}
-                          onChange={(e) => setFormData({
-                            ...formData,
-                            address: { ...(formData.address || {}), street: e.target.value }
-                          })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                        />
-                      ) : (
-                        <p className="font-medium text-gray-900">{contact.address?.street || '-'}</p>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Ville</label>
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={formData.address?.city || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              address: { ...(formData.address || {}), city: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.address?.city || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Pays</label>
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={formData.address?.country || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              address: { ...(formData.address || {}), country: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.address?.country || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Code postal</label>
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={formData.address?.postalCode || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              address: { ...(formData.address || {}), postalCode: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.address?.postalCode || '-'}</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Quick Actions */}
-                  <div className="grid grid-cols-3 gap-3">
-                    {contact.email && (
-                      <a
-                        href={`mailto:${contact.email}`}
-                        className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-                      >
-                        <Mail size={14} strokeWidth={1.5} />
-                        Email
-                      </a>
-                    )}
-                    {(contact.whatsapp || contact.phone) && (
-                      <a
-                        href={`https://wa.me/${(contact.whatsapp || contact.phone).replace(/\D/g, '')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-                      >
-                        <MessageSquare size={14} strokeWidth={1.5} />
-                        WhatsApp
-                      </a>
-                    )}
-                    <button
-                      onClick={onSendDocument}
-                      className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-                    >
-                      <Send size={14} strokeWidth={1.5} />
-                      Envoyer Document
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* DOCUMENTS TAB */}
-              {activeTab === 'documents' && (
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-900 mb-4">Documents Administratifs</h3>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Pièce d'identité */}
-                    <div className="py-4 border-b border-gray-100">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 flex items-center justify-center">
-                            <File size={14} strokeWidth={1.5} className="text-blue-600" />
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">Pièce d'identité</h4>
-                            <p className="text-xs text-gray-500">CNI / Passeport</p>
-                          </div>
-                        </div>
-                        {contact.administrativeDocuments?.identityCard && (
-                          (() => {
-                            const StatusIcon = getDocumentStatusIcon(contact.administrativeDocuments.identityCard.status);
-                            return (
-                              <span className={`px-2 py-1 rounded-lg text-xs font-medium flex items-center gap-1 ${getDocumentStatusColor(contact.administrativeDocuments.identityCard.status)}`}>
-                                <StatusIcon size={12} />
-                                {contact.administrativeDocuments.identityCard.status}
-                              </span>
-                            );
-                          })()
-                        )}
-                      </div>
-                      <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1">
-                        <Upload size={14} strokeWidth={1.5} />
-                        Téléverser
-                      </button>
-                    </div>
-
-                    {/* Justificatif de domicile */}
-                    <div className="py-4 border-b border-gray-100">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 flex items-center justify-center">
-                            <Home size={14} strokeWidth={1.5} className="text-green-600" />
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">Justificatif de domicile</h4>
-                            <p className="text-xs text-gray-500">Facture / Attestation</p>
-                          </div>
-                        </div>
-                        {contact.administrativeDocuments?.proofOfAddress && (
-                          (() => {
-                            const StatusIcon = getDocumentStatusIcon(contact.administrativeDocuments.proofOfAddress.status);
-                            return (
-                              <span className={`px-2 py-1 rounded-lg text-xs font-medium flex items-center gap-1 ${getDocumentStatusColor(contact.administrativeDocuments.proofOfAddress.status)}`}>
-                                <StatusIcon size={12} />
-                                {contact.administrativeDocuments.proofOfAddress.status}
-                              </span>
-                            );
-                          })()
-                        )}
-                      </div>
-                      <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1">
-                        <Upload size={14} strokeWidth={1.5} />
-                        Téléverser
-                      </button>
-                    </div>
-
-                    {/* Attestation Bac */}
-                    <div className="py-4 border-b border-gray-100">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 flex items-center justify-center">
-                            <GraduationCap size={14} strokeWidth={1.5} className="text-indigo-600" />
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">Attestation Bac</h4>
-                            <p className="text-xs text-gray-500">Diplôme / Relevé</p>
-                          </div>
-                        </div>
-                        {contact.administrativeDocuments?.baccalaureatCertificate && (
-                          (() => {
-                            const StatusIcon = getDocumentStatusIcon(contact.administrativeDocuments.baccalaureatCertificate.status);
-                            return (
-                              <span className={`px-2 py-1 rounded-lg text-xs font-medium flex items-center gap-1 ${getDocumentStatusColor(contact.administrativeDocuments.baccalaureatCertificate.status)}`}>
-                                <StatusIcon size={12} />
-                                {contact.administrativeDocuments.baccalaureatCertificate.status}
-                              </span>
-                            );
-                          })()
-                        )}
-                      </div>
-                      <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1">
-                        <Upload size={14} strokeWidth={1.5} />
-                        Téléverser
-                      </button>
-                    </div>
-
-                    {/* Acte de naissance */}
-                    <div className="py-4 border-b border-gray-100">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 flex items-center justify-center">
-                            <Cake size={14} strokeWidth={1.5} className="text-purple-600" />
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">Acte de naissance</h4>
-                            <p className="text-xs text-gray-500">Original / Copie</p>
-                          </div>
-                        </div>
-                        {contact.administrativeDocuments?.birthCertificate && (
-                          (() => {
-                            const StatusIcon = getDocumentStatusIcon(contact.administrativeDocuments.birthCertificate.status);
-                            return (
-                              <span className={`px-2 py-1 rounded-lg text-xs font-medium flex items-center gap-1 ${getDocumentStatusColor(contact.administrativeDocuments.birthCertificate.status)}`}>
-                                <StatusIcon size={12} />
-                                {contact.administrativeDocuments.birthCertificate.status}
-                              </span>
-                            );
-                          })()
-                        )}
-                      </div>
-                      <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1">
-                        <Upload size={14} strokeWidth={1.5} />
-                        Téléverser
-                      </button>
-                    </div>
-
-                    {/* Photo d'identité */}
-                    <div className="py-4 border-b border-gray-100">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 flex items-center justify-center">
-                            <User size={14} strokeWidth={1.5} className="text-amber-600" />
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">Photo d'identité</h4>
-                            <p className="text-xs text-gray-500">Format JPG/PNG</p>
-                          </div>
-                        </div>
-                        {contact.administrativeDocuments?.photo && (
-                          (() => {
-                            const StatusIcon = getDocumentStatusIcon(contact.administrativeDocuments.photo.status);
-                            return (
-                              <span className={`px-2 py-1 rounded-lg text-xs font-medium flex items-center gap-1 ${getDocumentStatusColor(contact.administrativeDocuments.photo.status)}`}>
-                                <StatusIcon size={12} />
-                                {contact.administrativeDocuments.photo.status}
-                              </span>
-                            );
-                          })()
-                        )}
-                      </div>
-                      <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1">
-                        <Upload size={14} strokeWidth={1.5} />
-                        Téléverser
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Autres documents */}
-                  {contact.administrativeDocuments?.otherDocuments && contact.administrativeDocuments.otherDocuments.length > 0 && (
-                    <div className="mt-6">
-                      <h4 className="font-medium text-gray-900 mb-3">Autres documents</h4>
-                      <div className="space-y-2">
-                        {contact.administrativeDocuments.otherDocuments.map((doc, idx) => (
-                          <div key={idx} className="flex items-center justify-between py-3 border-b border-gray-100">
-                            <div className="flex items-center gap-3">
-                              <File size={14} strokeWidth={1.5} className="text-gray-400" />
-                              <span className="text-sm text-gray-900">{doc.name}</span>
-                            </div>
-                            <span className={`px-2 py-1 rounded text-xs font-medium ${getDocumentStatusColor(doc.status)}`}>
-                              {doc.status}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* LEGAL TAB */}
-              {activeTab === 'legal' && (
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-900 mb-4">Représentant Légal</h3>
-
-                  <div className="py-4 border-b border-gray-100 space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Prénom</label>
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={formData.legalGuardian?.firstName || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              legalGuardian: { ...(formData.legalGuardian || {}), firstName: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.legalGuardian?.firstName || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Nom</label>
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={formData.legalGuardian?.lastName || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              legalGuardian: { ...(formData.legalGuardian || {}), lastName: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.legalGuardian?.lastName || '-'}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-sm text-gray-500 mb-1 block">Lien de parenté</label>
-                      {isEditing ? (
-                        <input
-                          type="text"
-                          value={formData.legalGuardian?.relationship || ''}
-                          onChange={(e) => setFormData({
-                            ...formData,
-                            legalGuardian: { ...(formData.legalGuardian || {}), relationship: e.target.value }
-                          })}
-                          placeholder="Père, Mère, Tuteur, etc."
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                        />
-                      ) : (
-                        <p className="font-medium text-gray-900">{contact.legalGuardian?.relationship || '-'}</p>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Email</label>
-                        {isEditing ? (
-                          <input
-                            type="email"
-                            value={formData.legalGuardian?.email || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              legalGuardian: { ...(formData.legalGuardian || {}), email: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.legalGuardian?.email || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Téléphone</label>
-                        {isEditing ? (
-                          <input
-                            type="tel"
-                            value={formData.legalGuardian?.phone || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              legalGuardian: { ...(formData.legalGuardian || {}), phone: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.legalGuardian?.phone || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">WhatsApp</label>
-                        {isEditing ? (
-                          <input
-                            type="tel"
-                            value={formData.legalGuardian?.whatsapp || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              legalGuardian: { ...(formData.legalGuardian || {}), whatsapp: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.legalGuardian?.whatsapp || '-'}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-sm text-gray-500 mb-1 block">Adresse</label>
-                      {isEditing ? (
-                        <input
-                          type="text"
-                          value={formData.legalGuardian?.address || ''}
-                          onChange={(e) => setFormData({
-                            ...formData,
-                            legalGuardian: { ...(formData.legalGuardian || {}), address: e.target.value }
-                          })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                        />
-                      ) : (
-                        <p className="font-medium text-gray-900">
-                          {contact.legalGuardian?.address
-                            ? [
-                                contact.legalGuardian.address.street,
-                                contact.legalGuardian.address.city,
-                                contact.legalGuardian.address.postalCode,
-                                contact.legalGuardian.address.country
-                              ].filter(Boolean).join(', ')
-                            : '-'}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="text-sm text-gray-500 mb-1 block">Profession</label>
-                      {isEditing ? (
-                        <input
-                          type="text"
-                          value={formData.legalGuardian?.occupation || ''}
-                          onChange={(e) => setFormData({
-                            ...formData,
-                            legalGuardian: { ...(formData.legalGuardian || {}), occupation: e.target.value }
-                          })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                        />
-                      ) : (
-                        <p className="font-medium text-gray-900">{contact.legalGuardian?.occupation || '-'}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* FINANCIAL TAB */}
-              {activeTab === 'financial' && (
-                <div className="space-y-4">
-                  <h3 className="font-semibold text-gray-900 mb-4">Représentant Financier</h3>
-
-                  <div className="py-4 border-b border-gray-100 space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Prénom</label>
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={formData.financialGuardian?.firstName || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              financialGuardian: { ...(formData.financialGuardian || {}), firstName: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.financialGuardian?.firstName || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Nom</label>
-                        {isEditing ? (
-                          <input
-                            type="text"
-                            value={formData.financialGuardian?.lastName || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              financialGuardian: { ...(formData.financialGuardian || {}), lastName: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.financialGuardian?.lastName || '-'}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-sm text-gray-500 mb-1 block">Lien de parenté</label>
-                      {isEditing ? (
-                        <input
-                          type="text"
-                          value={formData.financialGuardian?.relationship || ''}
-                          onChange={(e) => setFormData({
-                            ...formData,
-                            financialGuardian: { ...(formData.financialGuardian || {}), relationship: e.target.value }
-                          })}
-                          placeholder="Père, Mère, Tuteur, etc."
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                        />
-                      ) : (
-                        <p className="font-medium text-gray-900">{contact.financialGuardian?.relationship || '-'}</p>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Email</label>
-                        {isEditing ? (
-                          <input
-                            type="email"
-                            value={formData.financialGuardian?.email || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              financialGuardian: { ...(formData.financialGuardian || {}), email: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.financialGuardian?.email || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Téléphone</label>
-                        {isEditing ? (
-                          <input
-                            type="tel"
-                            value={formData.financialGuardian?.phone || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              financialGuardian: { ...(formData.financialGuardian || {}), phone: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.financialGuardian?.phone || '-'}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">WhatsApp</label>
-                        {isEditing ? (
-                          <input
-                            type="tel"
-                            value={formData.financialGuardian?.whatsapp || ''}
-                            onChange={(e) => setFormData({
-                              ...formData,
-                              financialGuardian: { ...(formData.financialGuardian || {}), whatsapp: e.target.value }
-                            })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        ) : (
-                          <p className="font-medium text-gray-900">{contact.financialGuardian?.whatsapp || '-'}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-sm text-gray-500 mb-1 block">Adresse</label>
-                      {isEditing ? (
-                        <input
-                          type="text"
-                          value={formData.financialGuardian?.address || ''}
-                          onChange={(e) => setFormData({
-                            ...formData,
-                            financialGuardian: { ...(formData.financialGuardian || {}), address: e.target.value }
-                          })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                        />
-                      ) : (
-                        <p className="font-medium text-gray-900">
-                          {contact.financialGuardian?.address
-                            ? [
-                                contact.financialGuardian.address.street,
-                                contact.financialGuardian.address.city,
-                                contact.financialGuardian.address.postalCode,
-                                contact.financialGuardian.address.country
-                              ].filter(Boolean).join(', ')
-                            : '-'}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="text-sm text-gray-500 mb-1 block">Profession</label>
-                      {isEditing ? (
-                        <input
-                          type="text"
-                          value={formData.financialGuardian?.occupation || ''}
-                          onChange={(e) => setFormData({
-                            ...formData,
-                            financialGuardian: { ...(formData.financialGuardian || {}), occupation: e.target.value }
-                          })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                        />
-                      ) : (
-                        <p className="font-medium text-gray-900">{contact.financialGuardian?.occupation || '-'}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* HISTORY TAB */}
-              {activeTab === 'history' && (
-                <div>
-                  <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <Clock size={14} strokeWidth={1.5} />
-                    Historique Complet ({history.length} événements)
-                  </h3>
-
-                  {history.length === 0 ? (
-                    <p className="text-gray-500 text-sm text-center py-8">Aucun historique disponible</p>
-                  ) : (
-                    <div className="relative">
-                      <div className="absolute left-[19px] top-0 bottom-0 w-0.5 bg-gray-200"></div>
-
-                      <div className="space-y-4">
-                        {history.map((event) => {
-                          const EventIcon = getEventIcon(event.type);
-                          const eventColor = getEventColor(event.type);
-
-                          return (
-                            <div key={event.id} className="relative flex gap-4">
-                              <div className={`w-10 h-10 rounded-full ${eventColor} flex items-center justify-center flex-shrink-0 relative z-10`}>
-                                <EventIcon size={14} strokeWidth={1.5} />
-                              </div>
-
-                              <div className="flex-1 pb-4">
-                                <div className="py-3 border-b border-gray-100">
-                                  <div className="flex items-start justify-between mb-2">
-                                    <h4 className="font-semibold text-gray-900">{event.title}</h4>
-                                    <span className="text-xs text-gray-500 ml-2 whitespace-nowrap">
-                                      {new Date(event.date).toLocaleDateString('fr-FR', {
-                                        day: 'numeric',
-                                        month: 'short',
-                                        year: 'numeric',
-                                        hour: '2-digit',
-                                        minute: '2-digit'
-                                      })}
-                                    </span>
-                                  </div>
-                                  <p className="text-sm text-gray-600">{event.description}</p>
-
-                                  {event.metadata && (
-                                    <div className="mt-3 flex flex-wrap gap-2">
-                                      {event.metadata.status && (
-                                        <span className={`px-2 py-1 rounded-lg text-xs font-medium ${getStatusColor(event.metadata.status)}`}>
-                                          {event.metadata.status}
-                                        </span>
-                                      )}
-                                      {event.metadata.viewUrl && (
-                                        <a
-                                          href={event.metadata.viewUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="text-xs text-primary-600 hover:underline flex items-center gap-1"
-                                        >
-                                          <ExternalLink size={12} />
-                                          Voir le document
-                                        </a>
-                                      )}
-                                      {event.metadata.downloadUrl && (
-                                        <a
-                                          href={event.metadata.downloadUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="text-xs text-green-600 hover:underline flex items-center gap-1"
-                                        >
-                                          <Download size={12} />
-                                          Télécharger
-                                        </a>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Save Button (when editing) */}
-              {isEditing && (
-                <div className="flex justify-end pt-4 border-t border-gray-200">
-                  <button
-                    onClick={handleSave}
-                    className="text-sm text-primary-600 hover:text-primary-700"
-                  >
-                    Enregistrer les modifications
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            // EDITABLE VIEW FOR NON-STUDENTS
-            <div className="space-y-6">
-              {isEditing ? (
-                // EDIT MODE - Form fields
-                <>
-                  {/* Personal Information */}
-                  <div className="py-4 border-b border-gray-100 space-y-4">
-                    <h3 className="font-semibold text-gray-900 mb-4">Informations Personnelles</h3>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Email</label>
-                        <input
+                        <Input
                           type="email"
                           value={formData.email || ''}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                         />
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Téléphone</label>
-                        <input
+                      ) : (
+                        <Description>{contact.email || '-'}</Description>
+                      )}
+                    </FormField>
+                    <FormField label="Telephone">
+                      {isEditing ? (
+                        <Input
                           type="tel"
                           value={formData.phone || ''}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                         />
-                      </div>
-                    </div>
+                      ) : (
+                        <Description>{contact.phone || '-'}</Description>
+                      )}
+                    </FormField>
+                  </ContentGrid>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">WhatsApp</label>
-                        <input
+                  <ContentGrid columns={2}>
+                    <FormField label="WhatsApp">
+                      {isEditing ? (
+                        <Input
                           type="tel"
                           value={formData.whatsapp || ''}
                           onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                         />
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Genre</label>
-                        <div className="flex gap-4 pt-2">
-                          <label className="flex items-center gap-2">
-                            <input
-                              type="radio"
-                              name="gender"
-                              value="M"
-                              checked={formData.gender === 'M'}
-                              onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                              className="text-primary-600"
-                            />
-                            <span className="text-sm">M</span>
-                          </label>
-                          <label className="flex items-center gap-2">
-                            <input
-                              type="radio"
-                              name="gender"
-                              value="F"
-                              checked={formData.gender === 'F'}
-                              onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                              className="text-primary-600"
-                            />
-                            <span className="text-sm">F</span>
-                          </label>
-                          <label className="flex items-center gap-2">
-                            <input
-                              type="radio"
-                              name="gender"
-                              value="Autre"
-                              checked={formData.gender === 'Autre'}
-                              onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                              className="text-primary-600"
-                            />
-                            <span className="text-sm">Autre</span>
-                          </label>
-                        </div>
-                      </div>
-                    </div>
+                      ) : (
+                        <Description>{contact.whatsapp || '-'}</Description>
+                      )}
+                    </FormField>
+                    <FormField label="Genre">
+                      {isEditing ? (
+                        <Inline gap={4}>
+                          {['M', 'F', 'Autre'].map(g => (
+                            <label key={g} className="flex items-center gap-2 text-sm">
+                              <input
+                                type="radio"
+                                name="gender"
+                                value={g}
+                                checked={formData.gender === g}
+                                onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                              />
+                              {g}
+                            </label>
+                          ))}
+                        </Inline>
+                      ) : (
+                        <Description>{contact.gender || '-'}</Description>
+                      )}
+                    </FormField>
+                  </ContentGrid>
 
-                    <div className="grid grid-cols-3 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Date de naissance</label>
-                        <input
+                  <ContentGrid columns={3}>
+                    <FormField label="Date de naissance">
+                      {isEditing ? (
+                        <Input
                           type="date"
                           value={formData.birthDate || ''}
                           onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                         />
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Lieu de naissance</label>
-                        <input
+                      ) : (
+                        <Description>{contact.birthDate || '-'}</Description>
+                      )}
+                    </FormField>
+                    <FormField label="Lieu de naissance">
+                      {isEditing ? (
+                        <Input
                           type="text"
                           value={formData.birthPlace || ''}
                           onChange={(e) => setFormData({ ...formData, birthPlace: e.target.value })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                         />
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Nationalité</label>
-                        <input
+                      ) : (
+                        <Description>{contact.birthPlace || '-'}</Description>
+                      )}
+                    </FormField>
+                    <FormField label="Nationalite">
+                      {isEditing ? (
+                        <Input
                           type="text"
                           value={formData.nationality || ''}
                           onChange={(e) => setFormData({ ...formData, nationality: e.target.value })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                         />
-                      </div>
-                    </div>
-                  </div>
+                      ) : (
+                        <Description>{contact.nationality || '-'}</Description>
+                      )}
+                    </FormField>
+                  </ContentGrid>
 
-                  {/* Address */}
-                  <div className="py-4 border-b border-gray-100 space-y-4">
-                    <h3 className="font-semibold text-gray-900 mb-4">Adresse</h3>
+                  <ContentGrid columns={2}>
+                    <FormField label="Numero etudiant">
+                      {isEditing ? (
+                        <Input
+                          type="text"
+                          value={formData.studentNumber || ''}
+                          onChange={(e) => setFormData({ ...formData, studentNumber: e.target.value })}
+                        />
+                      ) : (
+                        <Description>{contact.studentNumber || '-'}</Description>
+                      )}
+                    </FormField>
+                    <FormField label="Situation matrimoniale">
+                      {isEditing ? (
+                        <Select
+                          value={formData.maritalStatus || ''}
+                          onChange={(e) => setFormData({ ...formData, maritalStatus: e.target.value })}
+                          fullWidth
+                        >
+                          <option value="">Selectionner...</option>
+                          <option value="Celibataire">Celibataire</option>
+                          <option value="Marie(e)">Marie(e)</option>
+                          <option value="Divorce(e)">Divorce(e)</option>
+                          <option value="Veuf(ve)">Veuf(ve)</option>
+                        </Select>
+                      ) : (
+                        <Description>{contact.maritalStatus || '-'}</Description>
+                      )}
+                    </FormField>
+                  </ContentGrid>
+                </Stack>
 
-                    <div>
-                      <label className="text-sm text-gray-500 mb-1 block">Rue</label>
-                      <input
+                <Divider />
+
+                {/* Address */}
+                <Stack gap={4}>
+                  <Title>Adresse</Title>
+
+                  <FormField label="Rue">
+                    {isEditing ? (
+                      <Input
                         type="text"
                         value={formData.address?.street || ''}
                         onChange={(e) => setFormData({
                           ...formData,
                           address: { ...(formData.address || {}), street: e.target.value }
                         })}
-                        className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                       />
-                    </div>
+                    ) : (
+                      <Description>{contact.address?.street || '-'}</Description>
+                    )}
+                  </FormField>
 
-                    <div className="grid grid-cols-3 gap-4">
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Ville</label>
-                        <input
+                  <ContentGrid columns={3}>
+                    <FormField label="Ville">
+                      {isEditing ? (
+                        <Input
                           type="text"
                           value={formData.address?.city || ''}
                           onChange={(e) => setFormData({
                             ...formData,
                             address: { ...(formData.address || {}), city: e.target.value }
                           })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                         />
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Code postal</label>
-                        <input
-                          type="text"
-                          value={formData.address?.zipCode || ''}
-                          onChange={(e) => setFormData({
-                            ...formData,
-                            address: { ...(formData.address || {}), zipCode: e.target.value }
-                          })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm text-gray-500 mb-1 block">Pays</label>
-                        <input
+                      ) : (
+                        <Description>{contact.address?.city || '-'}</Description>
+                      )}
+                    </FormField>
+                    <FormField label="Pays">
+                      {isEditing ? (
+                        <Input
                           type="text"
                           value={formData.address?.country || ''}
                           onChange={(e) => setFormData({
                             ...formData,
                             address: { ...(formData.address || {}), country: e.target.value }
                           })}
-                          className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                         />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Company/Position for partners and staff */}
-                  {(contact.type === 'partner' || contact.type === 'staff') && (
-                    <div className="py-4 border-b border-gray-100 space-y-4">
-                      <h3 className="font-semibold text-gray-900 mb-4">Informations Professionnelles</h3>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="text-sm text-gray-500 mb-1 block">Entreprise</label>
-                          <input
-                            type="text"
-                            value={formData.company || ''}
-                            onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm text-gray-500 mb-1 block">Poste</label>
-                          <input
-                            type="text"
-                            value={formData.position || ''}
-                            onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Save Button */}
-                  <div className="flex justify-end">
-                    <button
-                      onClick={handleSave}
-                      className="text-sm text-primary-600 hover:text-primary-700"
-                    >
-                      Enregistrer les modifications
-                    </button>
-                  </div>
-                </>
-              ) : (
-                // READ MODE - Display information
-                <>
-                  {/* Contact Info */}
-                  <div className="py-4 border-b border-gray-100 space-y-3">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-sm text-gray-500 mb-1">Email</p>
-                        <p className="font-medium text-gray-900">{contact.email}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500 mb-1">Téléphone</p>
-                        <p className="font-medium text-gray-900">{contact.phone || '-'}</p>
-                      </div>
-                    </div>
-
-                    {contact.whatsapp && (
-                      <div className="border-t border-gray-200 pt-3">
-                        <p className="text-sm text-gray-500 mb-1">WhatsApp</p>
-                        <p className="font-medium text-gray-900">{contact.whatsapp}</p>
-                      </div>
-                    )}
-
-                    {(contact.gender || contact.birthDate || contact.birthPlace || contact.nationality) && (
-                      <div className="border-t border-gray-200 pt-3 grid grid-cols-2 gap-4">
-                        {contact.gender && (
-                          <div>
-                            <p className="text-sm text-gray-500 mb-1">Genre</p>
-                            <p className="font-medium text-gray-900">{contact.gender}</p>
-                          </div>
-                        )}
-                        {contact.birthDate && (
-                          <div>
-                            <p className="text-sm text-gray-500 mb-1">Date de naissance</p>
-                            <p className="font-medium text-gray-900">{contact.birthDate}</p>
-                          </div>
-                        )}
-                        {contact.birthPlace && (
-                          <div>
-                            <p className="text-sm text-gray-500 mb-1">Lieu de naissance</p>
-                            <p className="font-medium text-gray-900">{contact.birthPlace}</p>
-                          </div>
-                        )}
-                        {contact.nationality && (
-                          <div>
-                            <p className="text-sm text-gray-500 mb-1">Nationalité</p>
-                            <p className="font-medium text-gray-900">{contact.nationality}</p>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {contact.address && (
-                      <div className="border-t border-gray-200 pt-3">
-                        <p className="text-sm text-gray-500 mb-1">Adresse</p>
-                        <p className="font-medium text-gray-900">
-                          {[
-                            contact.address.street,
-                            contact.address.city,
-                            contact.address.zipCode,
-                            contact.address.country
-                          ].filter(Boolean).join(', ') || '-'}
-                        </p>
-                      </div>
-                    )}
-
-                    {contact.type === 'student' && contact.program && (
-                      <div>
-                        <p className="text-sm text-gray-500 mb-1">Programme</p>
-                        <p className="font-medium text-gray-900">{contact.program}</p>
-                      </div>
-                    )}
-
-                    {contact.type === 'parent' && linkedStudent && (
-                      <div className="border-t border-gray-200 pt-3">
-                        <p className="text-sm text-gray-500 mb-2">Étudiant lié</p>
-                        <div className="flex items-center gap-3 py-2">
-                          <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-violet-500 rounded-lg flex items-center justify-center text-white font-semibold">
-                            {linkedStudent.firstName?.[0]}{linkedStudent.lastName?.[0]}
-                          </div>
-                          <div>
-                            <p className="font-medium text-gray-900">
-                              {linkedStudent.firstName} {linkedStudent.lastName}
-                            </p>
-                            <p className="text-xs text-gray-500">{linkedStudent.program} - {linkedStudent.year}</p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {(contact.type === 'partner' || contact.type === 'staff') && (
-                      <div className="grid grid-cols-2 gap-4 border-t border-gray-200 pt-3">
-                        {contact.company && (
-                          <div>
-                            <p className="text-sm text-gray-500 mb-1">Entreprise</p>
-                            <p className="font-medium text-gray-900">{contact.company}</p>
-                          </div>
-                        )}
-                        {contact.position && (
-                          <div>
-                            <p className="text-sm text-gray-500 mb-1">Poste</p>
-                            <p className="font-medium text-gray-900">{contact.position}</p>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {contact.tags && contact.tags.length > 0 && (
-                      <div className="border-t border-gray-200 pt-3">
-                        <p className="text-sm text-gray-500 mb-2">Tags</p>
-                        <div className="flex flex-wrap gap-1">
-                          {contact.tags.map((tag, idx) => (
-                            <span key={idx} className="px-2 py-0.5 bg-primary-100 text-primary-700 text-xs rounded-full">
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Actions */}
-                  <div className="grid grid-cols-3 gap-3">
-                    {contact.email && (
-                      <a
-                        href={`mailto:${contact.email}`}
-                        className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-                      >
-                        <Mail size={14} strokeWidth={1.5} />
-                        Email
-                      </a>
-                    )}
-                    {contact.phone && (
-                      <a
-                        href={`https://wa.me/${contact.phone.replace(/\D/g, '')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-                      >
-                        <MessageSquare size={14} strokeWidth={1.5} />
-                        WhatsApp
-                      </a>
-                    )}
-                    <button
-                      onClick={onSendDocument}
-                      className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-                    >
-                      <Send size={14} strokeWidth={1.5} />
-                      Document
-                    </button>
-                  </div>
-
-                  {/* Documents Section */}
-                  {documents && documents.length > 0 && (
-                    <div>
-                      <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                        <FileText size={14} strokeWidth={1.5} />
-                        Documents Échangés ({documents.length})
-                      </h3>
-                      <div className="space-y-2">
-                        {documents.map(doc => {
-                          const StatusIcon = getStatusIcon(doc.status);
-                          return (
-                            <div
-                              key={doc.id}
-                              className="flex items-center justify-between py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors"
-                            >
-                              <div className="flex items-center gap-3">
-                                <div className="w-6 h-6 flex items-center justify-center">
-                                  <FileText size={14} strokeWidth={1.5} className="text-primary-600" />
-                                </div>
-                                <div>
-                                  <p className="font-medium text-gray-900">{doc.templateName}</p>
-                                  <p className="text-xs text-gray-500">
-                                    {new Date(doc.sentAt).toLocaleDateString('fr-FR')}
-                                  </p>
-                                </div>
-                              </div>
-                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${getStatusColor(doc.status)}`}>
-                                <StatusIcon size={14} />
-                                <span className="capitalize">{doc.status}</span>
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Timeline / Historique */}
-                  <div>
-                    <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                      <Clock size={14} strokeWidth={1.5} />
-                      Historique Complet ({history.length} événements)
-                    </h3>
-
-                    {history.length === 0 ? (
-                      <p className="text-gray-500 text-sm text-center py-8">Aucun historique disponible</p>
-                    ) : (
-                      <div className="relative">
-                        <div className="absolute left-[19px] top-0 bottom-0 w-0.5 bg-gray-200"></div>
-
-                        <div className="space-y-4">
-                          {history.map((event) => {
-                            const EventIcon = getEventIcon(event.type);
-                            const eventColor = getEventColor(event.type);
-
-                            return (
-                              <div key={event.id} className="relative flex gap-4">
-                                <div className={`w-10 h-10 rounded-full ${eventColor} flex items-center justify-center flex-shrink-0 relative z-10`}>
-                                  <EventIcon size={14} strokeWidth={1.5} />
-                                </div>
-
-                                <div className="flex-1 pb-4">
-                                  <div className="py-3 border-b border-gray-100">
-                                    <div className="flex items-start justify-between mb-2">
-                                      <h4 className="font-semibold text-gray-900">{event.title}</h4>
-                                      <span className="text-xs text-gray-500 ml-2 whitespace-nowrap">
-                                        {new Date(event.date).toLocaleDateString('fr-FR', {
-                                          day: 'numeric',
-                                          month: 'short',
-                                          year: 'numeric',
-                                          hour: '2-digit',
-                                          minute: '2-digit'
-                                        })}
-                                      </span>
-                                    </div>
-                                    <p className="text-sm text-gray-600">{event.description}</p>
-
-                                    {event.metadata && (
-                                      <div className="mt-3 flex flex-wrap gap-2">
-                                        {event.metadata.status && (
-                                          <span className={`px-2 py-1 rounded-lg text-xs font-medium ${getStatusColor(event.metadata.status)}`}>
-                                            {event.metadata.status}
-                                          </span>
-                                        )}
-                                        {event.metadata.viewUrl && (
-                                          <a
-                                            href={event.metadata.viewUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-xs text-primary-600 hover:underline flex items-center gap-1"
-                                          >
-                                            <ExternalLink size={12} />
-                                            Voir le document
-                                          </a>
-                                        )}
-                                        {event.metadata.downloadUrl && (
-                                          <a
-                                            href={event.metadata.downloadUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-xs text-green-600 hover:underline flex items-center gap-1"
-                                          >
-                                            <Download size={12} />
-                                            Télécharger
-                                          </a>
-                                        )}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            );
+                      ) : (
+                        <Description>{contact.address?.country || '-'}</Description>
+                      )}
+                    </FormField>
+                    <FormField label="Code postal">
+                      {isEditing ? (
+                        <Input
+                          type="text"
+                          value={formData.address?.postalCode || ''}
+                          onChange={(e) => setFormData({
+                            ...formData,
+                            address: { ...(formData.address || {}), postalCode: e.target.value }
                           })}
-                        </div>
-                      </div>
+                        />
+                      ) : (
+                        <Description>{contact.address?.postalCode || '-'}</Description>
+                      )}
+                    </FormField>
+                  </ContentGrid>
+                </Stack>
+
+                <Divider />
+
+                {/* Quick Actions */}
+                <Inline gap={4}>
+                  {contact.email && (
+                    <Button
+                      variant="ghost"
+                      icon={Mail}
+                      size="sm"
+                      onClick={() => window.location.href = `mailto:${contact.email}`}
+                    >
+                      Email
+                    </Button>
+                  )}
+                  {(contact.whatsapp || contact.phone) && (
+                    <Button
+                      variant="ghost"
+                      icon={MessageSquare}
+                      size="sm"
+                      onClick={() => window.open(`https://wa.me/${(contact.whatsapp || contact.phone).replace(/\D/g, '')}`, '_blank')}
+                    >
+                      WhatsApp
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    icon={Send}
+                    size="sm"
+                    onClick={onSendDocument}
+                  >
+                    Envoyer Document
+                  </Button>
+                </Inline>
+              </Stack>
+            </TabPanel>
+
+            {/* DOCUMENTS TAB */}
+            <TabPanel value="documents" activeValue={activeTab}>
+              <Stack gap={4}>
+                <Title>Documents Administratifs</Title>
+
+                <Grid columns={2} gap={4}>
+                  {/* Piece d'identite */}
+                  <Card bordered>
+                    <CardContent>
+                      <Flex justify="between" align="start">
+                        <Inline gap={3}>
+                          <File size={14} strokeWidth={1.5} className="text-blue-600" />
+                          <Stack gap={0}>
+                            <Title>Piece d'identite</Title>
+                            <Muted>CNI / Passeport</Muted>
+                          </Stack>
+                        </Inline>
+                        {contact.administrativeDocuments?.identityCard && (
+                          <Badge variant={getDocumentStatusColor(contact.administrativeDocuments.identityCard.status)}>
+                            {contact.administrativeDocuments.identityCard.status}
+                          </Badge>
+                        )}
+                      </Flex>
+                    </CardContent>
+                    <CardFooter>
+                      <Button variant="ghost" icon={Upload} size="sm">Televerser</Button>
+                    </CardFooter>
+                  </Card>
+
+                  {/* Justificatif de domicile */}
+                  <Card bordered>
+                    <CardContent>
+                      <Flex justify="between" align="start">
+                        <Inline gap={3}>
+                          <Home size={14} strokeWidth={1.5} className="text-green-600" />
+                          <Stack gap={0}>
+                            <Title>Justificatif de domicile</Title>
+                            <Muted>Facture / Attestation</Muted>
+                          </Stack>
+                        </Inline>
+                        {contact.administrativeDocuments?.proofOfAddress && (
+                          <Badge variant={getDocumentStatusColor(contact.administrativeDocuments.proofOfAddress.status)}>
+                            {contact.administrativeDocuments.proofOfAddress.status}
+                          </Badge>
+                        )}
+                      </Flex>
+                    </CardContent>
+                    <CardFooter>
+                      <Button variant="ghost" icon={Upload} size="sm">Televerser</Button>
+                    </CardFooter>
+                  </Card>
+
+                  {/* Attestation Bac */}
+                  <Card bordered>
+                    <CardContent>
+                      <Flex justify="between" align="start">
+                        <Inline gap={3}>
+                          <GraduationCap size={14} strokeWidth={1.5} className="text-indigo-600" />
+                          <Stack gap={0}>
+                            <Title>Attestation Bac</Title>
+                            <Muted>Diplome / Releve</Muted>
+                          </Stack>
+                        </Inline>
+                        {contact.administrativeDocuments?.baccalaureatCertificate && (
+                          <Badge variant={getDocumentStatusColor(contact.administrativeDocuments.baccalaureatCertificate.status)}>
+                            {contact.administrativeDocuments.baccalaureatCertificate.status}
+                          </Badge>
+                        )}
+                      </Flex>
+                    </CardContent>
+                    <CardFooter>
+                      <Button variant="ghost" icon={Upload} size="sm">Televerser</Button>
+                    </CardFooter>
+                  </Card>
+
+                  {/* Acte de naissance */}
+                  <Card bordered>
+                    <CardContent>
+                      <Flex justify="between" align="start">
+                        <Inline gap={3}>
+                          <Cake size={14} strokeWidth={1.5} className="text-purple-600" />
+                          <Stack gap={0}>
+                            <Title>Acte de naissance</Title>
+                            <Muted>Original / Copie</Muted>
+                          </Stack>
+                        </Inline>
+                        {contact.administrativeDocuments?.birthCertificate && (
+                          <Badge variant={getDocumentStatusColor(contact.administrativeDocuments.birthCertificate.status)}>
+                            {contact.administrativeDocuments.birthCertificate.status}
+                          </Badge>
+                        )}
+                      </Flex>
+                    </CardContent>
+                    <CardFooter>
+                      <Button variant="ghost" icon={Upload} size="sm">Televerser</Button>
+                    </CardFooter>
+                  </Card>
+
+                  {/* Photo d'identite */}
+                  <Card bordered>
+                    <CardContent>
+                      <Flex justify="between" align="start">
+                        <Inline gap={3}>
+                          <User size={14} strokeWidth={1.5} className="text-amber-600" />
+                          <Stack gap={0}>
+                            <Title>Photo d'identite</Title>
+                            <Muted>Format JPG/PNG</Muted>
+                          </Stack>
+                        </Inline>
+                        {contact.administrativeDocuments?.photo && (
+                          <Badge variant={getDocumentStatusColor(contact.administrativeDocuments.photo.status)}>
+                            {contact.administrativeDocuments.photo.status}
+                          </Badge>
+                        )}
+                      </Flex>
+                    </CardContent>
+                    <CardFooter>
+                      <Button variant="ghost" icon={Upload} size="sm">Televerser</Button>
+                    </CardFooter>
+                  </Card>
+                </Grid>
+
+                {/* Autres documents */}
+                {contact.administrativeDocuments?.otherDocuments && contact.administrativeDocuments.otherDocuments.length > 0 && (
+                  <Stack gap={3}>
+                    <Title>Autres documents</Title>
+                    <DataList
+                      data={contact.administrativeDocuments.otherDocuments}
+                      pageSize={10}
+                      renderItem={(doc, idx) => (
+                        <Flex key={idx} justify="between" align="center" className="px-4 py-3">
+                          <Inline gap={3}>
+                            <File size={14} strokeWidth={1.5} className="text-gray-400" />
+                            <span className="text-sm text-gray-900">{doc.name}</span>
+                          </Inline>
+                          <Badge variant={getDocumentStatusColor(doc.status)}>{doc.status}</Badge>
+                        </Flex>
+                      )}
+                    />
+                  </Stack>
+                )}
+              </Stack>
+            </TabPanel>
+
+            {/* LEGAL TAB */}
+            <TabPanel value="legal" activeValue={activeTab}>
+              <Stack gap={4}>
+                <Title>Representant Legal</Title>
+
+                <ContentGrid columns={2}>
+                  <FormField label="Prenom">
+                    {isEditing ? (
+                      <Input
+                        type="text"
+                        value={formData.legalGuardian?.firstName || ''}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          legalGuardian: { ...(formData.legalGuardian || {}), firstName: e.target.value }
+                        })}
+                      />
+                    ) : (
+                      <Description>{contact.legalGuardian?.firstName || '-'}</Description>
                     )}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+                  </FormField>
+                  <FormField label="Nom">
+                    {isEditing ? (
+                      <Input
+                        type="text"
+                        value={formData.legalGuardian?.lastName || ''}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          legalGuardian: { ...(formData.legalGuardian || {}), lastName: e.target.value }
+                        })}
+                      />
+                    ) : (
+                      <Description>{contact.legalGuardian?.lastName || '-'}</Description>
+                    )}
+                  </FormField>
+                </ContentGrid>
+
+                <FormField label="Lien de parente">
+                  {isEditing ? (
+                    <Input
+                      type="text"
+                      value={formData.legalGuardian?.relationship || ''}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        legalGuardian: { ...(formData.legalGuardian || {}), relationship: e.target.value }
+                      })}
+                      placeholder="Pere, Mere, Tuteur, etc."
+                    />
+                  ) : (
+                    <Description>{contact.legalGuardian?.relationship || '-'}</Description>
+                  )}
+                </FormField>
+
+                <ContentGrid columns={3}>
+                  <FormField label="Email">
+                    {isEditing ? (
+                      <Input
+                        type="email"
+                        value={formData.legalGuardian?.email || ''}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          legalGuardian: { ...(formData.legalGuardian || {}), email: e.target.value }
+                        })}
+                      />
+                    ) : (
+                      <Description>{contact.legalGuardian?.email || '-'}</Description>
+                    )}
+                  </FormField>
+                  <FormField label="Telephone">
+                    {isEditing ? (
+                      <Input
+                        type="tel"
+                        value={formData.legalGuardian?.phone || ''}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          legalGuardian: { ...(formData.legalGuardian || {}), phone: e.target.value }
+                        })}
+                      />
+                    ) : (
+                      <Description>{contact.legalGuardian?.phone || '-'}</Description>
+                    )}
+                  </FormField>
+                  <FormField label="WhatsApp">
+                    {isEditing ? (
+                      <Input
+                        type="tel"
+                        value={formData.legalGuardian?.whatsapp || ''}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          legalGuardian: { ...(formData.legalGuardian || {}), whatsapp: e.target.value }
+                        })}
+                      />
+                    ) : (
+                      <Description>{contact.legalGuardian?.whatsapp || '-'}</Description>
+                    )}
+                  </FormField>
+                </ContentGrid>
+
+                <FormField label="Adresse">
+                  {isEditing ? (
+                    <Input
+                      type="text"
+                      value={formData.legalGuardian?.address || ''}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        legalGuardian: { ...(formData.legalGuardian || {}), address: e.target.value }
+                      })}
+                    />
+                  ) : (
+                    <Description>
+                      {contact.legalGuardian?.address
+                        ? [
+                            contact.legalGuardian.address.street,
+                            contact.legalGuardian.address.city,
+                            contact.legalGuardian.address.postalCode,
+                            contact.legalGuardian.address.country
+                          ].filter(Boolean).join(', ')
+                        : '-'}
+                    </Description>
+                  )}
+                </FormField>
+
+                <FormField label="Profession">
+                  {isEditing ? (
+                    <Input
+                      type="text"
+                      value={formData.legalGuardian?.occupation || ''}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        legalGuardian: { ...(formData.legalGuardian || {}), occupation: e.target.value }
+                      })}
+                    />
+                  ) : (
+                    <Description>{contact.legalGuardian?.occupation || '-'}</Description>
+                  )}
+                </FormField>
+              </Stack>
+            </TabPanel>
+
+            {/* FINANCIAL TAB */}
+            <TabPanel value="financial" activeValue={activeTab}>
+              <Stack gap={4}>
+                <Title>Representant Financier</Title>
+
+                <ContentGrid columns={2}>
+                  <FormField label="Prenom">
+                    {isEditing ? (
+                      <Input
+                        type="text"
+                        value={formData.financialGuardian?.firstName || ''}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          financialGuardian: { ...(formData.financialGuardian || {}), firstName: e.target.value }
+                        })}
+                      />
+                    ) : (
+                      <Description>{contact.financialGuardian?.firstName || '-'}</Description>
+                    )}
+                  </FormField>
+                  <FormField label="Nom">
+                    {isEditing ? (
+                      <Input
+                        type="text"
+                        value={formData.financialGuardian?.lastName || ''}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          financialGuardian: { ...(formData.financialGuardian || {}), lastName: e.target.value }
+                        })}
+                      />
+                    ) : (
+                      <Description>{contact.financialGuardian?.lastName || '-'}</Description>
+                    )}
+                  </FormField>
+                </ContentGrid>
+
+                <FormField label="Lien de parente">
+                  {isEditing ? (
+                    <Input
+                      type="text"
+                      value={formData.financialGuardian?.relationship || ''}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        financialGuardian: { ...(formData.financialGuardian || {}), relationship: e.target.value }
+                      })}
+                      placeholder="Pere, Mere, Tuteur, etc."
+                    />
+                  ) : (
+                    <Description>{contact.financialGuardian?.relationship || '-'}</Description>
+                  )}
+                </FormField>
+
+                <ContentGrid columns={3}>
+                  <FormField label="Email">
+                    {isEditing ? (
+                      <Input
+                        type="email"
+                        value={formData.financialGuardian?.email || ''}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          financialGuardian: { ...(formData.financialGuardian || {}), email: e.target.value }
+                        })}
+                      />
+                    ) : (
+                      <Description>{contact.financialGuardian?.email || '-'}</Description>
+                    )}
+                  </FormField>
+                  <FormField label="Telephone">
+                    {isEditing ? (
+                      <Input
+                        type="tel"
+                        value={formData.financialGuardian?.phone || ''}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          financialGuardian: { ...(formData.financialGuardian || {}), phone: e.target.value }
+                        })}
+                      />
+                    ) : (
+                      <Description>{contact.financialGuardian?.phone || '-'}</Description>
+                    )}
+                  </FormField>
+                  <FormField label="WhatsApp">
+                    {isEditing ? (
+                      <Input
+                        type="tel"
+                        value={formData.financialGuardian?.whatsapp || ''}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          financialGuardian: { ...(formData.financialGuardian || {}), whatsapp: e.target.value }
+                        })}
+                      />
+                    ) : (
+                      <Description>{contact.financialGuardian?.whatsapp || '-'}</Description>
+                    )}
+                  </FormField>
+                </ContentGrid>
+
+                <FormField label="Adresse">
+                  {isEditing ? (
+                    <Input
+                      type="text"
+                      value={formData.financialGuardian?.address || ''}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        financialGuardian: { ...(formData.financialGuardian || {}), address: e.target.value }
+                      })}
+                    />
+                  ) : (
+                    <Description>
+                      {contact.financialGuardian?.address
+                        ? [
+                            contact.financialGuardian.address.street,
+                            contact.financialGuardian.address.city,
+                            contact.financialGuardian.address.postalCode,
+                            contact.financialGuardian.address.country
+                          ].filter(Boolean).join(', ')
+                        : '-'}
+                    </Description>
+                  )}
+                </FormField>
+
+                <FormField label="Profession">
+                  {isEditing ? (
+                    <Input
+                      type="text"
+                      value={formData.financialGuardian?.occupation || ''}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        financialGuardian: { ...(formData.financialGuardian || {}), occupation: e.target.value }
+                      })}
+                    />
+                  ) : (
+                    <Description>{contact.financialGuardian?.occupation || '-'}</Description>
+                  )}
+                </FormField>
+              </Stack>
+            </TabPanel>
+
+            {/* HISTORY TAB */}
+            <TabPanel value="history" activeValue={activeTab}>
+              <Stack gap={4}>
+                <Inline gap={2}>
+                  <Clock size={14} strokeWidth={1.5} />
+                  <Title>Historique Complet ({history.length} evenements)</Title>
+                </Inline>
+
+                {history.length === 0 ? (
+                  <EmptyState
+                    icon={Clock}
+                    title="Aucun historique disponible"
+                  />
+                ) : (
+                  <Stack gap={4} className="relative">
+                    {history.map((event) => {
+                      const EventIcon = getEventIcon(event.type);
+
+                      return (
+                        <Card key={event.id} bordered>
+                          <CardContent>
+                            <Flex gap={4} align="start">
+                              <Avatar
+                                initials=""
+                                size="sm"
+                                className={`bg-${getEventColor(event.type) === 'info' ? 'blue' : getEventColor(event.type) === 'success' ? 'green' : getEventColor(event.type) === 'warning' ? 'yellow' : 'gray'}-100`}
+                              >
+                                <EventIcon size={14} strokeWidth={1.5} />
+                              </Avatar>
+
+                              <Stack gap={2} className="flex-1">
+                                <Flex justify="between" align="start">
+                                  <Title>{event.title}</Title>
+                                  <Muted>
+                                    {new Date(event.date).toLocaleDateString('fr-FR', {
+                                      day: 'numeric',
+                                      month: 'short',
+                                      year: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })}
+                                  </Muted>
+                                </Flex>
+                                <Description>{event.description}</Description>
+
+                                {event.metadata && (
+                                  <Inline gap={2}>
+                                    {event.metadata.status && (
+                                      <Badge variant={getStatusColor(event.metadata.status)}>
+                                        {event.metadata.status}
+                                      </Badge>
+                                    )}
+                                    {event.metadata.viewUrl && (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        icon={ExternalLink}
+                                        onClick={() => window.open(event.metadata.viewUrl, '_blank')}
+                                      >
+                                        Voir le document
+                                      </Button>
+                                    )}
+                                    {event.metadata.downloadUrl && (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        icon={Download}
+                                        onClick={() => window.open(event.metadata.downloadUrl, '_blank')}
+                                      >
+                                        Telecharger
+                                      </Button>
+                                    )}
+                                  </Inline>
+                                )}
+                              </Stack>
+                            </Flex>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </Stack>
+                )}
+              </Stack>
+            </TabPanel>
+          </Stack>
+        ) : (
+          // NON-STUDENT VIEW
+          <Stack gap={4}>
+            {isEditing ? (
+              // EDIT MODE
+              <Stack gap={4}>
+                <Title>Informations Personnelles</Title>
+
+                <ContentGrid columns={2}>
+                  <FormField label="Email">
+                    <Input
+                      type="email"
+                      value={formData.email || ''}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    />
+                  </FormField>
+                  <FormField label="Telephone">
+                    <Input
+                      type="tel"
+                      value={formData.phone || ''}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    />
+                  </FormField>
+                </ContentGrid>
+
+                <ContentGrid columns={2}>
+                  <FormField label="WhatsApp">
+                    <Input
+                      type="tel"
+                      value={formData.whatsapp || ''}
+                      onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                    />
+                  </FormField>
+                  <FormField label="Genre">
+                    <Inline gap={4} className="pt-2">
+                      {['M', 'F', 'Autre'].map(g => (
+                        <label key={g} className="flex items-center gap-2 text-sm">
+                          <input
+                            type="radio"
+                            name="gender"
+                            value={g}
+                            checked={formData.gender === g}
+                            onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                          />
+                          {g}
+                        </label>
+                      ))}
+                    </Inline>
+                  </FormField>
+                </ContentGrid>
+
+                <ContentGrid columns={3}>
+                  <FormField label="Date de naissance">
+                    <Input
+                      type="date"
+                      value={formData.birthDate || ''}
+                      onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
+                    />
+                  </FormField>
+                  <FormField label="Lieu de naissance">
+                    <Input
+                      type="text"
+                      value={formData.birthPlace || ''}
+                      onChange={(e) => setFormData({ ...formData, birthPlace: e.target.value })}
+                    />
+                  </FormField>
+                  <FormField label="Nationalite">
+                    <Input
+                      type="text"
+                      value={formData.nationality || ''}
+                      onChange={(e) => setFormData({ ...formData, nationality: e.target.value })}
+                    />
+                  </FormField>
+                </ContentGrid>
+
+                <Divider />
+
+                <Title>Adresse</Title>
+
+                <FormField label="Rue">
+                  <Input
+                    type="text"
+                    value={formData.address?.street || ''}
+                    onChange={(e) => setFormData({
+                      ...formData,
+                      address: { ...(formData.address || {}), street: e.target.value }
+                    })}
+                  />
+                </FormField>
+
+                <ContentGrid columns={3}>
+                  <FormField label="Ville">
+                    <Input
+                      type="text"
+                      value={formData.address?.city || ''}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        address: { ...(formData.address || {}), city: e.target.value }
+                      })}
+                    />
+                  </FormField>
+                  <FormField label="Code postal">
+                    <Input
+                      type="text"
+                      value={formData.address?.zipCode || ''}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        address: { ...(formData.address || {}), zipCode: e.target.value }
+                      })}
+                    />
+                  </FormField>
+                  <FormField label="Pays">
+                    <Input
+                      type="text"
+                      value={formData.address?.country || ''}
+                      onChange={(e) => setFormData({
+                        ...formData,
+                        address: { ...(formData.address || {}), country: e.target.value }
+                      })}
+                    />
+                  </FormField>
+                </ContentGrid>
+
+                {/* Company/Position for partners and staff */}
+                {(contact.type === 'partner' || contact.type === 'staff') && (
+                  <>
+                    <Divider />
+                    <Title>Informations Professionnelles</Title>
+
+                    <ContentGrid columns={2}>
+                      <FormField label="Entreprise">
+                        <Input
+                          type="text"
+                          value={formData.company || ''}
+                          onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                        />
+                      </FormField>
+                      <FormField label="Poste">
+                        <Input
+                          type="text"
+                          value={formData.position || ''}
+                          onChange={(e) => setFormData({ ...formData, position: e.target.value })}
+                        />
+                      </FormField>
+                    </ContentGrid>
+                  </>
+                )}
+              </Stack>
+            ) : (
+              // READ MODE
+              <Stack gap={4}>
+                <ContentGrid columns={2}>
+                  <LabelValue label="Email" value={contact.email} />
+                  <LabelValue label="Telephone" value={contact.phone || '-'} />
+                </ContentGrid>
+
+                {contact.whatsapp && (
+                  <>
+                    <Divider />
+                    <LabelValue label="WhatsApp" value={contact.whatsapp} />
+                  </>
+                )}
+
+                {(contact.gender || contact.birthDate || contact.birthPlace || contact.nationality) && (
+                  <>
+                    <Divider />
+                    <ContentGrid columns={2}>
+                      {contact.gender && <LabelValue label="Genre" value={contact.gender} />}
+                      {contact.birthDate && <LabelValue label="Date de naissance" value={contact.birthDate} />}
+                      {contact.birthPlace && <LabelValue label="Lieu de naissance" value={contact.birthPlace} />}
+                      {contact.nationality && <LabelValue label="Nationalite" value={contact.nationality} />}
+                    </ContentGrid>
+                  </>
+                )}
+
+                {contact.address && (
+                  <>
+                    <Divider />
+                    <LabelValue
+                      label="Adresse"
+                      value={[
+                        contact.address.street,
+                        contact.address.city,
+                        contact.address.zipCode,
+                        contact.address.country
+                      ].filter(Boolean).join(', ') || '-'}
+                    />
+                  </>
+                )}
+
+                {contact.type === 'student' && contact.program && (
+                  <LabelValue label="Programme" value={contact.program} />
+                )}
+
+                {contact.type === 'parent' && linkedStudent && (
+                  <>
+                    <Divider />
+                    <FormField label="Etudiant lie">
+                      <Inline gap={3}>
+                        <Avatar
+                          firstName={linkedStudent.firstName}
+                          lastName={linkedStudent.lastName}
+                          size="md"
+                        />
+                        <Stack gap={0}>
+                          <Title>{linkedStudent.firstName} {linkedStudent.lastName}</Title>
+                          <Muted>{linkedStudent.program} - {linkedStudent.year}</Muted>
+                        </Stack>
+                      </Inline>
+                    </FormField>
+                  </>
+                )}
+
+                {(contact.type === 'partner' || contact.type === 'staff') && (
+                  <>
+                    <Divider />
+                    <ContentGrid columns={2}>
+                      {contact.company && <LabelValue label="Entreprise" value={contact.company} />}
+                      {contact.position && <LabelValue label="Poste" value={contact.position} />}
+                    </ContentGrid>
+                  </>
+                )}
+
+                {contact.tags && contact.tags.length > 0 && (
+                  <>
+                    <Divider />
+                    <FormField label="Tags">
+                      <Inline gap={1} wrap>
+                        {contact.tags.map((tag, idx) => (
+                          <Badge key={idx} variant="info">{tag}</Badge>
+                        ))}
+                      </Inline>
+                    </FormField>
+                  </>
+                )}
+
+                <Divider />
+
+                {/* Actions */}
+                <Inline gap={4}>
+                  {contact.email && (
+                    <Button
+                      variant="ghost"
+                      icon={Mail}
+                      size="sm"
+                      onClick={() => window.location.href = `mailto:${contact.email}`}
+                    >
+                      Email
+                    </Button>
+                  )}
+                  {contact.phone && (
+                    <Button
+                      variant="ghost"
+                      icon={MessageSquare}
+                      size="sm"
+                      onClick={() => window.open(`https://wa.me/${contact.phone.replace(/\D/g, '')}`, '_blank')}
+                    >
+                      WhatsApp
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    icon={Send}
+                    size="sm"
+                    onClick={onSendDocument}
+                  >
+                    Document
+                  </Button>
+                </Inline>
+
+                {/* Documents Section */}
+                {documents && documents.length > 0 && (
+                  <>
+                    <Divider />
+                    <Inline gap={2}>
+                      <FileText size={14} strokeWidth={1.5} />
+                      <Title>Documents Echanges ({documents.length})</Title>
+                    </Inline>
+                    <DataList
+                      data={documents}
+                      pageSize={5}
+                      renderItem={(doc) => {
+                        const StatusIcon = getStatusIcon(doc.status);
+                        return (
+                          <Flex key={doc.id} justify="between" align="center" className="px-4 py-3">
+                            <Inline gap={3}>
+                              <FileText size={14} strokeWidth={1.5} className="text-primary-600" />
+                              <Stack gap={0}>
+                                <Title>{doc.templateName}</Title>
+                                <Muted>{new Date(doc.sentAt).toLocaleDateString('fr-FR')}</Muted>
+                              </Stack>
+                            </Inline>
+                            <Badge variant={getStatusColor(doc.status)}>
+                              <StatusIcon size={14} className="mr-1" />
+                              {doc.status}
+                            </Badge>
+                          </Flex>
+                        );
+                      }}
+                    />
+                  </>
+                )}
+
+                {/* Timeline / Historique */}
+                <Divider />
+                <Inline gap={2}>
+                  <Clock size={14} strokeWidth={1.5} />
+                  <Title>Historique Complet ({history.length} evenements)</Title>
+                </Inline>
+
+                {history.length === 0 ? (
+                  <EmptyState
+                    icon={Clock}
+                    title="Aucun historique disponible"
+                  />
+                ) : (
+                  <Stack gap={4}>
+                    {history.map((event) => {
+                      const EventIcon = getEventIcon(event.type);
+
+                      return (
+                        <Card key={event.id} bordered>
+                          <CardContent>
+                            <Flex gap={4} align="start">
+                              <Badge variant={getEventColor(event.type)}>
+                                <EventIcon size={14} strokeWidth={1.5} />
+                              </Badge>
+
+                              <Stack gap={2} className="flex-1">
+                                <Flex justify="between" align="start">
+                                  <Title>{event.title}</Title>
+                                  <Muted>
+                                    {new Date(event.date).toLocaleDateString('fr-FR', {
+                                      day: 'numeric',
+                                      month: 'short',
+                                      year: 'numeric',
+                                      hour: '2-digit',
+                                      minute: '2-digit'
+                                    })}
+                                  </Muted>
+                                </Flex>
+                                <Description>{event.description}</Description>
+
+                                {event.metadata && (
+                                  <Inline gap={2}>
+                                    {event.metadata.status && (
+                                      <Badge variant={getStatusColor(event.metadata.status)}>
+                                        {event.metadata.status}
+                                      </Badge>
+                                    )}
+                                    {event.metadata.viewUrl && (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        icon={ExternalLink}
+                                        onClick={() => window.open(event.metadata.viewUrl, '_blank')}
+                                      >
+                                        Voir
+                                      </Button>
+                                    )}
+                                    {event.metadata.downloadUrl && (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        icon={Download}
+                                        onClick={() => window.open(event.metadata.downloadUrl, '_blank')}
+                                      >
+                                        Telecharger
+                                      </Button>
+                                    )}
+                                  </Inline>
+                                )}
+                              </Stack>
+                            </Flex>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </Stack>
+                )}
+              </Stack>
+            )}
+          </Stack>
+        )}
+      </Stack>
+    </Modal>
   );
 }
 
@@ -2251,7 +1970,6 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
         const data = await apiService.get('/message-templates', { type: 'email', active: 'true' });
         if (data.success && data.templates.length > 0) {
           setEmailTemplates(data.templates);
-          // Auto-sélectionner le template 'document_signature' s'il existe
           const docSignTemplate = data.templates.find(t => t.id === 'document_signature');
           if (docSignTemplate) {
             setSelectedEmailTemplate('document_signature');
@@ -2276,194 +1994,164 @@ function SendDocumentModal({ contact, templates, onClose, onSend }) {
     } else {
       setCustomFields({});
     }
-  }, [selectedTemplate, contact, template]);
+  }, [selectedTemplate, contact, template, autoMapContactToFields]);
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-base font-medium text-gray-900">
-            Envoyer un Document
-          </h2>
-          <button
-            onClick={onClose}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <div className="p-5 space-y-4">
-          {/* Contact Info */}
-          <div className="py-4 border-b border-gray-100">
-            <p className="text-sm text-gray-500 mb-1">Destinataire</p>
-            <p className="font-medium text-gray-900 text-sm">
-              {contact.firstName} {contact.lastName}
-            </p>
-            <p className="text-sm text-gray-600">{contact.email}</p>
-          </div>
-
-          {/* Template Selection */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Template de Document
-            </label>
-            <select
-              value={selectedTemplate}
-              onChange={(e) => setSelectedTemplate(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-            >
-              <option value="">Sélectionner un template...</option>
-              {templates.map(t => (
-                <option key={t.id} value={t.id}>
-                  {t.name} (ID: {t.id})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Email Template Selection */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Template d'Email d'Invitation
-            </label>
-            <select
-              value={selectedEmailTemplate}
-              onChange={(e) => setSelectedEmailTemplate(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-            >
-              <option value="">Ne pas envoyer d'email</option>
-              {emailTemplates.map(template => (
-                <option key={template.id} value={template.id}>
-                  {template.name}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-gray-500 mt-1">
-              {emailTemplates.length === 0 ?
-                'Chargement des templates...' :
-                'Les signataires recevront un email avec le lien pour signer le document'
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Envoyer un Document"
+      size="lg"
+      footer={
+        <Inline gap={2}>
+          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <Button
+            variant="primary"
+            disabled={!selectedTemplate}
+            onClick={() => {
+              if (selectedTemplate) {
+                onSend(selectedTemplate, customFields, selectedEmailTemplate, {
+                  from: selectedFromEmail,
+                  fromName: fromName,
+                });
               }
-            </p>
-          </div>
+            }}
+          >
+            Envoyer {selectedEmailTemplate ? 'avec Email' : 'sans Email'}
+          </Button>
+        </Inline>
+      }
+    >
+      <Stack gap={4}>
+        {/* Contact Info */}
+        <Card bordered>
+          <CardContent>
+            <LabelValue
+              label="Destinataire"
+              value={
+                <Stack gap={0}>
+                  <Title>{contact.firstName} {contact.lastName}</Title>
+                  <Description>{contact.email}</Description>
+                </Stack>
+              }
+            />
+          </CardContent>
+        </Card>
 
-          {/* From Email Selection - Only show if email template is selected */}
-          {selectedEmailTemplate && resendDomains.length > 0 && (
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Email d'envoi
-                </label>
-                <select
-                  value={selectedFromEmail}
-                  onChange={(e) => setSelectedFromEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                >
-                  {resendDomains.map(domain => (
-                    <option key={domain.id} value={`noreply@${domain.name}`}>
-                      noreply@{domain.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nom d'affichage
-                </label>
-                <input
-                  type="text"
-                  value={fromName}
-                  onChange={(e) => setFromName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-                  placeholder="Epitech Africa"
-                />
-              </div>
-            </div>
-          )}
+        {/* Template Selection */}
+        <FormField label="Template de Document">
+          <Select
+            value={selectedTemplate}
+            onChange={(e) => setSelectedTemplate(e.target.value)}
+            fullWidth
+          >
+            <option value="">Selectionner un template...</option>
+            {templates.map(t => (
+              <option key={t.id} value={t.id}>
+                {t.name} (ID: {t.id})
+              </option>
+            ))}
+          </Select>
+        </FormField>
 
-          {/* Custom Fields */}
-          {template && template.fields && template.fields.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Champs du Document ({template.fields.length})
-                </label>
-                <span className="text-xs text-green-600 bg-green-50 px-2 py-1 rounded">
-                  ✓ Auto-remplis
-                </span>
-              </div>
-              <div className="space-y-3 max-h-96 overflow-y-auto">
-                {template.fields.map((field, idx) => {
-                  const isAutoFilled = customFields[field.name] && customFields[field.name] !== '';
+        {/* Email Template Selection */}
+        <FormField label="Template d'Email d'Invitation">
+          <Select
+            value={selectedEmailTemplate}
+            onChange={(e) => setSelectedEmailTemplate(e.target.value)}
+            fullWidth
+          >
+            <option value="">Ne pas envoyer d'email</option>
+            {emailTemplates.map(tmpl => (
+              <option key={tmpl.id} value={tmpl.id}>
+                {tmpl.name}
+              </option>
+            ))}
+          </Select>
+          <Muted>
+            {emailTemplates.length === 0 ?
+              'Chargement des templates...' :
+              'Les signataires recevront un email avec le lien pour signer le document'
+            }
+          </Muted>
+        </FormField>
 
-                  return (
-                    <div key={idx} className="relative">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        {field.name}
-                        {field.required && <span className="text-red-500 ml-1">*</span>}
-                        {isAutoFilled && (
-                          <span className="ml-2 text-xs text-green-600">✓ Auto-rempli</span>
-                        )}
-                      </label>
-                      <input
-                        type={field.type === 'date' ? 'date' : 'text'}
-                        value={customFields[field.name] || ''}
-                        onChange={(e) => setCustomFields({ ...customFields, [field.name]: e.target.value })}
-                        className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                          isAutoFilled ? 'border-green-200 bg-green-50' : 'border-gray-200'
-                        }`}
-                        placeholder={field.defaultValue || `Entrez ${field.name}...`}
-                        required={field.required}
-                      />
-                      <p className="text-xs text-gray-500 mt-1">
-                        Type: {field.type || 'text'} {field.role && `• Rôle: ${field.role}`}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+        {/* From Email Selection */}
+        {selectedEmailTemplate && resendDomains.length > 0 && (
+          <ContentGrid columns={2}>
+            <FormField label="Email d'envoi">
+              <Select
+                value={selectedFromEmail}
+                onChange={(e) => setSelectedFromEmail(e.target.value)}
+                fullWidth
+              >
+                {resendDomains.map(domain => (
+                  <option key={domain.id} value={`noreply@${domain.name}`}>
+                    noreply@{domain.name}
+                  </option>
+                ))}
+              </Select>
+            </FormField>
+            <FormField label="Nom d'affichage">
+              <Input
+                type="text"
+                value={fromName}
+                onChange={(e) => setFromName(e.target.value)}
+                placeholder="Epitech Africa"
+              />
+            </FormField>
+          </ContentGrid>
+        )}
 
-          {/* Info si pas de champs */}
-          {template && (!template.fields || template.fields.length === 0) && (
-            <div className="py-4 border-b border-gray-100">
-              <p className="text-sm text-blue-800">
-                ℹ️ Ce template n'a pas de champs personnalisables. Le document sera envoyé tel quel.
-              </p>
-            </div>
-          )}
+        {/* Custom Fields */}
+        {template && template.fields && template.fields.length > 0 && (
+          <Stack gap={3}>
+            <Flex justify="between" align="center">
+              <Title>Champs du Document ({template.fields.length})</Title>
+              <Badge variant="success">Auto-remplis</Badge>
+            </Flex>
+            <Stack gap={3} className="max-h-96 overflow-y-auto">
+              {template.fields.map((field, idx) => {
+                const isAutoFilled = customFields[field.name] && customFields[field.name] !== '';
 
-          {/* Actions */}
-          <div className="flex gap-4 pt-4 border-t border-gray-100">
-            <button
-              onClick={onClose}
-              className="text-sm text-gray-500 hover:text-gray-700"
-            >
-              Annuler
-            </button>
-            <button
-              onClick={() => {
-                if (selectedTemplate) {
-                  console.log('Sending with templateId:', selectedTemplate);
-                  console.log('Email template:', selectedEmailTemplate);
-                  console.log('From:', selectedFromEmail, fromName);
-                  console.log('Available templates:', templates);
-                  onSend(selectedTemplate, customFields, selectedEmailTemplate, {
-                    from: selectedFromEmail,
-                    fromName: fromName,
-                  });
-                }
-              }}
-              disabled={!selectedTemplate}
-              className="text-sm text-primary-600 hover:text-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Envoyer {selectedEmailTemplate ? 'avec Email' : 'sans Email'}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+                return (
+                  <FormField
+                    key={idx}
+                    label={
+                      <Inline gap={2}>
+                        <span>{field.name}</span>
+                        {field.required && <Badge variant="error" size="sm">*</Badge>}
+                        {isAutoFilled && <Badge variant="success" size="sm">Auto-rempli</Badge>}
+                      </Inline>
+                    }
+                  >
+                    <Input
+                      type={field.type === 'date' ? 'date' : 'text'}
+                      value={customFields[field.name] || ''}
+                      onChange={(e) => setCustomFields({ ...customFields, [field.name]: e.target.value })}
+                      placeholder={field.defaultValue || `Entrez ${field.name}...`}
+                      className={isAutoFilled ? 'border-green-200 bg-green-50' : ''}
+                    />
+                    <Muted>Type: {field.type || 'text'} {field.role && `| Role: ${field.role}`}</Muted>
+                  </FormField>
+                );
+              })}
+            </Stack>
+          </Stack>
+        )}
+
+        {/* Info si pas de champs */}
+        {template && (!template.fields || template.fields.length === 0) && (
+          <Card bordered className="bg-blue-50">
+            <CardContent>
+              <Description>
+                Ce template n'a pas de champs personnalisables. Le document sera envoye tel quel.
+              </Description>
+            </CardContent>
+          </Card>
+        )}
+      </Stack>
+    </Modal>
   );
 }
 
@@ -2496,29 +2184,26 @@ function AddContactModal({ onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between z-10">
-          <h2 className="text-base font-medium text-gray-900">Ajouter un Contact</h2>
-          <button
-            onClick={onClose}
-            className="text-sm text-primary-600 hover:text-primary-700"
-          >
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Ajouter un Contact"
+      size="lg"
+      footer={
+        <Inline gap={2}>
+          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <Button variant="primary" onClick={handleSubmit}>Ajouter le Contact</Button>
+        </Inline>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
           {/* Type de contact */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Type de Contact *
-            </label>
-            <select
+          <FormField label="Type de Contact" required>
+            <Select
               value={formData.type}
               onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-              required
+              fullWidth
             >
               <option value="parent">Parent</option>
               <option value="partner">Partenaire</option>
@@ -2526,285 +2211,234 @@ function AddContactModal({ onClose, onSave }) {
               <option value="candidate">Candidat</option>
               <option value="alumni">Alumni</option>
               <option value="staff">Staff</option>
-            </select>
-          </div>
+            </Select>
+          </FormField>
 
-          {/* Nom et Prénom */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Prénom *
-              </label>
-              <input
+          {/* Nom et Prenom */}
+          <ContentGrid columns={2}>
+            <FormField label="Prenom" required>
+              <Input
                 type="text"
                 value={formData.firstName}
                 onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                 required
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Nom *
-              </label>
-              <input
+            </FormField>
+            <FormField label="Nom" required>
+              <Input
                 type="text"
                 value={formData.lastName}
                 onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                 required
               />
-            </div>
-          </div>
+            </FormField>
+          </ContentGrid>
 
-          {/* Email et Téléphone */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email *
-              </label>
-              <input
+          {/* Email et Telephone */}
+          <ContentGrid columns={2}>
+            <FormField label="Email" required>
+              <Input
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                 required
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Téléphone
-              </label>
-              <input
+            </FormField>
+            <FormField label="Telephone">
+              <Input
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                 placeholder="+225 XX XX XX XX XX"
               />
-            </div>
-          </div>
+            </FormField>
+          </ContentGrid>
 
-          {/* Lien avec un étudiant (pour les parents) */}
+          {/* Lien avec un etudiant (pour les parents) */}
           {formData.type === 'parent' && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Étudiant lié
-              </label>
-              <select
+            <FormField label="Etudiant lie">
+              <Select
                 value={formData.linkedStudentId}
                 onChange={(e) => setFormData({ ...formData, linkedStudentId: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
+                fullWidth
               >
-                <option value="">Sélectionner un étudiant...</option>
+                <option value="">Selectionner un etudiant...</option>
                 {students.map(student => (
                   <option key={student.id} value={student.id}>
                     {student.firstName} {student.lastName} - {student.program}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </FormField>
           )}
 
           {/* Entreprise et Poste (pour les partenaires) */}
           {(formData.type === 'partner' || formData.type === 'staff') && (
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Entreprise
-                </label>
-                <input
+            <ContentGrid columns={2}>
+              <FormField label="Entreprise">
+                <Input
                   type="text"
                   value={formData.company}
                   onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Poste
-                </label>
-                <input
+              </FormField>
+              <FormField label="Poste">
+                <Input
                   type="text"
                   value={formData.position}
                   onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
                 />
-              </div>
-            </div>
+              </FormField>
+            </ContentGrid>
           )}
 
           {/* Notes */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Notes
-            </label>
-            <textarea
+          <FormField label="Notes">
+            <Textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
               placeholder="Notes additionnelles..."
             />
-          </div>
-
-          {/* Actions */}
-          <div className="flex gap-4 pt-4 border-t border-gray-100">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-500 hover:text-gray-700"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="text-sm text-primary-600 hover:text-primary-700"
-            >
-              Ajouter le Contact
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          </FormField>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
 // ===== DOCUMENT PREVIEW MODAL =====
-function DocumentPreviewModal({ document, contact, onClose, getStatusColor, getStatusIcon }) {
-  const StatusIcon = getStatusIcon(document.status);
+function DocumentPreviewModal({ document, contact, onClose, getStatusColor }) {
+  const statusVariant = getStatusColor(document.status);
+
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case 'sent': return 'Envoye';
+      case 'viewed': return 'Consulte';
+      case 'signed': return 'Signe';
+      case 'completed': return 'Termine';
+      case 'declined': return 'Refuse';
+      default: return status;
+    }
+  };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-6xl h-[90vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <div className="flex-1">
-            <h2 className="text-base font-medium mb-1">{document.templateName}</h2>
-            <p className="text-sm text-gray-600">
-              {contact?.firstName} {contact?.lastName} • {contact?.email}
-            </p>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className={`px-2 py-1 text-xs font-medium flex items-center gap-1 ${getStatusColor(document.status)}`}>
-              <StatusIcon size={14} strokeWidth={1.5} />
-              {document.status === 'sent' && 'Envoyé'}
-              {document.status === 'viewed' && 'Consulté'}
-              {document.status === 'signed' && 'Signé'}
-              {document.status === 'completed' && 'Terminé'}
-              {document.status === 'declined' && 'Refusé'}
-            </span>
-            <button
-              onClick={onClose}
-              className="text-sm text-primary-600 hover:text-primary-700"
-            >
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-
-        {/* Metadata */}
-        <div className="px-5 py-3 border-b border-gray-100 flex gap-6 text-sm">
-          <div>
-            <span className="text-gray-500">Envoyé le:</span>{' '}
-            <span className="font-medium">{new Date(document.sentAt).toLocaleString('fr-FR')}</span>
-          </div>
-          {document.viewedAt && (
-            <div>
-              <span className="text-gray-500">Consulté le:</span>{' '}
-              <span className="font-medium">{new Date(document.viewedAt).toLocaleString('fr-FR')}</span>
-            </div>
-          )}
-          {document.signedAt && (
-            <div>
-              <span className="text-gray-500">Signé le:</span>{' '}
-              <span className="font-medium">{new Date(document.signedAt).toLocaleString('fr-FR')}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Document Preview */}
-        <div className="flex-1 overflow-hidden p-6">
-          {document.viewUrl ? (
-            <div className="flex items-center justify-center h-full">
-              <div className="text-center p-8">
-                <div className="w-16 h-16 bg-primary-500/10 rounded flex items-center justify-center mx-auto mb-6">
-                  <FileText size={24} strokeWidth={1.5} className="text-primary-600" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-3">Document prêt à consulter</h3>
-                <p className="text-gray-600 mb-6 max-w-md">
-                  Le document "{document.templateName}" est disponible. Cliquez sur le bouton ci-dessous pour l'ouvrir dans un nouvel onglet.
-                </p>
-                <button
-                  onClick={() => window.open(getDocumentUrl(document.viewUrl), '_blank')}
-                  className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 mx-auto"
-                >
-                  <ExternalLink size={14} strokeWidth={1.5} />
-                  Ouvrir le document
-                </button>
-                <p className="text-sm text-gray-500 mt-4">
-                  Le document s'ouvrira dans un nouvel onglet de votre navigateur
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center justify-center h-full">
-              <div className="text-center">
-                <FileText size={24} strokeWidth={1.5} className="mx-auto text-gray-400 mb-3" />
-                <p className="text-gray-600 text-sm">Aperçu non disponible</p>
-                <p className="text-xs text-gray-500 mt-1">Le document n'a pas encore été généré</p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Footer with Auto-filled Fields */}
-        {document.customFields && Object.keys(document.customFields).length > 0 && (
-          <div className="px-5 py-4 border-t border-gray-100">
-            <h3 className="text-sm text-gray-500 mb-2">Champs remplis automatiquement:</h3>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(document.customFields).map(([key, value]) => (
-                <span
-                  key={key}
-                  className="text-xs text-gray-600"
-                >
-                  <span className="font-medium">{key}:</span> {value}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="px-5 py-4 border-t border-gray-100 flex gap-4">
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={document.templateName}
+      subtitle={`${contact?.firstName} ${contact?.lastName} | ${contact?.email}`}
+      size="full"
+      footer={
+        <Inline gap={2}>
           {document.viewUrl && (
             <>
-              <button
+              <Button
+                variant="primary"
+                icon={ExternalLink}
                 onClick={() => window.open(getDocumentUrl(document.viewUrl), '_blank')}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
               >
-                <ExternalLink size={14} strokeWidth={1.5} />
                 Ouvrir dans un nouvel onglet
-              </button>
+              </Button>
               {document.downloadUrl && (
-                <button
+                <Button
+                  variant="secondary"
+                  icon={Download}
                   onClick={() => window.open(document.downloadUrl, '_blank')}
-                  className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
                 >
-                  <Download size={14} strokeWidth={1.5} />
-                  Télécharger
-                </button>
+                  Telecharger
+                </Button>
               )}
             </>
           )}
-          <button
-            onClick={onClose}
-            className="ml-auto text-sm text-gray-500 hover:text-gray-700"
-          >
-            Fermer
-          </button>
-        </div>
-      </div>
-    </div>
+          <Button variant="ghost" onClick={onClose}>Fermer</Button>
+        </Inline>
+      }
+    >
+      <Stack gap={4}>
+        {/* Status */}
+        <Inline gap={2}>
+          <Badge variant={statusVariant}>
+            {getStatusLabel(document.status)}
+          </Badge>
+        </Inline>
+
+        {/* Metadata */}
+        <Card bordered>
+          <CardContent>
+            <Inline gap={6}>
+              <LabelValue
+                label="Envoye le"
+                value={new Date(document.sentAt).toLocaleString('fr-FR')}
+                horizontal
+              />
+              {document.viewedAt && (
+                <LabelValue
+                  label="Consulte le"
+                  value={new Date(document.viewedAt).toLocaleString('fr-FR')}
+                  horizontal
+                />
+              )}
+              {document.signedAt && (
+                <LabelValue
+                  label="Signe le"
+                  value={new Date(document.signedAt).toLocaleString('fr-FR')}
+                  horizontal
+                />
+              )}
+            </Inline>
+          </CardContent>
+        </Card>
+
+        {/* Document Preview */}
+        <Card bordered className="flex-1 min-h-96">
+          <CardContent className="flex items-center justify-center h-full">
+            {document.viewUrl ? (
+              <Stack gap={4} className="text-center py-8">
+                <Avatar size="xl" className="mx-auto bg-primary-100">
+                  <FileText size={24} strokeWidth={1.5} className="text-primary-600" />
+                </Avatar>
+                <Title className="text-xl">Document pret a consulter</Title>
+                <Description className="max-w-md mx-auto">
+                  Le document "{document.templateName}" est disponible. Cliquez sur le bouton ci-dessous pour l'ouvrir dans un nouvel onglet.
+                </Description>
+                <Button
+                  variant="primary"
+                  icon={ExternalLink}
+                  onClick={() => window.open(getDocumentUrl(document.viewUrl), '_blank')}
+                >
+                  Ouvrir le document
+                </Button>
+                <Muted>Le document s'ouvrira dans un nouvel onglet de votre navigateur</Muted>
+              </Stack>
+            ) : (
+              <Stack gap={2} className="text-center">
+                <FileText size={24} strokeWidth={1.5} className="mx-auto text-gray-400" />
+                <Description>Apercu non disponible</Description>
+                <Muted>Le document n'a pas encore ete genere</Muted>
+              </Stack>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Auto-filled Fields */}
+        {document.customFields && Object.keys(document.customFields).length > 0 && (
+          <Card bordered>
+            <CardContent>
+              <Stack gap={2}>
+                <Title>Champs remplis automatiquement</Title>
+                <Inline gap={2} wrap>
+                  {Object.entries(document.customFields).map(([key, value]) => (
+                    <Badge key={key} variant="default">
+                      <strong>{key}:</strong> {value}
+                    </Badge>
+                  ))}
+                </Inline>
+              </Stack>
+            </CardContent>
+          </Card>
+        )}
+      </Stack>
+    </Modal>
   );
 }

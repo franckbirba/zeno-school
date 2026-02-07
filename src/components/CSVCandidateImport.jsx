@@ -2,7 +2,32 @@ import React, { useState, useRef } from 'react';
 import { Upload, Download, AlertCircle, CheckCircle, X, FileText, Users } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
 import { admissionTestWorkflow } from '../services/moodleService';
-import { Modal, Button, Badge, Alert, LoadingSpinner } from './ui';
+import {
+  Modal,
+  Button,
+  IconButton,
+  Badge,
+  Alert,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  Center,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeader,
+  TableCell,
+  Checkbox,
+  Title,
+  Description,
+  Muted,
+} from './ui';
 
 /**
  * Composant d'import CSV pour les candidats
@@ -201,278 +226,282 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
-        <div className="p-6 flex items-start justify-between">
-          <div>
-            <h2 className="heading-2 text-gray-900 flex items-center gap-3">
-              <div className="icon-badge icon-badge-md bg-primary-500/10">
-                <Upload size={20} strokeWidth={1.75} className="text-primary-600" />
-              </div>
-              Import CSV Candidats
-            </h2>
-            <p className="text-sm text-gray-500 mt-1">
-              Importez une base de prospects et envoyez automatiquement les tests d'admission
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+  // Render the footer buttons
+  const renderFooter = () => (
+    <Flex justify="between" className="w-full">
+      <Button variant="ghost" onClick={onClose}>
+        Annuler
+      </Button>
+      <Inline gap={2}>
+        {parseResult && !importResult && parseResult.candidates.length > 0 && (
+          <Button
+            variant="primary-solid"
+            icon={importing ? null : Upload}
+            loading={importing}
+            disabled={importing}
+            onClick={handleImport}
           >
-            <X size={20} strokeWidth={1.75} className="text-gray-500" />
-          </button>
-        </div>
+            {importing
+              ? `Import en cours... (${importResult?.imported.length || 0}/${parseResult.candidates.length})`
+              : `Importer ${parseResult.candidates.length} candidat(s)`
+            }
+          </Button>
+        )}
+        {importResult && (
+          <Button variant="primary-solid" onClick={handleFinish}>
+            Terminer
+          </Button>
+        )}
+      </Inline>
+    </Flex>
+  );
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 pt-0 space-y-6">
-          {/* Instructions et Template */}
-          {!file && !importResult && (
-            <div className="space-y-6">
-              <Alert variant="info" title="Format CSV requis">
-                <p className="mb-3">Votre fichier CSV doit contenir les colonnes suivantes :</p>
-                <div className="grid grid-cols-2 gap-2">
+  return (
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title={
+        <Inline gap={3}>
+          <Center className="w-8 h-8 bg-primary-500/10 rounded-lg">
+            <Upload size={16} strokeWidth={1.75} className="text-primary-600" />
+          </Center>
+          <span>Import CSV Candidats</span>
+        </Inline>
+      }
+      subtitle="Importez une base de prospects et envoyez automatiquement les tests d'admission"
+      size="xl"
+      footer={renderFooter()}
+    >
+      <Stack gap={6}>
+        {/* Instructions et Template */}
+        {!file && !importResult && (
+          <Stack gap={6}>
+            <Alert variant="info" title="Format CSV requis">
+              <Stack gap={3}>
+                <Description>Votre fichier CSV doit contenir les colonnes suivantes :</Description>
+                <Grid columns={2} gap={2}>
                   {CSV_FORMAT.map(field => (
-                    <div key={field.field} className="flex items-center gap-2">
+                    <Inline key={field.field} gap={2}>
                       <Badge variant={field.required ? 'error' : 'default'} size="sm">
                         {field.required ? 'Requis' : 'Optionnel'}
                       </Badge>
-                      <span className="font-mono text-xs">{field.field}</span>
-                    </div>
+                      <Muted className="font-mono">{field.field}</Muted>
+                    </Inline>
                   ))}
-                </div>
-              </Alert>
+                </Grid>
+              </Stack>
+            </Alert>
 
-              <div className="text-center">
-                <Button
-                  variant="secondary"
-                  icon={Download}
-                  onClick={downloadTemplate}
-                >
-                  Telecharger le template CSV
-                </Button>
-              </div>
-
-              {/* Upload Zone */}
-              <div
-                onClick={() => fileInputRef.current?.click()}
-                className="bg-gray-50 rounded-2xl p-12 text-center cursor-pointer hover:bg-gray-100 transition-colors"
+            <Center>
+              <Button
+                variant="secondary"
+                icon={Download}
+                onClick={downloadTemplate}
               >
-                <Upload size={48} strokeWidth={1.5} className="mx-auto text-gray-400 mb-4" />
-                <p className="text-lg font-medium text-gray-900 mb-2">
-                  Cliquez pour selectionner un fichier CSV
-                </p>
-                <p className="text-sm text-gray-500">
-                  ou glissez-deposez votre fichier ici
-                </p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".csv"
-                  onChange={handleFileSelect}
-                  className="hidden"
-                />
-              </div>
-            </div>
-          )}
+                Telecharger le template CSV
+              </Button>
+            </Center>
 
-          {/* Parse Result */}
-          {parseResult && !importResult && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="heading-4 text-gray-900 flex items-center gap-2">
-                    <FileText size={18} strokeWidth={1.75} className="text-primary-600" />
-                    {file.name}
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    {parseResult.candidates.length} candidat(s) valide(s)
-                    {parseResult.errors.length > 0 && ` - ${parseResult.errors.length} erreur(s)`}
-                  </p>
-                </div>
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setFile(null);
-                    setParseResult(null);
-                    if (fileInputRef.current) fileInputRef.current.value = '';
-                  }}
-                >
-                  Changer de fichier
-                </Button>
-              </div>
+            {/* Upload Zone */}
+            <Card
+              className="bg-gray-50 rounded-2xl p-12 cursor-pointer hover:bg-gray-100 transition-colors"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Center>
+                <Stack gap={4} className="items-center">
+                  <Upload size={48} strokeWidth={1.5} className="text-gray-400" />
+                  <Title>Cliquez pour selectionner un fichier CSV</Title>
+                  <Description>ou glissez-deposez votre fichier ici</Description>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".csv"
+                    onChange={handleFileSelect}
+                    className="hidden"
+                  />
+                </Stack>
+              </Center>
+            </Card>
+          </Stack>
+        )}
 
-              {/* Errors */}
-              {parseResult.errors.length > 0 && (
-                <Alert variant="error" title="Erreurs detectees">
-                  <ul className="space-y-1 max-h-40 overflow-y-auto">
-                    {parseResult.errors.map((error, i) => (
-                      <li key={i}>{error}</li>
-                    ))}
-                  </ul>
-                </Alert>
-              )}
+        {/* Parse Result */}
+        {parseResult && !importResult && (
+          <Stack gap={6}>
+            <Flex justify="between" align="start">
+              <Stack gap={1}>
+                <Inline gap={2}>
+                  <FileText size={18} strokeWidth={1.75} className="text-primary-600" />
+                  <Title>{file.name}</Title>
+                </Inline>
+                <Description>
+                  {parseResult.candidates.length} candidat(s) valide(s)
+                  {parseResult.errors.length > 0 && ` - ${parseResult.errors.length} erreur(s)`}
+                </Description>
+              </Stack>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setFile(null);
+                  setParseResult(null);
+                  if (fileInputRef.current) fileInputRef.current.value = '';
+                }}
+              >
+                Changer de fichier
+              </Button>
+            </Flex>
 
-              {/* Candidates Preview */}
-              {parseResult.candidates.length > 0 && (
-                <div className="bg-gray-50 rounded-2xl overflow-hidden">
-                  <div className="px-4 py-3">
-                    <h4 className="font-medium text-gray-900 flex items-center gap-2">
-                      <Users size={18} strokeWidth={1.75} />
-                      Apercu des candidats ({parseResult.candidates.length})
-                    </h4>
-                  </div>
-                  <div className="max-h-96 overflow-y-auto scrollbar-minimal">
-                    <table className="w-full">
-                      <thead className="bg-gray-100 sticky top-0">
-                        <tr>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prenom</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Telephone</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Source</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {parseResult.candidates.map((candidate, i) => (
-                          <tr key={i} className="hover:bg-gray-100 transition-colors">
-                            <td className="px-4 py-3 text-sm text-gray-900">{candidate.firstName}</td>
-                            <td className="px-4 py-3 text-sm text-gray-900">{candidate.lastName}</td>
-                            <td className="px-4 py-3 text-sm text-gray-500">{candidate.email}</td>
-                            <td className="px-4 py-3 text-sm text-gray-500">{candidate.phone || '-'}</td>
-                            <td className="px-4 py-3 text-sm">
-                              <Badge variant="default" size="sm">
-                                {candidate.source}
-                              </Badge>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              )}
+            {/* Errors */}
+            {parseResult.errors.length > 0 && (
+              <Alert variant="error" title="Erreurs detectees">
+                <Stack gap={1} className="max-h-40 overflow-y-auto">
+                  {parseResult.errors.map((error, i) => (
+                    <Description key={i}>{error}</Description>
+                  ))}
+                </Stack>
+              </Alert>
+            )}
 
-              {/* Option: Envoyer tests */}
-              {parseResult.candidates.length > 0 && (
-                <div className="bg-violet-500/10 rounded-2xl p-4">
-                  <label className="flex items-start gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={sendTests}
-                      onChange={(e) => setSendTests(e.target.checked)}
-                      className="mt-1 w-5 h-5 text-primary-500 bg-gray-50 rounded-lg border-0 focus:ring-2 focus:ring-primary-500"
-                    />
-                    <div>
-                      <p className="font-medium text-gray-900">
-                        Envoyer automatiquement les invitations aux tests
-                      </p>
-                      <p className="text-sm text-gray-500 mt-1">
+            {/* Candidates Preview */}
+            {parseResult.candidates.length > 0 && (
+              <Card className="bg-gray-50 rounded-2xl overflow-hidden">
+                <CardHeader className="px-4 py-3">
+                  <Inline gap={2}>
+                    <Users size={18} strokeWidth={1.75} />
+                    <CardTitle>Apercu des candidats ({parseResult.candidates.length})</CardTitle>
+                  </Inline>
+                </CardHeader>
+                <CardContent className="max-h-96 overflow-y-auto scrollbar-minimal">
+                  <Table>
+                    <TableHead>
+                      <TableRow>
+                        <TableHeader>Prenom</TableHeader>
+                        <TableHeader>Nom</TableHeader>
+                        <TableHeader>Email</TableHeader>
+                        <TableHeader>Telephone</TableHeader>
+                        <TableHeader>Source</TableHeader>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {parseResult.candidates.map((candidate, i) => (
+                        <TableRow key={i}>
+                          <TableCell>{candidate.firstName}</TableCell>
+                          <TableCell>{candidate.lastName}</TableCell>
+                          <TableCell muted>{candidate.email}</TableCell>
+                          <TableCell muted>{candidate.phone || '-'}</TableCell>
+                          <TableCell>
+                            <Badge variant="default" size="sm">
+                              {candidate.source}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Option: Envoyer tests */}
+            {parseResult.candidates.length > 0 && (
+              <Card className="bg-violet-500/10 rounded-2xl p-4">
+                <Checkbox
+                  label={
+                    <Stack gap={1}>
+                      <Title>Envoyer automatiquement les invitations aux tests</Title>
+                      <Description>
                         Chaque candidat recevra immediatement un email avec les liens vers les tests d'anglais et technique.
                         Les utilisateurs Moodle seront crees automatiquement.
-                      </p>
-                    </div>
-                  </label>
-                </div>
-              )}
-            </div>
-          )}
+                      </Description>
+                    </Stack>
+                  }
+                  checked={sendTests}
+                  onChange={(e) => setSendTests(e.target.checked)}
+                />
+              </Card>
+            )}
+          </Stack>
+        )}
 
-          {/* Import Result */}
-          {importResult && (
-            <div className="space-y-6">
-              <div className="text-center py-6">
-                <div className="icon-badge icon-badge-lg bg-emerald-500/10 mx-auto mb-4">
+        {/* Import Result */}
+        {importResult && (
+          <Stack gap={6}>
+            <Center>
+              <Stack gap={4} className="items-center py-6">
+                <Center className="w-16 h-16 bg-emerald-500/10 rounded-full">
                   <CheckCircle size={32} strokeWidth={1.75} className="text-emerald-500" />
-                </div>
-                <h3 className="heading-2 text-gray-900 mb-2">
-                  Import termine
-                </h3>
-                <p className="text-gray-500">
-                  {importResult.imported.length} candidat(s) importe(s)
-                  {importResult.failed.length > 0 && ` - ${importResult.failed.length} echec(s)`}
-                </p>
-              </div>
+                </Center>
+                <Stack gap={2} className="items-center">
+                  <Title className="text-lg">Import termine</Title>
+                  <Description>
+                    {importResult.imported.length} candidat(s) importe(s)
+                    {importResult.failed.length > 0 && ` - ${importResult.failed.length} echec(s)`}
+                  </Description>
+                </Stack>
+              </Stack>
+            </Center>
 
-              {/* Success List */}
-              {importResult.imported.length > 0 && (
-                <div className="bg-emerald-500/10 rounded-2xl p-6">
-                  <h4 className="font-medium text-emerald-700 mb-4 flex items-center gap-2">
-                    <CheckCircle size={18} strokeWidth={1.75} />
-                    Candidats importes ({importResult.imported.length})
-                  </h4>
-                  <div className="space-y-2 max-h-64 overflow-y-auto scrollbar-minimal">
+            {/* Success List */}
+            {importResult.imported.length > 0 && (
+              <Card className="bg-emerald-500/10 rounded-2xl p-6">
+                <CardHeader>
+                  <Inline gap={2}>
+                    <CheckCircle size={18} strokeWidth={1.75} className="text-emerald-700" />
+                    <CardTitle className="text-emerald-700">
+                      Candidats importes ({importResult.imported.length})
+                    </CardTitle>
+                  </Inline>
+                </CardHeader>
+                <CardContent>
+                  <Stack gap={2} className="max-h-64 overflow-y-auto scrollbar-minimal">
                     {importResult.imported.map((candidate, i) => (
-                      <div key={i} className="bg-white rounded-xl p-3 flex items-center justify-between">
-                        <div>
-                          <p className="font-medium text-gray-900">
-                            {candidate.firstName} {candidate.lastName}
-                          </p>
-                          <p className="text-sm text-gray-500">{candidate.email}</p>
-                        </div>
-                        {sendTests && (
-                          <Badge variant={candidate.testsSent ? 'success' : 'warning'} size="lg">
-                            {candidate.testsSent ? 'Tests envoyes' : 'Tests non envoyes'}
-                          </Badge>
-                        )}
-                      </div>
+                      <Card key={i} className="bg-white rounded-xl p-3">
+                        <Flex justify="between" align="center">
+                          <Stack gap={0}>
+                            <Title>{candidate.firstName} {candidate.lastName}</Title>
+                            <Description>{candidate.email}</Description>
+                          </Stack>
+                          {sendTests && (
+                            <Badge variant={candidate.testsSent ? 'success' : 'warning'} size="lg">
+                              {candidate.testsSent ? 'Tests envoyes' : 'Tests non envoyes'}
+                            </Badge>
+                          )}
+                        </Flex>
+                      </Card>
                     ))}
-                  </div>
-                </div>
-              )}
+                  </Stack>
+                </CardContent>
+              </Card>
+            )}
 
-              {/* Failed List */}
-              {importResult.failed.length > 0 && (
-                <div className="bg-red-500/10 rounded-2xl p-6">
-                  <h4 className="font-medium text-red-700 mb-4 flex items-center gap-2">
-                    <AlertCircle size={18} strokeWidth={1.75} />
-                    Echecs ({importResult.failed.length})
-                  </h4>
-                  <div className="space-y-2 max-h-64 overflow-y-auto scrollbar-minimal">
+            {/* Failed List */}
+            {importResult.failed.length > 0 && (
+              <Card className="bg-red-500/10 rounded-2xl p-6">
+                <CardHeader>
+                  <Inline gap={2}>
+                    <AlertCircle size={18} strokeWidth={1.75} className="text-red-700" />
+                    <CardTitle className="text-red-700">
+                      Echecs ({importResult.failed.length})
+                    </CardTitle>
+                  </Inline>
+                </CardHeader>
+                <CardContent>
+                  <Stack gap={2} className="max-h-64 overflow-y-auto scrollbar-minimal">
                     {importResult.failed.map((item, i) => (
-                      <div key={i} className="bg-white rounded-xl p-3">
-                        <p className="font-medium text-gray-900">
-                          {item.candidate.firstName} {item.candidate.lastName}
-                        </p>
-                        <p className="text-sm text-red-600 mt-1">{item.error}</p>
-                      </div>
+                      <Card key={i} className="bg-white rounded-xl p-3">
+                        <Stack gap={1}>
+                          <Title>{item.candidate.firstName} {item.candidate.lastName}</Title>
+                          <Description className="text-red-600">{item.error}</Description>
+                        </Stack>
+                      </Card>
                     ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="p-6 pt-0 flex items-center justify-between">
-          <Button variant="ghost" onClick={onClose}>
-            Annuler
-          </Button>
-
-          {parseResult && !importResult && parseResult.candidates.length > 0 && (
-            <Button
-              variant="primary"
-              icon={importing ? null : Upload}
-              loading={importing}
-              disabled={importing}
-              onClick={handleImport}
-            >
-              {importing
-                ? `Import en cours... (${importResult?.imported.length || 0}/${parseResult.candidates.length})`
-                : `Importer ${parseResult.candidates.length} candidat(s)`
-              }
-            </Button>
-          )}
-
-          {importResult && (
-            <Button variant="primary" onClick={handleFinish}>
-              Terminer
-            </Button>
-          )}
-        </div>
-      </div>
-    </div>
+                  </Stack>
+                </CardContent>
+              </Card>
+            )}
+          </Stack>
+        )}
+      </Stack>
+    </Modal>
   );
 }

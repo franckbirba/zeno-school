@@ -6,7 +6,36 @@ import {
   FileCheck, Crosshair, CheckCircle
 } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
-import { StatCard } from '../components/ui';
+import {
+  Page,
+  PageHeader,
+  StatsGrid,
+  StatCard,
+  Card,
+  CardContent,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  Divider,
+  Center,
+  Modal,
+  FilterBar,
+  FilterSelect,
+  Tabs,
+  Tab,
+  TabPanel,
+  Button,
+  FormField,
+  Input,
+  Select,
+  Textarea,
+  EmptyState,
+  Description,
+  Muted,
+  LabelValue,
+  ContentRow,
+} from '../components/ui';
 
 const ACHIEVEMENT_TYPES = [
   { id: 'HACKATHON', label: 'Hackathon', color: 'bg-purple-500', lightColor: 'bg-purple-500/10', textColor: 'text-purple-600', Icon: Code },
@@ -29,34 +58,30 @@ function BadgeCard({ badge, count = 0 }) {
   const BadgeIcon = badge.iconComponent || Award;
 
   return (
-    <div className={`py-4 border-b border-gray-100 transition-all ${count === 0 ? 'opacity-60 grayscale' : ''}`}>
-      <div className="flex items-start gap-3 mb-3">
-        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${count === 0 ? 'bg-gray-100' : 'bg-gray-50'}`}>
+    <Stack gap={3} className={`py-4 border-b border-gray-100 transition-all ${count === 0 ? 'opacity-60 grayscale' : ''}`}>
+      <Flex align="start" gap={3}>
+        <Center className={`w-10 h-10 rounded-lg ${count === 0 ? 'bg-gray-100' : 'bg-gray-50'}`}>
           <BadgeIcon size={14} strokeWidth={1.5} className={count === 0 ? 'text-gray-400' : 'text-primary-600'} />
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center justify-between mb-1">
-            <h4 className="font-medium text-gray-900">{badge.name}</h4>
+        </Center>
+        <Stack gap={1} className="flex-1">
+          <Flex justify="between" align="center">
+            <span className="font-medium text-gray-900">{badge.name}</span>
             {count > 1 && (
-              <span className="text-xs font-medium text-primary-600">
-                x{count}
-              </span>
+              <Muted className="text-primary-600 font-medium">x{count}</Muted>
             )}
-          </div>
-          <span className={`text-xs ${rarity.text} font-medium`}>
-            {rarity.label}
-          </span>
-        </div>
-      </div>
-      <p className="text-sm text-gray-600 mb-3">{badge.description}</p>
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-gray-500">Recompense</span>
-        <span className="font-medium text-primary-600 flex items-center gap-1">
-          <Zap size={14} strokeWidth={1.5} fill="currentColor" />
-          {badge.xp} XP
-        </span>
-      </div>
-    </div>
+          </Flex>
+          <Muted className={rarity.text}>{rarity.label}</Muted>
+        </Stack>
+      </Flex>
+      <Description>{badge.description}</Description>
+      <Flex justify="between" align="center">
+        <Muted>Recompense</Muted>
+        <Inline gap={1}>
+          <Zap size={14} strokeWidth={1.5} fill="currentColor" className="text-primary-600" />
+          <span className="text-sm font-medium text-primary-600">{badge.xp} XP</span>
+        </Inline>
+      </Flex>
+    </Stack>
   );
 }
 
@@ -69,29 +94,29 @@ function LeaderboardRow({ student, index }) {
   };
 
   return (
-    <div className="flex items-center gap-4 py-4 border-b border-gray-100 transition-all">
-      <div className="w-10 flex items-center justify-center">
+    <Flex gap={4} className="py-4 border-b border-gray-100 transition-all">
+      <Center className="w-10">
         {getMedalIcon()}
-      </div>
-      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-sm font-medium">
+      </Center>
+      <Center className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-white text-sm font-medium">
         {student.firstName[0]}{student.lastName[0]}
-      </div>
-      <div className="flex-1">
-        <h4 className="font-medium text-gray-900">{student.firstName} {student.lastName}</h4>
-        <p className="text-sm text-gray-500">{student.promoName}</p>
-      </div>
-      <div className="text-right">
-        <p className="text-lg font-medium text-primary-600 flex items-center gap-1">
-          <Zap size={14} strokeWidth={1.5} fill="currentColor" />
-          {student.totalXP}
-        </p>
-        <p className="text-xs text-gray-500">{student.badgeCount} badges</p>
-      </div>
-    </div>
+      </Center>
+      <Stack gap={0} className="flex-1">
+        <span className="font-medium text-gray-900">{student.firstName} {student.lastName}</span>
+        <Muted>{student.promoName}</Muted>
+      </Stack>
+      <Stack gap={0} className="text-right">
+        <Inline gap={1} className="justify-end">
+          <Zap size={14} strokeWidth={1.5} fill="currentColor" className="text-primary-600" />
+          <span className="text-lg font-medium text-primary-600">{student.totalXP}</span>
+        </Inline>
+        <Muted>{student.badgeCount} badges</Muted>
+      </Stack>
+    </Flex>
   );
 }
 
-function AddAchievementModal({ onClose, onAdd }) {
+function AddAchievementModal({ isOpen, onClose, onAdd }) {
   const { students, badges } = useAppStore();
   const [formData, setFormData] = useState({
     studentId: '',
@@ -111,158 +136,132 @@ function AddAchievementModal({ onClose, onAdd }) {
   };
 
   const selectedBadge = badges.find(b => b.id === formData.badgeId);
-  const selectedType = ACHIEVEMENT_TYPES.find(t => t.id === formData.type);
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-lg">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-900">Enregistrer un achievement</h2>
-            <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
-              <X size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 pt-0 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Etudiant *</label>
-            <select
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Enregistrer un achievement"
+      size="md"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>Annuler</Button>
+          <Button icon={Award} onClick={handleSubmit}>Enregistrer l'achievement</Button>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        <Stack gap={4}>
+          <FormField label="Etudiant" required>
+            <Select
+              fullWidth
               required
               value={formData.studentId}
               onChange={(e) => setFormData({...formData, studentId: e.target.value})}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             >
               <option value="">Selectionner un etudiant</option>
               {students.map(s => (
                 <option key={s.id} value={s.id}>{s.firstName} {s.lastName} - {s.promoName}</option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Type d'evenement *</label>
-            <select
+          <FormField label="Type d'evenement" required>
+            <Select
+              fullWidth
               required
               value={formData.type}
               onChange={(e) => setFormData({...formData, type: e.target.value})}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             >
               {ACHIEVEMENT_TYPES.map(t => (
                 <option key={t.id} value={t.id}>{t.label}</option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Badge a attribuer *</label>
-            <select
+          <FormField label="Badge a attribuer" required>
+            <Select
+              fullWidth
               required
               value={formData.badgeId}
               onChange={(e) => setFormData({...formData, badgeId: e.target.value})}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             >
               <option value="">Selectionner un badge</option>
               {badges.map(b => (
                 <option key={b.id} value={b.id}>{b.name} (+{b.xp} XP)</option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </FormField>
 
           {selectedBadge && (
-            <div className="py-4 border-b border-gray-100">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center">
+            <Card bordered className="py-4">
+              <Flex gap={2} align="center" className="mb-2">
+                <Center className="w-8 h-8 rounded-lg bg-gray-50">
                   <Award size={14} strokeWidth={1.5} className="text-primary-600" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900">{selectedBadge.name}</p>
-                  <p className="text-xs text-primary-600">+{selectedBadge.xp} XP - {RARITY_STYLES[selectedBadge.rarity].label}</p>
-                </div>
-              </div>
-              <p className="text-sm text-gray-600">{selectedBadge.description}</p>
-            </div>
+                </Center>
+                <Stack gap={0}>
+                  <span className="font-medium text-gray-900">{selectedBadge.name}</span>
+                  <Muted className="text-primary-600">+{selectedBadge.xp} XP - {RARITY_STYLES[selectedBadge.rarity].label}</Muted>
+                </Stack>
+              </Flex>
+              <Description>{selectedBadge.description}</Description>
+            </Card>
           )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Titre *</label>
-            <input
+          <FormField label="Titre" required>
+            <Input
               type="text"
               required
               value={formData.title}
               onChange={(e) => setFormData({...formData, title: e.target.value})}
               placeholder="Ex: Vainqueur Hackathon Orange Digital Center"
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-            <textarea
+          <FormField label="Description">
+            <Textarea
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}
               rows={3}
               placeholder="Details de l'achievement..."
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Resultat / Classement</label>
-            <input
+          <FormField label="Resultat / Classement">
+            <Input
               type="text"
               value={formData.result}
               onChange={(e) => setFormData({...formData, result: e.target.value})}
               placeholder="Ex: 1ere place, Finaliste..."
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Date *</label>
-            <input
+          <FormField label="Date" required>
+            <Input
               type="date"
               required
               value={formData.date}
               onChange={(e) => setFormData({...formData, date: e.target.value})}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Justificatif</label>
-            <div className="bg-gray-50 rounded-lg p-5 text-center cursor-pointer hover:bg-gray-100 transition-colors border border-gray-100">
-              <Upload className="mx-auto text-gray-400 mb-2" size={14} strokeWidth={1.5} />
-              <p className="text-sm text-gray-600">Cliquez ou glissez une image</p>
-              <p className="text-xs text-gray-500 mt-1">(Photo, certificat, capture d'ecran)</p>
-            </div>
-          </div>
-
-          <div className="flex gap-3 pt-2">
-            <button
-              type="submit"
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1.5 flex-1 justify-center py-2"
-            >
-              <Award size={14} strokeWidth={1.5} />
-              Enregistrer l'achievement
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-500 hover:text-gray-700 px-4 py-2"
-            >
-              Annuler
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          <FormField label="Justificatif">
+            <Center className="bg-gray-50 rounded-lg p-5 cursor-pointer hover:bg-gray-100 transition-colors border border-gray-100">
+              <Stack gap={2} className="text-center">
+                <Upload className="mx-auto text-gray-400" size={14} strokeWidth={1.5} />
+                <Description>Cliquez ou glissez une image</Description>
+                <Muted>(Photo, certificat, capture d'ecran)</Muted>
+              </Stack>
+            </Center>
+          </FormField>
+        </Stack>
+      </form>
+    </Modal>
   );
 }
 
 export default function Achievements() {
-  const { students, badges, achievements, addAchievement, getLeaderboard, promotions } = useAppStore();
+  const { badges, achievements, addAchievement, getLeaderboard, promotions } = useAppStore();
   const [activeTab, setActiveTab] = useState('leaderboard');
   const [showAddModal, setShowAddModal] = useState(false);
   const [filterPromo, setFilterPromo] = useState('all');
@@ -288,10 +287,14 @@ export default function Achievements() {
     topStudent: leaderboard[0],
   };
 
+  const promoOptions = [
+    { value: 'all', label: 'Toutes les promotions' },
+    ...promotions.map(p => ({ value: p.id, label: p.name }))
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <Page>
+      <StatsGrid columns={4}>
         <StatCard
           icon={Trophy}
           label="Achievements enregistres"
@@ -317,140 +320,86 @@ export default function Achievements() {
           subValue={stats.topStudent ? `${stats.topStudent.totalXP} XP` : ''}
           color="orange"
         />
-      </div>
+      </StatsGrid>
 
-      {/* Tabs */}
-      <div className="border border-gray-100 rounded-lg">
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex gap-4">
-            <button
-              onClick={() => setActiveTab('leaderboard')}
-              className={`text-sm font-medium transition-all flex items-center gap-1.5 ${
-                activeTab === 'leaderboard'
-                  ? 'text-primary-600'
-                  : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              <TrendingUp size={14} strokeWidth={1.5} />
-              Leaderboard
-            </button>
-            <button
-              onClick={() => setActiveTab('badges')}
-              className={`text-sm font-medium transition-all flex items-center gap-1.5 ${
-                activeTab === 'badges'
-                  ? 'text-primary-600'
-                  : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              <Award size={14} strokeWidth={1.5} />
-              Catalogue Badges
-            </button>
-            <button
-              onClick={() => setActiveTab('achievements')}
-              className={`text-sm font-medium transition-all flex items-center gap-1.5 ${
-                activeTab === 'achievements'
-                  ? 'text-primary-600'
-                  : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              <Sparkles size={14} strokeWidth={1.5} />
-              Hall of Fame
-            </button>
-          </div>
-        </div>
+      <Card bordered>
+        <CardContent>
+          <Stack gap={0}>
+            <Tabs value={activeTab} onChange={setActiveTab}>
+              <Tab value="leaderboard" icon={TrendingUp}>Leaderboard</Tab>
+              <Tab value="badges" icon={Award}>Catalogue Badges</Tab>
+              <Tab value="achievements" icon={Sparkles}>Hall of Fame</Tab>
+            </Tabs>
 
-        <div className="p-5">
-          {activeTab === 'leaderboard' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <select
+            <TabPanel value="leaderboard" activeValue={activeTab}>
+              <Stack gap={4}>
+                <FilterBar
+                  actions={
+                    <Button icon={Plus} onClick={() => setShowAddModal(true)}>
+                      Nouvel Achievement
+                    </Button>
+                  }
+                >
+                  <FilterSelect
                     value={filterPromo}
-                    onChange={(e) => setFilterPromo(e.target.value)}
-                    className="px-3 py-2 text-sm bg-gray-50 rounded-lg border-0 focus:ring-1 focus:ring-primary-500"
-                  >
-                    <option value="all">Toutes les promotions</option>
-                    {promotions.map(p => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <button
-                  onClick={() => setShowAddModal(true)}
-                  className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1.5"
-                >
-                  <Plus size={14} strokeWidth={1.5} />
-                  Nouvel Achievement
-                </button>
-              </div>
-
-              <div>
-                {topLeaderboard.map((student, index) => (
-                  <LeaderboardRow key={student.id} student={student} index={index} />
-                ))}
-              </div>
-
-              {topLeaderboard.length === 0 && (
-                <div className="text-center py-12">
-                  <Trophy className="mx-auto text-gray-300 mb-4" size={14} strokeWidth={1.5} />
-                  <h3 className="text-base font-medium text-gray-900 mb-2">Aucun classement disponible</h3>
-                  <p className="text-sm text-gray-500">Enregistrez des achievements pour voir le leaderboard.</p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeTab === 'badges' && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-                  <input
-                    type="text"
-                    placeholder="Rechercher un badge..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full pl-9 border-0 focus:ring-1 focus:ring-primary-500"
+                    onChange={setFilterPromo}
+                    options={promoOptions}
                   />
-                </div>
-              </div>
+                </FilterBar>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0">
-                {badgeDistribution
-                  .filter(b => searchQuery === '' || b.name.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .map(badge => (
-                    <BadgeCard key={badge.id} badge={badge} count={badge.count} />
+                <Stack gap={0}>
+                  {topLeaderboard.map((student, index) => (
+                    <LeaderboardRow key={student.id} student={student} index={index} />
                   ))}
-              </div>
-            </div>
-          )}
+                </Stack>
 
-          {activeTab === 'achievements' && (
-            <div className="space-y-4">
-              <div className="text-center py-12">
-                <Sparkles className="mx-auto text-gray-300 mb-4" size={14} strokeWidth={1.5} />
-                <h3 className="text-base font-medium text-gray-900 mb-2">Hall of Fame</h3>
-                <p className="text-sm text-gray-500 mb-4">Les meilleurs achievements par categorie</p>
-                <button
-                  onClick={() => setShowAddModal(true)}
-                  className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1.5 mx-auto"
-                >
-                  <Plus size={14} strokeWidth={1.5} />
-                  Nouvel Achievement
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+                {topLeaderboard.length === 0 && (
+                  <EmptyState
+                    icon={Trophy}
+                    title="Aucun classement disponible"
+                    description="Enregistrez des achievements pour voir le leaderboard."
+                  />
+                )}
+              </Stack>
+            </TabPanel>
 
-      {/* Modals */}
-      {showAddModal && (
-        <AddAchievementModal
-          onClose={() => setShowAddModal(false)}
-          onAdd={handleAddAchievement}
-        />
-      )}
-    </div>
+            <TabPanel value="badges" activeValue={activeTab}>
+              <Stack gap={4}>
+                <FilterBar
+                  search={searchQuery}
+                  onSearchChange={setSearchQuery}
+                  searchPlaceholder="Rechercher un badge..."
+                />
+
+                <Grid columns={3} gap={0}>
+                  {badgeDistribution
+                    .filter(b => searchQuery === '' || b.name.toLowerCase().includes(searchQuery.toLowerCase()))
+                    .map(badge => (
+                      <BadgeCard key={badge.id} badge={badge} count={badge.count} />
+                    ))}
+                </Grid>
+              </Stack>
+            </TabPanel>
+
+            <TabPanel value="achievements" activeValue={activeTab}>
+              <EmptyState
+                icon={Sparkles}
+                title="Hall of Fame"
+                description="Les meilleurs achievements par categorie"
+                action={() => setShowAddModal(true)}
+                actionLabel="Nouvel Achievement"
+                actionIcon={Plus}
+              />
+            </TabPanel>
+          </Stack>
+        </CardContent>
+      </Card>
+
+      <AddAchievementModal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onAdd={handleAddAchievement}
+      />
+    </Page>
   );
 }

@@ -26,7 +26,29 @@ import {
 import { useAuthStore } from '../store/authStore';
 import apiService from '../services/apiService';
 import RoomBookingSelector from '../components/RoomBookingSelector';
-import { LoadingSpinner, StatCard, StatsGrid, PageHeader, FilterBar, EmptyState } from '../components/ui';
+import {
+  LoadingSpinner,
+  StatCard,
+  StatsGrid,
+  PageHeader,
+  FilterBar,
+  EmptyState,
+  Text,
+  Heading,
+  Caption,
+  Small,
+  Strong,
+  Label,
+  Stack,
+  Grid,
+  Flex,
+  Inline,
+  Center,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent
+} from '../components/ui';
 
 const COUNCIL_STATUS = {
   scheduled: { label: 'Planifie', color: 'bg-blue-500/10 text-blue-600' },
@@ -112,174 +134,178 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
 
   return (
     <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg p-6 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 -mx-6 -mt-6 mb-6">
-          <h3 className="text-lg font-semibold text-gray-900">Planifier un Conseil de Classe</h3>
+      <Card bordered className="bg-white max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto p-6">
+        <Flex justify="between" className="px-5 py-4 border-b border-gray-100 -mx-6 -mt-6 mb-6">
+          <Heading level={3}>Planifier un Conseil de Classe</Heading>
           <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
             <X size={14} strokeWidth={1.5} />
           </button>
-        </div>
+        </Flex>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Section Contexte academique */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              <Users size={14} strokeWidth={1.5} className="text-primary-500" />
-              Contexte academique
-            </h4>
+        <form onSubmit={handleSubmit}>
+          <Stack gap={6}>
+            {/* Section Contexte academique */}
+            <Stack gap={4}>
+              <Inline gap={2}>
+                <Users size={14} strokeWidth={1.5} className="text-primary-500" />
+                <Text variant="h4">Contexte academique</Text>
+              </Inline>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Annee academique *</label>
-                <input
-                  type="text"
-                  value={formData.academicYear}
-                  onChange={(e) => setFormData({ ...formData, academicYear: e.target.value })}
-                  className="input w-full"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Semestre *</label>
+              <Grid columns={2} gap={4}>
+                <Stack gap={2}>
+                  <label className="block text-sm font-medium text-gray-700">Annee academique *</label>
+                  <input
+                    type="text"
+                    value={formData.academicYear}
+                    onChange={(e) => setFormData({ ...formData, academicYear: e.target.value })}
+                    className="input w-full"
+                    required
+                  />
+                </Stack>
+                <Stack gap={2}>
+                  <label className="block text-sm font-medium text-gray-700">Semestre *</label>
+                  <select
+                    value={formData.semester}
+                    onChange={(e) => setFormData({ ...formData, semester: e.target.value })}
+                    className="input w-full"
+                    required
+                  >
+                    <option value="S1">Semestre 1</option>
+                    <option value="S2">Semestre 2</option>
+                  </select>
+                </Stack>
+              </Grid>
+
+              <Stack gap={2}>
+                <label className="block text-sm font-medium text-gray-700">Promotion *</label>
                 <select
-                  value={formData.semester}
-                  onChange={(e) => setFormData({ ...formData, semester: e.target.value })}
+                  value={formData.promotionId}
+                  onChange={(e) => setFormData({ ...formData, promotionId: e.target.value })}
                   className="input w-full"
                   required
                 >
-                  <option value="S1">Semestre 1</option>
-                  <option value="S2">Semestre 2</option>
+                  <option value="">Selectionner une promotion</option>
+                  {promotions.map(promo => (
+                    <option key={promo._id} value={promo._id}>
+                      {promo.name} - {promo.program} ({promo.studentCount || '?'} etudiants)
+                    </option>
+                  ))}
                 </select>
-              </div>
-            </div>
+              </Stack>
+            </Stack>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Promotion *</label>
-              <select
-                value={formData.promotionId}
-                onChange={(e) => setFormData({ ...formData, promotionId: e.target.value })}
-                className="input w-full"
-                required
-              >
-                <option value="">Selectionner une promotion</option>
-                {promotions.map(promo => (
-                  <option key={promo._id} value={promo._id}>
-                    {promo.name} - {promo.program} ({promo.studentCount || '?'} etudiants)
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+            {/* Section Date et horaires */}
+            <Stack gap={4}>
+              <Inline gap={2}>
+                <Calendar size={14} strokeWidth={1.5} className="text-primary-500" />
+                <Text variant="h4">Date et horaires</Text>
+              </Inline>
 
-          {/* Section Date et horaires */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              <Calendar size={14} strokeWidth={1.5} className="text-primary-500" />
-              Date et horaires
-            </h4>
+              <Grid columns={3} gap={4}>
+                <Stack gap={2}>
+                  <label className="block text-sm font-medium text-gray-700">Date *</label>
+                  <input
+                    type="date"
+                    value={formData.scheduledDate}
+                    onChange={(e) => setFormData({ ...formData, scheduledDate: e.target.value })}
+                    className="input w-full"
+                    required
+                  />
+                </Stack>
+                <Stack gap={2}>
+                  <label className="block text-sm font-medium text-gray-700">Heure debut</label>
+                  <input
+                    type="time"
+                    value={formData.startTime}
+                    onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
+                    className="input w-full"
+                  />
+                </Stack>
+                <Stack gap={2}>
+                  <label className="block text-sm font-medium text-gray-700">Heure fin</label>
+                  <input
+                    type="time"
+                    value={formData.endTime}
+                    onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                    className="input w-full"
+                  />
+                </Stack>
+              </Grid>
+            </Stack>
 
-            <div className="grid grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
-                <input
-                  type="date"
-                  value={formData.scheduledDate}
-                  onChange={(e) => setFormData({ ...formData, scheduledDate: e.target.value })}
-                  className="input w-full"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Heure debut</label>
-                <input
-                  type="time"
-                  value={formData.startTime}
-                  onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                  className="input w-full"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Heure fin</label>
-                <input
-                  type="time"
-                  value={formData.endTime}
-                  onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                  className="input w-full"
-                />
-              </div>
-            </div>
-          </div>
+            {/* Section Salle - avec selection intelligente */}
+            <Stack gap={4}>
+              <Inline gap={2}>
+                <Building2 size={14} strokeWidth={1.5} className="text-primary-500" />
+                <Text variant="h4">Salle</Text>
+                {selectedRoom && (
+                  <Small muted className="ml-2">
+                    (Selectionnee : {selectedRoom.name})
+                  </Small>
+                )}
+              </Inline>
 
-          {/* Section Salle - avec selection intelligente */}
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              <Building2 size={14} strokeWidth={1.5} className="text-primary-500" />
-              Salle
-              {selectedRoom && (
-                <span className="text-xs font-normal text-gray-500 ml-2">
-                  (Selectionnee : {selectedRoom.name})
-                </span>
+              {formData.scheduledDate && formData.startTime && formData.endTime ? (
+                <Card className="rounded-lg p-4 bg-gray-50">
+                  <RoomBookingSelector
+                    date={formData.scheduledDate}
+                    startTime={formData.startTime}
+                    endTime={formData.endTime}
+                    minCapacity={estimatedAttendees}
+                    selectedRoom={selectedRoom}
+                    onSelect={handleRoomSelect}
+                    onSlotChange={handleSlotChange}
+                    source="class_council"
+                    showAlternatives={true}
+                  />
+                </Card>
+              ) : (
+                <Card className="rounded-lg p-6 bg-gray-50">
+                  <Center className="flex-col">
+                    <Building2 size={14} strokeWidth={1.5} className="mb-2 text-gray-300" />
+                    <Text variant="body" muted as="p">
+                      Selectionnez une date et des horaires pour rechercher les salles disponibles
+                    </Text>
+                  </Center>
+                </Card>
               )}
-            </h4>
 
-            {formData.scheduledDate && formData.startTime && formData.endTime ? (
-              <div className="rounded-lg p-4 bg-gray-50">
-                <RoomBookingSelector
-                  date={formData.scheduledDate}
-                  startTime={formData.startTime}
-                  endTime={formData.endTime}
-                  minCapacity={estimatedAttendees}
-                  selectedRoom={selectedRoom}
-                  onSelect={handleRoomSelect}
-                  onSlotChange={handleSlotChange}
-                  source="class_council"
-                  showAlternatives={true}
-                />
-              </div>
-            ) : (
-              <div className="rounded-lg p-6 bg-gray-50 text-center">
-                <Building2 size={14} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
-                <p className="text-sm text-gray-500">
-                  Selectionnez une date et des horaires pour rechercher les salles disponibles
-                </p>
-              </div>
-            )}
+              {/* Champ de location manuelle (fallback) */}
+              {!selectedRoom && (
+                <Stack gap={2}>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Ou saisir manuellement
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    className="input w-full"
+                    placeholder="Ex: Salle externe, Visioconference..."
+                  />
+                </Stack>
+              )}
+            </Stack>
 
-            {/* Champ de location manuelle (fallback) */}
-            {!selectedRoom && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Ou saisir manuellement
-                </label>
-                <input
-                  type="text"
-                  value={formData.location}
-                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  className="input w-full"
-                  placeholder="Ex: Salle externe, Visioconference..."
-                />
-              </div>
-            )}
-          </div>
-
-          <div className="flex gap-3 justify-end pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-secondary"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || !formData.promotionId || !formData.scheduledDate}
-              className="btn-primary disabled:opacity-50"
-            >
-              {submitting ? 'Creation...' : 'Creer le conseil'}
-            </button>
-          </div>
+            <Flex gap={3} justify="end" className="pt-4">
+              <button
+                type="button"
+                onClick={onClose}
+                className="btn-secondary"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                disabled={submitting || !formData.promotionId || !formData.scheduledDate}
+                className="btn-primary disabled:opacity-50"
+              >
+                {submitting ? 'Creation...' : 'Creer le conseil'}
+              </button>
+            </Flex>
+          </Stack>
         </form>
-      </div>
+      </Card>
     </div>
   );
 }
@@ -361,52 +387,52 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
 
   return (
     <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-5xl w-full mx-4 max-h-[95vh] overflow-hidden flex flex-col">
+      <Flex direction="column" className="bg-white border border-gray-100 rounded-lg max-w-5xl w-full mx-4 max-h-[95vh] overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+        <Stack gap={3} className="px-5 py-4 border-b border-gray-100">
+          <Flex justify="between">
+            <Inline gap={3}>
               <Users size={14} strokeWidth={1.5} className="text-primary-600" />
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">Conseil de Classe</h3>
-                <p className="text-sm text-gray-500">{council.sessionCode} - {council.promotionName}</p>
-              </div>
-              <span className={`px-2.5 py-1 rounded text-xs font-medium ${status.color}`}>
+              <Stack gap={0}>
+                <Heading level={3}>Conseil de Classe</Heading>
+                <Text variant="body" muted>{council.sessionCode} - {council.promotionName}</Text>
+              </Stack>
+              <Text as="span" className={`px-2.5 py-1 rounded text-xs font-medium ${status.color}`}>
                 {status.label}
-              </span>
-            </div>
+              </Text>
+            </Inline>
             <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
               <X size={14} strokeWidth={1.5} />
             </button>
-          </div>
+          </Flex>
 
           {/* Info Bar */}
-          <div className="flex items-center gap-6 mt-3 text-sm text-gray-600">
-            <span className="flex items-center gap-1.5">
+          <Inline gap={6} className="text-sm text-gray-600">
+            <Inline gap={1}>
               <Calendar size={14} strokeWidth={1.5} />
-              {new Date(council.scheduledDate).toLocaleDateString('fr-FR')}
-            </span>
+              <Text variant="body">{new Date(council.scheduledDate).toLocaleDateString('fr-FR')}</Text>
+            </Inline>
             {council.startTime && (
-              <span className="flex items-center gap-1.5">
+              <Inline gap={1}>
                 <Clock size={14} strokeWidth={1.5} />
-                {council.startTime} - {council.endTime}
-              </span>
+                <Text variant="body">{council.startTime} - {council.endTime}</Text>
+              </Inline>
             )}
             {council.location && (
-              <span className="flex items-center gap-1.5">
+              <Inline gap={1}>
                 <MapPin size={14} strokeWidth={1.5} />
-                {council.location}
-              </span>
+                <Text variant="body">{council.location}</Text>
+              </Inline>
             )}
-            <span className="flex items-center gap-1.5">
+            <Inline gap={1}>
               <User size={14} strokeWidth={1.5} />
-              {council.studentCases?.length || 0} etudiants
-            </span>
-          </div>
-        </div>
+              <Text variant="body">{council.studentCases?.length || 0} etudiants</Text>
+            </Inline>
+          </Inline>
+        </Stack>
 
         {/* Tabs */}
-        <div className="flex px-5 border-b border-gray-100">
+        <Flex className="px-5 border-b border-gray-100">
           {['students', 'minutes'].map(tab => (
             <button
               key={tab}
@@ -420,18 +446,18 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
               {tab === 'students' ? 'Cas etudiants' : 'Proces-verbal'}
             </button>
           ))}
-        </div>
+        </Flex>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <CardContent className="flex-1 overflow-y-auto p-6">
           {activeTab === 'students' && (
-            <div className="grid grid-cols-2 gap-6">
+            <Grid columns={2} gap={6}>
               {/* Student List */}
-              <div>
-                <h4 className="font-semibold text-gray-900 mb-3">
+              <Stack gap={3}>
+                <Text variant="h4">
                   En attente ({pendingCases.length})
-                </h4>
-                <div className="space-y-2 max-h-80 overflow-y-auto">
+                </Text>
+                <Stack gap={2} className="max-h-80 overflow-y-auto">
                   {pendingCases.map((studentCase, index) => (
                     <button
                       key={index}
@@ -442,57 +468,55 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                           : 'hover:bg-gray-50'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-medium text-gray-900">{studentCase.name}</p>
-                          <p className="text-xs text-gray-500">{studentCase.matricule}</p>
-                        </div>
+                      <Flex justify="between">
+                        <Stack gap={0}>
+                          <Text variant="value">{studentCase.name}</Text>
+                          <Small muted>{studentCase.matricule}</Small>
+                        </Stack>
                         <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
-                      </div>
+                      </Flex>
                     </button>
                   ))}
                   {pendingCases.length === 0 && (
-                    <p className="text-center text-gray-500 py-4">Tous les cas traites</p>
+                    <Text variant="body" muted as="p" className="text-center py-4">Tous les cas traites</Text>
                   )}
-                </div>
+                </Stack>
 
-                <h4 className="font-semibold text-gray-900 mb-3 mt-6">
+                <Text variant="h4" className="mt-6">
                   Decides ({decidedCases.length})
-                </h4>
-                <div className="space-y-2 max-h-40 overflow-y-auto">
+                </Text>
+                <Stack gap={2} className="max-h-40 overflow-y-auto">
                   {decidedCases.map((studentCase, index) => {
                     const decisionInfo = DECISION_TYPES.find(d => d.id === studentCase.decision);
                     return (
-                      <div key={index} className="py-4 border-b border-gray-100">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium text-gray-900">{studentCase.name}</p>
-                            <p className="text-xs text-gray-500">{studentCase.matricule}</p>
-                          </div>
-                          {decisionInfo && (
-                            <span className={`px-2.5 py-1 rounded text-xs font-medium ${decisionInfo.color}`}>
-                              {decisionInfo.label}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                      <Flex key={index} justify="between" className="py-4 border-b border-gray-100">
+                        <Stack gap={0}>
+                          <Text variant="value">{studentCase.name}</Text>
+                          <Small muted>{studentCase.matricule}</Small>
+                        </Stack>
+                        {decisionInfo && (
+                          <Text as="span" className={`px-2.5 py-1 rounded text-xs font-medium ${decisionInfo.color}`}>
+                            {decisionInfo.label}
+                          </Text>
+                        )}
+                      </Flex>
                     );
                   })}
-                </div>
-              </div>
+                </Stack>
+              </Stack>
 
               {/* Decision Form */}
-              <div>
+              <Stack gap={4}>
                 {selectedStudent ? (
-                  <div className="border border-gray-100 rounded-lg p-4">
-                    <h4 className="font-semibold text-gray-900 mb-4">
+                  <Card bordered className="p-4">
+                    <Text variant="h4" className="mb-4">
                       Decision pour {selectedStudent.name}
-                    </h4>
+                    </Text>
 
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Decision *</label>
-                        <div className="grid grid-cols-2 gap-2">
+                    <Stack gap={4}>
+                      <Stack gap={2}>
+                        <label className="block text-sm font-medium text-gray-700">Decision *</label>
+                        <Grid columns={2} gap={2}>
                           {DECISION_TYPES.map(decision => {
                             const Icon = decision.icon;
                             return (
@@ -506,18 +530,18 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                                     : 'border-gray-100 hover:bg-gray-50'
                                 }`}
                               >
-                                <div className="flex items-center gap-2">
+                                <Inline gap={2}>
                                   <Icon size={14} strokeWidth={1.5} className={decision.color.split(' ')[1]} />
-                                  <span className="text-sm font-medium">{decision.label}</span>
-                                </div>
+                                  <Text variant="value">{decision.label}</Text>
+                                </Inline>
                               </button>
                             );
                           })}
-                        </div>
-                      </div>
+                        </Grid>
+                      </Stack>
 
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Details</label>
+                      <Stack gap={2}>
+                        <label className="block text-sm font-medium text-gray-700">Details</label>
                         <textarea
                           value={decisionForm.decisionDetails}
                           onChange={(e) => setDecisionForm({ ...decisionForm, decisionDetails: e.target.value })}
@@ -525,12 +549,12 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                           rows="3"
                           placeholder="Commentaires sur la decision..."
                         />
-                      </div>
+                      </Stack>
 
                       {decisionForm.decision === 'conditional_pass' && (
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Conditions</label>
-                          <div className="flex gap-2 mb-2">
+                        <Stack gap={2}>
+                          <label className="block text-sm font-medium text-gray-700">Conditions</label>
+                          <Flex gap={2}>
                             <input
                               type="text"
                               value={newCondition}
@@ -546,12 +570,12 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                             >
                               <Plus size={14} strokeWidth={1.5} />
                             </button>
-                          </div>
+                          </Flex>
                           {decisionForm.conditions.length > 0 && (
-                            <ul className="space-y-1">
+                            <Stack gap={1}>
                               {decisionForm.conditions.map((cond, i) => (
-                                <li key={i} className="flex items-center justify-between py-2 border-b border-gray-100 text-sm">
-                                  <span>{cond}</span>
+                                <Flex key={i} justify="between" className="py-2 border-b border-gray-100 text-sm">
+                                  <Text variant="body">{cond}</Text>
                                   <button
                                     onClick={() => setDecisionForm({
                                       ...decisionForm,
@@ -561,11 +585,11 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                                   >
                                     <X size={14} strokeWidth={1.5} />
                                   </button>
-                                </li>
+                                </Flex>
                               ))}
-                            </ul>
+                            </Stack>
                           )}
-                        </div>
+                        </Stack>
                       )}
 
                       <button
@@ -575,22 +599,24 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                       >
                         Enregistrer la decision
                       </button>
-                    </div>
-                  </div>
+                    </Stack>
+                  </Card>
                 ) : (
-                  <div className="border border-gray-100 rounded-lg p-8 text-center">
-                    <Users size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
-                    <p className="text-sm text-gray-500">Selectionnez un etudiant pour enregistrer une decision</p>
-                  </div>
+                  <Card bordered className="p-8">
+                    <Center className="flex-col">
+                      <Users size={14} strokeWidth={1.5} className="mb-4 text-gray-300" />
+                      <Text variant="body" muted as="p">Selectionnez un etudiant pour enregistrer une decision</Text>
+                    </Center>
+                  </Card>
                 )}
-              </div>
-            </div>
+              </Stack>
+            </Grid>
           )}
 
           {activeTab === 'minutes' && (
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Resume general</label>
+            <Stack gap={6}>
+              <Stack gap={2}>
+                <label className="block text-sm font-medium text-gray-700">Resume general</label>
                 <textarea
                   value={minutesForm.summary}
                   onChange={(e) => setMinutesForm({ ...minutesForm, summary: e.target.value })}
@@ -598,10 +624,10 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                   rows="4"
                   placeholder="Resume des deliberations..."
                 />
-              </div>
+              </Stack>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Observations generales</label>
+              <Stack gap={2}>
+                <label className="block text-sm font-medium text-gray-700">Observations generales</label>
                 <textarea
                   value={minutesForm.generalObservations}
                   onChange={(e) => setMinutesForm({ ...minutesForm, generalObservations: e.target.value })}
@@ -609,11 +635,11 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                   rows="3"
                   placeholder="Observations sur la promotion..."
                 />
-              </div>
+              </Stack>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Recommandations</label>
-                <div className="flex gap-2 mb-2">
+              <Stack gap={2}>
+                <label className="block text-sm font-medium text-gray-700">Recommandations</label>
+                <Flex gap={2} className="mb-2">
                   <input
                     type="text"
                     value={newRecommendation}
@@ -629,12 +655,12 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                   >
                     <Plus size={14} strokeWidth={1.5} />
                   </button>
-                </div>
+                </Flex>
                 {minutesForm.recommendations.length > 0 && (
-                  <ul className="space-y-1">
+                  <Stack gap={1}>
                     {minutesForm.recommendations.map((rec, i) => (
-                      <li key={i} className="flex items-center justify-between py-2 border-b border-gray-100 text-sm">
-                        <span>{rec}</span>
+                      <Flex key={i} justify="between" className="py-2 border-b border-gray-100 text-sm">
+                        <Text variant="body">{rec}</Text>
                         <button
                           onClick={() => setMinutesForm({
                             ...minutesForm,
@@ -644,55 +670,55 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                         >
                           <X size={14} strokeWidth={1.5} />
                         </button>
-                      </li>
+                      </Flex>
                     ))}
-                  </ul>
+                  </Stack>
                 )}
-              </div>
+              </Stack>
 
               {/* Stats Preview */}
               {council.studentCases && council.studentCases.length > 0 && (
-                <div className="border border-gray-100 rounded-lg p-4">
-                  <h4 className="font-semibold text-gray-900 mb-3">Statistiques du conseil</h4>
-                  <div className="grid grid-cols-5 gap-4 text-center">
-                    <div>
-                      <p className="text-xl font-semibold text-primary-600">{council.studentCases.length}</p>
-                      <p className="text-xs text-gray-600">Total</p>
-                    </div>
-                    <div>
-                      <p className="text-xl font-semibold text-green-600">
+                <Card bordered className="p-4">
+                  <Text variant="h4" className="mb-3">Statistiques du conseil</Text>
+                  <Grid columns={5} gap={4} className="text-center">
+                    <Stack gap={0}>
+                      <Text variant="stat" color="primary">{council.studentCases.length}</Text>
+                      <Caption>Total</Caption>
+                    </Stack>
+                    <Stack gap={0}>
+                      <Text variant="stat" className="text-green-600">
                         {council.studentCases.filter(c => c.decision === 'pass').length}
-                      </p>
-                      <p className="text-xs text-gray-600">Passages</p>
-                    </div>
-                    <div>
-                      <p className="text-xl font-semibold text-amber-600">
+                      </Text>
+                      <Caption>Passages</Caption>
+                    </Stack>
+                    <Stack gap={0}>
+                      <Text variant="stat" className="text-amber-600">
                         {council.studentCases.filter(c => c.decision === 'conditional_pass').length}
-                      </p>
-                      <p className="text-xs text-gray-600">Conditionnels</p>
-                    </div>
-                    <div>
-                      <p className="text-xl font-semibold text-red-600">
+                      </Text>
+                      <Caption>Conditionnels</Caption>
+                    </Stack>
+                    <Stack gap={0}>
+                      <Text variant="stat" className="text-red-600">
                         {council.studentCases.filter(c => c.decision === 'repeat').length}
-                      </p>
-                      <p className="text-xs text-gray-600">Redoublements</p>
-                    </div>
-                    <div>
-                      <p className="text-xl font-semibold text-purple-600">
+                      </Text>
+                      <Caption>Redoublements</Caption>
+                    </Stack>
+                    <Stack gap={0}>
+                      <Text variant="stat" className="text-purple-600">
                         {council.studentCases.filter(c => c.decision === 'honors').length}
-                      </p>
-                      <p className="text-xs text-gray-600">Felicitations</p>
-                    </div>
-                  </div>
-                </div>
+                      </Text>
+                      <Caption>Felicitations</Caption>
+                    </Stack>
+                  </Grid>
+                </Card>
               )}
-            </div>
+            </Stack>
           )}
-        </div>
+        </CardContent>
 
         {/* Footer Actions */}
-        <div className="px-5 py-4 border-t border-gray-100 flex justify-between">
-          <div>
+        <Flex justify="between" className="px-5 py-4 border-t border-gray-100">
+          <Inline gap={2}>
             {council.status === 'scheduled' && (
               <button
                 onClick={handleStartCouncil}
@@ -702,8 +728,8 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                 Demarrer le conseil
               </button>
             )}
-          </div>
-          <div className="flex gap-4">
+          </Inline>
+          <Flex gap={4}>
             <button
               onClick={onClose}
               className="text-sm text-gray-600 hover:text-gray-700 transition-colors"
@@ -719,9 +745,9 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                 Cloturer le conseil
               </button>
             )}
-          </div>
-        </div>
-      </div>
+          </Flex>
+        </Flex>
+      </Flex>
     </div>
   );
 }
@@ -807,9 +833,9 @@ export default function ClassCouncils() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-96">
+      <Flex justify="center" align="center" className="h-96">
         <LoadingSpinner size="lg" />
-      </div>
+      </Flex>
     );
   }
 
@@ -821,7 +847,7 @@ export default function ClassCouncils() {
   };
 
   return (
-    <div className="space-y-6">
+    <Stack gap={6}>
       {/* Header */}
       <PageHeader
         title="Conseils de Classe"
@@ -842,7 +868,7 @@ export default function ClassCouncils() {
 
       {/* Stats Cards */}
       <StatsGrid columns={4}>
-        <StatCard icon={Users} label="Total Conseils" value={stats.total} color="primary" highlight />
+        <StatCard icon={Users} label="Total Conseils" value={stats.total} color="primary" />
         <StatCard icon={Calendar} label="Planifies" value={stats.scheduled} color="blue" />
         <StatCard icon={Play} label="En cours" value={stats.inProgress} color="orange" />
         <StatCard icon={CheckCircle} label="Termines" value={stats.completed} color="green" />
@@ -864,7 +890,7 @@ export default function ClassCouncils() {
       </FilterBar>
 
       {/* Councils List */}
-      <div className="border border-gray-100 rounded-lg overflow-hidden">
+      <Card bordered className="overflow-hidden">
         {filteredCouncils.length === 0 ? (
           <EmptyState
             icon={Users}
@@ -892,37 +918,41 @@ export default function ClassCouncils() {
                 return (
                   <tr key={index} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-4">
-                      <div>
-                        <p className="font-medium text-gray-900">{council.sessionCode}</p>
-                        <p className="text-xs text-gray-500">{council.academicYear} - {council.semester}</p>
-                      </div>
+                      <Stack gap={0}>
+                        <Text variant="value">{council.sessionCode}</Text>
+                        <Small muted>{council.academicYear} - {council.semester}</Small>
+                      </Stack>
                     </td>
                     <td className="px-5 py-4">
-                      <p className="text-sm text-gray-900">{council.promotionName}</p>
-                      <p className="text-xs text-gray-500">{council.program}</p>
+                      <Stack gap={0}>
+                        <Text variant="body">{council.promotionName}</Text>
+                        <Small muted>{council.program}</Small>
+                      </Stack>
                     </td>
                     <td className="px-5 py-4">
-                      <p className="text-sm text-gray-900">
-                        {new Date(council.scheduledDate).toLocaleDateString('fr-FR')}
-                      </p>
-                      {council.startTime && (
-                        <p className="text-xs text-gray-500">{council.startTime} - {council.endTime}</p>
-                      )}
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-gray-900">{council.studentCases?.length || 0}</span>
-                        {council.studentCases && (
-                          <span className="text-xs text-gray-500">
-                            ({council.studentCases.filter(c => c.status === 'decided').length} traites)
-                          </span>
+                      <Stack gap={0}>
+                        <Text variant="body">
+                          {new Date(council.scheduledDate).toLocaleDateString('fr-FR')}
+                        </Text>
+                        {council.startTime && (
+                          <Small muted>{council.startTime} - {council.endTime}</Small>
                         )}
-                      </div>
+                      </Stack>
                     </td>
                     <td className="px-5 py-4">
-                      <span className={`px-2.5 py-1 rounded text-xs font-medium ${status.color}`}>
+                      <Inline gap={2}>
+                        <Text variant="body">{council.studentCases?.length || 0}</Text>
+                        {council.studentCases && (
+                          <Small muted>
+                            ({council.studentCases.filter(c => c.status === 'decided').length} traites)
+                          </Small>
+                        )}
+                      </Inline>
+                    </td>
+                    <td className="px-5 py-4">
+                      <Text as="span" className={`px-2.5 py-1 rounded text-xs font-medium ${status.color}`}>
                         {status.label}
-                      </span>
+                      </Text>
                     </td>
                     <td className="px-5 py-4 text-right">
                       <button
@@ -939,7 +969,7 @@ export default function ClassCouncils() {
             </tbody>
           </table>
         )}
-      </div>
+      </Card>
 
       {/* Modals */}
       <CreateCouncilModal
@@ -962,6 +992,6 @@ export default function ClassCouncils() {
         }}
         students={students}
       />
-    </div>
+    </Stack>
   );
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { BarChart3, Users, GraduationCap, UserMinus, TrendingDown, TrendingUp, MapPin, BookOpen, User, Calendar, RotateCcw, LineChart, XCircle, ChevronDown, ChevronUp, Download, Award, DollarSign } from 'lucide-react';
 import { useApiStore } from '../store/apiStore';
-import { StatCard } from '../components/ui';
+import { PageHeader, StatCard, StatsGrid, Text, Heading, Caption, Small, Strong, Label, Stack, Flex, Inline, Grid, Card, Badge, Center } from '../components/ui';
 
 export default function PedagogicalAnalytics() {
   const { academicRecords, students, fetchAcademicRecords, fetchStudents } = useApiStore();
@@ -538,22 +538,17 @@ export default function PedagogicalAnalytics() {
   }, [selectedYear, selectedSection, selectedProgram, selectedStatus, selectedCertified, selectedScholarship, selectedRepeating, selectedFailure]);
 
   return (
-    <div className="p-8 space-y-6">
+    <Stack gap={6} className="p-8">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-semibold text-gray-900 flex items-center gap-2">
-          <BarChart3 size={14} strokeWidth={1.5} className="text-primary-600" />
-          Tableau de Bord Pedagogique
-        </h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Analyse des donnees academiques - {academicRecords.length} enregistrements totaux
-        </p>
-      </div>
+      <PageHeader
+        title="Tableau de Bord Pedagogique"
+        subtitle={`Analyse des donnees academiques - ${academicRecords.length} enregistrements totaux`}
+      />
 
       {/* Filters */}
-      <div className="border border-gray-100 rounded-lg">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-sm font-medium text-gray-900">Filtres</h2>
+      <Card bordered>
+        <Flex justify="between" className="px-5 py-4 border-b border-gray-100">
+          <Heading level={4}>Filtres</Heading>
           <button
             onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
             className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
@@ -561,14 +556,14 @@ export default function PedagogicalAnalytics() {
             {showAdvancedFilters ? <ChevronUp size={14} strokeWidth={1.5} /> : <ChevronDown size={14} strokeWidth={1.5} />}
             {showAdvancedFilters ? 'Masquer' : 'Afficher'} filtres avances
           </button>
-        </div>
-        <div className="p-5">
-          <div className="flex flex-wrap items-end gap-4">
+        </Flex>
+        <Stack gap={4} className="p-5">
+          <Flex wrap gap={4} align="end">
             {/* Year Filter */}
-            <div>
-              <label className="block text-xs text-gray-500 mb-1.5">
+            <Stack gap={1}>
+              <Label className="block mb-1.5">
                 Annee academique
-              </label>
+              </Label>
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
@@ -579,13 +574,13 @@ export default function PedagogicalAnalytics() {
                   <option key={year} value={year}>{year}</option>
                 ))}
               </select>
-            </div>
+            </Stack>
 
             {/* Section Filter */}
-            <div>
-              <label className="block text-xs text-gray-500 mb-1.5">
+            <Stack gap={1}>
+              <Label className="block mb-1.5">
                 Section
-              </label>
+              </Label>
               <select
                 value={selectedSection}
                 onChange={(e) => setSelectedSection(e.target.value)}
@@ -596,13 +591,13 @@ export default function PedagogicalAnalytics() {
                   <option key={section} value={section}>{section}</option>
                 ))}
               </select>
-            </div>
+            </Stack>
 
             {/* Program Filter */}
-            <div>
-              <label className="block text-xs text-gray-500 mb-1.5">
+            <Stack gap={1}>
+              <Label className="block mb-1.5">
                 Programme
-              </label>
+              </Label>
               <select
                 value={selectedProgram}
                 onChange={(e) => setSelectedProgram(e.target.value)}
@@ -613,13 +608,13 @@ export default function PedagogicalAnalytics() {
                   <option key={program} value={program}>{program}</option>
                 ))}
               </select>
-            </div>
+            </Stack>
 
             {/* Status Filter */}
-            <div>
-              <label className="block text-xs text-gray-500 mb-1.5">
+            <Stack gap={1}>
+              <Label className="block mb-1.5">
                 Statut
-              </label>
+              </Label>
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
@@ -632,7 +627,7 @@ export default function PedagogicalAnalytics() {
                 <option value="inactive">Sortie / Mobilite</option>
                 <option value="suspended">Suspendu</option>
               </select>
-            </div>
+            </Stack>
 
             {/* Clear Filters Button */}
             <button
@@ -643,19 +638,19 @@ export default function PedagogicalAnalytics() {
               <RotateCcw size={14} strokeWidth={1.5} />
               Reinitialiser
             </button>
-          </div>
-        </div>
-      </div>
+          </Flex>
+        </Stack>
+      </Card>
 
       {/* Advanced Filters */}
       {showAdvancedFilters && (
         <>
           {/* Stats Cards - Using StatCard component */}
-          <div className="border border-gray-100 rounded-lg">
-            <div className="px-5 py-4 border-b border-gray-100">
-              <h3 className="text-sm font-medium text-gray-900">Statistiques rapides</h3>
-            </div>
-            <div className="p-5 grid grid-cols-2 md:grid-cols-6 gap-4">
+          <Card bordered>
+            <Stack gap={0} className="px-5 py-4 border-b border-gray-100">
+              <Heading level={4}>Statistiques rapides</Heading>
+            </Stack>
+            <Grid columns={6} gap={4} className="p-5">
               {/* Row 1: Status filters */}
               <button
                 onClick={() => { setSelectedStatus('all'); setSelectedGender('all'); setCurrentPage(1); }}
@@ -718,17 +713,17 @@ export default function PedagogicalAnalytics() {
               </button>
 
               {/* Row 2: Performance metrics (non-clickable) */}
-              <div className="border border-gray-100 rounded-lg p-3" title="Metrique informative">
+              <Card bordered className="p-3" title="Metrique informative">
                 <StatCard icon={TrendingUp} label="Reussite" value={`${stats.successRate}%`} subValue={`${stats.byStatus.graduated} diplomes`} color="green" />
-              </div>
+              </Card>
 
-              <div className="border border-gray-100 rounded-lg p-3" title="Metrique informative">
+              <Card bordered className="p-3" title="Metrique informative">
                 <StatCard icon={Users} label="Retention" value={`${stats.retentionRate}%`} subValue={`${stats.byStatus.active} actifs`} color="blue" />
-              </div>
+              </Card>
 
-              <div className="border border-gray-100 rounded-lg p-3" title="Metrique informative">
+              <Card bordered className="p-3" title="Metrique informative">
                 <StatCard icon={Calendar} label="Age moyen" value={`${stats.avgAge} ans`} subValue={`${stats.minAge} - ${stats.maxAge} ans`} color="purple" />
-              </div>
+              </Card>
 
               <button
                 onClick={() => applyQuickFilter('repeating', 'true')}
@@ -759,18 +754,18 @@ export default function PedagogicalAnalytics() {
               >
                 <StatCard icon={DollarSign} label="Boursiers" value={stats.scholarshipCount} subValue={stats.uniqueStudents > 0 ? `${Math.round((stats.scholarshipCount / stats.uniqueStudents) * 100)}%` : ''} color="green" />
               </button>
-            </div>
-          </div>
+            </Grid>
+          </Card>
 
           {/* Distribution Charts - Row 1 */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Grid columns={4} gap={4}>
             {/* By Program */}
-            <div className="border border-gray-100 rounded-lg">
-              <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
+            <Card bordered>
+              <Inline gap={2} className="px-5 py-4 border-b border-gray-100">
                 <BookOpen className="text-primary-600" size={14} strokeWidth={1.5} />
-                <h3 className="text-sm font-medium text-gray-900">Par Programme</h3>
-              </div>
-              <div className="p-4 space-y-2">
+                <Heading level={4}>Par Programme</Heading>
+              </Inline>
+              <Stack gap={2} className="p-4">
                 {Object.keys(distributionStats.byProgram)
                   .sort((a, b) => (distributionStats.byProgram[b] || 0) - (distributionStats.byProgram[a] || 0))
                   .map((program) => {
@@ -784,29 +779,29 @@ export default function PedagogicalAnalytics() {
                           selectedProgram === program ? 'bg-gray-50 ring-1 ring-primary-500' : ''
                         }`}
                       >
-                        <span className="text-xs text-gray-600 flex-1 text-left">{program}</span>
-                        <div className="flex items-center gap-2">
+                        <Small className="flex-1 text-left">{program}</Small>
+                        <Inline gap={2}>
                           <div className="w-20 bg-gray-100 rounded-full h-1.5">
                             <div
                               className="bg-primary-500 h-1.5 rounded-full"
                               style={{ width: `${totalCount > 0 ? (filteredCount / totalCount) * 100 : 0}%` }}
                             />
                           </div>
-                          <span className="text-xs font-medium text-gray-900 w-8 text-right">{filteredCount}</span>
-                        </div>
+                          <Text variant="value" className="w-8 text-right">{filteredCount}</Text>
+                        </Inline>
                       </button>
                     );
                   })}
-              </div>
-            </div>
+              </Stack>
+            </Card>
 
             {/* By City */}
-            <div className="border border-gray-100 rounded-lg">
-              <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
+            <Card bordered>
+              <Inline gap={2} className="px-5 py-4 border-b border-gray-100">
                 <MapPin className="text-emerald-600" size={14} strokeWidth={1.5} />
-                <h3 className="text-sm font-medium text-gray-900">Par Ville</h3>
-              </div>
-              <div className="p-4 space-y-2">
+                <Heading level={4}>Par Ville</Heading>
+              </Inline>
+              <Stack gap={2} className="p-4">
                 {Object.keys(distributionStats.byCity)
                   .sort((a, b) => (distributionStats.byCity[b] || 0) - (distributionStats.byCity[a] || 0))
                   .map((city) => {
@@ -820,29 +815,29 @@ export default function PedagogicalAnalytics() {
                           selectedCity === city ? 'bg-gray-50 ring-1 ring-emerald-500' : ''
                         }`}
                       >
-                        <span className="text-xs text-gray-600 flex-1 text-left">{city}</span>
-                        <div className="flex items-center gap-2">
+                        <Small className="flex-1 text-left">{city}</Small>
+                        <Inline gap={2}>
                           <div className="w-20 bg-gray-100 rounded-full h-1.5">
                             <div
                               className="bg-emerald-500 h-1.5 rounded-full"
                               style={{ width: `${totalCount > 0 ? (filteredCount / totalCount) * 100 : 0}%` }}
                             />
                           </div>
-                          <span className="text-xs font-medium text-gray-900 w-8 text-right">{filteredCount}</span>
-                        </div>
+                          <Text variant="value" className="w-8 text-right">{filteredCount}</Text>
+                        </Inline>
                       </button>
                     );
                   })}
-              </div>
-            </div>
+              </Stack>
+            </Card>
 
             {/* By Section */}
-            <div className="border border-gray-100 rounded-lg">
-              <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
+            <Card bordered>
+              <Inline gap={2} className="px-5 py-4 border-b border-gray-100">
                 <BarChart3 className="text-violet-600" size={14} strokeWidth={1.5} />
-                <h3 className="text-sm font-medium text-gray-900">Par Section</h3>
-              </div>
-              <div className="p-4 space-y-2">
+                <Heading level={4}>Par Section</Heading>
+              </Inline>
+              <Stack gap={2} className="p-4">
                 {Object.keys(distributionStats.bySection)
                   .sort((a, b) => a.localeCompare(b))
                   .map((section) => {
@@ -856,29 +851,29 @@ export default function PedagogicalAnalytics() {
                           selectedSection === section ? 'bg-gray-50 ring-1 ring-violet-500' : ''
                         }`}
                       >
-                        <span className="text-xs text-gray-600 flex-1 text-left">{section}</span>
-                        <div className="flex items-center gap-2">
+                        <Small className="flex-1 text-left">{section}</Small>
+                        <Inline gap={2}>
                           <div className="w-20 bg-gray-100 rounded-full h-1.5">
                             <div
                               className="bg-violet-500 h-1.5 rounded-full"
                               style={{ width: `${totalCount > 0 ? (filteredCount / totalCount) * 100 : 0}%` }}
                             />
                           </div>
-                          <span className="text-xs font-medium text-gray-900 w-8 text-right">{filteredCount}</span>
-                        </div>
+                          <Text variant="value" className="w-8 text-right">{filteredCount}</Text>
+                        </Inline>
                       </button>
                     );
                   })}
-              </div>
-            </div>
+              </Stack>
+            </Card>
 
             {/* By Gender */}
-            <div className="border border-gray-100 rounded-lg">
-              <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
+            <Card bordered>
+              <Inline gap={2} className="px-5 py-4 border-b border-gray-100">
                 <User className="text-pink-600" size={14} strokeWidth={1.5} />
-                <h3 className="text-sm font-medium text-gray-900">Par Genre</h3>
-              </div>
-              <div className="p-4 space-y-2">
+                <Heading level={4}>Par Genre</Heading>
+              </Inline>
+              <Stack gap={2} className="p-4">
                 {(() => {
                   const totalGenderCount = Object.values(distributionStats.byGender).reduce((sum, count) => sum + count, 0);
                   const filteredTotalGenderCount = Object.values(stats.byGender).reduce((sum, count) => sum + count, 0);
@@ -900,18 +895,18 @@ export default function PedagogicalAnalytics() {
                             selectedGender === key ? 'bg-gray-50 ring-1 ring-primary-500' : ''
                           }`}
                         >
-                          <span className="text-xs text-gray-600 flex-1 text-left">{label}</span>
-                          <div className="flex items-center gap-2">
+                          <Small className="flex-1 text-left">{label}</Small>
+                          <Inline gap={2}>
                             <div className="w-20 bg-gray-100 rounded-full h-1.5">
                               <div
                                 className={`${color} h-1.5 rounded-full`}
                                 style={{ width: `${totalCount > 0 ? (filteredCount / totalCount) * 100 : 0}%` }}
                               />
                             </div>
-                            <span className="text-xs font-medium text-gray-900 w-8 text-right">
+                            <Text variant="value" className="w-8 text-right">
                               {filteredCount}
-                            </span>
-                          </div>
+                            </Text>
+                          </Inline>
                         </button>
                       );
                     });
@@ -920,23 +915,25 @@ export default function PedagogicalAnalytics() {
                   const filteredTotalGenderCount = Object.values(stats.byGender).reduce((sum, count) => sum + count, 0);
                   const filteredFemaleCount = stats.byGender.F || 0;
                   return filteredTotalGenderCount > 0 && (
-                    <div className="pt-3 mt-3 border-t border-gray-100 text-xs text-gray-500">
-                      {filteredFemaleCount > 0 && `${Math.round((filteredFemaleCount / filteredTotalGenderCount) * 100)}% de femmes`}
-                    </div>
+                    <Stack gap={0} className="pt-3 mt-3 border-t border-gray-100">
+                      <Small muted>
+                        {filteredFemaleCount > 0 && `${Math.round((filteredFemaleCount / filteredTotalGenderCount) * 100)}% de femmes`}
+                      </Small>
+                    </Stack>
                   );
                 })()}
-              </div>
-            </div>
-          </div>
+              </Stack>
+            </Card>
+          </Grid>
 
           {/* Scholarship Distribution */}
           {stats.scholarshipCount > 0 && (
-            <div className="border border-gray-100 rounded-lg">
-              <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-                <div className="flex items-center gap-2">
+            <Card bordered>
+              <Flex justify="between" className="px-5 py-4 border-b border-gray-100">
+                <Inline gap={2}>
                   <DollarSign className="text-green-600" size={14} strokeWidth={1.5} />
-                  <h3 className="text-sm font-medium text-gray-900">Bourses par Institution</h3>
-                </div>
+                  <Heading level={4}>Bourses par Institution</Heading>
+                </Inline>
                 <button
                   onClick={() => setShowScholarshipDetails(!showScholarshipDetails)}
                   className="text-sm text-primary-600 hover:text-primary-700"
@@ -944,59 +941,60 @@ export default function PedagogicalAnalytics() {
                 >
                   {showScholarshipDetails ? <ChevronUp size={14} strokeWidth={1.5} /> : <ChevronDown size={14} strokeWidth={1.5} />}
                 </button>
-              </div>
+              </Flex>
               {showScholarshipDetails && (
-                <div className="p-4 space-y-2">
+                <Stack gap={2} className="p-4">
                 {Object.entries(stats.byInstitution)
                   .sort((a, b) => b[1].count - a[1].count)
                   .map(([institution, data]) => (
-                    <div
+                    <Flex
                       key={institution}
-                      className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50"
+                      justify="between"
+                      className="p-2 rounded-lg hover:bg-gray-50"
                     >
-                      <div className="flex-1">
-                        <div className="text-xs text-gray-900 font-medium">{institution}</div>
-                        <div className="text-xs text-gray-500">
+                      <Stack gap={0} className="flex-1">
+                        <Text variant="value">{institution}</Text>
+                        <Small muted>
                           {data.count} boursier{data.count > 1 ? 's' : ''} - {(data.totalAmount / 1000000).toFixed(1)}M FCFA
-                        </div>
-                      </div>
-                      <div className="text-xs font-semibold text-green-600">
+                        </Small>
+                      </Stack>
+                      <Strong className="text-green-600">
                         {Math.round(data.totalAmount / data.count / 1000)}k
-                      </div>
-                    </div>
+                      </Strong>
+                    </Flex>
                   ))}
-                <div className="pt-3 mt-3 border-t border-gray-100">
-                  <div className="flex justify-between text-xs">
-                    <span className="text-gray-600">Total</span>
-                    <span className="font-semibold text-gray-900">
+                <Stack gap={1} className="pt-3 mt-3 border-t border-gray-100">
+                  <Flex justify="between">
+                    <Small>Total</Small>
+                    <Strong>
                       {(stats.totalScholarshipAmount / 1000000).toFixed(1)}M FCFA
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-xs mt-1">
-                    <span className="text-gray-600">Moyenne</span>
-                    <span className="font-semibold text-gray-900">
+                    </Strong>
+                  </Flex>
+                  <Flex justify="between">
+                    <Small>Moyenne</Small>
+                    <Strong>
                       {(stats.avgScholarshipAmount / 1000).toFixed(0)}k FCFA
-                    </span>
-                  </div>
-                </div>
-              </div>
+                    </Strong>
+                  </Flex>
+                </Stack>
+              </Stack>
               )}
-            </div>
+            </Card>
           )}
         </>
       )}
 
       {/* Evolution Chart */}
-      <div className="border border-gray-100 rounded-lg">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+      <Card bordered>
+        <Flex justify="between" className="px-5 py-4 border-b border-gray-100">
+          <Inline gap={2}>
             <LineChart className="text-primary-600" size={14} strokeWidth={1.5} />
-            <h2 className="text-sm font-medium text-gray-900">Evolution par Annee Academique</h2>
-          </div>
+            <Heading level={4}>Evolution par Annee Academique</Heading>
+          </Inline>
 
           {/* Metric Selector */}
-          <div className="flex items-center gap-3">
-            <label className="text-xs text-gray-500">Metrique:</label>
+          <Inline gap={3}>
+            <Label>Metrique:</Label>
             <select
               value={chartMetric}
               onChange={(e) => setChartMetric(e.target.value)}
@@ -1010,12 +1008,12 @@ export default function PedagogicalAnalytics() {
               <option value="male">Hommes</option>
               <option value="scholarships">Total Bourses (FCFA)</option>
             </select>
-          </div>
-        </div>
-        <div className="p-5">
+          </Inline>
+        </Flex>
+        <Stack gap={4} className="p-5">
 
         {evolutionData.length > 0 ? (
-          <div className="space-y-6">
+          <Stack gap={6}>
             {/* Chart */}
             <div className="relative h-80">
               {/* Calculate max for Y-axis based on selected metric */}
@@ -1064,13 +1062,13 @@ export default function PedagogicalAnalytics() {
                 return (
                   <>
                     {/* Y-axis labels */}
-                    <div className="absolute left-0 top-0 bottom-12 w-16 flex flex-col justify-between text-xs text-gray-500">
-                      <span>{chartMetric === 'scholarships' ? `${(yMax / 1000000).toFixed(0)}M` : yMax}</span>
-                      <span>{chartMetric === 'scholarships' ? `${(yMax * 0.75 / 1000000).toFixed(1)}M` : Math.round(yMax * 0.75)}</span>
-                      <span>{chartMetric === 'scholarships' ? `${(yMax * 0.5 / 1000000).toFixed(1)}M` : Math.round(yMax * 0.5)}</span>
-                      <span>{chartMetric === 'scholarships' ? `${(yMax * 0.25 / 1000000).toFixed(1)}M` : Math.round(yMax * 0.25)}</span>
-                      <span>0</span>
-                    </div>
+                    <Stack gap={0} className="absolute left-0 top-0 bottom-12 w-16" justify="between">
+                      <Caption>{chartMetric === 'scholarships' ? `${(yMax / 1000000).toFixed(0)}M` : yMax}</Caption>
+                      <Caption>{chartMetric === 'scholarships' ? `${(yMax * 0.75 / 1000000).toFixed(1)}M` : Math.round(yMax * 0.75)}</Caption>
+                      <Caption>{chartMetric === 'scholarships' ? `${(yMax * 0.5 / 1000000).toFixed(1)}M` : Math.round(yMax * 0.5)}</Caption>
+                      <Caption>{chartMetric === 'scholarships' ? `${(yMax * 0.25 / 1000000).toFixed(1)}M` : Math.round(yMax * 0.25)}</Caption>
+                      <Caption>0</Caption>
+                    </Stack>
 
                     {/* Chart area */}
                     <div className="absolute left-20 right-0 top-0 bottom-12">
@@ -1079,18 +1077,18 @@ export default function PedagogicalAnalytics() {
                         {[0, 25, 50, 75, 100].map(percent => (
                           <div
                             key={percent}
-                            className="absolute w-full bg-gray-200"
-                            style={{ bottom: `${percent}%`, height: '1px' }}
+                            className="absolute w-full bg-gray-200 h-px"
+                            style={{ bottom: `${percent}%` }}
                           />
                         ))}
                       </div>
 
                       {/* Bars */}
-                      <div className="absolute inset-0 flex items-end justify-around gap-2 px-4">
+                      <Flex align="end" justify="around" gap={2} className="absolute inset-0 px-4">
                         {evolutionData.map((d, i) => {
                           const value = values[i];
                           const barHeight = (value / yMax) * 100;
-                          const barWidth = `${Math.max(40 / evolutionData.length, 2)}%`;
+                          const barWidthPercent = Math.max(40 / evolutionData.length, 2);
 
                           // Calculate growth rate for current metric
                           let metricGrowthRate = 0;
@@ -1102,36 +1100,41 @@ export default function PedagogicalAnalytics() {
                           }
 
                           return (
-                            <div
+                            <Stack
                               key={d.year}
-                              className="relative h-full flex flex-col justify-end items-center"
-                              style={{ width: barWidth }}
+                              gap={0}
+                              align="center"
+                              className="relative h-full justify-end"
+                              style={{ width: `${barWidthPercent}%` }}
                             >
                               {/* Growth label - positioned to the left at mid-height */}
                               {metricGrowthRate !== 0 && i > 0 && (
                                 <div
-                                  className="absolute -left-8 text-xs font-semibold whitespace-nowrap"
+                                  className="absolute -left-8 whitespace-nowrap"
                                   style={{
                                     bottom: `${barHeight / 2}%`,
                                     transform: 'translateY(50%)',
-                                    color: metricGrowthRate > 0 ? '#10b981' : '#ef4444'
                                   }}
                                 >
-                                  {metricGrowthRate > 0 ? '+' : ''}{metricGrowthRate}%
+                                  <Strong className={metricGrowthRate > 0 ? 'text-emerald-600' : 'text-red-600'}>
+                                    {metricGrowthRate > 0 ? '+' : ''}{metricGrowthRate}%
+                                  </Strong>
                                 </div>
                               )}
 
                               {/* Value label on top of bar */}
                               <div
-                                className="absolute text-xs font-semibold text-gray-700"
+                                className="absolute"
                                 style={{
                                   bottom: `calc(${barHeight}% + 4px)`
                                 }}
                               >
-                                {chartMetric === 'scholarships'
-                                  ? `${(value / 1000000).toFixed(1)}M`
-                                  : value
-                                }
+                                <Strong className="text-gray-700">
+                                  {chartMetric === 'scholarships'
+                                    ? `${(value / 1000000).toFixed(1)}M`
+                                    : value
+                                  }
+                                </Strong>
                               </div>
 
                               {/* Bar */}
@@ -1140,27 +1143,27 @@ export default function PedagogicalAnalytics() {
                                 style={{ height: `${barHeight}%`, minHeight: value > 0 ? '2px' : '0' }}
                                 title={`${d.year}: ${chartMetric === 'scholarships' ? `${(value / 1000000).toFixed(2)}M FCFA` : value} ${metricLabel.toLowerCase()}`}
                               />
-                            </div>
+                            </Stack>
                           );
                         })}
-                      </div>
+                      </Flex>
                     </div>
 
                     {/* X-axis labels */}
-                    <div className="absolute left-20 right-0 bottom-0 h-12 flex justify-around items-start pt-2">
+                    <Flex justify="around" align="start" className="absolute left-20 right-0 bottom-0 h-12 pt-2">
                       {evolutionData.map((d) => (
-                        <div key={d.year} className="text-xs text-gray-600 text-center" style={{ width: `${Math.max(40 / evolutionData.length, 2)}%` }}>
+                        <Small key={d.year} className="text-center" style={{ width: `${Math.max(40 / evolutionData.length, 2)}%` }}>
                           {d.year}
-                        </div>
+                        </Small>
                       ))}
-                    </div>
+                    </Flex>
                   </>
                 );
               })()}
             </div>
 
             {/* Toggle and Export buttons */}
-            <div className="flex items-center justify-between pt-6">
+            <Flex justify="between" className="pt-6">
               <button
                 onClick={() => setShowEvolutionTable(!showEvolutionTable)}
                 className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
@@ -1175,11 +1178,11 @@ export default function PedagogicalAnalytics() {
                 <Download size={14} strokeWidth={1.5} />
                 Exporter CSV
               </button>
-            </div>
+            </Flex>
 
             {/* Data table */}
             {showEvolutionTable && (
-              <div className="overflow-x-auto mt-4">
+              <Stack gap={0} className="overflow-x-auto mt-4">
                 <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-100">
@@ -1197,49 +1200,47 @@ export default function PedagogicalAnalytics() {
                 <tbody>
                   {evolutionData.map((d) => (
                     <tr key={d.year} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                      <td className="py-3 px-4 font-medium text-gray-900">{d.year}</td>
-                      <td className="py-3 px-4 text-right font-semibold text-gray-900">{d.totalStudents}</td>
+                      <td className="py-3 px-4"><Text variant="value">{d.year}</Text></td>
+                      <td className="py-3 px-4 text-right"><Strong>{d.totalStudents}</Strong></td>
                       <td className="py-3 px-4 text-right">
                         {d.growthRate !== 0 ? (
-                          <span className={`font-medium ${
-                            d.growthRate > 0 ? 'text-emerald-600' : 'text-red-600'
-                          }`}>
+                          <Text variant="value" className={d.growthRate > 0 ? 'text-emerald-600' : 'text-red-600'}>
                             {d.growthRate > 0 ? '+' : ''}{d.growthRate}%
-                          </span>
+                          </Text>
                         ) : (
-                          <span className="text-gray-400">-</span>
+                          <Caption>-</Caption>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right text-emerald-600 font-medium">{d.active}</td>
-                      <td className="py-3 px-4 text-right text-violet-600 font-medium">{d.graduated}</td>
-                      <td className="py-3 px-4 text-right text-red-600 font-medium">{d.dismissed}</td>
-                      <td className="py-3 px-4 text-right text-pink-600 font-medium">{d.female}</td>
-                      <td className="py-3 px-4 text-right text-blue-600 font-medium">{d.male}</td>
-                      <td className="py-3 px-4 text-right text-green-600 font-medium">
+                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-emerald-600">{d.active}</Text></td>
+                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-violet-600">{d.graduated}</Text></td>
+                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-red-600">{d.dismissed}</Text></td>
+                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-pink-600">{d.female}</Text></td>
+                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-blue-600">{d.male}</Text></td>
+                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-green-600">
                         {(d.totalScholarshipAmount / 1000000).toFixed(2)}
-                      </td>
+                      </Text></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Stack>
             )}
-          </div>
+          </Stack>
         ) : (
-          <div className="text-center py-12 text-gray-400">
-            Aucune donnee d'evolution disponible
-          </div>
+          <Center className="py-12">
+            <Caption>Aucune donnee d'evolution disponible</Caption>
+          </Center>
         )}
-        </div>
-      </div>
+        </Stack>
+      </Card>
 
       {/* Students List */}
-      <div className="border border-gray-100 rounded-lg">
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-sm font-medium text-gray-900">
+      <Card bordered>
+        <Flex justify="between" className="px-5 py-4 border-b border-gray-100">
+          <Heading level={4}>
             Liste des Etudiants ({filteredStudentsList.length})
-          </h2>
-          <div className="flex items-center gap-4">
+          </Heading>
+          <Inline gap={4}>
             <button
               onClick={exportStudentsList}
               className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
@@ -1247,20 +1248,20 @@ export default function PedagogicalAnalytics() {
               <Download size={14} strokeWidth={1.5} />
               Exporter CSV
             </button>
-            <div className="text-xs text-gray-500">
+            <Caption>
               Page {currentPage} / {totalPages || 1}
-            </div>
-          </div>
-        </div>
-        <div className="p-5">
+            </Caption>
+          </Inline>
+        </Flex>
+        <Stack gap={4} className="p-5">
 
         {currentStudents.length === 0 ? (
-          <div className="text-center py-12 text-gray-400">
-            Aucun etudiant ne correspond aux filtres selectionnes
-          </div>
+          <Center className="py-12">
+            <Caption>Aucun etudiant ne correspond aux filtres selectionnes</Caption>
+          </Center>
         ) : (
-          <>
-            <div className="overflow-x-auto">
+          <Stack gap={6}>
+            <Stack gap={0} className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-gray-100">
@@ -1278,23 +1279,23 @@ export default function PedagogicalAnalytics() {
                 <tbody>
                   {currentStudents.map((student) => (
                     <tr key={student.matricule} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                      <td className="py-3 px-4 text-sm text-gray-600 font-mono">{student.matricule?.split('@')[0]}</td>
-                      <td className="py-3 px-4 text-sm font-semibold text-gray-900">{student.lastName}</td>
-                      <td className="py-3 px-4 text-sm text-gray-900">{student.firstName}</td>
-                      <td className="py-3 px-4 text-sm">
+                      <td className="py-3 px-4"><Small className="font-mono">{student.matricule?.split('@')[0]}</Small></td>
+                      <td className="py-3 px-4"><Strong>{student.lastName}</Strong></td>
+                      <td className="py-3 px-4"><Text variant="body">{student.firstName}</Text></td>
+                      <td className="py-3 px-4">
                         {student.gender === 'M' ? (
-                          <span className="px-2 py-1 rounded-full text-xs bg-blue-500/10 text-blue-600">M</span>
+                          <Badge className="px-2 py-1 rounded-full bg-blue-500/10 text-blue-600">M</Badge>
                         ) : student.gender === 'F' ? (
-                          <span className="px-2 py-1 rounded-full text-xs bg-pink-500/10 text-pink-600">F</span>
+                          <Badge className="px-2 py-1 rounded-full bg-pink-500/10 text-pink-600">F</Badge>
                         ) : (
-                          <span className="text-gray-400">-</span>
+                          <Caption>-</Caption>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-700">{student.latestProgram}</td>
-                      <td className="py-3 px-4 text-sm text-gray-700">{student.latestSection || '-'}</td>
-                      <td className="py-3 px-4 text-sm text-gray-700">{student.latestAcademicYear}</td>
-                      <td className="py-3 px-4 text-sm">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      <td className="py-3 px-4"><Text variant="body" muted>{student.latestProgram}</Text></td>
+                      <td className="py-3 px-4"><Text variant="body" muted>{student.latestSection || '-'}</Text></td>
+                      <td className="py-3 px-4"><Text variant="body" muted>{student.latestAcademicYear}</Text></td>
+                      <td className="py-3 px-4">
+                        <Badge className={`px-2 py-1 rounded-full font-medium ${
                           student.latestStatus === 'active' ? 'bg-emerald-500/10 text-emerald-600' :
                           student.latestStatus === 'graduated' ? 'bg-violet-500/10 text-violet-600' :
                           student.latestStatus === 'dismissed' ? 'bg-red-500/10 text-red-600' :
@@ -1302,32 +1303,32 @@ export default function PedagogicalAnalytics() {
                           'bg-gray-500/10 text-gray-600'
                         }`}>
                           {student.latestStatus}
-                        </span>
+                        </Badge>
                       </td>
-                      <td className="py-3 px-4 text-sm">
+                      <td className="py-3 px-4">
                         {student.scholarship?.hasScholarship ? (
-                          <div>
-                            <div className="flex items-center gap-1 text-green-600 font-medium">
+                          <Stack gap={0}>
+                            <Inline gap={1} className="text-green-600">
                               <DollarSign size={14} strokeWidth={1.5} />
-                              <span>{(student.scholarship.amount / 1000).toFixed(0)}k</span>
-                            </div>
+                              <Text variant="value" className="text-green-600">{(student.scholarship.amount / 1000).toFixed(0)}k</Text>
+                            </Inline>
                             {student.scholarship.institution && (
-                              <div className="text-xs text-gray-500 mt-0.5">{student.scholarship.institution}</div>
+                              <Small muted className="mt-0.5">{student.scholarship.institution}</Small>
                             )}
-                          </div>
+                          </Stack>
                         ) : (
-                          <span className="text-gray-400">-</span>
+                          <Caption>-</Caption>
                         )}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Stack>
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-100">
+              <Flex justify="between" className="mt-6 pt-6 border-t border-gray-100">
                 <button
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                   disabled={currentPage === 1}
@@ -1336,7 +1337,7 @@ export default function PedagogicalAnalytics() {
                   Precedent
                 </button>
 
-                <div className="flex items-center gap-2">
+                <Inline gap={2}>
                   {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                     let pageNum;
                     if (totalPages <= 5) {
@@ -1363,7 +1364,7 @@ export default function PedagogicalAnalytics() {
                       </button>
                     );
                   })}
-                </div>
+                </Inline>
 
                 <button
                   onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
@@ -1372,12 +1373,12 @@ export default function PedagogicalAnalytics() {
                 >
                   Suivant
                 </button>
-              </div>
+              </Flex>
             )}
-          </>
+          </Stack>
         )}
-        </div>
-      </div>
-    </div>
+        </Stack>
+      </Card>
+    </Stack>
   );
 }
