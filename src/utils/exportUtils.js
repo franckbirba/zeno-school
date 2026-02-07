@@ -1,20 +1,63 @@
 import { jsPDF } from 'jspdf';
 import * as XLSX from 'xlsx';
 
-// Export students to Excel
+// Export students to Excel (enriched with all fields)
 export const exportStudentsToExcel = (students) => {
   const data = students.map(s => ({
-    'Matricule': s.matricule,
-    'Prénom': s.firstName,
-    'Nom': s.lastName,
-    'Email': s.email,
-    'Téléphone': s.phone,
-    'Promotion': s.promoName,
-    'GPA': s.gpa,
-    'Crédits': `${s.credits}/${s.totalCredits}`,
-    'Présence': `${s.attendanceRate}%`,
-    'Statut': s.status,
-    'Scolarité': s.tuitionStatus,
+    'Matricule': s.matricule || '',
+    'Prénom': s.firstName || '',
+    'Nom': s.lastName || '',
+    "Prénom d'usage": s.preferredName || '',
+    'Email': s.email || '',
+    'Téléphone': s.phone || '',
+    'Genre': s.gender || '',
+    'Date de naissance': s.birthDate ? new Date(s.birthDate).toLocaleDateString('fr-FR') : '',
+    'Lieu de naissance': s.birthPlace || '',
+    'Nationalité': s.nationality || '',
+    'Adresse': s.address || '',
+    'Ville': s.city || '',
+    'Pays': s.country || '',
+    'Promotion': s.promoName || '',
+    'Section': s.section || '',
+    'Statut': s.status || '',
+    'GPA': s.gpa ?? '',
+    'Crédits': s.credits != null ? `${s.credits}/${s.totalCredits || 180}` : '',
+    'Présence': s.attendanceRate != null ? `${s.attendanceRate}%` : '',
+    'Scolarité': s.tuitionStatus || '',
+    // Bac
+    'Type de Bac': s.bac?.type || '',
+    'Série Bac': s.bac?.series || '',
+    'Spécialité Bac': s.bac?.specialty || '',
+    'Numéro de table': s.bac?.number || '',
+    'Année du Bac': s.bac?.year || '',
+    'Nationalité du Bac': s.bac?.nationality || '',
+    'Lycée': s.bac?.highSchool?.name || '',
+    'Ville du lycée': s.bac?.highSchool?.city || '',
+    'Pays du lycée': s.bac?.highSchool?.country || '',
+    // Higher Education
+    'Études supérieures': s.higherEducation?.hasStudies ? 'Oui' : (s.higherEducation?.hasStudies === false ? 'Non' : ''),
+    'Formation': s.higherEducation?.program || '',
+    'Diplôme': s.higherEducation?.diploma || '',
+    'Université': s.higherEducation?.university?.name || '',
+    'Ville université': s.higherEducation?.university?.city || '',
+    'Pays université': s.higherEducation?.university?.country || '',
+    // Health & Preferences
+    'Allergies': s.allergies || '',
+    'Préférence sportive': s.sportsPreference || '',
+    // Financial Guardian
+    'Réf. financier (nom)': s.financialGuardian?.name || [s.financialGuardian?.lastName, s.financialGuardian?.firstName].filter(Boolean).join(' ') || '',
+    'Réf. financier (relation)': s.financialGuardian?.relation || '',
+    'Réf. financier (emploi)': s.financialGuardian?.job || '',
+    'Réf. financier (tél)': s.financialGuardian?.phone || '',
+    'Réf. financier (email)': s.financialGuardian?.email || '',
+    // Legal Guardian
+    'Réf. pédagogique (nom)': s.legalGuardian?.name || [s.legalGuardian?.lastName, s.legalGuardian?.firstName].filter(Boolean).join(' ') || '',
+    'Réf. pédagogique (relation)': s.legalGuardian?.relation || '',
+    'Réf. pédagogique (emploi)': s.legalGuardian?.job || '',
+    'Réf. pédagogique (tél)': s.legalGuardian?.phone || '',
+    'Réf. pédagogique (email)': s.legalGuardian?.email || '',
+    // Fillout
+    'Fillout ID': s.fillout?.submissionId || '',
   }));
 
   const ws = XLSX.utils.json_to_sheet(data);

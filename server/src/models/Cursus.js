@@ -51,6 +51,14 @@ const cursusSchema = new mongoose.Schema({
     type: String, // e.g., 'ics', 'json', 'manual'
   },
   importedAt: Date,
+
+  // Enrollment pipeline configuration (JSON)
+  // Defines per-cursus enrollment steps, requirements, payment, and auth rules
+  // null = use default config from server/src/config/defaultEnrollmentConfig.js
+  enrollmentConfig: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null,
+  },
 }, {
   timestamps: true
 });

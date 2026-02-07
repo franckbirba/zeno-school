@@ -207,6 +207,17 @@ BACKEND,Services,emailService,Implemented,server/src/utils/emailService.js,Email
 BACKEND,Services,templateUtils,Implemented,server/src/utils/templateUtils.js,Template variable replacement,
 BACKEND,Services,questionImporter,Implemented,server/src/services/questionImporter.js,Import quiz questions,
 ,,,,,,
+,,,AUTHORIZATION (PERMIFY),,,
+BACKEND,Authorization,permifyClient,Implemented,server/src/services/permifyClient.js,Permify gRPC client connection,Connects to port 3478
+BACKEND,Authorization,permifyRoleService,Implemented,server/src/services/permifyRoleService.js,Role permission management via Permify,Full CRUD for role permissions
+BACKEND,Authorization,permifySync,Implemented,server/src/services/permifySync.js,User/entity sync to Permify,Sync users promotions students
+BACKEND,Authorization,permissionsBridge,Implemented,server/src/services/permissionsBridge.js,Permission check utilities,Bridge for legacy compatibility
+BACKEND,Authorization,permify middleware,Implemented,server/src/middleware/permify.js,Permission check middleware,checkPermission hasPermission createRelation
+BACKEND,Authorization,schema,Implemented,server/src/abilities/schema.js,Permify authorization schema (DSL),ReBAC entities and relations
+BACKEND,Authorization,initPermify,Implemented,server/src/abilities/initPermify.js,Schema initialization,Tenant and schema setup
+BACKEND,Authorization,migrateToPermify,Implemented,server/scripts/migrateToPermify.js,Migration script,Migrate existing data to Permify
+BACKEND,Models,RolePermission,Deprecated,server/src/models/RolePermission.js,Role permissions (MongoDB legacy),Replaced by Permify
+,,,,,,
 ,,,BACKEND - SCRIPTS,,,
 BACKEND,Scripts,seed,Implemented,server/src/scripts/seed.js,Initialize test data,
 BACKEND,Scripts,clearCandidates,Implemented,server/src/scripts/clearCandidates.js,Remove candidate records,
@@ -253,6 +264,8 @@ API,Routes,rooms,Implemented,server/src/routes/rooms.js,/api/rooms - Room manage
 API,Routes,inventory,Implemented,server/src/routes/inventory.js,/api/inventory - Inventory management,Full CRUD
 API,Routes,class-councils,Implemented,server/src/routes/class-councils.js,/api/class-councils - Conseil de classe,Full workflow
 API,Routes,disciplinary-councils,Implemented,server/src/routes/disciplinary-councils.js,/api/disciplinary-councils - Conseil discipline,Full workflow
+API,Routes,permissions,Implemented,server/src/routes/permissions.js,/api/permissions - Role permissions,Full Permify backend
+API,Routes,permify,Implemented,server/src/routes/permify.js,/api/permify - Permify admin routes,Health schema relations check
 API,Routes,planning,Not Started,server/src/routes/planning.js (TO CREATE),/api/planning - Academic Planning API,Need dedicated API
 API,Routes,projects,Not Started,server/src/routes/projects.js (TO CREATE),/api/projects - Project management,Need dedicated API
 API,Routes,goodies,Not Started,server/src/routes/goodies.js (TO CREATE),/api/goodies - Goodies management,Need dedicated API
@@ -270,12 +283,14 @@ THIRD-PARTY,Integration,Google OAuth,Implemented,server/src/config/google.js,Goo
 THIRD-PARTY,Integration,Microsoft OAuth,Implemented,server/src/config/microsoft.js,Microsoft authentication,
 THIRD-PARTY,Integration,Resend,Implemented,API,Transactional email service,
 THIRD-PARTY,Integration,MinIO,Implemented,server/src/config/minio.js,S3-compatible storage,
+THIRD-PARTY,Integration,Permify,Implemented,server/src/services/permifyClient.js,Centralized authorization (ReBAC),Google Zanzibar-inspired
 ,,,,,,
 ,,,INFRASTRUCTURE,,,
 INFRASTRUCTURE,Docker,Traefik,Implemented,docker-compose.yml,Reverse proxy and load balancer,Ports 80/443/8082
 INFRASTRUCTURE,Docker,MongoDB,Implemented,docker-compose.yml,Primary application database,Port 27018
 INFRASTRUCTURE,Docker,PostgreSQL,Implemented,docker-compose.yml,DocuSeal database,Port 5433
 INFRASTRUCTURE,Docker,Redis,Implemented,docker-compose.yml,Session and data caching,Port 6379
+INFRASTRUCTURE,Docker,Permify,Implemented,docker-compose.yml,Authorization service (ReBAC),Ports 3476 (REST) / 3478 (gRPC)
 INFRASTRUCTURE,Docker,MinIO,Implemented,docker-compose.yml,S3-compatible object storage,Ports 9000/9001
 INFRASTRUCTURE,Docker,DocuSeal,Implemented,docker-compose.yml,Electronic signature service,Port 3000
 INFRASTRUCTURE,Docker,DocuSeal Initializer,Implemented,docker-compose.yml,DocuSeal configuration script,
@@ -312,11 +327,13 @@ PROTOTYPE,Reference,epitech-team-dashboards.jsx,Reference,root directory,Role-sp
 PROTOTYPE,Reference,epitech-team-management.jsx,Reference,root directory,Team management interface,
 ,,,,,,
 ,,,SUMMARY STATISTICS,,,
-SUMMARY,Status Count,Implemented,~85,various,Features fully working with API,Major progress on councils and TIG
+SUMMARY,Status Count,Implemented,~95,various,Features fully working with API,+10 Permify authorization system
 SUMMARY,Status Count,Partial,~12,various,Features with incomplete integration,
 SUMMARY,Status Count,Frontend Only,~5,various,UI exists but no backend API,Planning and RetroPlanning
 SUMMARY,Status Count,Not Started,~25,various,Features to be developed,Parent Portal + Goodies + Projects API
+SUMMARY,Status Count,Deprecated,1,various,Features replaced by newer system,RolePermission (replaced by Permify)
 SUMMARY,Priority,HIGH - Parent Portal,10 features,src/pages/ParentPortal.jsx,Backend ready - need UI,
 SUMMARY,Priority,HIGH - Planning API,3 features,server/src/routes/planning.js,Backend for existing UI,
 SUMMARY,Priority,MEDIUM - Goodies,9 features,src/pages/Goodies.jsx,New module,
 SUMMARY,Priority,LOW - Projects API,3 features,server/src/routes/projects.js,Backend for existing UI,
+SUMMARY,New Feature,Permify Authorization,10 components,server/src/abilities + services,Full ReBAC authorization,Google Zanzibar-inspired

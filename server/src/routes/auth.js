@@ -161,11 +161,12 @@ router.get('/microsoft/callback', async (req, res) => {
     const email = msUser.mail || msUser.userPrincipalName;
     const defaultAdminEmail = process.env.DEFAULT_ADMIN_EMAIL;
 
-    // Check if user exists in User collection (staff/admin)
+    // Check if user exists in User collection (staff/admin/student)
     let user = await User.findOne({
       $or: [
         { email: email },
-        { microsoftId: msUser.id }
+        { microsoftId: msUser.id },
+        { 'authProviders.provider': 'microsoft', 'authProviders.providerId': msUser.id },
       ]
     });
 
@@ -295,8 +296,48 @@ router.get('/google/callback', async (req, res) => {
     const googleUser = await getGoogleUserInfo(accessToken);
 
     const email = googleUser.email;
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
 
-    // Check if candidate already exists (by email or Google ID)
+    // 1. Check if this Google account belongs to an enrolled student (User collection)
+    let user = await User.findOne({
+      $or: [
+        { googleId: googleUser.id },
+        { 'authProviders.provider': 'google', 'authProviders.providerId': googleUser.id },
+      ]
+    });
+
+    // Also try by email in User collection (student may have been created during enrollment)
+    if (!user) {
+      user = await User.findOne({ email, role: 'student' });
+    }
+
+    if (user) {
+      // Check if Google auth is enabled for this user
+      const googleProvider = user.authProviders?.find(p => p.provider === 'google');
+      if (googleProvider && !googleProvider.enabled) {
+        console.log(`❌ Google auth disabled for user ${email} (Microsoft linked)`);
+        return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent('Votre accès Google a été désactivé. Veuillez utiliser votre compte Microsoft.')}`);
+      }
+
+      // Update login tracking
+      user.lastLogin = new Date();
+      user.loginCount = (user.loginCount || 0) + 1;
+      if (!user.googleId) user.googleId = googleUser.id;
+      await user.save();
+
+      const token = generateToken({
+        _id: user._id,
+        email: user.email,
+        role: user.role,
+        type: 'user',
+      });
+
+      const userData = user.toObject();
+      delete userData.password;
+      return res.redirect(`${frontendUrl}/auth/callback?token=${token}&user=${encodeURIComponent(JSON.stringify(userData))}`);
+    }
+
+    // 2. Check candidate collection (pre-enrollment flow)
     let candidate = await Candidate.findOne({
       $or: [
         { email: email },
@@ -313,7 +354,7 @@ router.get('/google/callback', async (req, res) => {
         googleId: googleUser.id,
         authMethod: 'google',
         status: 'active',
-        stage: 'lead', // Start as lead, will progress to candidate when they apply
+        stage: 'lead',
       });
       await candidate.save();
 
@@ -342,8 +383,6 @@ router.get('/google/callback', async (req, res) => {
     const candidateData = candidate.toObject();
     delete candidateData.password;
 
-    // Redirect to frontend with token
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
     res.redirect(`${frontendUrl}/auth/callback?token=${token}&user=${encodeURIComponent(JSON.stringify(candidateData))}`);
   } catch (error) {
     console.error('Google OAuth callback error:', error);

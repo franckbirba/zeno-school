@@ -19,6 +19,7 @@ import {
   StudentPortal,
   ParentPortal,
   Admissions,
+  Enrollments,
   Promotions,
   Events,
   Settings,
@@ -73,6 +74,7 @@ const MODULE_LABELS = {
   'team-dashboard': 'Dashboard Équipe',
   'template-editor': 'Templates de Rétro Planning',
   admissions: 'Admissions',
+  enrollments: 'Inscriptions',
   'interview-slots': 'Créneaux d\'entretien',
   templates: 'Templates Messages',
   crm: 'Contacts',
@@ -191,6 +193,8 @@ function MainApp() {
         return <Finance />;
       case 'admissions':
         return <Admissions />;
+      case 'enrollments':
+        return <Enrollments />;
       case 'interview-slots':
         return <InterviewSlots />;
       case 'templates':
@@ -261,11 +265,11 @@ function MainApp() {
         return (
           <div className="flex items-center justify-center h-96">
             <div className="text-center">
-              <div className="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-lg flex items-center justify-center">
-                <span className="text-xl">🚧</span>
+              <div className="w-12 h-12 mx-auto mb-4 bg-gray-100 rounded-xl flex items-center justify-center">
+                <span className="text-2xl text-gray-400">?</span>
               </div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-1">Module en développement</h2>
-              <p className="text-sm text-gray-500">Cette section sera bientôt disponible.</p>
+              <h2 className="heading-3 mb-2">Module en développement</h2>
+              <p className="text-gray-500">Cette section sera bientôt disponible.</p>
             </div>
           </div>
         );
@@ -273,7 +277,7 @@ function MainApp() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       <Sidebar
         isOpen={sidebarOpen}
         activeModule={activeModule}
@@ -281,13 +285,13 @@ function MainApp() {
         expandedSections={expandedSections}
         toggleSection={toggleSection}
       />
-      <div className={`transition-all duration-200 ${sidebarOpen ? 'ml-60' : 'ml-16'}`}>
+      <div className={`transition-all duration-200 ${sidebarOpen ? 'ml-64' : 'ml-20'}`}>
         <Header
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
           activeModuleLabel={MODULE_LABELS[activeModule] || activeModule}
         />
-        <main className="p-4">
+        <main className="p-6">
           {renderContent()}
         </main>
       </div>

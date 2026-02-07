@@ -82,6 +82,60 @@ router.put('/:id', async (req, res) => {
   }
 });
 
+// GET enrollment config for a cursus
+router.get('/:id/enrollment-config', async (req, res) => {
+  try {
+    const cursus = await Cursus.findById(req.params.id);
+    if (!cursus) {
+      return res.status(404).json({ error: 'Cursus not found' });
+    }
+
+    const { DEFAULT_ENROLLMENT_CONFIG } = await import('../config/defaultEnrollmentConfig.js');
+    const config = cursus.enrollmentConfig || DEFAULT_ENROLLMENT_CONFIG;
+
+    res.json({
+      data: {
+        cursusId: cursus._id,
+        cursusName: cursus.name,
+        isCustom: !!cursus.enrollmentConfig,
+        config,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// PUT update enrollment config for a cursus
+router.put('/:id/enrollment-config', async (req, res) => {
+  try {
+    const { config } = req.body;
+    if (!config) {
+      return res.status(400).json({ error: 'config is required' });
+    }
+
+    const cursus = await Cursus.findById(req.params.id);
+    if (!cursus) {
+      return res.status(404).json({ error: 'Cursus not found' });
+    }
+
+    cursus.enrollmentConfig = config;
+    await cursus.save();
+
+    res.json({
+      data: {
+        cursusId: cursus._id,
+        cursusName: cursus.name,
+        isCustom: true,
+        config: cursus.enrollmentConfig,
+      },
+      message: 'Enrollment config updated',
+    });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // DELETE cursus
 router.delete('/:id', async (req, res) => {
   try {

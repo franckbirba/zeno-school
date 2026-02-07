@@ -44,6 +44,8 @@ import contractRoutes from './routes/contracts.js';
 import docusealWebhookRoutes from './routes/docuseal-webhooks.js';
 import permissionRoutes from './routes/permissions.js';
 import permifyRoutes from './routes/permify.js';
+import enrollmentRoutes from './routes/enrollments.js';
+import parentRoutes from './routes/parents.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -154,6 +156,8 @@ app.use('/api/contracts', contractRoutes);
 app.use('/api/webhooks/docuseal', docusealWebhookRoutes);
 app.use('/api/permissions', permissionRoutes);
 app.use('/api/permify', permifyRoutes);
+app.use('/api/enrollments', enrollmentRoutes);
+app.use('/api/parents', parentRoutes);
 
 // 404 handler
 app.use((req, res) => {

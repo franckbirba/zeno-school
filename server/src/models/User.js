@@ -10,20 +10,37 @@ const userSchema = new mongoose.Schema({
   password: {
     type: String,
     required: function() {
-      return this.authMethod !== 'microsoft';
+      return this.authMethod !== 'microsoft' && this.authMethod !== 'google';
     },
   },
   // Authentication
   authMethod: {
     type: String,
-    enum: ['password', 'microsoft'],
+    enum: ['password', 'microsoft', 'google'],
     default: 'password',
   },
   microsoftId: {
     type: String,
-    sparse: true, // Allow multiple null values
-    unique: true, // But unique when not null
+    sparse: true,
+    unique: true,
   },
+  googleId: {
+    type: String,
+    sparse: true,
+    unique: true,
+  },
+
+  // Multi-provider auth (source of truth for new accounts)
+  // Supports Google→Microsoft transition: student starts with Google (from candidacy),
+  // admin links Microsoft later, Google gets disabled for Epitech programs
+  authProviders: [{
+    provider: { type: String, enum: ['google', 'microsoft'] },
+    providerId: String,
+    email: String,
+    enabled: { type: Boolean, default: true },
+    linkedAt: Date,
+    linkedBy: String,
+  }],
   firstName: {
     type: String,
     required: true,

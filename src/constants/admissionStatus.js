@@ -15,23 +15,61 @@ export const ADMISSION_STATUS = {
 };
 
 /**
- * Progression logique du pipeline (ordre des étapes)
+ * Progression logique du pipeline d'admission
+ * L'admission s'arrête à ADMITTED. L'inscription (enrollment) prend le relais après.
  */
 export const STATUS_PROGRESSION = [
   ADMISSION_STATUS.LEAD,
   ADMISSION_STATUS.PREREGISTERED,
   ADMISSION_STATUS.INTERVIEW,
   ADMISSION_STATUS.ADMITTED,
-  ADMISSION_STATUS.ENROLLED,
 ];
 
 /**
- * Statuts finaux (terminaux)
+ * Statuts finaux (terminaux) pour l'admission
+ * ADMITTED est terminal pour l'admission (l'inscription commence ensuite)
  */
 export const TERMINAL_STATUSES = [
-  ADMISSION_STATUS.ENROLLED,
+  ADMISSION_STATUS.ADMITTED,
   ADMISSION_STATUS.REJECTED,
 ];
+
+/**
+ * Enrollment pipeline statuses (separate from admission)
+ */
+export const ENROLLMENT_STATUS = {
+  PENDING: 'pending',
+  IN_PROGRESS: 'in_progress',
+  COMPLETED: 'completed',
+  ABANDONED: 'abandoned',
+  CANCELLED: 'cancelled',
+};
+
+/**
+ * Enrollment step order
+ */
+export const ENROLLMENT_STEP_ORDER = [
+  'personal_info',
+  'documents',
+  'legal_guardian',
+  'financial_guardian',
+  'first_payment',
+  'contract',
+  'final_validation',
+];
+
+/**
+ * Enrollment step labels
+ */
+export const ENROLLMENT_STEP_LABELS = {
+  personal_info: 'Informations personnelles',
+  documents: 'Documents',
+  legal_guardian: 'Responsable légal',
+  financial_guardian: 'Responsable financier',
+  first_payment: 'Premier versement',
+  contract: 'Contrat',
+  final_validation: 'Validation finale',
+};
 
 /**
  * Statuts actifs (candidatures en cours)
