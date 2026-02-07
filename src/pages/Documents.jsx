@@ -88,9 +88,9 @@ export default function Documents() {
           <button
             onClick={handleSyncTemplates}
             disabled={syncing}
-            className="btn-secondary flex items-center gap-2 disabled:opacity-50"
+            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 disabled:opacity-50"
           >
-            <RefreshCw size={18} strokeWidth={1.75} />
+            <RefreshCw size={14} strokeWidth={1.5} />
             Sync DocuSeal
           </button>
         </div>
@@ -270,7 +270,7 @@ function TabButton({ active, onClick, icon: Icon, label }) {
           : 'text-gray-500 hover:text-gray-700'
       }`}
     >
-      <Icon size={18} strokeWidth={1.75} />
+      <Icon size={14} strokeWidth={1.5} />
       <span>{label}</span>
     </button>
   );
@@ -282,7 +282,7 @@ function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, 
       {/* Search & Filter */}
       <div className="flex gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
+          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
           <input
             type="text"
             placeholder="Rechercher un template..."
@@ -308,7 +308,7 @@ function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, 
       {/* Templates Grid */}
       {templates.length === 0 ? (
         <div className="text-center py-16">
-          <FileSignature size={48} strokeWidth={1.75} className="mx-auto text-gray-300 mb-4" />
+          <FileSignature size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-4" />
           <p className="text-gray-500 mb-2">Aucun template disponible</p>
           <p className="text-sm text-gray-400">Synchronisez depuis DocuSeal pour commencer</p>
         </div>
@@ -331,11 +331,11 @@ function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, 
 
 function TemplateCard({ template, onClick, onEdit, onSend }) {
   return (
-    <div className="bg-white rounded-2xl p-5 hover:bg-gray-100/50 transition-all group">
+    <div className="py-4 border-b border-gray-100 hover:bg-gray-50/50 transition-all group">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-start gap-3 flex-1 min-w-0 cursor-pointer" onClick={onClick}>
           <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
-            <FileSignature size={18} strokeWidth={1.75} className="text-primary-600" />
+            <FileSignature size={14} strokeWidth={1.5} className="text-primary-600" />
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-medium text-gray-900 truncate group-hover:text-primary-600 transition-colors">
@@ -352,22 +352,22 @@ function TemplateCard({ template, onClick, onEdit, onSend }) {
               e.stopPropagation();
               onSend();
             }}
-            className="p-2 text-gray-400 hover:text-green-600 hover:bg-green-500/10 rounded-lg transition-colors"
+            className="text-sm text-primary-600 hover:text-primary-700 transition-colors px-2 py-1"
             title="Envoyer ce contrat"
           >
-            <Send size={16} strokeWidth={1.75} />
+            <Send size={14} strokeWidth={1.5} />
           </button>
           <button
             onClick={(e) => {
               e.stopPropagation();
               onEdit();
             }}
-            className="p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-500/10 rounded-lg transition-colors"
+            className="text-sm text-primary-600 hover:text-primary-700 transition-colors px-2 py-1"
             title="Modifier le template"
           >
-            <Pencil size={16} strokeWidth={1.75} />
+            <Pencil size={14} strokeWidth={1.5} />
           </button>
-          <ChevronRight size={18} strokeWidth={1.75} className="text-gray-400 group-hover:text-primary-600 transition-colors cursor-pointer" onClick={onClick} />
+          <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400 group-hover:text-primary-600 transition-colors cursor-pointer" onClick={onClick} />
         </div>
       </div>
 
@@ -383,7 +383,7 @@ function TemplateCard({ template, onClick, onEdit, onSend }) {
         </span>
         {template.version && (
           <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded-lg text-xs font-medium flex items-center gap-1">
-            <GitBranch size={12} strokeWidth={1.75} />
+            <GitBranch size={14} strokeWidth={1.5} />
             v{template.version}
           </span>
         )}
@@ -421,7 +421,7 @@ function TemplateCard({ template, onClick, onEdit, onSend }) {
       {template.automation && (
         <div className="pt-3 mt-3 border-t border-gray-100">
           <div className="flex items-center gap-2 text-xs text-violet-600">
-            <Zap size={14} strokeWidth={1.75} />
+            <Zap size={14} strokeWidth={1.5} />
             <span className="font-medium">Process automatise</span>
           </div>
         </div>
@@ -429,7 +429,7 @@ function TemplateCard({ template, onClick, onEdit, onSend }) {
 
       {/* Created Date */}
       <div className="pt-3 mt-3 border-t border-gray-100 flex items-center gap-2 text-xs text-gray-400">
-        <Calendar size={12} strokeWidth={1.75} />
+        <Calendar size={14} strokeWidth={1.5} />
         Cree le {new Date(template.createdAt).toLocaleDateString('fr-FR')}
       </div>
     </div>
@@ -548,7 +548,7 @@ function AutomationTab({ templates }) {
                   process.color === 'green' ? 'bg-green-500/10 text-green-600' :
                   'bg-amber-500/10 text-amber-600'
                 }`}>
-                  <Icon size={20} strokeWidth={1.75} />
+                  <Icon size={14} strokeWidth={1.5} />
                 </div>
                 <div className="flex-1">
                   <h3 className="font-medium text-gray-900 mb-1">{process.name}</h3>
@@ -577,7 +577,7 @@ function AutomationTab({ templates }) {
             <div className="space-y-2">
               {currentProcess.triggers.map((trigger, idx) => (
                 <div key={idx} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                  <CheckCircle size={18} strokeWidth={1.75} className="text-green-600" />
+                  <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
                   <span className="text-sm text-gray-900">{trigger}</span>
                 </div>
               ))}
@@ -598,7 +598,7 @@ function AutomationTab({ templates }) {
                     selectedTemplate ? 'bg-green-500/10' : 'bg-gray-50'
                   }`}>
                     <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <FileText size={18} strokeWidth={1.75} className={selectedTemplate ? 'text-green-600' : 'text-gray-400'} />
+                      <FileText size={14} strokeWidth={1.5} className={selectedTemplate ? 'text-green-600' : 'text-gray-400'} />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-900">{doc}</p>
                         {selectedTemplate ? (
@@ -655,7 +655,7 @@ function AutomationTab({ templates }) {
                     selectedTemplate ? 'bg-green-500/10' : 'bg-gray-50'
                   }`}>
                     <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <FileText size={18} strokeWidth={1.75} className={selectedTemplate ? 'text-green-600' : 'text-gray-400'} />
+                      <FileText size={14} strokeWidth={1.5} className={selectedTemplate ? 'text-green-600' : 'text-gray-400'} />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="text-sm font-medium text-gray-900">{doc}</p>
@@ -698,7 +698,7 @@ function AutomationTab({ templates }) {
                         className="p-1.5 text-red-600 hover:bg-red-500/10 rounded-lg transition-colors"
                         title="Supprimer"
                       >
-                        <Trash2 size={16} strokeWidth={1.75} />
+                        <Trash2 size={14} strokeWidth={1.5} />
                       </button>
                     </div>
                   </div>
@@ -709,7 +709,7 @@ function AutomationTab({ templates }) {
                 onClick={() => setShowAddDocModal(true)}
                 className="w-full p-4 bg-gray-100 rounded-xl text-sm text-gray-600 hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
               >
-                <Plus size={18} strokeWidth={1.75} />
+                <Plus size={14} strokeWidth={1.5} />
                 Ajouter un document
               </button>
             </div>
@@ -783,15 +783,15 @@ function AddDocumentModal({ onAdd, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl max-w-md w-full">
-        <div className="px-6 py-4 flex items-center justify-between">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-md w-full">
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <h2 className="heading-3">Ajouter un Document</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+            className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
           >
-            <X size={20} strokeWidth={1.75} />
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -843,22 +843,22 @@ function TemplateSelectionModal({ templates, onSelect, onClose }) {
   );
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[80vh] overflow-hidden flex flex-col">
-        <div className="sticky top-0 bg-white px-6 py-4 flex items-center justify-between z-10">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-3xl w-full max-h-[80vh] overflow-hidden flex flex-col">
+        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between z-10">
           <h2 className="heading-3">Selectionner un Template</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+            className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
           >
-            <X size={20} strokeWidth={1.75} />
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
         {/* Search */}
-        <div className="px-6 py-4">
+        <div className="px-5 py-4">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
             <input
               type="text"
               placeholder="Rechercher un template..."
@@ -870,24 +870,24 @@ function TemplateSelectionModal({ templates, onSelect, onClose }) {
         </div>
 
         {/* Templates List */}
-        <div className="flex-1 overflow-y-auto p-6 pt-0">
+        <div className="flex-1 overflow-y-auto px-5 pb-5">
           {filteredTemplates.length === 0 ? (
             <div className="text-center py-16">
-              <FileSignature size={48} strokeWidth={1.75} className="mx-auto text-gray-300 mb-4" />
+              <FileSignature size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-4" />
               <p className="text-gray-500">Aucun template trouve</p>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="divide-y divide-gray-100">
               {filteredTemplates.map(template => (
                 <button
                   key={template.id}
                   onClick={() => onSelect(template)}
-                  className="w-full text-left p-4 bg-gray-50 rounded-2xl hover:bg-primary-500/10 transition-all"
+                  className="w-full text-left py-4 hover:bg-gray-50/50 transition-all"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-3 flex-1 min-w-0">
                       <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                        <FileSignature size={18} strokeWidth={1.75} className="text-primary-600" />
+                        <FileSignature size={14} strokeWidth={1.5} className="text-primary-600" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium text-gray-900 truncate">{template.name}</h3>
@@ -897,7 +897,7 @@ function TemplateSelectionModal({ templates, onSelect, onClose }) {
                           </p>
                           {template.version && (
                             <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-lg text-xs flex items-center gap-1">
-                              <GitBranch size={10} strokeWidth={1.75} />
+                              <GitBranch size={14} strokeWidth={1.5} />
                               v{template.version}
                             </span>
                           )}
@@ -938,7 +938,7 @@ function TemplateSelectionModal({ templates, onSelect, onClose }) {
                         )}
                       </div>
                     </div>
-                    <ChevronRight size={18} strokeWidth={1.75} className="text-gray-400 flex-shrink-0" />
+                    <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400 flex-shrink-0" />
                   </div>
                 </button>
               ))}
@@ -946,10 +946,10 @@ function TemplateSelectionModal({ templates, onSelect, onClose }) {
           )}
         </div>
 
-        <div className="px-6 py-4 bg-gray-50">
+        <div className="px-5 py-4 border-t border-gray-100">
           <button
             onClick={onClose}
-            className="btn-secondary w-full"
+            className="text-sm text-primary-600 hover:text-primary-700 w-full text-center"
           >
             Annuler
           </button>
@@ -964,16 +964,16 @@ function HistoryTab({ documents }) {
     <div className="space-y-4">
       {documents.length === 0 ? (
         <div className="text-center py-16">
-          <History size={48} strokeWidth={1.75} className="mx-auto text-gray-300 mb-4" />
+          <History size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-4" />
           <p className="text-gray-500">Aucun document envoye</p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-gray-100">
           {documents.slice(0, 20).map(doc => (
-            <div key={doc.id} className="flex items-center justify-between p-4 bg-white rounded-2xl hover:bg-gray-100/50 transition-colors">
+            <div key={doc.id} className="flex items-center justify-between py-4 hover:bg-gray-50/50 transition-colors">
               <div className="flex items-center gap-4">
                 <div className="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center">
-                  <FileText size={18} strokeWidth={1.75} className="text-blue-600" />
+                  <FileText size={14} strokeWidth={1.5} className="text-blue-600" />
                 </div>
                 <div>
                   <p className="font-medium text-gray-900">{doc.templateName}</p>
@@ -1019,15 +1019,15 @@ function TemplateConfigModal({ template, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white px-6 py-4 flex items-center justify-between z-10">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between z-10">
           <h2 className="heading-3">Configuration du Template</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+            className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
           >
-            <X size={20} strokeWidth={1.75} />
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -1162,24 +1162,24 @@ function ContactSelectModal({ isOpen, templateName, onClose, onSelect, onSkip })
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full max-h-[80vh] overflow-hidden">
         {/* Header */}
-        <div className="bg-primary-500 text-white p-6">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <Users size={24} strokeWidth={1.75} />
+              <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
+                <Users size={14} strokeWidth={1.5} className="text-primary-600" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold">Selectionner un contact</h2>
-                <p className="text-white/80 text-sm">
+                <h2 className="font-semibold text-gray-900">Selectionner un contact</h2>
+                <p className="text-gray-500 text-sm">
                   Pour pre-remplir les champs du contrat "{templateName}"
                 </p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-xl">
-              <X size={20} strokeWidth={1.75} />
+            <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -1187,7 +1187,7 @@ function ContactSelectModal({ isOpen, templateName, onClose, onSelect, onSkip })
         {/* Search */}
         <div className="p-4">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
             <input
               type="text"
               placeholder="Rechercher par nom ou email..."
@@ -1199,7 +1199,7 @@ function ContactSelectModal({ isOpen, templateName, onClose, onSelect, onSkip })
         </div>
 
         {/* Contacts List */}
-        <div className="p-4 pt-0 overflow-y-auto max-h-[40vh]">
+        <div className="px-4 pb-4 overflow-y-auto max-h-[40vh]">
           {loading ? (
             <div className="flex items-center justify-center py-8">
               <LoadingSpinner size="md" />
@@ -1209,12 +1209,12 @@ function ContactSelectModal({ isOpen, templateName, onClose, onSelect, onSkip })
               {searchQuery ? 'Aucun contact trouve' : 'Aucun contact disponible'}
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="divide-y divide-gray-100">
               {filteredContacts.slice(0, 20).map((contact) => (
                 <button
                   key={contact._id}
                   onClick={() => onSelect(contact)}
-                  className="w-full p-4 bg-gray-50 rounded-2xl hover:bg-primary-500/10 transition-all text-left group flex items-center gap-3"
+                  className="w-full py-4 hover:bg-gray-50/50 transition-all text-left group flex items-center gap-3"
                 >
                   <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center text-primary-600 font-semibold">
                     {(contact.firstName?.[0] || '?').toUpperCase()}
@@ -1230,7 +1230,7 @@ function ContactSelectModal({ isOpen, templateName, onClose, onSelect, onSkip })
                       {contact.stage}
                     </span>
                   )}
-                  <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-primary-600" strokeWidth={1.75} />
+                  <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400 group-hover:text-primary-600" />
                 </button>
               ))}
               {filteredContacts.length > 20 && (
@@ -1243,16 +1243,16 @@ function ContactSelectModal({ isOpen, templateName, onClose, onSelect, onSkip })
         </div>
 
         {/* Footer */}
-        <div className="p-4 bg-gray-50 flex gap-3">
+        <div className="px-5 py-4 border-t border-gray-100 flex gap-3">
           <button
             onClick={onSkip}
-            className="flex-1 px-4 py-2 text-gray-700 hover:bg-gray-200 rounded-xl transition-colors"
+            className="flex-1 text-sm text-primary-600 hover:text-primary-700 transition-colors"
           >
             Continuer sans pre-remplissage
           </button>
           <button
             onClick={onClose}
-            className="btn-secondary"
+            className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
           >
             Annuler
           </button>

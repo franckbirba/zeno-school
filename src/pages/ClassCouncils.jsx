@@ -111,12 +111,12 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-6 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-gray-900">Planifier un Conseil de Classe</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-            <X size={20} className="text-gray-500" />
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
+      <div className="bg-white border border-gray-100 rounded-lg p-6 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 -mx-6 -mt-6 mb-6">
+          <h3 className="text-lg font-semibold text-gray-900">Planifier un Conseil de Classe</h3>
+          <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -124,7 +124,7 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
           {/* Section Contexte academique */}
           <div className="space-y-4">
             <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              <Users size={16} className="text-primary-500" />
+              <Users size={14} strokeWidth={1.5} className="text-primary-500" />
               Contexte academique
             </h4>
 
@@ -174,7 +174,7 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
           {/* Section Date et horaires */}
           <div className="space-y-4">
             <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              <Calendar size={16} className="text-primary-500" />
+              <Calendar size={14} strokeWidth={1.5} className="text-primary-500" />
               Date et horaires
             </h4>
 
@@ -213,7 +213,7 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
           {/* Section Salle - avec selection intelligente */}
           <div className="space-y-4">
             <h4 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-              <Building2 size={16} className="text-primary-500" />
+              <Building2 size={14} strokeWidth={1.5} className="text-primary-500" />
               Salle
               {selectedRoom && (
                 <span className="text-xs font-normal text-gray-500 ml-2">
@@ -223,7 +223,7 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
             </h4>
 
             {formData.scheduledDate && formData.startTime && formData.endTime ? (
-              <div className="rounded-2xl p-4 bg-gray-50">
+              <div className="rounded-lg p-4 bg-gray-50">
                 <RoomBookingSelector
                   date={formData.scheduledDate}
                   startTime={formData.startTime}
@@ -237,8 +237,8 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
                 />
               </div>
             ) : (
-              <div className="rounded-2xl p-6 bg-gray-50 text-center">
-                <Building2 size={32} className="mx-auto mb-2 text-gray-300" />
+              <div className="rounded-lg p-6 bg-gray-50 text-center">
+                <Building2 size={14} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
                 <p className="text-sm text-gray-500">
                   Selectionnez une date et des horaires pour rechercher les salles disponibles
                 </p>
@@ -360,63 +360,61 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
   const decidedCases = council.studentCases?.filter(c => c.status === 'decided') || [];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl max-w-5xl w-full mx-4 max-h-[95vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-5xl w-full mx-4 max-h-[95vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-6 bg-gray-50">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary-500/10 rounded-2xl">
-                <Users size={28} className="text-primary-600" />
-              </div>
+            <div className="flex items-center gap-3">
+              <Users size={14} strokeWidth={1.5} className="text-primary-600" />
               <div>
-                <h3 className="text-xl font-bold text-gray-900">Conseil de Classe</h3>
-                <p className="text-gray-500">{council.sessionCode} - {council.promotionName}</p>
+                <h3 className="text-lg font-semibold text-gray-900">Conseil de Classe</h3>
+                <p className="text-sm text-gray-500">{council.sessionCode} - {council.promotionName}</p>
               </div>
-              <span className={`px-3 py-1.5 rounded-xl text-sm font-medium ${status.color}`}>
+              <span className={`px-2.5 py-1 rounded text-xs font-medium ${status.color}`}>
                 {status.label}
               </span>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-200 rounded-xl transition-colors">
-              <X size={20} className="text-gray-500" />
+            <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
 
           {/* Info Bar */}
-          <div className="flex items-center gap-6 mt-4 text-sm text-gray-600">
+          <div className="flex items-center gap-6 mt-3 text-sm text-gray-600">
             <span className="flex items-center gap-1.5">
-              <Calendar size={16} />
+              <Calendar size={14} strokeWidth={1.5} />
               {new Date(council.scheduledDate).toLocaleDateString('fr-FR')}
             </span>
             {council.startTime && (
               <span className="flex items-center gap-1.5">
-                <Clock size={16} />
+                <Clock size={14} strokeWidth={1.5} />
                 {council.startTime} - {council.endTime}
               </span>
             )}
             {council.location && (
               <span className="flex items-center gap-1.5">
-                <MapPin size={16} />
+                <MapPin size={14} strokeWidth={1.5} />
                 {council.location}
               </span>
             )}
             <span className="flex items-center gap-1.5">
-              <User size={16} />
+              <User size={14} strokeWidth={1.5} />
               {council.studentCases?.length || 0} etudiants
             </span>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex px-6 bg-gray-50">
+        <div className="flex px-5 border-b border-gray-100">
           {['students', 'minutes'].map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-4 py-3 font-medium transition-colors rounded-t-xl ${
+              className={`px-4 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 activeTab === tab
-                  ? 'bg-white text-primary-600'
-                  : 'text-gray-500 hover:text-gray-700'
+                  ? 'border-primary-600 text-primary-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
               {tab === 'students' ? 'Cas etudiants' : 'Proces-verbal'}
@@ -438,10 +436,10 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                     <button
                       key={index}
                       onClick={() => setSelectedStudent(studentCase)}
-                      className={`w-full text-left p-3 rounded-2xl transition-all ${
+                      className={`w-full text-left py-4 border-b border-gray-100 transition-all ${
                         selectedStudent?.studentId === studentCase.studentId
-                          ? 'bg-primary-500/10 ring-2 ring-primary-500'
-                          : 'bg-gray-50 hover:bg-gray-100'
+                          ? 'bg-primary-500/5'
+                          : 'hover:bg-gray-50'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -449,7 +447,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                           <p className="font-medium text-gray-900">{studentCase.name}</p>
                           <p className="text-xs text-gray-500">{studentCase.matricule}</p>
                         </div>
-                        <ChevronRight size={16} className="text-gray-400" />
+                        <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
                       </div>
                     </button>
                   ))}
@@ -465,14 +463,14 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                   {decidedCases.map((studentCase, index) => {
                     const decisionInfo = DECISION_TYPES.find(d => d.id === studentCase.decision);
                     return (
-                      <div key={index} className="p-3 rounded-2xl bg-gray-50">
+                      <div key={index} className="py-4 border-b border-gray-100">
                         <div className="flex items-center justify-between">
                           <div>
                             <p className="font-medium text-gray-900">{studentCase.name}</p>
                             <p className="text-xs text-gray-500">{studentCase.matricule}</p>
                           </div>
                           {decisionInfo && (
-                            <span className={`px-2.5 py-1 rounded-xl text-xs font-medium ${decisionInfo.color}`}>
+                            <span className={`px-2.5 py-1 rounded text-xs font-medium ${decisionInfo.color}`}>
                               {decisionInfo.label}
                             </span>
                           )}
@@ -486,7 +484,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
               {/* Decision Form */}
               <div>
                 {selectedStudent ? (
-                  <div className="bg-gray-50 rounded-2xl p-4">
+                  <div className="border border-gray-100 rounded-lg p-4">
                     <h4 className="font-semibold text-gray-900 mb-4">
                       Decision pour {selectedStudent.name}
                     </h4>
@@ -502,14 +500,14 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                                 key={decision.id}
                                 type="button"
                                 onClick={() => setDecisionForm({ ...decisionForm, decision: decision.id })}
-                                className={`p-3 rounded-2xl text-left transition-all ${
+                                className={`p-3 rounded-lg text-left transition-all border ${
                                   decisionForm.decision === decision.id
-                                    ? 'bg-primary-500/10 ring-2 ring-primary-500'
-                                    : 'bg-white hover:bg-gray-100'
+                                    ? 'border-primary-500 bg-primary-500/5'
+                                    : 'border-gray-100 hover:bg-gray-50'
                                 }`}
                               >
                                 <div className="flex items-center gap-2">
-                                  <Icon size={16} className={decision.color.split(' ')[1]} />
+                                  <Icon size={14} strokeWidth={1.5} className={decision.color.split(' ')[1]} />
                                   <span className="text-sm font-medium">{decision.label}</span>
                                 </div>
                               </button>
@@ -544,24 +542,24 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                             <button
                               type="button"
                               onClick={addCondition}
-                              className="p-2.5 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors"
+                              className="text-sm text-primary-600 hover:text-primary-700 transition-colors px-3"
                             >
-                              <Plus size={18} />
+                              <Plus size={14} strokeWidth={1.5} />
                             </button>
                           </div>
                           {decisionForm.conditions.length > 0 && (
                             <ul className="space-y-1">
                               {decisionForm.conditions.map((cond, i) => (
-                                <li key={i} className="flex items-center justify-between bg-white rounded-xl p-2 text-sm">
+                                <li key={i} className="flex items-center justify-between py-2 border-b border-gray-100 text-sm">
                                   <span>{cond}</span>
                                   <button
                                     onClick={() => setDecisionForm({
                                       ...decisionForm,
                                       conditions: decisionForm.conditions.filter((_, idx) => idx !== i)
                                     })}
-                                    className="text-gray-400 hover:text-red-500 transition-colors"
+                                    className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
                                   >
-                                    <X size={14} />
+                                    <X size={14} strokeWidth={1.5} />
                                   </button>
                                 </li>
                               ))}
@@ -580,9 +578,9 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                     </div>
                   </div>
                 ) : (
-                  <div className="bg-gray-50 rounded-2xl p-8 text-center">
-                    <Users size={48} className="mx-auto mb-4 text-gray-300" />
-                    <p className="text-gray-500">Selectionnez un etudiant pour enregistrer une decision</p>
+                  <div className="border border-gray-100 rounded-lg p-8 text-center">
+                    <Users size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
+                    <p className="text-sm text-gray-500">Selectionnez un etudiant pour enregistrer une decision</p>
                   </div>
                 )}
               </div>
@@ -627,24 +625,24 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                   <button
                     type="button"
                     onClick={addRecommendation}
-                    className="p-2.5 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors"
+                    className="text-sm text-primary-600 hover:text-primary-700 transition-colors px-3"
                   >
-                    <Plus size={18} />
+                    <Plus size={14} strokeWidth={1.5} />
                   </button>
                 </div>
                 {minutesForm.recommendations.length > 0 && (
                   <ul className="space-y-1">
                     {minutesForm.recommendations.map((rec, i) => (
-                      <li key={i} className="flex items-center justify-between bg-gray-50 rounded-xl p-2 text-sm">
+                      <li key={i} className="flex items-center justify-between py-2 border-b border-gray-100 text-sm">
                         <span>{rec}</span>
                         <button
                           onClick={() => setMinutesForm({
                             ...minutesForm,
                             recommendations: minutesForm.recommendations.filter((_, idx) => idx !== i)
                           })}
-                          className="text-gray-400 hover:text-red-500 transition-colors"
+                          className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
                         >
-                          <X size={14} />
+                          <X size={14} strokeWidth={1.5} />
                         </button>
                       </li>
                     ))}
@@ -654,33 +652,33 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
 
               {/* Stats Preview */}
               {council.studentCases && council.studentCases.length > 0 && (
-                <div className="bg-primary-500/10 rounded-2xl p-4">
+                <div className="border border-gray-100 rounded-lg p-4">
                   <h4 className="font-semibold text-gray-900 mb-3">Statistiques du conseil</h4>
                   <div className="grid grid-cols-5 gap-4 text-center">
                     <div>
-                      <p className="text-2xl font-bold text-primary-600">{council.studentCases.length}</p>
+                      <p className="text-xl font-semibold text-primary-600">{council.studentCases.length}</p>
                       <p className="text-xs text-gray-600">Total</p>
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-green-600">
+                      <p className="text-xl font-semibold text-green-600">
                         {council.studentCases.filter(c => c.decision === 'pass').length}
                       </p>
                       <p className="text-xs text-gray-600">Passages</p>
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-amber-600">
+                      <p className="text-xl font-semibold text-amber-600">
                         {council.studentCases.filter(c => c.decision === 'conditional_pass').length}
                       </p>
                       <p className="text-xs text-gray-600">Conditionnels</p>
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-red-600">
+                      <p className="text-xl font-semibold text-red-600">
                         {council.studentCases.filter(c => c.decision === 'repeat').length}
                       </p>
                       <p className="text-xs text-gray-600">Redoublements</p>
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-purple-600">
+                      <p className="text-xl font-semibold text-purple-600">
                         {council.studentCases.filter(c => c.decision === 'honors').length}
                       </p>
                       <p className="text-xs text-gray-600">Felicitations</p>
@@ -693,31 +691,31 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
         </div>
 
         {/* Footer Actions */}
-        <div className="p-6 bg-gray-50 flex justify-between">
+        <div className="px-5 py-4 border-t border-gray-100 flex justify-between">
           <div>
             {council.status === 'scheduled' && (
               <button
                 onClick={handleStartCouncil}
-                className="px-4 py-2.5 bg-amber-500 text-white rounded-xl hover:bg-amber-600 transition-colors flex items-center gap-2 font-medium"
+                className="text-sm text-amber-600 hover:text-amber-700 transition-colors flex items-center gap-2 font-medium"
               >
-                <Play size={18} />
+                <Play size={14} strokeWidth={1.5} />
                 Demarrer le conseil
               </button>
             )}
           </div>
-          <div className="flex gap-3">
+          <div className="flex gap-4">
             <button
               onClick={onClose}
-              className="btn-secondary"
+              className="text-sm text-gray-600 hover:text-gray-700 transition-colors"
             >
               Fermer
             </button>
             {council.status === 'in_progress' && pendingCases.length === 0 && (
               <button
                 onClick={handleCompleteCouncil}
-                className="px-4 py-2.5 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors flex items-center gap-2 font-medium"
+                className="text-sm text-green-600 hover:text-green-700 transition-colors flex items-center gap-2 font-medium"
               >
-                <CheckCircle size={18} />
+                <CheckCircle size={14} strokeWidth={1.5} />
                 Cloturer le conseil
               </button>
             )}
@@ -830,19 +828,19 @@ export default function ClassCouncils() {
           <h1 className="text-3xl font-bold text-gray-900">Conseils de Classe</h1>
           <p className="text-gray-500 mt-1">Gestion des sessions de conseil de classe</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-4">
           <button
             onClick={fetchCouncils}
-            className="btn-secondary flex items-center gap-2"
+            className="text-sm text-primary-600 hover:text-primary-700 transition-colors flex items-center gap-2"
           >
-            <RefreshCw size={18} />
+            <RefreshCw size={14} strokeWidth={1.5} />
             Actualiser
           </button>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="btn-primary flex items-center gap-2"
+            className="text-sm text-primary-600 hover:text-primary-700 transition-colors flex items-center gap-2"
           >
-            <Plus size={18} />
+            <Plus size={14} strokeWidth={1.5} />
             Planifier un conseil
           </button>
         </div>
@@ -850,41 +848,41 @@ export default function ClassCouncils() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-4 gap-4">
-        <div className="bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl p-5 text-white">
-          <div className="flex items-center gap-2 mb-2">
-            <Users size={20} />
-            <span className="text-sm font-medium opacity-90">Total Conseils</span>
+        <div className="py-4 border-b border-gray-100">
+          <div className="flex items-center gap-2 mb-1">
+            <Users size={14} strokeWidth={1.5} className="text-primary-600" />
+            <span className="text-sm text-gray-600">Total Conseils</span>
           </div>
-          <p className="text-3xl font-bold">{stats.total}</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
         </div>
-        <div className="bg-gray-50 rounded-2xl p-5">
-          <div className="flex items-center gap-2 mb-2">
-            <Calendar size={18} className="text-blue-500" />
-            <span className="text-sm font-medium text-gray-600">Planifies</span>
+        <div className="py-4 border-b border-gray-100">
+          <div className="flex items-center gap-2 mb-1">
+            <Calendar size={14} strokeWidth={1.5} className="text-blue-500" />
+            <span className="text-sm text-gray-600">Planifies</span>
           </div>
-          <p className="text-3xl font-bold text-blue-600">{stats.scheduled}</p>
+          <p className="text-xl font-semibold text-blue-600">{stats.scheduled}</p>
         </div>
-        <div className="bg-gray-50 rounded-2xl p-5">
-          <div className="flex items-center gap-2 mb-2">
-            <Play size={18} className="text-amber-500" />
-            <span className="text-sm font-medium text-gray-600">En cours</span>
+        <div className="py-4 border-b border-gray-100">
+          <div className="flex items-center gap-2 mb-1">
+            <Play size={14} strokeWidth={1.5} className="text-amber-500" />
+            <span className="text-sm text-gray-600">En cours</span>
           </div>
-          <p className="text-3xl font-bold text-amber-600">{stats.inProgress}</p>
+          <p className="text-xl font-semibold text-amber-600">{stats.inProgress}</p>
         </div>
-        <div className="bg-gray-50 rounded-2xl p-5">
-          <div className="flex items-center gap-2 mb-2">
-            <CheckCircle size={18} className="text-green-500" />
-            <span className="text-sm font-medium text-gray-600">Termines</span>
+        <div className="py-4 border-b border-gray-100">
+          <div className="flex items-center gap-2 mb-1">
+            <CheckCircle size={14} strokeWidth={1.5} className="text-green-500" />
+            <span className="text-sm text-gray-600">Termines</span>
           </div>
-          <p className="text-3xl font-bold text-green-600">{stats.completed}</p>
+          <p className="text-xl font-semibold text-green-600">{stats.completed}</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-gray-50 rounded-2xl p-4">
+      <div className="py-4 border-b border-gray-100">
         <div className="flex items-center gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
             <input
               type="text"
               placeholder="Rechercher par code ou promotion..."
@@ -908,46 +906,46 @@ export default function ClassCouncils() {
       </div>
 
       {/* Councils List */}
-      <div className="bg-gray-50 rounded-2xl overflow-hidden">
+      <div className="border border-gray-100 rounded-lg overflow-hidden">
         {filteredCouncils.length === 0 ? (
           <div className="text-center py-12">
-            <Users size={48} className="mx-auto mb-4 text-gray-300" />
-            <p className="text-gray-500">Aucun conseil de classe</p>
+            <Users size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
+            <p className="text-sm text-gray-500">Aucun conseil de classe</p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="btn-primary mt-4"
+              className="text-sm text-primary-600 hover:text-primary-700 mt-4 transition-colors"
             >
               Planifier le premier conseil
             </button>
           </div>
         ) : (
           <table className="w-full">
-            <thead className="bg-gray-100">
+            <thead className="border-b border-gray-100">
               <tr>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Session</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Promotion</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Date</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Etudiants</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Statut</th>
-                <th className="px-6 py-4 text-right text-xs font-semibold text-gray-600 uppercase">Actions</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Session</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Promotion</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Etudiants</th>
+                <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
+                <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 bg-white">
+            <tbody className="divide-y divide-gray-100">
               {filteredCouncils.map((council, index) => {
                 const status = COUNCIL_STATUS[council.status] || COUNCIL_STATUS.scheduled;
                 return (
                   <tr key={index} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-4">
                       <div>
                         <p className="font-medium text-gray-900">{council.sessionCode}</p>
                         <p className="text-xs text-gray-500">{council.academicYear} - {council.semester}</p>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-4">
                       <p className="text-sm text-gray-900">{council.promotionName}</p>
                       <p className="text-xs text-gray-500">{council.program}</p>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-4">
                       <p className="text-sm text-gray-900">
                         {new Date(council.scheduledDate).toLocaleDateString('fr-FR')}
                       </p>
@@ -955,7 +953,7 @@ export default function ClassCouncils() {
                         <p className="text-xs text-gray-500">{council.startTime} - {council.endTime}</p>
                       )}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-4">
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-gray-900">{council.studentCases?.length || 0}</span>
                         {council.studentCases && (
@@ -965,17 +963,17 @@ export default function ClassCouncils() {
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2.5 py-1 rounded-xl text-xs font-medium ${status.color}`}>
+                    <td className="px-5 py-4">
+                      <span className={`px-2.5 py-1 rounded text-xs font-medium ${status.color}`}>
                         {status.label}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-5 py-4 text-right">
                       <button
                         onClick={() => setSelectedCouncil(council)}
-                        className="px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl hover:bg-primary-500/20 text-sm font-medium inline-flex items-center gap-1 transition-colors"
+                        className="text-sm text-primary-600 hover:text-primary-700 transition-colors inline-flex items-center gap-1"
                       >
-                        <Eye size={14} />
+                        <Eye size={14} strokeWidth={1.5} />
                         {council.status === 'in_progress' ? 'Gerer' : 'Voir'}
                       </button>
                     </td>

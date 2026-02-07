@@ -3,7 +3,7 @@ import { CheckCircle, AlertTriangle, XCircle, Info, X } from 'lucide-react';
 
 export function Alert({
   children,
-  variant = 'info', // success, warning, error, info
+  variant = 'info',
   title,
   dismissible = false,
   onDismiss,
@@ -11,57 +11,34 @@ export function Alert({
   className = ''
 }) {
   const variants = {
-    success: {
-      bg: 'bg-emerald-500/10',
-      border: 'border-emerald-500/20',
-      text: 'text-emerald-700',
-      icon: CheckCircle
-    },
-    warning: {
-      bg: 'bg-amber-500/10',
-      border: 'border-amber-500/20',
-      text: 'text-amber-700',
-      icon: AlertTriangle
-    },
-    error: {
-      bg: 'bg-red-500/10',
-      border: 'border-red-500/20',
-      text: 'text-red-700',
-      icon: XCircle
-    },
-    info: {
-      bg: 'bg-primary-500/10',
-      border: 'border-primary-500/20',
-      text: 'text-primary-700',
-      icon: Info
-    }
+    success: { text: 'text-emerald-600', icon: CheckCircle },
+    warning: { text: 'text-amber-600', icon: AlertTriangle },
+    error: { text: 'text-red-600', icon: XCircle },
+    info: { text: 'text-gray-600', icon: Info }
   };
 
-  const { bg, border, text, icon: DefaultIcon } = variants[variant];
+  const { text, icon: DefaultIcon } = variants[variant];
   const Icon = CustomIcon || DefaultIcon;
 
   return (
-    <div className={`${bg} ${border} border rounded-xl p-4 ${className}`}>
-      <div className="flex gap-3">
-        <Icon size={20} strokeWidth={1.75} className={`${text} flex-shrink-0 mt-0.5`} />
-        <div className="flex-1">
-          {title && <p className={`font-medium ${text} mb-1`}>{title}</p>}
-          <div className={`text-sm ${text} opacity-90`}>{children}</div>
-        </div>
-        {dismissible && onDismiss && (
-          <button
-            onClick={onDismiss}
-            className={`${text} hover:opacity-70 transition-opacity flex-shrink-0`}
-          >
-            <X size={16} strokeWidth={1.75} />
-          </button>
-        )}
+    <div className={`flex gap-2 py-2 ${className}`}>
+      <Icon size={16} strokeWidth={1.5} className={`${text} flex-shrink-0 mt-0.5`} />
+      <div className="flex-1 min-w-0">
+        {title && <p className={`text-sm font-medium ${text}`}>{title}</p>}
+        <div className="text-sm text-gray-600">{children}</div>
       </div>
+      {dismissible && onDismiss && (
+        <button
+          onClick={onDismiss}
+          className="text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+        >
+          <X size={14} strokeWidth={1.5} />
+        </button>
+      )}
     </div>
   );
 }
 
-// Toast notification component
 export function Toast({
   message,
   variant = 'info',
@@ -88,11 +65,11 @@ export function Toast({
     'bottom-center': 'bottom-4 left-1/2 -translate-x-1/2'
   };
 
-  const variants = {
-    success: 'bg-emerald-600 text-white',
-    warning: 'bg-amber-600 text-white',
-    error: 'bg-red-600 text-white',
-    info: 'bg-gray-800 text-white'
+  const variantStyles = {
+    success: 'text-emerald-600',
+    warning: 'text-amber-600',
+    error: 'text-red-600',
+    info: 'text-gray-900'
   };
 
   const icons = {
@@ -105,19 +82,18 @@ export function Toast({
   const Icon = icons[variant];
 
   return (
-    <div className={`fixed ${positions[position]} z-50 animate-in fade-in slide-in-from-bottom-2`}>
-      <div className={`${variants[variant]} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3`}>
-        <Icon size={18} strokeWidth={1.75} />
-        <span className="text-sm font-medium">{message}</span>
-        <button onClick={onClose} className="hover:opacity-70 transition-opacity">
-          <X size={16} strokeWidth={1.75} />
+    <div className={`fixed ${positions[position]} z-50`}>
+      <div className="bg-white border border-gray-100 shadow-lg rounded-lg px-4 py-3 flex items-center gap-3">
+        <Icon size={16} strokeWidth={1.5} className={variantStyles[variant]} />
+        <span className="text-sm text-gray-900">{message}</span>
+        <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
+          <X size={14} strokeWidth={1.5} />
         </button>
       </div>
     </div>
   );
 }
 
-// Hook for managing toast state
 export function useToast() {
   const [toast, setToast] = React.useState({
     isVisible: false,

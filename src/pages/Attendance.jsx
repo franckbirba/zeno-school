@@ -1,10 +1,19 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   ChevronLeft, ChevronRight, Calendar, Check, X, Clock,
-  AlertTriangle, CheckCircle, Download, Search, Filter,
-  BarChart3, FileText, Save
+  AlertTriangle, CheckCircle, Download, BarChart3, FileText, Save
 } from 'lucide-react';
-import { StatCard, LoadingSpinner } from '../components/ui';
+import {
+  StatCard,
+  LoadingSpinner,
+  Avatar,
+  Button,
+  SearchInput,
+  Select,
+  Badge,
+  Tabs,
+  Tab
+} from '../components/ui';
 import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 
@@ -17,13 +26,12 @@ const STATUS_CONFIG = {
 
 function StatusButton({ status, active, onClick, size = 'normal' }) {
   const config = STATUS_CONFIG[status];
-  const Icon = config.icon;
-  const sizeClasses = size === 'small' ? 'w-8 h-8 text-xs' : 'w-12 h-12 text-sm';
+  const sizeClasses = size === 'small' ? 'w-7 h-7 text-xs' : 'w-10 h-10 text-sm';
 
   return (
     <button
       onClick={onClick}
-      className={`${sizeClasses} rounded-xl font-semibold transition-all flex items-center justify-center ${
+      className={`${sizeClasses} rounded-lg font-medium transition-all flex items-center justify-center ${
         active
           ? `${config.color} text-white`
           : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
@@ -34,15 +42,14 @@ function StatusButton({ status, active, onClick, size = 'normal' }) {
   );
 }
 
-function StatusBadge({ status }) {
+function StatusBadgeLocal({ status }) {
   const config = STATUS_CONFIG[status];
   if (!config) return null;
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${config.bgLight} ${config.text}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${config.color}`} />
+    <Badge variant={status === 'P' ? 'success' : status === 'A' ? 'error' : status === 'R' ? 'warning' : 'info'} dot>
       {config.label}
-    </span>
+    </Badge>
   );
 }
 
@@ -58,34 +65,37 @@ function StudentAttendanceRow({ student, date, currentStatus, onStatusChange }) 
   }, [student.attendanceRecords]);
 
   return (
-    <div className={`flex items-center gap-4 p-4 rounded-2xl transition-all ${
-      currentStatus === 'A' ? 'bg-red-500/10' :
-      currentStatus === 'R' ? 'bg-amber-500/10' :
-      'bg-gray-50 hover:bg-gray-100'
+    <div className={`flex items-center gap-4 py-3 border-b border-gray-100 transition-all ${
+      currentStatus === 'A' ? 'bg-red-500/5' :
+      currentStatus === 'R' ? 'bg-amber-500/5' :
+      ''
     }`}>
       {/* Student info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#013AFB] flex items-center justify-center text-white font-semibold text-sm">
-            {student.firstName[0]}{student.lastName[0]}
-          </div>
+          <Avatar
+            firstName={student.firstName}
+            lastName={student.lastName}
+            size="sm"
+            shape="square"
+          />
           <div>
-            <p className="font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-            <p className="text-sm text-gray-500">{student.matricule}</p>
+            <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
+            <p className="text-xs text-gray-400">{student.matricule}</p>
           </div>
         </div>
       </div>
 
       {/* Attendance rate */}
       <div className="hidden md:block text-center px-4">
-        <p className={`text-lg font-semibold ${stats.rate >= 80 ? 'text-emerald-600' : stats.rate >= 60 ? 'text-amber-600' : 'text-red-600'}`}>
+        <p className={`text-base font-semibold tabular-nums ${stats.rate >= 80 ? 'text-emerald-600' : stats.rate >= 60 ? 'text-amber-600' : 'text-red-600'}`}>
           {stats.rate}%
         </p>
         <p className="text-xs text-gray-400">presence</p>
       </div>
 
       {/* Status buttons */}
-      <div className="flex gap-2">
+      <div className="flex gap-1.5">
         {['P', 'R', 'A', 'J'].map(status => (
           <StatusButton
             key={status}
@@ -104,7 +114,7 @@ function CalendarCell({ status, day, isToday, isWeekend, onClick }) {
 
   if (isWeekend) {
     return (
-      <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-xs text-gray-400">
+      <div className="w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center text-xs text-gray-300">
         -
       </div>
     );
@@ -113,9 +123,9 @@ function CalendarCell({ status, day, isToday, isWeekend, onClick }) {
   return (
     <button
       onClick={onClick}
-      className={`w-8 h-8 rounded-lg font-semibold text-xs transition-all hover:opacity-80 ${
-        isToday ? 'ring-2 ring-[#013AFB] ring-offset-1' : ''
-      } ${!status || status === '-' ? 'bg-gray-100 text-gray-300' : `${config?.color || 'bg-gray-200'} text-white`}`}
+      className={`w-7 h-7 rounded-lg font-medium text-xs transition-all hover:opacity-80 ${
+        isToday ? 'ring-1 ring-primary-500 ring-offset-1' : ''
+      } ${!status || status === '-' ? 'bg-gray-50 text-gray-300' : `${config?.color || 'bg-gray-200'} text-white`}`}
     >
       {!status || status === '-' ? day : status}
     </button>
@@ -236,7 +246,7 @@ export default function Attendance() {
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
           <LoadingSpinner size="lg" className="mx-auto mb-4" />
-          <p className="text-gray-500">Chargement des donnees de presence...</p>
+          <p className="text-sm text-gray-500">Chargement des donnees de presence...</p>
         </div>
       </div>
     );
@@ -247,21 +257,21 @@ export default function Attendance() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <AlertTriangle size={40} strokeWidth={1.75} className="text-red-500 mx-auto mb-4" />
-          <p className="text-gray-900 font-medium mb-2">Erreur de chargement</p>
-          <p className="text-gray-500 text-sm mb-4">
+          <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500 mx-auto mb-4" />
+          <p className="text-sm text-gray-900 font-medium mb-2">Erreur de chargement</p>
+          <p className="text-xs text-gray-500 mb-4">
             {errors.students || errors.attendance || errors.promotions}
           </p>
-          <button
+          <Button
+            variant="primary-solid"
             onClick={() => {
               fetchStudents();
               fetchAttendance();
               fetchPromotions();
             }}
-            className="btn-primary"
           >
             Reessayer
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -272,30 +282,20 @@ export default function Attendance() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="heading-1">Gestion des Absences</h1>
-          <p className="text-gray-500 mt-1">Suivi de l'assiduite des etudiants</p>
+          <h1 className="text-lg font-semibold text-gray-900">Gestion des Absences</h1>
+          <p className="text-sm text-gray-500 mt-0.5">Suivi de l'assiduite des etudiants</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex bg-gray-100 p-1 rounded-xl">
+          <Tabs value={activeView} onChange={setActiveView}>
             {views.map(view => (
-              <button
-                key={view.id}
-                onClick={() => setActiveView(view.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all ${
-                  activeView === view.id
-                    ? 'bg-white text-[#013AFB]'
-                    : 'text-gray-500 hover:text-gray-900'
-                }`}
-              >
-                <view.icon size={18} strokeWidth={1.75} />
+              <Tab key={view.id} value={view.id} icon={view.icon}>
                 <span className="hidden md:inline">{view.label}</span>
-              </button>
+              </Tab>
             ))}
-          </div>
-          <button className="btn-primary flex items-center gap-2">
-            <Download size={18} strokeWidth={1.75} />
+          </Tabs>
+          <Button variant="primary-solid" icon={Download}>
             Exporter
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -303,11 +303,11 @@ export default function Attendance() {
       {activeView === 'call' && (
         <div className="space-y-4">
           {/* Today's header */}
-          <div className="bg-[#013AFB] rounded-2xl p-6 text-white">
-            <div className="flex items-center justify-between mb-6">
+          <div className="py-4 border-b border-gray-100">
+            <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-white/60 text-sm">Appel du jour</p>
-                <h2 className="text-2xl font-semibold mt-1">
+                <p className="text-xs text-gray-400 uppercase tracking-wide">Appel du jour</p>
+                <h2 className="text-base font-semibold text-gray-900 mt-1">
                   {new Date(selectedDate).toLocaleDateString('fr-FR', {
                     weekday: 'long',
                     day: 'numeric',
@@ -317,47 +317,47 @@ export default function Attendance() {
                 </h2>
               </div>
               <div className="text-right">
-                <p className="text-4xl font-semibold">{todayStats.total}/{filteredStudents.length}</p>
-                <p className="text-white/60">pointes</p>
+                <p className="text-2xl font-semibold text-gray-900 tabular-nums">{todayStats.total}/{filteredStudents.length}</p>
+                <p className="text-xs text-gray-400">pointes</p>
               </div>
             </div>
 
             {/* Quick stats */}
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 gap-4">
               {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                <div key={key} className="bg-white/10 rounded-xl p-4 text-center">
-                  <p className="text-2xl font-semibold">{todayStats[key]}</p>
-                  <p className="text-sm text-white/60">{config.label}s</p>
+                <div key={key} className="py-2">
+                  <p className="text-xs text-gray-400 uppercase tracking-wide">{config.label}s</p>
+                  <p className="text-xl font-semibold text-gray-900 tabular-nums mt-0.5">{todayStats[key]}</p>
                 </div>
               ))}
             </div>
 
-            {todayStats.total === filteredStudents.length && (
-              <div className="mt-4 flex items-center gap-2 bg-emerald-500/20 rounded-xl p-4">
-                <CheckCircle size={20} strokeWidth={1.75} />
+            {todayStats.total === filteredStudents.length && filteredStudents.length > 0 && (
+              <div className="mt-4 flex items-center gap-2 text-sm text-emerald-600">
+                <CheckCircle size={14} strokeWidth={1.5} />
                 <span>Appel complet</span>
               </div>
             )}
           </div>
 
           {/* Filters */}
-          <div className="flex items-center gap-4 flex-wrap">
-            <div className="flex items-center gap-2 bg-gray-100 rounded-xl p-1">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-1">
               <button
                 onClick={() => {
                   const d = new Date(selectedDate);
                   d.setDate(d.getDate() - 1);
                   setSelectedDate(d.toISOString().split('T')[0]);
                 }}
-                className="p-2 hover:bg-white rounded-lg transition-colors"
+                className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
               >
-                <ChevronLeft size={18} strokeWidth={1.75} />
+                <ChevronLeft size={14} strokeWidth={1.5} />
               </button>
               <input
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="px-3 py-1.5 bg-transparent font-medium"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg"
               />
               <button
                 onClick={() => {
@@ -365,37 +365,33 @@ export default function Attendance() {
                   d.setDate(d.getDate() + 1);
                   setSelectedDate(d.toISOString().split('T')[0]);
                 }}
-                className="p-2 hover:bg-white rounded-lg transition-colors"
+                className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
               >
-                <ChevronRight size={18} strokeWidth={1.75} />
+                <ChevronRight size={14} strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="flex-1 relative">
-              <Search size={18} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Rechercher un etudiant..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="input w-full pl-10"
-              />
-            </div>
+            <SearchInput
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Rechercher un etudiant..."
+              className="flex-1 max-w-xs"
+            />
 
-            <select
+            <Select
               value={selectedPromo}
               onChange={(e) => setSelectedPromo(e.target.value)}
-              className="input"
+              className="w-auto"
             >
               <option value="all">Toutes les promotions</option>
               {promotions.map(p => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
-            </select>
+            </Select>
           </div>
 
           {/* Student list */}
-          <div className="space-y-2">
+          <div>
             {filteredStudents.map(student => (
               <StudentAttendanceRow
                 key={student.id}
@@ -408,7 +404,7 @@ export default function Attendance() {
           </div>
 
           {/* Quick actions */}
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-4 border-t border-gray-100">
             <button
               onClick={() => {
                 filteredStudents.forEach(s => {
@@ -417,25 +413,24 @@ export default function Attendance() {
                   }
                 });
               }}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-emerald-500 text-white rounded-xl font-medium hover:bg-emerald-600 transition-colors"
+              className="flex items-center gap-1.5 text-sm text-emerald-600 hover:text-emerald-700 font-medium"
             >
-              <Check size={20} strokeWidth={1.75} />
+              <Check size={14} strokeWidth={1.5} />
               Tous presents
             </button>
-            <button className="btn-primary flex items-center justify-center gap-2 px-6 py-3">
-              <Save size={20} strokeWidth={1.75} />
+            <Button variant="primary-solid" icon={Save}>
               Enregistrer
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
       {/* Calendar View */}
       {activeView === 'calendar' && (
-        <div className="bg-gray-50 rounded-2xl overflow-hidden">
+        <div className="space-y-4">
           {/* Header */}
-          <div className="p-4 flex items-center justify-between">
-            <div className="flex items-center gap-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
               <button
                 onClick={() => {
                   if (selectedMonth === 0) {
@@ -445,11 +440,11 @@ export default function Attendance() {
                     setSelectedMonth(m => m - 1);
                   }
                 }}
-                className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
+                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
               >
-                <ChevronLeft size={20} strokeWidth={1.75} />
+                <ChevronLeft size={14} strokeWidth={1.5} />
               </button>
-              <h2 className="heading-3">
+              <h2 className="text-sm font-medium text-gray-900">
                 {monthNames[selectedMonth]} {selectedYear}
               </h2>
               <button
@@ -461,45 +456,44 @@ export default function Attendance() {
                     setSelectedMonth(m => m + 1);
                   }
                 }}
-                className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
+                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
               >
-                <ChevronRight size={20} strokeWidth={1.75} />
+                <ChevronRight size={14} strokeWidth={1.5} />
               </button>
             </div>
             <div className="flex items-center gap-2">
-              <select
+              <Select
                 value={selectedPromo}
                 onChange={(e) => setSelectedPromo(e.target.value)}
-                className="input text-sm"
+                className="w-auto"
               >
                 <option value="all">Toutes les promotions</option>
                 {promotions.map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
-              </select>
-              <button className="btn-secondary flex items-center gap-2 text-sm">
-                <Download size={16} strokeWidth={1.75} />
+              </Select>
+              <Button variant="secondary" icon={Download}>
                 Exporter
-              </button>
+              </Button>
             </div>
           </div>
 
           {/* Legend */}
-          <div className="px-4 py-3 flex items-center gap-4 text-xs bg-white/50">
+          <div className="flex items-center gap-4 text-xs py-2 border-b border-gray-100">
             {Object.entries(STATUS_CONFIG).map(([key, config]) => (
               <span key={key} className="flex items-center gap-1.5">
-                <span className={`w-5 h-5 rounded-lg ${config.color} text-white text-[10px] flex items-center justify-center font-semibold`}>{key}</span>
-                <span className="text-gray-600">{config.label}</span>
+                <span className={`w-5 h-5 rounded-lg ${config.color} text-white text-[10px] flex items-center justify-center font-medium`}>{key}</span>
+                <span className="text-gray-500">{config.label}</span>
               </span>
             ))}
           </div>
 
           {/* Calendar table */}
-          <div className="overflow-x-auto bg-white">
+          <div className="border border-gray-100 rounded-lg overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr>
-                  <th className="sticky left-0 bg-white px-4 py-3 text-left font-medium text-gray-700 min-w-[200px]">
+                <tr className="border-b border-gray-100">
+                  <th className="sticky left-0 bg-white px-4 py-3 text-left text-xs font-medium text-gray-500 min-w-[180px]">
                     Etudiant
                   </th>
                   {Array.from({ length: getDaysInMonth(selectedYear, selectedMonth) }, (_, i) => i + 1).map(day => {
@@ -510,18 +504,18 @@ export default function Attendance() {
                     return (
                       <th
                         key={day}
-                        className={`px-1 py-3 text-center font-medium w-8 ${
-                          isToday ? 'bg-[#013AFB]/10 text-[#013AFB]' :
-                          isWknd ? 'bg-gray-50 text-gray-400' : 'text-gray-500'
+                        className={`px-1 py-3 text-center text-xs font-medium w-7 ${
+                          isToday ? 'text-primary-600' :
+                          isWknd ? 'text-gray-300' : 'text-gray-400'
                         }`}
                       >
                         {day}
                       </th>
                     );
                   })}
-                  <th className="px-2 py-3 text-center font-medium text-emerald-600 bg-emerald-500/10">P</th>
-                  <th className="px-2 py-3 text-center font-medium text-red-600 bg-red-500/10">A</th>
-                  <th className="px-2 py-3 text-center font-medium text-emerald-600 bg-emerald-500/10">%</th>
+                  <th className="px-2 py-3 text-center text-xs font-medium text-emerald-600">P</th>
+                  <th className="px-2 py-3 text-center text-xs font-medium text-red-600">A</th>
+                  <th className="px-2 py-3 text-center text-xs font-medium text-emerald-600">%</th>
                 </tr>
               </thead>
               <tbody>
@@ -530,13 +524,16 @@ export default function Attendance() {
                   const daysInMonth = getDaysInMonth(selectedYear, selectedMonth);
 
                   return (
-                    <tr key={student.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="sticky left-0 bg-white px-4 py-2 font-medium text-gray-900">
+                    <tr key={student.id} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50/50 transition-colors">
+                      <td className="sticky left-0 bg-white px-4 py-2 text-sm text-gray-900">
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-xl bg-[#013AFB] flex items-center justify-center text-white text-xs font-semibold">
-                            {student.firstName[0]}{student.lastName[0]}
-                          </div>
-                          <span>{student.firstName} {student.lastName}</span>
+                          <Avatar
+                            firstName={student.firstName}
+                            lastName={student.lastName}
+                            size="xs"
+                            shape="square"
+                          />
+                          <span className="font-medium">{student.firstName} {student.lastName}</span>
                         </div>
                       </td>
                       {Array.from({ length: daysInMonth }, (_, i) => {
@@ -562,9 +559,9 @@ export default function Attendance() {
                           </td>
                         );
                       })}
-                      <td className="px-2 py-2 text-center font-semibold text-emerald-600 bg-emerald-500/10">{stats.P}</td>
-                      <td className="px-2 py-2 text-center font-semibold text-red-600 bg-red-500/10">{stats.A}</td>
-                      <td className={`px-2 py-2 text-center font-semibold bg-emerald-500/10 ${
+                      <td className="px-2 py-2 text-center text-sm font-medium text-emerald-600 tabular-nums">{stats.P}</td>
+                      <td className="px-2 py-2 text-center text-sm font-medium text-red-600 tabular-nums">{stats.A}</td>
+                      <td className={`px-2 py-2 text-center text-sm font-medium tabular-nums ${
                         (stats.P + stats.A) > 0
                           ? stats.P / (stats.P + stats.A) >= 0.8 ? 'text-emerald-600' : stats.P / (stats.P + stats.A) >= 0.6 ? 'text-amber-600' : 'text-red-600'
                           : 'text-gray-400'
@@ -597,7 +594,6 @@ export default function Attendance() {
               value={todayStats.A}
               subValue="non justifiees"
               color="red"
-              className={todayStats.A > 10 ? 'bg-red-500/10' : ''}
             />
             <StatCard
               icon={FileText}
@@ -615,29 +611,32 @@ export default function Attendance() {
 
           {/* Alerts */}
           {filteredStudents.filter(s => s.attendanceRate < 70).length > 0 && (
-            <div className="bg-red-500/10 rounded-2xl p-6">
-              <h3 className="heading-3 text-red-800 mb-4 flex items-center gap-2">
-                <AlertTriangle size={20} strokeWidth={1.75} />
+            <div className="py-4 border-b border-gray-100">
+              <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+                <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500" />
                 Alertes Assiduite ({filteredStudents.filter(s => s.attendanceRate < 70).length} etudiants)
               </h3>
-              <div className="space-y-3">
+              <div className="space-y-1">
                 {filteredStudents.filter(s => s.attendanceRate < 70).map(student => (
-                  <div key={student.id} className="flex items-center justify-between bg-white rounded-2xl p-4">
+                  <div key={student.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center text-red-600 font-semibold">
-                        {student.firstName[0]}{student.lastName[0]}
-                      </div>
+                      <Avatar
+                        firstName={student.firstName}
+                        lastName={student.lastName}
+                        size="sm"
+                        shape="square"
+                      />
                       <div>
-                        <p className="font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-                        <p className="text-sm text-gray-500">{student.matricule}</p>
+                        <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
+                        <p className="text-xs text-gray-400">{student.matricule}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
-                      <div className="text-center">
-                        <p className="text-lg font-semibold text-red-600">{student.attendanceRate}%</p>
-                        <p className="text-xs text-gray-500">presence</p>
+                      <div className="text-right">
+                        <p className="text-base font-semibold text-red-600 tabular-nums">{student.attendanceRate}%</p>
+                        <p className="text-xs text-gray-400">presence</p>
                       </div>
-                      <button className="btn-secondary text-sm">
+                      <button className="text-sm text-primary-600 hover:text-primary-700 font-medium">
                         Contacter
                       </button>
                     </div>
@@ -648,12 +647,12 @@ export default function Attendance() {
           )}
 
           {/* Daily chart placeholder */}
-          <div className="bg-gray-50 rounded-2xl p-6">
-            <h3 className="heading-3 mb-4 flex items-center gap-2">
-              <BarChart3 size={20} strokeWidth={1.75} className="text-[#013AFB]" />
+          <div className="py-4">
+            <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+              <BarChart3 size={14} strokeWidth={1.5} className="text-primary-600" />
               Presence quotidienne - {monthNames[selectedMonth]} {selectedYear}
             </h3>
-            <div className="flex items-end gap-1 h-40">
+            <div className="flex items-end gap-1 h-32">
               {Array.from({ length: Math.min(getDaysInMonth(selectedYear, selectedMonth), 15) }, (_, i) => {
                 const day = i + 1;
                 const isWknd = isWeekend(selectedYear, selectedMonth, day);
@@ -663,10 +662,10 @@ export default function Attendance() {
                 return (
                   <div key={day} className="flex-1 flex flex-col items-center gap-1">
                     <div
-                      className={`w-full rounded-t-lg transition-all ${rate >= 80 ? 'bg-emerald-500' : rate >= 60 ? 'bg-amber-500' : 'bg-red-500'}`}
+                      className={`w-full rounded-t transition-all ${rate >= 80 ? 'bg-emerald-500' : rate >= 60 ? 'bg-amber-500' : 'bg-red-500'}`}
                       style={{ height: `${rate}%` }}
                     />
-                    <span className="text-xs text-gray-500">{day}</span>
+                    <span className="text-xs text-gray-400">{day}</span>
                   </div>
                 );
               }).filter(Boolean)}

@@ -66,11 +66,11 @@ function PromoFinanceCard({ promo, students }) {
   const collectionRate = totalExpected > 0 ? (totalPaid / totalExpected) * 100 : 0;
 
   return (
-    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-colors">
+    <div className="border border-gray-100 rounded-lg p-5 hover:border-gray-200 transition-colors">
       <div className="flex items-center justify-between mb-3">
         <div>
           <h3 className="font-semibold text-gray-900">{promo.name}</h3>
-          <p className="text-xs text-gray-500">{promoStudents.length} etudiants</p>
+          <p className="text-xs text-gray-400 uppercase tracking-wide">{promoStudents.length} etudiants</p>
         </div>
         <span className={`text-xl font-bold ${collectionRate >= 80 ? 'text-emerald-600' : collectionRate >= 60 ? 'text-amber-600' : 'text-red-600'}`}>
           {collectionRate.toFixed(0)}%
@@ -84,17 +84,17 @@ function PromoFinanceCard({ promo, students }) {
       />
 
       <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-        <div className="p-2 bg-emerald-500/10 rounded-xl">
+        <div className="py-2 border-b border-emerald-200">
           <p className="text-lg font-bold text-emerald-600">{paidFull}</p>
-          <p className="text-xs text-emerald-600">Soldes</p>
+          <p className="text-xs text-gray-400 uppercase tracking-wide">Soldes</p>
         </div>
-        <div className="p-2 bg-amber-500/10 rounded-xl">
+        <div className="py-2 border-b border-amber-200">
           <p className="text-lg font-bold text-amber-600">{partial}</p>
-          <p className="text-xs text-amber-600">Partiels</p>
+          <p className="text-xs text-gray-400 uppercase tracking-wide">Partiels</p>
         </div>
-        <div className="p-2 bg-red-500/10 rounded-xl">
+        <div className="py-2 border-b border-red-200">
           <p className="text-lg font-bold text-red-600">{late}</p>
-          <p className="text-xs text-red-600">Retard</p>
+          <p className="text-xs text-gray-400 uppercase tracking-wide">Retard</p>
         </div>
       </div>
 
@@ -135,19 +135,19 @@ function AddPaymentModal({ student, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
-      <div className="bg-white rounded-2xl w-full max-w-md">
-        <div className="p-6 flex items-center justify-between">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-[60] p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-md">
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <h2 className="heading-2 text-gray-900">Enregistrer un paiement</h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <X size={20} strokeWidth={1.75} />
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Etudiant
@@ -236,11 +236,11 @@ function AddPaymentModal({ student, onClose, onSave }) {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary"
+              className="text-sm text-gray-600 hover:text-gray-700"
             >
               Annuler
             </button>
@@ -265,12 +265,12 @@ function StudentPaymentModal({ student, payments, onClose, onAddPayment }) {
   const [showAddPayment, setShowAddPayment] = useState(false);
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="p-6">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-primary-500 flex items-center justify-center text-white text-xl font-bold">
+              <div className="w-12 h-12 rounded-lg bg-primary-500 flex items-center justify-center text-white text-lg font-bold">
                 {student.firstName[0]}{student.lastName[0]}
               </div>
               <div>
@@ -278,25 +278,25 @@ function StudentPaymentModal({ student, payments, onClose, onAddPayment }) {
                 <p className="text-sm text-gray-500">{student.matricule} - {student.promoName}</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl">
-              <X size={20} strokeWidth={1.75} className="text-gray-400" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
+              <X size={14} strokeWidth={1.5} className="text-gray-400" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 pt-0 space-y-6">
+        <div className="p-5 space-y-6">
           {/* Summary */}
           <div className="grid grid-cols-3 gap-4">
-            <div className="p-4 bg-gray-50 rounded-2xl text-center">
-              <p className="text-sm text-gray-500">Scolarite</p>
+            <div className="py-4 border-b border-gray-100 text-center">
+              <p className="text-xs text-gray-400 uppercase tracking-wide">Scolarite</p>
               <p className="text-xl font-bold text-gray-900">{formatShortCurrency(student.tuitionTotal)}</p>
             </div>
-            <div className="p-4 bg-emerald-500/10 rounded-2xl text-center">
-              <p className="text-sm text-emerald-600">Paye</p>
+            <div className="py-4 border-b border-emerald-200 text-center">
+              <p className="text-xs text-gray-400 uppercase tracking-wide">Paye</p>
               <p className="text-xl font-bold text-emerald-600">{formatShortCurrency(student.tuitionPaid)}</p>
             </div>
-            <div className="p-4 bg-red-500/10 rounded-2xl text-center">
-              <p className="text-sm text-red-600">Reste</p>
+            <div className="py-4 border-b border-red-200 text-center">
+              <p className="text-xs text-gray-400 uppercase tracking-wide">Reste</p>
               <p className="text-xl font-bold text-red-600">{formatShortCurrency(student.tuitionTotal - student.tuitionPaid)}</p>
             </div>
           </div>
@@ -313,14 +313,14 @@ function StudentPaymentModal({ student, payments, onClose, onAddPayment }) {
           {/* Payment history */}
           <div>
             <h3 className="heading-3 text-gray-900 mb-3">Historique des paiements</h3>
-            <div className="space-y-2">
+            <div className="border border-gray-100 rounded-lg divide-y divide-gray-100">
               {studentPayments.length > 0 ? studentPayments.map(p => {
                 const MethodIcon = PAYMENT_METHODS[p.method]?.icon || DollarSign;
                 return (
-                  <div key={p.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                  <div key={p.id} className="flex items-center justify-between p-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gray-200 flex items-center justify-center">
-                        <MethodIcon size={18} strokeWidth={1.75} className="text-gray-600" />
+                      <div className="w-8 h-8 rounded-lg border border-gray-100 flex items-center justify-center">
+                        <MethodIcon size={14} strokeWidth={1.5} className="text-gray-600" />
                       </div>
                       <div>
                         <p className="text-sm font-medium text-gray-900">{PAYMENT_METHODS[p.method]?.label}</p>
@@ -340,29 +340,29 @@ function StudentPaymentModal({ student, payments, onClose, onAddPayment }) {
           </div>
 
           {/* Contact */}
-          <div className="p-4 bg-gray-50 rounded-2xl">
+          <div className="border border-gray-100 rounded-lg p-4">
             <h3 className="heading-3 text-gray-900 mb-3">Contact</h3>
             <div className="space-y-2 text-sm">
               <div className="flex items-center gap-2">
-                <Mail size={16} strokeWidth={1.75} className="text-gray-400" />
+                <Mail size={14} strokeWidth={1.5} className="text-gray-400" />
                 <span>{student.email}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone size={16} strokeWidth={1.75} className="text-gray-400" />
+                <Phone size={14} strokeWidth={1.5} className="text-gray-400" />
                 <span>{student.phone}</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="p-6 flex items-center justify-between">
-          <button className="btn-secondary">
+        <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-between">
+          <button className="text-sm text-primary-600 hover:text-primary-700">
             Imprimer releve
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             {student.tuitionStatus === 'late' && (
-              <button className="flex items-center gap-2 px-4 py-2.5 bg-red-500/10 text-red-600 rounded-xl font-medium hover:bg-red-500/20 transition-colors">
-                <Bell size={16} strokeWidth={1.75} />
+              <button className="flex items-center gap-2 text-sm text-red-600 hover:text-red-700">
+                <Bell size={14} strokeWidth={1.5} />
                 Envoyer rappel
               </button>
             )}
@@ -370,7 +370,7 @@ function StudentPaymentModal({ student, payments, onClose, onAddPayment }) {
               onClick={() => setShowAddPayment(true)}
               className="btn-primary flex items-center gap-2"
             >
-              <Plus size={16} strokeWidth={1.75} />
+              <Plus size={14} strokeWidth={1.5} />
               Saisir paiement
             </button>
           </div>
@@ -493,7 +493,7 @@ export default function Finance() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <AlertTriangle size={48} strokeWidth={1.75} className="text-red-500 mx-auto mb-4" />
+          <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500 mx-auto mb-4" />
           <p className="text-gray-900 font-medium mb-2">Erreur de chargement</p>
           <p className="text-gray-500 text-sm mb-4">
             {errors.students || errors.payments || errors.promotions}
@@ -504,7 +504,7 @@ export default function Finance() {
               fetchPayments();
               fetchPromotions();
             }}
-            className="btn-primary"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
             Reessayer
           </button>
@@ -522,24 +522,24 @@ export default function Finance() {
           <p className="text-gray-500 mt-1">Suivi des paiements et recouvrement</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex bg-gray-100 p-1 rounded-xl">
+          <div className="flex gap-1">
             {tabs.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
                   activeTab === tab.id
-                    ? 'bg-white text-primary-600'
+                    ? 'bg-gray-100 text-primary-600'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
-                <tab.icon size={18} strokeWidth={1.75} />
+                <tab.icon size={14} strokeWidth={1.5} />
                 <span className="hidden md:inline">{tab.label}</span>
               </button>
             ))}
           </div>
-          <button className="btn-primary flex items-center gap-2">
-            <Download size={18} strokeWidth={1.75} />
+          <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2">
+            <Download size={14} strokeWidth={1.5} />
             Exporter
           </button>
         </div>
@@ -550,20 +550,20 @@ export default function Finance() {
         <>
           {/* Alerts */}
           {lateStudents.length > 0 && (
-            <div className="p-4 rounded-2xl bg-red-500/10">
+            <div className="py-4 border-b border-red-200">
               <div className="flex items-start gap-3">
-                <AlertTriangle size={20} strokeWidth={1.75} className="text-red-500 mt-0.5" />
+                <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500 mt-0.5" />
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <h4 className="font-semibold text-red-600">Paiements en retard</h4>
-                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-red-500/20 text-red-600">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-red-500/10 text-red-600">
                       {lateStudents.length}
                     </span>
                   </div>
                   <p className="text-sm text-red-600 mt-1">
                     {lateStudents.length} etudiant(s) ont des paiements en retard
                   </p>
-                  <button className="mt-2 text-sm font-medium text-red-600 hover:text-red-700">
+                  <button className="mt-2 text-sm text-red-600 hover:text-red-700">
                     Voir les details
                   </button>
                 </div>
@@ -602,10 +602,10 @@ export default function Finance() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Collection Chart */}
-            <div className="lg:col-span-2 bg-gray-50 rounded-2xl p-6">
+            <div className="lg:col-span-2 border border-gray-100 rounded-lg p-5">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="heading-2 text-gray-900 flex items-center gap-2">
-                  <BarChart3 size={20} strokeWidth={1.75} className="text-primary-600" />
+                  <BarChart3 size={14} strokeWidth={1.5} className="text-primary-600" />
                   Taux de recouvrement global
                 </h2>
               </div>
@@ -636,17 +636,17 @@ export default function Finance() {
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="text-center">
                       <p className="text-4xl font-bold text-gray-900">{totals.rate}%</p>
-                      <p className="text-sm text-gray-500">collecte</p>
+                      <p className="text-xs text-gray-400 uppercase tracking-wide">collecte</p>
                     </div>
                   </div>
                 </div>
                 <div className="flex-1 space-y-4">
-                  <div className="p-4 bg-emerald-500/10 rounded-xl">
-                    <p className="text-sm text-emerald-600">Collecte</p>
+                  <div className="py-4 border-b border-emerald-200">
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Collecte</p>
                     <p className="text-2xl font-bold text-emerald-600">{formatCurrency(totals.paid)}</p>
                   </div>
-                  <div className="p-4 bg-amber-500/10 rounded-xl">
-                    <p className="text-sm text-amber-600">En attente</p>
+                  <div className="py-4 border-b border-amber-200">
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">En attente</p>
                     <p className="text-2xl font-bold text-amber-600">{formatCurrency(totals.pending)}</p>
                   </div>
                 </div>
@@ -654,22 +654,22 @@ export default function Finance() {
             </div>
 
             {/* Recent payments */}
-            <div className="bg-gray-50 rounded-2xl overflow-hidden">
-              <div className="p-6">
+            <div className="border border-gray-100 rounded-lg overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100">
                 <h2 className="heading-3 text-gray-900 flex items-center gap-2">
-                  <Receipt size={20} strokeWidth={1.75} className="text-emerald-600" />
+                  <Receipt size={14} strokeWidth={1.5} className="text-emerald-600" />
                   Paiements recents
                 </h2>
               </div>
-              <div className="px-6">
+              <div className="divide-y divide-gray-100">
                 {recentPayments.map(p => {
                   const student = students.find(s => s.id === p.studentId);
                   return (
-                    <div key={p.id} className="py-3 hover:bg-gray-100 -mx-6 px-6 transition-colors">
+                    <div key={p.id} className="px-5 py-3 hover:bg-gray-50 transition-colors">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-                            <DollarSign size={16} strokeWidth={1.75} className="text-emerald-600" />
+                          <div className="w-8 h-8 rounded-lg border border-gray-100 flex items-center justify-center">
+                            <DollarSign size={14} strokeWidth={1.5} className="text-emerald-600" />
                           </div>
                           <div>
                             <p className="text-sm font-medium text-gray-900">
@@ -687,8 +687,8 @@ export default function Finance() {
                   );
                 })}
               </div>
-              <div className="p-4 bg-gray-100">
-                <button className="w-full text-sm text-primary-600 font-medium hover:text-primary-700">
+              <div className="px-5 py-4 border-t border-gray-100">
+                <button className="w-full text-sm text-primary-600 hover:text-primary-700">
                   Voir tous les paiements
                 </button>
               </div>
@@ -696,7 +696,7 @@ export default function Finance() {
           </div>
 
           {/* Promos summary */}
-          <div className="bg-gray-50 rounded-2xl p-6">
+          <div className="border border-gray-100 rounded-lg p-5">
             <h2 className="heading-2 text-gray-900 mb-6">Situation par promotion</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {promotions.map(promo => (
@@ -711,62 +711,60 @@ export default function Finance() {
       {activeTab === 'students' && (
         <div className="space-y-4">
           {/* Filters */}
-          <div className="bg-gray-50 rounded-2xl p-4">
-            <div className="flex items-center gap-4 flex-wrap">
-              <div className="flex-1 min-w-[250px] relative">
-                <Search size={18} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Rechercher un etudiant..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="input w-full pl-10"
-                />
-              </div>
-              <select
-                value={filterPromo}
-                onChange={(e) => setFilterPromo(e.target.value)}
-                className="input"
-              >
-                <option value="all">Toutes les promotions</option>
-                {promotions.map(p => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
-                ))}
-              </select>
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="input"
-              >
-                <option value="all">Tous les statuts</option>
-                <option value="paid">Solde</option>
-                <option value="partial">Partiel</option>
-                <option value="late">En retard</option>
-              </select>
+          <div className="flex items-center gap-4 flex-wrap">
+            <div className="flex-1 min-w-[250px] relative">
+              <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Rechercher un etudiant..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="input w-full pl-10"
+              />
             </div>
+            <select
+              value={filterPromo}
+              onChange={(e) => setFilterPromo(e.target.value)}
+              className="input"
+            >
+              <option value="all">Toutes les promotions</option>
+              {promotions.map(p => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="input"
+            >
+              <option value="all">Tous les statuts</option>
+              <option value="paid">Solde</option>
+              <option value="partial">Partiel</option>
+              <option value="late">En retard</option>
+            </select>
           </div>
 
           {/* Table */}
-          <div className="bg-gray-50 rounded-2xl overflow-hidden">
+          <div className="border border-gray-100 rounded-lg overflow-hidden">
             <table className="w-full">
-              <thead className="bg-gray-100">
+              <thead className="border-b border-gray-100">
                 <tr>
-                  <th className="px-4 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Etudiant</th>
-                  <th className="px-4 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Promotion</th>
-                  <th className="px-4 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Progression</th>
-                  <th className="px-4 py-4 text-right text-xs font-semibold text-gray-500 uppercase">Reste du</th>
-                  <th className="px-4 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Statut</th>
-                  <th className="px-4 py-4 text-right text-xs font-semibold text-gray-500 uppercase">Actions</th>
+                  <th className="px-4 py-3 text-left text-xs text-gray-400 uppercase tracking-wide font-medium">Etudiant</th>
+                  <th className="px-4 py-3 text-left text-xs text-gray-400 uppercase tracking-wide font-medium">Promotion</th>
+                  <th className="px-4 py-3 text-center text-xs text-gray-400 uppercase tracking-wide font-medium">Progression</th>
+                  <th className="px-4 py-3 text-right text-xs text-gray-400 uppercase tracking-wide font-medium">Reste du</th>
+                  <th className="px-4 py-3 text-center text-xs text-gray-400 uppercase tracking-wide font-medium">Statut</th>
+                  <th className="px-4 py-3 text-right text-xs text-gray-400 uppercase tracking-wide font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-gray-100">
                 {filteredStudents.map(student => {
                   const percent = (student.tuitionPaid / student.tuitionTotal) * 100;
                   return (
-                    <tr key={student.id} className="hover:bg-gray-100 transition-colors">
-                      <td className="px-4 py-4">
+                    <tr key={student.id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-primary-500 flex items-center justify-center text-white font-bold text-sm">
+                          <div className="w-9 h-9 rounded-lg bg-primary-500 flex items-center justify-center text-white font-bold text-sm">
                             {student.firstName[0]}{student.lastName[0]}
                           </div>
                           <div>
@@ -775,8 +773,8 @@ export default function Finance() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-gray-600">{student.promoName}</td>
-                      <td className="px-4 py-4">
+                      <td className="px-4 py-3 text-gray-600">{student.promoName}</td>
+                      <td className="px-4 py-3">
                         <div className="w-32 mx-auto">
                           <div className="flex justify-between text-xs mb-1">
                             <span className="text-gray-500">{percent.toFixed(0)}%</span>
@@ -789,27 +787,27 @@ export default function Finance() {
                           />
                         </div>
                       </td>
-                      <td className="px-4 py-4 text-right">
+                      <td className="px-4 py-3 text-right">
                         {student.tuitionTotal - student.tuitionPaid > 0 ? (
                           <span className="font-medium text-red-600">{formatShortCurrency(student.tuitionTotal - student.tuitionPaid)}</span>
                         ) : (
                           <span className="text-emerald-600">-</span>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-center">
+                      <td className="px-4 py-3 text-center">
                         <StatusBadge status={student.tuitionStatus} />
                       </td>
-                      <td className="px-4 py-4">
+                      <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => setSelectedStudent(student)}
-                            className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
+                            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                           >
-                            <Eye size={16} strokeWidth={1.75} className="text-gray-500" />
+                            <Eye size={14} strokeWidth={1.5} className="text-gray-500" />
                           </button>
                           {student.tuitionStatus === 'late' && (
-                            <button className="p-2 hover:bg-red-500/10 rounded-xl transition-colors">
-                              <Bell size={16} strokeWidth={1.75} className="text-red-500" />
+                            <button className="p-2 hover:bg-red-50 rounded-lg transition-colors">
+                              <Bell size={14} strokeWidth={1.5} className="text-red-500" />
                             </button>
                           )}
                         </div>
@@ -838,27 +836,27 @@ export default function Finance() {
             const collectionRate = totalExpected > 0 ? (totalPaid / totalExpected) * 100 : 0;
 
             return (
-              <div key={promo.id} className="bg-gray-50 rounded-2xl p-6">
+              <div key={promo.id} className="border border-gray-100 rounded-lg p-5">
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <h2 className="heading-2 text-gray-900">{promo.name}</h2>
-                    <p className="text-sm text-gray-500">{promoStudents.length} etudiants</p>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">{promoStudents.length} etudiants</p>
                   </div>
                   <div className="text-right">
                     <p className="text-3xl font-bold text-primary-600">{collectionRate.toFixed(0)}%</p>
-                    <p className="text-sm text-gray-500">recouvrement</p>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">recouvrement</p>
                   </div>
                 </div>
 
                 <ProgressBar value={totalPaid} max={totalExpected} colorClass="bg-primary-500" />
 
                 <div className="grid grid-cols-2 gap-4 mt-4">
-                  <div className="p-4 bg-emerald-500/10 rounded-xl">
-                    <p className="text-sm text-emerald-600">Collecte</p>
+                  <div className="py-4 border-b border-emerald-200">
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Collecte</p>
                     <p className="text-xl font-bold text-emerald-600">{formatCurrency(totalPaid)}</p>
                   </div>
-                  <div className="p-4 bg-gray-100 rounded-xl">
-                    <p className="text-sm text-gray-500">Attendu</p>
+                  <div className="py-4 border-b border-gray-100">
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">Attendu</p>
                     <p className="text-xl font-bold text-gray-900">{formatCurrency(totalExpected)}</p>
                   </div>
                 </div>
@@ -879,7 +877,7 @@ export default function Finance() {
                         {promoStudents.filter(s => s.tuitionStatus === 'late').length} retard
                       </span>
                     </div>
-                    <button className="text-primary-600 font-medium hover:text-primary-700">
+                    <button className="text-sm text-primary-600 hover:text-primary-700">
                       Details
                     </button>
                   </div>

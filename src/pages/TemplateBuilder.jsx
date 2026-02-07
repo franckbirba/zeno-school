@@ -5,6 +5,11 @@ import {
   Layers, Move, MousePointer, Grid, Eye, Download,
   Edit, Copy, ExternalLink, List
 } from 'lucide-react';
+
+// Icon wrapper for consistent sizing
+const Icon = ({ icon: IconComponent, className = '' }) => (
+  <IconComponent size={14} strokeWidth={1.5} className={className} />
+);
 import { apiService } from '../services/apiService';
 import useNavigationStore from '../store/navigationStore';
 import { LoadingSpinner } from '../components/ui';
@@ -1006,9 +1011,9 @@ export default function TemplateBuilder() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-100">
+    <div className="flex flex-col h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-white px-6 py-5">
+      <div className="px-6 py-5 border-b border-gray-100">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">PDF Template Builder</h1>
@@ -1058,24 +1063,24 @@ export default function TemplateBuilder() {
 
       {/* Alert Messages */}
       {error && (
-        <div className="mx-6 mt-4 p-4 bg-red-500/10 rounded-2xl flex items-start gap-3">
-          <AlertCircle size={20} className="text-red-600 flex-shrink-0 mt-0.5" />
+        <div className="mx-6 mt-4 p-4 border border-red-200 rounded-lg flex items-start gap-3">
+          <Icon icon={AlertCircle} className="text-red-600 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="text-sm font-medium text-red-900">Error</p>
             <p className="text-sm text-red-700 mt-1">{error}</p>
           </div>
           <button
             onClick={() => setError(null)}
-            className="text-red-600 hover:text-red-800 p-1 rounded-lg hover:bg-red-500/10 transition-colors"
+            className="text-sm text-red-600 hover:text-red-700"
           >
-            <X size={18} />
+            <Icon icon={X} />
           </button>
         </div>
       )}
 
       {success && (
-        <div className="mx-6 mt-4 p-4 bg-emerald-500/10 rounded-2xl flex items-start gap-3">
-          <CheckCircle size={20} className="text-emerald-600 flex-shrink-0 mt-0.5" />
+        <div className="mx-6 mt-4 p-4 border border-emerald-200 rounded-lg flex items-start gap-3">
+          <Icon icon={CheckCircle} className="text-emerald-600 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="text-sm font-medium text-emerald-900">Success</p>
             <p className="text-sm text-emerald-700 mt-1">{success}</p>
@@ -1086,24 +1091,24 @@ export default function TemplateBuilder() {
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar - CRM Fields */}
-        <div className="w-80 bg-white flex flex-col">
+        <div className="w-80 border-r border-gray-100 flex flex-col">
           <div className="p-4">
             <h2 className="text-lg font-semibold text-gray-900 mb-3">CRM Fields</h2>
 
             {/* Search */}
             <div className="relative">
-              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search fields..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full pl-9 pr-4 py-2 border border-gray-100 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary-500"
               />
             </div>
 
             {selectedCrmField && (
-              <div className="mt-3 p-3 bg-primary-500/10 rounded-xl">
+              <div className="mt-3 p-3 border border-primary-200 rounded-lg">
                 <p className="text-xs font-medium text-primary-900 mb-1">Selected Field:</p>
                 <p className="text-sm font-semibold text-primary-700">{selectedCrmField.name}</p>
 
@@ -1114,7 +1119,7 @@ export default function TemplateBuilder() {
                     <select
                       value={selectedSigner}
                       onChange={(e) => setSelectedSigner(parseInt(e.target.value))}
-                      className="w-full text-xs px-2 py-1.5 bg-white rounded-lg focus:ring-2 focus:ring-primary-500"
+                      className="w-full text-xs px-2 py-1.5 border border-gray-100 rounded-lg focus:ring-1 focus:ring-primary-500"
                     >
                       {signers.map(s => (
                         <option key={s.id} value={s.id}>{s.name}</option>
@@ -1127,7 +1132,7 @@ export default function TemplateBuilder() {
                 {selectedCrmField.defaultSignerId && (
                   <div className="mt-2 flex items-center gap-2">
                     <span
-                      className="w-3 h-3 rounded-full"
+                      className="w-2.5 h-2.5 rounded-full"
                       style={{ backgroundColor: getSignerById(selectedCrmField.defaultSignerId)?.color }}
                     />
                     <span className="text-xs text-primary-700">
@@ -1141,7 +1146,7 @@ export default function TemplateBuilder() {
                 </p>
                 <button
                   onClick={() => setSelectedCrmField(null)}
-                  className="mt-2 text-xs text-primary-600 hover:text-primary-800 font-medium"
+                  className="mt-2 text-sm text-primary-600 hover:text-primary-700"
                 >
                   Cancel
                 </button>
@@ -1150,13 +1155,13 @@ export default function TemplateBuilder() {
 
             {/* Signers Legend */}
             {pdfFile && (
-              <div className="mt-4 p-3 bg-gray-50 rounded-xl">
+              <div className="mt-4 p-3 border border-gray-100 rounded-lg">
                 <p className="text-xs font-semibold text-gray-700 mb-2 uppercase">Signataires</p>
                 <div className="space-y-1.5">
                   {signers.map(signer => (
                     <div key={signer.id} className="flex items-center gap-2">
                       <span
-                        className="w-3 h-3 rounded-full flex-shrink-0"
+                        className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                         style={{ backgroundColor: signer.color }}
                       />
                       <span className="text-xs text-gray-700">{signer.name}</span>
@@ -1187,17 +1192,17 @@ export default function TemplateBuilder() {
                         key={field.id}
                         onClick={() => setSelectedCrmField(field)}
                         disabled={!pdfFile}
-                        className={`w-full text-left px-3 py-2.5 rounded-xl text-sm transition-colors ${
+                        className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
                           isSelected
-                            ? 'bg-primary-500/10 text-primary-900'
+                            ? 'border border-primary-200 text-primary-900'
                             : isPlaced
-                            ? 'bg-emerald-500/10 text-emerald-900'
-                            : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                            ? 'border border-emerald-200 text-emerald-900'
+                            : 'border border-gray-100 text-gray-700 hover:border-gray-200'
                         } ${!pdfFile ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-medium">{field.name}</span>
-                          {isPlaced && <Check size={16} className="text-emerald-600" />}
+                          {isPlaced && <Icon icon={Check} className="text-emerald-600" />}
                         </div>
                         <span className="text-xs text-gray-500">
                           {field.type} {field.required && '(required)'}
@@ -1212,28 +1217,28 @@ export default function TemplateBuilder() {
         </div>
 
         {/* Center - PDF Viewer */}
-        <div className="flex-1 flex flex-col bg-gray-100">
+        <div className="flex-1 flex flex-col bg-gray-50">
           {!pdfFile ? (
             // Upload Area + Existing Templates
             <div className="flex-1 overflow-y-auto p-8">
               <div className="max-w-4xl mx-auto space-y-8">
                 {/* Upload New Template Section */}
-                <div className="bg-gray-50 rounded-2xl p-8 text-center">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-primary-500/10 rounded-2xl flex items-center justify-center">
-                    <Upload size={32} className="text-primary-500" />
+                <div className="border border-gray-100 rounded-lg p-8 text-center">
+                  <div className="w-12 h-12 mx-auto mb-4 border border-gray-100 rounded-lg flex items-center justify-center">
+                    <Upload size={14} strokeWidth={1.5} className="text-primary-500" />
                   </div>
-                  <h2 className="text-xl font-semibold text-gray-900 mb-2">
+                  <h2 className="text-lg font-semibold text-gray-900 mb-2">
                     {editingTemplateId ? 'Charger le PDF pour modifier' : 'Creer un nouveau template'}
                   </h2>
-                  <p className="text-gray-600 mb-4">
+                  <p className="text-sm text-gray-600 mb-4">
                     {editingTemplateId
                       ? `Uploadez le PDF original de "${templateName}" pour modifier les champs`
                       : 'Uploadez un fichier PDF pour commencer a creer votre template'
                     }
                   </p>
                   <div className="flex items-center justify-center gap-3">
-                    <label className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 cursor-pointer">
-                      <Upload size={18} />
+                    <label className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-2 cursor-pointer">
+                      <Icon icon={Upload} />
                       Choisir un PDF
                       <input
                         type="file"
@@ -1253,7 +1258,7 @@ export default function TemplateBuilder() {
                           setPlacedFields([]);
                           setSuccess(null);
                         }}
-                        className="btn-secondary px-5 py-2.5"
+                        className="text-sm text-gray-600 hover:text-gray-700"
                       >
                         Annuler
                       </button>
@@ -1263,10 +1268,10 @@ export default function TemplateBuilder() {
 
                 {/* Info about editing existing templates */}
                 {!editingTemplateId && (
-                  <div className="bg-primary-500/10 rounded-2xl p-4">
+                  <div className="border border-primary-200 rounded-lg p-4">
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                        <List size={20} className="text-primary-600" />
+                      <div className="w-8 h-8 border border-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <Icon icon={List} className="text-primary-600" />
                       </div>
                       <div>
                         <h3 className="font-semibold text-primary-900 mb-1">Modifier un template existant ?</h3>
@@ -1284,14 +1289,14 @@ export default function TemplateBuilder() {
           ) : (
             <>
               {/* PDF Toolbar */}
-              <div className="bg-white px-4 py-3 flex items-center justify-between">
+              <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <span className="text-sm font-medium text-gray-700">
                     {pdfFile.name}
                   </span>
                   <button
                     onClick={resetForm}
-                    className="text-sm text-red-600 hover:text-red-800 font-medium"
+                    className="text-sm text-red-600 hover:text-red-700"
                   >
                     Remove
                   </button>
@@ -1304,10 +1309,10 @@ export default function TemplateBuilder() {
                       <button
                         onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                         disabled={currentPage === 1}
-                        className="p-2 hover:bg-gray-100 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-1.5 text-gray-600 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Previous Page"
                       >
-                        <ChevronLeft size={18} />
+                        <Icon icon={ChevronLeft} />
                       </button>
                       <span className="text-sm font-medium text-gray-700 min-w-[80px] text-center">
                         Page {currentPage} / {numPages}
@@ -1315,10 +1320,10 @@ export default function TemplateBuilder() {
                       <button
                         onClick={() => setCurrentPage(Math.min(numPages, currentPage + 1))}
                         disabled={currentPage === numPages}
-                        className="p-2 hover:bg-gray-100 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-1.5 text-gray-600 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Next Page"
                       >
-                        <ChevronRight size={18} />
+                        <Icon icon={ChevronRight} />
                       </button>
                     </div>
                   )}
@@ -1327,20 +1332,20 @@ export default function TemplateBuilder() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}
-                      className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+                      className="p-1.5 text-gray-600 hover:text-gray-700"
                       title="Zoom Out"
                     >
-                      <ZoomOut size={18} />
+                      <Icon icon={ZoomOut} />
                     </button>
                     <span className="text-sm font-medium text-gray-700 w-16 text-center">
                       {Math.round(zoom * 100)}%
                     </span>
                     <button
                       onClick={() => setZoom(Math.min(2, zoom + 0.1))}
-                      className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+                      className="p-1.5 text-gray-600 hover:text-gray-700"
                       title="Zoom In"
                     >
-                      <ZoomIn size={18} />
+                      <Icon icon={ZoomIn} />
                     </button>
                   </div>
                 </div>
@@ -1378,7 +1383,7 @@ export default function TemplateBuilder() {
         </div>
 
         {/* Right Sidebar - Placed Fields */}
-        <div className="w-80 bg-white flex flex-col">
+        <div className="w-80 border-l border-gray-100 flex flex-col">
           <div className="p-4">
             <h2 className="text-lg font-semibold text-gray-900">
               Placed Fields ({placedFields.length})
@@ -1389,7 +1394,7 @@ export default function TemplateBuilder() {
           <div className="flex-1 overflow-y-auto p-4 pt-0">
             {placedFields.length === 0 ? (
               <div className="text-center py-8">
-                <Layers size={40} className="mx-auto text-gray-300 mb-3" />
+                <Layers size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-3" />
                 <p className="text-sm text-gray-500">No fields placed yet</p>
                 <p className="text-xs text-gray-400 mt-1">
                   Select a field and draw on the PDF
@@ -1430,17 +1435,18 @@ export default function TemplateBuilder() {
                             }}
                             onMouseEnter={() => setHoveredField(field.id)}
                             onMouseLeave={() => setHoveredField(null)}
-                            className={`p-3 rounded-xl transition-all cursor-pointer ${
+                            className={`p-3 rounded-lg transition-all cursor-pointer border ${
                               isSelected
-                                ? 'bg-amber-500/10 shadow-sm'
+                                ? 'border-amber-200'
                                 : isHovered
-                                ? 'bg-gray-50'
+                                ? 'border-gray-200'
                                 : isOnCurrentPage
-                                ? 'bg-gray-50 hover:bg-gray-100'
-                                : 'bg-white hover:bg-gray-50 opacity-60'
+                                ? 'border-gray-100 hover:border-gray-200'
+                                : 'border-gray-100 hover:border-gray-200 opacity-60'
                             }`}
                             style={{
-                              borderLeft: `4px solid ${isSelected ? '#f59e0b' : fieldSigner?.color || '#e5e7eb'}`,
+                              borderLeftWidth: '3px',
+                              borderLeftColor: isSelected ? '#f59e0b' : fieldSigner?.color || '#e5e7eb',
                             }}
                           >
                             <div className="flex items-start justify-between">
@@ -1468,7 +1474,7 @@ export default function TemplateBuilder() {
                                         f.id === field.id ? { ...f, signerId: newSignerId } : f
                                       ));
                                     }}
-                                    className="w-full text-xs px-2 py-1.5 bg-gray-100 rounded-lg focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                                    className="w-full text-xs px-2 py-1.5 border border-gray-100 rounded-lg focus:ring-1 focus:ring-primary-500 focus:outline-none"
                                     style={{ borderLeft: `3px solid ${fieldSigner?.color}` }}
                                   >
                                     {signers.map(s => (
@@ -1484,10 +1490,10 @@ export default function TemplateBuilder() {
                                   e.stopPropagation();
                                   deleteField(field.id);
                                 }}
-                                className="p-1.5 text-red-600 hover:bg-red-500/10 rounded-lg transition-colors flex-shrink-0"
+                                className="p-1 text-sm text-red-600 hover:text-red-700 flex-shrink-0"
                                 title="Delete field"
                               >
-                                <Trash2 size={16} />
+                                <Icon icon={Trash2} />
                               </button>
                             </div>
                             {isSelected && (
@@ -1509,7 +1515,7 @@ export default function TemplateBuilder() {
 
           {/* Save Template */}
           {pdfFile && (
-            <div className="p-4 bg-gray-50">
+            <div className="p-4 border-t border-gray-100">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Nom du Template
               </label>
@@ -1518,17 +1524,13 @@ export default function TemplateBuilder() {
                 value={templateName}
                 onChange={(e) => setTemplateName(e.target.value)}
                 placeholder="ex: Contrat d'inscription etudiant"
-                className="w-full px-3 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 mb-3"
+                className="w-full px-3 py-2 border border-gray-100 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 mb-3"
               />
 
               <button
                 onClick={handleSubmitTemplate}
                 disabled={loading || !templateName.trim() || placedFields.length === 0}
-                className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium ${
-                  editingTemplateId
-                    ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                    : 'btn-primary'
-                }`}
+                className="w-full flex items-center justify-center gap-2 text-sm text-primary-600 hover:text-primary-700 py-2.5 border border-gray-100 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <>
@@ -1537,7 +1539,7 @@ export default function TemplateBuilder() {
                   </>
                 ) : (
                   <>
-                    <Save size={18} />
+                    <Icon icon={Save} />
                     {editingTemplateId ? 'Mettre a jour le template' : 'Creer le template'}
                   </>
                 )}
@@ -1553,7 +1555,7 @@ export default function TemplateBuilder() {
               {editingTemplateId && (
                 <button
                   onClick={resetForm}
-                  className="w-full mt-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-xl transition-colors"
+                  className="w-full mt-2 text-sm text-gray-600 hover:text-gray-700"
                 >
                   Annuler la modification
                 </button>

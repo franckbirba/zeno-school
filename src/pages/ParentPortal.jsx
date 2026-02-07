@@ -28,13 +28,17 @@ const RSVP_STATUS = {
 
 function QuickStatCard({ icon: Icon, label, value, subValue, color }) {
   return (
-    <div className="bg-gray-50 rounded-2xl p-5 hover:bg-gray-100 transition-colors">
-      <div className={`w-12 h-12 rounded-xl ${color} flex items-center justify-center mb-3`}>
-        <Icon size={24} className="text-white" />
+    <div className="py-4 border-b border-gray-100">
+      <div className="flex items-center gap-3">
+        <div className={`w-8 h-8 rounded-lg ${color} flex items-center justify-center`}>
+          <Icon size={14} strokeWidth={1.5} className="text-white" />
+        </div>
+        <div>
+          <p className="text-lg font-semibold text-gray-900">{value}</p>
+          <p className="text-xs text-gray-500">{label}</p>
+          {subValue && <p className="text-xs text-gray-400">{subValue}</p>}
+        </div>
       </div>
-      <p className="text-2xl font-bold text-gray-900">{value}</p>
-      <p className="text-sm text-gray-500">{label}</p>
-      {subValue && <p className="text-xs text-gray-400 mt-1">{subValue}</p>}
     </div>
   );
 }
@@ -43,22 +47,22 @@ function ChildCard({ child, onClick, isSelected }) {
   return (
     <div
       onClick={() => onClick(child)}
-      className={`p-4 rounded-2xl cursor-pointer transition-all ${
+      className={`py-4 border-b border-gray-100 cursor-pointer transition-all ${
         isSelected
-          ? 'bg-primary-500/10 ring-2 ring-primary-500'
-          : 'bg-gray-50 hover:bg-gray-100'
+          ? 'bg-primary-50'
+          : 'hover:bg-gray-50'
       }`}
     >
       <div className="flex items-center gap-4">
-        <div className="w-14 h-14 bg-primary-500/10 rounded-xl flex items-center justify-center text-primary-600 font-bold text-lg">
+        <div className="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center text-primary-600 font-medium text-sm">
           {child.firstName?.[0]}{child.lastName?.[0]}
         </div>
         <div className="flex-1">
-          <h4 className="font-semibold text-gray-900">{child.firstName} {child.lastName}</h4>
-          <p className="text-sm text-gray-500">{child.promoName || child.promotion?.name}</p>
-          <p className="text-xs text-gray-400 mt-1">Matricule: {child.matricule}</p>
+          <h4 className="font-medium text-gray-900">{child.firstName} {child.lastName}</h4>
+          <p className="text-xs text-gray-500">{child.promoName || child.promotion?.name}</p>
+          <p className="text-xs text-gray-400 mt-0.5">Matricule: {child.matricule}</p>
         </div>
-        <ChevronRight size={20} className="text-gray-400" />
+        <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
       </div>
     </div>
   );
@@ -76,49 +80,49 @@ function ChildDetailsPanel({ child }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl text-white">
-        <div className="w-16 h-16 bg-white/20 rounded-xl flex items-center justify-center text-2xl font-bold">
+      <div className="flex items-center gap-4 py-4 border-b border-gray-100">
+        <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center text-primary-600 text-lg font-semibold">
           {child.firstName?.[0]}{child.lastName?.[0]}
         </div>
         <div>
-          <h3 className="text-xl font-bold">{child.firstName} {child.lastName}</h3>
-          <p className="text-primary-100">{child.promoName || child.promotion?.name}</p>
+          <h3 className="text-lg font-semibold text-gray-900">{child.firstName} {child.lastName}</h3>
+          <p className="text-sm text-gray-500">{child.promoName || child.promotion?.name}</p>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="p-4 bg-emerald-500/10 rounded-2xl text-center">
-          <Award className="mx-auto text-emerald-600 mb-2" size={24} />
-          <p className="text-2xl font-bold text-emerald-700">{child.gpa?.toFixed(2) || '-'}</p>
-          <p className="text-xs text-emerald-600">GPA</p>
+        <div className="py-4 border-b border-gray-100 text-center">
+          <Award size={14} strokeWidth={1.5} className="mx-auto text-emerald-600 mb-2" />
+          <p className="text-lg font-semibold text-gray-900">{child.gpa?.toFixed(2) || '-'}</p>
+          <p className="text-xs text-gray-500">GPA</p>
         </div>
-        <div className="p-4 bg-blue-500/10 rounded-2xl text-center">
-          <GraduationCap className="mx-auto text-blue-600 mb-2" size={24} />
-          <p className="text-2xl font-bold text-blue-700">{child.credits || 0}</p>
-          <p className="text-xs text-blue-600">Credits ECTS</p>
+        <div className="py-4 border-b border-gray-100 text-center">
+          <GraduationCap size={14} strokeWidth={1.5} className="mx-auto text-blue-600 mb-2" />
+          <p className="text-lg font-semibold text-gray-900">{child.credits || 0}</p>
+          <p className="text-xs text-gray-500">Credits ECTS</p>
         </div>
-        <div className="p-4 bg-purple-500/10 rounded-2xl text-center">
-          <Calendar className="mx-auto text-purple-600 mb-2" size={24} />
-          <p className="text-2xl font-bold text-purple-700">{child.attendanceRate || '-'}%</p>
-          <p className="text-xs text-purple-600">Assiduite</p>
+        <div className="py-4 border-b border-gray-100 text-center">
+          <Calendar size={14} strokeWidth={1.5} className="mx-auto text-purple-600 mb-2" />
+          <p className="text-lg font-semibold text-gray-900">{child.attendanceRate || '-'}%</p>
+          <p className="text-xs text-gray-500">Assiduite</p>
         </div>
       </div>
 
       {/* Recent info */}
       <div className="space-y-3">
-        <h4 className="font-semibold text-gray-900">Informations</h4>
+        <h4 className="font-medium text-gray-900">Informations</h4>
         <div className="space-y-2">
-          <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-            <Mail size={18} className="text-gray-400" />
+          <div className="flex items-center gap-3 py-2">
+            <Mail size={14} strokeWidth={1.5} className="text-gray-400" />
             <span className="text-sm text-gray-600">{child.email || 'Non renseigne'}</span>
           </div>
-          <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-            <Phone size={18} className="text-gray-400" />
+          <div className="flex items-center gap-3 py-2">
+            <Phone size={14} strokeWidth={1.5} className="text-gray-400" />
             <span className="text-sm text-gray-600">{child.phone || 'Non renseigne'}</span>
           </div>
-          <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-            <User size={18} className="text-gray-400" />
+          <div className="flex items-center gap-3 py-2">
+            <User size={14} strokeWidth={1.5} className="text-gray-400" />
             <span className="text-sm text-gray-600">
               Statut: <span className={`font-medium ${
                 child.status === 'active' ? 'text-emerald-600' : 'text-gray-600'
@@ -132,22 +136,28 @@ function ChildDetailsPanel({ child }) {
 
       {/* Tuition status */}
       {child.tuitionStatus && (
-        <div className={`p-4 rounded-2xl ${
-          child.tuitionStatus === 'paid' ? 'bg-emerald-500/10' :
-          child.tuitionStatus === 'partial' ? 'bg-amber-500/10' : 'bg-red-500/10'
-        }`}>
-          <h4 className="font-semibold text-gray-900 mb-2">Situation financiere</h4>
-          <div className="flex items-center justify-between">
+        <div className="py-4 border-b border-gray-100">
+          <h4 className="font-medium text-gray-900 mb-3">Situation financiere</h4>
+          <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600">
               {child.tuitionPaid?.toLocaleString() || 0} / {child.tuitionTotal?.toLocaleString() || 0} FCFA
             </span>
-            <span className={`px-3 py-1 rounded-xl text-xs font-medium ${
-              child.tuitionStatus === 'paid' ? 'bg-emerald-500/10 text-emerald-600' :
-              child.tuitionStatus === 'partial' ? 'bg-amber-500/10 text-amber-600' : 'bg-red-500/10 text-red-600'
+            <span className={`text-xs font-medium ${
+              child.tuitionStatus === 'paid' ? 'text-emerald-600' :
+              child.tuitionStatus === 'partial' ? 'text-amber-600' : 'text-red-600'
             }`}>
               {child.tuitionStatus === 'paid' ? 'Solde' :
                child.tuitionStatus === 'partial' ? 'Partiel' : 'En retard'}
             </span>
+          </div>
+          <div className="w-full bg-gray-100 rounded-full h-1.5">
+            <div
+              className={`h-1.5 rounded-full ${
+                child.tuitionStatus === 'paid' ? 'bg-emerald-500' :
+                child.tuitionStatus === 'partial' ? 'bg-amber-500' : 'bg-red-500'
+              }`}
+              style={{ width: `${Math.min(100, ((child.tuitionPaid || 0) / (child.tuitionTotal || 1)) * 100)}%` }}
+            />
           </div>
         </div>
       )}
@@ -161,57 +171,57 @@ function EventCard({ event, myRegistration, onRegister, onUnregister, loading })
   const regStatus = myRegistration?.status ? RSVP_STATUS[myRegistration.status] : null;
 
   return (
-    <div className="bg-gray-50 rounded-2xl p-4 hover:bg-gray-100 transition-colors">
+    <div className="border border-gray-100 rounded-lg p-4 hover:border-gray-200 transition-colors">
       <div className="flex items-start justify-between mb-3">
         <div>
-          <h4 className="font-semibold text-gray-900">{event.name}</h4>
-          <p className="text-sm text-gray-500 mt-1 line-clamp-2">{event.description}</p>
+          <h4 className="font-medium text-gray-900">{event.name}</h4>
+          <p className="text-xs text-gray-500 mt-1 line-clamp-2">{event.description}</p>
         </div>
         {regStatus && (
-          <span className={`px-3 py-1 rounded-xl text-xs font-medium bg-${regStatus.color}-500/10 text-${regStatus.color}-600 flex items-center gap-1`}>
-            <regStatus.icon size={12} />
+          <span className={`text-xs font-medium text-${regStatus.color}-600 flex items-center gap-1`}>
+            <regStatus.icon size={14} strokeWidth={1.5} />
             {regStatus.label}
           </span>
         )}
       </div>
 
-      <div className="space-y-2 text-sm text-gray-500 mb-4">
+      <div className="space-y-1.5 text-xs text-gray-500 mb-4">
         <div className="flex items-center gap-2">
-          <CalendarDays size={14} className="text-gray-400" />
+          <CalendarDays size={14} strokeWidth={1.5} className="text-gray-400" />
           <span>
             {eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <Clock size={14} className="text-gray-400" />
+          <Clock size={14} strokeWidth={1.5} className="text-gray-400" />
           <span>{event.startTime} - {event.endTime}</span>
         </div>
         {(event.location || event.roomName) && (
           <div className="flex items-center gap-2">
-            <MapPin size={14} className="text-gray-400" />
+            <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
             <span>{event.roomName || event.location}</span>
           </div>
         )}
       </div>
 
       {isUpcoming && (
-        <div className="pt-3">
+        <div className="pt-3 border-t border-gray-100">
           {!myRegistration || myRegistration.status === 'invited' ? (
             <button
               onClick={() => onRegister(event)}
               disabled={loading}
-              className="btn-primary w-full flex items-center justify-center gap-2 disabled:opacity-50"
+              className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1.5 disabled:opacity-50"
             >
-              {loading ? <LoadingSpinner size="sm" /> : <UserPlus size={16} />}
+              {loading ? <LoadingSpinner size="sm" /> : <UserPlus size={14} strokeWidth={1.5} />}
               S'inscrire
             </button>
           ) : ['registered', 'confirmed'].includes(myRegistration.status) ? (
             <button
               onClick={() => onUnregister(event)}
               disabled={loading}
-              className="btn-secondary w-full flex items-center justify-center gap-2 disabled:opacity-50"
+              className="text-sm text-gray-500 hover:text-gray-700 font-medium flex items-center gap-1.5 disabled:opacity-50"
             >
-              {loading ? <LoadingSpinner size="sm" /> : <X size={16} />}
+              {loading ? <LoadingSpinner size="sm" /> : <X size={14} strokeWidth={1.5} />}
               Se desinscrire
             </button>
           ) : null}
@@ -331,35 +341,35 @@ export default function ParentPortal() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-gradient-to-r from-primary-500 to-primary-600 text-white">
-        <div className="max-w-6xl mx-auto px-4 py-6">
+      <header className="bg-white border-b border-gray-100">
+        <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <Zap size={28} />
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center">
+                <Zap size={14} strokeWidth={1.5} className="text-primary-600" />
               </div>
               <div>
-                <h1 className="text-xl font-bold">Epitech Campus</h1>
-                <p className="text-primary-100 text-sm">Portail Parents</p>
+                <h1 className="text-base font-semibold text-gray-900">Epitech Campus</h1>
+                <p className="text-xs text-gray-500">Portail Parents</p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <button className="p-2 hover:bg-white/10 rounded-xl relative transition-colors">
-                <Bell size={20} />
+            <div className="flex items-center gap-2">
+              <button className="p-2 hover:bg-gray-50 rounded-lg relative transition-colors">
+                <Bell size={14} strokeWidth={1.5} className="text-gray-500" />
               </button>
               <button
                 onClick={logout}
-                className="p-2 hover:bg-white/10 rounded-xl transition-colors"
+                className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
                 title="Deconnexion"
               >
-                <LogOut size={20} />
+                <LogOut size={14} strokeWidth={1.5} className="text-gray-500" />
               </button>
-              <div className="flex items-center gap-3 pl-3 border-l border-white/20">
+              <div className="flex items-center gap-2 pl-2 border-l border-gray-100">
                 <div className="text-right hidden sm:block">
-                  <p className="font-medium">{parentName}</p>
-                  <p className="text-xs text-primary-100">Parent</p>
+                  <p className="text-sm font-medium text-gray-900">{parentName}</p>
+                  <p className="text-xs text-gray-500">Parent</p>
                 </div>
-                <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-primary-600 font-bold">
+                <div className="w-8 h-8 bg-primary-100 rounded-lg flex items-center justify-center text-primary-600 font-medium text-xs">
                   {parentName.split(' ').map(n => n[0]).join('').slice(0, 2)}
                 </div>
               </div>
@@ -367,22 +377,22 @@ export default function ParentPortal() {
           </div>
 
           {/* Navigation */}
-          <nav className="flex items-center gap-1 mt-6 overflow-x-auto pb-2">
+          <nav className="flex items-center gap-1 mt-4 overflow-x-auto">
             {tabs.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium whitespace-nowrap transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all ${
                   activeTab === tab.id
-                    ? 'bg-white text-primary-600'
-                    : 'text-white/80 hover:bg-white/10'
+                    ? 'bg-primary-50 text-primary-600'
+                    : 'text-gray-500 hover:bg-gray-50'
                 }`}
               >
-                <tab.icon size={18} />
+                <tab.icon size={14} strokeWidth={1.5} />
                 {tab.label}
                 {tab.count !== undefined && tab.count > 0 && (
-                  <span className={`px-1.5 py-0.5 rounded-full text-xs ${
-                    activeTab === tab.id ? 'bg-primary-500/10 text-primary-600' : 'bg-white/20'
+                  <span className={`px-1.5 py-0.5 rounded text-xs ${
+                    activeTab === tab.id ? 'bg-primary-100 text-primary-600' : 'bg-gray-100 text-gray-500'
                   }`}>
                     {tab.count}
                   </span>
@@ -398,9 +408,9 @@ export default function ParentPortal() {
         {activeTab === 'overview' && (
           <div className="space-y-6">
             {/* Welcome */}
-            <div className="bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl p-6 text-white">
-              <h2 className="text-2xl font-bold mb-2">Bienvenue, {parentName.split(' ')[0]} !</h2>
-              <p className="text-primary-100">
+            <div className="py-4 border-b border-gray-100">
+              <h2 className="text-lg font-semibold text-gray-900 mb-1">Bienvenue, {parentName.split(' ')[0]} !</h2>
+              <p className="text-sm text-gray-500">
                 Suivez la scolarite de votre enfant et inscrivez-vous aux evenements de l'ecole.
               </p>
             </div>
@@ -436,9 +446,11 @@ export default function ParentPortal() {
 
             {/* Children overview */}
             {children.length > 0 && (
-              <div className="bg-white rounded-2xl p-6">
-                <h3 className="font-bold text-gray-900 mb-4">Mon enfant</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="border border-gray-100 rounded-lg p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-medium text-gray-900">Mon enfant</h3>
+                </div>
+                <div className="space-y-0">
                   {children.map(child => (
                     <ChildCard
                       key={child._id || child.id}
@@ -455,10 +467,10 @@ export default function ParentPortal() {
             )}
 
             {children.length === 0 && (
-              <div className="bg-white rounded-2xl p-8 text-center">
-                <Users size={48} className="mx-auto text-gray-300 mb-4" />
-                <h3 className="font-semibold text-gray-900 mb-2">Aucun enfant lie</h3>
-                <p className="text-gray-500 text-sm">
+              <div className="border border-gray-100 rounded-lg p-8 text-center">
+                <Users size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-4" />
+                <h3 className="font-medium text-gray-900 mb-2">Aucun enfant lie</h3>
+                <p className="text-sm text-gray-500">
                   Votre compte n'est pas encore lie a un etudiant.
                   <br />
                   Contactez l'administration pour effectuer le lien.
@@ -468,12 +480,12 @@ export default function ParentPortal() {
 
             {/* Upcoming events preview */}
             {upcomingEvents.length > 0 && (
-              <div className="bg-white rounded-2xl p-6">
+              <div className="border border-gray-100 rounded-lg p-4">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-bold text-gray-900">Prochains evenements</h3>
+                  <h3 className="font-medium text-gray-900">Prochains evenements</h3>
                   <button
                     onClick={() => setActiveTab('events')}
-                    className="text-sm text-primary-500 font-medium hover:text-primary-600 transition-colors"
+                    className="text-sm text-primary-600 hover:text-primary-700 font-medium"
                   >
                     Voir tous
                   </button>
@@ -500,9 +512,9 @@ export default function ParentPortal() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Children list */}
             <div className="lg:col-span-1">
-              <div className="bg-white rounded-2xl p-4">
-                <h3 className="font-bold text-gray-900 mb-4">Mes enfants</h3>
-                <div className="space-y-3">
+              <div className="border border-gray-100 rounded-lg p-4">
+                <h3 className="font-medium text-gray-900 mb-4">Mes enfants</h3>
+                <div className="space-y-0">
                   {children.map(child => (
                     <ChildCard
                       key={child._id || child.id}
@@ -517,7 +529,7 @@ export default function ParentPortal() {
 
             {/* Selected child details */}
             <div className="lg:col-span-2">
-              <div className="bg-white rounded-2xl p-6">
+              <div className="border border-gray-100 rounded-lg p-4">
                 <ChildDetailsPanel child={selectedChild} />
               </div>
             </div>
@@ -529,9 +541,9 @@ export default function ParentPortal() {
           <div className="space-y-6">
             {/* My registrations */}
             {myRegistrations.length > 0 && (
-              <div className="bg-emerald-500/10 rounded-2xl p-6">
-                <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <UserCheck size={20} className="text-emerald-600" />
+              <div className="border border-gray-100 rounded-lg p-4">
+                <h3 className="font-medium text-gray-900 mb-4 flex items-center gap-2">
+                  <UserCheck size={14} strokeWidth={1.5} className="text-emerald-600" />
                   Mes inscriptions ({myRegistrations.length})
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -550,8 +562,8 @@ export default function ParentPortal() {
             )}
 
             {/* Available events */}
-            <div className="bg-white rounded-2xl p-6">
-              <h3 className="font-bold text-gray-900 mb-4">Evenements disponibles</h3>
+            <div className="border border-gray-100 rounded-lg p-4">
+              <h3 className="font-medium text-gray-900 mb-4">Evenements disponibles</h3>
               {upcomingEvents.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {upcomingEvents.map(event => (
@@ -567,8 +579,8 @@ export default function ParentPortal() {
                 </div>
               ) : (
                 <div className="text-center py-8 text-gray-500">
-                  <Calendar size={48} className="mx-auto text-gray-300 mb-4" />
-                  <p>Aucun evenement disponible pour le moment</p>
+                  <Calendar size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-4" />
+                  <p className="text-sm">Aucun evenement disponible pour le moment</p>
                 </div>
               )}
             </div>
@@ -577,8 +589,8 @@ export default function ParentPortal() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white py-4 mt-8">
-        <div className="max-w-6xl mx-auto px-4 text-center text-sm text-gray-500">
+      <footer className="border-t border-gray-100 py-4 mt-8">
+        <div className="max-w-6xl mx-auto px-4 text-center text-xs text-gray-500">
           Epitech Africa - Campus Abidjan | Portail Parents
         </div>
       </footer>

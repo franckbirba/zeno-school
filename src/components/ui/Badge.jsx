@@ -1,43 +1,41 @@
 import React from 'react';
 
 const variants = {
-  // Status variants
-  success: 'bg-emerald-500/10 text-emerald-600',
-  warning: 'bg-amber-500/10 text-amber-600',
-  error: 'bg-red-500/10 text-red-600',
-  info: 'bg-primary-500/10 text-primary-600',
+  default: 'text-gray-500',
+  success: 'text-emerald-600',
+  warning: 'text-amber-600',
+  error: 'text-red-600',
+  info: 'text-primary-600',
+  purple: 'text-violet-600',
 
-  // Neutral variants
-  default: 'bg-gray-500/10 text-gray-600',
-  purple: 'bg-violet-500/10 text-violet-600',
-
-  // Solid variants
-  'success-solid': 'bg-emerald-500 text-white',
-  'warning-solid': 'bg-amber-500 text-white',
-  'error-solid': 'bg-red-500 text-white',
-  'info-solid': 'bg-primary-500 text-white',
+  // Solid variants for emphasis
+  'success-solid': 'bg-emerald-600 text-white px-2 py-0.5 rounded',
+  'warning-solid': 'bg-amber-600 text-white px-2 py-0.5 rounded',
+  'error-solid': 'bg-red-600 text-white px-2 py-0.5 rounded',
+  'info-solid': 'bg-primary-600 text-white px-2 py-0.5 rounded',
 };
 
 const sizes = {
-  sm: 'px-1.5 py-0.5 text-xs',
-  md: 'px-2 py-0.5 text-xs',
-  lg: 'px-3 py-1 text-sm',
+  sm: 'text-xs',
+  md: 'text-xs',
+  lg: 'text-sm',
 };
 
 export function Badge({
   children,
   variant = 'default',
   size = 'md',
+  dot = false,
   className = ''
 }) {
   return (
-    <span className={`inline-flex items-center font-medium rounded-full ${variants[variant]} ${sizes[size]} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 font-medium ${variants[variant]} ${sizes[size]} ${className}`}>
+      {dot && <span className="w-1.5 h-1.5 rounded-full bg-current" />}
       {children}
     </span>
   );
 }
 
-// Predefined status badges
 export function StatusBadge({ status }) {
   const statusConfig = {
     active: { label: 'Actif', variant: 'success' },
@@ -51,5 +49,5 @@ export function StatusBadge({ status }) {
 
   const config = statusConfig[status] || { label: status, variant: 'default' };
 
-  return <Badge variant={config.variant}>{config.label}</Badge>;
+  return <Badge variant={config.variant} dot>{config.label}</Badge>;
 }

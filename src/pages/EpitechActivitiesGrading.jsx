@@ -120,82 +120,74 @@ function EpitechActivitiesGrading() {
     return (
       <div className="p-6 max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Notation Epitech</h1>
-          <p className="text-gray-500">
+          <h1 className="text-2xl font-semibold text-gray-900 mb-1">Notation Epitech</h1>
+          <p className="text-sm text-gray-500">
             Gerez la notation des activites avec criteres, competences et moulinette
           </p>
         </div>
 
         {/* Statistiques globales */}
         <div className="grid grid-cols-4 gap-4 mb-8">
-          <div className="bg-gray-50 rounded-2xl p-5">
+          <div className="border border-gray-100 rounded-lg p-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-primary-500 flex items-center justify-center">
-                <BookOpen size={22} className="text-white" />
-              </div>
+              <BookOpen size={14} strokeWidth={1.5} className="text-primary-600" />
               <div>
-                <p className="text-2xl font-bold text-gray-900">{epitechModules.length}</p>
-                <p className="text-sm text-gray-500">Modules Epitech</p>
+                <p className="text-lg font-semibold text-gray-900">{epitechModules.length}</p>
+                <p className="text-xs text-gray-500">Modules</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-gray-50 rounded-2xl p-5">
+          <div className="border border-gray-100 rounded-lg p-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center">
-                <Target size={22} className="text-white" />
-              </div>
+              <Target size={14} strokeWidth={1.5} className="text-blue-600" />
               <div>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-lg font-semibold text-gray-900">
                   {epitechModules.reduce((sum, m) =>
                     sum + (m.phases?.filter(p => p.gradingSchema)?.length || 0), 0
                   )}
                 </p>
-                <p className="text-sm text-gray-500">Activites notables</p>
+                <p className="text-xs text-gray-500">Activites</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-gray-50 rounded-2xl p-5">
+          <div className="border border-gray-100 rounded-lg p-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-purple-500 flex items-center justify-center">
-                <Cpu size={22} className="text-white" />
-              </div>
+              <Cpu size={14} strokeWidth={1.5} className="text-purple-600" />
               <div>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-lg font-semibold text-gray-900">
                   {epitechModules.reduce((sum, m) =>
                     sum + (m.phases?.filter(p => p.gradingSchema?.gradingSystem?.hasMoulinette)?.length || 0), 0
                   )}
                 </p>
-                <p className="text-sm text-gray-500">Moulinettes</p>
+                <p className="text-xs text-gray-500">Moulinettes</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-gray-50 rounded-2xl p-5">
+          <div className="border border-gray-100 rounded-lg p-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500 flex items-center justify-center">
-                <Users size={22} className="text-white" />
-              </div>
+              <Users size={14} strokeWidth={1.5} className="text-emerald-600" />
               <div>
-                <p className="text-2xl font-bold text-gray-900">{students.length}</p>
-                <p className="text-sm text-gray-500">Etudiants</p>
+                <p className="text-lg font-semibold text-gray-900">{students.length}</p>
+                <p className="text-xs text-gray-500">Etudiants</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Liste des modules */}
-        <div className="bg-gray-50 rounded-2xl overflow-hidden">
-          <div className="p-4">
+        <div className="border border-gray-100 rounded-lg overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-100">
             <div className="relative">
-              <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Rechercher un module..."
-                className="input w-full pl-10 pr-4 py-3 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500"
+                className="w-full pl-9 px-3 py-2 text-sm bg-gray-50 rounded-lg border-0 focus:ring-1 focus:ring-primary-500"
               />
             </div>
           </div>
@@ -218,23 +210,23 @@ function EpitechActivitiesGrading() {
                   <div
                     key={module.id}
                     onClick={() => setSelectedModule(module)}
-                    className="p-4 bg-white hover:bg-gray-50 cursor-pointer transition-colors"
+                    className="p-4 hover:bg-gray-50 cursor-pointer transition-colors"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4 flex-1">
-                        <div className="w-12 h-12 rounded-xl bg-primary-500/10 flex items-center justify-center">
-                          <BookOpen size={24} className="text-primary-600" />
+                        <div className="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center">
+                          <BookOpen size={14} strokeWidth={1.5} className="text-primary-600" />
                         </div>
                         <div className="flex-1">
-                          <h3 className="font-semibold text-gray-900">{module.name}</h3>
+                          <h3 className="font-medium text-gray-900 text-sm">{module.name}</h3>
                           <div className="flex items-center gap-3 mt-1">
-                            <p className="text-sm text-gray-500">{module.code}</p>
-                            <span className="px-2 py-0.5 bg-primary-500/10 text-primary-600 rounded-lg text-xs font-medium">
+                            <p className="text-xs text-gray-500">{module.code}</p>
+                            <span className="text-xs text-primary-600">
                               {module.credits} ECTS
                             </span>
                             {moulinetteCount > 0 && (
-                              <span className="px-2 py-0.5 bg-purple-500/10 text-purple-600 rounded-lg text-xs font-medium flex items-center gap-1">
-                                <Cpu size={12} />
+                              <span className="text-xs text-purple-600 flex items-center gap-1">
+                                <Cpu size={10} strokeWidth={1.5} />
                                 {moulinetteCount} moulinette{moulinetteCount > 1 ? 's' : ''}
                               </span>
                             )}
@@ -243,12 +235,11 @@ function EpitechActivitiesGrading() {
                       </div>
                       <div className="flex items-center gap-4">
                         <div className="text-right">
-                          <p className="text-sm font-medium text-gray-900">
+                          <p className="text-sm text-gray-900">
                             {activitiesWithSchema.length} activites
                           </p>
-                          <p className="text-xs text-gray-500">a noter</p>
                         </div>
-                        <ChevronRight size={20} className="text-gray-400" />
+                        <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
                       </div>
                     </div>
                   </div>
@@ -268,14 +259,15 @@ function EpitechActivitiesGrading() {
         <div className="mb-8">
           <button
             onClick={() => setSelectedModule(null)}
-            className="text-primary-500 hover:text-primary-600 font-medium mb-4 flex items-center gap-2"
+            className="text-sm text-primary-600 hover:text-primary-700 mb-4 flex items-center gap-1"
           >
+            <ChevronRight size={14} strokeWidth={1.5} className="rotate-180" />
             Retour aux modules
           </button>
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{selectedModule.name}</h1>
-              <p className="text-gray-500">{selectedModule.code} - {selectedModule.credits} credits ECTS</p>
+              <h1 className="text-2xl font-semibold text-gray-900 mb-1">{selectedModule.name}</h1>
+              <p className="text-sm text-gray-500">{selectedModule.code} - {selectedModule.credits} credits ECTS</p>
             </div>
           </div>
         </div>
@@ -283,54 +275,76 @@ function EpitechActivitiesGrading() {
         {/* Stats module */}
         {stats && (
           <div className="grid grid-cols-4 gap-4 mb-8">
-            <div className="bg-gray-50 rounded-2xl p-5">
-              <p className="text-2xl font-bold text-gray-900">{stats.activitiesCount}</p>
-              <p className="text-sm text-gray-500">Activites</p>
+            <div className="border border-gray-100 rounded-lg p-4">
+              <div className="flex items-center gap-3">
+                <Target size={14} strokeWidth={1.5} className="text-gray-500" />
+                <div>
+                  <p className="text-lg font-semibold text-gray-900">{stats.activitiesCount}</p>
+                  <p className="text-xs text-gray-500">Activites</p>
+                </div>
+              </div>
             </div>
-            <div className="bg-gray-50 rounded-2xl p-5">
-              <p className="text-2xl font-bold text-purple-600">{stats.withMoulinette}</p>
-              <p className="text-sm text-gray-500">Moulinettes</p>
+            <div className="border border-gray-100 rounded-lg p-4">
+              <div className="flex items-center gap-3">
+                <Cpu size={14} strokeWidth={1.5} className="text-purple-600" />
+                <div>
+                  <p className="text-lg font-semibold text-purple-600">{stats.withMoulinette}</p>
+                  <p className="text-xs text-gray-500">Moulinettes</p>
+                </div>
+              </div>
             </div>
-            <div className="bg-gray-50 rounded-2xl p-5">
-              <p className="text-2xl font-bold text-blue-600">{stats.studentsGraded}</p>
-              <p className="text-sm text-gray-500">Notes</p>
+            <div className="border border-gray-100 rounded-lg p-4">
+              <div className="flex items-center gap-3">
+                <FileText size={14} strokeWidth={1.5} className="text-blue-600" />
+                <div>
+                  <p className="text-lg font-semibold text-blue-600">{stats.studentsGraded}</p>
+                  <p className="text-xs text-gray-500">Notes</p>
+                </div>
+              </div>
             </div>
-            <div className="bg-gray-50 rounded-2xl p-5">
-              <p className="text-2xl font-bold text-emerald-600">{stats.avgGrade}</p>
-              <p className="text-sm text-gray-500">Moyenne</p>
+            <div className="border border-gray-100 rounded-lg p-4">
+              <div className="flex items-center gap-3">
+                <Award size={14} strokeWidth={1.5} className="text-emerald-600" />
+                <div>
+                  <p className="text-lg font-semibold text-emerald-600">{stats.avgGrade}</p>
+                  <p className="text-xs text-gray-500">Moyenne</p>
+                </div>
+              </div>
             </div>
           </div>
         )}
 
         {/* Filtres */}
         <div className="mb-6 flex items-center gap-3">
-          <Filter size={18} className="text-gray-400" />
+          <Filter size={14} strokeWidth={1.5} className="text-gray-400" />
           <button
             onClick={() => setFilterType('all')}
-            className={`px-4 py-2 rounded-xl font-medium transition-colors ${
+            className={`text-sm transition-colors ${
               filterType === 'all'
-                ? 'btn-primary bg-primary-500 text-white'
-                : 'btn-secondary bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'text-primary-600 font-medium'
+                : 'text-gray-500 hover:text-gray-700'
             }`}
           >
             Toutes
           </button>
+          <span className="text-gray-300">|</span>
           <button
             onClick={() => setFilterType('project')}
-            className={`px-4 py-2 rounded-xl font-medium transition-colors ${
+            className={`text-sm transition-colors ${
               filterType === 'project'
-                ? 'btn-primary bg-primary-500 text-white'
-                : 'btn-secondary bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'text-primary-600 font-medium'
+                : 'text-gray-500 hover:text-gray-700'
             }`}
           >
             Projets
           </button>
+          <span className="text-gray-300">|</span>
           <button
             onClick={() => setFilterType('defense')}
-            className={`px-4 py-2 rounded-xl font-medium transition-colors ${
+            className={`text-sm transition-colors ${
               filterType === 'defense'
-                ? 'btn-primary bg-primary-500 text-white'
-                : 'btn-secondary bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'text-primary-600 font-medium'
+                : 'text-gray-500 hover:text-gray-700'
             }`}
           >
             Soutenances
@@ -338,7 +352,7 @@ function EpitechActivitiesGrading() {
         </div>
 
         {/* Liste des activités */}
-        <div className="grid grid-cols-1 gap-4">
+        <div className="border border-gray-100 rounded-lg divide-y divide-gray-100">
           {filteredActivities.map((activity, idx) => {
             const hasMoulinette = activity.gradingSchema?.gradingSystem?.hasMoulinette;
             const criteriaCount = activity.gradingSchema?.criteria?.length || 0;
@@ -348,44 +362,44 @@ function EpitechActivitiesGrading() {
               <div
                 key={idx}
                 onClick={() => setSelectedActivity(activity)}
-                className="bg-gray-50 rounded-2xl p-5 hover:bg-gray-100 transition-all cursor-pointer"
+                className="p-4 hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="font-semibold text-gray-900 text-lg">{activity.name}</h3>
+                      <h3 className="font-medium text-gray-900 text-sm">{activity.name}</h3>
                       {hasMoulinette && (
-                        <span className="px-2 py-1 bg-purple-500/10 text-purple-600 rounded-xl text-xs font-medium flex items-center gap-1">
-                          <Cpu size={14} />
+                        <span className="text-xs text-purple-600 flex items-center gap-1">
+                          <Cpu size={10} strokeWidth={1.5} />
                           Moulinette
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
+                    <div className="flex items-center gap-4 text-xs text-gray-500 mb-2">
                       <span className="flex items-center gap-1">
-                        <Calendar size={14} />
+                        <Calendar size={12} strokeWidth={1.5} />
                         {activity.startDate || 'Date a definir'}
                       </span>
                       <span className="flex items-center gap-1">
-                        <Clock size={14} />
+                        <Clock size={12} strokeWidth={1.5} />
                         {activity.hours}h
                       </span>
-                      <span className="px-2 py-0.5 bg-gray-200 text-gray-600 rounded-lg text-xs font-medium capitalize">
+                      <span className="text-gray-400 capitalize">
                         {activity.type}
                       </span>
                     </div>
-                    <div className="flex items-center gap-6 text-sm">
-                      <div className="flex items-center gap-2 text-blue-600">
-                        <Target size={16} />
-                        <span>{criteriaCount} criteres</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-emerald-600">
-                        <Award size={16} />
-                        <span>{skillsCount} competences</span>
-                      </div>
+                    <div className="flex items-center gap-4 text-xs">
+                      <span className="flex items-center gap-1 text-blue-600">
+                        <Target size={12} strokeWidth={1.5} />
+                        {criteriaCount} criteres
+                      </span>
+                      <span className="flex items-center gap-1 text-emerald-600">
+                        <Award size={12} strokeWidth={1.5} />
+                        {skillsCount} competences
+                      </span>
                     </div>
                   </div>
-                  <ChevronRight size={20} className="text-gray-400 mt-2" />
+                  <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400 mt-1" />
                 </div>
               </div>
             );
@@ -402,40 +416,44 @@ function EpitechActivitiesGrading() {
       <div className="mb-8">
         <button
           onClick={() => setSelectedActivity(null)}
-          className="text-primary-500 hover:text-primary-600 font-medium mb-4 flex items-center gap-2"
+          className="text-sm text-primary-600 hover:text-primary-700 mb-4 flex items-center gap-1"
         >
+          <ChevronRight size={14} strokeWidth={1.5} className="rotate-180" />
           Retour aux activites
         </button>
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">{selectedActivity.name}</h1>
-            <p className="text-gray-500">{selectedModule.name} - {selectedModule.code}</p>
+            <h1 className="text-2xl font-semibold text-gray-900 mb-1">{selectedActivity.name}</h1>
+            <p className="text-sm text-gray-500">{selectedModule.name} - {selectedModule.code}</p>
           </div>
           {selectedActivity.gradingSchema?.gradingSystem?.hasMoulinette && (
-            <div className="px-4 py-2 bg-purple-500/10 text-purple-600 rounded-xl font-medium flex items-center gap-2">
-              <Cpu size={20} />
+            <span className="text-sm text-purple-600 flex items-center gap-1">
+              <Cpu size={14} strokeWidth={1.5} />
               Notation avec Moulinette
-            </div>
+            </span>
           )}
         </div>
       </div>
 
       {/* Barre de recherche */}
       <div className="mb-6">
-        <div className="relative">
-          <Search size={20} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+        <div className="relative inline-block">
+          <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Rechercher un etudiant..."
-            className="input w-full pl-10 pr-4 py-3 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500"
+            className="pl-9 px-3 py-2 text-sm bg-gray-50 rounded-lg border-0 focus:ring-1 focus:ring-primary-500"
           />
         </div>
       </div>
 
       {/* Liste des étudiants */}
-      <div className="bg-gray-50 rounded-2xl overflow-hidden">
+      <div className="border border-gray-100 rounded-lg overflow-hidden">
+        <div className="px-5 py-4 border-b border-gray-100">
+          <h2 className="text-sm font-medium text-gray-900">Etudiants</h2>
+        </div>
         <div className="divide-y divide-gray-100">
           {students
             .filter(s => {
@@ -449,23 +467,23 @@ function EpitechActivitiesGrading() {
               <div
                 key={student.id}
                 onClick={() => setSelectedStudent(student)}
-                className="p-4 bg-white hover:bg-gray-50 cursor-pointer transition-colors"
+                className="p-4 hover:bg-gray-50 cursor-pointer transition-colors"
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary-500 flex items-center justify-center text-white font-bold">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center text-primary-600 text-xs font-medium">
                       {student.firstName[0]}{student.lastName[0]}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">
+                      <h3 className="font-medium text-gray-900 text-sm">
                         {student.firstName} {student.lastName}
                       </h3>
-                      <p className="text-sm text-gray-500">{student.matricule}</p>
+                      <p className="text-xs text-gray-500">{student.matricule}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
                     {/* TODO: Afficher la note si existe */}
-                    <ChevronRight size={20} className="text-gray-400" />
+                    <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
                   </div>
                 </div>
               </div>
@@ -475,14 +493,18 @@ function EpitechActivitiesGrading() {
 
       {/* Modal de notation */}
       {selectedStudent && (
-        <EpitechGradingModal
-          activity={selectedActivity}
-          student={selectedStudent}
-          gradingSchema={selectedActivity.gradingSchema}
-          onClose={() => setSelectedStudent(null)}
-          onSave={handleGradeSave}
-          existingGrade={null} // TODO: Récupérer depuis le store
-        />
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
+          <div className="border border-gray-100 rounded-lg bg-white max-w-4xl w-full max-h-[90vh] overflow-auto">
+            <EpitechGradingModal
+              activity={selectedActivity}
+              student={selectedStudent}
+              gradingSchema={selectedActivity.gradingSchema}
+              onClose={() => setSelectedStudent(null)}
+              onSave={handleGradeSave}
+              existingGrade={null} // TODO: Récupérer depuis le store
+            />
+          </div>
+        </div>
       )}
     </div>
   );

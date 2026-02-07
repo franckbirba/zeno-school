@@ -66,12 +66,12 @@ export default function CandidateSignup() {
   if (success) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-        <div className="bg-gray-50 rounded-2xl p-8 shadow-sm max-w-md w-full text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-500/10 rounded-2xl mb-4">
-            <CheckCircle size={32} className="text-emerald-600" />
+        <div className="border border-gray-100 rounded-lg p-8 max-w-md w-full text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-500/10 rounded-lg mb-4">
+            <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Compte cree avec succes !</h2>
-          <p className="text-gray-500 mb-4">
+          <p className="text-sm text-gray-500 mb-4">
             Redirection vers votre portail candidat...
           </p>
           <LoadingSpinner size="md" className="mx-auto" />
@@ -85,26 +85,26 @@ export default function CandidateSignup() {
       <div className="relative w-full max-w-2xl">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-500/10 rounded-2xl mb-4">
-            <UserPlus size={32} className="text-primary-500" />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-500/10 rounded-lg mb-4">
+            <UserPlus size={14} strokeWidth={1.5} className="text-primary-500" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900">Bienvenue chez AEIG</h1>
-          <p className="text-gray-500 mt-2">Creez votre compte candidat pour commencer votre preinscription</p>
+          <p className="text-sm text-gray-500 mt-2">Creez votre compte candidat pour commencer votre preinscription</p>
 
           {invitationEmail && (
-            <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary-500/10 rounded-xl text-primary-600 text-sm">
-              <Mail size={16} />
+            <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 border border-gray-100 rounded-lg text-primary-600 text-sm">
+              <Mail size={14} strokeWidth={1.5} />
               Invitation envoyee a : {invitationEmail}
             </div>
           )}
         </div>
 
         {/* Signup form */}
-        <div className="bg-gray-50 rounded-2xl p-8 shadow-sm">
+        <div className="border border-gray-100 rounded-lg p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="flex items-center gap-2 p-3 bg-red-500/10 rounded-xl text-red-600 text-sm">
-                <AlertCircle size={18} />
+              <div className="flex items-center gap-2 p-3 border border-red-200 rounded-lg text-red-600 text-sm">
+                <AlertCircle size={14} strokeWidth={1.5} />
                 {error}
               </div>
             )}
@@ -119,7 +119,7 @@ export default function CandidateSignup() {
                   name="firstName"
                   value={formData.firstName}
                   onChange={handleChange}
-                  className="input w-full"
+                  className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full border border-gray-200 focus:outline-none focus:border-gray-400"
                   placeholder="Jean"
                   required
                 />
@@ -134,7 +134,7 @@ export default function CandidateSignup() {
                   name="lastName"
                   value={formData.lastName}
                   onChange={handleChange}
-                  className="input w-full"
+                  className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full border border-gray-200 focus:outline-none focus:border-gray-400"
                   placeholder="Kouassi"
                   required
                 />
@@ -150,7 +150,7 @@ export default function CandidateSignup() {
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                className="input w-full disabled:bg-gray-200 disabled:text-gray-500"
+                className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full border border-gray-200 focus:outline-none focus:border-gray-400 disabled:bg-gray-200 disabled:text-gray-500"
                 placeholder="jean.kouassi@email.com"
                 required
                 disabled={!!invitationEmail}
@@ -166,7 +166,7 @@ export default function CandidateSignup() {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                className="input w-full"
+                className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full border border-gray-200 focus:outline-none focus:border-gray-400"
                 placeholder="+225 XX XX XX XX XX"
                 required
               />
@@ -182,7 +182,7 @@ export default function CandidateSignup() {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="input w-full pr-12"
+                  className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full pr-12 border border-gray-200 focus:outline-none focus:border-gray-400"
                   placeholder="Entrez votre mot de passe"
                   required
                   minLength={8}
@@ -190,9 +190,9 @@ export default function CandidateSignup() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-primary-600 hover:text-primary-700 transition-colors"
                 >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {showPassword ? <EyeOff size={14} strokeWidth={1.5} /> : <Eye size={14} strokeWidth={1.5} />}
                 </button>
               </div>
               <p className="text-xs text-gray-500 mt-1">Minimum 8 caracteres</p>
@@ -208,16 +208,16 @@ export default function CandidateSignup() {
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className="input w-full pr-12"
+                  className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg w-full pr-12 border border-gray-200 focus:outline-none focus:border-gray-400"
                   placeholder="Confirmez votre mot de passe"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-primary-600 hover:text-primary-700 transition-colors"
                 >
-                  {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {showConfirmPassword ? <EyeOff size={14} strokeWidth={1.5} /> : <Eye size={14} strokeWidth={1.5} />}
                 </button>
               </div>
             </div>
@@ -226,7 +226,7 @@ export default function CandidateSignup() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="btn-primary w-full py-3 flex items-center justify-center gap-2"
+                className="px-3 py-2 text-sm bg-gray-900 text-white rounded-lg w-full flex items-center justify-center gap-2 hover:bg-gray-800 transition-colors disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
@@ -235,7 +235,7 @@ export default function CandidateSignup() {
                   </>
                 ) : (
                   <>
-                    <UserPlus size={20} />
+                    <UserPlus size={14} strokeWidth={1.5} />
                     Creer mon compte candidat
                   </>
                 )}
@@ -247,7 +247,7 @@ export default function CandidateSignup() {
               <button
                 type="button"
                 onClick={() => window.location.href = '/'}
-                className="text-primary-500 hover:text-primary-600 font-medium transition-colors"
+                className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
               >
                 Se connecter
               </button>

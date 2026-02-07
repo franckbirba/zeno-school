@@ -36,12 +36,12 @@ function ProgressBar({ label, value, max, color }) {
   };
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-gray-600">{label}</span>
-        <span className="font-medium text-gray-900">{percent}%</span>
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between text-xs">
+        <span className="text-gray-500">{label}</span>
+        <span className="font-medium text-gray-700">{percent}%</span>
       </div>
-      <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+      <div className="h-1 bg-gray-100 rounded-full overflow-hidden">
         <div
           className={`h-full ${colorClasses[color]} rounded-full transition-all`}
           style={{ width: `${percent}%` }}
@@ -55,14 +55,14 @@ function BarChartSimple({ data, height = 200 }) {
   const maxValue = Math.max(...data.map(d => d.value));
 
   return (
-    <div className="flex items-end justify-between gap-3" style={{ height }}>
+    <div className="flex items-end justify-between gap-2" style={{ height }}>
       {data.map((item, index) => (
-        <div key={index} className="flex-1 flex flex-col items-center gap-2">
+        <div key={index} className="flex-1 flex flex-col items-center gap-1.5">
           <div
-            className={`w-full ${item.color} rounded-lg transition-all hover:opacity-80`}
-            style={{ height: `${(item.value / maxValue) * 100}%`, minHeight: 4 }}
+            className={`w-2/3 ${item.color} rounded transition-all hover:opacity-80`}
+            style={{ height: `${(item.value / maxValue) * 100}%`, minHeight: 2 }}
           />
-          <span className="text-xs text-gray-500 text-center">{item.label}</span>
+          <span className="text-xs text-gray-400">{item.label}</span>
         </div>
       ))}
     </div>
@@ -110,20 +110,18 @@ function PieChartSimple({ data, size = 160 }) {
 
 function ReportCard({ title, description, icon: Icon, onGenerate }) {
   return (
-    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-colors">
-      <div className="flex items-start gap-4">
-        <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
-          <Icon className="text-primary-600" size={20} strokeWidth={1.75} />
-        </div>
+    <div className="py-4 border-b border-gray-100 last:border-b-0">
+      <div className="flex items-start gap-3">
+        <Icon className="text-gray-400 mt-0.5" size={14} strokeWidth={1.5} />
         <div className="flex-1">
-          <h4 className="font-semibold text-gray-900 mb-1">{title}</h4>
-          <p className="text-sm text-gray-500 mb-4">{description}</p>
+          <h4 className="text-sm font-medium text-gray-900 mb-0.5">{title}</h4>
+          <p className="text-xs text-gray-500 mb-2">{description}</p>
           <button
             onClick={onGenerate}
-            className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
+            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 transition-colors"
           >
-            <Download size={16} strokeWidth={1.75} />
-            Generer le rapport
+            <Download size={14} strokeWidth={1.5} />
+            Generer
           </button>
         </div>
       </div>
@@ -257,15 +255,15 @@ export default function Reports() {
           <select
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
-            className="input px-4 py-2.5"
+            className="text-sm text-gray-600 border border-gray-100 rounded-lg px-3 py-2 bg-transparent focus:outline-none focus:border-gray-200"
           >
             <option value="week">Cette semaine</option>
             <option value="month">Ce mois</option>
             <option value="quarter">Ce trimestre</option>
             <option value="year">Cette annee</option>
           </select>
-          <button className="btn-primary flex items-center gap-2">
-            <Download size={18} strokeWidth={1.75} />
+          <button className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 transition-colors">
+            <Download size={14} strokeWidth={1.5} />
             Exporter
           </button>
         </div>
@@ -306,52 +304,52 @@ export default function Reports() {
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Attendance Evolution */}
-        <div className="bg-gray-50 rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="heading-3 text-gray-900">Evolution de l'assiduite</h3>
-            <span className="text-sm text-gray-500">6 derniers mois</span>
+        <div className="border border-gray-100 rounded-lg p-5">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-sm font-medium text-gray-900">Evolution de l'assiduite</h3>
+            <span className="text-xs text-gray-400">6 derniers mois</span>
           </div>
           <BarChartSimple data={monthlyData} />
         </div>
 
         {/* Student Status Distribution */}
-        <div className="bg-gray-50 rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="heading-3 text-gray-900">Repartition des statuts</h3>
+        <div className="border border-gray-100 rounded-lg p-5">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-sm font-medium text-gray-900">Repartition des statuts</h3>
           </div>
           {statusData.length > 0 ? (
             <PieChartSimple data={statusData} />
           ) : (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-6 text-xs text-gray-400">
               Aucune donnee disponible
             </div>
           )}
         </div>
 
         {/* Students by Promotion */}
-        <div className="bg-gray-50 rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="heading-3 text-gray-900">Etudiants par promotion</h3>
+        <div className="border border-gray-100 rounded-lg p-5">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-sm font-medium text-gray-900">Etudiants par promotion</h3>
           </div>
           <BarChartSimple data={promotionData} height={180} />
         </div>
 
         {/* Finance Overview */}
-        <div className="bg-gray-50 rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="heading-3 text-gray-900">Recouvrement financier</h3>
+        <div className="border border-gray-100 rounded-lg p-5">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-sm font-medium text-gray-900">Recouvrement financier</h3>
           </div>
           <PieChartSimple data={financeData} />
-          <div className="mt-6 pt-4 border-t border-gray-200">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-500">Montant attendu</span>
-              <span className="font-semibold text-gray-900">
+          <div className="mt-5 pt-4 border-t border-gray-100">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-gray-400">Montant attendu</span>
+              <span className="font-medium text-gray-700">
                 {totalExpected.toLocaleString()} FCFA
               </span>
             </div>
-            <div className="flex items-center justify-between text-sm mt-2">
-              <span className="text-gray-500">Montant collecte</span>
-              <span className="font-semibold text-emerald-600">
+            <div className="flex items-center justify-between text-xs mt-2">
+              <span className="text-gray-400">Montant collecte</span>
+              <span className="font-medium text-emerald-600">
                 {totalCollected.toLocaleString()} FCFA
               </span>
             </div>
@@ -360,9 +358,9 @@ export default function Reports() {
       </div>
 
       {/* Progress Metrics */}
-      <div className="bg-gray-50 rounded-2xl p-6">
-        <h3 className="heading-3 text-gray-900 mb-6">Indicateurs de performance</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="border border-gray-100 rounded-lg p-5">
+        <h3 className="text-sm font-medium text-gray-900 mb-5">Indicateurs de performance</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <ProgressBar label="Objectif d'inscription" value={totalStudents} max={100} color="blue" />
           <ProgressBar label="Taux de retention" value={activeStudents} max={totalStudents || 1} color="green" />
           <ProgressBar label="Recouvrement financier" value={totalCollected} max={totalExpected || 1} color="purple" />
@@ -372,8 +370,8 @@ export default function Reports() {
 
       {/* Report Templates */}
       <div>
-        <h3 className="heading-3 text-gray-900 mb-4">Rapports disponibles</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <h3 className="text-sm font-medium text-gray-900 mb-3">Rapports disponibles</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6">
           <ReportCard
             title="Rapport d'assiduite"
             description="Statistiques detaillees sur la presence des etudiants par promotion et par periode."
@@ -414,24 +412,22 @@ export default function Reports() {
       </div>
 
       {/* Alert Summary */}
-      <div className="bg-amber-500/10 rounded-2xl p-6">
-        <div className="flex items-start gap-4">
-          <div className="w-10 h-10 bg-amber-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-            <AlertTriangle className="text-amber-600" size={20} strokeWidth={1.75} />
-          </div>
+      <div className="border border-gray-100 rounded-lg p-5">
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="text-amber-500 mt-0.5" size={14} strokeWidth={1.5} />
           <div>
-            <h4 className="font-semibold text-gray-900 mb-3">Points d'attention</h4>
-            <ul className="space-y-2 text-sm text-gray-700">
-              <li className="flex items-center gap-3">
-                <span className="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+            <h4 className="text-sm font-medium text-gray-900 mb-2">Points d'attention</h4>
+            <ul className="space-y-1.5 text-xs text-gray-600">
+              <li className="flex items-center gap-2">
+                <span className="w-1 h-1 bg-amber-400 rounded-full"></span>
                 {warningStudents} etudiant(s) en situation d'alerte academique
               </li>
-              <li className="flex items-center gap-3">
-                <span className="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+              <li className="flex items-center gap-2">
+                <span className="w-1 h-1 bg-amber-400 rounded-full"></span>
                 {Math.round(totalExpected - totalCollected).toLocaleString()} FCFA de paiements en attente
               </li>
-              <li className="flex items-center gap-3">
-                <span className="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+              <li className="flex items-center gap-2">
+                <span className="w-1 h-1 bg-amber-400 rounded-full"></span>
                 {candidates.filter(c => c.status === 'lead').length} candidat(s) a contacter
               </li>
             </ul>

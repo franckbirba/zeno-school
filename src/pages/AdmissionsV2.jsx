@@ -16,6 +16,11 @@ import {
   FileSignature,
 } from 'lucide-react';
 
+// Icon wrapper for consistent sizing
+const Icon = ({ icon: IconComponent, className = '' }) => (
+  <IconComponent size={14} strokeWidth={1.5} className={className} />
+);
+
 const TABS = [
   { id: 'pipeline', label: 'Pipeline', icon: Users },
   { id: 'tests', label: 'Tests en ligne', icon: Code },
@@ -78,7 +83,7 @@ export default function AdmissionsV2() {
   return (
     <div className="h-full flex flex-col bg-gray-50">
       {/* Header */}
-      <div className="bg-white px-6 py-6">
+      <div className="bg-white px-5 py-4 border-b border-gray-100">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Gestion des Admissions</h1>
@@ -91,81 +96,81 @@ export default function AdmissionsV2() {
             <button
               onClick={handleSyncAirtable}
               disabled={syncLoading}
-              className="btn-secondary flex items-center gap-2 disabled:opacity-50"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 disabled:opacity-50 transition-colors"
             >
-              {syncLoading ? <LoadingSpinner size="sm" /> : <RefreshCw className="w-4 h-4" />}
+              {syncLoading ? <LoadingSpinner size="sm" /> : <Icon icon={RefreshCw} />}
               Sync Airtable
             </button>
             <button
               onClick={handleSyncFillout}
               disabled={syncLoading}
-              className="btn-secondary flex items-center gap-2 disabled:opacity-50"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 disabled:opacity-50 transition-colors"
             >
-              <Download className="w-4 h-4" />
+              <Icon icon={Download} />
               Import Fillout
             </button>
           </div>
         </div>
 
-        {/* Stats Cards */}
+        {/* Stats Cards - Lighter styling */}
         <div className="grid grid-cols-5 gap-4">
-          <div className="bg-primary-500/10 rounded-2xl p-4">
+          <div className="py-4 border-b border-gray-100">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-primary-600 font-medium">Total</p>
                 <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
               </div>
-              <Users className="w-8 h-8 text-primary-600" />
+              <Icon icon={Users} className="text-primary-600" />
             </div>
           </div>
 
-          <div className="bg-emerald-500/10 rounded-2xl p-4">
+          <div className="py-4 border-b border-gray-100">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-emerald-600 font-medium">Acceptes</p>
                 <p className="text-2xl font-bold text-gray-900">{stats.byStatus.accepted}</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-emerald-600" />
+              <Icon icon={CheckCircle} className="text-emerald-600" />
             </div>
           </div>
 
-          <div className="bg-violet-500/10 rounded-2xl p-4">
+          <div className="py-4 border-b border-gray-100">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-violet-600 font-medium">Tests en cours</p>
                 <p className="text-2xl font-bold text-gray-900">{stats.byStatus.test_scheduled}</p>
               </div>
-              <Code className="w-8 h-8 text-violet-600" />
+              <Icon icon={Code} className="text-violet-600" />
             </div>
           </div>
 
-          <div className="bg-amber-500/10 rounded-2xl p-4">
+          <div className="py-4 border-b border-gray-100">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-amber-600 font-medium">Entretiens</p>
                 <p className="text-2xl font-bold text-gray-900">{stats.upcomingInterviews}</p>
               </div>
-              <Calendar className="w-8 h-8 text-amber-600" />
+              <Icon icon={Calendar} className="text-amber-600" />
             </div>
           </div>
 
-          <div className="bg-primary-500/10 rounded-2xl p-4">
+          <div className="py-4 border-b border-gray-100">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-primary-600 font-medium">Contrats en attente</p>
                 <p className="text-2xl font-bold text-gray-900">{stats.pendingContracts}</p>
               </div>
-              <FileCheck className="w-8 h-8 text-primary-600" />
+              <Icon icon={FileCheck} className="text-primary-600" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white px-6">
+      <div className="bg-white px-5 border-b border-gray-100">
         <div className="flex items-center gap-1">
           {TABS.map(tab => {
-            const Icon = tab.icon;
+            const TabIcon = tab.icon;
             return (
               <button
                 key={tab.id}
@@ -176,7 +181,7 @@ export default function AdmissionsV2() {
                     : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <TabIcon size={14} strokeWidth={1.5} />
                 {tab.label}
               </button>
             );
@@ -226,7 +231,7 @@ function PipelineView({ candidates }) {
     <div>
       <h2 className="text-lg font-bold text-gray-900 mb-4">Pipeline de candidatures</h2>
       <p className="text-gray-500">Vue Kanban avec statuts Lead - Test - Entretien - Contrat - Accepte</p>
-      <div className="mt-4 bg-gray-50 rounded-2xl p-8 text-center text-gray-500">
+      <div className="mt-4 py-4 border-b border-gray-100 text-center text-gray-500">
         <p>Utilisez l'ancien module Admissions pour la vue Kanban</p>
         <p className="text-sm mt-2">{candidates.length} candidats au total</p>
       </div>
@@ -263,7 +268,7 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
 
   return (
     <div>
-      <div className="bg-gray-50 rounded-2xl p-6 mb-6">
+      <div className="py-4 border-b border-gray-100 mb-6">
         <h2 className="text-lg font-bold text-gray-900 mb-4">Envoyer un test en ligne</h2>
         <div className="grid grid-cols-3 gap-4">
           <select
@@ -291,17 +296,17 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
           <button
             onClick={handleSendTest}
             disabled={!selectedCandidate}
-            className="btn-primary flex items-center justify-center gap-2 disabled:opacity-50"
+            className="text-sm text-primary-600 hover:text-primary-700 flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
           >
-            <Send className="w-4 h-4" />
+            <Icon icon={Send} />
             Envoyer le test
           </button>
         </div>
       </div>
 
-      <div className="bg-gray-50 rounded-2xl overflow-hidden">
+      <div className="border border-gray-100 rounded-lg overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-100">
+          <thead className="px-5 py-4 border-b border-gray-100">
             <tr>
               <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Candidat</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Plateforme</th>
@@ -314,7 +319,7 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
             {tests.map(test => {
               const candidate = candidates.find(c => c.id === test.candidateId);
               return (
-                <tr key={test.id} className="hover:bg-gray-100/50 transition-colors">
+                <tr key={test.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="font-medium text-gray-900">
                       {candidate?.firstName} {candidate?.lastName}
@@ -322,15 +327,15 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
                     <div className="text-sm text-gray-500">{candidate?.email}</div>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="px-3 py-1 bg-violet-500/10 text-violet-600 rounded-xl text-xs font-semibold">
+                    <span className="text-xs text-violet-600">
                       {test.platform}
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-xl text-xs font-semibold ${
-                      test.status === 'completed' ? 'bg-emerald-500/10 text-emerald-600' :
-                      test.status === 'in_progress' ? 'bg-amber-500/10 text-amber-600' :
-                      'bg-gray-500/10 text-gray-600'
+                    <span className={`text-xs ${
+                      test.status === 'completed' ? 'text-emerald-600' :
+                      test.status === 'in_progress' ? 'text-amber-600' :
+                      'text-gray-600'
                     }`}>
                       {test.status}
                     </span>
@@ -345,7 +350,7 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
                   <td className="px-6 py-4">
                     <button
                       onClick={() => onSyncResults(test.id)}
-                      className="text-primary-600 hover:text-primary-700 text-sm font-medium transition-colors"
+                      className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
                     >
                       Sync resultat
                     </button>
@@ -357,8 +362,8 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
         </table>
 
         {tests.length === 0 && (
-          <div className="p-12 text-center text-gray-500">
-            <Code className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+          <div className="py-4 border-b border-gray-100 text-center text-gray-500">
+            <Icon icon={Code} className="mx-auto mb-3 text-gray-400" />
             <p>Aucun test envoye</p>
           </div>
         )}
@@ -371,8 +376,8 @@ function InterviewsView({ interviews, candidates, onSchedule }) {
   return (
     <div>
       <h2 className="text-lg font-bold text-gray-900 mb-4">Entretiens physiques</h2>
-      <div className="bg-gray-50 rounded-2xl p-8 text-center text-gray-500">
-        <Calendar className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+      <div className="py-4 border-b border-gray-100 text-center text-gray-500">
+        <Icon icon={Calendar} className="mx-auto mb-3 text-gray-400" />
         <p>Planification et suivi des entretiens</p>
         <p className="text-sm mt-2">{interviews.length} entretiens planifies</p>
       </div>
@@ -404,7 +409,7 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
 
   return (
     <div>
-      <div className="bg-gray-50 rounded-2xl p-6 mb-6">
+      <div className="py-4 border-b border-gray-100 mb-6">
         <h2 className="text-lg font-bold text-gray-900 mb-4">Envoyer un contrat (DocuSeal)</h2>
         <div className="grid grid-cols-3 gap-4">
           <select
@@ -434,9 +439,9 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
           <button
             onClick={handleSendContract}
             disabled={!selectedCandidate || !selectedTemplate}
-            className="btn-primary flex items-center justify-center gap-2 disabled:opacity-50"
+            className="text-sm text-primary-600 hover:text-primary-700 flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
           >
-            <FileSignature className="w-4 h-4" />
+            <Icon icon={FileSignature} />
             Envoyer pour signature
           </button>
         </div>
@@ -445,14 +450,14 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
           onClick={onLoadTemplates}
           className="mt-4 text-sm text-primary-600 hover:text-primary-700 transition-colors"
         >
-          <RefreshCw className="w-3 h-3 inline mr-1" />
+          <RefreshCw size={14} strokeWidth={1.5} className="inline mr-1" />
           Recharger les templates
         </button>
       </div>
 
-      <div className="bg-gray-50 rounded-2xl overflow-hidden">
+      <div className="border border-gray-100 rounded-lg overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-100">
+          <thead className="px-5 py-4 border-b border-gray-100">
             <tr>
               <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Candidat</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Template</th>
@@ -467,7 +472,7 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
               const template = templates.find(t => t.id === contract.templateId);
 
               return (
-                <tr key={contract.id} className="hover:bg-gray-100/50 transition-colors">
+                <tr key={contract.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="font-medium text-gray-900">
                       {candidate?.firstName} {candidate?.lastName}
@@ -476,10 +481,10 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-900">{template?.name || 'N/A'}</td>
                   <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-xl text-xs font-semibold ${
-                      contract.status === 'signed' || contract.status === 'completed' ? 'bg-emerald-500/10 text-emerald-600' :
-                      contract.status === 'viewed' ? 'bg-amber-500/10 text-amber-600' :
-                      'bg-gray-500/10 text-gray-600'
+                    <span className={`text-xs ${
+                      contract.status === 'signed' || contract.status === 'completed' ? 'text-emerald-600' :
+                      contract.status === 'viewed' ? 'text-amber-600' :
+                      'text-gray-600'
                     }`}>
                       {contract.status}
                     </span>
@@ -490,7 +495,7 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
                   <td className="px-6 py-4">
                     <button
                       onClick={() => onSyncStatus(contract.id)}
-                      className="text-primary-600 hover:text-primary-700 text-sm font-medium transition-colors"
+                      className="text-sm text-primary-600 hover:text-primary-700 transition-colors"
                     >
                       Sync statut
                     </button>
@@ -502,8 +507,8 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
         </table>
 
         {contracts.length === 0 && (
-          <div className="p-12 text-center text-gray-500">
-            <FileSignature className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+          <div className="py-4 border-b border-gray-100 text-center text-gray-500">
+            <Icon icon={FileSignature} className="mx-auto mb-3 text-gray-400" />
             <p>Aucun contrat envoye</p>
           </div>
         )}
@@ -519,11 +524,9 @@ function IntegrationsView() {
 
       <div className="space-y-6">
         {/* Airtable */}
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center">
-              <FileText className="w-6 h-6 text-amber-600" />
-            </div>
+            <Icon icon={FileText} className="text-amber-600" />
             <div>
               <h3 className="font-bold text-gray-900">Airtable</h3>
               <p className="text-sm text-gray-500">Synchronisation des donnees de candidatures</p>
@@ -536,11 +539,9 @@ function IntegrationsView() {
         </div>
 
         {/* Fillout */}
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-primary-500/10 rounded-xl flex items-center justify-center">
-              <FileCheck className="w-6 h-6 text-primary-600" />
-            </div>
+            <Icon icon={FileCheck} className="text-primary-600" />
             <div>
               <h3 className="font-bold text-gray-900">Fillout</h3>
               <p className="text-sm text-gray-500">Formulaires de candidature</p>
@@ -550,11 +551,9 @@ function IntegrationsView() {
         </div>
 
         {/* Moodle */}
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
-              <GraduationCap className="w-6 h-6 text-emerald-600" />
-            </div>
+            <Icon icon={GraduationCap} className="text-emerald-600" />
             <div>
               <h3 className="font-bold text-gray-900">Moodle</h3>
               <p className="text-sm text-gray-500">Tests pedagogiques en ligne</p>
@@ -567,11 +566,9 @@ function IntegrationsView() {
         </div>
 
         {/* Coderbyte */}
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-violet-500/10 rounded-xl flex items-center justify-center">
-              <Code className="w-6 h-6 text-violet-600" />
-            </div>
+            <Icon icon={Code} className="text-violet-600" />
             <div>
               <h3 className="font-bold text-gray-900">Coderbyte</h3>
               <p className="text-sm text-gray-500">Tests de programmation</p>
@@ -584,11 +581,9 @@ function IntegrationsView() {
         </div>
 
         {/* DocuSeal */}
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-primary-500/10 rounded-xl flex items-center justify-center">
-              <FileSignature className="w-6 h-6 text-primary-600" />
-            </div>
+            <Icon icon={FileSignature} className="text-primary-600" />
             <div>
               <h3 className="font-bold text-gray-900">DocuSeal (Self-hosted)</h3>
               <p className="text-sm text-gray-500">Signature electronique de contrats</p>
@@ -600,7 +595,7 @@ function IntegrationsView() {
           </div>
         </div>
 
-        <button className="btn-primary w-full py-3 font-semibold">
+        <button className="text-sm text-primary-600 hover:text-primary-700 w-full py-3 font-semibold transition-colors">
           Enregistrer la configuration
         </button>
       </div>

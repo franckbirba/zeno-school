@@ -1,28 +1,26 @@
 import React from 'react';
 
 const colorClasses = {
-  blue: 'bg-primary-500/10 text-primary-600',
-  green: 'bg-emerald-500/10 text-emerald-600',
-  purple: 'bg-violet-500/10 text-violet-600',
-  orange: 'bg-amber-500/10 text-amber-600',
-  red: 'bg-red-500/10 text-red-600',
-  gray: 'bg-gray-500/10 text-gray-600',
+  blue: 'text-primary-600',
+  green: 'text-emerald-600',
+  purple: 'text-violet-600',
+  orange: 'text-amber-600',
+  red: 'text-red-600',
+  gray: 'text-gray-400',
 };
 
-export function StatCard({ icon: Icon, label, value, subValue, color = 'blue', className = '' }) {
+export function StatCard({ icon: Icon, label, value, subValue, color = 'gray', className = '' }) {
   return (
-    <div className={`bg-gray-50 rounded-2xl p-6 ${className}`}>
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-semibold text-gray-900 mt-1">{value}</p>
-          {subValue && <p className="text-xs text-gray-500 mt-1">{subValue}</p>}
-        </div>
+    <div className={`py-2 ${className}`}>
+      <div className="flex items-start gap-3">
         {Icon && (
-          <div className={`w-12 h-12 ${colorClasses[color]} rounded-xl flex items-center justify-center`}>
-            <Icon size={20} strokeWidth={1.75} />
-          </div>
+          <Icon size={16} strokeWidth={1.5} className={`mt-0.5 ${colorClasses[color]}`} />
         )}
+        <div className="flex-1 min-w-0">
+          <p className="text-xs text-gray-400 uppercase tracking-wide">{label}</p>
+          <p className="text-xl font-semibold text-gray-900 tabular-nums mt-0.5">{value}</p>
+          {subValue && <p className="text-xs text-gray-400 mt-0.5">{subValue}</p>}
+        </div>
       </div>
     </div>
   );

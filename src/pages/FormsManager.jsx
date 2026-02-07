@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Plus, Edit2, Trash2, Eye, EyeOff, Save, X, ExternalLink, CheckCircle, Circle } from 'lucide-react';
+import { FileText, Plus, Edit2, Trash2, Eye, EyeOff, Save, X, ExternalLink, CheckCircle, Circle, ChevronRight } from 'lucide-react';
 import { useFormsStore } from '../store/formsStore';
 import FormbricksForm from '../components/FormbricksForm';
 
@@ -126,17 +126,17 @@ export default function FormsManager() {
 
         <button
           onClick={() => setShowAddForm(true)}
-          className="btn-primary flex items-center gap-2"
+          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
         >
-          <Plus size={18} strokeWidth={1.75} />
+          <Plus size={14} strokeWidth={1.5} />
           Nouveau formulaire
         </button>
       </div>
 
       {/* Info Card */}
-      <div className="bg-primary-500/10 rounded-2xl p-5">
+      <div className="py-4 border-b border-gray-100">
         <div className="flex items-start gap-3">
-          <FileText className="text-primary-600 flex-shrink-0 mt-0.5" size={20} strokeWidth={1.75} />
+          <FileText className="text-primary-600 flex-shrink-0 mt-0.5" size={14} strokeWidth={1.5} />
           <div className="text-sm text-gray-700">
             <p className="font-medium text-gray-900 mb-1">Configuration des formulaires</p>
             <p>
@@ -149,10 +149,13 @@ export default function FormsManager() {
 
       {/* Add/Edit Form */}
       {(showAddForm || editingForm) && (
-        <div className="bg-gray-50 rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-5">
-            {editingForm ? 'Modifier le formulaire' : 'Nouveau formulaire'}
-          </h3>
+        <div className="border border-gray-100 rounded-lg">
+          <div className="px-5 py-4 border-b border-gray-100">
+            <h3 className="text-lg font-semibold text-gray-900">
+              {editingForm ? 'Modifier le formulaire' : 'Nouveau formulaire'}
+            </h3>
+          </div>
+          <div className="p-5">
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
@@ -184,9 +187,9 @@ export default function FormsManager() {
                   href="http://localhost:3002"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-secondary flex items-center gap-2"
+                  className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
                 >
-                  <ExternalLink size={16} strokeWidth={1.75} />
+                  <ExternalLink size={14} strokeWidth={1.5} />
                   Formbricks
                 </a>
               </div>
@@ -287,22 +290,23 @@ export default function FormsManager() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 mt-6">
+          <div className="flex items-center gap-4 mt-6">
             <button
               onClick={handleSave}
               disabled={!formData.title || !formData.surveyId}
-              className="btn-primary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <Save size={18} strokeWidth={1.75} />
+              <Save size={14} strokeWidth={1.5} />
               Enregistrer
             </button>
             <button
               onClick={handleCancel}
-              className="btn-secondary flex items-center gap-2"
+              className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1"
             >
-              <X size={18} strokeWidth={1.75} />
+              <X size={14} strokeWidth={1.5} />
               Annuler
             </button>
+          </div>
           </div>
         </div>
       )}
@@ -313,15 +317,15 @@ export default function FormsManager() {
           const roleLabel = roles.find(r => r.value === role)?.label || role;
 
           return (
-            <div key={role} className="bg-gray-50 rounded-2xl p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <FileText size={18} strokeWidth={1.75} className="text-gray-400" />
+            <div key={role}>
+              <div className="flex items-center gap-2 py-4 border-b border-gray-100">
+                <FileText size={14} strokeWidth={1.5} className="text-gray-400" />
                 <h3 className="text-lg font-semibold text-gray-900">
                   Formulaires pour : {roleLabel}
                 </h3>
               </div>
 
-              <div className="space-y-3">
+              <div>
                 {roleForms.length === 0 ? (
                   <p className="text-sm text-gray-500 text-center py-8">
                     Aucun formulaire configure pour ce profil
@@ -330,7 +334,7 @@ export default function FormsManager() {
                   roleForms.map((form) => (
                     <div
                       key={form.id}
-                      className={`bg-white rounded-xl p-4 transition-all ${
+                      className={`py-4 border-b border-gray-100 transition-all ${
                         !form.active && 'opacity-60'
                       }`}
                     >
@@ -339,18 +343,18 @@ export default function FormsManager() {
                           <div className="flex items-center gap-3 mb-1">
                             <h4 className="font-semibold text-gray-900">{form.title}</h4>
                             {form.required && (
-                              <span className="px-2 py-0.5 bg-red-500/10 text-red-600 text-xs font-medium rounded-lg">
+                              <span className="text-red-600 text-xs font-medium">
                                 Obligatoire
                               </span>
                             )}
                             {form.active ? (
-                              <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-600 text-xs font-medium rounded-lg flex items-center gap-1">
-                                <CheckCircle size={12} strokeWidth={1.75} />
+                              <span className="text-emerald-600 text-xs font-medium flex items-center gap-1">
+                                <CheckCircle size={12} strokeWidth={1.5} />
                                 Actif
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 bg-gray-500/10 text-gray-600 text-xs font-medium rounded-lg flex items-center gap-1">
-                                <Circle size={12} strokeWidth={1.75} />
+                              <span className="text-gray-500 text-xs font-medium flex items-center gap-1">
+                                <Circle size={12} strokeWidth={1.5} />
                                 Inactif
                               </span>
                             )}
@@ -359,7 +363,7 @@ export default function FormsManager() {
                           <p className="text-sm text-gray-500 mb-3">{form.description}</p>
 
                           <div className="flex items-center gap-4 text-xs text-gray-500">
-                            <span className="px-2 py-1 bg-gray-100 rounded-lg font-mono">
+                            <span className="font-mono">
                               {form.surveyId || 'Pas de Survey ID'}
                             </span>
                             <span>Contexte: {contexts.find(c => c.value === form.context)?.label}</span>
@@ -367,38 +371,38 @@ export default function FormsManager() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-2">
                           <button
                             onClick={() => setPreviewForm(form)}
                             disabled={!form.surveyId}
-                            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="text-sm text-gray-500 hover:text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed"
                             title="Previsualiser"
                           >
-                            <Eye size={18} strokeWidth={1.75} />
+                            <Eye size={14} strokeWidth={1.5} />
                           </button>
 
                           <button
                             onClick={() => toggleFormActive(form.id)}
-                            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+                            className="text-sm text-gray-500 hover:text-gray-700"
                             title={form.active ? 'Desactiver' : 'Activer'}
                           >
-                            {form.active ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
+                            {form.active ? <EyeOff size={14} strokeWidth={1.5} /> : <Eye size={14} strokeWidth={1.5} />}
                           </button>
 
                           <button
                             onClick={() => handleEdit(form)}
-                            className="p-2 text-primary-600 hover:bg-primary-500/10 rounded-xl transition-colors"
+                            className="text-sm text-primary-600 hover:text-primary-700"
                             title="Modifier"
                           >
-                            <Edit2 size={18} strokeWidth={1.75} />
+                            <Edit2 size={14} strokeWidth={1.5} />
                           </button>
 
                           <button
                             onClick={() => handleDelete(form.id)}
-                            className="p-2 text-red-600 hover:bg-red-500/10 rounded-xl transition-colors"
+                            className="text-sm text-red-600 hover:text-red-700"
                             title="Supprimer"
                           >
-                            <Trash2 size={18} strokeWidth={1.75} />
+                            <Trash2 size={14} strokeWidth={1.5} />
                           </button>
                         </div>
                       </div>
@@ -413,22 +417,22 @@ export default function FormsManager() {
 
       {/* Preview Modal */}
       {previewForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-auto">
-            <div className="sticky top-0 bg-white p-5 flex items-center justify-between">
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+          <div className="bg-white border border-gray-100 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-auto">
+            <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-semibold text-gray-900">{previewForm.title}</h3>
                 <p className="text-sm text-gray-500">{previewForm.description}</p>
               </div>
               <button
                 onClick={() => setPreviewForm(null)}
-                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+                className="text-sm text-gray-500 hover:text-gray-700"
               >
-                <X size={20} strokeWidth={1.75} />
+                <X size={14} strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="p-6 pt-0">
+            <div className="p-5">
               <FormbricksForm
                 surveyId={previewForm.surveyId}
                 userId="preview_user"

@@ -29,21 +29,21 @@ function BadgeCard({ badge, count = 0 }) {
   const BadgeIcon = badge.iconComponent || Award;
 
   return (
-    <div className={`bg-gray-50 rounded-2xl p-6 transition-all ${count === 0 ? 'opacity-60 grayscale' : ''}`}>
+    <div className={`py-4 border-b border-gray-100 transition-all ${count === 0 ? 'opacity-60 grayscale' : ''}`}>
       <div className="flex items-start gap-3 mb-3">
-        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${count === 0 ? 'bg-gray-200' : 'bg-primary-500/10'}`}>
-          <BadgeIcon size={20} strokeWidth={1.75} className={count === 0 ? 'text-gray-400' : 'text-primary-600'} />
+        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${count === 0 ? 'bg-gray-100' : 'bg-gray-50'}`}>
+          <BadgeIcon size={14} strokeWidth={1.5} className={count === 0 ? 'text-gray-400' : 'text-primary-600'} />
         </div>
         <div className="flex-1">
           <div className="flex items-center justify-between mb-1">
-            <h4 className="font-semibold text-gray-900">{badge.name}</h4>
+            <h4 className="font-medium text-gray-900">{badge.name}</h4>
             {count > 1 && (
-              <span className="text-xs font-bold text-primary-600 bg-primary-500/10 px-2 py-0.5 rounded-full">
+              <span className="text-xs font-medium text-primary-600">
                 x{count}
               </span>
             )}
           </div>
-          <span className={`text-xs px-2 py-0.5 rounded-full ${rarity.bg} ${rarity.text} font-medium`}>
+          <span className={`text-xs ${rarity.text} font-medium`}>
             {rarity.label}
           </span>
         </div>
@@ -51,8 +51,8 @@ function BadgeCard({ badge, count = 0 }) {
       <p className="text-sm text-gray-600 mb-3">{badge.description}</p>
       <div className="flex items-center justify-between text-xs">
         <span className="text-gray-500">Recompense</span>
-        <span className="font-bold text-primary-600 flex items-center gap-1">
-          <Zap size={12} strokeWidth={1.75} fill="currentColor" />
+        <span className="font-medium text-primary-600 flex items-center gap-1">
+          <Zap size={14} strokeWidth={1.5} fill="currentColor" />
           {badge.xp} XP
         </span>
       </div>
@@ -62,29 +62,27 @@ function BadgeCard({ badge, count = 0 }) {
 
 function LeaderboardRow({ student, index }) {
   const getMedalIcon = () => {
-    if (index === 0) return <Crown className="text-yellow-500" size={20} strokeWidth={1.75} fill="currentColor" />;
-    if (index === 1) return <Medal className="text-gray-400" size={20} strokeWidth={1.75} fill="currentColor" />;
-    if (index === 2) return <Medal className="text-orange-600" size={20} strokeWidth={1.75} fill="currentColor" />;
-    return <span className="text-lg font-bold text-gray-400">#{index + 1}</span>;
+    if (index === 0) return <Crown className="text-yellow-500" size={14} strokeWidth={1.5} fill="currentColor" />;
+    if (index === 1) return <Medal className="text-gray-400" size={14} strokeWidth={1.5} fill="currentColor" />;
+    if (index === 2) return <Medal className="text-orange-600" size={14} strokeWidth={1.5} fill="currentColor" />;
+    return <span className="text-sm font-medium text-gray-400">#{index + 1}</span>;
   };
 
   return (
-    <div className={`flex items-center gap-4 p-4 rounded-2xl transition-all ${
-      index < 3 ? 'bg-yellow-500/10' : 'bg-gray-50'
-    }`}>
-      <div className="w-12 flex items-center justify-center">
+    <div className="flex items-center gap-4 py-4 border-b border-gray-100 transition-all">
+      <div className="w-10 flex items-center justify-center">
         {getMedalIcon()}
       </div>
-      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-bold">
+      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-sm font-medium">
         {student.firstName[0]}{student.lastName[0]}
       </div>
       <div className="flex-1">
-        <h4 className="font-semibold text-gray-900">{student.firstName} {student.lastName}</h4>
+        <h4 className="font-medium text-gray-900">{student.firstName} {student.lastName}</h4>
         <p className="text-sm text-gray-500">{student.promoName}</p>
       </div>
       <div className="text-right">
-        <p className="text-2xl font-bold text-primary-600 flex items-center gap-1">
-          <Zap size={18} strokeWidth={1.75} fill="currentColor" />
+        <p className="text-lg font-medium text-primary-600 flex items-center gap-1">
+          <Zap size={14} strokeWidth={1.5} fill="currentColor" />
           {student.totalXP}
         </p>
         <p className="text-xs text-gray-500">{student.badgeCount} badges</p>
@@ -116,25 +114,25 @@ function AddAchievementModal({ onClose, onAdd }) {
   const selectedType = ACHIEVEMENT_TYPES.find(t => t.id === formData.type);
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-lg">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">Enregistrer un achievement</h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-              <X size={18} strokeWidth={1.75} className="text-gray-500" />
+            <h2 className="text-lg font-semibold text-gray-900">Enregistrer un achievement</h2>
+            <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 pt-0 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Etudiant *</label>
             <select
               required
               value={formData.studentId}
               onChange={(e) => setFormData({...formData, studentId: e.target.value})}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             >
               <option value="">Selectionner un etudiant</option>
               {students.map(s => (
@@ -149,7 +147,7 @@ function AddAchievementModal({ onClose, onAdd }) {
               required
               value={formData.type}
               onChange={(e) => setFormData({...formData, type: e.target.value})}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             >
               {ACHIEVEMENT_TYPES.map(t => (
                 <option key={t.id} value={t.id}>{t.label}</option>
@@ -163,7 +161,7 @@ function AddAchievementModal({ onClose, onAdd }) {
               required
               value={formData.badgeId}
               onChange={(e) => setFormData({...formData, badgeId: e.target.value})}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             >
               <option value="">Selectionner un badge</option>
               {badges.map(b => (
@@ -173,17 +171,17 @@ function AddAchievementModal({ onClose, onAdd }) {
           </div>
 
           {selectedBadge && (
-            <div className="p-4 bg-primary-500/10 rounded-xl">
+            <div className="py-4 border-b border-gray-100">
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-10 h-10 rounded-xl bg-primary-500/20 flex items-center justify-center">
-                  <Award size={18} strokeWidth={1.75} className="text-primary-600" />
+                <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center">
+                  <Award size={14} strokeWidth={1.5} className="text-primary-600" />
                 </div>
                 <div>
-                  <p className="font-semibold text-primary-900">{selectedBadge.name}</p>
-                  <p className="text-xs text-primary-700">+{selectedBadge.xp} XP - {RARITY_STYLES[selectedBadge.rarity].label}</p>
+                  <p className="font-medium text-gray-900">{selectedBadge.name}</p>
+                  <p className="text-xs text-primary-600">+{selectedBadge.xp} XP - {RARITY_STYLES[selectedBadge.rarity].label}</p>
                 </div>
               </div>
-              <p className="text-sm text-primary-800">{selectedBadge.description}</p>
+              <p className="text-sm text-gray-600">{selectedBadge.description}</p>
             </div>
           )}
 
@@ -195,7 +193,7 @@ function AddAchievementModal({ onClose, onAdd }) {
               value={formData.title}
               onChange={(e) => setFormData({...formData, title: e.target.value})}
               placeholder="Ex: Vainqueur Hackathon Orange Digital Center"
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             />
           </div>
 
@@ -206,7 +204,7 @@ function AddAchievementModal({ onClose, onAdd }) {
               onChange={(e) => setFormData({...formData, description: e.target.value})}
               rows={3}
               placeholder="Details de l'achievement..."
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             />
           </div>
 
@@ -217,7 +215,7 @@ function AddAchievementModal({ onClose, onAdd }) {
               value={formData.result}
               onChange={(e) => setFormData({...formData, result: e.target.value})}
               placeholder="Ex: 1ere place, Finaliste..."
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             />
           </div>
 
@@ -228,14 +226,14 @@ function AddAchievementModal({ onClose, onAdd }) {
               required
               value={formData.date}
               onChange={(e) => setFormData({...formData, date: e.target.value})}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Justificatif</label>
-            <div className="bg-gray-100 rounded-xl p-6 text-center cursor-pointer hover:bg-gray-200 transition-colors">
-              <Upload className="mx-auto text-gray-400 mb-2" size={28} strokeWidth={1.75} />
+            <div className="bg-gray-50 rounded-lg p-5 text-center cursor-pointer hover:bg-gray-100 transition-colors border border-gray-100">
+              <Upload className="mx-auto text-gray-400 mb-2" size={14} strokeWidth={1.5} />
               <p className="text-sm text-gray-600">Cliquez ou glissez une image</p>
               <p className="text-xs text-gray-500 mt-1">(Photo, certificat, capture d'ecran)</p>
             </div>
@@ -244,15 +242,15 @@ function AddAchievementModal({ onClose, onAdd }) {
           <div className="flex gap-3 pt-2">
             <button
               type="submit"
-              className="btn-primary flex-1"
+              className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1.5 flex-1 justify-center py-2"
             >
-              <Award size={18} strokeWidth={1.75} />
+              <Award size={14} strokeWidth={1.5} />
               Enregistrer l'achievement
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary px-6"
+              className="text-sm text-gray-500 hover:text-gray-700 px-4 py-2"
             >
               Annuler
             </button>
@@ -322,46 +320,46 @@ export default function Achievements() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-gray-50 rounded-2xl p-6">
-        <div className="mb-6">
-          <div className="flex gap-1 p-1 bg-gray-100 rounded-xl inline-flex">
+      <div className="border border-gray-100 rounded-lg">
+        <div className="px-5 py-4 border-b border-gray-100">
+          <div className="flex gap-4">
             <button
               onClick={() => setActiveTab('leaderboard')}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`text-sm font-medium transition-all flex items-center gap-1.5 ${
                 activeTab === 'leaderboard'
-                  ? 'bg-primary-500 text-white'
-                  : 'text-gray-600 hover:bg-gray-200'
+                  ? 'text-primary-600'
+                  : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              <TrendingUp size={16} strokeWidth={1.75} />
+              <TrendingUp size={14} strokeWidth={1.5} />
               Leaderboard
             </button>
             <button
               onClick={() => setActiveTab('badges')}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`text-sm font-medium transition-all flex items-center gap-1.5 ${
                 activeTab === 'badges'
-                  ? 'bg-primary-500 text-white'
-                  : 'text-gray-600 hover:bg-gray-200'
+                  ? 'text-primary-600'
+                  : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              <Award size={16} strokeWidth={1.75} />
+              <Award size={14} strokeWidth={1.5} />
               Catalogue Badges
             </button>
             <button
               onClick={() => setActiveTab('achievements')}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`text-sm font-medium transition-all flex items-center gap-1.5 ${
                 activeTab === 'achievements'
-                  ? 'bg-primary-500 text-white'
-                  : 'text-gray-600 hover:bg-gray-200'
+                  ? 'text-primary-600'
+                  : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              <Sparkles size={16} strokeWidth={1.75} />
+              <Sparkles size={14} strokeWidth={1.5} />
               Hall of Fame
             </button>
           </div>
         </div>
 
-        <div>
+        <div className="p-5">
           {activeTab === 'leaderboard' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
@@ -369,7 +367,7 @@ export default function Achievements() {
                   <select
                     value={filterPromo}
                     onChange={(e) => setFilterPromo(e.target.value)}
-                    className="input"
+                    className="px-3 py-2 text-sm bg-gray-50 rounded-lg border-0 focus:ring-1 focus:ring-primary-500"
                   >
                     <option value="all">Toutes les promotions</option>
                     {promotions.map(p => (
@@ -379,14 +377,14 @@ export default function Achievements() {
                 </div>
                 <button
                   onClick={() => setShowAddModal(true)}
-                  className="btn-primary"
+                  className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1.5"
                 >
-                  <Plus size={18} strokeWidth={1.75} />
+                  <Plus size={14} strokeWidth={1.5} />
                   Nouvel Achievement
                 </button>
               </div>
 
-              <div className="space-y-2">
+              <div>
                 {topLeaderboard.map((student, index) => (
                   <LeaderboardRow key={student.id} student={student} index={index} />
                 ))}
@@ -394,9 +392,9 @@ export default function Achievements() {
 
               {topLeaderboard.length === 0 && (
                 <div className="text-center py-12">
-                  <Trophy className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun classement disponible</h3>
-                  <p className="text-gray-500">Enregistrez des achievements pour voir le leaderboard.</p>
+                  <Trophy className="mx-auto text-gray-300 mb-4" size={14} strokeWidth={1.5} />
+                  <h3 className="text-base font-medium text-gray-900 mb-2">Aucun classement disponible</h3>
+                  <p className="text-sm text-gray-500">Enregistrez des achievements pour voir le leaderboard.</p>
                 </div>
               )}
             </div>
@@ -406,18 +404,18 @@ export default function Achievements() {
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
                   <input
                     type="text"
                     placeholder="Rechercher un badge..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="input w-full pl-10"
+                    className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full pl-9 border-0 focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0">
                 {badgeDistribution
                   .filter(b => searchQuery === '' || b.name.toLowerCase().includes(searchQuery.toLowerCase()))
                   .map(badge => (
@@ -430,14 +428,14 @@ export default function Achievements() {
           {activeTab === 'achievements' && (
             <div className="space-y-4">
               <div className="text-center py-12">
-                <Sparkles className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Hall of Fame</h3>
-                <p className="text-gray-500 mb-4">Les meilleurs achievements par categorie</p>
+                <Sparkles className="mx-auto text-gray-300 mb-4" size={14} strokeWidth={1.5} />
+                <h3 className="text-base font-medium text-gray-900 mb-2">Hall of Fame</h3>
+                <p className="text-sm text-gray-500 mb-4">Les meilleurs achievements par categorie</p>
                 <button
                   onClick={() => setShowAddModal(true)}
-                  className="btn-primary"
+                  className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1.5 mx-auto"
                 >
-                  <Plus size={18} strokeWidth={1.75} />
+                  <Plus size={14} strokeWidth={1.5} />
                   Nouvel Achievement
                 </button>
               </div>

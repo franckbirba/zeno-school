@@ -251,28 +251,26 @@ function UserCard({ user, onEdit, onDelete }) {
     : user.email[0].toUpperCase();
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-4 hover:shadow-md transition-all">
+    <div className="border border-gray-100 rounded-lg p-4 hover:border-gray-200 transition-all">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-semibold">
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-sm font-medium">
             {initials}
           </div>
           <div>
-            <h4 className="font-semibold text-gray-900">{fullName || 'Sans nom'}</h4>
+            <h4 className="font-medium text-gray-900">{fullName || 'Sans nom'}</h4>
             <p className="text-sm text-gray-500">{user.email}</p>
           </div>
         </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => onDelete(user._id)}
-            className="p-2 hover:bg-red-50 rounded-lg transition-colors"
-          >
-            <Trash2 size={16} className="text-red-500" />
-          </button>
-        </div>
+        <button
+          onClick={() => onDelete(user._id)}
+          className="text-sm text-red-500 hover:text-red-600"
+        >
+          <Trash2 size={14} strokeWidth={1.5} />
+        </button>
       </div>
       <div className="mt-3 flex items-center justify-between">
-        <span className={`px-2 py-1 rounded-full text-xs font-medium ${role?.color}`}>
+        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${role?.color}`}>
           {role?.label || user.role}
         </span>
         <span className={`text-xs ${user.active !== false ? 'text-green-600' : 'text-gray-400'}`}>
@@ -308,12 +306,12 @@ function AddUserModal({ onClose, onAdd }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-lg">
+      <div className="bg-white rounded-lg w-full max-w-lg">
         <div className="p-6 border-b border-gray-100">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">Nouvel utilisateur</h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <h2 className="text-lg font-semibold text-gray-900">Nouvel utilisateur</h2>
+            <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
           <p className="text-sm text-gray-500 mt-2">L'utilisateur se connectera via Microsoft OAuth</p>
@@ -387,14 +385,14 @@ function AddUserModal({ onClose, onAdd }) {
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors font-medium disabled:opacity-50"
+              className="flex-1 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50 py-2"
             >
               {saving ? 'Création...' : 'Créer l\'utilisateur'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="text-sm text-gray-500 hover:text-gray-700 py-2"
             >
               Annuler
             </button>
@@ -461,7 +459,7 @@ function UsersTab() {
       <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="flex items-center gap-3 w-full md:w-auto">
           <div className="relative flex-1 md:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
             <input
               type="text"
               placeholder="Rechercher un utilisateur..."
@@ -483,21 +481,21 @@ function UsersTab() {
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium w-full md:w-auto justify-center"
+          className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium"
         >
-          <Plus size={18} />
+          <Plus size={14} strokeWidth={1.5} />
           Nouvel utilisateur
         </button>
       </div>
 
       {loading ? (
         <div className="text-center py-12">
-          <LoadingSpinner size="lg" className="mx-auto text-gray-300 mb-4" />
-          <p className="text-gray-500">Chargement des utilisateurs...</p>
+          <LoadingSpinner size="md" className="mx-auto text-gray-300 mb-4" />
+          <p className="text-sm text-gray-500">Chargement des utilisateurs...</p>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredUsers.map(user => (
               <UserCard
                 key={user._id}
@@ -510,9 +508,9 @@ function UsersTab() {
 
           {filteredUsers.length === 0 && (
             <div className="text-center py-12">
-              <Users className="mx-auto text-gray-300 mb-4" size={48} />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun utilisateur trouvé</h3>
-              <p className="text-gray-500">Ajoutez votre premier utilisateur pour commencer.</p>
+              <Users className="mx-auto text-gray-300 mb-4" size={32} strokeWidth={1.5} />
+              <h3 className="text-sm font-medium text-gray-900 mb-1">Aucun utilisateur trouvé</h3>
+              <p className="text-sm text-gray-500">Ajoutez votre premier utilisateur pour commencer.</p>
             </div>
           )}
         </>
@@ -666,34 +664,34 @@ function RolesTab() {
     <div className="space-y-6">
       {/* Message de sauvegarde */}
       {saveMessage && (
-        <div className={`flex items-center gap-2 p-3 rounded-lg ${
-          saveMessage.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+        <div className={`flex items-center gap-2 py-2 text-sm ${
+          saveMessage.type === 'success' ? 'text-green-700' : 'text-red-700'
         }`}>
-          {saveMessage.type === 'success' ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
+          {saveMessage.type === 'success' ? <CheckCircle size={14} strokeWidth={1.5} /> : <AlertCircle size={14} strokeWidth={1.5} />}
           {saveMessage.text}
         </div>
       )}
 
       {/* Header avec toggle de vue */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between py-4 border-b border-gray-100">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">Gestion des Rôles & Permissions</h3>
-          <p className="text-sm text-gray-500">Configurez les accès pour chaque rôle</p>
+          <h3 className="text-sm font-medium text-gray-900">Gestion des Roles et Permissions</h3>
+          <p className="text-sm text-gray-500">Configurez les acces pour chaque role</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="flex bg-gray-100 rounded-lg p-1">
+        <div className="flex items-center gap-4">
+          <div className="flex gap-2 text-sm">
             <button
               onClick={() => setViewMode('cards')}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                viewMode === 'cards' ? 'bg-white shadow text-gray-900' : 'text-gray-600 hover:text-gray-900'
+              className={`px-2 py-1 transition-colors ${
+                viewMode === 'cards' ? 'text-primary-600 border-b-2 border-primary-600' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
               Cartes
             </button>
             <button
               onClick={() => setViewMode('matrix')}
-              className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                viewMode === 'matrix' ? 'bg-white shadow text-gray-900' : 'text-gray-600 hover:text-gray-900'
+              className={`px-2 py-1 transition-colors ${
+                viewMode === 'matrix' ? 'text-primary-600 border-b-2 border-primary-600' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
               Matrice
@@ -701,17 +699,17 @@ function RolesTab() {
           </div>
           <button
             onClick={resetPermissions}
-            className="px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
-            title="Réinitialiser"
+            className="text-sm text-gray-500 hover:text-gray-700"
+            title="Reinitialiser"
           >
-            <RefreshCw size={18} />
+            <RefreshCw size={14} strokeWidth={1.5} />
           </button>
           <button
             onClick={savePermissions}
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50"
           >
-            {saving ? <LoadingSpinner size="sm" /> : <Save size={18} />}
+            {saving ? <LoadingSpinner size="sm" /> : <Save size={14} strokeWidth={1.5} />}
             Sauvegarder
           </button>
         </div>
@@ -719,8 +717,8 @@ function RolesTab() {
 
       {viewMode === 'cards' ? (
         <>
-          {/* Vue Cartes - Liste des rôles */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* Vue Cartes - Liste des roles */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {ROLES.map(role => {
               const isSystemRole = role.id === 'admin' || role.id === 'director';
               const permCount = rolePermissions[role.id]?.includes('all')
@@ -730,22 +728,22 @@ function RolesTab() {
               return (
                 <div
                   key={role.id}
-                  className={`bg-white rounded-xl border p-5 cursor-pointer transition-all hover:shadow-md ${
-                    selectedRole === role.id ? 'border-primary-500 ring-2 ring-primary-100' : 'border-gray-100'
+                  className={`border rounded-lg p-4 cursor-pointer transition-all ${
+                    selectedRole === role.id ? 'border-primary-500' : 'border-gray-100 hover:border-gray-200'
                   }`}
                   onClick={() => setSelectedRole(selectedRole === role.id ? null : role.id)}
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${role.color}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${role.color}`}>
                         {role.label}
                       </span>
                       {isSystemRole && (
-                        <span className="ml-2 px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs">
-                          Système
+                        <span className="ml-2 px-1.5 py-0.5 bg-yellow-50 text-yellow-700 rounded text-xs">
+                          Systeme
                         </span>
                       )}
-                      <p className="text-sm text-gray-600 mt-2">{role.description}</p>
+                      <p className="text-sm text-gray-500 mt-2">{role.description}</p>
                     </div>
                   </div>
 
@@ -759,7 +757,7 @@ function RolesTab() {
                         hasModuleAccess(role.id, module.id) && (
                           <span
                             key={module.id}
-                            className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600"
+                            className="px-1.5 py-0.5 bg-gray-50 rounded text-xs text-gray-600"
                           >
                             {module.icon} {module.label}
                           </span>
@@ -772,13 +770,13 @@ function RolesTab() {
             })}
           </div>
 
-          {/* Panel de détail du rôle sélectionné */}
+          {/* Panel de detail du role selectionne */}
           {selectedRole && (
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <div className={`p-4 ${ROLES.find(r => r.id === selectedRole)?.color || 'bg-gray-100'}`}>
+            <div className="border border-gray-100 rounded-lg overflow-hidden">
+              <div className={`p-4 ${ROLES.find(r => r.id === selectedRole)?.color || 'bg-gray-50'}`}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="font-semibold">
+                    <h4 className="font-medium text-sm">
                       {ROLES.find(r => r.id === selectedRole)?.label}
                     </h4>
                     <p className="text-sm opacity-80">
@@ -787,68 +785,68 @@ function RolesTab() {
                   </div>
                   <button
                     onClick={() => setSelectedRole(null)}
-                    className="p-2 hover:bg-black/10 rounded-lg transition-colors"
+                    className="text-sm hover:opacity-70"
                   >
-                    <X size={20} />
+                    <X size={14} strokeWidth={1.5} />
                   </button>
                 </div>
               </div>
 
-              <div className="p-6">
+              <div className="p-4">
                 {(selectedRole === 'admin' || selectedRole === 'director') ? (
                   <div className="text-center py-8">
-                    <Lock className="mx-auto text-gray-300 mb-4" size={48} />
-                    <p className="text-gray-600">
-                      Ce rôle système dispose de toutes les permissions.
+                    <Lock className="mx-auto text-gray-300 mb-4" size={24} strokeWidth={1.5} />
+                    <p className="text-sm text-gray-600">
+                      Ce role systeme dispose de toutes les permissions.
                     </p>
-                    <p className="text-sm text-gray-500 mt-2">
-                      Les permissions ne peuvent pas être modifiées.
+                    <p className="text-sm text-gray-500 mt-1">
+                      Les permissions ne peuvent pas etre modifiees.
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     {PERMISSION_MODULES.map(module => {
                       const modulePerms = module.permissions;
                       const grantedCount = modulePerms.filter(p => hasPermission(selectedRole, p.id)).length;
                       const allGranted = grantedCount === modulePerms.length;
 
                       return (
-                        <div key={module.id} className="border rounded-xl overflow-hidden">
+                        <div key={module.id} className="border border-gray-100 rounded-lg overflow-hidden">
                           <div
-                            className="flex items-center justify-between p-4 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
+                            className="flex items-center justify-between p-3 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
                             onClick={() => toggleModulePermissions(selectedRole, module.id)}
                           >
-                            <div className="flex items-center gap-3">
-                              <span className="text-2xl">{module.icon}</span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-base">{module.icon}</span>
                               <div>
-                                <h5 className="font-medium text-gray-900">{module.label}</h5>
+                                <h5 className="text-sm font-medium text-gray-900">{module.label}</h5>
                                 <p className="text-xs text-gray-500">
                                   {grantedCount}/{modulePerms.length} permissions
                                 </p>
                               </div>
                             </div>
-                            <div className={`w-5 h-5 rounded flex items-center justify-center ${
+                            <div className={`w-4 h-4 rounded flex items-center justify-center ${
                               allGranted ? 'bg-primary-600 text-white' : grantedCount > 0 ? 'bg-primary-200' : 'bg-gray-200'
                             }`}>
-                              {allGranted && <Check size={14} />}
-                              {!allGranted && grantedCount > 0 && <span className="w-2 h-2 bg-primary-600 rounded-sm" />}
+                              {allGranted && <Check size={10} strokeWidth={2} />}
+                              {!allGranted && grantedCount > 0 && <span className="w-1.5 h-1.5 bg-primary-600 rounded-sm" />}
                             </div>
                           </div>
 
-                          <div className="p-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+                          <div className="p-3 grid grid-cols-2 md:grid-cols-4 gap-2">
                             {modulePerms.map(perm => (
                               <label
                                 key={perm.id}
-                                className="flex items-start gap-2 p-2 rounded-lg hover:bg-gray-50 cursor-pointer"
+                                className="flex items-start gap-2 p-2 rounded hover:bg-gray-50 cursor-pointer"
                               >
                                 <input
                                   type="checkbox"
                                   checked={hasPermission(selectedRole, perm.id)}
                                   onChange={() => togglePermission(selectedRole, perm.id)}
-                                  className="mt-0.5 w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                                  className="mt-0.5 w-3.5 h-3.5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
                                 />
                                 <div>
-                                  <p className="text-sm font-medium text-gray-900">{perm.label}</p>
+                                  <p className="text-sm text-gray-900">{perm.label}</p>
                                   <p className="text-xs text-gray-500">{perm.description}</p>
                                 </div>
                               </label>
@@ -865,7 +863,7 @@ function RolesTab() {
         </>
       ) : (
         /* Vue Matrice */
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="border border-gray-100 rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -906,7 +904,7 @@ function RolesTab() {
                           >
                             {isSystemRole ? (
                               <span className="text-green-600">
-                                <Check size={18} className="mx-auto" />
+                                <Check size={14} strokeWidth={1.5} className="mx-auto" />
                               </span>
                             ) : (
                               <button
@@ -919,7 +917,7 @@ function RolesTab() {
                                       : 'bg-gray-200 hover:bg-gray-300'
                                 }`}
                               >
-                                {allGranted ? <Check size={14} /> : grantedCount > 0 ? grantedCount : ''}
+                                {allGranted ? <Check size={12} strokeWidth={2} /> : grantedCount > 0 ? grantedCount : ''}
                               </button>
                             )}
                           </td>
@@ -939,7 +937,7 @@ function RolesTab() {
                           return (
                             <td key={role.id} className="px-4 py-2 text-center">
                               {isSystemRole ? (
-                                <Check size={16} className="mx-auto text-green-600" />
+                                <Check size={14} strokeWidth={1.5} className="mx-auto text-green-600" />
                               ) : (
                                 <input
                                   type="checkbox"
@@ -959,23 +957,23 @@ function RolesTab() {
             </table>
           </div>
 
-          {/* Légende */}
-          <div className="p-4 bg-gray-50 border-t flex items-center gap-6 text-sm">
-            <span className="text-gray-600">Légende:</span>
-            <span className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded bg-green-500 flex items-center justify-center text-white">
-                <Check size={12} />
+          {/* Legende */}
+          <div className="p-3 bg-gray-50 border-t flex items-center gap-4 text-xs">
+            <span className="text-gray-500">Legende:</span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-4 h-4 rounded bg-green-500 flex items-center justify-center text-white">
+                <Check size={10} strokeWidth={2} />
               </span>
               Toutes permissions
             </span>
-            <span className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded bg-yellow-400 flex items-center justify-center text-white text-xs">
+            <span className="flex items-center gap-1.5">
+              <span className="w-4 h-4 rounded bg-yellow-400 flex items-center justify-center text-white text-xs">
                 2
               </span>
               Permissions partielles
             </span>
-            <span className="flex items-center gap-2">
-              <span className="w-5 h-5 rounded bg-gray-200" />
+            <span className="flex items-center gap-1.5">
+              <span className="w-4 h-4 rounded bg-gray-200" />
               Aucune permission
             </span>
           </div>
@@ -1003,29 +1001,29 @@ function NotificationsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Mail size={20} className="text-gray-500" />
+      <div className="py-4 border-b border-gray-100">
+        <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+          <Mail size={14} strokeWidth={1.5} className="text-gray-500" />
           Notifications par email
         </h3>
-        <div className="space-y-4">
+        <div className="space-y-3">
           {[
-            { key: 'emailNewStudent', label: 'Nouvel étudiant inscrit' },
-            { key: 'emailPaymentReceived', label: 'Paiement reçu' },
+            { key: 'emailNewStudent', label: 'Nouvel etudiant inscrit' },
+            { key: 'emailPaymentReceived', label: 'Paiement recu' },
             { key: 'emailPaymentLate', label: 'Paiement en retard' },
             { key: 'emailNewCandidate', label: 'Nouvelle candidature' },
           ].map(item => (
-            <div key={item.key} className="flex items-center justify-between py-2">
-              <span className="text-gray-700">{item.label}</span>
+            <div key={item.key} className="flex items-center justify-between py-1">
+              <span className="text-sm text-gray-700">{item.label}</span>
               <button
                 onClick={() => toggleSetting(item.key)}
-                className={`relative w-12 h-6 rounded-full transition-colors ${
+                className={`relative w-10 h-5 rounded-full transition-colors ${
                   settings[item.key] ? 'bg-primary-600' : 'bg-gray-200'
                 }`}
               >
                 <span
-                  className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${
-                    settings[item.key] ? 'translate-x-7' : 'translate-x-1'
+                  className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform ${
+                    settings[item.key] ? 'translate-x-5' : 'translate-x-0.5'
                   }`}
                 />
               </button>
@@ -1034,29 +1032,29 @@ function NotificationsTab() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Bell size={20} className="text-gray-500" />
+      <div className="py-4 border-b border-gray-100">
+        <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+          <Bell size={14} strokeWidth={1.5} className="text-gray-500" />
           Notifications push
         </h3>
-        <div className="space-y-4">
+        <div className="space-y-3">
           {[
-            { key: 'pushAttendance', label: 'Alertes d\'assiduité' },
-            { key: 'pushGrades', label: 'Nouvelles notes publiées' },
-            { key: 'pushEvents', label: 'Rappels d\'événements' },
-            { key: 'pushDeadlines', label: 'Échéances à venir' },
+            { key: 'pushAttendance', label: 'Alertes d\'assiduite' },
+            { key: 'pushGrades', label: 'Nouvelles notes publiees' },
+            { key: 'pushEvents', label: 'Rappels d\'evenements' },
+            { key: 'pushDeadlines', label: 'Echeances a venir' },
           ].map(item => (
-            <div key={item.key} className="flex items-center justify-between py-2">
-              <span className="text-gray-700">{item.label}</span>
+            <div key={item.key} className="flex items-center justify-between py-1">
+              <span className="text-sm text-gray-700">{item.label}</span>
               <button
                 onClick={() => toggleSetting(item.key)}
-                className={`relative w-12 h-6 rounded-full transition-colors ${
+                className={`relative w-10 h-5 rounded-full transition-colors ${
                   settings[item.key] ? 'bg-primary-600' : 'bg-gray-200'
                 }`}
               >
                 <span
-                  className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform ${
-                    settings[item.key] ? 'translate-x-7' : 'translate-x-1'
+                  className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform ${
+                    settings[item.key] ? 'translate-x-5' : 'translate-x-0.5'
                   }`}
                 />
               </button>
@@ -1065,9 +1063,9 @@ function NotificationsTab() {
         </div>
       </div>
 
-      <button className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
-        <Save size={18} />
-        Enregistrer les préférences
+      <button className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium">
+        <Save size={14} strokeWidth={1.5} />
+        Enregistrer les preferences
       </button>
     </div>
   );
@@ -1088,38 +1086,38 @@ function AppearanceTab() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <h3 className="font-semibold text-gray-900 mb-4">Thème</h3>
-        <div className="flex gap-4">
+      <div className="py-4 border-b border-gray-100">
+        <h3 className="text-sm font-medium text-gray-900 mb-3">Theme</h3>
+        <div className="flex gap-3">
           <button
             onClick={() => setTheme('light')}
-            className={`flex-1 p-4 rounded-xl border-2 transition-all ${
-              theme === 'light' ? 'border-primary-500 bg-primary-50' : 'border-gray-100 hover:border-gray-200'
+            className={`flex-1 p-3 rounded-lg border transition-all ${
+              theme === 'light' ? 'border-primary-500' : 'border-gray-100 hover:border-gray-200'
             }`}
           >
-            <Sun className="mx-auto mb-2 text-yellow-500" size={24} />
-            <p className="text-sm font-medium text-gray-900">Clair</p>
+            <Sun className="mx-auto mb-1.5 text-yellow-500" size={18} strokeWidth={1.5} />
+            <p className="text-sm text-gray-900">Clair</p>
           </button>
           <button
             onClick={() => setTheme('dark')}
-            className={`flex-1 p-4 rounded-xl border-2 transition-all ${
-              theme === 'dark' ? 'border-primary-500 bg-primary-50' : 'border-gray-100 hover:border-gray-200'
+            className={`flex-1 p-3 rounded-lg border transition-all ${
+              theme === 'dark' ? 'border-primary-500' : 'border-gray-100 hover:border-gray-200'
             }`}
           >
-            <Moon className="mx-auto mb-2 text-gray-600" size={24} />
-            <p className="text-sm font-medium text-gray-900">Sombre</p>
+            <Moon className="mx-auto mb-1.5 text-gray-600" size={18} strokeWidth={1.5} />
+            <p className="text-sm text-gray-900">Sombre</p>
           </button>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <h3 className="font-semibold text-gray-900 mb-4">Couleur principale</h3>
-        <div className="flex gap-3">
+      <div className="py-4 border-b border-gray-100">
+        <h3 className="text-sm font-medium text-gray-900 mb-3">Couleur principale</h3>
+        <div className="flex gap-2">
           {colors.map(c => (
             <button
               key={c.id}
               onClick={() => setPrimaryColor(c.id)}
-              className={`w-10 h-10 rounded-full ${c.color} transition-transform ${
+              className={`w-8 h-8 rounded-full ${c.color} transition-transform ${
                 primaryColor === c.id ? 'ring-2 ring-offset-2 ring-primary-500 scale-110' : 'hover:scale-105'
               }`}
             />
@@ -1127,8 +1125,8 @@ function AppearanceTab() {
         </div>
       </div>
 
-      <button className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
-        <Save size={18} />
+      <button className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium">
+        <Save size={14} strokeWidth={1.5} />
         Appliquer les changements
       </button>
     </div>
@@ -1248,47 +1246,45 @@ function ImportExportTab() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-primary-600 to-violet-600 rounded-2xl p-6 text-white">
-        <h2 className="text-2xl font-bold mb-2">Import / Export de Cursus</h2>
-        <p className="text-primary-100">
+      <div className="py-4 border-b border-gray-100">
+        <h2 className="text-sm font-medium text-gray-900">Import / Export de Cursus</h2>
+        <p className="text-sm text-gray-500 mt-1">
           Importez des cursus complets au format JSON ou exportez vos cursus existants
         </p>
       </div>
 
-      {/* Sauvegarde Complète des Données */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-violet-100 rounded-xl flex items-center justify-center">
-            <Database size={20} className="text-violet-600" />
-          </div>
+      {/* Sauvegarde Complete des Donnees */}
+      <div className="py-4 border-b border-gray-100">
+        <div className="flex items-center gap-2 mb-3">
+          <Database size={14} strokeWidth={1.5} className="text-violet-600" />
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Sauvegarde Complète</h3>
-            <p className="text-sm text-gray-500">Exportez ou importez toutes les données de l'application (comptes, configs, formulaires)</p>
+            <h3 className="text-sm font-medium text-gray-900">Sauvegarde Complete</h3>
+            <p className="text-sm text-gray-500">Exportez ou importez toutes les donnees de l'application</p>
           </div>
         </div>
 
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
-          <div className="flex items-start gap-3">
-            <AlertCircle size={20} className="text-amber-600 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-amber-800">
-              <p className="font-semibold mb-1">Synchronisation entre navigateurs</p>
-              <p>Les données sont stockées localement dans votre navigateur. Utilisez cette fonction pour synchroniser vos configurations entre Chrome, Safari, etc.</p>
+        <div className="py-3 mb-4">
+          <div className="flex items-start gap-2">
+            <AlertCircle size={14} strokeWidth={1.5} className="text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="text-sm text-gray-600">
+              <p className="font-medium mb-0.5">Synchronisation entre navigateurs</p>
+              <p className="text-gray-500">Les donnees sont stockees localement dans votre navigateur.</p>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="flex flex-wrap gap-4">
           <button
             onClick={exportAllData}
-            className="flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-medium transition-colors"
+            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium"
           >
-            <Download size={18} />
-            Exporter toutes les données
+            <Download size={14} strokeWidth={1.5} />
+            Exporter toutes les donnees
           </button>
 
-          <label className="flex items-center justify-center gap-2 px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-medium transition-colors cursor-pointer">
-            <Upload size={18} />
-            Importer les données
+          <label className="flex items-center gap-1.5 text-sm text-green-600 hover:text-green-700 font-medium cursor-pointer">
+            <Upload size={14} strokeWidth={1.5} />
+            Importer les donnees
             <input
               type="file"
               ref={dataImportRef}
@@ -1300,56 +1296,52 @@ function ImportExportTab() {
 
           <button
             onClick={clearAllData}
-            className="flex items-center justify-center gap-2 px-4 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-medium transition-colors"
+            className="flex items-center gap-1.5 text-sm text-red-500 hover:text-red-600 font-medium"
           >
-            <Trash2 size={18} />
-            Effacer toutes les données
+            <Trash2 size={14} strokeWidth={1.5} />
+            Effacer toutes les donnees
           </button>
         </div>
 
         {dataImportSuccess && (
-          <div className="mt-4 bg-green-50 border border-green-200 rounded-xl p-4">
-            <div className="flex items-center gap-2 text-green-800">
-              <CheckCircle size={20} />
-              <span className="font-medium">Import réussi ! La page va se recharger...</span>
-            </div>
+          <div className="mt-3 flex items-center gap-2 text-sm text-green-700">
+            <CheckCircle size={14} strokeWidth={1.5} />
+            <span>Import reussi ! La page va se recharger...</span>
           </div>
         )}
       </div>
 
       {/* Import Section */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
-            <Upload size={20} className="text-green-600" />
-          </div>
+      <div className="py-4 border-b border-gray-100">
+        <div className="flex items-center gap-2 mb-3">
+          <Upload size={14} strokeWidth={1.5} className="text-green-600" />
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Importer un cursus</h3>
-            <p className="text-sm text-gray-500">Importez un cursus complet avec ses modules et phases depuis un fichier JSON (persisté dans MongoDB)</p>
+            <h3 className="text-sm font-medium text-gray-900">Importer un cursus</h3>
+            <p className="text-sm text-gray-500">Importez un cursus complet avec ses modules et phases depuis un fichier JSON</p>
           </div>
         </div>
 
         <div className="space-y-4">
           {/* Documentation et schema */}
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-            <div className="flex items-start gap-3">
-              <AlertCircle size={20} className="text-blue-600 flex-shrink-0 mt-0.5" />
+          <div className="py-3">
+            <div className="flex items-start gap-2">
+              <AlertCircle size={14} strokeWidth={1.5} className="text-blue-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="text-sm font-semibold text-blue-900 mb-2">Comment ça fonctionne ?</p>
-                <ol className="text-sm text-blue-800 space-y-1 list-decimal list-inside">
-                  <li>Téléchargez le schéma JSON exemple ci-dessous</li>
-                  <li>Créez votre fichier JSON en suivant le format documenté</li>
+                <p className="text-sm font-medium text-gray-900 mb-2">Comment ca fonctionne ?</p>
+                <ol className="text-sm text-gray-600 space-y-1 list-decimal list-inside">
+                  <li>Telechargez le schema JSON exemple ci-dessous</li>
+                  <li>Creez votre fichier JSON en suivant le format documente</li>
                   <li>Importez le fichier ici</li>
-                  <li>Assignez les pédagogues via la page Modules</li>
-                  <li>Créez une promotion et associez-la au cursus</li>
+                  <li>Assignez les pedagogues via la page Modules</li>
+                  <li>Creez une promotion et associez-la au cursus</li>
                   <li>Lancez la planification automatique</li>
                 </ol>
                 <button
                   onClick={handleDownloadSchema}
-                  className="mt-3 inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium"
                 >
-                  <Download size={16} />
-                  Télécharger le schéma JSON exemple
+                  <Download size={14} strokeWidth={1.5} />
+                  Telecharger le schema JSON exemple
                 </button>
               </div>
             </div>
@@ -1367,22 +1359,22 @@ function ImportExportTab() {
             />
             <label
               htmlFor="curriculum-file-input"
-              className={`flex items-center justify-center gap-3 px-6 py-4 border-2 border-dashed rounded-xl cursor-pointer transition-all ${
+              className={`flex items-center justify-center gap-2 px-4 py-3 border border-dashed rounded-lg cursor-pointer transition-all ${
                 importing
-                  ? 'border-gray-300 bg-gray-50'
-                  : 'border-gray-300 hover:border-primary-500 hover:bg-primary-50'
+                  ? 'border-gray-200 bg-gray-50'
+                  : 'border-gray-200 hover:border-primary-500'
               }`}
             >
               {importing ? (
                 <>
                   <LoadingSpinner size="sm" className="text-gray-400" />
-                  <span className="text-gray-600 font-medium">Import en cours...</span>
+                  <span className="text-sm text-gray-500">Import en cours...</span>
                 </>
               ) : (
                 <>
-                  <FileJson size={20} className="text-gray-400" />
-                  <span className="text-gray-600 font-medium">
-                    Cliquez pour sélectionner un fichier JSON
+                  <FileJson size={14} strokeWidth={1.5} className="text-gray-400" />
+                  <span className="text-sm text-gray-500">
+                    Cliquez pour selectionner un fichier JSON
                   </span>
                 </>
               )}
@@ -1391,29 +1383,29 @@ function ImportExportTab() {
 
           {/* Import success */}
           {importResult && (
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-              <div className="flex items-start gap-3">
-                <CheckCircle size={20} className="text-green-600 flex-shrink-0 mt-0.5" />
+            <div className="py-3">
+              <div className="flex items-start gap-2">
+                <CheckCircle size={14} strokeWidth={1.5} className="text-green-600 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-green-900 mb-2">
-                    Import réussi ! 🎉
+                  <p className="text-sm font-medium text-green-700 mb-2">
+                    Import reussi !
                   </p>
-                  <div className="text-sm text-green-800 space-y-1">
-                    <p><strong>Cursus:</strong> {importResult.cursus.name} ({importResult.cursus.code})</p>
-                    <p><strong>Modules importés:</strong> {importResult.modulesCount}</p>
-                    <div className="mt-2 bg-white rounded-lg p-3 max-h-32 overflow-y-auto">
-                      <p className="text-xs font-semibold text-gray-700 mb-1">Détails des modules:</p>
-                      <ul className="text-xs text-gray-600 space-y-0.5">
+                  <div className="text-sm text-gray-600 space-y-1">
+                    <p><span className="font-medium">Cursus:</span> {importResult.cursus.name} ({importResult.cursus.code})</p>
+                    <p><span className="font-medium">Modules importes:</span> {importResult.modulesCount}</p>
+                    <div className="mt-2 border border-gray-100 rounded-lg p-3 max-h-32 overflow-y-auto">
+                      <p className="text-xs font-medium text-gray-700 mb-1">Details des modules:</p>
+                      <ul className="text-xs text-gray-500 space-y-0.5">
                         {importResult.summary.modulesImported.map((m, idx) => (
                           <li key={idx}>
-                            • {m.code} - {m.name} ({m.phasesCount} phase{m.phasesCount > 1 ? 's' : ''})
+                            - {m.code} - {m.name} ({m.phasesCount} phase{m.phasesCount > 1 ? 's' : ''})
                           </li>
                         ))}
                       </ul>
                     </div>
                   </div>
-                  <p className="text-sm text-green-700 mt-3">
-                    ➜ Prochaine étape: Allez dans <strong>Modules</strong> pour assigner les pédagogues
+                  <p className="text-sm text-gray-600 mt-3">
+                    Prochaine etape: Allez dans <span className="font-medium">Modules</span> pour assigner les pedagogues
                   </p>
                 </div>
               </div>
@@ -1422,12 +1414,12 @@ function ImportExportTab() {
 
           {/* Import error */}
           {importError && (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-              <div className="flex items-start gap-3">
-                <AlertCircle size={20} className="text-red-600 flex-shrink-0 mt-0.5" />
+            <div className="py-3">
+              <div className="flex items-start gap-2">
+                <AlertCircle size={14} strokeWidth={1.5} className="text-red-500 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-red-900 mb-2">Erreur d'import</p>
-                  <pre className="text-xs text-red-800 bg-white rounded-lg p-3 overflow-x-auto whitespace-pre-wrap">
+                  <p className="text-sm font-medium text-red-600 mb-2">Erreur d'import</p>
+                  <pre className="text-xs text-red-600 border border-gray-100 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap">
                     {importError}
                   </pre>
                 </div>
@@ -1438,26 +1430,24 @@ function ImportExportTab() {
       </div>
 
       {/* Export Section */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-            <Download size={20} className="text-blue-600" />
-          </div>
+      <div className="py-4">
+        <div className="flex items-center gap-2 mb-3">
+          <Download size={14} strokeWidth={1.5} className="text-blue-600" />
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Exporter un cursus</h3>
-            <p className="text-sm text-gray-500">Exportez un cursus existant depuis MongoDB au format JSON pour sauvegarde ou partage</p>
+            <h3 className="text-sm font-medium text-gray-900">Exporter un cursus</h3>
+            <p className="text-sm text-gray-500">Exportez un cursus existant au format JSON pour sauvegarde ou partage</p>
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Sélectionner un cursus à exporter
+            <label className="block text-sm text-gray-600 mb-1.5">
+              Selectionner un cursus a exporter
             </label>
             <select
               value={selectedCursusForExport}
               onChange={(e) => setSelectedCursusForExport(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
             >
               <option value="">-- Choisir un cursus --</option>
               {cursusList.map(c => (
@@ -1471,9 +1461,9 @@ function ImportExportTab() {
           <button
             onClick={handleExport}
             disabled={!selectedCursusForExport}
-            className="w-full px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Download size={20} />
+            <Download size={14} strokeWidth={1.5} />
             Exporter au format JSON
           </button>
         </div>
@@ -1739,37 +1729,33 @@ function AdmissionTab() {
   return (
     <div className="space-y-6">
       {saveSuccess && (
-        <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-          <div className="flex items-center gap-2 text-green-800">
-            <CheckCircle size={20} />
-            <span className="font-medium">Configuration enregistrée avec succès !</span>
-          </div>
+        <div className="flex items-center gap-2 py-2 text-sm text-green-700">
+          <CheckCircle size={14} strokeWidth={1.5} />
+          <span>Configuration enregistree avec succes !</span>
         </div>
       )}
 
       {/* Quiz d'anglais */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-            <Globe size={20} className="text-blue-600" />
-          </div>
+      <div className="py-4 border-b border-gray-100">
+        <div className="flex items-center gap-2 mb-3">
+          <Globe size={14} strokeWidth={1.5} className="text-blue-600" />
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Quiz d'anglais</h3>
+            <h3 className="text-sm font-medium text-gray-900">Quiz d'anglais</h3>
             <p className="text-sm text-gray-500">Quiz obligatoire pour tous les candidats</p>
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Sélectionner le quiz d'anglais
+            <label className="block text-sm text-gray-600 mb-1.5">
+              Selectionner le quiz d'anglais
             </label>
             <select
               value={englishQuizId}
               onChange={(e) => setEnglishQuizId(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
             >
-              <option value="">-- Aucun quiz sélectionné --</option>
+              <option value="">-- Aucun quiz selectionne --</option>
               {publishedQuizzes.map(q => (
                 <option key={q._id} value={q._id}>
                   {q.name} ({q.type}) - {q.questionCount || 0} questions
@@ -1781,37 +1767,35 @@ function AdmissionTab() {
           <button
             onClick={handleSaveEnglishQuiz}
             disabled={saving || !englishQuizId}
-            className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {saving ? <LoadingSpinner size="sm" /> : <Save size={18} />}
+            {saving ? <LoadingSpinner size="sm" /> : <Save size={14} strokeWidth={1.5} />}
             Enregistrer le quiz d'anglais
           </button>
         </div>
       </div>
 
       {/* Email de confirmation de soumission */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
-            <Mail size={20} className="text-emerald-600" />
-          </div>
+      <div className="py-4 border-b border-gray-100">
+        <div className="flex items-center gap-2 mb-3">
+          <Mail size={14} strokeWidth={1.5} className="text-emerald-600" />
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Email de confirmation</h3>
-            <p className="text-sm text-gray-500">Email envoyé après soumission du dossier</p>
+            <h3 className="text-sm font-medium text-gray-900">Email de confirmation</h3>
+            <p className="text-sm text-gray-500">Email envoye apres soumission du dossier</p>
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Sélectionner le template email
+            <label className="block text-sm text-gray-600 mb-1.5">
+              Selectionner le template email
             </label>
             <select
               value={submissionEmailTemplateId}
               onChange={(e) => setSubmissionEmailTemplateId(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
             >
-              <option value="">-- Aucun template sélectionné --</option>
+              <option value="">-- Aucun template selectionne --</option>
               {emailTemplates.map(t => (
                 <option key={t._id} value={t._id}>
                   {t.name} {t.subject ? `- ${t.subject}` : ''}
@@ -1821,8 +1805,8 @@ function AdmissionTab() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Email d'expéditeur (From)
+            <label className="block text-sm text-gray-600 mb-1.5">
+              Email d'expediteur (From)
             </label>
             <div className="flex gap-2">
               <input
@@ -1834,7 +1818,7 @@ function AdmissionTab() {
                   setResendFromEmail(localPart + '@' + domain);
                 }}
                 placeholder="admission"
-                className="flex-1 px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
               />
               <select
                 value={resendFromEmail?.split('@')[1] || ''}
@@ -1842,9 +1826,9 @@ function AdmissionTab() {
                   const localPart = resendFromEmail?.split('@')[0] || 'admission';
                   setResendFromEmail(localPart + '@' + e.target.value);
                 }}
-                className="w-1/2 px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+                className="w-1/2 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
               >
-                <option value="">-- Sélectionner un domaine --</option>
+                <option value="">-- Selectionner un domaine --</option>
                 {resendDomains.map(domain => (
                   <option key={domain.id} value={domain.name}>
                     {domain.name}
@@ -1853,67 +1837,65 @@ function AdmissionTab() {
               </select>
             </div>
             <p className="text-xs text-gray-500 mt-1">
-              Email d'expéditeur pour les emails d'admission
+              Email d'expediteur pour les emails d'admission
             </p>
           </div>
 
           <button
             onClick={handleSaveEmailTemplate}
             disabled={saving || !submissionEmailTemplateId}
-            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 text-sm text-emerald-600 hover:text-emerald-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {saving ? <LoadingSpinner size="sm" /> : <Save size={18} />}
+            {saving ? <LoadingSpinner size="sm" /> : <Save size={14} strokeWidth={1.5} />}
             Enregistrer la configuration email
           </button>
         </div>
       </div>
 
       {/* Quiz techniques */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-violet-100 rounded-xl flex items-center justify-center">
-              <SettingsIcon size={20} className="text-violet-600" />
-            </div>
+      <div className="py-4 border-b border-gray-100">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <SettingsIcon size={14} strokeWidth={1.5} className="text-violet-600" />
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Quiz techniques</h3>
+              <h3 className="text-sm font-medium text-gray-900">Quiz techniques</h3>
               <p className="text-sm text-gray-500">Configuration des quiz par programme</p>
             </div>
           </div>
           <button
             onClick={handleAddTechnicalQuiz}
-            className="flex items-center gap-2 px-3 py-2 bg-violet-600 text-white rounded-xl hover:bg-violet-700 transition-colors text-sm font-medium"
+            className="flex items-center gap-1 text-sm text-primary-600 hover:text-primary-700 font-medium"
           >
-            <Plus size={16} />
+            <Plus size={14} strokeWidth={1.5} />
             Ajouter
           </button>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {technicalQuizzes.map((tq, index) => (
-            <div key={index} className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
-              <div className="flex-1 grid grid-cols-2 gap-3">
+            <div key={index} className="flex items-center gap-3 p-3 border border-gray-100 rounded-lg">
+              <div className="flex-1 grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Programme</label>
+                  <label className="block text-xs text-gray-500 mb-1">Programme</label>
                   <select
                     value={tq.program}
                     onChange={(e) => handleUpdateTechnicalQuiz(index, 'program', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                    className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
                   >
-                    <option value="">-- Sélectionner --</option>
+                    <option value="">-- Selectionner --</option>
                     {cursus.map(c => (
                       <option key={c._id} value={c.name}>{c.name}</option>
                     ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Quiz</label>
+                  <label className="block text-xs text-gray-500 mb-1">Quiz</label>
                   <select
                     value={tq.quizId._id || tq.quizId || ''}
                     onChange={(e) => handleUpdateTechnicalQuiz(index, 'quizId', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                    className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
                   >
-                    <option value="">-- Sélectionner --</option>
+                    <option value="">-- Selectionner --</option>
                     {publishedQuizzes.map(q => (
                       <option key={q._id} value={q._id}>
                         {q.name} ({q.type})
@@ -1922,58 +1904,56 @@ function AdmissionTab() {
                   </select>
                 </div>
               </div>
-              <div className="flex gap-1">
+              <div className="flex gap-2">
                 <button
                   onClick={() => handleSaveTechnicalQuiz(index)}
                   disabled={saving}
-                  className="p-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                  className="text-sm text-green-600 hover:text-green-700"
                   title="Enregistrer"
                 >
-                  <Save size={16} />
+                  <Save size={14} strokeWidth={1.5} />
                 </button>
                 <button
                   onClick={() => handleRemoveTechnicalQuiz(index)}
-                  className="p-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                  className="text-sm text-red-500 hover:text-red-600"
                   title="Supprimer"
                 >
-                  <Trash2 size={16} />
+                  <Trash2 size={14} strokeWidth={1.5} />
                 </button>
               </div>
             </div>
           ))}
 
           {technicalQuizzes.length === 0 && (
-            <div className="text-center py-8 text-gray-400">
-              <p className="text-sm">Aucun quiz technique configuré</p>
+            <div className="text-center py-6 text-gray-400">
+              <p className="text-sm">Aucun quiz technique configure</p>
               <p className="text-xs mt-1">Cliquez sur "Ajouter" pour commencer</p>
             </div>
           )}
         </div>
       </div>
 
-      {/* Templates email par étape du pipeline */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
-            <Mail size={20} className="text-purple-600" />
-          </div>
+      {/* Templates email par etape du pipeline */}
+      <div className="py-4">
+        <div className="flex items-center gap-2 mb-3">
+          <Mail size={14} strokeWidth={1.5} className="text-purple-600" />
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Templates email par étape</h3>
-            <p className="text-sm text-gray-500">Associez un template email à chaque colonne du pipeline</p>
+            <h3 className="text-sm font-medium text-gray-900">Templates email par etape</h3>
+            <p className="text-sm text-gray-500">Associez un template email a chaque colonne du pipeline</p>
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2">
           {PIPELINE_STAGES.map(stage => (
-            <div key={stage.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+            <div key={stage.id} className="flex items-center gap-3 py-2 border-b border-gray-100 last:border-0">
               <div className="flex-1">
-                <div className="font-medium text-gray-900 text-sm">{stage.label}</div>
+                <div className="text-sm text-gray-900">{stage.label}</div>
                 <div className="text-xs text-gray-500">{stage.description}</div>
               </div>
               <select
                 value={pipelineEmailTemplates[stage.id] || ''}
                 onChange={(e) => setPipelineEmailTemplates({...pipelineEmailTemplates, [stage.id]: e.target.value})}
-                className="px-3 py-2 border border-gray-200 rounded-lg text-sm min-w-[300px]"
+                className="px-2 py-1.5 border border-gray-200 rounded text-sm min-w-[250px]"
               >
                 <option value="">-- Aucun template --</option>
                 {emailTemplates.map(t => (
@@ -1986,13 +1966,13 @@ function AdmissionTab() {
           ))}
         </div>
 
-        <div className="mt-6 flex justify-end">
+        <div className="mt-4">
           <button
             onClick={handleSavePipelineTemplates}
             disabled={saving}
-            className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+            className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50"
           >
-            <Save size={18} />
+            <Save size={14} strokeWidth={1.5} />
             {saving ? 'Sauvegarde...' : 'Enregistrer tous les templates'}
           </button>
         </div>
@@ -2006,7 +1986,7 @@ function GeneralTab() {
     schoolName: 'Epitech Abidjan',
     email: 'contact@epitech-abidjan.com',
     phone: '+225 27 22 XX XX XX',
-    address: 'Cocody, Abidjan, Côte d\'Ivoire',
+    address: 'Cocody, Abidjan, Cote d\'Ivoire',
     currency: 'FCFA',
     language: 'fr',
     timezone: 'Africa/Abidjan',
@@ -2014,63 +1994,63 @@ function GeneralTab() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Building size={20} className="text-gray-500" />
-          Informations de l'établissement
+      <div className="py-4 border-b border-gray-100">
+        <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+          <Building size={14} strokeWidth={1.5} className="text-gray-500" />
+          Informations de l'etablissement
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Nom de l'école</label>
+            <label className="block text-sm text-gray-600 mb-1">Nom de l'ecole</label>
             <input
               type="text"
               value={settings.schoolName}
               onChange={(e) => setSettings({...settings, schoolName: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email de contact</label>
+            <label className="block text-sm text-gray-600 mb-1">Email de contact</label>
             <input
               type="email"
               value={settings.email}
               onChange={(e) => setSettings({...settings, email: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
+            <label className="block text-sm text-gray-600 mb-1">Telephone</label>
             <input
               type="tel"
               value={settings.phone}
               onChange={(e) => setSettings({...settings, phone: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
+            <label className="block text-sm text-gray-600 mb-1">Adresse</label>
             <input
               type="text"
               value={settings.address}
               onChange={(e) => setSettings({...settings, address: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Globe size={20} className="text-gray-500" />
+      <div className="py-4 border-b border-gray-100">
+        <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+          <Globe size={14} strokeWidth={1.5} className="text-gray-500" />
           Localisation
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Devise</label>
+            <label className="block text-sm text-gray-600 mb-1">Devise</label>
             <select
               value={settings.currency}
               onChange={(e) => setSettings({...settings, currency: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             >
               <option value="FCFA">FCFA (XOF)</option>
               <option value="EUR">Euro (EUR)</option>
@@ -2078,22 +2058,22 @@ function GeneralTab() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Langue</label>
+            <label className="block text-sm text-gray-600 mb-1">Langue</label>
             <select
               value={settings.language}
               onChange={(e) => setSettings({...settings, language: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             >
-              <option value="fr">Français</option>
+              <option value="fr">Francais</option>
               <option value="en">English</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Fuseau horaire</label>
+            <label className="block text-sm text-gray-600 mb-1">Fuseau horaire</label>
             <select
               value={settings.timezone}
               onChange={(e) => setSettings({...settings, timezone: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             >
               <option value="Africa/Abidjan">Africa/Abidjan (GMT+0)</option>
               <option value="Europe/Paris">Europe/Paris (GMT+1)</option>
@@ -2102,26 +2082,26 @@ function GeneralTab() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Database size={20} className="text-gray-500" />
-          Données
+      <div className="py-4 border-b border-gray-100">
+        <h3 className="text-sm font-medium text-gray-900 mb-3 flex items-center gap-2">
+          <Database size={14} strokeWidth={1.5} className="text-gray-500" />
+          Donnees
         </h3>
-        <div className="flex flex-wrap gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
-            <RefreshCw size={16} />
-            Exporter les données
+        <div className="flex flex-wrap gap-4">
+          <button className="flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
+            <RefreshCw size={14} strokeWidth={1.5} />
+            Exporter les donnees
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
-            <Database size={16} />
+          <button className="flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
+            <Database size={14} strokeWidth={1.5} />
             Sauvegarder
           </button>
         </div>
       </div>
 
-      <button className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
-        <Save size={18} />
-        Enregistrer les paramètres
+      <button className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium">
+        <Save size={14} strokeWidth={1.5} />
+        Enregistrer les parametres
       </button>
     </div>
   );
@@ -2322,44 +2302,40 @@ function InscriptionsTab() {
   return (
     <div className="space-y-6">
       {saveSuccess && (
-        <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-          <div className="flex items-center gap-2 text-green-800">
-            <CheckCircle size={20} />
-            <span className="font-medium">Configuration d'inscription enregistrée !</span>
-          </div>
+        <div className="flex items-center gap-2 py-2 text-sm text-green-700">
+          <CheckCircle size={14} strokeWidth={1.5} />
+          <span>Configuration d'inscription enregistree !</span>
         </div>
       )}
 
       {/* Cursus Selector */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
-            <ClipboardCheck size={20} className="text-emerald-600" />
-          </div>
+      <div className="py-4 border-b border-gray-100">
+        <div className="flex items-center gap-2 mb-3">
+          <ClipboardCheck size={14} strokeWidth={1.5} className="text-emerald-600" />
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Pipeline d'inscription par cursus</h3>
-            <p className="text-sm text-gray-500">Configurer les étapes d'inscription pour chaque cursus</p>
+            <h3 className="text-sm font-medium text-gray-900">Pipeline d'inscription par cursus</h3>
+            <p className="text-sm text-gray-500">Configurer les etapes d'inscription pour chaque cursus</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <select
             value={selectedCursusId}
             onChange={(e) => setSelectedCursusId(e.target.value)}
-            className="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           >
             {cursusList.map(c => (
               <option key={c._id} value={c._id}>{c.name} ({c.level})</option>
             ))}
           </select>
           {isCustom && (
-            <span className="px-3 py-1 bg-amber-50 text-amber-700 text-xs font-medium rounded-full">
-              Config personnalisée
+            <span className="px-2 py-0.5 bg-amber-50 text-amber-700 text-xs rounded">
+              Personnalise
             </span>
           )}
           {!isCustom && config && (
-            <span className="px-3 py-1 bg-gray-50 text-gray-500 text-xs font-medium rounded-full">
-              Config par défaut
+            <span className="px-2 py-0.5 bg-gray-50 text-gray-500 text-xs rounded">
+              Par defaut
             </span>
           )}
         </div>
@@ -2367,48 +2343,48 @@ function InscriptionsTab() {
 
       {loading && (
         <div className="flex items-center justify-center py-12">
-          <LoadingSpinner size="md" className="text-primary-600" />
+          <LoadingSpinner size="sm" className="text-gray-400" />
         </div>
       )}
 
       {config && !loading && (
         <>
           {/* Steps Configuration */}
-          <div className="bg-white rounded-xl border border-gray-100 p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Étapes du pipeline</h3>
-            <div className="space-y-3">
+          <div className="py-4 border-b border-gray-100">
+            <h3 className="text-sm font-medium text-gray-900 mb-3">Etapes du pipeline</h3>
+            <div className="space-y-2">
               {ENROLLMENT_STEP_ORDER.map((stepKey, idx) => {
                 const stepConfig = config.steps?.[stepKey] || {};
                 const isExpanded = expandedSteps.includes(stepKey);
                 const reqValue = stepConfig.required;
-                const reqLabel = reqValue === 'if_minor' ? 'Si mineur' : reqValue === false ? 'Désactivé' : 'Obligatoire';
-                const reqColor = reqValue === false ? 'bg-gray-100 text-gray-500' : reqValue === 'if_minor' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700';
+                const reqLabel = reqValue === 'if_minor' ? 'Si mineur' : reqValue === false ? 'Desactive' : 'Obligatoire';
+                const reqColor = reqValue === false ? 'text-gray-400' : reqValue === 'if_minor' ? 'text-amber-600' : 'text-emerald-600';
 
                 return (
-                  <div key={stepKey} className="border border-gray-200 rounded-xl overflow-hidden">
+                  <div key={stepKey} className="border border-gray-100 rounded-lg overflow-hidden">
                     <button
                       onClick={() => toggleStep(stepKey)}
-                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
+                      className="w-full flex items-center gap-2 px-3 py-2 hover:bg-gray-50 transition-colors"
                     >
-                      <span className="w-7 h-7 bg-primary-100 text-primary-700 rounded-lg flex items-center justify-center text-sm font-bold">
+                      <span className="w-5 h-5 bg-gray-100 text-gray-600 rounded flex items-center justify-center text-xs">
                         {idx + 1}
                       </span>
-                      <span className="flex-1 text-left font-medium text-gray-900">
+                      <span className="flex-1 text-left text-sm text-gray-900">
                         {STEP_LABELS[stepKey]}
                       </span>
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${reqColor}`}>
+                      <span className={`text-xs ${reqColor}`}>
                         {reqLabel}
                       </span>
-                      {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                      {isExpanded ? <ChevronDown size={14} strokeWidth={1.5} /> : <ChevronRight size={14} strokeWidth={1.5} />}
                     </button>
 
                     {isExpanded && (
-                      <div className="px-4 pb-4 pt-2 border-t border-gray-100 space-y-4">
+                      <div className="px-3 pb-3 pt-2 border-t border-gray-100 space-y-3">
                         <p className="text-sm text-gray-500">{STEP_DESCRIPTIONS[stepKey]}</p>
 
                         {/* Required toggle */}
                         <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-2">Condition</label>
+                          <label className="block text-xs text-gray-500 mb-1.5">Condition</label>
                           <div className="flex gap-2">
                             {REQUIRED_OPTIONS.filter(opt => {
                               if (stepKey === 'final_validation' || stepKey === 'personal_info') return opt.value === true;
@@ -2418,7 +2394,7 @@ function InscriptionsTab() {
                               <button
                                 key={String(opt.value)}
                                 onClick={() => updateStepRequired(stepKey, opt.value)}
-                                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                                className={`px-2 py-1 rounded text-xs transition-colors ${
                                   String(reqValue) === String(opt.value)
                                     ? 'bg-primary-600 text-white'
                                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -2433,13 +2409,13 @@ function InscriptionsTab() {
                         {/* Skip reason when disabled */}
                         {reqValue === false && (
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Raison du skip</label>
+                            <label className="block text-xs text-gray-500 mb-1">Raison du skip</label>
                             <input
                               type="text"
                               value={stepConfig.skipReason || ''}
                               onChange={(e) => updateStepField(stepKey, 'skipReason', e.target.value)}
                               placeholder="Ex: Programme boursier - pas de frais"
-                              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                              className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
                             />
                           </div>
                         )}
@@ -2447,8 +2423,8 @@ function InscriptionsTab() {
                         {/* Documents config */}
                         {stepKey === 'documents' && (
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Documents requis</label>
-                            <div className="flex flex-wrap gap-2">
+                            <label className="block text-xs text-gray-500 mb-1.5">Documents requis</label>
+                            <div className="flex flex-wrap gap-1.5">
                               {['id_card', 'birth_certificate', 'photo', 'diploma', 'transcript', 'medical_certificate', 'motivation_letter', 'cv'].map(doc => {
                                 const isRequired = stepConfig.requiredDocs?.includes(doc);
                                 const isOptional = stepConfig.optionalDocs?.includes(doc);
@@ -2467,42 +2443,42 @@ function InscriptionsTab() {
                                         updateStepField(stepKey, 'requiredDocs', [...reqDocs, doc]);
                                       }
                                     }}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                                      isRequired ? 'bg-emerald-100 text-emerald-700' :
-                                      isOptional ? 'bg-amber-50 text-amber-600' :
-                                      'bg-gray-100 text-gray-400'
+                                    className={`px-2 py-1 rounded text-xs transition-colors ${
+                                      isRequired ? 'text-emerald-700' :
+                                      isOptional ? 'text-amber-600' :
+                                      'text-gray-400'
                                     }`}
                                   >
                                     {doc.replace(/_/g, ' ')}
-                                    {isRequired && ' ✓'}
+                                    {isRequired && ' +'}
                                     {isOptional && ' ~'}
                                   </button>
                                 );
                               })}
                             </div>
-                            <p className="text-xs text-gray-400 mt-1">Cliquer pour alterner : requis → optionnel → désactivé</p>
+                            <p className="text-xs text-gray-400 mt-1">Cliquer pour alterner : requis (+) - optionnel (~) - desactive</p>
                           </div>
                         )}
 
                         {/* Payment config */}
                         {stepKey === 'first_payment' && reqValue !== false && (
-                          <div className="grid grid-cols-2 gap-4">
+                          <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">Montant (FCFA)</label>
+                              <label className="block text-xs text-gray-500 mb-1">Montant (FCFA)</label>
                               <input
                                 type="number"
                                 value={stepConfig.amount || ''}
                                 onChange={(e) => updateStepField(stepKey, 'amount', parseInt(e.target.value) || 0)}
-                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                                className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
                               />
                             </div>
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">Délai (jours)</label>
+                              <label className="block text-xs text-gray-500 mb-1">Delai (jours)</label>
                               <input
                                 type="number"
                                 value={stepConfig.deadline_days || ''}
                                 onChange={(e) => updateStepField(stepKey, 'deadline_days', parseInt(e.target.value) || 0)}
-                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                                className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
                               />
                             </div>
                           </div>
@@ -2511,8 +2487,8 @@ function InscriptionsTab() {
                         {/* Contract signers */}
                         {stepKey === 'contract' && reqValue !== false && (
                           <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Signataires</label>
-                            <div className="flex flex-wrap gap-2">
+                            <label className="block text-xs text-gray-500 mb-1.5">Signataires</label>
+                            <div className="flex flex-wrap gap-1.5">
                               {['student', 'legal_guardian', 'financial_guardian', 'director'].map(signer => {
                                 const isActive = stepConfig.signers?.includes(signer);
                                 return (
@@ -2526,8 +2502,8 @@ function InscriptionsTab() {
                                         updateStepField(stepKey, 'signers', [...signers, signer]);
                                       }
                                     }}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                                      isActive ? 'bg-primary-100 text-primary-700' : 'bg-gray-100 text-gray-400'
+                                    className={`px-2 py-1 rounded text-xs transition-colors ${
+                                      isActive ? 'text-primary-700' : 'text-gray-400'
                                     }`}
                                   >
                                     {signer.replace(/_/g, ' ')}
@@ -2546,40 +2522,40 @@ function InscriptionsTab() {
           </div>
 
           {/* Payment Schedule */}
-          <div className="bg-white rounded-xl border border-gray-100 p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Paiement & Scolarité</h3>
+          <div className="py-4 border-b border-gray-100">
+            <h3 className="text-sm font-medium text-gray-900 mb-3">Paiement et Scolarite</h3>
             {config.payment ? (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Frais de scolarité total (FCFA)</label>
+                    <label className="block text-xs text-gray-500 mb-1">Frais de scolarite total (FCFA)</label>
                     <input
                       type="number"
                       value={config.payment.tuitionTotal || ''}
                       onChange={(e) => updatePaymentField('tuitionTotal', parseInt(e.target.value) || 0)}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                      className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Nombre de tranches</label>
+                    <label className="block text-xs text-gray-500 mb-1">Nombre de tranches</label>
                     <input
                       type="number"
                       value={config.payment.schedule?.length || 0}
                       readOnly
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50"
+                      className="w-full px-2 py-1.5 border border-gray-200 rounded text-sm bg-gray-50"
                     />
                   </div>
                 </div>
                 {config.payment.schedule && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Échéancier</label>
-                    <div className="space-y-2">
+                    <label className="block text-xs text-gray-500 mb-1.5">Echeancier</label>
+                    <div className="space-y-1">
                       {config.payment.schedule.map((installment, idx) => (
-                        <div key={idx} className="flex items-center gap-3 text-sm">
-                          <span className="w-6 h-6 bg-gray-100 rounded text-center leading-6 font-medium text-gray-600">{idx + 1}</span>
+                        <div key={idx} className="flex items-center gap-2 text-sm">
+                          <span className="w-5 h-5 bg-gray-100 rounded text-center leading-5 text-xs text-gray-600">{idx + 1}</span>
                           <span className="flex-1 text-gray-700">{installment.label}</span>
-                          <span className="text-gray-500">{installment.percentage}%</span>
-                          <span className="text-gray-400">J+{installment.deadline_offset_days}</span>
+                          <span className="text-xs text-gray-500">{installment.percentage}%</span>
+                          <span className="text-xs text-gray-400">J+{installment.deadline_offset_days}</span>
                         </div>
                       ))}
                     </div>
@@ -2587,9 +2563,9 @@ function InscriptionsTab() {
                 )}
               </div>
             ) : (
-              <div className="text-center py-6 text-gray-400">
-                <p className="font-medium">Pas de paiement configuré</p>
-                <p className="text-sm mt-1">Ce cursus est financé par un partenaire</p>
+              <div className="text-center py-4 text-gray-400">
+                <p className="text-sm">Pas de paiement configure</p>
+                <p className="text-xs mt-1">Ce cursus est finance par un partenaire</p>
                 <button
                   onClick={() => setConfig(prev => ({
                     ...prev,
@@ -2601,7 +2577,7 @@ function InscriptionsTab() {
                       ],
                     },
                   }))}
-                  className="mt-3 text-sm text-primary-600 hover:text-primary-700 font-medium"
+                  className="mt-2 text-sm text-primary-600 hover:text-primary-700"
                 >
                   + Ajouter une config de paiement
                 </button>
@@ -2610,95 +2586,95 @@ function InscriptionsTab() {
           </div>
 
           {/* Auth Config */}
-          <div className="bg-white rounded-xl border border-gray-100 p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Authentification étudiants</h3>
-            <div className="space-y-4">
+          <div className="py-4 border-b border-gray-100">
+            <h3 className="text-sm font-medium text-gray-900 mb-3">Authentification etudiants</h3>
+            <div className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Provider principal</label>
-                <div className="flex gap-3">
+                <label className="block text-xs text-gray-500 mb-1.5">Provider principal</label>
+                <div className="flex gap-2">
                   {['microsoft', 'google'].map(provider => (
                     <button
                       key={provider}
                       onClick={() => updateAuthField('primaryProvider', provider)}
-                      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                      className={`px-2 py-1 rounded text-xs transition-colors ${
                         config.auth?.primaryProvider === provider
                           ? 'bg-primary-600 text-white'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
-                      {provider === 'microsoft' ? '🏢 Microsoft' : '📧 Google'}
+                      {provider === 'microsoft' ? 'Microsoft' : 'Google'}
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => updateAuthField('disableGoogleOnMicrosoftLink', !config.auth?.disableGoogleOnMicrosoftLink)}
                   className="text-gray-400"
                 >
                   {config.auth?.disableGoogleOnMicrosoftLink ?
-                    <ToggleRight size={28} className="text-primary-600" /> :
-                    <ToggleLeft size={28} />
+                    <ToggleRight size={20} className="text-primary-600" /> :
+                    <ToggleLeft size={20} />
                   }
                 </button>
                 <div>
-                  <p className="text-sm font-medium text-gray-700">Désactiver Gmail après liaison Microsoft</p>
-                  <p className="text-xs text-gray-400">Quand un compte Microsoft est lié, l'accès Gmail est coupé</p>
+                  <p className="text-sm text-gray-700">Desactiver Gmail apres liaison Microsoft</p>
+                  <p className="text-xs text-gray-400">Quand un compte Microsoft est lie, l'acces Gmail est coupe</p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* JSON Import/Export */}
-          <div className="bg-white rounded-xl border border-gray-100 p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-gray-900">Import / Export JSON</h3>
-              <div className="flex gap-2">
+          <div className="py-4 border-b border-gray-100">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-medium text-gray-900">Import / Export JSON</h3>
+              <div className="flex gap-3">
                 <button
                   onClick={exportJson}
-                  className="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
                 >
-                  <Download size={14} />
+                  <Download size={14} strokeWidth={1.5} />
                   Exporter
                 </button>
                 <button
                   onClick={() => setShowJson(!showJson)}
-                  className="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
                 >
-                  <Upload size={14} />
+                  <Upload size={14} strokeWidth={1.5} />
                   {showJson ? 'Masquer' : 'Importer'}
                 </button>
                 <button
                   onClick={() => {
                     navigator.clipboard.writeText(JSON.stringify(config, null, 2));
                   }}
-                  className="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700"
                 >
-                  <Copy size={14} />
+                  <Copy size={14} strokeWidth={1.5} />
                   Copier
                 </button>
               </div>
             </div>
 
             {showJson && (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 <textarea
                   value={jsonInput}
                   onChange={(e) => {
                     setJsonInput(e.target.value);
                     setJsonError('');
                   }}
-                  rows={12}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl font-mono text-xs leading-relaxed focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  rows={10}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg font-mono text-xs leading-relaxed focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 />
                 {jsonError && (
-                  <p className="text-sm text-red-600 flex items-center gap-1">
-                    <AlertCircle size={14} /> {jsonError}
+                  <p className="text-xs text-red-500 flex items-center gap-1">
+                    <AlertCircle size={12} strokeWidth={1.5} /> {jsonError}
                   </p>
                 )}
                 <button
                   onClick={importJson}
-                  className="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
+                  className="text-sm text-primary-600 hover:text-primary-700 font-medium"
                 >
                   Appliquer le JSON
                 </button>
@@ -2707,20 +2683,20 @@ function InscriptionsTab() {
           </div>
 
           {/* Save Button */}
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-4 pt-2">
             <button
               onClick={() => loadConfig(selectedCursusId)}
-              className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700"
             >
-              <RefreshCw size={16} />
-              Réinitialiser
+              <RefreshCw size={14} strokeWidth={1.5} />
+              Reinitialiser
             </button>
             <button
               onClick={saveConfig}
               disabled={saving}
-              className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 transition-colors disabled:opacity-50"
+              className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50"
             >
-              <Save size={16} />
+              <Save size={14} strokeWidth={1.5} />
               {saving ? 'Enregistrement...' : 'Enregistrer la configuration'}
             </button>
           </div>
@@ -2763,19 +2739,19 @@ export default function Settings() {
   return (
     <div className="space-y-6">
       {/* Tab Navigation */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-2">
-        <div className="flex flex-wrap gap-1">
+      <div className="border-b border-gray-100">
+        <div className="flex flex-wrap gap-6">
           {TABS.map(tab => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              className={`flex items-center gap-1.5 pb-3 text-sm transition-all border-b-2 -mb-px ${
                 activeTab === tab.id
-                  ? 'bg-primary-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
+                  ? 'border-primary-600 text-primary-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
             >
-              <tab.icon size={18} />
+              <tab.icon size={14} strokeWidth={1.5} />
               {tab.label}
             </button>
           ))}

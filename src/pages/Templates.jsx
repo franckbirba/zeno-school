@@ -105,12 +105,10 @@ export default function Templates() {
 
   if (loading) {
     return (
-      <div className="h-full flex items-center justify-center bg-white">
+      <div className="h-full flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="bg-gray-50 rounded-2xl p-6">
-            <LoadingSpinner />
-          </div>
-          <p className="text-gray-500 text-sm font-medium">Chargement des templates...</p>
+          <LoadingSpinner />
+          <p className="text-gray-500 text-sm">Chargement des templates...</p>
         </div>
       </div>
     );
@@ -118,16 +116,16 @@ export default function Templates() {
 
   if (error) {
     return (
-      <div className="h-full flex items-center justify-center bg-white">
-        <div className="bg-gray-50 rounded-2xl p-8 text-center max-w-md">
-          <div className="bg-red-500/10 rounded-2xl p-4 inline-block mb-4">
-            <span className="text-red-600 text-2xl font-semibold">!</span>
+      <div className="h-full flex items-center justify-center">
+        <div className="py-4 border-b border-gray-100 text-center max-w-md">
+          <div className="mb-4">
+            <span className="text-red-600 text-lg">!</span>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Erreur de chargement</h3>
-          <p className="text-gray-500 text-sm mb-6">{error}</p>
+          <h3 className="text-sm font-medium text-gray-900 mb-2">Erreur de chargement</h3>
+          <p className="text-gray-500 text-sm mb-4">{error}</p>
           <button
             onClick={loadTemplates}
-            className="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
             Reessayer
           </button>

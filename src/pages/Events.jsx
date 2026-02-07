@@ -147,75 +147,72 @@ function EventCard({ event, onClick }) {
   return (
     <div
       onClick={() => onClick(event)}
-      className={`bg-gray-50 rounded-2xl overflow-hidden cursor-pointer hover:bg-gray-100 transition-all ${
+      className={`py-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-all ${
         isPast ? 'opacity-75' : ''
       }`}
     >
-      <div className={`h-1 ${eventType.color}`}></div>
-      <div className="p-6">
-        <div className="flex items-start justify-between mb-3">
-          <div className="flex items-center gap-3">
-            <div className={`w-12 h-12 ${eventType.lightColor} rounded-xl flex items-center justify-center`}>
-              <TypeIcon size={20} strokeWidth={1.75} className={eventType.textColor} />
-            </div>
-            <div>
-              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${eventType.lightColor} ${eventType.textColor}`}>
-                {eventType.label}
-              </span>
-              <h3 className="font-semibold text-gray-900 mt-1 hover:text-primary-600 transition-colors">
-                {event.name || event.title}
-              </h3>
-            </div>
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-3">
+          <div className={`w-10 h-10 ${eventType.lightColor} rounded-lg flex items-center justify-center`}>
+            <TypeIcon size={14} strokeWidth={1.5} className={eventType.textColor} />
+          </div>
+          <div>
+            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${eventType.lightColor} ${eventType.textColor}`}>
+              {eventType.label}
+            </span>
+            <h3 className="font-semibold text-gray-900 mt-1 hover:text-primary-600 transition-colors">
+              {event.name || event.title}
+            </h3>
           </div>
         </div>
+      </div>
 
-        <p className="text-sm text-gray-600 mb-4 line-clamp-2">{event.description}</p>
+      <p className="text-sm text-gray-600 mb-4 line-clamp-2">{event.description}</p>
 
-        <div className="space-y-2 text-sm text-gray-500">
-          <div className="flex items-center gap-2">
-            <Calendar size={16} strokeWidth={1.75} className="text-gray-400" />
-            <span>
-              {eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Clock size={16} strokeWidth={1.75} className="text-gray-400" />
-            <span>{event.startTime} - {event.endTime}</span>
-          </div>
-          {event.roomId ? (
-            <div className="flex items-center gap-2">
-              <Building2 size={16} strokeWidth={1.75} className="text-primary-500" />
-              <span className="text-primary-600 font-medium">
-                {event.roomName || event.location}
-                {event.roomBuilding && <span className="text-gray-400 font-normal"> - {event.roomBuilding}</span>}
-              </span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <MapPin size={16} strokeWidth={1.75} className="text-gray-400" />
-              <span>{event.location || event.venue}</span>
-            </div>
-          )}
+      <div className="space-y-2 text-sm text-gray-500">
+        <div className="flex items-center gap-2">
+          <Calendar size={14} strokeWidth={1.5} className="text-gray-400" />
+          <span>
+            {eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+          </span>
         </div>
-
-        <div className="flex items-center justify-between mt-4 pt-4">
+        <div className="flex items-center gap-2">
+          <Clock size={14} strokeWidth={1.5} className="text-gray-400" />
+          <span>{event.startTime} - {event.endTime}</span>
+        </div>
+        {event.roomId ? (
           <div className="flex items-center gap-2">
-            <Users size={16} strokeWidth={1.75} className="text-gray-400" />
-            <span className="text-sm text-gray-600">
-              {event.attendees || 0} participants
+            <Building2 size={14} strokeWidth={1.5} className="text-primary-500" />
+            <span className="text-primary-600 font-medium">
+              {event.roomName || event.location}
+              {event.roomBuilding && <span className="text-gray-400 font-normal"> - {event.roomBuilding}</span>}
             </span>
           </div>
-          {isUpcoming && (
-            <span className="px-2 py-1 bg-emerald-500/10 text-emerald-600 rounded-full text-xs font-medium">
-              A venir
-            </span>
-          )}
-          {isPast && (
-            <span className="px-2 py-1 bg-gray-500/10 text-gray-600 rounded-full text-xs font-medium">
-              Termine
-            </span>
-          )}
+        ) : (
+          <div className="flex items-center gap-2">
+            <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
+            <span>{event.location || event.venue}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+        <div className="flex items-center gap-2">
+          <Users size={14} strokeWidth={1.5} className="text-gray-400" />
+          <span className="text-sm text-gray-600">
+            {event.attendees || 0} participants
+          </span>
         </div>
+        {isUpcoming && (
+          <span className="px-2 py-1 bg-emerald-500/10 text-emerald-600 rounded-full text-xs font-medium">
+            A venir
+          </span>
+        )}
+        {isPast && (
+          <span className="px-2 py-1 bg-gray-500/10 text-gray-600 rounded-full text-xs font-medium">
+            Termine
+          </span>
+        )}
       </div>
     </div>
   );
@@ -260,22 +257,22 @@ function CalendarView({ events, currentDate, onDateChange, onEventClick }) {
   };
 
   return (
-    <div className="bg-gray-50 rounded-2xl overflow-hidden">
-      <div className="p-4 flex items-center justify-between">
+    <div className="border border-gray-100 rounded-lg overflow-hidden">
+      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
         <button
           onClick={() => onDateChange(new Date(year, month - 1, 1))}
-          className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+          className="text-sm text-primary-600 hover:text-primary-700"
         >
-          <ChevronLeft size={20} strokeWidth={1.75} className="text-gray-600" />
+          <ChevronLeft size={14} strokeWidth={1.5} />
         </button>
         <h3 className="text-lg font-semibold text-gray-900">
           {MONTHS[month]} {year}
         </h3>
         <button
           onClick={() => onDateChange(new Date(year, month + 1, 1))}
-          className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+          className="text-sm text-primary-600 hover:text-primary-700"
         >
-          <ChevronRight size={20} strokeWidth={1.75} className="text-gray-600" />
+          <ChevronRight size={14} strokeWidth={1.5} />
         </button>
       </div>
 
@@ -294,8 +291,8 @@ function CalendarView({ events, currentDate, onDateChange, onEventClick }) {
             return (
               <div
                 key={index}
-                className={`min-h-[100px] p-1 rounded-xl ${
-                  day ? 'bg-white hover:bg-primary-50' : ''
+                className={`min-h-[100px] p-1 rounded-lg ${
+                  day ? 'bg-white hover:bg-gray-50' : ''
                 } ${isToday(day) ? 'bg-primary-50 ring-1 ring-primary-200' : ''}`}
               >
                 {day && (
@@ -384,16 +381,16 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className={`h-1 ${eventType.color} flex-shrink-0`}></div>
 
         {/* Header */}
-        <div className="p-6 flex-shrink-0">
-          <div className="flex items-start justify-between mb-4">
+        <div className="px-5 py-4 border-b border-gray-100 flex-shrink-0">
+          <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
-              <div className={`w-14 h-14 ${eventType.lightColor} rounded-xl flex items-center justify-center`}>
-                <Calendar size={24} strokeWidth={1.75} className={eventType.textColor} />
+              <div className={`w-10 h-10 ${eventType.lightColor} rounded-lg flex items-center justify-center`}>
+                <Calendar size={14} strokeWidth={1.5} className={eventType.textColor} />
               </div>
               <div>
                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${eventType.lightColor} ${eventType.textColor}`}>
@@ -405,58 +402,58 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onEdit(event)}
-                className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+                className="text-sm text-primary-600 hover:text-primary-700"
                 title="Modifier"
               >
-                <Edit size={18} strokeWidth={1.75} className="text-gray-500" />
+                <Edit size={14} strokeWidth={1.5} />
               </button>
               <button
                 onClick={() => { onDelete(event._id || event.id); onClose(); }}
-                className="p-2 hover:bg-red-50 rounded-xl transition-colors"
+                className="text-sm text-red-600 hover:text-red-700"
                 title="Supprimer"
               >
-                <Trash2 size={18} strokeWidth={1.75} className="text-red-500" />
+                <Trash2 size={14} strokeWidth={1.5} />
               </button>
-              <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-                <X size={18} strokeWidth={1.75} className="text-gray-500" />
+              <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
+                <X size={14} strokeWidth={1.5} />
               </button>
             </div>
           </div>
+        </div>
 
-          {/* Tabs */}
-          <div className="flex gap-1 bg-gray-100 p-1 rounded-xl">
-            {tabs.map(tab => {
-              const TabIcon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setShowInvitationManager(false);
-                    setActiveTab(tab.id);
-                  }}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-sm font-medium transition-colors ${
-                    activeTab === tab.id && !showInvitationManager
-                      ? 'bg-white text-primary-600'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <TabIcon size={16} strokeWidth={1.75} />
-                  {tab.label}
-                  {tab.count !== undefined && tab.count > 0 && (
-                    <span className={`px-1.5 py-0.5 rounded-full text-xs ${
-                      activeTab === tab.id ? 'bg-primary-500/10 text-primary-600' : 'bg-gray-200 text-gray-600'
-                    }`}>
-                      {tab.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+        {/* Tabs */}
+        <div className="flex gap-4 px-5 border-b border-gray-100">
+          {tabs.map(tab => {
+            const TabIcon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setShowInvitationManager(false);
+                  setActiveTab(tab.id);
+                }}
+                className={`flex items-center gap-2 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
+                  activeTab === tab.id && !showInvitationManager
+                    ? 'border-primary-600 text-primary-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                <TabIcon size={14} strokeWidth={1.5} />
+                {tab.label}
+                {tab.count !== undefined && tab.count > 0 && (
+                  <span className={`px-1.5 py-0.5 rounded-full text-xs ${
+                    activeTab === tab.id ? 'bg-primary-500/10 text-primary-600' : 'bg-gray-100 text-gray-600'
+                  }`}>
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 pt-0">
+        <div className="flex-1 overflow-y-auto p-5">
           {showInvitationManager ? (
             <InvitationManager
               event={event}
@@ -469,8 +466,8 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
               <p className="text-gray-600">{event.description}</p>
 
               <div className="space-y-3">
-                <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
-                  <Calendar className="text-gray-400" size={20} strokeWidth={1.75} />
+                <div className="flex items-center gap-3 py-3 border-b border-gray-100">
+                  <Calendar className="text-gray-400" size={14} strokeWidth={1.5} />
                   <div>
                     <p className="text-sm text-gray-500">Date</p>
                     <p className="font-medium text-gray-900">
@@ -478,17 +475,17 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
-                  <Clock className="text-gray-400" size={20} strokeWidth={1.75} />
+                <div className="flex items-center gap-3 py-3 border-b border-gray-100">
+                  <Clock className="text-gray-400" size={14} strokeWidth={1.5} />
                   <div>
                     <p className="text-sm text-gray-500">Horaires</p>
                     <p className="font-medium text-gray-900">{event.startTime} - {event.endTime}</p>
                   </div>
                 </div>
                 {event.roomId ? (
-                  <div className="p-4 bg-primary-500/10 rounded-xl">
+                  <div className="py-3 border-b border-gray-100">
                     <div className="flex items-center gap-3">
-                      <Building2 className="text-primary-500" size={20} strokeWidth={1.75} />
+                      <Building2 className="text-primary-500" size={14} strokeWidth={1.5} />
                       <div className="flex-1">
                         <p className="text-sm text-primary-600">Salle reservee</p>
                         <p className="font-medium text-primary-900">
@@ -500,12 +497,12 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
                           </p>
                         )}
                       </div>
-                      <CheckCircle size={20} strokeWidth={1.75} className="text-primary-500" />
+                      <CheckCircle size={14} strokeWidth={1.5} className="text-primary-500" />
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
-                    <MapPin className="text-gray-400" size={20} strokeWidth={1.75} />
+                  <div className="flex items-center gap-3 py-3 border-b border-gray-100">
+                    <MapPin className="text-gray-400" size={14} strokeWidth={1.5} />
                     <div>
                       <p className="text-sm text-gray-500">Lieu</p>
                       <p className="font-medium text-gray-900">{event.location || event.venue}</p>
@@ -515,9 +512,9 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
 
                 {/* Audience info */}
                 {event.audience && event.audience.type !== 'everyone' && (
-                  <div className="p-4 bg-indigo-500/10 rounded-xl">
+                  <div className="py-3 border-b border-gray-100">
                     <div className="flex items-center gap-3">
-                      <Target className="text-indigo-500" size={20} strokeWidth={1.75} />
+                      <Target className="text-indigo-500" size={14} strokeWidth={1.5} />
                       <div>
                         <p className="text-sm text-indigo-600">Audience ciblee</p>
                         <p className="font-medium text-indigo-900">
@@ -534,7 +531,7 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
               {/* CRM Actions */}
               <div className="pt-4 space-y-3">
                 <h4 className="font-medium text-gray-900 flex items-center gap-2">
-                  <Mail size={16} strokeWidth={1.75} className="text-primary-600" />
+                  <Mail size={14} strokeWidth={1.5} className="text-primary-600" />
                   Actions CRM
                 </h4>
 
@@ -542,16 +539,16 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => openSendModal('invitation')}
-                    className="btn-primary flex items-center justify-center gap-2 p-3"
+                    className="text-sm text-primary-600 hover:text-primary-700 flex items-center justify-center gap-2 py-2 border border-gray-100 rounded-lg"
                   >
-                    <Send size={16} strokeWidth={1.75} />
+                    <Send size={14} strokeWidth={1.5} />
                     Envoyer invitations
                   </button>
                   <button
                     onClick={() => setActiveTab('registrations')}
-                    className="btn-secondary flex items-center justify-center gap-2 p-3"
+                    className="text-sm text-primary-600 hover:text-primary-700 flex items-center justify-center gap-2 py-2 border border-gray-100 rounded-lg"
                   >
-                    <Users size={16} strokeWidth={1.75} />
+                    <Users size={14} strokeWidth={1.5} />
                     Voir inscriptions ({registrationStats.total})
                   </button>
                 </div>
@@ -561,29 +558,29 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
                   {registrationStats.total > 0 ? (
                     <button
                       onClick={() => openSendModal('reminder')}
-                      className="flex items-center justify-center gap-2 p-2.5 bg-amber-500/10 text-amber-600 rounded-xl hover:bg-amber-500/20 transition-colors text-sm font-medium"
+                      className="text-sm text-amber-600 hover:text-amber-700 flex items-center justify-center gap-2 py-2 border border-gray-100 rounded-lg"
                     >
-                      <RefreshCw size={14} strokeWidth={1.75} />
+                      <RefreshCw size={14} strokeWidth={1.5} />
                       Envoyer rappels
                     </button>
                   ) : (
-                    <div className="flex items-center justify-center gap-2 p-2.5 bg-gray-100 text-gray-400 rounded-xl text-sm font-medium cursor-not-allowed">
-                      <RefreshCw size={14} strokeWidth={1.75} />
+                    <div className="flex items-center justify-center gap-2 py-2 text-gray-400 border border-gray-100 rounded-lg text-sm cursor-not-allowed">
+                      <RefreshCw size={14} strokeWidth={1.5} />
                       Envoyer rappels
                     </div>
                   )}
                   <button
                     onClick={() => openSendModal('communication')}
-                    className="flex items-center justify-center gap-2 p-2.5 bg-blue-500/10 text-blue-600 rounded-xl hover:bg-blue-500/20 transition-colors text-sm font-medium"
+                    className="text-sm text-blue-600 hover:text-blue-700 flex items-center justify-center gap-2 py-2 border border-gray-100 rounded-lg"
                   >
-                    <Mail size={14} strokeWidth={1.75} />
+                    <Mail size={14} strokeWidth={1.5} />
                     Communication
                   </button>
                 </div>
 
                 {/* Aide contextuelle pour les rappels */}
                 {registrationStats.total === 0 && (
-                  <p className="text-xs text-gray-500 bg-gray-50 p-3 rounded-xl">
+                  <p className="text-xs text-gray-500 py-3 border-b border-gray-100">
                     Les rappels seront disponibles une fois les premieres invitations envoyees.
                   </p>
                 )}
@@ -598,10 +595,10 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
 
         {/* Footer - masque quand InvitationManager est affiche */}
         {!showInvitationManager && (
-          <div className="p-4 flex-shrink-0">
+          <div className="px-5 py-4 border-t border-gray-100 flex-shrink-0">
             <button
               onClick={onClose}
-              className="btn-secondary w-full"
+              className="text-sm text-primary-600 hover:text-primary-700 w-full py-2"
             >
               Fermer
             </button>
@@ -672,19 +669,19 @@ function RegistrationList({ event, onRefresh }) {
     <div className="space-y-4">
       {/* Stats */}
       <div className="grid grid-cols-4 gap-3">
-        <div className="p-3 bg-amber-500/10 rounded-xl text-center">
+        <div className="py-3 border-b border-gray-100 text-center">
           <p className="text-lg font-bold text-amber-600">{stats.invited}</p>
           <p className="text-xs text-amber-600">Invites</p>
         </div>
-        <div className="p-3 bg-blue-500/10 rounded-xl text-center">
+        <div className="py-3 border-b border-gray-100 text-center">
           <p className="text-lg font-bold text-blue-600">{stats.registered}</p>
           <p className="text-xs text-blue-600">Inscrits</p>
         </div>
-        <div className="p-3 bg-emerald-500/10 rounded-xl text-center">
+        <div className="py-3 border-b border-gray-100 text-center">
           <p className="text-lg font-bold text-emerald-600">{stats.confirmed}</p>
           <p className="text-xs text-emerald-600">Confirmes</p>
         </div>
-        <div className="p-3 bg-purple-500/10 rounded-xl text-center">
+        <div className="py-3 border-b border-gray-100 text-center">
           <p className="text-lg font-bold text-purple-600">{stats.attended}</p>
           <p className="text-xs text-purple-600">Presents</p>
         </div>
@@ -693,7 +690,7 @@ function RegistrationList({ event, onRefresh }) {
       {/* Filters */}
       <div className="flex items-center gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} strokeWidth={1.75} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
           <input
             type="text"
             placeholder="Rechercher..."
@@ -716,9 +713,9 @@ function RegistrationList({ event, onRefresh }) {
           <button
             onClick={handleMarkAttendance}
             disabled={marking}
-            className="btn-primary flex items-center gap-2 px-3 py-2 text-sm"
+            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 px-3 py-2"
           >
-            {marking ? <LoadingSpinner size="sm" /> : <UserCheck size={14} strokeWidth={1.75} />}
+            {marking ? <LoadingSpinner size="sm" /> : <UserCheck size={14} strokeWidth={1.5} />}
             Marquer present ({selectedIds.length})
           </button>
         )}
@@ -726,14 +723,14 @@ function RegistrationList({ event, onRefresh }) {
 
       {/* List */}
       {filteredRegistrations.length === 0 ? (
-        <div className="p-8 text-center text-gray-500 bg-gray-50 rounded-2xl">
-          <Users size={32} strokeWidth={1.75} className="mx-auto mb-2 text-gray-300" />
+        <div className="py-8 text-center text-gray-500 border-b border-gray-100">
+          <Users size={14} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
           <p>Aucune inscription trouvee</p>
         </div>
       ) : (
-        <div className="bg-gray-50 rounded-2xl overflow-hidden">
+        <div className="border border-gray-100 rounded-lg overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-100">
+            <thead className="border-b border-gray-100">
               <tr>
                 <th className="w-10 py-3 px-4">
                   <input
@@ -754,7 +751,7 @@ function RegistrationList({ event, onRefresh }) {
                 const statusConfig = RSVP_STATUS_CONFIG[reg.rsvpStatus] || RSVP_STATUS_CONFIG.registered;
                 const StatusIcon = statusConfig.icon;
                 return (
-                  <tr key={reg.email || idx} className="hover:bg-gray-100">
+                  <tr key={reg.email || idx} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
                     <td className="py-3 px-4">
                       <input
                         type="checkbox"
@@ -769,13 +766,13 @@ function RegistrationList({ event, onRefresh }) {
                     <td className="py-3 px-4 text-gray-600">{reg.email}</td>
                     <td className="py-3 px-4">
                       <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-${statusConfig.color}-500/10 text-${statusConfig.color}-600`}>
-                        <StatusIcon size={12} strokeWidth={1.75} />
+                        <StatusIcon size={14} strokeWidth={1.5} />
                         {statusConfig.label}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-center">
                       {reg.attended ? (
-                        <CheckCircle size={18} strokeWidth={1.75} className="text-emerald-500 mx-auto" />
+                        <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-500 mx-auto" />
                       ) : (
                         <span className="text-gray-300">-</span>
                       )}
@@ -834,8 +831,8 @@ function EventActionHistory({ event }) {
 
   if (sortedHistory.length === 0) {
     return (
-      <div className="p-8 text-center text-gray-500 bg-gray-50 rounded-2xl">
-        <History size={32} strokeWidth={1.75} className="mx-auto mb-2 text-gray-300" />
+      <div className="py-8 text-center text-gray-500 border-b border-gray-100">
+        <History size={14} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
         <p>Aucune action enregistree</p>
         <p className="text-xs mt-1">Les envois d'emails et autres actions apparaitront ici</p>
       </div>
@@ -843,7 +840,7 @@ function EventActionHistory({ event }) {
   }
 
   return (
-    <div className="space-y-2 max-h-96 overflow-y-auto">
+    <div className="space-y-0 max-h-96 overflow-y-auto">
       {sortedHistory.map((action, idx) => {
         const { icon: ActionIcon, color, bg } = getActionIcon(action);
         const isExpanded = expandedIdx === idx;
@@ -852,16 +849,16 @@ function EventActionHistory({ event }) {
         return (
           <div
             key={idx}
-            className={`rounded-xl transition-colors ${
-              isExpanded ? 'bg-primary-500/10' : 'bg-gray-50 hover:bg-gray-100'
+            className={`py-3 border-b border-gray-100 transition-colors ${
+              isExpanded ? 'bg-gray-50' : 'hover:bg-gray-50'
             }`}
           >
             <div
-              className="flex items-start gap-3 p-3 cursor-pointer"
+              className="flex items-start gap-3 cursor-pointer"
               onClick={() => setExpandedIdx(isExpanded ? null : idx)}
             >
-              <div className={`w-8 h-8 ${bg} rounded-full flex items-center justify-center flex-shrink-0`}>
-                <ActionIcon size={14} strokeWidth={1.75} className={`text-${color}-600`} />
+              <div className={`w-7 h-7 ${bg} rounded-full flex items-center justify-center flex-shrink-0`}>
+                <ActionIcon size={14} strokeWidth={1.5} className={`text-${color}-600`} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
@@ -902,15 +899,15 @@ function EventActionHistory({ event }) {
                   })}
                 </p>
                 {isEmailAction && (
-                  <ChevronDown size={14} strokeWidth={1.75} className={`text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={14} strokeWidth={1.5} className={`text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                 )}
               </div>
             </div>
 
             {/* Details expandables pour les actions email */}
             {isExpanded && isEmailAction && action.details && (
-              <div className="px-3 pb-3 pt-0 mt-1">
-                <div className="pl-11 space-y-2 text-xs">
+              <div className="pt-2 mt-2 border-t border-gray-100">
+                <div className="pl-10 space-y-2 text-xs">
                   {action.details.subject && (
                     <div>
                       <span className="text-gray-500">Sujet : </span>
@@ -1113,24 +1110,24 @@ function AddEventModal({ onClose, onAdd, event }) {
   }, [rooms]);
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="p-6 sticky top-0 bg-white rounded-t-2xl z-10">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-lg z-10">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-gray-900">
               {isEditing ? 'Modifier l\'evenement' : 'Nouvel evenement'}
             </h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-              <X size={18} strokeWidth={1.75} className="text-gray-500" />
+            <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-6">
+        <form onSubmit={handleSubmit} className="p-5 space-y-6">
           {/* Informations de base */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-              <Info size={16} strokeWidth={1.75} className="text-primary-600" />
+              <Info size={14} strokeWidth={1.5} className="text-primary-600" />
               Informations generales
             </h3>
 
@@ -1188,7 +1185,7 @@ function AddEventModal({ onClose, onAdd, event }) {
           {/* Date et horaires */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-              <Clock size={16} strokeWidth={1.75} className="text-primary-600" />
+              <Clock size={14} strokeWidth={1.5} className="text-primary-600" />
               Date et horaires
             </h3>
 
@@ -1230,7 +1227,7 @@ function AddEventModal({ onClose, onAdd, event }) {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-                <Building2 size={16} strokeWidth={1.75} className="text-primary-600" />
+                <Building2 size={14} strokeWidth={1.5} className="text-primary-600" />
                 Lieu de l'evenement
               </h3>
               <button
@@ -1242,7 +1239,7 @@ function AddEventModal({ onClose, onAdd, event }) {
                     setSelectedRoom(null);
                   }
                 }}
-                className="text-xs text-primary-600 hover:text-primary-700 font-medium"
+                className="text-sm text-primary-600 hover:text-primary-700"
               >
                 {useManualLocation ? 'Selectionner une salle' : 'Saisir manuellement'}
               </button>
@@ -1256,14 +1253,14 @@ function AddEventModal({ onClose, onAdd, event }) {
                     Salle {!formData.roomId && '*'}
                   </label>
                   {loadingRooms ? (
-                    <div className="flex items-center gap-2 p-4 bg-gray-50 rounded-xl">
+                    <div className="flex items-center gap-2 py-3 border-b border-gray-100">
                       <LoadingSpinner size="sm" />
                       <span className="text-sm text-gray-600">Chargement des salles...</span>
                     </div>
                   ) : rooms.length === 0 ? (
-                    <div className="p-4 bg-amber-500/10 rounded-xl">
+                    <div className="py-4 border-b border-gray-100">
                       <div className="flex items-start gap-3">
-                        <AlertCircle size={20} strokeWidth={1.75} className="text-amber-600 flex-shrink-0 mt-0.5" />
+                        <AlertCircle size={14} strokeWidth={1.5} className="text-amber-600 flex-shrink-0 mt-0.5" />
                         <div>
                           <p className="text-sm font-medium text-amber-800">Aucune salle disponible</p>
                           <p className="text-xs text-amber-700 mt-1">
@@ -1275,7 +1272,7 @@ function AddEventModal({ onClose, onAdd, event }) {
                               setUseManualLocation(true);
                               setFormData({ ...formData, roomId: '' });
                             }}
-                            className="mt-2 text-xs text-amber-800 font-medium underline hover:no-underline"
+                            className="mt-2 text-sm text-primary-600 hover:text-primary-700"
                           >
                             Saisir un lieu manuellement
                           </button>
@@ -1305,10 +1302,7 @@ function AddEventModal({ onClose, onAdd, event }) {
 
                 {/* Statut de disponibilite */}
                 {formData.roomId && formData.date && formData.startTime && formData.endTime && (
-                  <div className={`p-4 rounded-xl ${
-                    checkingAvailability ? 'bg-gray-50' :
-                    availabilityStatus?.available ? 'bg-emerald-500/10' : 'bg-red-500/10'
-                  }`}>
+                  <div className="py-3 border-b border-gray-100">
                     {checkingAvailability ? (
                       <div className="flex items-center gap-2">
                         <LoadingSpinner size="sm" className="text-gray-600" />
@@ -1316,13 +1310,13 @@ function AddEventModal({ onClose, onAdd, event }) {
                       </div>
                     ) : availabilityStatus?.available ? (
                       <div className="flex items-center gap-2">
-                        <CheckCircle size={16} strokeWidth={1.75} className="text-emerald-600" />
+                        <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
                         <span className="text-sm text-emerald-600 font-medium">Salle disponible pour ce creneau</span>
                       </div>
                     ) : (
                       <div>
                         <div className="flex items-center gap-2">
-                          <XCircle size={16} strokeWidth={1.75} className="text-red-600" />
+                          <XCircle size={14} strokeWidth={1.5} className="text-red-600" />
                           <span className="text-sm text-red-600 font-medium">Salle non disponible</span>
                         </div>
                         {availabilityStatus?.reason && (
@@ -1345,11 +1339,11 @@ function AddEventModal({ onClose, onAdd, event }) {
 
                 {/* Details de la salle selectionnee */}
                 {selectedRoom && (
-                  <div className="p-4 bg-gray-50 rounded-2xl space-y-3">
+                  <div className="py-4 border-b border-gray-100 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
-                          <Home size={20} strokeWidth={1.75} className="text-primary-600" />
+                        <div className="w-8 h-8 bg-primary-500/10 rounded-lg flex items-center justify-center">
+                          <Home size={14} strokeWidth={1.5} className="text-primary-600" />
                         </div>
                         <div>
                           <p className="font-medium text-gray-900">{selectedRoom.name}</p>
@@ -1374,13 +1368,13 @@ function AddEventModal({ onClose, onAdd, event }) {
                             return (
                               <div
                                 key={eq.inventoryId || idx}
-                                className={`flex items-center gap-1.5 px-2 py-1 rounded-xl text-xs ${
+                                className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs ${
                                   isOperational
                                     ? `bg-${categoryConfig.color}-500/10 text-${categoryConfig.color}-600`
                                     : 'bg-amber-500/10 text-amber-600'
                                 }`}
                               >
-                                <CategoryIcon size={12} strokeWidth={1.75} />
+                                <CategoryIcon size={14} strokeWidth={1.5} />
                                 <span>{eq.name}</span>
                                 {!isOperational && (
                                   <span className="text-[10px] px-1 py-0.5 bg-amber-500/20 rounded">
@@ -1401,7 +1395,7 @@ function AddEventModal({ onClose, onAdd, event }) {
                         <p className="text-xs font-medium text-gray-500 mb-2">Equipements :</p>
                         <div className="flex flex-wrap gap-1">
                           {selectedRoom.equipment.map((eq, idx) => (
-                            <span key={idx} className="px-2 py-0.5 bg-gray-200 text-gray-600 rounded-xl text-xs">
+                            <span key={idx} className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-lg text-xs">
                               {eq}
                             </span>
                           ))}
@@ -1433,7 +1427,7 @@ function AddEventModal({ onClose, onAdd, event }) {
           {/* Audience ciblee */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-              <Target size={16} strokeWidth={1.75} className="text-primary-600" />
+              <Target size={14} strokeWidth={1.5} className="text-primary-600" />
               Audience ciblee
             </h3>
             <AudienceSelector
@@ -1446,12 +1440,12 @@ function AddEventModal({ onClose, onAdd, event }) {
           {/* Parametres d'inscription */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-              <UserPlus size={16} strokeWidth={1.75} className="text-primary-600" />
+              <UserPlus size={14} strokeWidth={1.5} className="text-primary-600" />
               Parametres d'inscription
             </h3>
 
             {/* Toggle inscription requise */}
-            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+            <div className="flex items-center justify-between py-4 border-b border-gray-100">
               <div>
                 <p className="font-medium text-gray-900 text-sm">Inscription requise</p>
                 <p className="text-xs text-gray-500">Les participants doivent s'inscrire pour participer</p>
@@ -1584,11 +1578,11 @@ function AddEventModal({ onClose, onAdd, event }) {
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-3 pt-4 border-t border-gray-100">
             <button
               type="submit"
               disabled={submitting || (formData.roomId && !availabilityStatus?.available)}
-              className="btn-primary flex-1 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-sm text-primary-600 hover:text-primary-700 flex-1 flex items-center justify-center gap-2 py-2 border border-gray-100 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting && <LoadingSpinner size="sm" />}
               {isEditing ? 'Enregistrer les modifications' : 'Creer l\'evenement'}
@@ -1596,7 +1590,7 @@ function AddEventModal({ onClose, onAdd, event }) {
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary px-6"
+              className="text-sm text-gray-500 hover:text-gray-700 px-6 py-2"
             >
               Annuler
             </button>
@@ -1691,12 +1685,12 @@ export default function Events() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" strokeWidth={1.75} />
+          <AlertCircle className="h-6 w-6 text-red-500 mx-auto mb-4" strokeWidth={1.5} />
           <p className="text-gray-900 font-medium mb-2">Erreur de chargement</p>
           <p className="text-gray-500 text-sm mb-4">{errors.events}</p>
           <button
             onClick={() => fetchEvents()}
-            className="btn-primary"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
             Reessayer
           </button>
@@ -1709,96 +1703,94 @@ export default function Events() {
     <div className="space-y-6">
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Total evenements</p>
               <p className="text-2xl font-bold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center">
-              <CalendarDays className="text-blue-600" size={24} strokeWidth={1.75} />
+            <div className="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
+              <CalendarDays className="text-blue-600" size={14} strokeWidth={1.5} />
             </div>
           </div>
         </div>
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">A venir</p>
               <p className="text-2xl font-bold text-emerald-600 mt-1">{stats.upcoming}</p>
             </div>
-            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
-              <Clock className="text-emerald-600" size={24} strokeWidth={1.75} />
+            <div className="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+              <Clock className="text-emerald-600" size={14} strokeWidth={1.5} />
             </div>
           </div>
         </div>
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Ce mois-ci</p>
               <p className="text-2xl font-bold text-purple-600 mt-1">{stats.thisMonth}</p>
             </div>
-            <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center">
-              <Calendar className="text-purple-600" size={24} strokeWidth={1.75} />
+            <div className="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center">
+              <Calendar className="text-purple-600" size={14} strokeWidth={1.5} />
             </div>
           </div>
         </div>
       </div>
 
       {/* Toolbar */}
-      <div className="bg-gray-50 rounded-2xl p-4">
-        <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <div className="relative flex-1 md:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
-              <input
-                type="text"
-                placeholder="Rechercher un evenement..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="input w-full pl-10 pr-4 py-2"
-              />
-            </div>
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              className="input px-4 py-2"
-            >
-              <option value="all">Tous les types</option>
-              {EVENT_TYPES.map(t => (
-                <option key={t.id} value={t.id}>{t.label}</option>
-              ))}
-            </select>
+      <div className="flex flex-col md:flex-row gap-4 items-center justify-between py-4 border-b border-gray-100">
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="relative flex-1 md:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
+            <input
+              type="text"
+              placeholder="Rechercher un evenement..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="input w-full pl-10 pr-4 py-2"
+            />
           </div>
+          <select
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value)}
+            className="input px-4 py-2"
+          >
+            <option value="all">Tous les types</option>
+            {EVENT_TYPES.map(t => (
+              <option key={t.id} value={t.id}>{t.label}</option>
+            ))}
+          </select>
+        </div>
 
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <div className="flex items-center bg-white rounded-xl p-1">
-              <button
-                onClick={() => setView('grid')}
-                className={`p-2 rounded-xl transition-colors ${view === 'grid' ? 'bg-gray-100' : 'hover:bg-gray-50'}`}
-              >
-                <Grid3X3 size={18} strokeWidth={1.75} className={view === 'grid' ? 'text-primary-600' : 'text-gray-500'} />
-              </button>
-              <button
-                onClick={() => setView('calendar')}
-                className={`p-2 rounded-xl transition-colors ${view === 'calendar' ? 'bg-gray-100' : 'hover:bg-gray-50'}`}
-              >
-                <CalendarDays size={18} strokeWidth={1.75} className={view === 'calendar' ? 'text-primary-600' : 'text-gray-500'} />
-              </button>
-              <button
-                onClick={() => setView('list')}
-                className={`p-2 rounded-xl transition-colors ${view === 'list' ? 'bg-gray-100' : 'hover:bg-gray-50'}`}
-              >
-                <List size={18} strokeWidth={1.75} className={view === 'list' ? 'text-primary-600' : 'text-gray-500'} />
-              </button>
-            </div>
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="flex items-center gap-1">
             <button
-              onClick={() => setShowAddModal(true)}
-              className="btn-primary flex items-center gap-2"
+              onClick={() => setView('grid')}
+              className={`p-2 transition-colors ${view === 'grid' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
             >
-              <Plus size={18} strokeWidth={1.75} />
-              Nouvel evenement
+              <Grid3X3 size={14} strokeWidth={1.5} />
+            </button>
+            <button
+              onClick={() => setView('calendar')}
+              className={`p-2 transition-colors ${view === 'calendar' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
+            >
+              <CalendarDays size={14} strokeWidth={1.5} />
+            </button>
+            <button
+              onClick={() => setView('list')}
+              className={`p-2 transition-colors ${view === 'list' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
+            >
+              <List size={14} strokeWidth={1.5} />
             </button>
           </div>
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
+          >
+            <Plus size={14} strokeWidth={1.5} />
+            Nouvel evenement
+          </button>
         </div>
       </div>
 
@@ -1834,9 +1826,9 @@ export default function Events() {
           )}
         </div>
       ) : (
-        <div className="bg-gray-50 rounded-2xl overflow-hidden">
+        <div className="border border-gray-100 rounded-lg overflow-hidden">
           <table className="w-full">
-            <thead className="bg-gray-100">
+            <thead className="border-b border-gray-100">
               <tr>
                 <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Evenement</th>
                 <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Type</th>
@@ -1850,7 +1842,7 @@ export default function Events() {
               {filteredEvents.map(event => {
                 const type = EVENT_TYPES.find(t => t.id === event.type);
                 return (
-                  <tr key={event._id || event.id} className="hover:bg-gray-100">
+                  <tr key={event._id || event.id} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50">
                     <td className="py-3 px-4">
                       <span className="font-medium text-gray-900">{event.name || event.title}</span>
                     </td>
@@ -1867,9 +1859,9 @@ export default function Events() {
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={() => setSelectedEvent(event)}
-                        className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
+                        className="text-sm text-primary-600 hover:text-primary-700"
                       >
-                        <Eye size={18} strokeWidth={1.75} className="text-gray-500" />
+                        <Eye size={14} strokeWidth={1.5} />
                       </button>
                     </td>
                   </tr>
@@ -1881,15 +1873,15 @@ export default function Events() {
       )}
 
       {filteredEvents.length === 0 && (
-        <div className="bg-gray-50 rounded-2xl p-12 text-center">
-          <Calendar className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
+        <div className="py-12 text-center border-b border-gray-100">
+          <Calendar className="mx-auto text-gray-300 mb-4" size={14} strokeWidth={1.5} />
           <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun evenement trouve</h3>
           <p className="text-gray-500 mb-4">Creez votre premier evenement pour animer votre campus.</p>
           <button
             onClick={() => setShowAddModal(true)}
-            className="btn-primary inline-flex items-center gap-2"
+            className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-2"
           >
-            <Plus size={18} strokeWidth={1.75} />
+            <Plus size={14} strokeWidth={1.5} />
             Nouvel evenement
           </button>
         </div>

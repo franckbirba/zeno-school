@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
+
+const iconProps = { size: 14, strokeWidth: 1.5 };
 import { useAuthStore } from '../store/authStore';
 import { LoadingSpinner } from '../components/ui';
 
@@ -102,8 +104,8 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="flex items-center gap-2 p-3 bg-red-50 rounded-xl text-red-600 text-sm">
-                <AlertCircle size={18} />
+              <div className="flex items-center gap-2 p-3 border border-red-200 rounded-lg text-red-600 text-sm">
+                <AlertCircle {...iconProps} />
                 {error}
               </div>
             )}
@@ -114,7 +116,7 @@ export default function Login() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="input"
+                className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
                 placeholder="votre@email.com"
                 required
               />
@@ -127,7 +129,7 @@ export default function Login() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input pr-12"
+                  className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none pr-10"
                   placeholder="••••••••"
                   required
                 />
@@ -136,7 +138,7 @@ export default function Login() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {showPassword ? <EyeOff {...iconProps} /> : <Eye {...iconProps} />}
                 </button>
               </div>
             </div>
@@ -154,7 +156,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={isLoading}
-              className="btn-primary w-full py-3 disabled:opacity-50"
+              className="w-full px-3 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50"
             >
               {isLoading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -180,7 +182,7 @@ export default function Login() {
               type="button"
               onClick={loginWithGoogle}
               disabled={isLoading}
-              className="w-full py-3 bg-white border border-gray-200 rounded-xl font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-3"
+              className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-3"
             >
               <GoogleLogo />
               Continuer avec Google
@@ -190,7 +192,7 @@ export default function Login() {
               type="button"
               onClick={loginWithMicrosoft}
               disabled={isLoading}
-              className="w-full py-3 bg-white border border-gray-200 rounded-xl font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-3"
+              className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-3"
             >
               <MicrosoftLogo />
               Continuer avec Microsoft 365
@@ -205,7 +207,7 @@ export default function Login() {
                 <button
                   key={i}
                   onClick={() => { setEmail(account.email); setPassword(account.password); }}
-                  className="p-3 bg-gray-100 hover:bg-gray-200 rounded-xl text-left transition-colors"
+                  className="p-3 border border-gray-100 hover:bg-gray-50 rounded-lg text-left transition-colors"
                 >
                   <p className="text-sm font-medium text-gray-900">{account.role}</p>
                   <p className="text-xs text-gray-500 truncate">{account.email}</p>

@@ -85,11 +85,11 @@ function InventoryCard({ item, onView, onEdit, onDelete }) {
   const CategoryIcon = category?.icon || Box;
 
   return (
-    <div className="bg-gray-50 rounded-2xl p-5 hover:bg-gray-100/80 transition-all group">
+    <div className="py-4 border-b border-gray-100 group">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className={`w-11 h-11 ${category?.color} rounded-xl flex items-center justify-center`}>
-            <CategoryIcon size={20} strokeWidth={1.75} />
+            <CategoryIcon size={14} strokeWidth={1.5} />
           </div>
           <div>
             <h4 className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
@@ -106,18 +106,18 @@ function InventoryCard({ item, onView, onEdit, onDelete }) {
       <div className="space-y-2 text-sm text-gray-600 mb-4">
         {item.roomName && (
           <div className="flex items-center gap-2">
-            <MapPin size={14} strokeWidth={1.75} className="text-gray-400" />
+            <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
             <span>{item.roomName}</span>
           </div>
         )}
         {item.brand && (
           <div className="flex items-center gap-2">
-            <Tag size={14} strokeWidth={1.75} className="text-gray-400" />
+            <Tag size={14} strokeWidth={1.5} className="text-gray-400" />
             <span>{item.brand} {item.model && `- ${item.model}`}</span>
           </div>
         )}
         <div className="flex items-center gap-2">
-          <Info size={14} strokeWidth={1.75} className="text-gray-400" />
+          <Info size={14} strokeWidth={1.5} className="text-gray-400" />
           <span className={`px-2 py-0.5 rounded-lg text-xs ${condition.color}`}>
             {condition.label}
           </span>
@@ -135,21 +135,21 @@ function InventoryCard({ item, onView, onEdit, onDelete }) {
         <div className="flex items-center gap-1">
           <button
             onClick={() => onView(item)}
-            className="p-2 hover:bg-white rounded-xl transition-colors"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
-            <Eye size={16} strokeWidth={1.75} className="text-gray-500" />
+            <Eye size={14} strokeWidth={1.5} className="text-gray-500" />
           </button>
           <button
             onClick={() => onEdit(item)}
-            className="p-2 hover:bg-white rounded-xl transition-colors"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
-            <Edit size={16} strokeWidth={1.75} className="text-gray-500" />
+            <Edit size={14} strokeWidth={1.5} className="text-gray-500" />
           </button>
           <button
             onClick={() => onDelete(item._id)}
-            className="p-2 hover:bg-red-50 rounded-xl transition-colors"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
-            <Trash2 size={16} strokeWidth={1.75} className="text-red-500" />
+            <Trash2 size={14} strokeWidth={1.5} className="text-red-500" />
           </button>
         </div>
       </div>
@@ -164,21 +164,21 @@ function InventoryDetailModal({ item, onClose }) {
   const CategoryIcon = category?.icon || Box;
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-lg">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className={`w-14 h-14 ${category?.color} rounded-2xl flex items-center justify-center`}>
-                <CategoryIcon size={28} strokeWidth={1.75} />
+              <div className={`w-14 h-14 ${category?.color} rounded-lg flex items-center justify-center`}>
+                <CategoryIcon size={14} strokeWidth={1.5} />
               </div>
               <div>
                 <h2 className="text-xl font-semibold text-gray-900">{item.name}</h2>
                 <p className="text-gray-500">{item.code}</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-              <X size={18} strokeWidth={1.75} className="text-gray-500" />
+            <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700">
+              <X size={14} strokeWidth={1.5} className="text-gray-500" />
             </button>
           </div>
         </div>
@@ -186,16 +186,16 @@ function InventoryDetailModal({ item, onClose }) {
         <div className="p-6 pt-0 space-y-6">
           {/* Statut et condition */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-gray-50 rounded-2xl">
+            <div className="py-4 border-b border-gray-100">
               <p className="text-sm text-gray-500 mb-2">Statut</p>
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium ${status.color}`}>
-                <status.icon size={14} strokeWidth={1.75} />
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium ${status.color}`}>
+                <status.icon size={14} strokeWidth={1.5} />
                 {status.label}
               </span>
             </div>
-            <div className="p-4 bg-gray-50 rounded-2xl">
+            <div className="py-4 border-b border-gray-100">
               <p className="text-sm text-gray-500 mb-2">Condition</p>
-              <span className={`inline-flex px-3 py-1.5 rounded-xl text-sm font-medium ${condition.color}`}>
+              <span className={`inline-flex px-3 py-1.5 rounded-lg text-sm font-medium ${condition.color}`}>
                 {condition.label}
               </span>
             </div>
@@ -204,28 +204,28 @@ function InventoryDetailModal({ item, onClose }) {
           {/* Informations generales */}
           <div className="space-y-3">
             <h3 className="font-medium text-gray-900 flex items-center gap-2">
-              <Info size={16} strokeWidth={1.75} className="text-gray-400" />
+              <Info size={14} strokeWidth={1.5} className="text-gray-400" />
               Informations generales
             </h3>
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-4 bg-gray-50 rounded-2xl">
+              <div className="py-4 border-b border-gray-100">
                 <p className="text-xs text-gray-500">Categorie</p>
                 <p className="font-medium text-gray-900 mt-1">{category?.label || item.category}</p>
               </div>
               {item.brand && (
-                <div className="p-4 bg-gray-50 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <p className="text-xs text-gray-500">Marque</p>
                   <p className="font-medium text-gray-900 mt-1">{item.brand}</p>
                 </div>
               )}
               {item.model && (
-                <div className="p-4 bg-gray-50 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <p className="text-xs text-gray-500">Modele</p>
                   <p className="font-medium text-gray-900 mt-1">{item.model}</p>
                 </div>
               )}
               {item.serialNumber && (
-                <div className="p-4 bg-gray-50 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <p className="text-xs text-gray-500">N de serie</p>
                   <p className="font-medium text-gray-900 mt-1">{item.serialNumber}</p>
                 </div>
@@ -237,24 +237,24 @@ function InventoryDetailModal({ item, onClose }) {
           {(item.roomName || item.buildingName) && (
             <div className="space-y-3">
               <h3 className="font-medium text-gray-900 flex items-center gap-2">
-                <Building2 size={16} strokeWidth={1.75} className="text-gray-400" />
+                <Building2 size={14} strokeWidth={1.5} className="text-gray-400" />
                 Localisation
               </h3>
               <div className="grid grid-cols-2 gap-3">
                 {item.buildingName && (
-                  <div className="p-4 bg-gray-50 rounded-2xl">
+                  <div className="py-4 border-b border-gray-100">
                     <p className="text-xs text-gray-500">Batiment</p>
                     <p className="font-medium text-gray-900 mt-1">{item.buildingName}</p>
                   </div>
                 )}
                 {item.roomName && (
-                  <div className="p-4 bg-gray-50 rounded-2xl">
+                  <div className="py-4 border-b border-gray-100">
                     <p className="text-xs text-gray-500">Salle</p>
                     <p className="font-medium text-gray-900 mt-1">{item.roomName}</p>
                   </div>
                 )}
                 {item.floor && (
-                  <div className="p-4 bg-gray-50 rounded-2xl">
+                  <div className="py-4 border-b border-gray-100">
                     <p className="text-xs text-gray-500">Etage</p>
                     <p className="font-medium text-gray-900 mt-1">{item.floor}</p>
                   </div>
@@ -266,18 +266,18 @@ function InventoryDetailModal({ item, onClose }) {
           {/* Informations financieres */}
           <div className="space-y-3">
             <h3 className="font-medium text-gray-900 flex items-center gap-2">
-              <DollarSign size={16} strokeWidth={1.75} className="text-gray-400" />
+              <DollarSign size={14} strokeWidth={1.5} className="text-gray-400" />
               Informations financieres
             </h3>
             <div className="grid grid-cols-2 gap-3">
               {item.purchasePrice && (
-                <div className="p-4 bg-gray-50 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <p className="text-xs text-gray-500">Prix d achat</p>
                   <p className="font-semibold text-gray-900 mt-1">{item.purchasePrice.toLocaleString()} FCFA</p>
                 </div>
               )}
               {item.purchaseDate && (
-                <div className="p-4 bg-gray-50 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <p className="text-xs text-gray-500">Date d achat</p>
                   <p className="font-medium text-gray-900 mt-1">
                     {new Date(item.purchaseDate).toLocaleDateString('fr-FR')}
@@ -285,13 +285,13 @@ function InventoryDetailModal({ item, onClose }) {
                 </div>
               )}
               {item.supplier && (
-                <div className="p-4 bg-gray-50 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <p className="text-xs text-gray-500">Fournisseur</p>
                   <p className="font-medium text-gray-900 mt-1">{item.supplier}</p>
                 </div>
               )}
               {item.depreciation && (
-                <div className="p-4 bg-gray-50 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <p className="text-xs text-gray-500">Valeur actuelle estimee</p>
                   <p className="font-medium text-gray-900 mt-1">{item.depreciation.currentValue?.toLocaleString()} FCFA</p>
                   <p className="text-xs text-gray-500 mt-1">Depreciation: {item.depreciation.rate}%</p>
@@ -304,12 +304,12 @@ function InventoryDetailModal({ item, onClose }) {
           {(item.lastMaintenanceDate || item.nextMaintenanceDate) && (
             <div className="space-y-3">
               <h3 className="font-medium text-gray-900 flex items-center gap-2">
-                <Wrench size={16} strokeWidth={1.75} className="text-gray-400" />
+                <Wrench size={14} strokeWidth={1.5} className="text-gray-400" />
                 Maintenance
               </h3>
               <div className="grid grid-cols-2 gap-3">
                 {item.lastMaintenanceDate && (
-                  <div className="p-4 bg-gray-50 rounded-2xl">
+                  <div className="py-4 border-b border-gray-100">
                     <p className="text-xs text-gray-500">Derniere maintenance</p>
                     <p className="font-medium text-gray-900 mt-1">
                       {new Date(item.lastMaintenanceDate).toLocaleDateString('fr-FR')}
@@ -317,7 +317,7 @@ function InventoryDetailModal({ item, onClose }) {
                   </div>
                 )}
                 {item.nextMaintenanceDate && (
-                  <div className={`p-4 rounded-2xl ${item.maintenanceDue ? 'bg-amber-500/10' : 'bg-gray-50'}`}>
+                  <div className={`py-4 border-b border-gray-100 ${item.maintenanceDue ? 'bg-amber-500/10' : ''}`}>
                     <p className="text-xs text-gray-500">Prochaine maintenance</p>
                     <p className={`font-medium mt-1 ${item.maintenanceDue ? 'text-amber-600' : 'text-gray-900'}`}>
                       {new Date(item.nextMaintenanceDate).toLocaleDateString('fr-FR')}
@@ -331,7 +331,7 @@ function InventoryDetailModal({ item, onClose }) {
 
           {/* Notes */}
           {item.notes && (
-            <div className="p-4 bg-gray-50 rounded-2xl">
+            <div className="py-4 border-b border-gray-100">
               <p className="text-sm text-gray-500 mb-1">Notes</p>
               <p className="text-gray-700">{item.notes}</p>
             </div>
@@ -341,12 +341,12 @@ function InventoryDetailModal({ item, onClose }) {
           {item.movementHistory && item.movementHistory.length > 0 && (
             <div className="space-y-3">
               <h3 className="font-medium text-gray-900 flex items-center gap-2">
-                <History size={16} strokeWidth={1.75} className="text-gray-400" />
+                <History size={14} strokeWidth={1.5} className="text-gray-400" />
                 Historique des mouvements
               </h3>
               <div className="space-y-2 max-h-40 overflow-y-auto">
                 {item.movementHistory.slice().reverse().map((movement, idx) => (
-                  <div key={idx} className="p-4 bg-gray-50 rounded-2xl text-sm">
+                  <div key={idx} className="py-4 border-b border-gray-100 text-sm">
                     <div className="flex items-center justify-between">
                       <span className="text-gray-600">
                         {movement.fromRoom} - {movement.toRoom}
@@ -365,13 +365,13 @@ function InventoryDetailModal({ item, onClose }) {
           )}
 
           <div className="flex gap-3 pt-2">
-            <button className="btn-primary flex-1 flex items-center justify-center gap-2">
-              <QrCode size={18} strokeWidth={1.75} />
+            <button className="text-sm text-primary-600 hover:text-primary-700 flex-1 flex items-center justify-center gap-2">
+              <QrCode size={14} strokeWidth={1.5} />
               Generer QR Code
             </button>
             <button
               onClick={onClose}
-              className="btn-secondary px-6"
+              className="text-sm text-primary-600 hover:text-primary-700 px-6"
             >
               Fermer
             </button>
@@ -481,15 +481,15 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-lg">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold text-gray-900">
               {editItem ? 'Modifier l equipement' : 'Nouvel equipement'}
             </h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-              <X size={18} strokeWidth={1.75} className="text-gray-500" />
+            <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700">
+              <X size={14} strokeWidth={1.5} className="text-gray-500" />
             </button>
           </div>
         </div>
@@ -696,7 +696,7 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn-primary flex-1 flex items-center justify-center gap-2 disabled:opacity-50"
+              className="text-sm text-primary-600 hover:text-primary-700 flex-1 flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {isSubmitting && <LoadingSpinner size="sm" />}
               {editItem ? 'Enregistrer' : 'Ajouter'}
@@ -704,7 +704,7 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary px-6"
+              className="text-sm text-primary-600 hover:text-primary-700 px-6"
             >
               Annuler
             </button>
@@ -864,11 +864,11 @@ export default function Inventory() {
       </div>
 
       {/* Toolbar */}
-      <div className="bg-gray-50 rounded-2xl p-5">
+      <div className="py-4 border-b border-gray-100">
         <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
           <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
             <div className="relative flex-1 lg:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
               <input
                 type="text"
                 placeholder="Rechercher..."
@@ -901,20 +901,20 @@ export default function Inventory() {
           <div className="flex items-center gap-3 w-full lg:w-auto">
             <button
               onClick={() => fetchData(true)}
-              className="btn-secondary flex items-center gap-2"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
             >
-              <RefreshCw size={18} strokeWidth={1.75} />
+              <RefreshCw size={14} strokeWidth={1.5} />
               Actualiser
             </button>
-            <button className="btn-secondary flex items-center gap-2">
-              <Download size={18} strokeWidth={1.75} />
+            <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2">
+              <Download size={14} strokeWidth={1.5} />
               Exporter
             </button>
             <button
               onClick={() => { setEditItem(null); setShowAddModal(true); }}
-              className="btn-primary flex items-center gap-2"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
             >
-              <Plus size={18} strokeWidth={1.75} />
+              <Plus size={14} strokeWidth={1.5} />
               Ajouter
             </button>
           </div>
@@ -935,8 +935,8 @@ export default function Inventory() {
       </div>
 
       {filteredInventory.length === 0 && (
-        <div className="bg-gray-50 rounded-2xl p-12 text-center">
-          <Package className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
+        <div className="py-4 border-b border-gray-100 p-12 text-center">
+          <Package className="mx-auto text-gray-300 mb-4" size={14} strokeWidth={1.5} />
           <h3 className="text-lg font-medium text-gray-900 mb-2">Aucun equipement trouve</h3>
           <p className="text-gray-500 mb-4">
             {searchQuery || filterCategory !== 'all' || filterStatus !== 'all'
@@ -947,9 +947,9 @@ export default function Inventory() {
           {!searchQuery && filterCategory === 'all' && filterStatus === 'all' && (
             <button
               onClick={() => { setEditItem(null); setShowAddModal(true); }}
-              className="btn-primary inline-flex items-center gap-2"
+              className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-2"
             >
-              <Plus size={18} strokeWidth={1.75} />
+              <Plus size={14} strokeWidth={1.5} />
               Ajouter un equipement
             </button>
           )}

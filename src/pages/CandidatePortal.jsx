@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { LogOut, User, CheckCircle, Circle, Clock, FileText, GraduationCap, Send, Calendar, CalendarDays, MapPin, UserPlus, X, Mail, UserCheck } from 'lucide-react';
+
+// Icon size constants for terminal-like design
+const ICON_SIZE = 14;
+const ICON_STROKE = 1.5;
 import { LoadingSpinner } from '../components/ui';
 import { useAuthStore } from '../store/authStore';
 import { useIntegrationsStore } from '../store/integrationsStore';
@@ -436,11 +440,11 @@ export default function CandidatePortal() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white">
+      <header className="bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center">
-              <GraduationCap className="text-white" size={20} strokeWidth={1.75} />
+            <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
+              <GraduationCap className="text-white" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
             </div>
             <div>
               <h1 className="text-xl font-bold text-gray-900">AEIG</h1>
@@ -457,10 +461,10 @@ export default function CandidatePortal() {
             </div>
             <button
               onClick={logout}
-              className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 transition-colors"
             >
-              <LogOut size={18} strokeWidth={1.75} />
-              <span className="text-sm">Deconnexion</span>
+              <LogOut size={ICON_SIZE} strokeWidth={ICON_STROKE} />
+              <span>Deconnexion</span>
             </button>
           </div>
         </div>
@@ -468,21 +472,21 @@ export default function CandidatePortal() {
 
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Hero Section */}
-        <div className="bg-primary-500 rounded-2xl p-8 mb-8 text-white">
+        <div className="border border-gray-100 rounded-lg p-8 mb-8">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="text-3xl font-bold mb-2">
+              <h2 className="text-2xl font-semibold text-gray-900 mb-2">
                 Bienvenue dans votre espace candidat
               </h2>
-              <p className="text-primary-100 text-lg mb-4">
+              <p className="text-gray-600 mb-4">
                 Completez votre dossier de preinscription pour rejoindre AEIG
               </p>
               <div className="flex items-center gap-3 text-sm">
-                <div className="px-3 py-1.5 bg-white/10 rounded-xl flex items-center gap-2">
-                  <Mail size={14} strokeWidth={1.75} />
+                <div className="px-3 py-1.5 border border-gray-100 rounded-lg flex items-center gap-2 text-gray-600">
+                  <Mail size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                   {user?.email}
                 </div>
-                <div className="px-3 py-1.5 bg-white/10 rounded-xl">
+                <div className="px-3 py-1.5 border border-gray-100 rounded-lg text-gray-600">
                   {user?.phone || 'Non renseigne'}
                 </div>
               </div>
@@ -490,47 +494,47 @@ export default function CandidatePortal() {
 
             {/* Progress circle */}
             <div className="text-center">
-              <div className="relative w-24 h-24 mb-2">
-                <svg className="w-24 h-24 transform -rotate-90">
+              <div className="relative w-20 h-20 mb-2">
+                <svg className="w-20 h-20 transform -rotate-90">
                   <circle
-                    cx="48"
-                    cy="48"
-                    r="40"
-                    stroke="rgba(255,255,255,0.2)"
-                    strokeWidth="8"
+                    cx="40"
+                    cy="40"
+                    r="36"
+                    stroke="#f3f4f6"
+                    strokeWidth="4"
                     fill="none"
                   />
                   <circle
-                    cx="48"
-                    cy="48"
-                    r="40"
-                    stroke="white"
-                    strokeWidth="8"
+                    cx="40"
+                    cy="40"
+                    r="36"
+                    stroke="#4f46e5"
+                    strokeWidth="4"
                     fill="none"
-                    strokeDasharray={`${(Object.values(completedSteps).filter(Boolean).length / steps.length) * 251.2} 251.2`}
+                    strokeDasharray={`${(Object.values(completedSteps).filter(Boolean).length / steps.length) * 226.2} 226.2`}
                     className="transition-all duration-500"
                   />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-2xl font-bold">
+                  <span className="text-lg font-semibold text-gray-900">
                     {Math.round((Object.values(completedSteps).filter(Boolean).length / steps.length) * 100)}%
                   </span>
                 </div>
               </div>
-              <p className="text-xs text-primary-100">Progression</p>
+              <p className="text-xs text-gray-500">Progression</p>
             </div>
           </div>
         </div>
 
         {/* Events Section - Show if there are upcoming events for candidates */}
         {candidateEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length > 0 && (
-          <div className="bg-gray-50 rounded-2xl p-6 mb-8">
+          <div className="border border-gray-100 rounded-lg p-6 mb-8">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <CalendarDays size={18} strokeWidth={1.75} className="text-amber-600" />
+              <h3 className="font-medium text-gray-900 flex items-center gap-2">
+                <CalendarDays size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-amber-600" />
                 Evenements a venir
               </h3>
-              <span className="px-2.5 py-1 bg-amber-500/10 text-amber-600 rounded-lg text-xs font-medium">
+              <span className="text-xs text-gray-500">
                 {candidateEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length} disponible(s)
               </span>
             </div>
@@ -545,12 +549,12 @@ export default function CandidatePortal() {
                   const isRegistered = event.myRegistration && ['registered', 'confirmed'].includes(event.myRegistration.status);
 
                   return (
-                    <div key={event._id} className="bg-white rounded-2xl p-4">
+                    <div key={event._id} className="py-4 border-b border-gray-100 last:border-b-0">
                       <div className="flex items-start justify-between mb-2">
-                        <h4 className="font-semibold text-gray-900 text-sm">{event.name}</h4>
+                        <h4 className="font-medium text-gray-900 text-sm">{event.name}</h4>
                         {regStatus && (
-                          <span className={`px-2 py-0.5 rounded-lg text-xs font-medium bg-${regStatus.color}-500/10 text-${regStatus.color}-600 flex items-center gap-1`}>
-                            {RegIcon && <RegIcon size={12} strokeWidth={1.75} />}
+                          <span className={`text-xs text-${regStatus.color}-600 flex items-center gap-1`}>
+                            {RegIcon && <RegIcon size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
                             {regStatus.label}
                           </span>
                         )}
@@ -558,15 +562,15 @@ export default function CandidatePortal() {
                       <p className="text-xs text-gray-500 mb-3 line-clamp-2">{event.description}</p>
                       <div className="space-y-1 text-xs text-gray-500 mb-3">
                         <div className="flex items-center gap-1.5">
-                          <Calendar size={12} strokeWidth={1.75} className="text-gray-400" />
+                          <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-gray-400" />
                           <span>{eventDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span>
                           <span className="text-gray-300">-</span>
-                          <Clock size={12} strokeWidth={1.75} className="text-gray-400" />
+                          <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-gray-400" />
                           <span>{event.startTime}</span>
                         </div>
                         {(event.location || event.roomName) && (
                           <div className="flex items-center gap-1.5">
-                            <MapPin size={12} strokeWidth={1.75} className="text-gray-400" />
+                            <MapPin size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-gray-400" />
                             <span>{event.roomName || event.location}</span>
                           </div>
                         )}
@@ -575,18 +579,18 @@ export default function CandidatePortal() {
                         <button
                           onClick={() => handleEventRegister(event)}
                           disabled={eventLoading === event._id}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors text-sm font-medium disabled:opacity-50"
+                          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5 transition-colors disabled:opacity-50"
                         >
-                          {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <UserPlus size={14} strokeWidth={1.75} />}
+                          {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <UserPlus size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
                           S'inscrire
                         </button>
                       ) : (
                         <button
                           onClick={() => handleEventUnregister(event)}
                           disabled={eventLoading === event._id}
-                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition-colors text-sm font-medium disabled:opacity-50"
+                          className="text-sm text-gray-500 hover:text-gray-700 flex items-center gap-1.5 transition-colors disabled:opacity-50"
                         >
-                          {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <X size={14} strokeWidth={1.75} />}
+                          {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <X size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
                           Annuler
                         </button>
                       )}
@@ -598,8 +602,8 @@ export default function CandidatePortal() {
         )}
 
         {/* Steps Progress */}
-        <div className="bg-gray-50 rounded-2xl p-6 mb-8">
-          <h3 className="font-semibold text-gray-900 mb-4">Etapes de candidature</h3>
+        <div className="border border-gray-100 rounded-lg p-6 mb-8">
+          <h3 className="font-medium text-gray-900 mb-4">Etapes de candidature</h3>
           <div className="flex items-center justify-between">
             {steps.map((step, index) => {
               const status = getStepStatus(step.id);
@@ -610,33 +614,33 @@ export default function CandidatePortal() {
                   <button
                     onClick={() => canAccessStep(step.id) && setCurrentStep(step.id)}
                     disabled={!canAccessStep(step.id)}
-                    className={`flex-1 flex flex-col items-center gap-3 p-4 rounded-2xl transition-all ${
+                    className={`flex-1 flex flex-col items-center gap-3 p-4 rounded-lg transition-all ${
                       status === 'current'
-                        ? 'bg-primary-500/10'
+                        ? 'border border-primary-200'
                         : status === 'completed'
-                        ? 'bg-emerald-500/10'
-                        : 'bg-white opacity-60'
-                    } ${canAccessStep(step.id) ? 'cursor-pointer hover:scale-105' : 'cursor-not-allowed'}`}
+                        ? 'border border-emerald-200'
+                        : 'border border-gray-100 opacity-60'
+                    } ${canAccessStep(step.id) ? 'cursor-pointer hover:border-gray-200' : 'cursor-not-allowed'}`}
                   >
                     <div
-                      className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center ${
                         status === 'completed'
-                          ? 'bg-emerald-500 text-white'
+                          ? 'bg-emerald-50 text-emerald-600'
                           : status === 'current'
-                          ? 'bg-primary-500 text-white'
-                          : 'bg-gray-200 text-gray-500'
+                          ? 'bg-primary-50 text-primary-600'
+                          : 'bg-gray-50 text-gray-400'
                       }`}
                     >
                       {status === 'completed' ? (
-                        <CheckCircle size={20} strokeWidth={1.75} />
+                        <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                       ) : (
-                        <Icon size={20} strokeWidth={1.75} />
+                        <Icon size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                       )}
                     </div>
 
                     <div className="text-center">
                       <h4
-                        className={`text-sm font-semibold mb-1 ${
+                        className={`text-sm font-medium mb-1 ${
                           status === 'current' || status === 'completed'
                             ? 'text-gray-900'
                             : 'text-gray-500'
@@ -648,24 +652,24 @@ export default function CandidatePortal() {
                     </div>
 
                     {status === 'completed' && (
-                      <div className="flex items-center gap-1 text-xs font-medium text-emerald-600">
-                        <CheckCircle size={14} strokeWidth={1.75} />
+                      <div className="flex items-center gap-1 text-xs text-emerald-600">
+                        <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                         Complete
                       </div>
                     )}
                     {status === 'current' && (
-                      <div className="flex items-center gap-1 text-xs font-medium text-primary-600">
-                        <Clock size={14} strokeWidth={1.75} />
+                      <div className="flex items-center gap-1 text-xs text-primary-600">
+                        <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                         En cours
                       </div>
                     )}
                   </button>
 
                   {index < steps.length - 1 && (
-                    <div className="w-16 h-0.5 bg-gray-200 mx-2">
+                    <div className="w-16 h-1.5 bg-gray-100 mx-2 rounded-full">
                       <div
-                        className={`h-full transition-all duration-500 ${
-                          completedSteps[step.id] ? 'bg-emerald-500' : 'bg-gray-200'
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          completedSteps[step.id] ? 'bg-emerald-500' : 'bg-gray-100'
                         }`}
                         style={{ width: completedSteps[step.id] ? '100%' : '0%' }}
                       />
@@ -678,16 +682,16 @@ export default function CandidatePortal() {
         </div>
 
         {/* Content Area */}
-        <div className="bg-gray-50 rounded-2xl p-8">
+        <div className="border border-gray-100 rounded-lg p-8">
           {/* Application Already Submitted - Show status banner */}
           {candidateData?.stage === 'preregistered' && (
-            <div className="mb-6 bg-blue-500/10 rounded-2xl p-6">
+            <div className="mb-6 py-4 border-b border-gray-100">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <Clock size={20} strokeWidth={1.75} className="text-blue-600" />
+                <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-blue-600" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900 mb-1">Dossier en cours d'examen</h3>
+                  <h3 className="font-medium text-gray-900 mb-1">Dossier en cours d'examen</h3>
                   <p className="text-sm text-gray-600 mb-3">
                     {candidateData.submittedAt
                       ? `Candidature soumise le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
@@ -705,10 +709,10 @@ export default function CandidatePortal() {
           {currentStep === 1 && (
             <div>
               <div className="mb-6">
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                <h3 className="text-xl font-medium text-gray-900 mb-2">
                   Formulaire de preinscription
                 </h3>
-                <p className="text-gray-600">
+                <p className="text-sm text-gray-600">
                   Remplissez le formulaire ci-dessous avec vos informations academiques et professionnelles.
                 </p>
               </div>
@@ -726,15 +730,15 @@ export default function CandidatePortal() {
           {currentStep === 2 && (
             <div>
               <div className="mb-6">
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                <h3 className="text-xl font-medium text-gray-900 mb-2">
                   Test d'anglais
                 </h3>
                 {candidateData?.stage === 'preregistered' ? (
-                  <div className="bg-emerald-500/10 rounded-2xl p-6">
+                  <div className="py-4 border-b border-gray-100">
                     <div className="flex items-start gap-3 mb-4">
-                      <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-600 flex-shrink-0 mt-1" />
+                      <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600 flex-shrink-0 mt-1" />
                       <div>
-                        <h4 className="font-semibold text-gray-900 mb-2">Test complete</h4>
+                        <h4 className="font-medium text-gray-900 mb-2">Test complete</h4>
                         {candidateData.quizResults?.find(qr => qr.quizId === englishQuizId) && (
                           <div className="text-sm text-gray-600 space-y-1">
                             <p>
@@ -752,7 +756,7 @@ export default function CandidatePortal() {
                             </p>
                             <p>
                               <strong>Resultat :</strong>{' '}
-                              <span className="text-emerald-600 font-medium">
+                              <span className="text-emerald-600">
                                 {candidateData.quizResults.find(qr => qr.quizId === englishQuizId).passed ? 'Reussi' : 'Complete'}
                               </span>
                             </p>
@@ -763,16 +767,16 @@ export default function CandidatePortal() {
                   </div>
                 ) : (
                   <>
-                    <p className="text-gray-600 mb-4">
+                    <p className="text-sm text-gray-600 mb-4">
                       Passez le test d'anglais pour evaluer votre niveau. Ce test est obligatoire pour tous les candidats.
                     </p>
                     <div className="flex items-center gap-4 text-sm mb-6">
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <Clock size={16} strokeWidth={1.75} />
+                      <div className="flex items-center gap-2 text-gray-500">
+                        <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                         Duree : 15 minutes
                       </div>
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <FileText size={16} strokeWidth={1.75} />
+                      <div className="flex items-center gap-2 text-gray-500">
+                        <FileText size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                         Questions a choix multiples
                       </div>
                     </div>
@@ -784,14 +788,14 @@ export default function CandidatePortal() {
                         onComplete={handleQuizComplete}
                       />
                     ) : (
-                      <div className="bg-amber-500/10 rounded-2xl p-6">
+                      <div className="py-4 border-b border-gray-100">
                         <p className="text-gray-900 font-medium mb-2">
                           Configuration requise
                         </p>
                         <p className="text-sm text-gray-600 mb-3">
                           Le quiz d'anglais n'est pas configure. Un administrateur doit configurer le quiz dans les parametres de l'application.
                         </p>
-                        <p className="text-xs text-gray-500 bg-gray-100 p-3 rounded-xl">
+                        <p className="text-xs text-gray-500 border border-gray-100 p-3 rounded-lg">
                           <strong>Pour l'admin :</strong> Allez dans Parametres - Admission - Configurer le quiz d'anglais
                         </p>
                       </div>
@@ -806,15 +810,15 @@ export default function CandidatePortal() {
           {currentStep === 3 && (
             <div>
               <div className="mb-6">
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                <h3 className="text-xl font-medium text-gray-900 mb-2">
                   Test technique
                 </h3>
                 {candidateData?.stage === 'preregistered' ? (
-                  <div className="bg-emerald-500/10 rounded-2xl p-6">
+                  <div className="py-4 border-b border-gray-100">
                     <div className="flex items-start gap-3 mb-4">
-                      <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-600 flex-shrink-0 mt-1" />
+                      <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600 flex-shrink-0 mt-1" />
                       <div>
-                        <h4 className="font-semibold text-gray-900 mb-2">Test complete</h4>
+                        <h4 className="font-medium text-gray-900 mb-2">Test complete</h4>
                         {(() => {
                           console.log('Looking for technical quiz:', technicalQuizId);
                           console.log('Quiz results:', candidateData.quizResults);
@@ -841,7 +845,7 @@ export default function CandidatePortal() {
                             </p>
                             <p>
                               <strong>Resultat :</strong>{' '}
-                              <span className="text-emerald-600 font-medium">
+                              <span className="text-emerald-600">
                                 {candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).passed ? 'Reussi' : 'Complete'}
                               </span>
                             </p>
@@ -852,16 +856,16 @@ export default function CandidatePortal() {
                   </div>
                 ) : (
                   <>
-                    <p className="text-gray-600 mb-4">
+                    <p className="text-sm text-gray-600 mb-4">
                       Passez le test technique correspondant a la specialite choisie : {candidateData?.program || 'Non defini'}.
                     </p>
                     <div className="flex items-center gap-4 text-sm mb-6">
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <Clock size={16} strokeWidth={1.75} />
+                      <div className="flex items-center gap-2 text-gray-500">
+                        <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                         Duree : selon le test
                       </div>
-                      <div className="flex items-center gap-2 text-gray-600">
-                        <FileText size={16} strokeWidth={1.75} />
+                      <div className="flex items-center gap-2 text-gray-500">
+                        <FileText size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                         Questions techniques
                       </div>
                     </div>
@@ -873,7 +877,7 @@ export default function CandidatePortal() {
                         onComplete={handleQuizComplete}
                       />
                     ) : (
-                      <div className="bg-amber-500/10 rounded-2xl p-6">
+                      <div className="py-4 border-b border-gray-100">
                         <p className="text-gray-900 font-medium mb-2">
                           Aucun test technique disponible
                         </p>
@@ -883,7 +887,7 @@ export default function CandidatePortal() {
                         </p>
                         <button
                           onClick={() => setCurrentStep(4)}
-                          className="mt-4 px-6 py-2 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors"
+                          className="mt-4 text-sm text-primary-600 hover:text-primary-700 transition-colors"
                         >
                           Passer aux documents
                         </button>
@@ -899,10 +903,10 @@ export default function CandidatePortal() {
           {currentStep === 4 && (
             <div>
               <div className="mb-6">
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                <h3 className="text-xl font-medium text-gray-900 mb-2">
                   Documents administratifs
                 </h3>
-                <p className="text-gray-600">
+                <p className="text-sm text-gray-600">
                   {candidateData?.program && cursus.find(c => c.name === candidateData.program)?.requiredDiploma
                     ? `Documents requis : carte d'identite et justificatif de diplome.`
                     : 'Document requis : carte d\'identite uniquement.'}
@@ -925,7 +929,7 @@ export default function CandidatePortal() {
                 <div className="mt-6 flex justify-end">
                   <button
                     onClick={handleDocumentsComplete}
-                    className="px-6 py-3 bg-primary-500 text-white rounded-xl font-semibold hover:bg-primary-600 transition-colors"
+                    className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
                   >
                     Continuer vers la validation
                   </button>
@@ -939,13 +943,13 @@ export default function CandidatePortal() {
             <div className="text-center py-12">
               {candidateData?.stage === 'preregistered' ? (
                 <div>
-                  <div className="w-20 h-20 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle size={36} strokeWidth={1.75} className="text-emerald-600" />
+                  <div className="w-16 h-16 bg-emerald-50 rounded-lg flex items-center justify-center mx-auto mb-6">
+                    <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                  <h3 className="text-xl font-medium text-gray-900 mb-3">
                     Candidature deja soumise
                   </h3>
-                  <p className="text-gray-600 mb-8 max-w-2xl mx-auto">
+                  <p className="text-sm text-gray-600 mb-8 max-w-2xl mx-auto">
                     {candidateData.submittedAt
                       ? `Votre dossier a ete soumis le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Notre equipe l'examine actuellement.`
                       : 'Votre dossier a ete soumis. Notre equipe l\'examine actuellement.'}
@@ -953,39 +957,39 @@ export default function CandidatePortal() {
                 </div>
               ) : !submitSuccess ? (
                 <>
-                  <div className="w-20 h-20 bg-primary-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                    <Send className="text-white" size={36} strokeWidth={1.75} />
+                  <div className="w-16 h-16 bg-primary-50 rounded-lg flex items-center justify-center mx-auto mb-6">
+                    <Send className="text-primary-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                  <h3 className="text-xl font-medium text-gray-900 mb-3">
                     Pret a soumettre votre candidature ?
                   </h3>
-                  <p className="text-gray-600 mb-8 max-w-2xl mx-auto">
+                  <p className="text-sm text-gray-600 mb-8 max-w-2xl mx-auto">
                     Vous avez complete toutes les etapes requises. En soumettant votre candidature, vous confirmez que
                     toutes les informations fournies sont exactes et completes.
                   </p>
 
-                  <div className="bg-primary-500/10 rounded-2xl p-6 mb-8 max-w-2xl mx-auto">
-                    <h4 className="font-semibold text-gray-900 mb-3">Recapitulatif</h4>
+                  <div className="border border-gray-100 rounded-lg p-6 mb-8 max-w-2xl mx-auto">
+                    <h4 className="font-medium text-gray-900 mb-3">Recapitulatif</h4>
                     <div className="space-y-2 text-sm text-left">
-                      <div className="flex items-center justify-between py-2 border-b border-primary-500/20">
+                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
                         <span className="text-gray-600">Formulaire de preinscription</span>
-                        <CheckCircle className="text-emerald-600" size={18} strokeWidth={1.75} />
+                        <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                       </div>
-                      <div className="flex items-center justify-between py-2 border-b border-primary-500/20">
+                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
                         <span className="text-gray-600">Test d'anglais</span>
-                        <CheckCircle className="text-emerald-600" size={18} strokeWidth={1.75} />
+                        <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                       </div>
-                      <div className="flex items-center justify-between py-2 border-b border-primary-500/20">
+                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
                         <span className="text-gray-600">Test technique</span>
-                        <CheckCircle className="text-emerald-600" size={18} strokeWidth={1.75} />
+                        <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                       </div>
-                      <div className="flex items-center justify-between py-2 border-b border-primary-500/20">
+                      <div className="flex items-center justify-between py-2 border-b border-gray-100">
                         <span className="text-gray-600">Documents administratifs</span>
-                        <CheckCircle className="text-emerald-600" size={18} strokeWidth={1.75} />
+                        <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                       </div>
                       <div className="flex items-center justify-between py-2">
                         <span className="text-gray-600">Email de confirmation</span>
-                        <Clock className="text-amber-600" size={18} strokeWidth={1.75} />
+                        <Clock className="text-amber-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                       </div>
                     </div>
                   </div>
@@ -993,7 +997,7 @@ export default function CandidatePortal() {
                   <button
                     onClick={handleFinalSubmit}
                     disabled={submitting}
-                    className="px-8 py-4 bg-primary-500 text-white rounded-xl font-semibold hover:bg-primary-600 transition-colors inline-flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {submitting ? (
                       <>
@@ -1002,7 +1006,7 @@ export default function CandidatePortal() {
                       </>
                     ) : (
                       <>
-                        <Send size={20} strokeWidth={1.75} />
+                        <Send size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                         Soumettre ma candidature
                       </>
                     )}
@@ -1010,51 +1014,51 @@ export default function CandidatePortal() {
                 </>
               ) : (
                 <>
-                  <div className="w-20 h-20 bg-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                    <CheckCircle className="text-white" size={36} strokeWidth={1.75} />
+                  <div className="w-16 h-16 bg-emerald-50 rounded-lg flex items-center justify-center mx-auto mb-6">
+                    <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                   </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                  <h3 className="text-xl font-medium text-gray-900 mb-3">
                     Candidature soumise avec succes
                   </h3>
-                  <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+                  <p className="text-sm text-gray-600 mb-6 max-w-2xl mx-auto">
                     Votre dossier de candidature a ete transmis a notre equipe d'admission. Vous recevrez un email de
                     confirmation dans les prochaines minutes.
                   </p>
 
-                  <div className="bg-emerald-500/10 rounded-2xl p-6 max-w-2xl mx-auto mb-6">
-                    <h4 className="font-semibold text-gray-900 mb-2">Prochaines etapes</h4>
+                  <div className="border border-gray-100 rounded-lg p-6 max-w-2xl mx-auto mb-6">
+                    <h4 className="font-medium text-gray-900 mb-2">Prochaines etapes</h4>
                     <ul className="text-sm text-left text-gray-600 space-y-2">
                       <li className="flex items-center gap-2">
-                        <CheckCircle size={14} strokeWidth={1.75} className="text-emerald-600" />
+                        <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
                         Verifiez votre boite email pour la confirmation
                       </li>
                       {candidateData?.interviewSlotsAvailable ? (
                         <>
                           <li className="flex items-center gap-2">
-                            <Calendar size={14} strokeWidth={1.75} className="text-primary-600" />
+                            <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
                             Reservez votre creneau d'entretien de motivation
                           </li>
                           <li className="flex items-center gap-2">
-                            <FileText size={14} strokeWidth={1.75} className="text-primary-600" />
+                            <FileText size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
                             Preparez vos documents (CV, diplomes, etc.)
                           </li>
                           <li className="flex items-center gap-2">
-                            <Clock size={14} strokeWidth={1.75} className="text-primary-600" />
+                            <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
                             Soyez present a l'heure pour votre entretien
                           </li>
                         </>
                       ) : (
                         <>
                           <li className="flex items-center gap-2">
-                            <Clock size={14} strokeWidth={1.75} className="text-primary-600" />
+                            <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
                             Notre equipe vous contactera sous 48-72h
                           </li>
                           <li className="flex items-center gap-2">
-                            <Calendar size={14} strokeWidth={1.75} className="text-primary-600" />
+                            <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
                             Un entretien sera programme si votre profil correspond
                           </li>
                           <li className="flex items-center gap-2">
-                            <FileText size={14} strokeWidth={1.75} className="text-primary-600" />
+                            <FileText size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
                             Preparez vos documents (CV, diplomes, etc.)
                           </li>
                         </>
@@ -1065,9 +1069,9 @@ export default function CandidatePortal() {
                   {candidateData?.interviewSlotsAvailable && (
                     <button
                       onClick={() => setCurrentStep(6)}
-                      className="px-8 py-4 bg-primary-500 text-white rounded-xl font-semibold hover:bg-primary-600 transition-colors inline-flex items-center gap-3"
+                      className="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors inline-flex items-center gap-2"
                     >
-                      <Calendar size={20} strokeWidth={1.75} />
+                      <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} />
                       Reserver mon creneau d'entretien
                     </button>
                   )}
@@ -1088,28 +1092,28 @@ export default function CandidatePortal() {
 
                     return (
                       <>
-                        <div className={`w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-6 ${
-                          isCompleted ? 'bg-emerald-500/10' : 'bg-blue-500/10'
+                        <div className={`w-16 h-16 rounded-lg flex items-center justify-center mx-auto mb-6 ${
+                          isCompleted ? 'bg-emerald-50' : 'bg-blue-50'
                         }`}>
                           {isCompleted ? (
-                            <CheckCircle size={36} strokeWidth={1.75} className="text-emerald-600" />
+                            <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
                           ) : (
-                            <Calendar size={36} strokeWidth={1.75} className="text-blue-600" />
+                            <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-blue-600" />
                           )}
                         </div>
 
-                        <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                        <h3 className="text-xl font-medium text-gray-900 mb-3">
                           {isCompleted ? 'Entretien realise' : 'Entretien planifie'}
                         </h3>
 
-                        <div className="bg-blue-500/10 rounded-2xl p-6 max-w-2xl mx-auto mb-6">
+                        <div className="border border-gray-100 rounded-lg p-6 max-w-2xl mx-auto mb-6">
                           <div className="space-y-3 text-left">
-                            <div className="flex items-center justify-between py-2 border-b border-blue-500/20">
+                            <div className="flex items-center justify-between py-2 border-b border-gray-100">
                               <span className="text-gray-600">Type</span>
                               <span className="font-medium text-gray-900">Entretien de motivation</span>
                             </div>
                             {motivationInterview?.date && (
-                              <div className="flex items-center justify-between py-2 border-b border-blue-500/20">
+                              <div className="flex items-center justify-between py-2 border-b border-gray-100">
                                 <span className="text-gray-600">Date</span>
                                 <span className="font-medium text-gray-900">
                                   {new Date(motivationInterview.date).toLocaleDateString('fr-FR', {
@@ -1121,20 +1125,20 @@ export default function CandidatePortal() {
                               </div>
                             )}
                             {motivationInterview?.time && (
-                              <div className="flex items-center justify-between py-2 border-b border-blue-500/20">
+                              <div className="flex items-center justify-between py-2 border-b border-gray-100">
                                 <span className="text-gray-600">Heure</span>
                                 <span className="font-medium text-gray-900">{motivationInterview.time}</span>
                               </div>
                             )}
                             {motivationInterview?.location && (
-                              <div className="flex items-center justify-between py-2 border-b border-blue-500/20">
+                              <div className="flex items-center justify-between py-2 border-b border-gray-100">
                                 <span className="text-gray-600">Lieu</span>
                                 <span className="font-medium text-gray-900">{motivationInterview.location}</span>
                               </div>
                             )}
                             <div className="flex items-center justify-between py-2">
                               <span className="text-gray-600">Statut</span>
-                              <span className={`font-medium ${
+                              <span className={`${
                                 isCompleted ? 'text-emerald-600' : 'text-blue-600'
                               }`}>
                                 {motivationInterview?.status === 'completed' ? 'Complete' :
@@ -1148,31 +1152,31 @@ export default function CandidatePortal() {
                         </div>
 
                         {isCompleted ? (
-                          <div className="bg-amber-500/10 rounded-2xl p-6 max-w-2xl mx-auto">
-                            <h4 className="font-semibold text-gray-900 mb-2">En attente de decision</h4>
+                          <div className="py-4 border-b border-gray-100 max-w-2xl mx-auto">
+                            <h4 className="font-medium text-gray-900 mb-2">En attente de decision</h4>
                             <p className="text-sm text-gray-600">
                               Votre entretien de motivation a ete realise avec succes. Notre equipe d'admission evalue actuellement votre candidature.
                               Vous recevrez une reponse par email dans les prochains jours.
                             </p>
                           </div>
                         ) : (
-                          <div className="bg-blue-500/10 rounded-2xl p-6 max-w-2xl mx-auto">
-                            <h4 className="font-semibold text-gray-900 mb-2">Prochaines etapes</h4>
+                          <div className="border border-gray-100 rounded-lg p-6 max-w-2xl mx-auto">
+                            <h4 className="font-medium text-gray-900 mb-2">Prochaines etapes</h4>
                             <ul className="text-sm text-left text-gray-600 space-y-2">
                               <li className="flex items-center gap-2">
-                                <CheckCircle size={14} strokeWidth={1.75} className="text-emerald-600" />
+                                <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
                                 Verifiez votre email pour la confirmation de l'entretien
                               </li>
                               <li className="flex items-center gap-2">
-                                <FileText size={14} strokeWidth={1.75} className="text-primary-600" />
+                                <FileText size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
                                 Preparez votre CV et vos questions sur le programme
                               </li>
                               <li className="flex items-center gap-2">
-                                <Clock size={14} strokeWidth={1.75} className="text-primary-600" />
+                                <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
                                 Soyez present a l'heure au lieu indique
                               </li>
                               <li className="flex items-center gap-2">
-                                <GraduationCap size={14} strokeWidth={1.75} className="text-primary-600" />
+                                <GraduationCap size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-primary-600" />
                                 Preparez-vous a parler de votre motivation et de vos projets
                               </li>
                             </ul>
@@ -1186,10 +1190,10 @@ export default function CandidatePortal() {
                 // Pas d'entretien reserve -> afficher le formulaire de reservation
                 <div>
                   <div className="mb-6">
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                    <h3 className="text-xl font-medium text-gray-900 mb-2">
                       {interviewBooking ? 'Votre creneau d\'entretien' : 'Reservez votre creneau d\'entretien'}
                     </h3>
-                    <p className="text-gray-600">
+                    <p className="text-sm text-gray-600">
                       {interviewBooking
                         ? 'Votre creneau d\'entretien de motivation a bien ete reserve. Vous recevrez une confirmation par email avec tous les details.'
                         : 'Felicitations ! Votre dossier a ete soumis avec succes. Veuillez maintenant reserver un creneau pour votre entretien de motivation.'
@@ -1213,12 +1217,12 @@ export default function CandidatePortal() {
       </div>
 
       {/* Footer */}
-      <footer className="bg-white mt-12 py-6">
+      <footer className="border-t border-gray-100 mt-12 py-6">
         <div className="max-w-7xl mx-auto px-6 text-center text-sm text-gray-500">
           <p>2026 AEIG - African Excellence & Innovation Group</p>
           <p className="mt-1">
             Besoin d'aide ?{' '}
-            <a href="mailto:support@aeig.ci" className="text-primary-500 hover:text-primary-600 font-medium">
+            <a href="mailto:support@aeig.ci" className="text-primary-600 hover:text-primary-700">
               support@aeig.ci
             </a>
           </p>

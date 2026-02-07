@@ -447,7 +447,7 @@ export default function DataImport() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <Database size={32} className="text-primary-500" />
+          <Database size={14} strokeWidth={1.5} className="text-primary-500" />
           <h1 className="text-3xl font-bold text-gray-900">
             Import / Export de Donnees
           </h1>
@@ -458,8 +458,8 @@ export default function DataImport() {
       </div>
 
       {/* Info Banner */}
-      <div className="bg-primary-500/10 rounded-2xl p-4 mb-6 flex gap-3">
-        <Info className="text-primary-500 flex-shrink-0" size={20} />
+      <div className="py-4 border-b border-gray-100 mb-6 flex gap-3">
+        <Info size={14} strokeWidth={1.5} className="text-primary-500 flex-shrink-0" />
         <div className="text-sm text-gray-900">
           <p className="font-medium mb-1">Format CSV requis</p>
           <p className="text-gray-600">
@@ -471,7 +471,7 @@ export default function DataImport() {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Sidebar - Entity Selection */}
-        <div className="bg-gray-50 rounded-2xl p-4 h-fit">
+        <div className="border border-gray-100 rounded-lg p-4 h-fit">
           <h2 className="text-sm font-semibold text-gray-500 uppercase mb-3">
             Type de donnees
           </h2>
@@ -488,13 +488,13 @@ export default function DataImport() {
                     setResult(null);
                     setPreviewData(null);
                   }}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
                     isActive
                       ? 'bg-primary-500 text-white'
-                      : 'text-gray-700 hover:bg-gray-100'
+                      : 'text-gray-700 hover:bg-gray-50'
                   }`}
                 >
-                  <Icon size={18} />
+                  <Icon size={14} strokeWidth={1.5} />
                   <span className="font-medium">{entity.label}</span>
                 </button>
               );
@@ -505,22 +505,22 @@ export default function DataImport() {
         {/* Main Content */}
         <div className="lg:col-span-3 space-y-6">
           {/* Actions Card */}
-          <div className="bg-gray-50 rounded-2xl p-6">
+          <div className="border border-gray-100 rounded-lg p-6">
             <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-              {React.createElement(currentEntity.icon, { size: 24, className: 'text-primary-500' })}
+              {React.createElement(currentEntity.icon, { size: 14, strokeWidth: 1.5, className: 'text-primary-500' })}
               {currentEntity.label}
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Import */}
-              <div className="bg-white rounded-2xl p-6 text-center hover:bg-primary-500/5 transition-all">
-                <Upload size={40} className="mx-auto text-gray-400 mb-3" />
+              <div className="py-4 border-b border-gray-100 md:border-b-0 md:border-r md:pr-4 text-center">
+                <Upload size={14} strokeWidth={1.5} className="mx-auto text-gray-400 mb-3" />
                 <h3 className="font-semibold text-gray-900 mb-2">Importer des donnees</h3>
                 <p className="text-sm text-gray-600 mb-4">
                   Importez un fichier CSV avec vos donnees
                 </p>
-                <label className="btn-primary inline-flex items-center gap-2 px-4 py-2 cursor-pointer">
-                  <Upload size={18} />
+                <label className="text-sm text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-2 cursor-pointer">
+                  <Upload size={14} strokeWidth={1.5} />
                   Choisir un fichier
                   <input
                     type="file"
@@ -533,29 +533,29 @@ export default function DataImport() {
               </div>
 
               {/* Export */}
-              <div className="bg-white rounded-2xl p-6 text-center">
-                <Download size={40} className="mx-auto text-gray-400 mb-3" />
+              <div className="py-4 text-center">
+                <Download size={14} strokeWidth={1.5} className="mx-auto text-gray-400 mb-3" />
                 <h3 className="font-semibold text-gray-900 mb-2">Exporter les donnees</h3>
                 <p className="text-sm text-gray-600 mb-4">
                   Exportez les donnees actuelles en CSV
                 </p>
                 <button
                   onClick={exportData}
-                  className="btn-secondary inline-flex items-center gap-2 px-4 py-2"
+                  className="text-sm text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-2"
                 >
-                  <Download size={18} />
+                  <Download size={14} strokeWidth={1.5} />
                   Exporter
                 </button>
               </div>
             </div>
 
             {/* Template Download */}
-            <div className="mt-4 text-center">
+            <div className="mt-4 pt-4 border-t border-gray-100 text-center">
               <button
                 onClick={downloadTemplate}
-                className="text-sm text-primary-500 hover:text-primary-600 font-medium inline-flex items-center gap-2"
+                className="text-sm text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-2"
               >
-                <FileText size={16} />
+                <FileText size={14} strokeWidth={1.5} />
                 Telecharger le template CSV
               </button>
             </div>
@@ -563,21 +563,21 @@ export default function DataImport() {
 
           {/* Import Result */}
           {importing && (
-            <div className="bg-gray-50 rounded-2xl p-6 flex items-center justify-center gap-3">
+            <div className="border border-gray-100 rounded-lg p-6 flex items-center justify-center gap-3">
               <LoadingSpinner size="md" />
               <span className="text-gray-700">Import en cours...</span>
             </div>
           )}
 
           {result && (
-            <div className={`rounded-2xl p-6 ${
-              result.success ? 'bg-emerald-500/10' : 'bg-red-500/10'
+            <div className={`border border-gray-100 rounded-lg p-6 ${
+              result.success ? 'bg-emerald-50/50' : 'bg-red-50/50'
             }`}>
               <div className="flex items-start gap-3">
                 {result.success ? (
-                  <CheckCircle className="text-emerald-600 flex-shrink-0" size={24} />
+                  <CheckCircle className="text-emerald-600 flex-shrink-0" size={14} strokeWidth={1.5} />
                 ) : (
-                  <AlertCircle className="text-red-600 flex-shrink-0" size={24} />
+                  <AlertCircle className="text-red-600 flex-shrink-0" size={14} strokeWidth={1.5} />
                 )}
                 <div className="flex-1">
                   <h3 className={`font-semibold mb-2 ${
@@ -588,7 +588,7 @@ export default function DataImport() {
 
                   {result.imported > 0 && (
                     <p className="text-sm mt-2 text-gray-700 flex items-center gap-2">
-                      <CheckCircle size={16} className="text-emerald-600" />
+                      <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
                       {result.imported} enregistrement(s) importe(s) avec succes
                     </p>
                   )}
@@ -596,10 +596,10 @@ export default function DataImport() {
                   {result.skipped && result.skipped.length > 0 && (
                     <div className="mt-4">
                       <p className="text-sm font-medium text-amber-900 mb-2 flex items-center gap-2">
-                        <Info size={16} />
+                        <Info size={14} strokeWidth={1.5} />
                         {result.skipped.length} doublon(s) ignore(s)
                       </p>
-                      <div className="bg-amber-500/10 rounded-xl p-3 max-h-40 overflow-y-auto">
+                      <div className="border border-gray-100 rounded-lg p-3 max-h-40 overflow-y-auto">
                         <ul className="text-sm text-amber-800 space-y-1">
                           {result.skipped.map((skip, i) => (
                             <li key={i}>- {skip.student} - {skip.reason}</li>
@@ -612,13 +612,13 @@ export default function DataImport() {
                   {result.rejected && result.rejected.length > 0 && (
                     <div className="mt-4">
                       <p className="text-sm font-medium text-red-900 mb-2 flex items-center gap-2">
-                        <XCircle size={16} />
+                        <XCircle size={14} strokeWidth={1.5} />
                         {result.rejected.length} ligne(s) rejetee(s)
                       </p>
-                      <div className="bg-white rounded-xl overflow-hidden mt-2">
+                      <div className="border border-gray-100 rounded-lg overflow-hidden mt-2">
                         <div className="overflow-x-auto max-h-80 overflow-y-auto">
                           <table className="min-w-full">
-                            <thead className="bg-red-500/10 sticky top-0">
+                            <thead className="bg-gray-50 sticky top-0">
                               <tr>
                                 <th className="px-3 py-2 text-left text-xs font-semibold text-red-900">
                                   Ligne
@@ -665,7 +665,7 @@ export default function DataImport() {
                   onClick={() => setResult(null)}
                   className="text-gray-400 hover:text-gray-600"
                 >
-                  <X size={20} />
+                  <X size={14} strokeWidth={1.5} />
                 </button>
               </div>
             </div>
@@ -673,8 +673,8 @@ export default function DataImport() {
 
           {/* Special note for grades with Epitech Tesseract support */}
           {activeTab === 'grades' && currentEntity.description && (
-            <div className="bg-emerald-500/10 rounded-2xl p-4 flex gap-3">
-              <Info className="text-emerald-600 flex-shrink-0" size={20} />
+            <div className="py-4 border-b border-gray-100 flex gap-3">
+              <Info className="text-emerald-600 flex-shrink-0" size={14} strokeWidth={1.5} />
               <div className="text-sm">
                 <p className="font-medium text-emerald-900 mb-1">Import Simplifie</p>
                 <p className="text-emerald-700">{currentEntity.description}</p>
@@ -685,8 +685,8 @@ export default function DataImport() {
           {/* Inscription-specific: description + promotion selector + preview */}
           {activeTab === 'inscription' && (
             <>
-              <div className="bg-violet-500/10 rounded-2xl p-4 flex gap-3">
-                <ClipboardCheck className="text-violet-600 flex-shrink-0" size={20} />
+              <div className="py-4 border-b border-gray-100 flex gap-3">
+                <ClipboardCheck className="text-violet-600 flex-shrink-0" size={14} strokeWidth={1.5} />
                 <div className="text-sm">
                   <p className="font-medium text-violet-900 mb-1">Import Inscription Fillout</p>
                   <p className="text-violet-700">
@@ -697,7 +697,7 @@ export default function DataImport() {
               </div>
 
               {/* Promotion selector */}
-              <div className="bg-gray-50 rounded-2xl p-6">
+              <div className="border border-gray-100 rounded-lg p-6">
                 <h3 className="font-semibold text-gray-900 mb-3">Configuration de l'import</h3>
 
                 {/* Toggle: existing vs new promotion */}
@@ -746,7 +746,7 @@ export default function DataImport() {
                   </div>
                 ) : (
                   /* New promotion form */
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-violet-500/10 rounded-xl">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 border border-gray-100 rounded-lg">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Nom <span className="text-red-500">*</span>
@@ -818,8 +818,8 @@ export default function DataImport() {
 
               {/* Preview table */}
               {previewData && (
-                <div className="bg-white rounded-xl shadow-sm p-6">
-                  <div className="flex items-center justify-between mb-4">
+                <div className="border border-gray-100 rounded-lg p-6">
+                  <div className="px-5 py-4 border-b border-gray-100 -mx-6 -mt-6 mb-4 flex items-center justify-between">
                     <h3 className="font-semibold text-gray-900">
                       Aperçu : {previewData.persons.length} personne(s) détectée(s)
                       {previewData.rejected.length > 0 && (
@@ -831,40 +831,40 @@ export default function DataImport() {
                     <div className="flex gap-2">
                       <button
                         onClick={() => setPreviewData(null)}
-                        className="px-3 py-1.5 text-sm text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200"
+                        className="text-sm text-gray-600 hover:text-gray-700"
                       >
                         Annuler
                       </button>
                       <button
                         onClick={executeInscriptionImport}
                         disabled={importing || (createNewPromo ? !(newPromoData.name && newPromoData.cursusId) : !selectedPromotionId)}
-                        className="px-4 py-1.5 text-sm text-white bg-violet-600 rounded-lg hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                        className="text-sm text-primary-600 hover:text-primary-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                       >
-                        {importing ? <LoadingSpinner size="sm" /> : <Upload size={14} />}
+                        {importing ? <LoadingSpinner size="sm" /> : <Upload size={14} strokeWidth={1.5} />}
                         Importer {previewData.persons.length} personne(s)
                       </button>
                     </div>
                   </div>
 
                   {!createNewPromo && !selectedPromotionId && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-sm text-amber-800">
+                    <div className="border border-gray-100 rounded-lg p-3 mb-4 text-sm text-amber-800">
                       Veuillez sélectionner une promotion avant d'importer.
                     </div>
                   )}
                   {createNewPromo && !(newPromoData.name && newPromoData.cursusId) && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-sm text-amber-800">
+                    <div className="border border-gray-100 rounded-lg p-3 mb-4 text-sm text-amber-800">
                       Veuillez renseigner le nom et le cursus de la nouvelle promotion.
                     </div>
                   )}
 
                   {previewData.warnings.length > 0 && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-sm text-amber-800">
+                    <div className="border border-gray-100 rounded-lg p-3 mb-4 text-sm text-amber-800">
                       {previewData.warnings.map((w, i) => <p key={i}>{w}</p>)}
                     </div>
                   )}
 
-                  <div className="overflow-x-auto max-h-96 overflow-y-auto border rounded-lg">
-                    <table className="min-w-full divide-y divide-gray-200">
+                  <div className="overflow-x-auto max-h-96 overflow-y-auto border border-gray-100 rounded-lg">
+                    <table className="min-w-full divide-y divide-gray-100">
                       <thead className="bg-gray-50 sticky top-0">
                         <tr>
                           <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">#</th>
@@ -905,13 +905,13 @@ export default function DataImport() {
           )}
 
           {/* Field Reference */}
-          <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="border border-gray-100 rounded-lg p-6">
             <h3 className="font-semibold text-gray-900 mb-4">
               Colonnes requises pour {currentEntity.label}
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {currentEntity.fields.map(field => (
-                <div key={field.key} className="flex items-start gap-2">
+                <div key={field.key} className="py-2 border-b border-gray-100 last:border-b-0 flex items-start gap-2">
                   <span className={`px-2 py-0.5 rounded text-xs font-medium flex-shrink-0 ${
                     field.required
                       ? 'bg-red-100 text-red-700'

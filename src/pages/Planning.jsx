@@ -46,14 +46,14 @@ function CompactEventCard({ event, rooms, onClick }) {
   return (
     <div
       onClick={() => onClick && onClick(event)}
-      className={`${eventType.color} rounded-xl p-2 mb-1 cursor-pointer hover:opacity-90 transition-all text-white text-xs group`}
+      className={`${eventType.color} rounded-lg p-2 mb-1 cursor-pointer hover:opacity-90 transition-all text-white text-xs group`}
       title={`${event.title}\n${event.startTime} - ${event.endTime}\n${room?.name || 'Pas de salle'}\n${event.instructor || ''}`}
     >
       <div className="font-semibold truncate">{event.startTime}</div>
       <div className="truncate opacity-90">{event.title}</div>
       {room && (
         <div className="flex items-center gap-1 mt-1 opacity-75">
-          <MapPin size={10} strokeWidth={1.75} />
+          <MapPin size={14} strokeWidth={1.5} />
           <span className="truncate text-[10px]">{room.name}</span>
         </div>
       )}
@@ -76,12 +76,12 @@ function DetailedEventCard({ event, rooms, onEdit, onDelete, onDuplicate, onClic
   return (
     <div
       onClick={() => onClick && onClick(event)}
-      className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-all cursor-pointer group"
+      className="border border-gray-100 rounded-lg p-5 hover:border-gray-200 transition-all cursor-pointer group"
     >
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3 flex-1">
-          <div className={`w-10 h-10 ${eventType.color} rounded-xl flex items-center justify-center flex-shrink-0`}>
-            <EventIcon size={18} strokeWidth={1.75} className="text-white" />
+          <div className={`w-9 h-9 ${eventType.color} rounded-lg flex items-center justify-center flex-shrink-0`}>
+            <EventIcon size={14} strokeWidth={1.5} className="text-white" />
           </div>
           <div className="min-w-0 flex-1">
             <h4 className="font-semibold text-gray-900 truncate">{event.title}</h4>
@@ -92,29 +92,29 @@ function DetailedEventCard({ event, rooms, onEdit, onDelete, onDuplicate, onClic
           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={(e) => { e.stopPropagation(); onEdit(event); }}
-              className="p-2 hover:bg-white rounded-xl transition-colors"
+              className="text-sm text-primary-600 hover:text-primary-700 px-2 py-1 transition-colors"
               title="Modifier"
             >
-              <Edit2 size={16} strokeWidth={1.75} className="text-gray-600" />
+              <Edit2 size={14} strokeWidth={1.5} />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onDuplicate(event); }}
-              className="p-2 hover:bg-white rounded-xl transition-colors"
+              className="text-sm text-primary-600 hover:text-primary-700 px-2 py-1 transition-colors"
               title="Dupliquer"
             >
-              <Copy size={16} strokeWidth={1.75} className="text-gray-600" />
+              <Copy size={14} strokeWidth={1.5} />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onDelete(event._id || event.id); }}
-              className="p-2 hover:bg-red-500/10 rounded-xl transition-colors"
+              className="text-sm text-red-600 hover:text-red-700 px-2 py-1 transition-colors"
               title="Supprimer"
             >
-              <Trash2 size={16} strokeWidth={1.75} className="text-red-600" />
+              <Trash2 size={14} strokeWidth={1.5} />
             </button>
           </div>
         )}
         {event.isAdmission && (
-          <div className="text-xs text-gray-600 bg-gray-200/50 px-3 py-1.5 rounded-xl">
+          <div className="text-xs text-gray-500 border border-gray-100 px-2 py-1 rounded">
             Depuis le module Admissions
           </div>
         )}
@@ -122,35 +122,35 @@ function DetailedEventCard({ event, rooms, onEdit, onDelete, onDuplicate, onClic
 
       <div className="space-y-2 text-sm">
         <div className="flex items-center gap-2 text-gray-600">
-          <Clock size={16} strokeWidth={1.75} />
+          <Clock size={14} strokeWidth={1.5} />
           <span>{startTime} - {endTime} ({duration}h)</span>
         </div>
         <div className="flex items-center gap-2 text-gray-600">
-          <DeliveryIcon size={16} strokeWidth={1.75} className={deliveryMode.color} />
+          <DeliveryIcon size={14} strokeWidth={1.5} className={deliveryMode.color} />
           <span>{deliveryMode.label}</span>
         </div>
         {room && (
           <div className="flex items-center gap-2 text-gray-600">
-            <MapPin size={16} strokeWidth={1.75} />
+            <MapPin size={14} strokeWidth={1.5} />
             <span>{room.name} (Cap: {room.capacity})</span>
           </div>
         )}
         {event.instructor && (
           <div className="flex items-center gap-2 text-gray-600">
-            <Users size={16} strokeWidth={1.75} />
+            <Users size={14} strokeWidth={1.5} />
             <span>{event.instructor}</span>
           </div>
         )}
       </div>
 
       {event.status && (
-        <div className="mt-4 pt-4">
-          <span className={`text-xs px-3 py-1.5 rounded-full font-medium ${
+        <div className="mt-4 pt-4 border-t border-gray-50">
+          <span className={`text-xs px-2 py-1 rounded font-medium ${
             event.status === 'confirmed' ? 'bg-green-500/10 text-green-600' :
             event.status === 'tentative' ? 'bg-yellow-500/10 text-yellow-600' :
             'bg-gray-500/10 text-gray-600'
           }`}>
-            {event.status === 'confirmed' ? 'Confirmé' :
+            {event.status === 'confirmed' ? 'Confirme' :
              event.status === 'tentative' ? 'Provisoire' : 'Brouillon'}
           </span>
         </div>
@@ -388,20 +388,20 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white p-6 rounded-t-2xl">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 rounded-t-lg">
           <div className="flex items-center justify-between">
-            <h2 className="heading-2 text-gray-900">
+            <h2 className="text-lg font-semibold text-gray-900">
               {event ? 'Modifier l\'evenement' : 'Nouvel evenement'}
             </h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-              <X size={20} strokeWidth={1.75} />
+            <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700 p-1 transition-colors">
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-5 space-y-5">
           {/* Type & Module */}
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -557,16 +557,16 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
                   return (
                     <div
                       key={pedagoId}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium"
+                      className="inline-flex items-center gap-1.5 px-2 py-1 border border-primary-200 text-primary-600 rounded text-sm font-medium"
                     >
-                      <Users size={14} strokeWidth={1.75} />
+                      <Users size={14} strokeWidth={1.5} />
                       <span>{pedago.firstName} {pedago.lastName}</span>
                       <button
                         type="button"
                         onClick={() => removePedago(pedagoId)}
-                        className="hover:bg-primary-500/20 rounded-full p-0.5 transition-colors"
+                        className="hover:text-primary-700 p-0.5 transition-colors"
                       >
-                        <XCircle size={14} strokeWidth={1.75} />
+                        <XCircle size={14} strokeWidth={1.5} />
                       </button>
                     </div>
                   );
@@ -594,16 +594,16 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
                 type="button"
                 onClick={() => addPedago(selectedPedagoToAdd)}
                 disabled={!selectedPedagoToAdd}
-                className="btn-primary px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="text-sm text-primary-600 hover:text-primary-700 px-3 py-2 border border-gray-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                <Plus size={18} strokeWidth={1.75} />
+                <Plus size={14} strokeWidth={1.5} />
               </button>
             </div>
           </div>
 
           {/* Defense Slots - Only for defense type */}
           {formData.type === 'defense' && (
-            <div className="bg-gray-50 rounded-2xl p-6">
+            <div className="border border-gray-100 rounded-lg p-5">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h4 className="font-semibold text-gray-900">Creneaux de soutenance</h4>
@@ -623,27 +623,27 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
                     type="button"
                     onClick={generateDefenseSlots}
                     disabled={!formData.promotionId || formData.pedagogoIds.length === 0}
-                    className="text-sm px-3 py-1.5 bg-green-500 text-white rounded-xl hover:bg-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="text-sm text-green-600 hover:text-green-700 px-3 py-1.5 border border-green-200 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     title="Genere automatiquement les creneaux pour tous les etudiants"
                   >
-                    <CheckCircle size={14} strokeWidth={1.75} className="inline mr-1" />
+                    <CheckCircle size={14} strokeWidth={1.5} className="inline mr-1" />
                     Generer auto
                   </button>
                   <button
                     type="button"
                     onClick={addDefenseSlot}
-                    className="btn-primary text-sm px-3 py-1.5"
+                    className="text-sm text-primary-600 hover:text-primary-700 px-3 py-1.5 border border-gray-200 rounded-lg transition-colors"
                   >
-                    <Plus size={14} strokeWidth={1.75} className="inline mr-1" />
+                    <Plus size={14} strokeWidth={1.5} className="inline mr-1" />
                     Ajouter
                   </button>
                 </div>
               </div>
 
               {formData.pedagogoIds.length === 0 && (
-                <div className="mb-4 p-4 bg-yellow-500/10 rounded-xl">
+                <div className="mb-4 p-3 border border-yellow-200 rounded-lg">
                   <p className="text-sm text-yellow-600">
-                    <AlertCircle size={14} strokeWidth={1.75} className="inline mr-1" />
+                    <AlertCircle size={14} strokeWidth={1.5} className="inline mr-1" />
                     Aucun intervenant selectionne. Ajoutez des intervenants ci-dessus pour la generation automatique des creneaux.
                   </p>
                 </div>
@@ -651,7 +651,7 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
 
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {(formData.defenseSlots || []).map((slot, idx) => (
-                  <div key={slot.id} className="flex items-center gap-2 p-3 bg-white rounded-xl">
+                  <div key={slot.id} className="flex items-center gap-2 p-3 border border-gray-50 rounded-lg">
                     <span className="text-sm font-medium text-gray-700 w-8">{idx + 1}.</span>
                     <select
                       value={slot.startTime}
@@ -681,16 +681,16 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
                       ))}
                     </select>
                     {slot.assignedPedago && (
-                      <span className="text-xs text-blue-600 px-2 py-1 bg-blue-500/10 rounded-lg">
+                      <span className="text-xs text-blue-600 px-2 py-1 border border-blue-100 rounded">
                         {slot.assignedPedago}
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => removeDefenseSlot(slot.id)}
-                      className="ml-auto p-1.5 hover:bg-red-500/10 rounded-xl text-red-600 transition-colors"
+                      className="ml-auto text-sm text-red-600 hover:text-red-700 p-1.5 transition-colors"
                     >
-                      <Trash2 size={14} strokeWidth={1.75} />
+                      <Trash2 size={14} strokeWidth={1.5} />
                     </button>
                   </div>
                 ))}
@@ -730,17 +730,17 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-6">
+          <div className="flex gap-3 pt-6 border-t border-gray-100">
             <button
               type="submit"
-              className="btn-primary flex-1 py-3"
+              className="text-sm text-white bg-primary-600 hover:bg-primary-700 flex-1 py-2.5 rounded-lg transition-colors font-medium"
             >
               {event ? 'Enregistrer' : 'Creer l\'evenement'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary px-6 py-3"
+              className="text-sm text-gray-600 hover:text-gray-700 px-6 py-2.5 border border-gray-200 rounded-lg transition-colors"
             >
               Annuler
             </button>
@@ -762,39 +762,39 @@ function BulkShiftModal({ onClose, onShift }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-md">
-        <div className="p-6">
-          <h2 className="heading-2 text-gray-900">Decaler le planning</h2>
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-md">
+        <div className="px-5 py-4 border-b border-gray-100">
+          <h2 className="text-lg font-semibold text-gray-900">Decaler le planning</h2>
           <p className="text-sm text-gray-500 mt-1">Tous les evenements seront deplaces</p>
         </div>
 
-        <div className="px-6 pb-6 space-y-4">
+        <div className="px-5 py-4 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Direction</label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setShiftType('forward')}
-                className={`p-4 rounded-2xl transition-all ${
+                className={`p-3 rounded-lg border transition-all ${
                   shiftType === 'forward'
-                    ? 'bg-primary-500/10 text-primary-600'
-                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                    ? 'border-primary-200 text-primary-600'
+                    : 'border-gray-100 text-gray-600 hover:border-gray-200'
                 }`}
               >
-                <ArrowRight className="mx-auto mb-1" size={20} strokeWidth={1.75} />
+                <ArrowRight className="mx-auto mb-1" size={14} strokeWidth={1.5} />
                 <p className="text-sm font-medium">Avancer</p>
               </button>
               <button
                 type="button"
                 onClick={() => setShiftType('backward')}
-                className={`p-4 rounded-2xl transition-all ${
+                className={`p-3 rounded-lg border transition-all ${
                   shiftType === 'backward'
-                    ? 'bg-primary-500/10 text-primary-600'
-                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                    ? 'border-primary-200 text-primary-600'
+                    : 'border-gray-100 text-gray-600 hover:border-gray-200'
                 }`}
               >
-                <ChevronLeft className="mx-auto mb-1" size={20} strokeWidth={1.75} />
+                <ChevronLeft className="mx-auto mb-1" size={14} strokeWidth={1.5} />
                 <p className="text-sm font-medium">Reculer</p>
               </button>
             </div>
@@ -814,24 +814,24 @@ function BulkShiftModal({ onClose, onShift }) {
             />
           </div>
 
-          <div className="bg-yellow-500/10 rounded-xl p-4">
+          <div className="border border-yellow-200 rounded-lg p-3">
             <p className="text-sm text-yellow-600">
-              <AlertCircle size={14} strokeWidth={1.75} className="inline mr-1" />
+              <AlertCircle size={14} strokeWidth={1.5} className="inline mr-1" />
               Cette action deplacera tous les evenements de {shiftDays} jour(s) {shiftType === 'forward' ? 'en avant' : 'en arriere'}.
             </p>
           </div>
         </div>
 
-        <div className="p-6 flex gap-3">
+        <div className="px-5 py-4 border-t border-gray-100 flex gap-3">
           <button
             onClick={handleShift}
-            className="btn-primary flex-1 py-3"
+            className="text-sm text-white bg-primary-600 hover:bg-primary-700 flex-1 py-2.5 rounded-lg transition-colors font-medium"
           >
             Decaler le planning
           </button>
           <button
             onClick={onClose}
-            className="btn-secondary px-6 py-3"
+            className="text-sm text-gray-600 hover:text-gray-700 px-6 py-2.5 border border-gray-200 rounded-lg transition-colors"
           >
             Annuler
           </button>
@@ -1347,60 +1347,60 @@ export default function Planning() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Planning & Planification</h1>
-          <p className="text-gray-500">Gestion des emplois du temps et réservations</p>
+          <p className="text-gray-500">Gestion des emplois du temps et reservations</p>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowBulkShiftModal(true)}
-            className="px-4 py-2 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors font-medium flex items-center gap-2"
+            className="text-sm text-primary-600 hover:text-primary-700 px-4 py-2 border border-gray-200 rounded-lg transition-colors font-medium flex items-center gap-2"
           >
-            <Move size={18} />
-            Décaler planning
+            <Move size={14} strokeWidth={1.5} />
+            Decaler planning
           </button>
           <button
             onClick={() => { setEditEvent(null); setShowEventModal(true); }}
-            className="px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium flex items-center gap-2"
+            className="text-sm text-white bg-primary-600 hover:bg-primary-700 px-4 py-2 rounded-lg transition-colors font-medium flex items-center gap-2"
           >
-            <Plus size={18} />
-            Nouvel événement
+            <Plus size={14} strokeWidth={1.5} />
+            Nouvel evenement
           </button>
         </div>
       </div>
 
       {/* Filters & Navigation */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4">
+      <div className="border border-gray-100 rounded-lg p-4">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             {/* View Mode Selector */}
-            <div className="flex bg-gray-100 rounded-lg p-1">
+            <div className="flex border border-gray-100 rounded-lg p-1">
               <button
                 onClick={() => setViewMode('week')}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === 'week' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+                  viewMode === 'week' ? 'bg-gray-50 text-gray-900' : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 Semaine
               </button>
               <button
                 onClick={() => setViewMode('day')}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === 'day' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+                  viewMode === 'day' ? 'bg-gray-50 text-gray-900' : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 Jour
               </button>
               <button
                 onClick={() => setViewMode('month')}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === 'month' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+                  viewMode === 'month' ? 'bg-gray-50 text-gray-900' : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 Mois
               </button>
               <button
                 onClick={() => setViewMode('gantt')}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === 'gantt' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+                  viewMode === 'gantt' ? 'bg-gray-50 text-gray-900' : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 Gantt
@@ -1410,7 +1410,7 @@ export default function Planning() {
             <select
               value={selectedPromo}
               onChange={(e) => setSelectedPromo(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="px-3 py-2 border border-gray-100 rounded-lg text-sm focus:ring-1 focus:ring-primary-500"
             >
               <option value="all">Toutes les promotions</option>
               {promotions.map(p => (
@@ -1421,7 +1421,7 @@ export default function Planning() {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="px-3 py-2 border border-gray-100 rounded-lg text-sm focus:ring-1 focus:ring-primary-500"
             >
               <option value="all">Tous les types</option>
               {Object.entries(EVENT_TYPES).map(([key, val]) => (
@@ -1430,24 +1430,24 @@ export default function Planning() {
             </select>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => navigateWeek('prev')}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="text-sm text-gray-500 hover:text-gray-700 p-2 transition-colors"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={14} strokeWidth={1.5} />
             </button>
             <button
               onClick={goToToday}
-              className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
+              className="text-sm text-primary-600 hover:text-primary-700 px-3 py-1.5 border border-gray-100 rounded-lg transition-colors font-medium"
             >
               Aujourd'hui
             </button>
             <button
               onClick={() => navigateWeek('next')}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="text-sm text-gray-500 hover:text-gray-700 p-2 transition-colors"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -1457,13 +1457,13 @@ export default function Planning() {
       {isLoading && (
         <div className="flex items-center justify-center py-12">
           <LoadingSpinner size="md" className="text-primary-600" />
-          <span className="ml-3 text-gray-600">Chargement des événements...</span>
+          <span className="ml-3 text-gray-600">Chargement des evenements...</span>
         </div>
       )}
 
       {/* Week View - Timeline Grid */}
       {!isLoading && viewMode === 'week' && (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="border border-gray-100 rounded-lg overflow-hidden">
           {/* Header with days */}
           <div className="grid grid-cols-[80px_repeat(5,1fr)] border-b border-gray-200 sticky top-0 bg-white z-10">
             <div className="p-3 border-r border-gray-200"></div>
@@ -1614,13 +1614,13 @@ export default function Planning() {
 
       {/* Day View */}
       {!isLoading && viewMode === 'day' && (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden p-6">
+        <div className="border border-gray-100 rounded-lg overflow-hidden p-5">
           <div className="mb-4">
             <input
               type="date"
               value={selectedDay}
               onChange={(e) => setSelectedDay(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500"
+              className="px-3 py-2 border border-gray-100 rounded-lg text-sm focus:ring-1 focus:ring-primary-500"
             />
           </div>
           <div className="grid grid-cols-1 gap-3">
@@ -1637,7 +1637,7 @@ export default function Planning() {
             ))}
             {(!eventsByDate[selectedDay] || eventsByDate[selectedDay].length === 0) && (
               <div className="text-center py-12 text-gray-400">
-                Aucun événement pour ce jour
+                Aucun evenement pour ce jour
               </div>
             )}
           </div>
@@ -1646,39 +1646,39 @@ export default function Planning() {
 
       {/* Month View */}
       {!isLoading && viewMode === 'month' && (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="border border-gray-100 rounded-lg overflow-hidden">
           {/* Month navigation */}
-          <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <button
               onClick={() => navigateMonth('prev')}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="text-sm text-gray-500 hover:text-gray-700 p-2 transition-colors"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={14} strokeWidth={1.5} />
             </button>
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="text-lg font-semibold text-gray-900">
               {new Date(selectedMonth + '-01').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
             </h2>
             <button
               onClick={() => navigateMonth('next')}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="text-sm text-gray-500 hover:text-gray-700 p-2 transition-colors"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={14} strokeWidth={1.5} />
             </button>
           </div>
 
           {/* Calendar grid */}
           <div className="p-4">
             {/* Day headers */}
-            <div className="grid grid-cols-7 gap-2 mb-2">
+            <div className="grid grid-cols-7 gap-1 mb-2">
               {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(day => (
-                <div key={day} className="text-center text-xs font-semibold text-gray-600 py-2">
+                <div key={day} className="text-center text-xs font-medium text-gray-500 py-2">
                   {day}
                 </div>
               ))}
             </div>
 
             {/* Calendar days */}
-            <div className="grid grid-cols-7 gap-2">
+            <div className="grid grid-cols-7 gap-1">
               {getMonthDays(selectedMonth).map((dayInfo, idx) => {
                 const dateStr = dayInfo.date.toISOString().split('T')[0];
                 const dayEvents = eventsByDate[dateStr] || [];
@@ -1689,10 +1689,10 @@ export default function Planning() {
                 return (
                   <div
                     key={idx}
-                    className={`min-h-[100px] border rounded-lg p-2 transition-colors ${
-                      dayInfo.isCurrentMonth ? 'bg-white' : 'bg-gray-50'
-                    } ${isToday ? 'ring-2 ring-primary-500' : 'border-gray-200'} ${
-                      dragOverDate === dateStr ? 'bg-primary-100' : ''
+                    className={`min-h-[100px] border rounded p-2 transition-colors ${
+                      dayInfo.isCurrentMonth ? '' : 'bg-gray-50/50'
+                    } ${isToday ? 'border-primary-300' : 'border-gray-100'} ${
+                      dragOverDate === dateStr ? 'border-primary-300' : ''
                     }`}
                     onDragOver={(e) => handleDragOver(e, dateStr)}
                     onDragLeave={handleDragLeave}
@@ -1764,10 +1764,10 @@ export default function Planning() {
 
         if (promosToDisplay.length === 0) {
           return (
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden p-6">
+            <div className="border border-gray-100 rounded-lg overflow-hidden p-5">
               <div className="text-center py-12 text-gray-400">
-                <AlertCircle size={48} className="mx-auto mb-4 opacity-50" />
-                <p>Aucune promotion trouvée</p>
+                <AlertCircle size={14} strokeWidth={1.5} className="mx-auto mb-4 opacity-50" />
+                <p>Aucune promotion trouvee</p>
               </div>
             </div>
           );
@@ -1781,10 +1781,10 @@ export default function Planning() {
 
         if (allEvents.length === 0) {
           return (
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden p-6">
+            <div className="border border-gray-100 rounded-lg overflow-hidden p-5">
               <div className="text-center py-12 text-gray-400">
-                <AlertCircle size={48} className="mx-auto mb-4 opacity-50" />
-                <p>Aucun événement planifié</p>
+                <AlertCircle size={14} strokeWidth={1.5} className="mx-auto mb-4 opacity-50" />
+                <p>Aucun evenement planifie</p>
               </div>
             </div>
           );
@@ -1860,27 +1860,27 @@ export default function Planning() {
         });
 
         return (
-          <div className="bg-white rounded-2xl border border-gray-100">
+          <div className="border border-gray-100 rounded-lg">
             {/* Header section - not scrollable */}
-            <div className="p-6 pb-0">
-              <div className="flex items-center justify-between mb-6">
+            <div className="px-5 py-4 border-b border-gray-100">
+              <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-xl font-bold text-gray-900">
+                  <h3 className="text-lg font-semibold text-gray-900">
                     Vue Gantt - Planning {selectedPromo === 'all' ? 'Global' : 'Promotion'}
                   </h3>
                   <p className="text-sm text-gray-500 mt-1">
-                    Du {startDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} au {endDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} • {totalDays} jours
+                    Du {startDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} au {endDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} - {totalDays} jours
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Timeline header - Sticky - collé sous le header principal (h-16 = 64px) */}
-            <div className="sticky top-16 bg-white z-20 border-b-2 border-gray-200 shadow-sm">
-              <div className="overflow-x-auto px-6">
+            {/* Timeline header - Sticky - colle sous le header principal (h-16 = 64px) */}
+            <div className="sticky top-16 bg-white z-20 border-b border-gray-100">
+              <div className="overflow-x-auto px-5">
                 <div className="min-w-[1200px]">
                   <div className="flex py-3">
-                    <div className="w-80 flex-shrink-0 font-bold text-gray-800 text-base">
+                    <div className="w-80 flex-shrink-0 font-medium text-gray-700 text-sm">
                       {selectedPromo === 'all' ? 'Promotion / Module' : 'Module'}
                     </div>
                     <div className="flex-1 relative h-12">
@@ -2034,13 +2034,13 @@ export default function Planning() {
               </div>
 
               {/* Legend */}
-              <div className="mt-8 pt-6 border-t-2 border-gray-200">
-                <p className="text-sm font-semibold text-gray-700 mb-3">Légende des types d'événements :</p>
+              <div className="mt-6 pt-4 border-t border-gray-100">
+                <p className="text-sm font-medium text-gray-600 mb-3">Legende des types d'evenements :</p>
                 <div className="flex flex-wrap gap-4">
                   {Object.entries(EVENT_TYPES).slice(0, 6).map(([key, val]) => (
                     <div key={key} className="flex items-center gap-2">
-                      <div className={`w-4 h-4 ${val.color} rounded border-2 border-white shadow-sm`}></div>
-                      <span className="text-sm font-medium text-gray-700">{val.label}</span>
+                      <div className={`w-3 h-3 ${val.color} rounded`}></div>
+                      <span className="text-sm text-gray-600">{val.label}</span>
                     </div>
                   ))}
                 </div>
@@ -2073,11 +2073,11 @@ export default function Planning() {
 
       {/* Event Detail Modal */}
       {selectedEventDetail && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setSelectedEventDetail(null)}>
-          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 bg-white border-b border-gray-100 p-6 rounded-t-2xl">
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={() => setSelectedEventDetail(null)}>
+          <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 rounded-t-lg">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold text-gray-900">{selectedEventDetail.title}</h2>
+                <h2 className="text-lg font-semibold text-gray-900">{selectedEventDetail.title}</h2>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => {
@@ -2085,27 +2085,27 @@ export default function Planning() {
                       setShowEventModal(true);
                       setSelectedEventDetail(null);
                     }}
-                    className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors flex items-center gap-2"
+                    className="text-sm text-primary-600 hover:text-primary-700 px-3 py-1.5 border border-gray-200 rounded-lg transition-colors flex items-center gap-2"
                   >
-                    <Edit2 size={16} />
+                    <Edit2 size={14} strokeWidth={1.5} />
                     Modifier
                   </button>
-                  <button onClick={() => setSelectedEventDetail(null)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                    <X size={20} />
+                  <button onClick={() => setSelectedEventDetail(null)} className="text-sm text-gray-500 hover:text-gray-700 p-1.5 transition-colors">
+                    <X size={14} strokeWidth={1.5} />
                   </button>
                 </div>
               </div>
             </div>
 
-            <div className="p-6 space-y-4">
+            <div className="p-5 space-y-4">
               <div className="flex items-center gap-3">
                 {(() => {
                   const eventType = EVENT_TYPES[selectedEventDetail.type] || EVENT_TYPES.other;
                   const EventIcon = eventType.icon;
                   return (
                     <>
-                      <div className={`w-12 h-12 ${eventType.color} rounded-xl flex items-center justify-center`}>
-                        <EventIcon size={24} className="text-white" />
+                      <div className={`w-10 h-10 ${eventType.color} rounded-lg flex items-center justify-center`}>
+                        <EventIcon size={14} strokeWidth={1.5} className="text-white" />
                       </div>
                       <div>
                         <p className="text-sm text-gray-500">Type</p>
@@ -2133,8 +2133,8 @@ export default function Planning() {
                   <div>
                     <p className="text-sm text-gray-500 mb-1">Salle</p>
                     <div className="flex items-center gap-2">
-                      <MapPin size={16} className="text-gray-400" />
-                      <p className="font-medium text-gray-900">{room.name} (Capacité: {room.capacity})</p>
+                      <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
+                      <p className="font-medium text-gray-900">{room.name} (Capacite: {room.capacity})</p>
                     </div>
                   </div>
                 ) : null;
@@ -2144,7 +2144,7 @@ export default function Planning() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Intervenant(s)</p>
                   <div className="flex items-center gap-2">
-                    <Users size={16} className="text-gray-400" />
+                    <Users size={14} strokeWidth={1.5} className="text-gray-400" />
                     <p className="font-medium text-gray-900">{selectedEventDetail.instructor}</p>
                   </div>
                 </div>
@@ -2176,36 +2176,36 @@ export default function Planning() {
               {selectedEventDetail.status && (
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Statut</p>
-                  <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
-                    selectedEventDetail.status === 'confirmed' ? 'bg-green-100 text-green-700' :
-                    selectedEventDetail.status === 'tentative' ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-gray-100 text-gray-700'
+                  <span className={`inline-block px-2 py-1 rounded text-sm font-medium ${
+                    selectedEventDetail.status === 'confirmed' ? 'bg-green-50 text-green-600 border border-green-100' :
+                    selectedEventDetail.status === 'tentative' ? 'bg-yellow-50 text-yellow-600 border border-yellow-100' :
+                    'bg-gray-50 text-gray-600 border border-gray-100'
                   }`}>
-                    {selectedEventDetail.status === 'confirmed' ? 'Confirmé' :
+                    {selectedEventDetail.status === 'confirmed' ? 'Confirme' :
                      selectedEventDetail.status === 'tentative' ? 'Provisoire' : 'Brouillon'}
                   </span>
                 </div>
               )}
             </div>
 
-            <div className="border-t border-gray-100 p-6 flex gap-3">
+            <div className="border-t border-gray-100 px-5 py-4 flex gap-3">
               <button
                 onClick={() => handleDuplicateEvent(selectedEventDetail)}
-                className="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors font-medium flex items-center justify-center gap-2"
+                className="text-sm text-primary-600 hover:text-primary-700 flex-1 px-4 py-2 border border-gray-200 rounded-lg transition-colors font-medium flex items-center justify-center gap-2"
               >
-                <Copy size={18} />
+                <Copy size={14} strokeWidth={1.5} />
                 Dupliquer
               </button>
               <button
                 onClick={() => {
-                  if (confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
+                  if (confirm('Etes-vous sur de vouloir supprimer cet evenement ?')) {
                     handleDeleteEvent(selectedEventDetail.id);
                     setSelectedEventDetail(null);
                   }
                 }}
-                className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors font-medium flex items-center justify-center gap-2"
+                className="text-sm text-red-600 hover:text-red-700 flex-1 px-4 py-2 border border-red-200 rounded-lg transition-colors font-medium flex items-center justify-center gap-2"
               >
-                <Trash2 size={18} />
+                <Trash2 size={14} strokeWidth={1.5} />
                 Supprimer
               </button>
             </div>

@@ -91,15 +91,15 @@ export default function RetroPlanning() {
   const getStatusIcon = (status) => {
     switch (status) {
       case 'termine':
-        return <CheckCircle2 size={16} strokeWidth={1.75} className="text-emerald-500" />;
+        return <CheckCircle2 size={14} strokeWidth={1.5} className="text-emerald-500" />;
       case 'en cours':
-        return <PlayCircle size={16} strokeWidth={1.75} className="text-primary-500" />;
+        return <PlayCircle size={14} strokeWidth={1.5} className="text-primary-500" />;
       case 'en retard':
-        return <AlertCircle size={16} strokeWidth={1.75} className="text-red-500" />;
+        return <AlertCircle size={14} strokeWidth={1.5} className="text-red-500" />;
       case 'bloque':
-        return <XCircle size={16} strokeWidth={1.75} className="text-orange-500" />;
+        return <XCircle size={14} strokeWidth={1.5} className="text-orange-500" />;
       default:
-        return <Clock size={16} strokeWidth={1.75} className="text-gray-400" />;
+        return <Clock size={14} strokeWidth={1.5} className="text-gray-400" />;
     }
   };
 
@@ -142,9 +142,9 @@ export default function RetroPlanning() {
           </div>
           <button
             onClick={() => setShowTemplateModal(true)}
-            className="btn-primary flex items-center gap-2"
+            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
           >
-            <Plus size={18} strokeWidth={1.75} />
+            <Plus size={14} strokeWidth={1.5} />
             Nouveau Projet
           </button>
         </div>
@@ -171,15 +171,15 @@ export default function RetroPlanning() {
                   <span className="font-medium text-gray-900">{stats.total}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 size={16} strokeWidth={1.75} className="text-emerald-500" />
+                  <CheckCircle2 size={14} strokeWidth={1.5} className="text-emerald-500" />
                   <span className="font-medium text-emerald-600">{stats.completed}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <PlayCircle size={16} strokeWidth={1.75} className="text-primary-500" />
+                  <PlayCircle size={14} strokeWidth={1.5} className="text-primary-500" />
                   <span className="font-medium text-primary-600">{stats.inProgress}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <AlertCircle size={16} strokeWidth={1.75} className="text-red-500" />
+                  <AlertCircle size={14} strokeWidth={1.5} className="text-red-500" />
                   <span className="font-medium text-red-600">{stats.overdue}</span>
                 </div>
                 <div className="h-4 w-px bg-gray-200"></div>
@@ -199,7 +199,7 @@ export default function RetroPlanning() {
           <div className="flex items-center gap-3">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} strokeWidth={1.75} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
               <input
                 type="text"
                 placeholder="Rechercher une tache..."
@@ -212,50 +212,50 @@ export default function RetroPlanning() {
             {/* Filters */}
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="btn-secondary flex items-center gap-2"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
             >
-              <Filter size={16} strokeWidth={1.75} />
+              <Filter size={14} strokeWidth={1.5} />
               Filtres
-              <ChevronDown size={16} strokeWidth={1.75} className={`transition-transform ${showFilters ? 'rotate-180' : ''}`} />
+              <ChevronDown size={14} strokeWidth={1.5} className={`transition-transform ${showFilters ? 'rotate-180' : ''}`} />
             </button>
           </div>
 
           {/* View Mode */}
-          <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-xl">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => setViewMode('list')}
-              className={`p-2.5 rounded-lg transition-colors ${viewMode === 'list' ? 'bg-white text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`p-2 transition-colors ${viewMode === 'list' ? 'text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
               title="Vue Liste"
             >
-              <List size={18} strokeWidth={1.75} />
+              <List size={14} strokeWidth={1.5} />
             </button>
             <button
               onClick={() => setViewMode('gantt')}
-              className={`p-2.5 rounded-lg transition-colors ${viewMode === 'gantt' ? 'bg-white text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`p-2 transition-colors ${viewMode === 'gantt' ? 'text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
               title="Vue Gantt"
             >
-              <GanttChartSquare size={18} strokeWidth={1.75} />
+              <GanttChartSquare size={14} strokeWidth={1.5} />
             </button>
             <button
               onClick={() => setViewMode('kanban')}
-              className={`p-2.5 rounded-lg transition-colors ${viewMode === 'kanban' ? 'bg-white text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`p-2 transition-colors ${viewMode === 'kanban' ? 'text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
               title="Vue Kanban"
             >
-              <LayoutGrid size={18} strokeWidth={1.75} />
+              <LayoutGrid size={14} strokeWidth={1.5} />
             </button>
             <button
               onClick={() => setViewMode('calendar')}
-              className={`p-2.5 rounded-lg transition-colors ${viewMode === 'calendar' ? 'bg-white text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`p-2 transition-colors ${viewMode === 'calendar' ? 'text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
               title="Vue Calendrier"
             >
-              <Calendar size={18} strokeWidth={1.75} />
+              <Calendar size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
         {/* Filter Panel */}
         {showFilters && (
-          <div className="mt-4 p-5 bg-gray-50 rounded-2xl">
+          <div className="mt-4 p-5 border border-gray-100 rounded-lg">
             <div className="grid grid-cols-4 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Statut</label>
@@ -302,15 +302,15 @@ export default function RetroPlanning() {
       <div className="flex-1 overflow-auto px-6 pb-6">
         {!currentProject ? (
           <div className="flex flex-col items-center justify-center h-full">
-            <div className="bg-gray-50 rounded-2xl p-12 text-center">
-              <BarChart3 size={48} strokeWidth={1.75} className="mx-auto mb-4 text-gray-400" />
+            <div className="border border-gray-100 rounded-lg p-12 text-center">
+              <BarChart3 size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-400" />
               <h3 className="text-xl font-semibold text-gray-900 mb-2">Aucun projet selectionne</h3>
               <p className="text-sm text-gray-500 mb-6">Creez un nouveau projet depuis un template pour commencer</p>
               <button
                 onClick={() => setShowTemplateModal(true)}
-                className="btn-primary flex items-center gap-2 mx-auto"
+                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 mx-auto"
               >
-                <Plus size={18} strokeWidth={1.75} />
+                <Plus size={14} strokeWidth={1.5} />
                 Creer un projet
               </button>
             </div>
@@ -329,16 +329,16 @@ export default function RetroPlanning() {
                     return acc;
                   }, {})
                 ).map(([categoryName, tasks]) => (
-                  <div key={categoryName} className="bg-gray-50 rounded-2xl overflow-hidden">
+                  <div key={categoryName} className="border border-gray-100 rounded-lg overflow-hidden">
                     <div
-                      className="px-6 py-4 font-medium text-white"
+                      className="px-5 py-4 border-b border-gray-100 font-medium text-white"
                       style={{ backgroundColor: tasks[0]?.categoryColor || '#013AFB' }}
                     >
                       {categoryName} ({tasks.length})
                     </div>
                     <div className="divide-y divide-gray-100">
                       {tasks.map(task => (
-                        <div key={task.id} className="px-6 py-4 hover:bg-gray-100/50 transition-colors group">
+                        <div key={task.id} className="px-6 py-4 hover:bg-gray-50 transition-colors group">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
                               <div className="flex items-center gap-3 mb-2">
@@ -349,10 +349,10 @@ export default function RetroPlanning() {
                                 </span>
                                 <button
                                   onClick={() => setSelectedTask(task)}
-                                  className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto p-2 hover:bg-primary-500/10 rounded-xl"
+                                  className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto p-2 text-primary-600 hover:text-primary-700"
                                   title="Modifier"
                                 >
-                                  <Edit size={16} strokeWidth={1.75} className="text-primary-600" />
+                                  <Edit size={14} strokeWidth={1.5} />
                                 </button>
                               </div>
                               {task.description && (
@@ -360,16 +360,16 @@ export default function RetroPlanning() {
                               )}
                               <div className="flex items-center gap-4 text-sm text-gray-500">
                                 <div className="flex items-center gap-1.5">
-                                  <Users size={14} strokeWidth={1.75} />
+                                  <Users size={14} strokeWidth={1.5} />
                                   {task.lead}
                                 </div>
                                 <div className="flex items-center gap-1.5">
-                                  <Calendar size={14} strokeWidth={1.75} />
+                                  <Calendar size={14} strokeWidth={1.5} />
                                   {new Date(task.startDate).toLocaleDateString('fr-FR')} - {new Date(task.endDate).toLocaleDateString('fr-FR')}
                                 </div>
                                 {task.estimatedHours && (
                                   <div className="flex items-center gap-1.5">
-                                    <Clock size={14} strokeWidth={1.75} />
+                                    <Clock size={14} strokeWidth={1.5} />
                                     {task.estimatedHours}h estimees
                                   </div>
                                 )}
@@ -379,7 +379,7 @@ export default function RetroPlanning() {
                               </div>
                             </div>
                             <div className="ml-4">
-                              <span className={`inline-block px-3 py-1.5 rounded-xl text-sm font-medium ${getStatusColor(task.status)}`}>
+                              <span className={`inline-block px-3 py-1.5 rounded-lg text-sm font-medium ${getStatusColor(task.status)}`}>
                                 {STATUS_OPTIONS.find(s => s.value === task.status)?.label}
                               </span>
                             </div>
@@ -408,9 +408,9 @@ export default function RetroPlanning() {
 
             {/* Calendar View (placeholder) */}
             {viewMode === 'calendar' && (
-              <div className="flex items-center justify-center h-64 bg-gray-50 rounded-2xl">
+              <div className="flex items-center justify-center h-64 border border-gray-100 rounded-lg">
                 <div className="text-center">
-                  <Calendar size={40} strokeWidth={1.75} className="mx-auto mb-3 text-gray-400" />
+                  <Calendar size={14} strokeWidth={1.5} className="mx-auto mb-3 text-gray-400" />
                   <p className="font-medium text-gray-900">Vue Calendrier en cours de developpement</p>
                   <p className="text-sm text-gray-500 mt-1">Utilisez les autres vues pour le moment</p>
                 </div>
@@ -422,24 +422,24 @@ export default function RetroPlanning() {
 
       {/* Template Selection Modal */}
       {showTemplateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
-            <div className="px-6 py-5 flex items-center justify-between">
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+          <div className="bg-white border border-gray-100 rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden">
+            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
               <h2 className="text-xl font-semibold text-gray-900">Creer un projet depuis un template</h2>
               <button
                 onClick={() => setShowTemplateModal(false)}
-                className="p-2 hover:bg-gray-100 rounded-xl transition-colors text-gray-400 hover:text-gray-600"
+                className="text-sm text-primary-600 hover:text-primary-700"
               >
-                <X size={20} strokeWidth={1.75} />
+                <X size={14} strokeWidth={1.5} />
               </button>
             </div>
-            <div className="p-6 pt-0 overflow-y-auto max-h-[calc(90vh-180px)]">
+            <div className="p-6 pt-4 overflow-y-auto max-h-[calc(90vh-180px)]">
               <div className="grid grid-cols-2 gap-4">
                 {PLANNING_TEMPLATES.map(template => (
                   <div
                     key={template.id}
                     onClick={() => handleCreateProject(template.id)}
-                    className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-colors cursor-pointer"
+                    className="border border-gray-100 rounded-lg p-6 hover:bg-gray-50 transition-colors cursor-pointer"
                   >
                     <div className="flex items-start justify-between mb-3">
                       <h3 className="font-semibold text-lg text-gray-900">{template.name}</h3>
@@ -451,11 +451,11 @@ export default function RetroPlanning() {
                     <p className="text-sm text-gray-500 mb-4">{template.description}</p>
                     <div className="flex items-center gap-4 text-sm text-gray-500">
                       <div className="flex items-center gap-1.5">
-                        <Clock size={14} strokeWidth={1.75} />
+                        <Clock size={14} strokeWidth={1.5} />
                         {template.duration}
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <LayoutGrid size={14} strokeWidth={1.75} />
+                        <LayoutGrid size={14} strokeWidth={1.5} />
                         {template.categories.length} categories
                       </div>
                     </div>

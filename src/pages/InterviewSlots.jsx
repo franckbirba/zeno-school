@@ -318,11 +318,9 @@ export default function InterviewSlots() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-primary-500/10 rounded-xl flex items-center justify-center">
-              <Calendar size={20} strokeWidth={1.75} className="text-primary-600" />
-            </div>
+            <Calendar size={14} strokeWidth={1.5} className="text-primary-600" />
             <div>
               <p className="text-sm text-gray-500">Total creneaux</p>
               <p className="text-2xl font-semibold text-gray-900">{stats.total}</p>
@@ -330,11 +328,9 @@ export default function InterviewSlots() {
           </div>
         </div>
 
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
-              <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-600" />
-            </div>
+            <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
             <div>
               <p className="text-sm text-gray-500">Disponibles</p>
               <p className="text-2xl font-semibold text-emerald-600">{stats.available}</p>
@@ -342,11 +338,9 @@ export default function InterviewSlots() {
           </div>
         </div>
 
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-violet-500/10 rounded-xl flex items-center justify-center">
-              <User size={20} strokeWidth={1.75} className="text-violet-600" />
-            </div>
+            <User size={14} strokeWidth={1.5} className="text-violet-600" />
             <div>
               <p className="text-sm text-gray-500">Reserves</p>
               <p className="text-2xl font-semibold text-violet-600">{stats.booked}</p>
@@ -354,11 +348,9 @@ export default function InterviewSlots() {
           </div>
         </div>
 
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gray-500/10 rounded-xl flex items-center justify-center">
-              <CheckCircle size={20} strokeWidth={1.75} className="text-gray-600" />
-            </div>
+            <CheckCircle size={14} strokeWidth={1.5} className="text-gray-600" />
             <div>
               <p className="text-sm text-gray-500">Completes</p>
               <p className="text-2xl font-semibold text-gray-600">{stats.completed}</p>
@@ -396,9 +388,9 @@ export default function InterviewSlots() {
 
           <button
             onClick={() => setShowCreateModal(true)}
-            className="btn-primary flex items-center gap-2"
+            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
           >
-            <Plus size={18} strokeWidth={1.75} />
+            <Plus size={14} strokeWidth={1.5} />
             Creer des creneaux
           </button>
         </div>
@@ -412,7 +404,7 @@ export default function InterviewSlots() {
           </div>
         ) : filteredSlots.length === 0 ? (
           <div className="p-12 text-center">
-            <Calendar size={48} strokeWidth={1.75} className="text-gray-300 mx-auto mb-4" />
+            <Calendar size={14} strokeWidth={1.5} className="text-gray-300 mx-auto mb-4" />
             <p className="text-gray-500">Aucun creneau trouve</p>
           </div>
         ) : (
@@ -441,7 +433,7 @@ export default function InterviewSlots() {
                   >
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <Calendar size={16} strokeWidth={1.75} className="text-gray-400" />
+                        <Calendar size={14} strokeWidth={1.5} className="text-gray-400" />
                         <span className="text-sm text-gray-900">
                           {new Date(slot.date).toLocaleDateString('fr-FR', {
                             weekday: 'short',
@@ -454,7 +446,7 @@ export default function InterviewSlots() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <Clock size={16} strokeWidth={1.75} className="text-gray-400" />
+                        <Clock size={14} strokeWidth={1.5} className="text-gray-400" />
                         <span className="text-sm text-gray-900">
                           {slot.startTime} - {slot.endTime}
                         </span>
@@ -472,12 +464,12 @@ export default function InterviewSlots() {
                       <div className="flex items-center gap-2">
                         {slot.meetingLink ? (
                           <>
-                            <Video size={16} strokeWidth={1.75} className="text-primary-500" />
+                            <Video size={14} strokeWidth={1.5} className="text-primary-500" />
                             <span className="text-sm text-primary-600">Visio</span>
                           </>
                         ) : (
                           <>
-                            <MapPin size={16} strokeWidth={1.75} className="text-gray-400" />
+                            <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
                             <span className="text-sm text-gray-900">{slot.location}</span>
                           </>
                         )}
@@ -521,7 +513,7 @@ export default function InterviewSlots() {
                             className="p-2 rounded-lg hover:bg-orange-500/10 text-orange-600 transition-colors"
                             title="Annuler la reservation"
                           >
-                            <XCircle size={18} strokeWidth={1.75} />
+                            <XCircle size={14} strokeWidth={1.5} />
                           </button>
                         )}
                         {slot.status === 'available' && (
@@ -533,7 +525,7 @@ export default function InterviewSlots() {
                             className="p-2 rounded-lg hover:bg-red-500/10 text-red-600 transition-colors"
                             title="Supprimer"
                           >
-                            <Trash2 size={18} strokeWidth={1.75} />
+                            <Trash2 size={14} strokeWidth={1.5} />
                           </button>
                         )}
                       </div>
@@ -548,16 +540,16 @@ export default function InterviewSlots() {
 
       {/* Create Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+          <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="px-5 py-4 border-b border-gray-100">
               <h2 className="text-xl font-semibold text-gray-900">Creer des creneaux d'entretien</h2>
               <p className="text-sm text-gray-500 mt-1">
                 Definissez les dates et plages horaires, le systeme generera automatiquement les creneaux
               </p>
             </div>
 
-            <form onSubmit={handleCreateSlots} className="px-6 pb-6 space-y-6">
+            <form onSubmit={handleCreateSlots} className="px-5 pb-5 space-y-6">
               {/* Session Selection */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -597,7 +589,7 @@ export default function InterviewSlots() {
                   <button
                     type="button"
                     onClick={handleAddDate}
-                    className="btn-primary"
+                    className="text-sm text-primary-600 hover:text-primary-700"
                   >
                     Ajouter
                   </button>
@@ -618,7 +610,7 @@ export default function InterviewSlots() {
                         onClick={() => handleRemoveDate(date)}
                         className="text-primary-600 hover:text-primary-800"
                       >
-                        <XCircle size={14} strokeWidth={1.75} />
+                        <XCircle size={14} strokeWidth={1.5} />
                       </button>
                     </span>
                   ))}
@@ -743,13 +735,13 @@ export default function InterviewSlots() {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="btn-secondary flex-1"
+                  className="text-sm text-gray-600 hover:text-gray-700 flex-1"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
-                  className="btn-primary flex-1"
+                  className="text-sm text-primary-600 hover:text-primary-700 flex-1"
                 >
                   Creer les creneaux
                 </button>

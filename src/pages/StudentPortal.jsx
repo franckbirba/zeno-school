@@ -64,47 +64,45 @@ function ProgressRing({ value, max, size = 120, strokeWidth = 10, color = 'text-
 
 function QuickStatCard({ icon: Icon, label, value, subValue, color }) {
   return (
-    <div className="bg-gray-50 rounded-2xl p-6">
-      <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center mb-3`}>
-        <Icon size={20} strokeWidth={1.75} className="text-white" />
+    <div className="py-4 border-b border-gray-100">
+      <div className="flex items-center gap-3 mb-2">
+        <Icon size={14} strokeWidth={1.5} className="text-gray-400" />
+        <p className="text-xs text-gray-500">{label}</p>
       </div>
-      <p className="text-2xl font-bold text-gray-900">{value}</p>
-      <p className="text-sm text-gray-500">{label}</p>
-      {subValue && <p className="text-xs text-gray-400 mt-1">{subValue}</p>}
+      <p className="text-xl font-semibold text-gray-900">{value}</p>
+      {subValue && <p className="text-xs text-gray-400 mt-0.5">{subValue}</p>}
     </div>
   );
 }
 
 function ModuleProgressCard({ module, grade, status }) {
   const statusStyles = {
-    completed: { bg: 'bg-emerald-500/10', text: 'text-emerald-600', label: 'Valide' },
-    in_progress: { bg: 'bg-blue-500/10', text: 'text-blue-600', label: 'En cours' },
-    upcoming: { bg: 'bg-gray-500/10', text: 'text-gray-600', label: 'A venir' },
-    failed: { bg: 'bg-red-500/10', text: 'text-red-600', label: 'Non valide' },
+    completed: { text: 'text-emerald-600', label: 'Valide' },
+    in_progress: { text: 'text-blue-600', label: 'En cours' },
+    upcoming: { text: 'text-gray-500', label: 'A venir' },
+    failed: { text: 'text-red-600', label: 'Non valide' },
   };
 
   const style = statusStyles[status] || statusStyles.upcoming;
 
   return (
-    <div className="bg-gray-50 rounded-2xl p-5">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
-            <BookOpen size={18} strokeWidth={1.75} className="text-primary-600" />
-          </div>
+    <div className="border border-gray-100 rounded-lg p-4">
+      <div className="flex items-start justify-between mb-2">
+        <div className="flex items-center gap-2">
+          <BookOpen size={14} strokeWidth={1.5} className="text-gray-400" />
           <div>
-            <h4 className="font-semibold text-gray-900">{module.name}</h4>
-            <p className="text-xs text-gray-500">{module.code}</p>
+            <h4 className="text-sm font-medium text-gray-900">{module.name}</h4>
+            <p className="text-xs text-gray-400">{module.code}</p>
           </div>
         </div>
-        <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${style.bg} ${style.text}`}>
+        <span className={`text-xs ${style.text}`}>
           {style.label}
         </span>
       </div>
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-gray-500">{module.credits} credits ECTS</span>
+      <div className="flex items-center justify-between mt-3">
+        <span className="text-xs text-gray-400">{module.credits} credits ECTS</span>
         {grade !== null && grade !== undefined && (
-          <span className={`text-lg font-bold ${grade >= 10 ? 'text-emerald-600' : 'text-red-600'}`}>
+          <span className={`text-sm font-semibold ${grade >= 10 ? 'text-emerald-600' : 'text-red-600'}`}>
             {grade.toFixed(1)}/20
           </span>
         )}
@@ -154,13 +152,6 @@ function AttendanceCalendar({ attendance }) {
 }
 
 function EventCard({ event }) {
-  const typeColors = {
-    academic: 'bg-blue-500/10',
-    event: 'bg-violet-500/10',
-    deadline: 'bg-red-500/10',
-    jpo: 'bg-emerald-500/10',
-  };
-
   const typeTextColors = {
     academic: 'text-blue-600',
     event: 'text-violet-600',
@@ -169,17 +160,17 @@ function EventCard({ event }) {
   };
 
   return (
-    <div className={`p-4 rounded-2xl ${typeColors[event.type] || 'bg-gray-50'}`}>
+    <div className="py-3 border-b border-gray-100 last:border-0">
       <div className="flex items-start justify-between">
         <div>
-          <h4 className={`font-medium ${typeTextColors[event.type] || 'text-gray-900'}`}>{event.title}</h4>
-          <p className="text-sm text-gray-500 mt-1">{event.description}</p>
+          <h4 className={`text-sm font-medium ${typeTextColors[event.type] || 'text-gray-900'}`}>{event.title}</h4>
+          <p className="text-xs text-gray-400 mt-0.5">{event.description}</p>
         </div>
         <div className="text-right">
-          <p className="text-sm font-medium text-gray-900">
+          <p className="text-xs font-medium text-gray-600">
             {new Date(event.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
           </p>
-          <p className="text-xs text-gray-500">{event.startTime}</p>
+          <p className="text-xs text-gray-400">{event.startTime}</p>
         </div>
       </div>
     </div>
@@ -441,17 +432,17 @@ export default function StudentPortal() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Progress */}
-              <div className="lg:col-span-2 bg-gray-50 rounded-2xl p-6">
-                <h3 className="font-bold text-gray-900 mb-6">Progression academique</h3>
+              <div className="lg:col-span-2 border border-gray-100 rounded-lg p-6">
+                <h3 className="text-sm font-medium text-gray-900 mb-6">Progression academique</h3>
                 <div className="flex items-center gap-8">
                   <ProgressRing value={student.credits} max={student.totalCredits} />
                   <div className="flex-1 space-y-4">
                     <div>
-                      <div className="flex justify-between text-sm mb-1">
+                      <div className="flex justify-between text-xs mb-1">
                         <span className="text-gray-500">Credits valides</span>
                         <span className="font-medium">{student.credits}/{student.totalCredits}</span>
                       </div>
-                      <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-primary-500 rounded-full"
                           style={{ width: `${(student.credits / student.totalCredits) * 100}%` }}
@@ -459,13 +450,13 @@ export default function StudentPortal() {
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="p-4 bg-primary-500/10 rounded-xl">
-                        <p className="text-sm text-primary-600">Annee en cours</p>
-                        <p className="text-lg font-bold text-primary-700">Tek{student.promoName.includes('Tek1') ? '1' : student.promoName.includes('Tek2') ? '2' : '3'}</p>
+                      <div className="py-3 border-b border-gray-100">
+                        <p className="text-xs text-gray-500">Annee en cours</p>
+                        <p className="text-sm font-semibold text-gray-900">Tek{student.promoName.includes('Tek1') ? '1' : student.promoName.includes('Tek2') ? '2' : '3'}</p>
                       </div>
-                      <div className="p-4 bg-emerald-500/10 rounded-xl">
-                        <p className="text-sm text-emerald-600">Moyenne generale</p>
-                        <p className="text-lg font-bold text-emerald-700">{avgGrade.toFixed(1)}/20</p>
+                      <div className="py-3 border-b border-gray-100">
+                        <p className="text-xs text-gray-500">Moyenne generale</p>
+                        <p className="text-sm font-semibold text-gray-900">{avgGrade.toFixed(1)}/20</p>
                       </div>
                     </div>
                   </div>
@@ -473,24 +464,24 @@ export default function StudentPortal() {
               </div>
 
               {/* Upcoming events */}
-              <div className="bg-gray-50 rounded-2xl p-6">
-                <h3 className="font-bold text-gray-900 mb-4">Prochains evenements</h3>
-                <div className="space-y-3">
+              <div className="border border-gray-100 rounded-lg p-6">
+                <h3 className="text-sm font-medium text-gray-900 mb-4">Prochains evenements</h3>
+                <div>
                   {upcomingEvents.length > 0 ? upcomingEvents.map(event => (
                     <EventCard key={event.id} event={event} />
                   )) : (
-                    <p className="text-gray-500 text-center py-4">Aucun evenement a venir</p>
+                    <p className="text-gray-400 text-center py-4 text-sm">Aucun evenement a venir</p>
                   )}
                 </div>
               </div>
             </div>
 
             {/* Recent modules */}
-            <div className="bg-gray-50 rounded-2xl p-6">
+            <div className="border border-gray-100 rounded-lg p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-gray-900">Modules recents</h3>
-                <button className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1">
-                  Voir tous <ChevronRight size={16} strokeWidth={1.75} />
+                <h3 className="text-sm font-medium text-gray-900">Modules recents</h3>
+                <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1">
+                  Voir tous <ChevronRight size={14} strokeWidth={1.5} />
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -513,8 +504,8 @@ export default function StudentPortal() {
         {/* Modules Tab */}
         {activeTab === 'modules' && (
           <div className="space-y-6">
-            <div className="bg-gray-50 rounded-2xl p-6">
-              <h3 className="font-bold text-gray-900 mb-6">Mes Modules</h3>
+            <div className="border border-gray-100 rounded-lg p-6">
+              <h3 className="text-sm font-medium text-gray-900 mb-6">Mes Modules</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {modules.map(module => {
                   const grade = studentGrades.find(g => g.moduleId === module.id);
@@ -537,31 +528,31 @@ export default function StudentPortal() {
           <div className="space-y-6">
             {/* Summary */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-primary-500 rounded-2xl p-6 text-white">
-                <p className="text-primary-200">Moyenne generale</p>
-                <p className="text-4xl font-bold mt-2">{avgGrade.toFixed(2)}</p>
-                <p className="text-primary-200 mt-1">sur 20</p>
+              <div className="bg-primary-500 rounded-lg p-5 text-white">
+                <p className="text-primary-200 text-xs">Moyenne generale</p>
+                <p className="text-2xl font-bold mt-1">{avgGrade.toFixed(2)}</p>
+                <p className="text-primary-200 text-xs mt-0.5">sur 20</p>
               </div>
-              <div className="bg-gray-50 rounded-2xl p-6">
-                <p className="text-gray-500">Modules valides</p>
-                <p className="text-4xl font-bold text-emerald-600 mt-2">
+              <div className="border border-gray-100 rounded-lg p-5">
+                <p className="text-gray-500 text-xs">Modules valides</p>
+                <p className="text-2xl font-bold text-emerald-600 mt-1">
                   {studentGrades.filter(g => g.grade >= 10).length}
                 </p>
-                <p className="text-gray-400 mt-1">sur {studentGrades.length}</p>
+                <p className="text-gray-400 text-xs mt-0.5">sur {studentGrades.length}</p>
               </div>
-              <div className="bg-gray-50 rounded-2xl p-6">
-                <p className="text-gray-500">Credits obtenus</p>
-                <p className="text-4xl font-bold text-primary-600 mt-2">{student.credits}</p>
-                <p className="text-gray-400 mt-1">ECTS</p>
+              <div className="border border-gray-100 rounded-lg p-5">
+                <p className="text-gray-500 text-xs">Credits obtenus</p>
+                <p className="text-2xl font-bold text-primary-600 mt-1">{student.credits}</p>
+                <p className="text-gray-400 text-xs mt-0.5">ECTS</p>
               </div>
             </div>
 
             {/* Grades table */}
-            <div className="bg-gray-50 rounded-2xl overflow-hidden">
-              <div className="p-6">
-                <h3 className="font-bold text-gray-900">Mes notes</h3>
+            <div className="border border-gray-100 rounded-lg overflow-hidden">
+              <div className="p-5">
+                <h3 className="text-sm font-medium text-gray-900">Mes notes</h3>
               </div>
-              <div className="bg-white rounded-2xl mx-4 mb-4 overflow-hidden">
+              <div className="border-t border-gray-100">
                 <table className="w-full">
                   <thead className="bg-gray-50">
                     <tr>
@@ -610,57 +601,55 @@ export default function StudentPortal() {
           <div className="space-y-6">
             {/* Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-emerald-500/10 rounded-2xl p-5 text-center">
-                <p className="text-3xl font-bold text-emerald-600">{attendanceStats.P}</p>
-                <p className="text-sm text-emerald-700">Present</p>
+              <div className="border border-gray-100 rounded-lg p-4 text-center">
+                <p className="text-2xl font-semibold text-emerald-600">{attendanceStats.P}</p>
+                <p className="text-xs text-gray-500">Present</p>
               </div>
-              <div className="bg-amber-500/10 rounded-2xl p-5 text-center">
-                <p className="text-3xl font-bold text-amber-600">{attendanceStats.R}</p>
-                <p className="text-sm text-amber-700">Retard</p>
+              <div className="border border-gray-100 rounded-lg p-4 text-center">
+                <p className="text-2xl font-semibold text-amber-600">{attendanceStats.R}</p>
+                <p className="text-xs text-gray-500">Retard</p>
               </div>
-              <div className="bg-red-500/10 rounded-2xl p-5 text-center">
-                <p className="text-3xl font-bold text-red-600">{attendanceStats.A}</p>
-                <p className="text-sm text-red-700">Absent</p>
+              <div className="border border-gray-100 rounded-lg p-4 text-center">
+                <p className="text-2xl font-semibold text-red-600">{attendanceStats.A}</p>
+                <p className="text-xs text-gray-500">Absent</p>
               </div>
-              <div className="bg-blue-500/10 rounded-2xl p-5 text-center">
-                <p className="text-3xl font-bold text-blue-600">{attendanceStats.J}</p>
-                <p className="text-sm text-blue-700">Justifie</p>
+              <div className="border border-gray-100 rounded-lg p-4 text-center">
+                <p className="text-2xl font-semibold text-blue-600">{attendanceStats.J}</p>
+                <p className="text-xs text-gray-500">Justifie</p>
               </div>
             </div>
 
             {/* Calendar */}
-            <div className="bg-gray-50 rounded-2xl p-6">
-              <h3 className="font-bold text-gray-900 mb-6">Calendrier du mois</h3>
+            <div className="border border-gray-100 rounded-lg p-6">
+              <h3 className="text-sm font-medium text-gray-900 mb-6">Calendrier du mois</h3>
               <AttendanceCalendar attendance={studentAttendance} />
               <div className="flex items-center justify-center gap-6 mt-6">
-                <span className="flex items-center gap-2 text-sm text-gray-600">
-                  <span className="w-4 h-4 bg-emerald-500 rounded-lg" /> Present
+                <span className="flex items-center gap-2 text-xs text-gray-500">
+                  <span className="w-3 h-3 bg-emerald-500 rounded" /> Present
                 </span>
-                <span className="flex items-center gap-2 text-sm text-gray-600">
-                  <span className="w-4 h-4 bg-amber-500 rounded-lg" /> Retard
+                <span className="flex items-center gap-2 text-xs text-gray-500">
+                  <span className="w-3 h-3 bg-amber-500 rounded" /> Retard
                 </span>
-                <span className="flex items-center gap-2 text-sm text-gray-600">
-                  <span className="w-4 h-4 bg-red-500 rounded-lg" /> Absent
+                <span className="flex items-center gap-2 text-xs text-gray-500">
+                  <span className="w-3 h-3 bg-red-500 rounded" /> Absent
                 </span>
-                <span className="flex items-center gap-2 text-sm text-gray-600">
-                  <span className="w-4 h-4 bg-blue-500 rounded-lg" /> Justifie
+                <span className="flex items-center gap-2 text-xs text-gray-500">
+                  <span className="w-3 h-3 bg-blue-500 rounded" /> Justifie
                 </span>
               </div>
             </div>
 
             {/* Rate */}
-            <div className="bg-emerald-500 rounded-2xl p-6 text-white">
+            <div className="bg-emerald-500 rounded-lg p-5 text-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-emerald-100">Taux de presence global</p>
-                  <p className="text-4xl font-bold mt-2">{attendanceStats.rate}%</p>
-                  <p className="text-emerald-100 mt-1">
+                  <p className="text-emerald-100 text-xs">Taux de presence global</p>
+                  <p className="text-2xl font-bold mt-1">{attendanceStats.rate}%</p>
+                  <p className="text-emerald-100 text-xs mt-0.5">
                     {attendanceStats.rate >= 80 ? 'Excellent !' : attendanceStats.rate >= 60 ? 'Peut mieux faire' : 'Attention !'}
                   </p>
                 </div>
-                <div className="w-24 h-24 bg-white/20 rounded-2xl flex items-center justify-center">
-                  <Calendar size={40} strokeWidth={1.75} />
-                </div>
+                <Calendar size={14} strokeWidth={1.5} />
               </div>
             </div>
           </div>
@@ -669,9 +658,9 @@ export default function StudentPortal() {
         {/* Documents Tab */}
         {activeTab === 'documents' && (
           <div className="space-y-6">
-            <div className="bg-gray-50 rounded-2xl p-6">
-              <h3 className="font-bold text-gray-900 mb-4">Mes Documents administratifs</h3>
-              <p className="text-gray-600 mb-6">
+            <div className="border border-gray-100 rounded-lg p-6">
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Mes Documents administratifs</h3>
+              <p className="text-xs text-gray-500 mb-6">
                 Televersez et gerez vos documents administratifs requis pour votre dossier etudiant.
               </p>
 
@@ -693,9 +682,9 @@ export default function StudentPortal() {
           <div className="space-y-6">
             {/* My registrations */}
             {portalEvents.filter(e => e.myRegistration && ['registered', 'confirmed'].includes(e.myRegistration.status)).length > 0 && (
-              <div className="bg-emerald-500/10 rounded-2xl p-6">
-                <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <UserCheck size={20} strokeWidth={1.75} className="text-emerald-600" />
+              <div className="border border-gray-100 rounded-lg p-6">
+                <h3 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+                  <UserCheck size={14} strokeWidth={1.5} className="text-emerald-600" />
                   Mes inscriptions
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -706,31 +695,31 @@ export default function StudentPortal() {
                       const regStatus = event.myRegistration?.status ? RSVP_STATUS[event.myRegistration.status] : null;
                       const RegIcon = regStatus?.icon || UserCheck;
                       return (
-                        <div key={event._id} className="bg-white rounded-2xl p-5">
-                          <div className="flex items-start justify-between mb-3">
+                        <div key={event._id} className="border border-gray-100 rounded-lg p-4">
+                          <div className="flex items-start justify-between mb-2">
                             <div>
-                              <h4 className="font-semibold text-gray-900">{event.name}</h4>
-                              <p className="text-sm text-gray-500 mt-1 line-clamp-2">{event.description}</p>
+                              <h4 className="text-sm font-medium text-gray-900">{event.name}</h4>
+                              <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">{event.description}</p>
                             </div>
                             {regStatus && (
-                              <span className={`px-2.5 py-1 rounded-lg text-xs font-medium bg-${regStatus.color}-500/10 text-${regStatus.color}-600 flex items-center gap-1`}>
-                                <RegIcon size={12} strokeWidth={1.75} />
+                              <span className={`text-xs text-${regStatus.color}-600 flex items-center gap-1`}>
+                                <RegIcon size={14} strokeWidth={1.5} />
                                 {regStatus.label}
                               </span>
                             )}
                           </div>
-                          <div className="space-y-2 text-sm text-gray-500 mb-4">
+                          <div className="space-y-1.5 text-xs text-gray-400 mb-4">
                             <div className="flex items-center gap-2">
-                              <CalendarDays size={16} strokeWidth={1.75} className="text-gray-400" />
+                              <CalendarDays size={14} strokeWidth={1.5} className="text-gray-300" />
                               <span>{eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Clock size={16} strokeWidth={1.75} className="text-gray-400" />
+                              <Clock size={14} strokeWidth={1.5} className="text-gray-300" />
                               <span>{event.startTime} - {event.endTime}</span>
                             </div>
                             {(event.location || event.roomName) && (
                               <div className="flex items-center gap-2">
-                                <MapPin size={16} strokeWidth={1.75} className="text-gray-400" />
+                                <MapPin size={14} strokeWidth={1.5} className="text-gray-300" />
                                 <span>{event.roomName || event.location}</span>
                               </div>
                             )}
@@ -738,9 +727,9 @@ export default function StudentPortal() {
                           <button
                             onClick={() => handleEventUnregister(event)}
                             disabled={eventLoading === event._id}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition-colors font-medium disabled:opacity-50"
+                            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1 disabled:opacity-50"
                           >
-                            {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <X size={16} strokeWidth={1.75} />}
+                            {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <X size={14} strokeWidth={1.5} />}
                             Se desinscrire
                           </button>
                         </div>
@@ -751,8 +740,8 @@ export default function StudentPortal() {
             )}
 
             {/* Available events */}
-            <div className="bg-gray-50 rounded-2xl p-6">
-              <h3 className="font-bold text-gray-900 mb-4">Evenements disponibles</h3>
+            <div className="border border-gray-100 rounded-lg p-6">
+              <h3 className="text-sm font-medium text-gray-900 mb-4">Evenements disponibles</h3>
               {portalEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {portalEvents
@@ -763,31 +752,31 @@ export default function StudentPortal() {
                       const RegIcon = regStatus?.icon;
                       const isRegistered = event.myRegistration && ['registered', 'confirmed'].includes(event.myRegistration.status);
                       return (
-                        <div key={event._id} className="bg-white rounded-2xl p-5">
-                          <div className="flex items-start justify-between mb-3">
+                        <div key={event._id} className="border border-gray-100 rounded-lg p-4">
+                          <div className="flex items-start justify-between mb-2">
                             <div>
-                              <h4 className="font-semibold text-gray-900">{event.name}</h4>
-                              <p className="text-sm text-gray-500 mt-1 line-clamp-2">{event.description}</p>
+                              <h4 className="text-sm font-medium text-gray-900">{event.name}</h4>
+                              <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">{event.description}</p>
                             </div>
                             {regStatus && (
-                              <span className={`px-2.5 py-1 rounded-lg text-xs font-medium bg-${regStatus.color}-500/10 text-${regStatus.color}-600 flex items-center gap-1`}>
-                                {RegIcon && <RegIcon size={12} strokeWidth={1.75} />}
+                              <span className={`text-xs text-${regStatus.color}-600 flex items-center gap-1`}>
+                                {RegIcon && <RegIcon size={14} strokeWidth={1.5} />}
                                 {regStatus.label}
                               </span>
                             )}
                           </div>
-                          <div className="space-y-2 text-sm text-gray-500 mb-4">
+                          <div className="space-y-1.5 text-xs text-gray-400 mb-4">
                             <div className="flex items-center gap-2">
-                              <CalendarDays size={16} strokeWidth={1.75} className="text-gray-400" />
+                              <CalendarDays size={14} strokeWidth={1.5} className="text-gray-300" />
                               <span>{eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Clock size={16} strokeWidth={1.75} className="text-gray-400" />
+                              <Clock size={14} strokeWidth={1.5} className="text-gray-300" />
                               <span>{event.startTime} - {event.endTime}</span>
                             </div>
                             {(event.location || event.roomName) && (
                               <div className="flex items-center gap-2">
-                                <MapPin size={16} strokeWidth={1.75} className="text-gray-400" />
+                                <MapPin size={14} strokeWidth={1.5} className="text-gray-300" />
                                 <span>{event.roomName || event.location}</span>
                               </div>
                             )}
@@ -796,18 +785,18 @@ export default function StudentPortal() {
                             <button
                               onClick={() => handleEventRegister(event)}
                               disabled={eventLoading === event._id}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors font-medium disabled:opacity-50"
+                              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1 disabled:opacity-50"
                             >
-                              {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <UserPlus size={16} strokeWidth={1.75} />}
+                              {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <UserPlus size={14} strokeWidth={1.5} />}
                               S'inscrire
                             </button>
                           ) : (
                             <button
                               onClick={() => handleEventUnregister(event)}
                               disabled={eventLoading === event._id}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition-colors font-medium disabled:opacity-50"
+                              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1 disabled:opacity-50"
                             >
-                              {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <X size={16} strokeWidth={1.75} />}
+                              {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <X size={14} strokeWidth={1.5} />}
                               Se desinscrire
                             </button>
                           )}
@@ -816,9 +805,9 @@ export default function StudentPortal() {
                     })}
                 </div>
               ) : (
-                <div className="text-center py-12 text-gray-500">
-                  <CalendarDays size={48} strokeWidth={1.75} className="mx-auto text-gray-300 mb-4" />
-                  <p>Aucun evenement disponible pour le moment</p>
+                <div className="text-center py-12 text-gray-400">
+                  <CalendarDays size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-2" />
+                  <p className="text-sm">Aucun evenement disponible pour le moment</p>
                 </div>
               )}
             </div>
@@ -829,16 +818,16 @@ export default function StudentPortal() {
         {activeTab === 'finance' && (
           <div className="space-y-6">
             {/* Summary */}
-            <div className="bg-amber-500 rounded-2xl p-6 text-white">
+            <div className="bg-amber-500 rounded-lg p-5 text-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-amber-100">Situation financiere</p>
-                  <p className="text-2xl font-bold mt-2">
+                  <p className="text-amber-100 text-xs">Situation financiere</p>
+                  <p className="text-lg font-semibold mt-1">
                     {student.tuitionStatus === 'paid' ? 'Scolarite soldee' :
                      student.tuitionStatus === 'partial' ? 'Paiement partiel' : 'Paiement en retard'}
                   </p>
                 </div>
-                <span className={`px-4 py-2 rounded-xl text-sm font-bold ${
+                <span className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
                   student.tuitionStatus === 'paid' ? 'bg-emerald-500' :
                   student.tuitionStatus === 'partial' ? 'bg-amber-600' : 'bg-red-500'
                 }`}>
@@ -850,64 +839,62 @@ export default function StudentPortal() {
 
             {/* Details */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-gray-50 rounded-2xl p-6">
-                <p className="text-gray-500">Scolarite totale</p>
-                <p className="text-2xl font-bold text-gray-900 mt-2">{formatCurrency(student.tuitionTotal)}</p>
+              <div className="border border-gray-100 rounded-lg p-5">
+                <p className="text-gray-500 text-xs">Scolarite totale</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(student.tuitionTotal)}</p>
               </div>
-              <div className="bg-gray-50 rounded-2xl p-6">
-                <p className="text-gray-500">Montant paye</p>
-                <p className="text-2xl font-bold text-emerald-600 mt-2">{formatCurrency(student.tuitionPaid)}</p>
+              <div className="border border-gray-100 rounded-lg p-5">
+                <p className="text-gray-500 text-xs">Montant paye</p>
+                <p className="text-xl font-semibold text-emerald-600 mt-1">{formatCurrency(student.tuitionPaid)}</p>
               </div>
-              <div className="bg-gray-50 rounded-2xl p-6">
-                <p className="text-gray-500">Reste a payer</p>
-                <p className="text-2xl font-bold text-red-600 mt-2">{formatCurrency(student.tuitionTotal - student.tuitionPaid)}</p>
+              <div className="border border-gray-100 rounded-lg p-5">
+                <p className="text-gray-500 text-xs">Reste a payer</p>
+                <p className="text-xl font-semibold text-red-600 mt-1">{formatCurrency(student.tuitionTotal - student.tuitionPaid)}</p>
               </div>
             </div>
 
             {/* Progress */}
-            <div className="bg-gray-50 rounded-2xl p-6">
-              <h3 className="font-bold text-gray-900 mb-4">Progression des paiements</h3>
-              <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+            <div className="border border-gray-100 rounded-lg p-5">
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Progression des paiements</h3>
+              <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-emerald-500 rounded-full"
                   style={{ width: `${(student.tuitionPaid / student.tuitionTotal) * 100}%` }}
                 />
               </div>
-              <div className="flex justify-between text-sm mt-3">
-                <span className="text-gray-500">0 FCFA</span>
-                <span className="font-medium text-primary-600">
+              <div className="flex justify-between text-xs mt-2">
+                <span className="text-gray-400">0 FCFA</span>
+                <span className="text-primary-600">
                   {((student.tuitionPaid / student.tuitionTotal) * 100).toFixed(0)}% paye
                 </span>
-                <span className="text-gray-500">{formatCurrency(student.tuitionTotal)}</span>
+                <span className="text-gray-400">{formatCurrency(student.tuitionTotal)}</span>
               </div>
             </div>
 
             {/* Payment history */}
-            <div className="bg-gray-50 rounded-2xl p-6">
+            <div className="border border-gray-100 rounded-lg p-5">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-gray-900">Historique des paiements</h3>
-                <button className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1.5">
-                  <Download size={16} strokeWidth={1.75} /> Telecharger releve
+                <h3 className="text-sm font-medium text-gray-900">Historique des paiements</h3>
+                <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1">
+                  <Download size={14} strokeWidth={1.5} /> Telecharger releve
                 </button>
               </div>
-              <div className="bg-white rounded-2xl overflow-hidden">
+              <div>
                 {studentPayments.length > 0 ? studentPayments.map((payment, index) => (
-                  <div key={payment.id} className={`p-4 flex items-center justify-between hover:bg-gray-50 ${index !== studentPayments.length - 1 ? 'border-b border-gray-100' : ''}`}>
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center">
-                        <DollarSign size={18} strokeWidth={1.75} className="text-emerald-600" />
-                      </div>
+                  <div key={payment.id} className={`py-3 flex items-center justify-between ${index !== studentPayments.length - 1 ? 'border-b border-gray-100' : ''}`}>
+                    <div className="flex items-center gap-2">
+                      <DollarSign size={14} strokeWidth={1.5} className="text-gray-400" />
                       <div>
-                        <p className="font-medium text-gray-900">{payment.reference}</p>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm font-medium text-gray-900">{payment.reference}</p>
+                        <p className="text-xs text-gray-400">
                           {new Date(payment.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
                         </p>
                       </div>
                     </div>
-                    <p className="font-bold text-emerald-600">{formatCurrency(payment.amount)}</p>
+                    <p className="text-sm font-semibold text-emerald-600">{formatCurrency(payment.amount)}</p>
                   </div>
                 )) : (
-                  <div className="p-8 text-center text-gray-500">
+                  <div className="py-6 text-center text-gray-400 text-sm">
                     Aucun paiement enregistre
                   </div>
                 )}

@@ -200,10 +200,10 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
   const relevantFields = getRelevantFields();
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl max-w-7xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-7xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gray-50 px-6 py-4 flex items-center justify-between flex-shrink-0">
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">
               {candidate.firstName} {candidate.lastName}
@@ -214,9 +214,9 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
-            <X size={20} strokeWidth={1.75} />
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -233,10 +233,10 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
                 {/* Affichage selon structure (fields simple ou sections) */}
                 {relevantFields.fields ? (
                   // Structure simple avec liste de champs
-                  <div className="space-y-3">
+                  <div>
                     {relevantFields.fields.map((field, index) => (
                       field.value && (
-                        <div key={index} className="bg-gray-50 rounded-xl p-3">
+                        <div key={index} className="py-4 border-b border-gray-100">
                           <span className="text-xs text-gray-500 block mb-1">{field.label}</span>
                           <p className="font-medium text-gray-900">{field.value}</p>
                         </div>
@@ -253,10 +253,10 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
                       return (
                         <div key={sectionIndex} className="border-l-4 border-primary-500 pl-4">
                           <h4 className="font-semibold text-gray-900 mb-3">{section.title}</h4>
-                          <div className="space-y-3">
+                          <div>
                             {section.fields.map((field, fieldIndex) => (
                               field.value && (
-                                <div key={fieldIndex} className="bg-gray-50 rounded-xl p-3">
+                                <div key={fieldIndex} className="py-4 border-b border-gray-100">
                                   <span className="text-xs text-gray-500 block mb-1">{field.label}</span>
                                   <p className="font-medium text-gray-900">{field.value}</p>
                                 </div>
@@ -276,12 +276,12 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
                       <h4 className="font-semibold text-gray-900 mb-3">Contact</h4>
                       <div className="space-y-2 text-sm">
                         <div className="flex items-center gap-2">
-                          <Mail size={14} strokeWidth={1.75} className="text-gray-400" />
+                          <Mail size={14} strokeWidth={1.5} className="text-gray-400" />
                           <span className="text-gray-900">{candidate.email}</span>
                         </div>
                         {candidate.phone && (
                           <div className="flex items-center gap-2">
-                            <Phone size={14} strokeWidth={1.75} className="text-gray-400" />
+                            <Phone size={14} strokeWidth={1.5} className="text-gray-400" />
                             <span className="text-gray-900">{candidate.phone}</span>
                           </div>
                         )}
@@ -304,7 +304,7 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
           </div>
 
           {/* Right column - Document preview */}
-          <div className="overflow-hidden bg-gray-50 rounded-2xl flex items-center justify-center">
+          <div className="overflow-hidden border border-gray-100 rounded-lg flex items-center justify-center">
             {loadingUrl ? (
               <div className="text-center py-12">
                 <LoadingSpinner size="lg" className="mx-auto mb-4" />
@@ -318,18 +318,18 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
               />
             ) : document ? (
               <div className="text-center py-12">
-                <FileText size={48} strokeWidth={1.75} className="text-gray-400 mx-auto mb-4" />
+                <FileText size={14} strokeWidth={1.5} className="text-gray-400 mx-auto mb-4" />
                 <p className="text-gray-500">Impossible de charger le document</p>
                 <button
                   onClick={() => window.open(documentUrl, '_blank')}
-                  className="btn-primary mt-4"
+                  className="text-sm text-primary-600 hover:text-primary-700 mt-4"
                 >
                   Ouvrir dans un nouvel onglet
                 </button>
               </div>
             ) : (
               <div className="text-center py-12">
-                <FileText size={48} strokeWidth={1.75} className="text-gray-400 mx-auto mb-4" />
+                <FileText size={14} strokeWidth={1.5} className="text-gray-400 mx-auto mb-4" />
                 <p className="text-gray-500">Aucun document selectionne</p>
               </div>
             )}
@@ -337,19 +337,19 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
         </div>
 
         {/* Footer */}
-        <div className="flex-shrink-0 bg-gray-50 px-6 py-4 flex justify-between items-center">
+        <div className="flex-shrink-0 px-5 py-4 border-t border-gray-100 flex justify-between items-center">
           <button
             onClick={onClose}
-            className="btn-secondary"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
             Fermer
           </button>
           {document && documentUrl && (
             <button
               onClick={() => window.open(documentUrl, '_blank')}
-              className="btn-primary flex items-center gap-2"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
             >
-              <Eye size={16} strokeWidth={1.75} />
+              <Eye size={14} strokeWidth={1.5} />
               Ouvrir en plein ecran
             </button>
           )}
@@ -401,28 +401,28 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
   };
 
   return (
-    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-colors">
+    <div className="py-4 border-b border-gray-100">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <FileText size={20} strokeWidth={1.75} className="text-gray-400 flex-shrink-0" />
+          <FileText size={14} strokeWidth={1.5} className="text-gray-400 flex-shrink-0" />
           <div className="min-w-0 flex-1">
             <h4 className="font-medium text-gray-900">{DOCUMENT_TYPES[document.type] || document.type}</h4>
             <p className="text-sm text-gray-500 truncate">{document.name}</p>
           </div>
         </div>
         <span className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_CONFIG[document.status].color}`}>
-          <StatusIcon size={12} strokeWidth={1.75} />
+          <StatusIcon size={14} strokeWidth={1.5} />
           {STATUS_CONFIG[document.status].label}
         </span>
       </div>
 
       {/* Entity info */}
-      <div className="mb-3 p-3 bg-white rounded-xl">
+      <div className="mb-3 py-3 border-b border-gray-100">
         <div className="flex items-center gap-2 text-sm">
-          <User size={14} strokeWidth={1.75} className="text-gray-500" />
+          <User size={14} strokeWidth={1.5} className="text-gray-500" />
           <button
             onClick={() => entityType === 'candidate' && onViewCandidate(entity, document)}
-            className={`font-medium ${entityType === 'candidate' ? 'text-primary-600 hover:text-primary-700 hover:underline cursor-pointer' : 'text-gray-900'}`}
+            className={`font-medium ${entityType === 'candidate' ? 'text-primary-600 hover:text-primary-700 cursor-pointer' : 'text-gray-900'}`}
           >
             {entity.firstName} {entity.lastName}
           </button>
@@ -438,16 +438,16 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
 
       <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
         <div className="flex items-center gap-1">
-          <Calendar size={12} strokeWidth={1.75} />
+          <Calendar size={14} strokeWidth={1.5} />
           {new Date(document.uploadedAt).toLocaleDateString('fr-FR')}
         </div>
-        <span className="px-2 py-0.5 bg-gray-200/50 rounded-full text-gray-600">
+        <span className="text-gray-600">
           {entityType === 'candidate' ? 'Candidat' : 'Etudiant'}
         </span>
       </div>
 
       {document.status === 'rejected' && document.rejectionReason && (
-        <div className="mb-3 p-3 bg-red-500/10 rounded-xl">
+        <div className="mb-3 py-3 border-b border-gray-100">
           <p className="text-xs text-red-600">
             <strong>Raison du rejet:</strong> {document.rejectionReason}
           </p>
@@ -455,33 +455,33 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
       )}
 
       {document.status === 'pending' && !showValidation && (
-        <div className="flex gap-2">
+        <div className="flex gap-4">
           <button
             onClick={() => setShowValidation(true)}
-            className="flex-1 py-2.5 bg-primary-500/10 text-primary-600 rounded-xl hover:bg-primary-500/20 transition-colors font-medium text-sm"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
             Examiner
           </button>
           <button
             onClick={handleViewDocument}
-            className="p-2.5 bg-gray-200/50 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
-            <Eye size={16} strokeWidth={1.75} />
+            <Eye size={14} strokeWidth={1.5} />
           </button>
         </div>
       )}
 
       {showValidation && (
         <div className="space-y-3">
-          <div className="p-3 bg-primary-500/10 rounded-xl">
+          <div className="py-3 border-b border-gray-100">
             <p className="text-xs text-primary-700 mb-2">
               <strong>Action requise:</strong> Validez ou rejetez ce document
             </p>
             <button
               onClick={handleViewDocument}
-              className="text-xs text-primary-600 hover:text-primary-700 underline flex items-center gap-1"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
             >
-              <Eye size={12} strokeWidth={1.75} /> Ouvrir le document
+              <Eye size={14} strokeWidth={1.5} /> Ouvrir le document
             </button>
           </div>
 
@@ -493,19 +493,19 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
             rows="2"
           />
 
-          <div className="flex gap-2">
+          <div className="flex gap-4">
             <button
               onClick={handleValidate}
-              className="flex-1 py-2.5 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-colors font-medium text-sm flex items-center justify-center gap-1"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
             >
-              <CheckCircle size={16} strokeWidth={1.75} />
+              <CheckCircle size={14} strokeWidth={1.5} />
               Approuver
             </button>
             <button
               onClick={handleReject}
-              className="flex-1 py-2.5 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors font-medium text-sm flex items-center justify-center gap-1"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
             >
-              <XCircle size={16} strokeWidth={1.75} />
+              <XCircle size={14} strokeWidth={1.5} />
               Rejeter
             </button>
             <button
@@ -513,7 +513,7 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
                 setShowValidation(false);
                 setRejectionReason('');
               }}
-              className="px-4 py-2.5 bg-gray-200/50 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors font-medium text-sm"
+              className="text-sm text-primary-600 hover:text-primary-700"
             >
               Annuler
             </button>
@@ -673,56 +673,50 @@ export default function DocumentValidation() {
         </div>
         <button
           onClick={fetchPendingDocuments}
-          className="btn-primary flex items-center gap-2"
+          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
         >
-          <AlertCircle size={18} strokeWidth={1.75} />
+          <AlertCircle size={14} strokeWidth={1.5} />
           Actualiser
         </button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500 mb-1">En attente</p>
               <p className="text-3xl font-bold text-amber-600">{stats.pending}</p>
             </div>
-            <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center">
-              <Clock size={24} strokeWidth={1.75} className="text-amber-600" />
-            </div>
+            <Clock size={14} strokeWidth={1.5} className="text-amber-600" />
           </div>
         </div>
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500 mb-1">Approuves</p>
               <p className="text-3xl font-bold text-emerald-600">{stats.approved}</p>
             </div>
-            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
-              <CheckCircle size={24} strokeWidth={1.75} className="text-emerald-600" />
-            </div>
+            <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
           </div>
         </div>
-        <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500 mb-1">Rejetes</p>
               <p className="text-3xl font-bold text-red-600">{stats.rejected}</p>
             </div>
-            <div className="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center">
-              <XCircle size={24} strokeWidth={1.75} className="text-red-600" />
-            </div>
+            <XCircle size={14} strokeWidth={1.5} className="text-red-600" />
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-gray-50 rounded-2xl p-6">
+      <div className="py-4 border-b border-gray-100">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              <Search size={14} strokeWidth={1.75} className="inline mr-1" />
+              <Search size={14} strokeWidth={1.5} className="inline mr-1" />
               Rechercher
             </label>
             <input
@@ -735,7 +729,7 @@ export default function DocumentValidation() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              <Filter size={14} strokeWidth={1.75} className="inline mr-1" />
+              <Filter size={14} strokeWidth={1.5} className="inline mr-1" />
               Statut
             </label>
             <select
@@ -751,7 +745,7 @@ export default function DocumentValidation() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              <Filter size={14} strokeWidth={1.75} className="inline mr-1" />
+              <Filter size={14} strokeWidth={1.5} className="inline mr-1" />
               Type
             </label>
             <select
@@ -768,8 +762,8 @@ export default function DocumentValidation() {
       </div>
 
       {/* Documents list */}
-      <div className="bg-gray-50 rounded-2xl p-6">
-        <h3 className="font-bold text-gray-900 mb-4">
+      <div>
+        <h3 className="font-bold text-gray-900 mb-4 py-4 border-b border-gray-100">
           Documents ({filteredDocuments.length})
         </h3>
 
@@ -780,7 +774,7 @@ export default function DocumentValidation() {
           </div>
         ) : filteredDocuments.length === 0 ? (
           <div className="text-center py-12">
-            <FileText size={48} strokeWidth={1.75} className="text-gray-300 mx-auto mb-4" />
+            <FileText size={14} strokeWidth={1.5} className="text-gray-300 mx-auto mb-4" />
             <p className="text-gray-500">Aucun document a afficher</p>
           </div>
         ) : (

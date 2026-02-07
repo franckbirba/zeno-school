@@ -1,72 +1,55 @@
 import React, { useEffect } from 'react';
 import {
   Users, GraduationCap, Calendar, TrendingUp,
-  TrendingDown, ArrowRight, AlertCircle, ChevronRight
+  ArrowRight, AlertCircle, ChevronRight
 } from 'lucide-react';
 import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 import { useAuthStore } from '../store/authStore';
-
-function MetricCard({ label, value, subtext, trend, trendUp }) {
-  return (
-    <div className="p-6">
-      <p className="text-sm text-gray-500 mb-1">{label}</p>
-      <div className="flex items-baseline gap-3">
-        <p className="stat-value">{value}</p>
-        {trend && (
-          <span className={`flex items-center gap-1 text-sm font-medium ${
-            trendUp ? 'text-emerald-600' : 'text-red-500'
-          }`}>
-            {trendUp ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-            {trend}
-          </span>
-        )}
-      </div>
-      {subtext && <p className="text-sm text-gray-400 mt-1">{subtext}</p>}
-    </div>
-  );
-}
+import { StatCard } from '../components/ui';
 
 function QuickAction({ icon: Icon, label, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-3 p-4 rounded-xl hover:bg-gray-50 transition-colors group"
+      className="flex items-center gap-3 py-3 border-b border-gray-100 hover:bg-gray-50/50 transition-colors group w-full"
     >
-      <div className="w-10 h-10 rounded-xl bg-primary-500/10 flex items-center justify-center group-hover:bg-primary-500 transition-colors">
-        <Icon size={20} className="text-primary-500 group-hover:text-white" />
-      </div>
-      <span className="text-sm font-medium text-gray-900">{label}</span>
-      <ChevronRight size={16} className="text-gray-300 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+      <Icon size={14} strokeWidth={1.5} className="text-primary-500" />
+      <span className="text-sm text-gray-700">{label}</span>
+      <ChevronRight size={14} strokeWidth={1.5} className="text-gray-300 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
     </button>
   );
 }
 
 function PromotionRow({ promo, studentCount, onClick }) {
+  const attendanceRate = promo.attendanceRate || 0;
   return (
     <div
       onClick={onClick}
-      className="flex items-center justify-between py-4 cursor-pointer hover:bg-gray-50 -mx-4 px-4 rounded-xl transition-colors"
+      className="flex items-center justify-between py-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50/50 transition-colors"
     >
-      <div className="flex items-center gap-4">
-        <div className="w-10 h-10 rounded-xl bg-primary-500/10 flex items-center justify-center">
-          <GraduationCap size={20} className="text-primary-500" />
-        </div>
+      <div className="flex items-center gap-3">
+        <GraduationCap size={14} strokeWidth={1.5} className="text-primary-500" />
         <div>
-          <p className="font-medium text-gray-900">{promo.name}</p>
-          <p className="text-sm text-gray-500">{promo.program}</p>
+          <p className="text-sm font-medium text-gray-900">{promo.name}</p>
+          <p className="text-xs text-gray-400">{promo.program}</p>
         </div>
       </div>
-      <div className="flex items-center gap-8 text-sm">
+      <div className="flex items-center gap-6 text-xs">
         <div className="text-right">
           <p className="font-medium text-gray-900">{studentCount}</p>
-          <p className="text-gray-400">étudiants</p>
+          <p className="text-gray-400">etudiants</p>
         </div>
-        <div className="text-right">
-          <p className="font-medium text-gray-900">{promo.attendanceRate || 0}%</p>
-          <p className="text-gray-400">présence</p>
+        <div className="text-right w-16">
+          <p className="font-medium text-gray-900">{attendanceRate}%</p>
+          <div className="w-full bg-gray-100 rounded-full h-1.5 mt-1">
+            <div
+              className="bg-primary-500 h-1.5 rounded-full"
+              style={{ width: `${attendanceRate}%` }}
+            />
+          </div>
         </div>
-        <ChevronRight size={18} className="text-gray-300" />
+        <ChevronRight size={14} strokeWidth={1.5} className="text-gray-300" />
       </div>
     </div>
   );
@@ -74,21 +57,21 @@ function PromotionRow({ promo, studentCount, onClick }) {
 
 function AlertItem({ student }) {
   const issues = [];
-  if (student.attendanceRate < 80) issues.push(`${student.attendanceRate}% présence`);
+  if (student.attendanceRate < 80) issues.push(`${student.attendanceRate}% presence`);
   if (student.gpa < 2.5) issues.push(`GPA ${student.gpa}`);
 
   return (
-    <div className="flex items-center justify-between py-3">
+    <div className="flex items-center justify-between py-3 border-b border-gray-100">
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-sm font-medium text-gray-700">
+        <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-600">
           {student.firstName[0]}{student.lastName[0]}
         </div>
         <div>
-          <p className="font-medium text-gray-900">{student.firstName} {student.lastName}</p>
-          <p className="text-sm text-gray-400">{student.promoName}</p>
+          <p className="text-sm font-medium text-gray-900">{student.firstName} {student.lastName}</p>
+          <p className="text-xs text-gray-400">{student.promoName}</p>
         </div>
       </div>
-      <p className="text-sm text-red-500">{issues.join(' · ')}</p>
+      <p className="text-xs text-red-500">{issues.join(' / ')}</p>
     </div>
   );
 }
@@ -114,7 +97,7 @@ export default function Dashboard() {
   const quickActions = [
     { label: 'Nouvelle admission', icon: Users, onClick: () => setActiveModule('admissions') },
     { label: 'Saisir les notes', icon: GraduationCap, onClick: () => setActiveModule('grades') },
-    { label: 'Pointer la présence', icon: Calendar, onClick: () => setActiveModule('attendance') },
+    { label: 'Pointer la presence', icon: Calendar, onClick: () => setActiveModule('attendance') },
   ];
 
   return (
@@ -124,33 +107,47 @@ export default function Dashboard() {
         <h1 className="heading-1">
           Bonjour, {user?.firstName || 'Utilisateur'}
         </h1>
-        <p className="text-gray-500 mt-1">
-          Voici l'état de votre campus aujourd'hui
+        <p className="text-sm text-gray-500 mt-1">
+          Voici l'etat de votre campus aujourd'hui
         </p>
       </div>
 
       {/* Metrics */}
-      <div className="grid grid-cols-4 divide-x divide-gray-100 bg-gray-50 rounded-2xl overflow-hidden">
-        <MetricCard
-          label="Étudiants actifs"
+      <div className="grid grid-cols-4 gap-6 py-4 border-b border-gray-100">
+        <StatCard
+          icon={Users}
+          label="Etudiants actifs"
           value={activeStudents}
-          subtext={`sur ${totalStudents} inscrits`}
+          subValue={`sur ${totalStudents} inscrits`}
+          color="blue"
         />
-        <MetricCard
-          label="Taux de présence"
-          value={`${avgAttendance}%`}
-          trend={avgAttendance >= 85 ? '+2%' : '-3%'}
-          trendUp={avgAttendance >= 85}
-        />
-        <MetricCard
+        <div className="py-2">
+          <div className="flex items-start gap-3">
+            <TrendingUp size={14} strokeWidth={1.5} className={`mt-0.5 ${avgAttendance >= 85 ? 'text-emerald-600' : 'text-red-500'}`} />
+            <div className="flex-1 min-w-0">
+              <p className="text-xs text-gray-400 uppercase tracking-wide">Taux de presence</p>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <p className="text-xl font-semibold text-gray-900 tabular-nums">{avgAttendance}%</p>
+                <span className={`text-xs font-medium ${avgAttendance >= 85 ? 'text-emerald-600' : 'text-red-500'}`}>
+                  {avgAttendance >= 85 ? '+2%' : '-3%'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <StatCard
+          icon={GraduationCap}
           label="Promotions"
           value={promotions.length}
-          subtext="actives"
+          subValue="actives"
+          color="purple"
         />
-        <MetricCard
-          label="À surveiller"
+        <StatCard
+          icon={AlertCircle}
+          label="A surveiller"
           value={studentsAtRisk.length}
-          subtext="étudiants"
+          subValue="etudiants"
+          color="red"
         />
       </div>
 
@@ -163,13 +160,13 @@ export default function Dashboard() {
               <h2 className="heading-3">Promotions</h2>
               <button
                 onClick={() => setActiveModule('promotions')}
-                className="text-sm text-primary-500 font-medium hover:underline flex items-center gap-1"
+                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
               >
-                Tout voir <ArrowRight size={14} />
+                Tout voir <ArrowRight size={14} strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="divide-y divide-gray-100">
+            <div>
               {promotions.length > 0 ? (
                 promotions.slice(0, 4).map(promo => {
                   const studentCount = students.filter(s => s.promotionId === (promo._id || promo.id)).length;
@@ -183,14 +180,14 @@ export default function Dashboard() {
                   );
                 })
               ) : (
-                <div className="py-12 text-center">
-                  <GraduationCap size={40} className="mx-auto text-gray-300 mb-3" />
-                  <p className="text-gray-500 mb-4">Aucune promotion</p>
+                <div className="py-12 text-center border border-gray-100 rounded-lg">
+                  <GraduationCap size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-3" />
+                  <p className="text-sm text-gray-500 mb-4">Aucune promotion</p>
                   <button
                     onClick={() => setActiveModule('promotions')}
-                    className="btn-primary btn-sm"
+                    className="text-sm text-primary-600 hover:text-primary-700"
                   >
-                    Créer une promotion
+                    Creer une promotion
                   </button>
                 </div>
               )}
@@ -201,13 +198,13 @@ export default function Dashboard() {
           {studentsAtRisk.length > 0 && (
             <section>
               <div className="flex items-center gap-2 mb-4">
-                <AlertCircle size={18} className="text-red-500" />
-                <h2 className="heading-3">Étudiants à surveiller</h2>
-                <span className="text-sm text-gray-400">({studentsAtRisk.length})</span>
+                <AlertCircle size={14} strokeWidth={1.5} className="text-red-500" />
+                <h2 className="heading-3">Etudiants a surveiller</h2>
+                <span className="text-xs text-gray-400">({studentsAtRisk.length})</span>
               </div>
 
-              <div className="bg-red-50 rounded-2xl p-5">
-                <div className="divide-y divide-red-100">
+              <div className="border border-gray-100 rounded-lg p-4">
+                <div>
                   {studentsAtRisk.slice(0, 4).map(student => (
                     <AlertItem key={student._id || student.id} student={student} />
                   ))}
@@ -215,7 +212,7 @@ export default function Dashboard() {
                 {studentsAtRisk.length > 4 && (
                   <button
                     onClick={() => setActiveModule('students')}
-                    className="text-sm text-red-500 font-medium mt-4 hover:underline"
+                    className="text-sm text-primary-600 hover:text-primary-700 mt-4"
                   >
                     Voir les {studentsAtRisk.length - 4} autres
                   </button>
@@ -228,7 +225,7 @@ export default function Dashboard() {
         {/* Right column - Quick Actions */}
         <div>
           <h2 className="heading-3 mb-4">Actions rapides</h2>
-          <div className="space-y-1">
+          <div>
             {quickActions.map((action, i) => (
               <QuickAction key={i} {...action} />
             ))}

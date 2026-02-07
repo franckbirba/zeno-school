@@ -24,7 +24,7 @@ function StatusBadge({ status }) {
   };
 
   return (
-    <span className={`px-3 py-1 rounded-xl text-sm font-medium ${styles[status]}`}>
+    <span className={`px-3 py-1 rounded-lg text-sm font-medium ${styles[status]}`}>
       {labels[status]}
     </span>
   );
@@ -44,7 +44,7 @@ function TuitionBadge({ status }) {
   };
 
   return (
-    <span className={`px-3 py-1 rounded-xl text-sm font-medium ${styles[status]}`}>
+    <span className={`px-3 py-1 rounded-lg text-sm font-medium ${styles[status]}`}>
       {labels[status]}
     </span>
   );
@@ -109,9 +109,9 @@ export default function StudentProfile({ studentId, onBack }) {
       <div className="flex items-center gap-4">
         <button
           onClick={onBack}
-          className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
         >
-          <ArrowLeft size={24} className="text-gray-600" />
+          <ArrowLeft size={14} strokeWidth={1.5} className="text-gray-600" />
         </button>
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-gray-900">Profil Etudiant</h1>
@@ -120,18 +120,18 @@ export default function StudentProfile({ studentId, onBack }) {
       </div>
 
       {/* Student Header Card */}
-      <div className="bg-gray-50 rounded-2xl overflow-hidden">
+      <div className="border border-gray-100 rounded-lg overflow-hidden">
         {/* Banner */}
         <div className="h-32 bg-gradient-to-r from-primary-500 to-violet-500 relative">
           <div className="absolute -bottom-12 left-6 flex items-end gap-4">
-            <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white text-3xl font-bold shadow-xl">
+            <div className="w-24 h-24 rounded-lg bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white text-3xl font-bold shadow-xl border border-gray-100">
               {student.firstName[0]}{student.lastName[0]}
             </div>
           </div>
         </div>
 
         {/* Student Info */}
-        <div className="pt-16 pb-6 px-6">
+        <div className="pt-16 pb-6 px-5">
           <div className="flex items-start justify-between mb-4">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">
@@ -141,7 +141,7 @@ export default function StudentProfile({ studentId, onBack }) {
                 <span className="font-mono">{student.matricule}</span>
                 <span>-</span>
                 <span className="flex items-center gap-1">
-                  <GraduationCap size={16} />
+                  <GraduationCap size={14} strokeWidth={1.5} />
                   {student.promoName}
                 </span>
               </p>
@@ -149,8 +149,8 @@ export default function StudentProfile({ studentId, onBack }) {
             <div className="flex items-center gap-2">
               <StatusBadge status={student.status} />
               <TuitionBadge status={student.tuitionStatus} />
-              <button className="btn-secondary rounded-xl flex items-center gap-2">
-                <Edit2 size={16} />
+              <button className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg flex items-center gap-2">
+                <Edit2 size={14} strokeWidth={1.5} />
                 Modifier
               </button>
             </div>
@@ -158,32 +158,32 @@ export default function StudentProfile({ studentId, onBack }) {
 
           {/* Quick Stats */}
           <div className="grid grid-cols-4 gap-4">
-            <div className="p-4 bg-primary-500/10 rounded-2xl text-center">
+            <div className="py-4 border-b border-gray-100 text-center">
               <p className="text-3xl font-bold text-primary-500">{student.gpa?.toFixed(2) || '0.00'}</p>
-              <p className="text-sm text-primary-600">GPA</p>
+              <p className="text-xs text-gray-400 uppercase tracking-wide">GPA</p>
             </div>
-            <div className="p-4 bg-emerald-500/10 rounded-2xl text-center">
+            <div className="py-4 border-b border-gray-100 text-center">
               <p className={`text-3xl font-bold ${student.attendanceRate >= 90 ? 'text-emerald-600' : student.attendanceRate >= 70 ? 'text-amber-600' : 'text-red-600'}`}>
                 {student.attendanceRate}%
               </p>
-              <p className="text-sm text-emerald-600">Presence</p>
+              <p className="text-xs text-gray-400 uppercase tracking-wide">Presence</p>
             </div>
-            <div className="p-4 bg-violet-500/10 rounded-2xl text-center">
+            <div className="py-4 border-b border-gray-100 text-center">
               <p className="text-3xl font-bold text-violet-600">{student.credits || 0}</p>
-              <p className="text-sm text-violet-600">Credits ECTS</p>
+              <p className="text-xs text-gray-400 uppercase tracking-wide">Credits ECTS</p>
             </div>
-            <div className="p-4 bg-amber-500/10 rounded-2xl text-center">
+            <div className="py-4 border-b border-gray-100 text-center">
               <p className="text-3xl font-bold text-amber-600">
                 {student.totalCredits > 0 ? Math.round((student.credits / student.totalCredits) * 100) : 0}%
               </p>
-              <p className="text-sm text-amber-600">Progression</p>
+              <p className="text-xs text-gray-400 uppercase tracking-wide">Progression</p>
             </div>
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="px-6 bg-white/50">
-          <div className="flex gap-1">
+        {/* Tabs - Underline style */}
+        <div className="px-5 border-b border-gray-100">
+          <div className="flex gap-6">
             {TABS.map(tab => {
               const Icon = tab.icon;
               const count = tab.id === 'projects' ? studentProjects.length : undefined;
@@ -191,16 +191,16 @@ export default function StudentProfile({ studentId, onBack }) {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-3 text-sm font-medium transition-colors flex items-center gap-2 rounded-t-xl ${
+                  className={`pb-3 text-sm font-medium transition-colors flex items-center gap-2 border-b-2 ${
                     activeTab === tab.id
-                      ? 'bg-white text-primary-500'
-                      : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
+                      ? 'border-primary-500 text-primary-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700'
                   }`}
                 >
-                  <Icon size={16} />
+                  <Icon size={14} strokeWidth={1.5} />
                   {tab.label}
                   {count !== undefined && (
-                    <span className={`px-2 py-0.5 rounded-xl text-xs ${
+                    <span className={`px-2 py-0.5 rounded-lg text-xs ${
                       activeTab === tab.id ? 'bg-primary-500/10 text-primary-600' : 'bg-gray-500/10 text-gray-600'
                     }`}>
                       {count}
@@ -214,336 +214,339 @@ export default function StudentProfile({ studentId, onBack }) {
       </div>
 
       {/* Tab Content */}
-      <div className="bg-gray-50 rounded-2xl p-6">
-        {activeTab === 'overview' && (
-          <div className="space-y-6">
-            {/* Personal Info & Financial in columns */}
-            <div className="grid grid-cols-2 gap-6">
-              {/* Personal Information */}
-              <div className="p-5 bg-white rounded-2xl">
-                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <Users size={18} />
-                  Informations personnelles
-                </h3>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <Mail size={18} className="text-gray-400" />
-                    <span className="text-gray-600">{student.email}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Phone size={18} className="text-gray-400" />
-                    <span className="text-gray-600">{student.phone}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <MapPin size={18} className="text-gray-400" />
-                    <span className="text-gray-600">{student.address}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Calendar size={18} className="text-gray-400" />
-                    <span className="text-gray-600">
-                      Ne(e) le {new Date(student.birthDate).toLocaleDateString('fr-FR')}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Financial Info */}
-              <div className="p-5 bg-white rounded-2xl">
-                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <DollarSign size={18} />
-                  Situation financiere
-                </h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Scolarite totale</span>
-                    <span className="font-medium text-gray-900">{formatCurrency(student.tuitionTotal)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Montant paye</span>
-                    <span className="font-medium text-emerald-600">{formatCurrency(student.tuitionPaid)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Reste a payer</span>
-                    <span className={`font-medium ${student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
-                      {formatCurrency(student.tuitionTotal - student.tuitionPaid)}
-                    </span>
-                  </div>
-                  <div className="pt-3 mt-3">
-                    <div className="flex justify-between text-sm mb-2">
-                      <span className="text-gray-500">Progression paiement</span>
-                      <span className="font-medium">{Math.round((student.tuitionPaid / student.tuitionTotal) * 100)}%</span>
+      <div className="border border-gray-100 rounded-lg">
+        <div className="px-5 py-4 border-b border-gray-100">
+          <h3 className="font-semibold text-gray-900">
+            {TABS.find(t => t.id === activeTab)?.label}
+          </h3>
+        </div>
+        <div className="p-5">
+          {activeTab === 'overview' && (
+            <div className="space-y-6">
+              {/* Personal Info & Financial in columns */}
+              <div className="grid grid-cols-2 gap-6">
+                {/* Personal Information */}
+                <div className="py-4 border-b border-gray-100">
+                  <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <Users size={14} strokeWidth={1.5} />
+                    Informations personnelles
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <Mail size={14} strokeWidth={1.5} className="text-gray-400" />
+                      <span className="text-gray-600">{student.email}</span>
                     </div>
-                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-emerald-500 rounded-full transition-all"
-                        style={{ width: `${(student.tuitionPaid / student.tuitionTotal) * 100}%` }}
-                      />
+                    <div className="flex items-center gap-3">
+                      <Phone size={14} strokeWidth={1.5} className="text-gray-400" />
+                      <span className="text-gray-600">{student.phone}</span>
                     </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Credits Progress */}
-            <div className="p-5 bg-gradient-to-r from-primary-500/10 to-violet-500/10 rounded-2xl">
-              <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                <TrendingUp size={18} />
-                Progression academique
-              </h3>
-              <div className="flex items-center gap-4">
-                <div className="flex-1">
-                  <div className="flex justify-between text-sm mb-2">
-                    <span className="text-gray-500">Credits ECTS valides</span>
-                    <span className="font-medium">{student.credits} / {student.totalCredits}</span>
-                  </div>
-                  <div className="h-4 bg-white rounded-full overflow-hidden shadow-inner">
-                    <div
-                      className="h-full bg-gradient-to-r from-primary-500 to-violet-500 rounded-full transition-all"
-                      style={{ width: `${(student.credits / student.totalCredits) * 100}%` }}
-                    />
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-3xl font-bold text-primary-500">{student.totalCredits - student.credits}</p>
-                  <p className="text-sm text-gray-500">credits restants</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Emergency Contact */}
-            <div className="p-5 bg-red-500/10 rounded-2xl">
-              <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <AlertTriangle size={18} className="text-red-500" />
-                Contact d'urgence
-              </h3>
-              <p className="text-gray-600">{student.emergencyContact}</p>
-            </div>
-
-            {/* CRM Link */}
-            {student.candidateId && (
-              <div className="p-5 bg-violet-500/10 rounded-2xl">
-                <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <ExternalLink size={18} className="text-violet-500" />
-                  Lien CRM
-                </h3>
-                <p className="text-gray-600 mb-3">Cet etudiant a une fiche candidat associee dans le CRM.</p>
-                <button className="btn-primary rounded-xl flex items-center gap-2">
-                  <ExternalLink size={16} />
-                  Voir la fiche CRM
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'pedagogical' && (
-          <div>
-            <PedagogicalRecord
-              studentId={student._id || student.id}
-              studentName={`${student.firstName} ${student.lastName}`}
-            />
-          </div>
-        )}
-
-        {activeTab === 'projects' && (
-          <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Target size={18} />
-              Projets de {student.firstName} ({studentProjects.length})
-            </h3>
-            {studentProjects.length > 0 ? (
-              studentProjects.map(project => (
-                <div key={project.id} className="p-5 bg-white rounded-2xl hover:shadow-md transition-all">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900 mb-1">{project.name}</h4>
-                      <p className="text-sm text-gray-600">{project.description}</p>
+                    <div className="flex items-center gap-3">
+                      <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
+                      <span className="text-gray-600">{student.address}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {project.status === 'completed' && (
-                        <span className="px-3 py-1 bg-emerald-500/10 text-emerald-600 rounded-xl text-xs font-medium flex items-center gap-1">
-                          <CheckCircle size={14} />
-                          Termine
-                        </span>
-                      )}
-                      {project.status === 'in_progress' && (
-                        <span className="px-3 py-1 bg-amber-500/10 text-amber-600 rounded-xl text-xs font-medium flex items-center gap-1">
-                          <Clock size={14} />
-                          En cours
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
-                    <span className="flex items-center gap-1">
-                      <Calendar size={14} />
-                      {new Date(project.startDate).toLocaleDateString('fr-FR')} - {new Date(project.endDate).toLocaleDateString('fr-FR')}
-                    </span>
-                    {project.team && (
-                      <span className="px-2 py-1 bg-blue-500/10 text-blue-600 rounded-xl text-xs font-medium">
-                        {project.team}
+                    <div className="flex items-center gap-3">
+                      <Calendar size={14} strokeWidth={1.5} className="text-gray-400" />
+                      <span className="text-gray-600">
+                        Ne(e) le {new Date(student.birthDate).toLocaleDateString('fr-FR')}
                       </span>
-                    )}
-                  </div>
-                  {project.technologies && project.technologies.length > 0 && (
-                    <div className="flex items-center gap-2 flex-wrap mb-3">
-                      {project.technologies.slice(0, 5).map(tech => (
-                        <span key={tech} className="px-2 py-1 bg-gray-500/10 text-gray-600 rounded-xl text-xs">
-                          {tech}
-                        </span>
-                      ))}
-                      {project.technologies.length > 5 && (
-                        <span className="text-xs text-gray-500">+{project.technologies.length - 5}</span>
-                      )}
                     </div>
-                  )}
-                  {project.milestones && project.milestones.length > 0 && (
-                    <div>
-                      <div className="flex justify-between text-xs text-gray-500 mb-1">
-                        <span>Progression</span>
-                        <span>{Math.round((project.milestones.filter(m => m.completed).length / project.milestones.length) * 100)}%</span>
+                  </div>
+                </div>
+
+                {/* Financial Info */}
+                <div className="py-4 border-b border-gray-100">
+                  <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <DollarSign size={14} strokeWidth={1.5} />
+                    Situation financiere
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Scolarite totale</span>
+                      <span className="font-medium text-gray-900">{formatCurrency(student.tuitionTotal)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Montant paye</span>
+                      <span className="font-medium text-emerald-600">{formatCurrency(student.tuitionPaid)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Reste a payer</span>
+                      <span className={`font-medium ${student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+                        {formatCurrency(student.tuitionTotal - student.tuitionPaid)}
+                      </span>
+                    </div>
+                    <div className="pt-3 mt-3">
+                      <div className="flex justify-between text-sm mb-2">
+                        <span className="text-gray-500">Progression paiement</span>
+                        <span className="font-medium">{Math.round((student.tuitionPaid / student.tuitionTotal) * 100)}%</span>
                       </div>
                       <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-primary-500 rounded-full transition-all"
-                          style={{ width: `${(project.milestones.filter(m => m.completed).length / project.milestones.length) * 100}%` }}
+                          className="h-full bg-emerald-500 rounded-full transition-all"
+                          style={{ width: `${(student.tuitionPaid / student.tuitionTotal) * 100}%` }}
                         />
                       </div>
                     </div>
-                  )}
-                  {project.evaluations && project.evaluations.length > 0 && (
-                    <div className="mt-3 pt-3">
+                  </div>
+                </div>
+              </div>
+
+              {/* Credits Progress */}
+              <div className="py-4 border-b border-gray-100">
+                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <TrendingUp size={14} strokeWidth={1.5} />
+                  Progression academique
+                </h3>
+                <div className="flex items-center gap-4">
+                  <div className="flex-1">
+                    <div className="flex justify-between text-sm mb-2">
+                      <span className="text-gray-500">Credits ECTS valides</span>
+                      <span className="font-medium">{student.credits} / {student.totalCredits}</span>
+                    </div>
+                    <div className="h-4 bg-gray-100 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-primary-500 to-violet-500 rounded-full transition-all"
+                        style={{ width: `${(student.credits / student.totalCredits) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-3xl font-bold text-primary-500">{student.totalCredits - student.credits}</p>
+                    <p className="text-xs text-gray-400 uppercase tracking-wide">credits restants</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Emergency Contact */}
+              <div className="py-4 border-b border-gray-100">
+                <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                  <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500" />
+                  Contact d'urgence
+                </h3>
+                <p className="text-gray-600">{student.emergencyContact}</p>
+              </div>
+
+              {/* CRM Link */}
+              {student.candidateId && (
+                <div className="py-4 border-b border-gray-100">
+                  <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <ExternalLink size={14} strokeWidth={1.5} className="text-violet-500" />
+                    Lien CRM
+                  </h3>
+                  <p className="text-gray-600 mb-3">Cet etudiant a une fiche candidat associee dans le CRM.</p>
+                  <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2">
+                    <ExternalLink size={14} strokeWidth={1.5} />
+                    Voir la fiche CRM
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'pedagogical' && (
+            <div>
+              <PedagogicalRecord
+                studentId={student._id || student.id}
+                studentName={`${student.firstName} ${student.lastName}`}
+              />
+            </div>
+          )}
+
+          {activeTab === 'projects' && (
+            <div className="space-y-4">
+              <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <Target size={14} strokeWidth={1.5} />
+                Projets de {student.firstName} ({studentProjects.length})
+              </h3>
+              {studentProjects.length > 0 ? (
+                studentProjects.map(project => (
+                  <div key={project.id} className="py-4 border-b border-gray-100 hover:bg-gray-50 transition-all">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-gray-900 mb-1">{project.name}</h4>
+                        <p className="text-sm text-gray-600">{project.description}</p>
+                      </div>
                       <div className="flex items-center gap-2">
-                        <Award size={16} className="text-amber-500" />
-                        <span className="text-sm font-semibold text-gray-700">
-                          Moyenne: {(project.evaluations.reduce((acc, e) => acc + parseFloat(e.score), 0) / project.evaluations.length).toFixed(2)}/20
-                        </span>
-                        <span className="text-xs text-gray-500">
-                          ({project.evaluations.length} evaluation{project.evaluations.length > 1 ? 's' : ''})
-                        </span>
+                        {project.status === 'completed' && (
+                          <span className="px-3 py-1 bg-emerald-500/10 text-emerald-600 rounded-lg text-xs font-medium flex items-center gap-1">
+                            <CheckCircle size={14} strokeWidth={1.5} />
+                            Termine
+                          </span>
+                        )}
+                        {project.status === 'in_progress' && (
+                          <span className="px-3 py-1 bg-amber-500/10 text-amber-600 rounded-lg text-xs font-medium flex items-center gap-1">
+                            <Clock size={14} strokeWidth={1.5} />
+                            En cours
+                          </span>
+                        )}
                       </div>
                     </div>
-                  )}
+                    <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
+                      <span className="flex items-center gap-1">
+                        <Calendar size={14} strokeWidth={1.5} />
+                        {new Date(project.startDate).toLocaleDateString('fr-FR')} - {new Date(project.endDate).toLocaleDateString('fr-FR')}
+                      </span>
+                      {project.team && (
+                        <span className="px-2 py-1 bg-blue-500/10 text-blue-600 rounded-lg text-xs font-medium">
+                          {project.team}
+                        </span>
+                      )}
+                    </div>
+                    {project.technologies && project.technologies.length > 0 && (
+                      <div className="flex items-center gap-2 flex-wrap mb-3">
+                        {project.technologies.slice(0, 5).map(tech => (
+                          <span key={tech} className="px-2 py-1 bg-gray-500/10 text-gray-600 rounded-lg text-xs">
+                            {tech}
+                          </span>
+                        ))}
+                        {project.technologies.length > 5 && (
+                          <span className="text-xs text-gray-500">+{project.technologies.length - 5}</span>
+                        )}
+                      </div>
+                    )}
+                    {project.milestones && project.milestones.length > 0 && (
+                      <div>
+                        <div className="flex justify-between text-xs text-gray-500 mb-1">
+                          <span>Progression</span>
+                          <span>{Math.round((project.milestones.filter(m => m.completed).length / project.milestones.length) * 100)}%</span>
+                        </div>
+                        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-primary-500 rounded-full transition-all"
+                            style={{ width: `${(project.milestones.filter(m => m.completed).length / project.milestones.length) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    {project.evaluations && project.evaluations.length > 0 && (
+                      <div className="mt-3 pt-3">
+                        <div className="flex items-center gap-2">
+                          <Award size={14} strokeWidth={1.5} className="text-amber-500" />
+                          <span className="text-sm font-semibold text-gray-700">
+                            Moyenne: {(project.evaluations.reduce((acc, e) => acc + parseFloat(e.score), 0) / project.evaluations.length).toFixed(2)}/20
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            ({project.evaluations.length} evaluation{project.evaluations.length > 1 ? 's' : ''})
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-12 text-gray-500">
+                  <Target size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
+                  <p className="text-lg font-medium">Aucun projet assigne</p>
+                  <p className="text-sm">Cet etudiant n'a pas encore de projets enregistres.</p>
                 </div>
-              ))
-            ) : (
+              )}
+            </div>
+          )}
+
+          {activeTab === 'finance' && (
+            <div className="space-y-6">
+              <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <DollarSign size={14} strokeWidth={1.5} />
+                Details financiers
+              </h3>
+
+              {/* Payment Summary */}
+              <div className="grid grid-cols-3 gap-4">
+                <div className="py-4 border-b border-gray-100 text-center">
+                  <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Scolarite totale</p>
+                  <p className="text-2xl font-bold text-gray-900">{formatCurrency(student.tuitionTotal)}</p>
+                </div>
+                <div className="py-4 border-b border-gray-100 text-center">
+                  <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Montant paye</p>
+                  <p className="text-2xl font-bold text-emerald-600">{formatCurrency(student.tuitionPaid)}</p>
+                </div>
+                <div className="py-4 border-b border-gray-100 text-center">
+                  <p className={`text-xs uppercase tracking-wide mb-1 ${student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
+                    Reste a payer
+                  </p>
+                  <p className={`text-2xl font-bold ${student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+                    {formatCurrency(student.tuitionTotal - student.tuitionPaid)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Payment Progress */}
+              <div className="py-4 border-b border-gray-100">
+                <div className="flex justify-between text-sm mb-2">
+                  <span className="text-gray-600">Progression du paiement</span>
+                  <span className="font-semibold">{Math.round((student.tuitionPaid / student.tuitionTotal) * 100)}%</span>
+                </div>
+                <div className="h-4 bg-gray-100 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${
+                      student.tuitionPaid >= student.tuitionTotal
+                        ? 'bg-emerald-500'
+                        : student.tuitionPaid >= student.tuitionTotal * 0.5
+                          ? 'bg-amber-500'
+                          : 'bg-red-500'
+                    }`}
+                    style={{ width: `${(student.tuitionPaid / student.tuitionTotal) * 100}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Payment Status */}
+              <div className="py-4 border-b border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-lg ${
+                    student.tuitionStatus === 'paid' ? 'bg-emerald-500/10' :
+                    student.tuitionStatus === 'partial' ? 'bg-amber-500/10' :
+                    'bg-red-500/10'
+                  }`}>
+                    {student.tuitionStatus === 'paid' ? (
+                      <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
+                    ) : student.tuitionStatus === 'partial' ? (
+                      <Clock size={14} strokeWidth={1.5} className="text-amber-600" />
+                    ) : (
+                      <AlertTriangle size={14} strokeWidth={1.5} className="text-red-600" />
+                    )}
+                  </div>
+                  <div>
+                    <p className={`font-semibold ${
+                      student.tuitionStatus === 'paid' ? 'text-emerald-600' :
+                      student.tuitionStatus === 'partial' ? 'text-amber-600' :
+                      'text-red-600'
+                    }`}>
+                      {student.tuitionStatus === 'paid' ? 'Scolarite soldee' :
+                       student.tuitionStatus === 'partial' ? 'Paiement partiel' :
+                       'Paiement en retard'}
+                    </p>
+                    <p className={`text-sm ${
+                      student.tuitionStatus === 'paid' ? 'text-emerald-600' :
+                      student.tuitionStatus === 'partial' ? 'text-amber-600' :
+                      'text-red-600'
+                    }`}>
+                      {student.tuitionStatus === 'paid'
+                        ? 'L\'etudiant est a jour de ses paiements.'
+                        : student.tuitionStatus === 'partial'
+                          ? 'L\'etudiant a effectue des paiements mais n\'est pas encore a jour.'
+                          : 'L\'etudiant a des paiements en retard a regulariser.'
+                      }
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'documents' && (
+            <div className="space-y-6">
+              <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <FileText size={14} strokeWidth={1.5} />
+                Documents de l'etudiant
+              </h3>
               <div className="text-center py-12 text-gray-500">
-                <Target size={48} className="mx-auto mb-4 text-gray-300" />
-                <p className="text-lg font-medium">Aucun projet assigne</p>
-                <p className="text-sm">Cet etudiant n'a pas encore de projets enregistres.</p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'finance' && (
-          <div className="space-y-6">
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <DollarSign size={18} />
-              Details financiers
-            </h3>
-
-            {/* Payment Summary */}
-            <div className="grid grid-cols-3 gap-4">
-              <div className="p-5 bg-white rounded-2xl text-center">
-                <p className="text-sm text-gray-500 mb-1">Scolarite totale</p>
-                <p className="text-2xl font-bold text-gray-900">{formatCurrency(student.tuitionTotal)}</p>
-              </div>
-              <div className="p-5 bg-emerald-500/10 rounded-2xl text-center">
-                <p className="text-sm text-emerald-600 mb-1">Montant paye</p>
-                <p className="text-2xl font-bold text-emerald-600">{formatCurrency(student.tuitionPaid)}</p>
-              </div>
-              <div className={`p-5 rounded-2xl text-center ${student.tuitionTotal - student.tuitionPaid > 0 ? 'bg-red-500/10' : 'bg-emerald-500/10'}`}>
-                <p className={`text-sm mb-1 ${student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
-                  Reste a payer
-                </p>
-                <p className={`text-2xl font-bold ${student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
-                  {formatCurrency(student.tuitionTotal - student.tuitionPaid)}
-                </p>
+                <FileText size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
+                <p className="text-lg font-medium">Fonctionnalite a venir</p>
+                <p className="text-sm">La gestion des documents sera bientot disponible.</p>
               </div>
             </div>
-
-            {/* Payment Progress */}
-            <div className="p-5 bg-white rounded-2xl">
-              <div className="flex justify-between text-sm mb-2">
-                <span className="text-gray-600">Progression du paiement</span>
-                <span className="font-semibold">{Math.round((student.tuitionPaid / student.tuitionTotal) * 100)}%</span>
-              </div>
-              <div className="h-4 bg-gray-100 rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all ${
-                    student.tuitionPaid >= student.tuitionTotal
-                      ? 'bg-emerald-500'
-                      : student.tuitionPaid >= student.tuitionTotal * 0.5
-                        ? 'bg-amber-500'
-                        : 'bg-red-500'
-                  }`}
-                  style={{ width: `${(student.tuitionPaid / student.tuitionTotal) * 100}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Payment Status */}
-            <div className={`p-5 rounded-2xl ${
-              student.tuitionStatus === 'paid' ? 'bg-emerald-500/10' :
-              student.tuitionStatus === 'partial' ? 'bg-amber-500/10' :
-              'bg-red-500/10'
-            }`}>
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-xl ${
-                  student.tuitionStatus === 'paid' ? 'bg-emerald-500/20' :
-                  student.tuitionStatus === 'partial' ? 'bg-amber-500/20' :
-                  'bg-red-500/20'
-                }`}>
-                  {student.tuitionStatus === 'paid' ? (
-                    <CheckCircle size={24} className="text-emerald-600" />
-                  ) : student.tuitionStatus === 'partial' ? (
-                    <Clock size={24} className="text-amber-600" />
-                  ) : (
-                    <AlertTriangle size={24} className="text-red-600" />
-                  )}
-                </div>
-                <div>
-                  <p className={`font-semibold ${
-                    student.tuitionStatus === 'paid' ? 'text-emerald-600' :
-                    student.tuitionStatus === 'partial' ? 'text-amber-600' :
-                    'text-red-600'
-                  }`}>
-                    {student.tuitionStatus === 'paid' ? 'Scolarite soldee' :
-                     student.tuitionStatus === 'partial' ? 'Paiement partiel' :
-                     'Paiement en retard'}
-                  </p>
-                  <p className={`text-sm ${
-                    student.tuitionStatus === 'paid' ? 'text-emerald-600' :
-                    student.tuitionStatus === 'partial' ? 'text-amber-600' :
-                    'text-red-600'
-                  }`}>
-                    {student.tuitionStatus === 'paid'
-                      ? 'L\'etudiant est a jour de ses paiements.'
-                      : student.tuitionStatus === 'partial'
-                        ? 'L\'etudiant a effectue des paiements mais n\'est pas encore a jour.'
-                        : 'L\'etudiant a des paiements en retard a regulariser.'
-                    }
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'documents' && (
-          <div className="space-y-6">
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <FileText size={18} />
-              Documents de l'etudiant
-            </h3>
-            <div className="text-center py-12 text-gray-500">
-              <FileText size={48} className="mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-medium">Fonctionnalite a venir</p>
-              <p className="text-sm">La gestion des documents sera bientot disponible.</p>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

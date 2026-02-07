@@ -441,18 +441,18 @@ export default function Rooms() {
         <div className="flex gap-3">
           <button
             onClick={() => setShowRoomManagement(!showRoomManagement)}
-            className={`btn-secondary flex items-center gap-2 ${
-              showRoomManagement ? 'bg-gray-200' : ''
+            className={`text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 ${
+              showRoomManagement ? 'text-primary-700' : ''
             }`}
           >
-            <Settings size={18} strokeWidth={1.75} />
+            <Settings size={14} strokeWidth={1.5} />
             Gerer les salles
           </button>
           <button
             onClick={() => { setEditEvent(null); setShowEventModal(true); }}
-            className="btn-primary flex items-center gap-2"
+            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
           >
-            <Plus size={20} strokeWidth={1.75} />
+            <Plus size={14} strokeWidth={1.5} />
             Nouvel evenement
           </button>
         </div>
@@ -469,16 +469,16 @@ export default function Rooms() {
             <div className="flex gap-3">
               <button
                 onClick={fetchRooms}
-                className="btn-secondary flex items-center gap-2"
+                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
               >
-                <RefreshCw size={16} strokeWidth={1.75} className={loadingRooms ? 'animate-spin' : ''} />
+                <RefreshCw size={14} strokeWidth={1.5} className={loadingRooms ? 'animate-spin' : ''} />
                 Actualiser
               </button>
               <button
                 onClick={() => { setEditRoom(null); setShowRoomModal(true); }}
-                className="btn-primary flex items-center gap-2"
+                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
               >
-                <Plus size={18} strokeWidth={1.75} />
+                <Plus size={14} strokeWidth={1.5} />
                 Nouvelle salle
               </button>
             </div>
@@ -510,12 +510,12 @@ export default function Rooms() {
               <p className="text-gray-500">Chargement des salles...</p>
             </div>
           ) : rooms.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl">
-              <Building2 size={48} strokeWidth={1.75} className="mx-auto mb-4 text-gray-300" />
+            <div className="text-center py-12 bg-white rounded-lg border border-gray-100">
+              <Building2 size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
               <p className="text-gray-500 mb-4">Aucune salle configuree</p>
               <button
                 onClick={() => { setEditRoom(null); setShowRoomModal(true); }}
-                className="btn-primary"
+                className="text-sm text-primary-600 hover:text-primary-700"
               >
                 Creer la premiere salle
               </button>
@@ -581,10 +581,10 @@ export default function Rooms() {
                   return (
                     <div key={buildingName} className="bg-white rounded-2xl overflow-hidden">
                       {/* Building header */}
-                      <div className="bg-gray-100 px-4 py-3 flex items-center justify-between">
+                      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
-                            <Building2 size={20} strokeWidth={1.75} className="text-primary-500" />
+                            <Building2 size={14} strokeWidth={1.5} className="text-primary-500" />
                           </div>
                           <div>
                             <h3 className="font-semibold text-gray-900">{buildingName}</h3>
@@ -603,7 +603,7 @@ export default function Rooms() {
                         {sortedFloors.map(floorName => (
                           <div key={floorName}>
                             <div className="flex items-center gap-2 mb-2">
-                              <Layers size={14} strokeWidth={1.75} className="text-gray-400" />
+                              <Layers size={14} strokeWidth={1.5} className="text-gray-400" />
                               <span className="text-sm font-medium text-gray-600">{floorName}</span>
                               <span className="text-xs text-gray-400">({roomsByFloor[floorName].length})</span>
                             </div>
@@ -611,7 +611,7 @@ export default function Rooms() {
                               {roomsByFloor[floorName].map(room => (
                                 <div
                                   key={room.id}
-                                  className="bg-gray-50 rounded-2xl p-4 hover:bg-gray-100 transition-all"
+                                  className="py-4 border-b border-gray-100 transition-all"
                                 >
                                   <div className="flex items-start justify-between mb-3">
                                     <div className="flex items-center gap-3">
@@ -638,11 +638,11 @@ export default function Rooms() {
 
                                   <div className="space-y-2 text-sm text-gray-600 mb-4">
                                     <div className="flex items-center gap-2">
-                                      <Users size={14} strokeWidth={1.75} />
+                                      <Users size={14} strokeWidth={1.5} />
                                       <span>{room.capacity} places</span>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                      <Building2 size={14} strokeWidth={1.75} />
+                                      <Building2 size={14} strokeWidth={1.5} />
                                       <span className="capitalize">{ROOM_TYPE_LABELS[room.type] || room.type}</span>
                                     </div>
                                   </div>
@@ -659,7 +659,7 @@ export default function Rooms() {
                                             key={eq.inventoryId}
                                             className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-${categoryConfig.color}-500/10 text-${categoryConfig.color}-600`}
                                           >
-                                            <CategoryIcon size={10} strokeWidth={1.75} />
+                                            <CategoryIcon size={14} strokeWidth={1.5} />
                                             {eq.name}
                                             {eq.status !== 'operational' && eq.status !== 'in_use' && (
                                               <span className={`w-1.5 h-1.5 rounded-full bg-${statusConfig.color}-500`} />
@@ -694,16 +694,16 @@ export default function Rooms() {
                                   <div className="flex gap-2 pt-3">
                                     <button
                                       onClick={() => { setEditRoom(room); setShowRoomModal(true); }}
-                                      className="flex-1 px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors flex items-center justify-center gap-1"
+                                      className="flex-1 text-sm text-primary-600 hover:text-primary-700 flex items-center justify-center gap-1"
                                     >
-                                      <Edit2 size={14} strokeWidth={1.75} />
+                                      <Edit2 size={14} strokeWidth={1.5} />
                                       Modifier
                                     </button>
                                     <button
                                       onClick={() => handleDeleteRoom(room._id || room.id)}
-                                      className="px-3 py-2 text-sm bg-red-500/10 text-red-600 rounded-xl hover:bg-red-500/20 transition-colors"
+                                      className="text-sm text-red-600 hover:text-red-700"
                                     >
-                                      <Trash2 size={14} strokeWidth={1.75} />
+                                      <Trash2 size={14} strokeWidth={1.5} />
                                     </button>
                                   </div>
                                 </div>
@@ -759,11 +759,11 @@ export default function Rooms() {
               onClick={() => viewMode === 'month' ? navigateMonth('prev') : navigateWeek('prev')}
               className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              <ChevronLeft size={20} strokeWidth={1.75} />
+              <ChevronLeft size={14} strokeWidth={1.5} />
             </button>
             <button
               onClick={goToToday}
-              className="btn-secondary"
+              className="text-sm text-primary-600 hover:text-primary-700"
             >
               Aujourd'hui
             </button>
@@ -771,7 +771,7 @@ export default function Rooms() {
               onClick={() => viewMode === 'month' ? navigateMonth('next') : navigateWeek('next')}
               className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              <ChevronRight size={20} strokeWidth={1.75} />
+              <ChevronRight size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -937,7 +937,7 @@ export default function Rooms() {
       {viewMode === 'day' && (
         <div className="bg-gray-50 rounded-2xl overflow-hidden">
           {/* Day header */}
-          <div className="p-4 bg-white flex items-center justify-between">
+          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <button
               onClick={() => {
                 const date = new Date(selectedDay);
@@ -946,7 +946,7 @@ export default function Rooms() {
               }}
               className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              <ChevronLeft size={20} strokeWidth={1.75} />
+              <ChevronLeft size={14} strokeWidth={1.5} />
             </button>
             <h2 className="heading-2 text-gray-900">
               {new Date(selectedDay).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
@@ -959,7 +959,7 @@ export default function Rooms() {
               }}
               className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              <ChevronRight size={20} strokeWidth={1.75} />
+              <ChevronRight size={14} strokeWidth={1.5} />
             </button>
           </div>
 
@@ -1030,7 +1030,7 @@ export default function Rooms() {
                               </div>
                             ) : (
                               <div className="h-full bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors flex items-center justify-center rounded-lg m-0.5">
-                                <Check size={12} strokeWidth={1.75} className="text-emerald-400 opacity-0 group-hover:opacity-100" />
+                                <Check size={14} strokeWidth={1.5} className="text-emerald-400 opacity-0 group-hover:opacity-100" />
                               </div>
                             )}
                           </td>
@@ -1059,14 +1059,14 @@ export default function Rooms() {
 
       {/* Month View - Availability Overview */}
       {viewMode === 'month' && (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="bg-white border border-gray-100 rounded-lg overflow-hidden">
           {/* Month navigation */}
-          <div className="p-4 border-b-2 border-gray-200 flex items-center justify-between">
+          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <button
               onClick={() => navigateMonth('prev')}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={14} strokeWidth={1.5} />
             </button>
             <h2 className="text-xl font-bold text-gray-900">
               {new Date(selectedMonth + '-01').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}
@@ -1075,7 +1075,7 @@ export default function Rooms() {
               onClick={() => navigateMonth('next')}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={14} strokeWidth={1.5} />
             </button>
           </div>
 
@@ -1089,7 +1089,7 @@ export default function Rooms() {
                 const totalDays = lastDay.getDate();
 
                 return (
-                  <div key={room.id} className="border border-gray-200 rounded-xl p-3">
+                  <div key={room.id} className="py-4 border-b border-gray-100">
                     {/* Room header */}
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center gap-2">
@@ -1179,7 +1179,7 @@ export default function Rooms() {
           </div>
 
           {/* Legend */}
-          <div className="p-4 bg-gray-50 border-t border-gray-200">
+          <div className="py-4 border-t border-gray-100">
             <p className="text-xs font-semibold text-gray-700 mb-2">Taux d'occupation :</p>
             <div className="flex items-center gap-4 flex-wrap">
               <div className="flex items-center gap-2">
@@ -1309,14 +1309,14 @@ function EventModal({ event, rooms, onClose, onSave, onDelete }) {
   const selectedRoom = rooms.find(r => r.id === formData.roomId);
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white border-b border-gray-100 p-6 rounded-t-2xl flex items-center justify-between">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900">
             {event ? 'Modifier l\'événement' : 'Nouvel événement campus'}
           </h2>
           <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X size={20} />
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -1434,7 +1434,7 @@ function EventModal({ event, rooms, onClose, onSave, onDelete }) {
                 }}
                 className="px-6 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors font-medium flex items-center gap-2"
               >
-                <Trash2 size={18} />
+                <Trash2 size={14} strokeWidth={1.5} />
                 Supprimer
               </button>
             )}
@@ -1451,13 +1451,13 @@ function EventDetailReadOnlyModal({ event, rooms, onClose, onOpenInModule }) {
   const eventType = EVENT_TYPES[event.type] || EVENT_TYPES.other;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-lg overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white border-b border-gray-100 p-6 rounded-t-2xl">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-lg overflow-hidden" onClick={(e) => e.stopPropagation()}>
+        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 rounded-xl ${eventType.color} bg-opacity-20 flex items-center justify-center`}>
-                <Calendar size={20} className="text-gray-700" />
+                <Calendar size={14} strokeWidth={1.5} className="text-gray-700" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-gray-900">{event.title}</h2>
@@ -1467,15 +1467,15 @@ function EventDetailReadOnlyModal({ event, rooms, onClose, onOpenInModule }) {
               </div>
             </div>
             <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={20} />
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
         <div className="p-6 space-y-4">
           {/* Info banner */}
-          <div className="flex items-start gap-3 p-3 bg-blue-50 border border-blue-100 rounded-xl">
-            <Info size={20} className="text-blue-600 mt-0.5 flex-shrink-0" />
+          <div className="flex items-start gap-3 py-4 border-b border-gray-100">
+            <Info size={14} strokeWidth={1.5} className="text-blue-600 mt-0.5 flex-shrink-0" />
             <div className="text-sm text-blue-700">
               <p className="font-medium">Événement du module Événements</p>
               <p className="text-blue-600">Pour modifier cet événement, accédez au module Événements.</p>
@@ -1484,8 +1484,8 @@ function EventDetailReadOnlyModal({ event, rooms, onClose, onOpenInModule }) {
 
           {/* Event details */}
           <div className="space-y-3">
-            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-              <Calendar size={18} className="text-gray-500" />
+            <div className="flex items-center gap-3 py-4 border-b border-gray-100">
+              <Calendar size={14} strokeWidth={1.5} className="text-gray-500" />
               <div>
                 <p className="text-sm text-gray-500">Date</p>
                 <p className="font-medium text-gray-900">
@@ -1499,8 +1499,8 @@ function EventDetailReadOnlyModal({ event, rooms, onClose, onOpenInModule }) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-              <Clock size={18} className="text-gray-500" />
+            <div className="flex items-center gap-3 py-4 border-b border-gray-100">
+              <Clock size={14} strokeWidth={1.5} className="text-gray-500" />
               <div>
                 <p className="text-sm text-gray-500">Horaires</p>
                 <p className="font-medium text-gray-900">{event.startTime} - {event.endTime}</p>
@@ -1508,8 +1508,8 @@ function EventDetailReadOnlyModal({ event, rooms, onClose, onOpenInModule }) {
             </div>
 
             {room && (
-              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                <MapPin size={18} className="text-gray-500" />
+              <div className="flex items-center gap-3 py-4 border-b border-gray-100">
+                <MapPin size={14} strokeWidth={1.5} className="text-gray-500" />
                 <div>
                   <p className="text-sm text-gray-500">Salle</p>
                   <p className="font-medium text-gray-900">{room.name || event.roomName}</p>
@@ -1522,9 +1522,9 @@ function EventDetailReadOnlyModal({ event, rooms, onClose, onOpenInModule }) {
           {/* Action button */}
           <button
             onClick={onOpenInModule}
-            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium"
+            className="w-full flex items-center justify-center gap-2 text-sm text-primary-600 hover:text-primary-700 transition-colors font-medium py-3"
           >
-            <ExternalLink size={18} />
+            <ExternalLink size={14} strokeWidth={1.5} />
             Ouvrir dans le module Événements
           </button>
         </div>
@@ -1817,14 +1817,14 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white border-b border-gray-100 p-6 rounded-t-2xl flex items-center justify-between">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4" onClick={onClose}>
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900">
             {room ? 'Modifier la salle' : 'Nouvelle salle'}
           </h2>
           <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <X size={20} />
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -1832,7 +1832,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
           {/* Informations de base */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Building2 size={18} className="text-emerald-600" />
+              <Building2 size={14} strokeWidth={1.5} className="text-emerald-600" />
               Informations de base
             </h3>
 
@@ -2044,7 +2044,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
           {/* Équipements depuis l'inventaire */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Monitor size={18} className="text-emerald-600" />
+              <Monitor size={14} strokeWidth={1.5} className="text-emerald-600" />
               Équipements (depuis l'inventaire)
             </h3>
 
@@ -2064,7 +2064,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
                         key={eq.inventoryId}
                         className="flex items-center gap-2 px-3 py-2 bg-emerald-50 border border-emerald-200 rounded-lg"
                       >
-                        <CategoryIcon size={16} className="text-emerald-600" />
+                        <CategoryIcon size={14} strokeWidth={1.5} className="text-emerald-600" />
                         <span className="text-sm font-medium text-emerald-800">{eq.name}</span>
                         <span className={`text-xs px-1.5 py-0.5 rounded bg-${statusConfig.color}-100 text-${statusConfig.color}-700`}>
                           {statusConfig.label}
@@ -2074,7 +2074,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
                           onClick={() => toggleInventoryEquipment({ _id: eq.inventoryId })}
                           className="p-0.5 hover:bg-emerald-200 rounded"
                         >
-                          <X size={14} className="text-emerald-600" />
+                          <X size={14} strokeWidth={1.5} className="text-emerald-600" />
                         </button>
                       </div>
                     );
@@ -2086,7 +2086,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
             {/* Recherche et filtre */}
             <div className="flex gap-3">
               <div className="flex-1 relative">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
                   value={inventorySearchTerm}
@@ -2116,7 +2116,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
                 </div>
               ) : filteredInventory.length === 0 ? (
                 <div className="text-center py-8 text-gray-500">
-                  <Package size={32} className="mx-auto mb-2 text-gray-300" />
+                  <Package size={14} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
                   <p className="text-sm">Aucun équipement disponible</p>
                   {inventorySearchTerm && (
                     <p className="text-xs mt-1">Essayez de modifier votre recherche</p>
@@ -2153,12 +2153,12 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
                             ? 'bg-emerald-600 border-emerald-600'
                             : 'border-gray-300'
                         }`}>
-                          {isSelected && <Check size={14} className="text-white" />}
+                          {isSelected && <Check size={14} strokeWidth={1.5} className="text-white" />}
                         </div>
 
                         {/* Icon */}
                         <div className={`p-2 rounded-lg bg-${categoryConfig.color}-50 flex-shrink-0`}>
-                          <CategoryIcon size={18} className={`text-${categoryConfig.color}-600`} />
+                          <CategoryIcon size={14} strokeWidth={1.5} className={`text-${categoryConfig.color}-600`} />
                         </div>
 
                         {/* Info */}
@@ -2178,7 +2178,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
                         {/* Status & Condition badges */}
                         <div className="flex items-center gap-2 flex-shrink-0">
                           <span className={`flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-${statusConfig.color}-50 text-${statusConfig.color}-700`}>
-                            <StatusIcon size={12} />
+                            <StatusIcon size={14} strokeWidth={1.5} />
                             {statusConfig.label}
                           </span>
                           <span className={`text-xs px-2 py-1 rounded-full bg-${conditionConfig.color}-50 text-${conditionConfig.color}-700`}>
@@ -2195,15 +2195,15 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
             {/* Légende des statuts */}
             <div className="flex items-center gap-4 text-xs text-gray-500">
               <div className="flex items-center gap-1">
-                <CheckCircle2 size={12} className="text-emerald-600" />
+                <CheckCircle2 size={14} strokeWidth={1.5} className="text-emerald-600" />
                 <span>Disponible</span>
               </div>
               <div className="flex items-center gap-1">
-                <Wrench size={12} className="text-amber-600" />
+                <Wrench size={14} strokeWidth={1.5} className="text-amber-600" />
                 <span>Maintenance</span>
               </div>
               <div className="flex items-center gap-1">
-                <XCircle size={12} className="text-red-600" />
+                <XCircle size={14} strokeWidth={1.5} className="text-red-600" />
                 <span>Indisponible</span>
               </div>
             </div>
@@ -2213,7 +2213,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
           {formData.equipment && formData.equipment.length > 0 && (
             <div className="space-y-4 opacity-60">
               <h3 className="font-semibold text-gray-700 flex items-center gap-2 text-sm">
-                <AlertTriangle size={16} className="text-amber-600" />
+                <AlertTriangle size={14} strokeWidth={1.5} className="text-amber-600" />
                 Équipements hérités (ancien système)
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -2232,7 +2232,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
           {/* Disponibilité par défaut */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Clock size={18} className="text-emerald-600" />
+              <Clock size={14} strokeWidth={1.5} className="text-emerald-600" />
               Disponibilité par défaut
             </h3>
 
@@ -2287,7 +2287,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
           {/* Contraintes */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Settings size={18} className="text-emerald-600" />
+              <Settings size={14} strokeWidth={1.5} className="text-emerald-600" />
               Contraintes de réservation
             </h3>
 

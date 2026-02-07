@@ -121,22 +121,22 @@ function AddCommentModal({ isOpen, onClose, onAdd, studentId }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-gray-900">Ajouter un commentaire</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-            <X size={20} />
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900">Ajouter un commentaire</h3>
+          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Categorie</label>
             <select
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             >
               {COMMENT_CATEGORIES.map(cat => (
                 <option key={cat.id} value={cat.id}>{cat.label}</option>
@@ -160,7 +160,7 @@ function AddCommentModal({ isOpen, onClose, onAdd, studentId }) {
             <select
               value={formData.visibility}
               onChange={(e) => setFormData({ ...formData, visibility: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             >
               <option value="staff">Personnel uniquement</option>
               <option value="teachers">Enseignants</option>
@@ -168,17 +168,17 @@ function AddCommentModal({ isOpen, onClose, onAdd, studentId }) {
             </select>
           </div>
 
-          <div className="flex gap-3 justify-end pt-4">
+          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary"
+              className="text-sm text-gray-600 hover:text-gray-700"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="btn-primary"
+              className="text-sm text-primary-600 hover:text-primary-700 font-medium"
             >
               Ajouter
             </button>
@@ -215,23 +215,23 @@ function AddSanctionModal({ isOpen, onClose, onAdd }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-gray-900">Ajouter une sanction</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-            <X size={20} />
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900">Ajouter une sanction</h3>
+          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
               <select
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               >
                 {SANCTION_TYPES.map(type => (
@@ -245,7 +245,7 @@ function AddSanctionModal({ isOpen, onClose, onAdd }) {
                 type="date"
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               />
             </div>
@@ -257,7 +257,7 @@ function AddSanctionModal({ isOpen, onClose, onAdd }) {
               type="text"
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               required
             />
           </div>
@@ -267,7 +267,7 @@ function AddSanctionModal({ isOpen, onClose, onAdd }) {
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               rows="3"
             />
           </div>
@@ -293,17 +293,17 @@ function AddSanctionModal({ isOpen, onClose, onAdd }) {
             </label>
           </div>
 
-          <div className="flex gap-3 justify-end pt-4">
+          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary"
+              className="text-sm text-gray-600 hover:text-gray-700"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors font-medium"
+              className="text-sm text-red-600 hover:text-red-700 font-medium"
             >
               Ajouter la sanction
             </button>
@@ -348,22 +348,22 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-gray-900">Planifier une convocation</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-            <X size={20} />
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900">Planifier une convocation</h3>
+          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Type de convocation</label>
             <select
               value={formData.type}
               onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               required
             >
               {CONVOCATION_TYPES.map(type => (
@@ -378,7 +378,7 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
               type="text"
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               required
             />
           </div>
@@ -390,7 +390,7 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
                 type="date"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               />
             </div>
@@ -400,7 +400,7 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
                 type="time"
                 value={formData.time}
                 onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               />
             </div>
@@ -412,7 +412,7 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
               type="text"
               value={formData.location}
               onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               placeholder="Bureau du directeur pedagogique"
               required
             />
@@ -424,7 +424,7 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
               type="text"
               value={formData.attendees}
               onChange={(e) => setFormData({ ...formData, attendees: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               placeholder="Ex: Directeur, Referent pedagogique"
             />
           </div>
@@ -434,23 +434,23 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
             <textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               rows="3"
               placeholder="Informations complementaires..."
             />
           </div>
 
-          <div className="flex gap-3 justify-end pt-4">
+          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary"
+              className="text-sm text-gray-600 hover:text-gray-700"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="btn-primary"
+              className="text-sm text-primary-600 hover:text-primary-700 font-medium"
             >
               Planifier
             </button>
@@ -491,23 +491,23 @@ function AddAlertModal({ isOpen, onClose, onAdd }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-gray-900">Creer une alerte</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-            <X size={20} />
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900">Creer une alerte</h3>
+          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Type d'alerte</label>
               <select
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               >
                 {ALERT_TYPES.map(type => (
@@ -520,7 +520,7 @@ function AddAlertModal({ isOpen, onClose, onAdd }) {
               <select
                 value={formData.severity}
                 onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               >
                 <option value="low">Faible</option>
@@ -537,7 +537,7 @@ function AddAlertModal({ isOpen, onClose, onAdd }) {
               type="text"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               placeholder="Ex: Absence repetee aux cours"
               required
             />
@@ -548,7 +548,7 @@ function AddAlertModal({ isOpen, onClose, onAdd }) {
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               rows="3"
               placeholder="Details de la situation..."
               required
@@ -560,23 +560,23 @@ function AddAlertModal({ isOpen, onClose, onAdd }) {
             <textarea
               value={formData.actionRequired}
               onChange={(e) => setFormData({ ...formData, actionRequired: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               rows="2"
               placeholder="Actions a entreprendre..."
             />
           </div>
 
-          <div className="flex gap-3 justify-end pt-4">
+          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary"
+              className="text-sm text-gray-600 hover:text-gray-700"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-amber-500 text-white rounded-xl hover:bg-amber-600 transition-colors font-medium"
+              className="text-sm text-amber-600 hover:text-amber-700 font-medium"
             >
               Creer l'alerte
             </button>
@@ -621,23 +621,23 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-gray-900">Ajouter un suivi</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-            <X size={20} />
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900">Ajouter un suivi</h3>
+          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
               <select
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               >
                 {TRACKING_TYPES.map(type => (
@@ -651,7 +651,7 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
                 type="date"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               />
             </div>
@@ -662,7 +662,7 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               rows="3"
               placeholder="Objet et contexte de la seance..."
               required
@@ -676,7 +676,7 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
                 type="text"
                 value={formData.duration}
                 onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 placeholder="Ex: 1h30"
               />
             </div>
@@ -686,7 +686,7 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
                 type="text"
                 value={formData.participants}
                 onChange={(e) => setFormData({ ...formData, participants: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 placeholder="Ex: Tuteur, Etudiant"
               />
             </div>
@@ -697,7 +697,7 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
             <textarea
               value={formData.outcomes}
               onChange={(e) => setFormData({ ...formData, outcomes: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               rows="2"
               placeholder="Points principaux discutes..."
             />
@@ -708,23 +708,23 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
             <textarea
               value={formData.nextSteps}
               onChange={(e) => setFormData({ ...formData, nextSteps: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               rows="2"
               placeholder="Actions a suivre..."
             />
           </div>
 
-          <div className="flex gap-3 justify-end pt-4">
+          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary"
+              className="text-sm text-gray-600 hover:text-gray-700"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="btn-primary"
+              className="text-sm text-primary-600 hover:text-primary-700 font-medium"
             >
               Enregistrer
             </button>
@@ -766,23 +766,23 @@ function AddTIGModal({ isOpen, onClose, onAdd, tigTypes }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-gray-900">Assigner un TIG</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-            <X size={20} />
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900">Assigner un TIG</h3>
+          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Motif *</label>
             <input
               type="text"
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               placeholder="Ex: Retards repetes en cours"
               required
             />
@@ -794,7 +794,7 @@ function AddTIGModal({ isOpen, onClose, onAdd, tigTypes }) {
               <select
                 value={formData.tigType}
                 onChange={(e) => setFormData({ ...formData, tigType: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               >
                 <option value="">Selectionner un type</option>
                 {tigTypes?.map(type => (
@@ -810,7 +810,7 @@ function AddTIGModal({ isOpen, onClose, onAdd, tigTypes }) {
                 max="100"
                 value={formData.hoursRequired}
                 onChange={(e) => setFormData({ ...formData, hoursRequired: e.target.value })}
-                className="input w-full"
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               />
             </div>
@@ -822,7 +822,7 @@ function AddTIGModal({ isOpen, onClose, onAdd, tigTypes }) {
               type="date"
               value={formData.deadline}
               onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             />
           </div>
 
@@ -831,23 +831,23 @@ function AddTIGModal({ isOpen, onClose, onAdd, tigTypes }) {
             <textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="input w-full"
+              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               rows="3"
               placeholder="Instructions ou details supplementaires..."
             />
           </div>
 
-          <div className="flex gap-3 justify-end pt-4">
+          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary"
+              className="text-sm text-gray-600 hover:text-gray-700"
             >
               Annuler
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium"
+              className="text-sm text-blue-600 hover:text-blue-700 font-medium"
             >
               Assigner le TIG
             </button>
@@ -887,76 +887,78 @@ function AddActivityModal({ isOpen, onClose, onAdd, tig }) {
   const remainingHours = (tig?.hoursRequired || 0) - (tig?.hoursCompleted || 0);
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl p-6 max-w-lg w-full mx-4">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-gray-900">Enregistrer une activite TIG</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-            <X size={20} />
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
+      <div className="bg-white border border-gray-100 rounded-lg max-w-lg w-full mx-4">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900">Enregistrer une activite TIG</h3>
+          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="bg-blue-500/10 rounded-xl p-4 mb-4">
-          <p className="text-sm text-blue-700">
-            <strong>Heures restantes:</strong> {remainingHours}h sur {tig?.hoursRequired}h
-          </p>
+        <div className="p-5">
+          <div className="py-3 border-b border-gray-100 mb-4">
+            <p className="text-sm text-gray-700">
+              <span className="font-medium">Heures restantes:</span> {remainingHours}h sur {tig?.hoursRequired}h
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
+                <input
+                  type="date"
+                  value={formData.date}
+                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                  className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Heures effectuees *</label>
+                <input
+                  type="number"
+                  min="0.5"
+                  max={remainingHours}
+                  step="0.5"
+                  value={formData.hoursWorked}
+                  onChange={(e) => setFormData({ ...formData, hoursWorked: e.target.value })}
+                  className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Description de l'activite *</label>
+              <textarea
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+                rows="3"
+                placeholder="Taches effectuees..."
+                required
+              />
+            </div>
+
+            <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
+              <button
+                type="button"
+                onClick={onClose}
+                className="text-sm text-gray-600 hover:text-gray-700"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                className="text-sm text-green-600 hover:text-green-700 font-medium"
+              >
+                Enregistrer
+              </button>
+            </div>
+          </form>
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
-              <input
-                type="date"
-                value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="input w-full"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Heures effectuees *</label>
-              <input
-                type="number"
-                min="0.5"
-                max={remainingHours}
-                step="0.5"
-                value={formData.hoursWorked}
-                onChange={(e) => setFormData({ ...formData, hoursWorked: e.target.value })}
-                className="input w-full"
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description de l'activite *</label>
-            <textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="input w-full"
-              rows="3"
-              placeholder="Taches effectuees..."
-              required
-            />
-          </div>
-
-          <div className="flex gap-3 justify-end pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-secondary"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors font-medium"
-            >
-              Enregistrer
-            </button>
-          </div>
-        </form>
       </div>
     </div>
   );
@@ -1143,25 +1145,25 @@ export default function PedagogicalRecord({ studentId, studentName }) {
       </div>
 
       {/* Tabs */}
-      <div className="bg-gray-50 rounded-2xl p-2">
-        <div className="flex gap-2 overflow-x-auto">
+      <div className="border-b border-gray-100">
+        <div className="flex gap-6 overflow-x-auto">
           {tabs.map(tab => {
             const Icon = tab.icon;
             return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium whitespace-nowrap transition-all ${
+                className={`flex items-center gap-2 px-1 py-3 text-sm font-medium whitespace-nowrap transition-all border-b-2 -mb-px ${
                   activeTab === tab.id
-                    ? 'bg-primary-500 text-white'
-                    : 'text-gray-600 hover:bg-gray-100'
+                    ? 'border-primary-600 text-primary-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                <Icon size={18} />
+                <Icon size={14} strokeWidth={1.5} />
                 {tab.label}
                 {tab.count > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                    activeTab === tab.id ? 'bg-white text-primary-600' : 'bg-gray-200 text-gray-700'
+                  <span className={`px-1.5 py-0.5 rounded text-xs ${
+                    activeTab === tab.id ? 'bg-primary-50 text-primary-600' : 'bg-gray-100 text-gray-600'
                   }`}>
                     {tab.count}
                   </span>
@@ -1173,74 +1175,74 @@ export default function PedagogicalRecord({ studentId, studentName }) {
       </div>
 
       {/* Content */}
-      <div className="bg-gray-50 rounded-2xl p-6">
+      <div className="py-6">
         {/* Grades Tab */}
         {activeTab === 'grades' && (
           <div>
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900">Bulletin de notes</h3>
+              <h3 className="text-base font-semibold text-gray-900">Bulletin de notes</h3>
             </div>
 
             {grades.length === 0 ? (
               <div className="text-center py-12">
-                <Award size={48} className="mx-auto mb-4 text-gray-300" />
+                <Award size={24} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
                 <p className="text-gray-500">Aucune note enregistree</p>
               </div>
             ) : (
               <div className="space-y-6">
                 {/* Statistiques globales */}
                 <div className="grid grid-cols-3 gap-4">
-                  <div className="bg-white rounded-2xl p-4">
+                  <div className="py-4 border-b border-gray-100">
                     <div className="flex items-center gap-2 mb-2">
-                      <Award className="text-blue-600" size={20} />
-                      <span className="text-sm font-medium text-gray-600">Moyenne generale</span>
+                      <Award className="text-blue-600" size={14} strokeWidth={1.5} />
+                      <span className="text-sm text-gray-600">Moyenne generale</span>
                     </div>
-                    <p className="text-3xl font-bold text-gray-900">
+                    <p className="text-2xl font-semibold text-gray-900">
                       {(grades.reduce((acc, g) => acc + (parseFloat(g.finalGrade) || 0), 0) / grades.length).toFixed(2)}
                     </p>
                   </div>
-                  <div className="bg-white rounded-2xl p-4">
+                  <div className="py-4 border-b border-gray-100">
                     <div className="flex items-center gap-2 mb-2">
-                      <CheckCircle className="text-green-600" size={20} />
-                      <span className="text-sm font-medium text-gray-600">Modules valides</span>
+                      <CheckCircle className="text-green-600" size={14} strokeWidth={1.5} />
+                      <span className="text-sm text-gray-600">Modules valides</span>
                     </div>
-                    <p className="text-3xl font-bold text-gray-900">
+                    <p className="text-2xl font-semibold text-gray-900">
                       {grades.filter(g => ['A', 'B', 'C'].includes(g.letterGrade)).length} / {grades.length}
                     </p>
                   </div>
-                  <div className="bg-white rounded-2xl p-4">
+                  <div className="py-4 border-b border-gray-100">
                     <div className="flex items-center gap-2 mb-2">
-                      <TrendingUp className="text-purple-600" size={20} />
-                      <span className="text-sm font-medium text-gray-600">Competences validees</span>
+                      <TrendingUp className="text-purple-600" size={14} strokeWidth={1.5} />
+                      <span className="text-sm text-gray-600">Competences validees</span>
                     </div>
-                    <p className="text-3xl font-bold text-gray-900">
+                    <p className="text-2xl font-semibold text-gray-900">
                       {grades.reduce((acc, g) => acc + (g.skillsValidated || 0), 0)}
                     </p>
                   </div>
                 </div>
 
                 {/* Liste des modules */}
-                <div className="space-y-4">
+                <div className="divide-y divide-gray-100">
                   {grades.map((grade, index) => {
                     const gradeColors = {
-                      'A': 'bg-green-500/10 text-green-600',
-                      'B': 'bg-blue-500/10 text-blue-600',
-                      'C': 'bg-amber-500/10 text-amber-600',
-                      'D': 'bg-orange-500/10 text-orange-600',
-                      'Echec': 'bg-red-500/10 text-red-600',
+                      'A': 'text-green-600',
+                      'B': 'text-blue-600',
+                      'C': 'text-amber-600',
+                      'D': 'text-orange-600',
+                      'Echec': 'text-red-600',
                     };
 
                     return (
-                      <div key={index} className="bg-white rounded-2xl p-4 hover:shadow-md transition-all">
+                      <div key={index} className="py-4">
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex-1">
                             <div className="flex items-center gap-3 mb-2">
-                              <h4 className="font-bold text-gray-900 text-lg">{grade.moduleName || grade.moduleCode}</h4>
-                              <span className={`px-3 py-1 rounded-xl text-sm font-bold ${gradeColors[grade.letterGrade] || gradeColors['Echec']}`}>
+                              <h4 className="font-medium text-gray-900">{grade.moduleName || grade.moduleCode}</h4>
+                              <span className={`text-sm font-semibold ${gradeColors[grade.letterGrade] || gradeColors['Echec']}`}>
                                 {grade.letterGrade}
                               </span>
                               {grade.finalGrade && (
-                                <span className="text-sm text-gray-600">
+                                <span className="text-sm text-gray-500">
                                   {parseFloat(grade.finalGrade).toFixed(2)}/20
                                 </span>
                               )}
@@ -1251,18 +1253,18 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
                         {/* Competences validees */}
                         {grade.skills && Object.keys(grade.skills).length > 0 && (
-                          <div className="bg-gray-50 rounded-xl p-3 mb-3">
-                            <p className="text-xs font-semibold text-gray-700 mb-2 flex items-center gap-1">
-                              <BarChart3 size={14} />
+                          <div className="py-3 border-t border-gray-50 mb-3">
+                            <p className="text-xs font-medium text-gray-600 mb-2 flex items-center gap-1">
+                              <BarChart3 size={14} strokeWidth={1.5} />
                               Competences validees ({grade.skillsValidated || 0})
                             </p>
                             <div className="grid grid-cols-2 gap-2">
                               {Object.entries(grade.skills).map(([skillName, skillData]) => (
                                 <div key={skillName} className="flex items-center gap-2">
                                   {skillData.validated ? (
-                                    <CheckCircle size={14} className="text-green-600" />
+                                    <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
                                   ) : (
-                                    <X size={14} className="text-red-400" />
+                                    <X size={14} strokeWidth={1.5} className="text-red-400" />
                                   )}
                                   <span className="text-xs text-gray-700">{skillName}</span>
                                   {skillData.value !== undefined && (
@@ -1291,14 +1293,10 @@ export default function PedagogicalRecord({ studentId, studentName }) {
                         {(grade.medal > 0 || grade.remarkable > 0) && (
                           <div className="mt-2 flex items-center gap-2">
                             {grade.medal > 0 && (
-                              <span className="px-2 py-1 bg-amber-500/10 text-amber-600 rounded-lg text-xs font-medium">
-                                Medaille
-                              </span>
+                              <span className="text-xs text-amber-600">Medaille</span>
                             )}
                             {grade.remarkable > 0 && (
-                              <span className="px-2 py-1 bg-purple-500/10 text-purple-600 rounded-lg text-xs font-medium">
-                                Remarquable
-                              </span>
+                              <span className="text-xs text-purple-600">Remarquable</span>
                             )}
                           </div>
                         )}
@@ -1315,12 +1313,12 @@ export default function PedagogicalRecord({ studentId, studentName }) {
         {activeTab === 'comments' && (
           <div>
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900">Commentaires pedagogiques</h3>
+              <h3 className="text-base font-semibold text-gray-900">Commentaires pedagogiques</h3>
               <button
                 onClick={() => setShowAddComment(true)}
-                className="btn-primary flex items-center gap-2"
+                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
               >
-                <Plus size={18} />
+                <Plus size={14} strokeWidth={1.5} />
                 Ajouter
               </button>
             </div>
@@ -1328,23 +1326,23 @@ export default function PedagogicalRecord({ studentId, studentName }) {
             {record?.comments?.length === 0 ? (
               <p className="text-center text-gray-500 py-8">Aucun commentaire</p>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-gray-100">
                 {record?.comments?.map((comment, index) => {
                   const category = COMMENT_CATEGORIES.find(c => c.id === comment.category);
                   return (
-                    <div key={index} className="bg-white rounded-2xl p-4">
+                    <div key={index} className="py-4">
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <span className={`px-2 py-1 rounded-lg text-xs font-medium ${category?.color}`}>
+                          <span className={`px-2 py-1 rounded text-xs ${category?.color}`}>
                             {category?.label}
                           </span>
                           <span className="text-xs text-gray-500">
                             {new Date(comment.createdAt).toLocaleDateString('fr-FR')}
                           </span>
                         </div>
-                        <span className="text-sm font-medium text-gray-700">{comment.author}</span>
+                        <span className="text-sm text-gray-600">{comment.author}</span>
                       </div>
-                      <p className="text-gray-900">{comment.content}</p>
+                      <p className="text-sm text-gray-800">{comment.content}</p>
                     </div>
                   );
                 })}
@@ -1357,12 +1355,12 @@ export default function PedagogicalRecord({ studentId, studentName }) {
         {activeTab === 'sanctions' && (
           <div>
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900">Sanctions disciplinaires</h3>
+              <h3 className="text-base font-semibold text-gray-900">Sanctions disciplinaires</h3>
               <button
                 onClick={() => setShowAddSanction(true)}
-                className="px-4 py-2 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors font-medium flex items-center gap-2"
+                className="text-sm text-red-600 hover:text-red-700 flex items-center gap-1"
               >
-                <Plus size={18} />
+                <Plus size={14} strokeWidth={1.5} />
                 Ajouter
               </button>
             </div>
@@ -1370,28 +1368,28 @@ export default function PedagogicalRecord({ studentId, studentName }) {
             {record?.sanctions?.length === 0 ? (
               <p className="text-center text-gray-500 py-8">Aucune sanction</p>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-gray-100">
                 {record?.sanctions?.map((sanction, index) => {
                   const type = SANCTION_TYPES.find(t => t.id === sanction.type);
                   return (
-                    <div key={index} className="bg-red-500/5 rounded-2xl p-4">
+                    <div key={index} className="py-4">
                       <div className="flex items-start justify-between mb-2">
                         <div>
-                          <h4 className="font-bold text-red-900">{type?.label}</h4>
-                          <p className="text-sm text-red-700">{sanction.reason}</p>
+                          <h4 className="font-medium text-gray-900">{type?.label}</h4>
+                          <p className="text-sm text-gray-600">{sanction.reason}</p>
                         </div>
-                        <span className={`px-2 py-1 rounded-lg text-xs font-medium ${
-                          sanction.status === 'active' ? 'bg-red-500/10 text-red-600' : 'bg-gray-500/10 text-gray-600'
+                        <span className={`text-xs ${
+                          sanction.status === 'active' ? 'text-red-600' : 'text-gray-500'
                         }`}>
                           {sanction.status === 'active' ? 'Active' : 'Terminee'}
                         </span>
                       </div>
                       {sanction.description && (
-                        <p className="text-sm text-gray-700 mb-2">{sanction.description}</p>
+                        <p className="text-sm text-gray-600 mb-2">{sanction.description}</p>
                       )}
-                      <div className="flex items-center gap-4 text-xs text-gray-600">
+                      <div className="flex items-center gap-4 text-xs text-gray-500">
                         <span className="flex items-center gap-1">
-                          <Calendar size={12} />
+                          <Calendar size={14} strokeWidth={1.5} />
                           {new Date(sanction.startDate).toLocaleDateString('fr-FR')}
                         </span>
                         <span>Par {sanction.author}</span>
@@ -1408,12 +1406,12 @@ export default function PedagogicalRecord({ studentId, studentName }) {
         {activeTab === 'convocations' && (
           <div>
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900">Convocations</h3>
+              <h3 className="text-base font-semibold text-gray-900">Convocations</h3>
               <button
                 onClick={() => setShowAddConvocation(true)}
-                className="btn-primary flex items-center gap-2"
+                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
               >
-                <Plus size={18} />
+                <Plus size={14} strokeWidth={1.5} />
                 Planifier
               </button>
             </div>
@@ -1421,38 +1419,38 @@ export default function PedagogicalRecord({ studentId, studentName }) {
             {record?.convocations?.length === 0 ? (
               <p className="text-center text-gray-500 py-8">Aucune convocation</p>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-gray-100">
                 {record?.convocations?.map((convocation, index) => {
                   const type = CONVOCATION_TYPES.find(t => t.id === convocation.type);
                   const statusColors = {
-                    scheduled: 'bg-blue-500/10 text-blue-600',
-                    completed: 'bg-green-500/10 text-green-600',
-                    cancelled: 'bg-gray-500/10 text-gray-600',
-                    absent: 'bg-red-500/10 text-red-600',
+                    scheduled: 'text-blue-600',
+                    completed: 'text-green-600',
+                    cancelled: 'text-gray-500',
+                    absent: 'text-red-600',
                   };
                   return (
-                    <div key={index} className="bg-white rounded-2xl p-4 hover:shadow-md transition-all">
+                    <div key={index} className="py-4">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-bold text-gray-900">{type?.label}</h4>
-                            <span className={`px-2 py-1 rounded-lg text-xs font-medium ${statusColors[convocation.status] || statusColors.scheduled}`}>
+                            <h4 className="font-medium text-gray-900">{type?.label}</h4>
+                            <span className={`text-xs ${statusColors[convocation.status] || statusColors.scheduled}`}>
                               {convocation.status === 'scheduled' && 'Programmee'}
                               {convocation.status === 'completed' && 'Effectuee'}
                               {convocation.status === 'cancelled' && 'Annulee'}
                               {convocation.status === 'absent' && 'Absent'}
                             </span>
                           </div>
-                          <p className="text-sm text-gray-700 mb-2">{convocation.reason}</p>
-                          <div className="flex items-center gap-4 text-xs text-gray-600">
+                          <p className="text-sm text-gray-600 mb-2">{convocation.reason}</p>
+                          <div className="flex items-center gap-4 text-xs text-gray-500">
                             <span className="flex items-center gap-1">
-                              <Calendar size={14} />
+                              <Calendar size={14} strokeWidth={1.5} />
                               {new Date(convocation.date).toLocaleDateString('fr-FR')}
                               {convocation.time && ` a ${convocation.time}`}
                             </span>
                             {convocation.location && (
                               <span className="flex items-center gap-1">
-                                <MapPin size={14} />
+                                <MapPin size={14} strokeWidth={1.5} />
                                 {convocation.location}
                               </span>
                             )}
@@ -1461,20 +1459,20 @@ export default function PedagogicalRecord({ studentId, studentName }) {
                             <p className="text-xs text-gray-500 mt-2">Participants: {convocation.attendees}</p>
                           )}
                           {convocation.notes && (
-                            <p className="text-sm text-gray-600 mt-2 italic">{convocation.notes}</p>
+                            <p className="text-sm text-gray-500 mt-2 italic">{convocation.notes}</p>
                           )}
                         </div>
                         {convocation.status === 'scheduled' && (
-                          <div className="flex gap-2">
+                          <div className="flex gap-3">
                             <button
                               onClick={() => handleUpdateConvocationStatus(convocation._id, 'completed')}
-                              className="px-3 py-1 bg-green-500/10 text-green-600 rounded-lg hover:bg-green-500/20 text-xs font-medium"
+                              className="text-xs text-green-600 hover:text-green-700"
                             >
                               Effectuee
                             </button>
                             <button
                               onClick={() => handleUpdateConvocationStatus(convocation._id, 'cancelled')}
-                              className="px-3 py-1 bg-gray-500/10 text-gray-600 rounded-lg hover:bg-gray-500/20 text-xs font-medium"
+                              className="text-xs text-gray-500 hover:text-gray-700"
                             >
                               Annuler
                             </button>
@@ -1493,12 +1491,12 @@ export default function PedagogicalRecord({ studentId, studentName }) {
         {activeTab === 'alerts' && (
           <div>
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900">Alertes et signalements</h3>
+              <h3 className="text-base font-semibold text-gray-900">Alertes et signalements</h3>
               <button
                 onClick={() => setShowAddAlert(true)}
-                className="px-4 py-2 bg-amber-500 text-white rounded-xl hover:bg-amber-600 transition-colors font-medium flex items-center gap-2"
+                className="text-sm text-amber-600 hover:text-amber-700 flex items-center gap-1"
               >
-                <Plus size={18} />
+                <Plus size={14} strokeWidth={1.5} />
                 Creer une alerte
               </button>
             </div>
@@ -1506,48 +1504,42 @@ export default function PedagogicalRecord({ studentId, studentName }) {
             {record?.alerts?.length === 0 ? (
               <p className="text-center text-gray-500 py-8">Aucune alerte</p>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-gray-100">
                 {record?.alerts?.map((alert, index) => {
                   const type = ALERT_TYPES.find(t => t.id === alert.type);
                   const Icon = type?.icon || AlertCircle;
-                  const severityColors = {
-                    low: 'bg-blue-500/5',
-                    medium: 'bg-amber-500/5',
-                    high: 'bg-orange-500/5',
-                    critical: 'bg-red-500/5',
-                  };
                   const statusColors = {
-                    open: 'bg-red-500/10 text-red-600',
-                    in_progress: 'bg-amber-500/10 text-amber-600',
-                    resolved: 'bg-green-500/10 text-green-600',
-                    archived: 'bg-gray-500/10 text-gray-600',
+                    open: 'text-red-600',
+                    in_progress: 'text-amber-600',
+                    resolved: 'text-green-600',
+                    archived: 'text-gray-500',
                   };
                   return (
-                    <div key={index} className={`rounded-2xl p-4 ${severityColors[alert.severity] || severityColors.medium}`}>
+                    <div key={index} className="py-4">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-start gap-3 flex-1">
-                          <Icon size={20} className="mt-0.5 text-gray-600" />
+                          <Icon size={14} strokeWidth={1.5} className="mt-0.5 text-gray-500" />
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
-                              <h4 className="font-bold text-gray-900">{alert.title}</h4>
-                              <span className={`px-2 py-1 rounded-lg text-xs font-medium ${statusColors[alert.status] || statusColors.open}`}>
+                              <h4 className="font-medium text-gray-900">{alert.title}</h4>
+                              <span className={`text-xs ${statusColors[alert.status] || statusColors.open}`}>
                                 {alert.status === 'open' && 'Ouvert'}
                                 {alert.status === 'in_progress' && 'En cours'}
                                 {alert.status === 'resolved' && 'Resolu'}
                                 {alert.status === 'archived' && 'Archive'}
                               </span>
-                              <span className="px-2 py-1 rounded-lg text-xs font-medium bg-white/50 text-gray-600">
+                              <span className="text-xs text-gray-500">
                                 {type?.label}
                               </span>
                             </div>
-                            <p className="text-sm text-gray-800 mb-2">{alert.description}</p>
+                            <p className="text-sm text-gray-600 mb-2">{alert.description}</p>
                             {alert.actionRequired && (
-                              <div className="bg-white/50 rounded-xl p-2 mb-2">
-                                <p className="text-xs font-medium text-gray-700">Action requise:</p>
-                                <p className="text-xs text-gray-700">{alert.actionRequired}</p>
+                              <div className="py-2 border-t border-gray-50 mb-2">
+                                <p className="text-xs font-medium text-gray-600">Action requise:</p>
+                                <p className="text-xs text-gray-600">{alert.actionRequired}</p>
                               </div>
                             )}
-                            <div className="flex items-center gap-3 text-xs text-gray-600 mt-2">
+                            <div className="flex items-center gap-3 text-xs text-gray-500 mt-2">
                               <span>Signale par {alert.reportedBy}</span>
                               <span>-</span>
                               <span>{new Date(alert.createdAt).toLocaleDateString('fr-FR')}</span>
@@ -1555,18 +1547,18 @@ export default function PedagogicalRecord({ studentId, studentName }) {
                           </div>
                         </div>
                         {alert.status !== 'resolved' && alert.status !== 'archived' && (
-                          <div className="flex flex-col gap-1">
+                          <div className="flex flex-col gap-2">
                             {alert.status === 'open' && (
                               <button
                                 onClick={() => handleUpdateAlertStatus(alert._id, 'in_progress')}
-                                className="px-3 py-1 bg-amber-500 text-white rounded-lg hover:bg-amber-600 text-xs font-medium whitespace-nowrap"
+                                className="text-xs text-amber-600 hover:text-amber-700 whitespace-nowrap"
                               >
                                 En cours
                               </button>
                             )}
                             <button
                               onClick={() => handleUpdateAlertStatus(alert._id, 'resolved')}
-                              className="px-3 py-1 bg-green-500 text-white rounded-lg hover:bg-green-600 text-xs font-medium whitespace-nowrap"
+                              className="text-xs text-green-600 hover:text-green-700 whitespace-nowrap"
                             >
                               Resoudre
                             </button>
@@ -1585,12 +1577,12 @@ export default function PedagogicalRecord({ studentId, studentName }) {
         {activeTab === 'tracking' && (
           <div>
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900">Suivi individualise</h3>
+              <h3 className="text-base font-semibold text-gray-900">Suivi individualise</h3>
               <button
                 onClick={() => setShowAddTracking(true)}
-                className="btn-primary flex items-center gap-2"
+                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
               >
-                <Plus size={18} />
+                <Plus size={14} strokeWidth={1.5} />
                 Ajouter
               </button>
             </div>
@@ -1598,15 +1590,15 @@ export default function PedagogicalRecord({ studentId, studentName }) {
             {record?.tracking?.length === 0 ? (
               <p className="text-center text-gray-500 py-8">Aucun suivi enregistre</p>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-gray-100">
                 {record?.tracking?.map((track, index) => {
                   const type = TRACKING_TYPES.find(t => t.id === track.type);
                   return (
-                    <div key={index} className="bg-white rounded-2xl p-4 hover:shadow-md transition-all">
+                    <div key={index} className="py-4">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-2">
-                            <span className="px-2 py-1 bg-primary-500/10 text-primary-600 rounded-lg text-xs font-medium">
+                            <span className="text-xs text-primary-600">
                               {type?.label}
                             </span>
                             <span className="text-xs text-gray-500">
@@ -1616,29 +1608,29 @@ export default function PedagogicalRecord({ studentId, studentName }) {
                               <span className="text-xs text-gray-500">- {track.duration}</span>
                             )}
                           </div>
-                          <p className="text-sm text-gray-800 mb-2">{track.description}</p>
+                          <p className="text-sm text-gray-700 mb-2">{track.description}</p>
 
                           {track.participants && (
                             <div className="flex items-center gap-2 mb-2">
-                              <Users size={14} className="text-gray-500" />
+                              <Users size={14} strokeWidth={1.5} className="text-gray-400" />
                               <span className="text-xs text-gray-600">{track.participants}</span>
                             </div>
                           )}
 
                           {track.outcomes && (
-                            <div className="bg-gray-50 rounded-xl p-3 mb-2">
-                              <p className="text-xs font-medium text-gray-700 mb-1">Points cles:</p>
-                              <p className="text-xs text-gray-700">{track.outcomes}</p>
+                            <div className="py-2 border-t border-gray-50 mb-2">
+                              <p className="text-xs font-medium text-gray-600 mb-1">Points cles:</p>
+                              <p className="text-xs text-gray-600">{track.outcomes}</p>
                             </div>
                           )}
 
                           {track.nextSteps && (
-                            <div className="bg-emerald-500/10 rounded-xl p-3">
-                              <p className="text-xs font-medium text-emerald-700 mb-1 flex items-center gap-1">
-                                <CheckCircle size={14} />
+                            <div className="py-2 border-t border-gray-50">
+                              <p className="text-xs font-medium text-green-600 mb-1 flex items-center gap-1">
+                                <CheckCircle size={14} strokeWidth={1.5} />
                                 Prochaines etapes:
                               </p>
-                              <p className="text-xs text-emerald-600">{track.nextSteps}</p>
+                              <p className="text-xs text-gray-600">{track.nextSteps}</p>
                             </div>
                           )}
 
@@ -1659,12 +1651,12 @@ export default function PedagogicalRecord({ studentId, studentName }) {
         {activeTab === 'tig' && (
           <div>
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900">Travaux d'Interet General</h3>
+              <h3 className="text-base font-semibold text-gray-900">Travaux d'Interet General</h3>
               <button
                 onClick={() => setShowAddTIG(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium flex items-center gap-2"
+                className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
               >
-                <Plus size={18} />
+                <Plus size={14} strokeWidth={1.5} />
                 Assigner un TIG
               </button>
             </div>
@@ -1672,25 +1664,25 @@ export default function PedagogicalRecord({ studentId, studentName }) {
             {/* TIG Stats */}
             {record?.tig?.length > 0 && (
               <div className="grid grid-cols-4 gap-4 mb-6">
-                <div className="bg-white rounded-2xl p-4">
-                  <p className="text-sm font-medium text-gray-600">Total TIG</p>
-                  <p className="text-2xl font-bold text-gray-900">{record.tig.length}</p>
+                <div className="py-4 border-b border-gray-100">
+                  <p className="text-sm text-gray-600">Total TIG</p>
+                  <p className="text-xl font-semibold text-gray-900">{record.tig.length}</p>
                 </div>
-                <div className="bg-white rounded-2xl p-4">
-                  <p className="text-sm font-medium text-gray-600">En cours</p>
-                  <p className="text-2xl font-bold text-amber-600">
+                <div className="py-4 border-b border-gray-100">
+                  <p className="text-sm text-gray-600">En cours</p>
+                  <p className="text-xl font-semibold text-amber-600">
                     {record.tig.filter(t => t.status === 'in_progress' || t.status === 'assigned').length}
                   </p>
                 </div>
-                <div className="bg-white rounded-2xl p-4">
-                  <p className="text-sm font-medium text-gray-600">Termines</p>
-                  <p className="text-2xl font-bold text-green-600">
+                <div className="py-4 border-b border-gray-100">
+                  <p className="text-sm text-gray-600">Termines</p>
+                  <p className="text-xl font-semibold text-green-600">
                     {record.tig.filter(t => t.status === 'completed').length}
                   </p>
                 </div>
-                <div className="bg-white rounded-2xl p-4">
-                  <p className="text-sm font-medium text-gray-600">Heures totales</p>
-                  <p className="text-2xl font-bold text-purple-600">
+                <div className="py-4 border-b border-gray-100">
+                  <p className="text-sm text-gray-600">Heures totales</p>
+                  <p className="text-xl font-semibold text-purple-600">
                     {record.tig.reduce((acc, t) => acc + (t.hoursCompleted || 0), 0)}h
                   </p>
                 </div>
@@ -1699,48 +1691,48 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
             {record?.tig?.length === 0 ? (
               <div className="text-center py-12">
-                <ClipboardCheck size={48} className="mx-auto mb-4 text-gray-300" />
+                <ClipboardCheck size={24} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
                 <p className="text-gray-500">Aucun TIG assigne</p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-gray-100">
                 {record?.tig?.map((tig, index) => {
                   const status = TIG_STATUS[tig.status] || TIG_STATUS.assigned;
                   const progress = tig.hoursRequired ? Math.round((tig.hoursCompleted / tig.hoursRequired) * 100) : 0;
                   const tigType = tigTypes.find(t => t.id === tig.tigType);
 
                   return (
-                    <div key={index} className="bg-white rounded-2xl p-4 hover:shadow-md transition-all">
+                    <div key={index} className="py-4">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-2">
-                            <span className={`px-2 py-1 rounded-lg text-xs font-medium ${status.color}`}>
+                            <span className={`text-xs ${status.color.replace('bg-', '').replace('/10', '')}`}>
                               {status.label}
                             </span>
                             {tigType && (
-                              <span className="px-2 py-1 bg-gray-500/10 text-gray-600 rounded-lg text-xs">
+                              <span className="text-xs text-gray-500">
                                 {tigType.label}
                               </span>
                             )}
                             {tig.deadline && (
                               <span className="text-xs text-gray-500 flex items-center gap-1">
-                                <Clock size={12} />
+                                <Clock size={14} strokeWidth={1.5} />
                                 Echeance: {new Date(tig.deadline).toLocaleDateString('fr-FR')}
                               </span>
                             )}
                           </div>
-                          <h4 className="font-bold text-gray-900 mb-1">{tig.reason}</h4>
+                          <h4 className="font-medium text-gray-900 mb-1">{tig.reason}</h4>
                           {tig.notes && (
                             <p className="text-sm text-gray-600 mb-2">{tig.notes}</p>
                           )}
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex gap-3">
                           {tig.status === 'assigned' && (
                             <button
                               onClick={() => handleStartTIG(tig._id)}
-                              className="px-3 py-1 bg-blue-500/10 text-blue-600 rounded-lg hover:bg-blue-500/20 text-xs font-medium flex items-center gap-1"
+                              className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1"
                             >
-                              <Play size={12} />
+                              <Play size={14} strokeWidth={1.5} />
                               Demarrer
                             </button>
                           )}
@@ -1750,9 +1742,9 @@ export default function PedagogicalRecord({ studentId, studentName }) {
                                 setSelectedTIG(tig);
                                 setShowAddActivity(true);
                               }}
-                              className="px-3 py-1 bg-green-500/10 text-green-600 rounded-lg hover:bg-green-500/20 text-xs font-medium flex items-center gap-1"
+                              className="text-xs text-green-600 hover:text-green-700 flex items-center gap-1"
                             >
-                              <Plus size={12} />
+                              <Plus size={14} strokeWidth={1.5} />
                               Activite
                             </button>
                           )}
@@ -1762,12 +1754,12 @@ export default function PedagogicalRecord({ studentId, studentName }) {
                       {/* Progress Bar */}
                       <div className="mb-3">
                         <div className="flex items-center justify-between text-xs mb-1">
-                          <span className="text-gray-600">Progression</span>
-                          <span className="font-medium text-gray-900">
+                          <span className="text-gray-500">Progression</span>
+                          <span className="text-gray-700">
                             {tig.hoursCompleted || 0}h / {tig.hoursRequired}h ({progress}%)
                           </span>
                         </div>
-                        <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div className="h-1 bg-gray-100 rounded-full overflow-hidden">
                           <div
                             className={`h-full transition-all ${
                               progress >= 100 ? 'bg-green-500' : progress > 50 ? 'bg-blue-500' : 'bg-amber-500'
@@ -1779,19 +1771,19 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
                       {/* Activities List */}
                       {tig.activities && tig.activities.length > 0 && (
-                        <div className="bg-gray-50 rounded-xl p-3 mt-3">
-                          <p className="text-xs font-semibold text-gray-700 mb-2 flex items-center gap-1">
-                            <Timer size={14} />
+                        <div className="py-3 border-t border-gray-50 mt-3">
+                          <p className="text-xs font-medium text-gray-600 mb-2 flex items-center gap-1">
+                            <Timer size={14} strokeWidth={1.5} />
                             Activites ({tig.activities.length})
                           </p>
                           <div className="space-y-2">
                             {tig.activities.slice(-3).map((activity, actIndex) => (
-                              <div key={actIndex} className="flex items-center justify-between text-xs bg-white rounded-lg p-2">
+                              <div key={actIndex} className="flex items-center justify-between text-xs py-1">
                                 <div className="flex items-center gap-2">
                                   {activity.validated ? (
-                                    <CheckCircle size={14} className="text-green-600" />
+                                    <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
                                   ) : (
-                                    <Clock size={14} className="text-amber-600" />
+                                    <Clock size={14} strokeWidth={1.5} className="text-amber-600" />
                                   )}
                                   <span className="text-gray-700">{activity.description}</span>
                                 </div>
@@ -1808,12 +1800,12 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
                       {/* Complete Button */}
                       {tig.status === 'in_progress' && progress >= 100 && (
-                        <div className="mt-3 pt-3">
+                        <div className="mt-3 pt-3 border-t border-gray-100">
                           <button
                             onClick={() => handleCompleteTIG(tig._id)}
-                            className="w-full px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors flex items-center justify-center gap-2 font-medium"
+                            className="text-sm text-green-600 hover:text-green-700 flex items-center gap-1"
                           >
-                            <CheckCircle size={18} />
+                            <CheckCircle size={14} strokeWidth={1.5} />
                             Marquer comme termine
                           </button>
                         </div>
@@ -1836,40 +1828,38 @@ export default function PedagogicalRecord({ studentId, studentName }) {
         {activeTab === 'decisions' && (
           <div>
             <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900">Decisions des Conseils</h3>
+              <h3 className="text-base font-semibold text-gray-900">Decisions des Conseils</h3>
             </div>
 
             {record?.councilDecisions?.length === 0 ? (
               <div className="text-center py-12">
-                <Scale size={48} className="mx-auto mb-4 text-gray-300" />
+                <Scale size={24} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
                 <p className="text-gray-500">Aucune decision de conseil</p>
                 <p className="text-xs text-gray-400 mt-2">
                   Les decisions apparaitront ici apres les conseils de classe ou de discipline
                 </p>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-gray-100">
                 {record?.councilDecisions?.map((decision, index) => {
                   const decisionInfo = COUNCIL_DECISIONS[decision.decision] || COUNCIL_DECISIONS.other;
                   const DecisionIcon = decisionInfo.icon;
                   const isClassCouncil = decision.councilType === 'class_council';
 
                   return (
-                    <div key={index} className={`rounded-2xl p-4 hover:shadow-md transition-all ${
-                      isClassCouncil ? 'bg-blue-500/5' : 'bg-red-500/5'
-                    }`}>
+                    <div key={index} className="py-4">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-start gap-3 flex-1">
-                          <div className={`p-2 rounded-xl ${isClassCouncil ? 'bg-blue-500/10' : 'bg-red-500/10'}`}>
-                            {isClassCouncil ? <Users size={20} className="text-blue-600" /> : <Gavel size={20} className="text-red-600" />}
+                          <div className="mt-0.5">
+                            {isClassCouncil ? <Users size={14} strokeWidth={1.5} className="text-blue-600" /> : <Gavel size={14} strokeWidth={1.5} className="text-red-600" />}
                           </div>
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-2">
-                              <h4 className="font-bold text-gray-900">
+                              <h4 className="font-medium text-gray-900">
                                 {isClassCouncil ? 'Conseil de Classe' : 'Conseil de Discipline'}
                               </h4>
-                              <span className={`px-2 py-1 rounded-lg text-xs font-medium ${decisionInfo.color}`}>
-                                <DecisionIcon size={12} className="inline mr-1" />
+                              <span className={`text-xs ${decisionInfo.color.replace('bg-', '').replace('/10', '')}`}>
+                                <DecisionIcon size={12} strokeWidth={1.5} className="inline mr-1" />
                                 {decisionInfo.label}
                               </span>
                               {decision.sessionCode && (
@@ -1878,13 +1868,13 @@ export default function PedagogicalRecord({ studentId, studentName }) {
                             </div>
 
                             {decision.details && (
-                              <p className="text-sm text-gray-700 mb-2">{decision.details}</p>
+                              <p className="text-sm text-gray-600 mb-2">{decision.details}</p>
                             )}
 
                             {decision.conditions && decision.conditions.length > 0 && (
-                              <div className="bg-amber-500/10 rounded-xl p-3 mb-2">
-                                <p className="text-xs font-semibold text-amber-700 mb-1">Conditions:</p>
-                                <ul className="list-disc list-inside text-xs text-amber-600">
+                              <div className="py-2 border-t border-gray-50 mb-2">
+                                <p className="text-xs font-medium text-amber-600 mb-1">Conditions:</p>
+                                <ul className="list-disc list-inside text-xs text-gray-600">
                                   {decision.conditions.map((cond, i) => (
                                     <li key={i}>{cond}</li>
                                   ))}
@@ -1894,7 +1884,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
                             {decision.duration && (
                               <p className="text-sm text-gray-600 mb-2">
-                                <strong>Duree:</strong> {decision.duration}
+                                <span className="font-medium">Duree:</span> {decision.duration}
                               </p>
                             )}
 
@@ -1908,20 +1898,16 @@ export default function PedagogicalRecord({ studentId, studentName }) {
 
                             {/* Appeal Status */}
                             {decision.appeal?.requested && (
-                              <div className={`rounded-xl p-3 mt-2 ${
-                                decision.appeal.status === 'pending' ? 'bg-amber-500/10' :
-                                decision.appeal.status === 'accepted' ? 'bg-green-500/10' :
-                                'bg-gray-500/10'
-                              }`}>
-                                <p className="text-xs font-semibold text-gray-800 mb-1 flex items-center gap-1">
-                                  <AlertCircle size={14} />
+                              <div className="py-2 border-t border-gray-50 mt-2">
+                                <p className="text-xs font-medium text-gray-700 mb-1 flex items-center gap-1">
+                                  <AlertCircle size={14} strokeWidth={1.5} />
                                   Appel {decision.appeal.status === 'pending' ? 'en cours' : decision.appeal.status === 'accepted' ? 'accepte' : 'rejete'}
                                 </p>
                                 {decision.appeal.reason && (
                                   <p className="text-xs text-gray-600">{decision.appeal.reason}</p>
                                 )}
                                 {decision.appeal.outcome && (
-                                  <p className="text-xs text-gray-700 mt-1"><strong>Resultat:</strong> {decision.appeal.outcome}</p>
+                                  <p className="text-xs text-gray-600 mt-1"><span className="font-medium">Resultat:</span> {decision.appeal.outcome}</p>
                                 )}
                               </div>
                             )}
@@ -1929,18 +1915,18 @@ export default function PedagogicalRecord({ studentId, studentName }) {
                             {/* Notification Status */}
                             <div className="flex items-center gap-4 mt-3">
                               <span className={`text-xs flex items-center gap-1 ${decision.notifiedStudent ? 'text-green-600' : 'text-gray-400'}`}>
-                                {decision.notifiedStudent ? <CheckCircle size={12} /> : <Clock size={12} />}
+                                {decision.notifiedStudent ? <CheckCircle size={14} strokeWidth={1.5} /> : <Clock size={14} strokeWidth={1.5} />}
                                 Etudiant {decision.notifiedStudent ? 'notifie' : 'non notifie'}
                               </span>
                               <span className={`text-xs flex items-center gap-1 ${decision.notifiedParents ? 'text-green-600' : 'text-gray-400'}`}>
-                                {decision.notifiedParents ? <CheckCircle size={12} /> : <Clock size={12} />}
+                                {decision.notifiedParents ? <CheckCircle size={14} strokeWidth={1.5} /> : <Clock size={14} strokeWidth={1.5} />}
                                 Parents {decision.notifiedParents ? 'notifies' : 'non notifies'}
                               </span>
                             </div>
 
                             <div className="flex items-center gap-4 text-xs text-gray-500 mt-3">
                               <span className="flex items-center gap-1">
-                                <Calendar size={12} />
+                                <Calendar size={14} strokeWidth={1.5} />
                                 {new Date(decision.sessionDate || decision.createdAt).toLocaleDateString('fr-FR')}
                               </span>
                               {decision.decidedBy && decision.decidedBy.length > 0 && (

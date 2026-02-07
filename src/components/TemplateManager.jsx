@@ -14,11 +14,6 @@ import {
 import { useAuthStore } from '../store/authStore';
 import { getApiUrl } from '../config/api.js';
 import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardFooter,
   PageHeader,
   Button,
   IconButton,
@@ -262,19 +257,20 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
       <div className="flex-1 overflow-auto">
         {isEditing ? (
           /* Template Editor */
-          <Card className="max-w-4xl mx-auto">
-            <CardHeader className="flex items-center justify-between">
-              <CardTitle>
+          <div className="max-w-4xl mx-auto border border-gray-100 rounded-lg">
+            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+              <span className="text-sm font-medium text-gray-900">
                 {editingTemplate ? 'Modifier le template' : 'Nouveau template'}
-              </CardTitle>
-              <IconButton
-                icon={X}
+              </span>
+              <button
                 onClick={handleCancel}
-                variant="ghost"
-              />
-            </CardHeader>
+                className="text-sm text-primary-600 hover:text-primary-700"
+              >
+                <X size={14} strokeWidth={1.5} />
+              </button>
+            </div>
 
-            <CardContent className="space-y-6">
+            <div className="p-5 space-y-6">
               {/* Template Name */}
               <FormField label="Nom du template" required>
                 <Input
@@ -297,7 +293,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                         onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                         className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                       />
-                      <MessageCircle size={16} strokeWidth={1.75} className="text-emerald-600" />
+                      <MessageCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
                       <span className="text-sm text-gray-900">WhatsApp</span>
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer">
@@ -308,7 +304,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                         onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                         className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                       />
-                      <Mail size={16} strokeWidth={1.75} className="text-primary-600" />
+                      <Mail size={14} strokeWidth={1.5} className="text-primary-600" />
                       <span className="text-sm text-gray-900">Email</span>
                     </label>
                   </div>
@@ -338,9 +334,9 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                         const input = document.getElementById('template-subject');
                         input.focus();
                       }}
-                      className="text-xs text-primary-600 hover:text-primary-700 flex items-center gap-1"
+                      className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
                     >
-                      <AtSign size={12} strokeWidth={1.75} />
+                      <AtSign size={14} strokeWidth={1.5} />
                       Cliquez une variable ci-dessous pour l'inserer
                     </button>
                   </div>
@@ -356,9 +352,9 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
               )}
 
               {/* Variables Helper */}
-              <div className="bg-primary-500/5 rounded-2xl p-4">
+              <div className="py-4 border-b border-gray-100">
                 <div className="flex items-center gap-2 mb-3">
-                  <AtSign size={16} strokeWidth={1.75} className="text-primary-600" />
+                  <AtSign size={14} strokeWidth={1.5} className="text-primary-600" />
                   <span className="text-sm font-medium text-gray-900">Variables disponibles ({templateVariables.length})</span>
                   <span className="text-xs text-gray-500 ml-auto">Cliquez pour inserer</span>
                 </div>
@@ -407,9 +403,9 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                   </span>
                   <button
                     onClick={() => setShowPreview(!showPreview)}
-                    className="flex items-center gap-1 text-xs text-primary-600 hover:text-primary-700"
+                    className="flex items-center gap-1 text-sm text-primary-600 hover:text-primary-700"
                   >
-                    <Eye size={12} strokeWidth={1.75} />
+                    <Eye size={14} strokeWidth={1.5} />
                     {showPreview ? 'Masquer' : 'Voir'} l'apercu
                   </button>
                 </div>
@@ -417,10 +413,10 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
 
               {/* Preview */}
               {showPreview && (
-                <div className="bg-gray-50 rounded-2xl p-4">
+                <div className="py-4 border-b border-gray-100">
                   <div className="text-sm font-medium text-gray-900 mb-2">Apercu avec donnees exemple</div>
                   {formData.type === 'email' && formData.subject && (
-                    <div className="mb-3 pb-3 border-b border-gray-200">
+                    <div className="mb-3 pb-3 border-b border-gray-100">
                       <span className="text-xs text-gray-500">Objet:</span>
                       <div className="text-sm font-medium text-gray-900 mt-1">
                         {templateVariables.reduce((text, v) => text.replaceAll(v.id, v.label), formData.subject)}
@@ -432,25 +428,26 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                   </div>
                 </div>
               )}
-            </CardContent>
+            </div>
 
             {/* Actions */}
-            <CardFooter className="pt-4 border-t border-gray-100">
-              <div></div>
-              <div className="flex items-center gap-3">
-                <Button variant="secondary" onClick={handleCancel}>
-                  Annuler
-                </Button>
-                <Button
-                  onClick={handleSave}
-                  disabled={!formData.name || !formData.message || (formData.type === 'email' && !formData.subject)}
-                  icon={Save}
-                >
-                  Enregistrer
-                </Button>
-              </div>
-            </CardFooter>
-          </Card>
+            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-end gap-3">
+              <button
+                onClick={handleCancel}
+                className="text-sm text-primary-600 hover:text-primary-700"
+              >
+                Annuler
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={!formData.name || !formData.message || (formData.type === 'email' && !formData.subject)}
+                className="text-sm text-primary-600 hover:text-primary-700 disabled:text-gray-400 disabled:cursor-not-allowed flex items-center gap-1"
+              >
+                <Save size={14} strokeWidth={1.5} />
+                Enregistrer
+              </button>
+            </div>
+          </div>
         ) : (
           /* Template List */
           <div className="max-w-6xl mx-auto">
@@ -466,15 +463,15 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredTemplates.map((template) => (
-                  <Card key={template.id} hover className="flex flex-col">
+                  <div key={template.id} className="py-4 border-b border-gray-100 flex flex-col">
                     {/* Header */}
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           {template.type === 'email' ? (
-                            <Mail size={16} strokeWidth={1.75} className="text-primary-600" />
+                            <Mail size={14} strokeWidth={1.5} className="text-primary-600" />
                           ) : (
-                            <MessageCircle size={16} strokeWidth={1.75} className="text-emerald-600" />
+                            <MessageCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
                           )}
                           <h3 className="font-semibold text-gray-900">{template.name}</h3>
                         </div>
@@ -515,7 +512,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
 
                     {/* Email Subject */}
                     {template.type === 'email' && template.subject && (
-                      <div className="mb-3 pb-3 border-b border-gray-200">
+                      <div className="mb-3 pb-3 border-b border-gray-100">
                         <span className="text-xs text-gray-500">Objet:</span>
                         <div className="text-sm text-gray-900 mt-1 font-medium">
                           {template.subject}
@@ -524,14 +521,14 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                     )}
 
                     {/* Message Preview */}
-                    <div className="bg-white rounded-xl p-3 flex-1">
+                    <div className="flex-1">
                       <p className="text-sm text-gray-500 whitespace-pre-wrap line-clamp-4">
                         {template.body || template.message || ''}
                       </p>
                     </div>
 
                     {/* Footer */}
-                    <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
+                    <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
                       <span>
                         Variables: {((template.body || template.message || '').match(/\{\{[a-zA-Z0-9_.]+\}\}/g) || []).length}
                       </span>
@@ -539,7 +536,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                         {(template.body || template.message || '').length} caracteres
                       </span>
                     </div>
-                  </Card>
+                  </div>
                 ))}
               </div>
             )}

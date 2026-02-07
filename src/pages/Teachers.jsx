@@ -77,7 +77,7 @@ function TeacherCard({ teacher, onClick }) {
   return (
     <div
       onClick={() => onClick(teacher)}
-      className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-all cursor-pointer"
+      className="py-4 border-b border-gray-100 hover:bg-gray-50/50 transition-all cursor-pointer"
     >
       <div className="flex items-start gap-4 mb-4">
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
@@ -111,10 +111,10 @@ function TeacherCard({ teacher, onClick }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 pt-4">
+      <div className="grid grid-cols-3 gap-3 pt-4 border-t border-gray-100">
         <div className="text-center">
           <div className="flex items-center justify-center gap-1 mb-1">
-            <Star size={14} strokeWidth={1.75} className="text-amber-500" />
+            <Star size={14} strokeWidth={1.5} className="text-amber-500" />
             <p className="text-lg font-bold text-amber-600">{teacher.averageRating.toFixed(1)}</p>
           </div>
           <p className="text-xs text-gray-500">Note</p>
@@ -153,8 +153,8 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="relative">
           <div className="h-32 bg-gradient-to-r from-violet-600 to-purple-600" />
@@ -162,7 +162,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
             onClick={onClose}
             className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-xl text-white transition-colors"
           >
-            <X size={20} strokeWidth={1.75} />
+            <X size={14} strokeWidth={1.5} />
           </button>
           <div className="absolute -bottom-12 left-6 flex items-end gap-4">
             <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-3xl font-bold border-4 border-white">
@@ -172,7 +172,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
         </div>
 
         {/* Title */}
-        <div className="p-6 pt-16">
+        <div className="px-5 py-4 border-b border-gray-100 mt-12">
           <div className="flex items-start justify-between mb-6">
             <div>
               <h2 className="heading-2 text-gray-900">{teacher.firstName} {teacher.lastName}</h2>
@@ -187,26 +187,26 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
 
           {/* Stats */}
           <div className="grid grid-cols-5 gap-4 mb-6">
-            <div className="p-4 bg-amber-500/10 rounded-2xl text-center">
+            <div className="py-4 border-b border-gray-100 text-center">
               <div className="flex items-center justify-center gap-1 mb-1">
-                <Star size={18} strokeWidth={1.75} className="text-amber-500" />
+                <Star size={14} strokeWidth={1.5} className="text-amber-500" />
                 <p className="text-2xl font-bold text-amber-600">{teacher.averageRating.toFixed(2)}</p>
               </div>
               <p className="text-sm text-amber-700">Note moyenne</p>
             </div>
-            <div className="p-4 bg-primary-500/10 rounded-2xl text-center">
+            <div className="py-4 border-b border-gray-100 text-center">
               <p className="text-2xl font-bold text-primary-600">{teacher.totalHoursPlanned}h</p>
               <p className="text-sm text-primary-700">Heures planifiees</p>
             </div>
-            <div className="p-4 bg-emerald-500/10 rounded-2xl text-center">
+            <div className="py-4 border-b border-gray-100 text-center">
               <p className="text-2xl font-bold text-emerald-600">{teacher.totalHoursCompleted}h</p>
               <p className="text-sm text-emerald-700">Heures realisees</p>
             </div>
-            <div className="p-4 bg-violet-500/10 rounded-2xl text-center">
+            <div className="py-4 border-b border-gray-100 text-center">
               <p className="text-2xl font-bold text-violet-600">{teacher.interventions?.length || 0}</p>
               <p className="text-sm text-violet-700">Interventions</p>
             </div>
-            <div className="p-4 bg-gray-50 rounded-2xl text-center">
+            <div className="py-4 border-b border-gray-100 text-center">
               <p className="text-2xl font-bold text-gray-900">{teacher.evaluations?.length || 0}</p>
               <p className="text-sm text-gray-700">Evaluations</p>
             </div>
@@ -214,18 +214,18 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
 
           {/* Tabs */}
           <div className="mb-6">
-            <div className="flex gap-1 overflow-x-auto bg-gray-100 p-1 rounded-xl">
+            <div className="flex gap-1 overflow-x-auto p-1">
               {tabs.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-4 py-2.5 text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap rounded-lg ${
                     activeTab === tab.id
-                      ? 'bg-white text-gray-900'
+                      ? 'bg-gray-50 text-gray-900'
                       : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
-                  <tab.icon size={16} strokeWidth={1.75} />
+                  <tab.icon size={14} strokeWidth={1.5} />
                   {tab.label}
                 </button>
               ))}
@@ -238,19 +238,19 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
           {activeTab === 'info' && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-6">
-                <div className="p-6 bg-gray-50 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <h3 className="heading-3 text-gray-900 mb-4">Informations de contact</h3>
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
-                      <Mail size={18} strokeWidth={1.75} className="text-gray-400" />
+                      <Mail size={14} strokeWidth={1.5} className="text-gray-400" />
                       <span className="text-gray-600">{teacher.email}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Phone size={18} strokeWidth={1.75} className="text-gray-400" />
+                      <Phone size={14} strokeWidth={1.5} className="text-gray-400" />
                       <span className="text-gray-600">{teacher.phone}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Calendar size={18} strokeWidth={1.75} className="text-gray-400" />
+                      <Calendar size={14} strokeWidth={1.5} className="text-gray-400" />
                       <span className="text-gray-600">
                         Embauche le {new Date(teacher.hireDate).toLocaleDateString('fr-FR')}
                       </span>
@@ -258,7 +258,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                   </div>
                 </div>
 
-                <div className="p-6 bg-gray-50 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <h3 className="heading-3 text-gray-900 mb-4">Informations contractuelles</h3>
                   <div className="space-y-3">
                     <div className="flex justify-between">
@@ -278,7 +278,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
               </div>
 
               {teacher.bio && (
-                <div className="p-6 bg-gray-50 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <h3 className="heading-3 text-gray-900 mb-2">Biographie</h3>
                   <p className="text-gray-600 leading-relaxed">{teacher.bio}</p>
                 </div>
@@ -307,7 +307,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                 teacher.interventions.map(intervention => (
                   <div
                     key={intervention.id}
-                    className="p-4 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors"
+                    className="py-4 border-b border-gray-100 hover:bg-gray-50/50 transition-colors"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -323,11 +323,11 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                         </div>
                         <div className="flex items-center gap-4 text-sm text-gray-500">
                           <span className="flex items-center gap-1">
-                            <Calendar size={14} strokeWidth={1.75} />
+                            <Calendar size={14} strokeWidth={1.5} />
                             {new Date(intervention.date).toLocaleDateString('fr-FR')}
                           </span>
                           <span className="flex items-center gap-1">
-                            <Clock size={14} strokeWidth={1.75} />
+                            <Clock size={14} strokeWidth={1.5} />
                             {intervention.hours}h
                           </span>
                         </div>
@@ -337,7 +337,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                 ))
               ) : (
                 <div className="text-center py-12 text-gray-500">
-                  <Calendar size={48} strokeWidth={1.75} className="mx-auto mb-3 text-gray-300" />
+                  <Calendar size={14} strokeWidth={1.5} className="mx-auto mb-3" />
                   <p>Aucune intervention enregistree</p>
                 </div>
               )}
@@ -347,11 +347,11 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
           {activeTab === 'payments' && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4">
-                <div className="p-6 bg-primary-500/10 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <p className="text-sm text-primary-700 mb-1">Heures realisees (total)</p>
                   <p className="text-3xl font-bold text-primary-600">{teacher.totalHoursCompleted}h</p>
                 </div>
-                <div className="p-6 bg-emerald-500/10 rounded-2xl">
+                <div className="py-4 border-b border-gray-100">
                   <p className="text-sm text-emerald-700 mb-1">Montant total estime</p>
                   <p className="text-3xl font-bold text-emerald-600">
                     {formatCurrency(teacher.totalHoursCompleted * teacher.hourlyRate)}
@@ -359,7 +359,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                 </div>
               </div>
 
-              <div className="p-6 bg-gray-50 rounded-2xl">
+              <div className="py-4 border-b border-gray-100">
                 <h3 className="heading-3 text-gray-900 mb-4">Detail des heures</h3>
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm">
@@ -374,7 +374,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                     <span className="text-gray-500">Heures realisees</span>
                     <span className="font-medium text-emerald-600">{teacher.totalHoursCompleted}h</span>
                   </div>
-                  <div className="flex justify-between text-sm pt-3">
+                  <div className="flex justify-between text-sm pt-3 border-t border-gray-100">
                     <span className="text-gray-500">Heures restantes</span>
                     <span className="font-medium text-gray-900">
                       {teacher.totalHoursPlanned - teacher.totalHoursCompleted}h
@@ -393,7 +393,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                   return (
                     <div
                       key={evaluation.id}
-                      className="p-6 bg-gray-50 rounded-2xl"
+                      className="py-4 border-b border-gray-100"
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-3">
@@ -410,14 +410,14 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
-                          <Star size={18} strokeWidth={1.75} className="text-amber-500 fill-amber-500" />
+                          <Star size={14} strokeWidth={1.5} className="text-amber-500 fill-amber-500" />
                           <span className="text-lg font-bold text-amber-600">{evaluation.rating.toFixed(1)}</span>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-4 gap-3 mb-3">
                         {Object.entries(evaluation.criteria).map(([key, value]) => (
-                          <div key={key} className="text-center p-2 bg-white rounded-xl">
+                          <div key={key} className="text-center p-2 border border-gray-100 rounded-lg">
                             <p className="text-xs text-gray-500 capitalize">{key}</p>
                             <p className="text-sm font-semibold text-gray-900">{value}/5</p>
                           </div>
@@ -425,7 +425,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                       </div>
 
                       {evaluation.comment && (
-                        <div className="p-3 bg-white rounded-xl">
+                        <div className="p-3 border border-gray-100 rounded-lg">
                           <p className="text-sm text-gray-600 italic">"{evaluation.comment}"</p>
                         </div>
                       )}
@@ -434,7 +434,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                 })
               ) : (
                 <div className="text-center py-12 text-gray-500">
-                  <Star size={48} strokeWidth={1.75} className="mx-auto mb-3 text-gray-300" />
+                  <Star size={14} strokeWidth={1.5} className="mx-auto mb-3" />
                   <p>Aucune evaluation disponible</p>
                 </div>
               )}
@@ -447,12 +447,10 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                 teacher.documents.map(doc => (
                   <div
                     key={doc.id}
-                    className="p-4 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors flex items-center justify-between"
+                    className="py-4 border-b border-gray-100 hover:bg-gray-50/50 transition-colors flex items-center justify-between"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary-500/10 flex items-center justify-center">
-                        <FileText size={20} strokeWidth={1.75} className="text-primary-600" />
-                      </div>
+                      <FileText size={14} strokeWidth={1.5} className="text-primary-600" />
                       <div>
                         <p className="font-medium text-gray-900">{doc.name}</p>
                         <p className="text-sm text-gray-500">
@@ -461,18 +459,18 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button className="p-2 hover:bg-gray-200 rounded-xl transition-colors">
-                        <Eye size={18} strokeWidth={1.75} className="text-gray-500" />
+                      <button className="text-sm text-primary-600 hover:text-primary-700">
+                        <Eye size={14} strokeWidth={1.5} />
                       </button>
-                      <button className="p-2 hover:bg-gray-200 rounded-xl transition-colors">
-                        <Download size={18} strokeWidth={1.75} className="text-gray-500" />
+                      <button className="text-sm text-primary-600 hover:text-primary-700">
+                        <Download size={14} strokeWidth={1.5} />
                       </button>
                     </div>
                   </div>
                 ))
               ) : (
                 <div className="text-center py-12 text-gray-500">
-                  <FileText size={48} strokeWidth={1.75} className="mx-auto mb-3 text-gray-300" />
+                  <FileText size={14} strokeWidth={1.5} className="mx-auto mb-3" />
                   <p>Aucun document disponible</p>
                 </div>
               )}
@@ -481,21 +479,19 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
         </div>
 
         {/* Footer */}
-        <div className="p-6 flex items-center justify-between">
+        <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-between">
           <button
             onClick={onClose}
-            className="btn-secondary"
+            className="text-sm text-gray-500 hover:text-gray-700"
           >
             Fermer
           </button>
-          <div className="flex gap-2">
-            <button
-              onClick={onEdit}
-              className="btn-primary"
-            >
-              Modifier
-            </button>
-          </div>
+          <button
+            onClick={onEdit}
+            className="text-sm text-primary-600 hover:text-primary-700"
+          >
+            Modifier
+          </button>
         </div>
       </div>
     </div>
@@ -546,18 +542,18 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-6 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <h2 className="heading-2 text-gray-900">
             {teacher ? 'Modifier l\'enseignant' : 'Nouvel enseignant'}
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <X size={20} strokeWidth={1.75} />
+            <X size={14} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -701,14 +697,14 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
                   onClick={addSpecialty}
                   className="btn-primary px-4"
                 >
-                  <Plus size={18} strokeWidth={1.75} />
+                  <Plus size={14} strokeWidth={1.5} />
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {(formData.specialties || []).map((spec, index) => (
                   <div
                     key={index}
-                    className="px-3 py-2 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium flex items-center gap-2"
+                    className="px-3 py-2 bg-primary-500/10 text-primary-600 rounded-lg text-sm font-medium flex items-center gap-2"
                   >
                     {spec}
                     <button
@@ -716,7 +712,7 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
                       onClick={() => removeSpecialty(index)}
                       className="hover:text-red-600 transition-colors"
                     >
-                      <X size={14} strokeWidth={1.75} />
+                      <X size={14} strokeWidth={1.5} />
                     </button>
                   </div>
                 ))}
@@ -740,17 +736,17 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
         </form>
 
         {/* Footer */}
-        <div className="p-6 flex items-center justify-end gap-3">
+        <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="btn-secondary"
+            className="text-sm text-gray-500 hover:text-gray-700"
           >
             Annuler
           </button>
           <button
             onClick={handleSubmit}
-            className="btn-primary"
+            className="text-sm text-primary-600 hover:text-primary-700"
           >
             {teacher ? 'Enregistrer' : 'Creer l\'enseignant'}
           </button>
@@ -820,20 +816,18 @@ export default function Teachers() {
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="btn-primary flex items-center gap-2"
+          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
         >
-          <Plus size={18} strokeWidth={1.75} />
+          <Plus size={14} strokeWidth={1.5} />
           Ajouter
         </button>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-5 gap-4">
-        <div className="p-6 bg-gray-50 rounded-2xl">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-primary-500/10 flex items-center justify-center">
-              <Users size={20} strokeWidth={1.75} className="text-primary-600" />
-            </div>
+        <div className="py-4 border-b border-gray-100">
+          <div className="flex items-center gap-3">
+            <Users size={14} strokeWidth={1.5} className="text-primary-600" />
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
               <p className="text-sm text-gray-500">Total</p>
@@ -841,11 +835,9 @@ export default function Teachers() {
           </div>
         </div>
 
-        <div className="p-6 bg-gray-50 rounded-2xl">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-              <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-600" />
-            </div>
+        <div className="py-4 border-b border-gray-100">
+          <div className="flex items-center gap-3">
+            <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.active}</p>
               <p className="text-sm text-gray-500">Actifs</p>
@@ -853,11 +845,9 @@ export default function Teachers() {
           </div>
         </div>
 
-        <div className="p-6 bg-gray-50 rounded-2xl">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
-              <Calendar size={20} strokeWidth={1.75} className="text-blue-600" />
-            </div>
+        <div className="py-4 border-b border-gray-100">
+          <div className="flex items-center gap-3">
+            <Calendar size={14} strokeWidth={1.5} className="text-blue-600" />
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.available}</p>
               <p className="text-sm text-gray-500">Disponibles</p>
@@ -865,11 +855,9 @@ export default function Teachers() {
           </div>
         </div>
 
-        <div className="p-6 bg-gray-50 rounded-2xl">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
-              <Star size={20} strokeWidth={1.75} className="text-amber-600" />
-            </div>
+        <div className="py-4 border-b border-gray-100">
+          <div className="flex items-center gap-3">
+            <Star size={14} strokeWidth={1.5} className="text-amber-600" />
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.avgRating}</p>
               <p className="text-sm text-gray-500">Note moyenne</p>
@@ -877,11 +865,9 @@ export default function Teachers() {
           </div>
         </div>
 
-        <div className="p-6 bg-gray-50 rounded-2xl">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
-              <Clock size={20} strokeWidth={1.75} className="text-violet-600" />
-            </div>
+        <div className="py-4 border-b border-gray-100">
+          <div className="flex items-center gap-3">
+            <Clock size={14} strokeWidth={1.5} className="text-violet-600" />
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.totalHours}h</p>
               <p className="text-sm text-gray-500">Heures totales</p>
@@ -891,67 +877,65 @@ export default function Teachers() {
       </div>
 
       {/* Filters */}
-      <div className="bg-gray-50 rounded-2xl p-4">
-        <div className="flex items-center gap-4 flex-wrap">
-          <div className="flex-1 min-w-[250px] relative">
-            <Search size={18} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Rechercher par nom, email, specialite..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="input w-full pl-10"
-            />
-          </div>
-          <select
-            value={filterContract}
-            onChange={(e) => setFilterContract(e.target.value)}
-            className="input"
+      <div className="flex items-center gap-4 flex-wrap">
+        <div className="flex-1 min-w-[250px] relative">
+          <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Rechercher par nom, email, specialite..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full pl-10"
+          />
+        </div>
+        <select
+          value={filterContract}
+          onChange={(e) => setFilterContract(e.target.value)}
+          className="px-3 py-2 text-sm bg-gray-50 rounded-lg"
+        >
+          <option value="all">Tous les contrats</option>
+          <option value="vacation">Vacation</option>
+          <option value="cdi">CDI</option>
+          <option value="cdd">CDD</option>
+          <option value="freelance">Freelance</option>
+        </select>
+        <select
+          value={filterAvailability}
+          onChange={(e) => setFilterAvailability(e.target.value)}
+          className="px-3 py-2 text-sm bg-gray-50 rounded-lg"
+        >
+          <option value="all">Toutes disponibilites</option>
+          <option value="available">Disponible</option>
+          <option value="busy">Occupe</option>
+          <option value="unavailable">Indisponible</option>
+        </select>
+        <select
+          value={filterSpecialty}
+          onChange={(e) => setFilterSpecialty(e.target.value)}
+          className="px-3 py-2 text-sm bg-gray-50 rounded-lg"
+        >
+          <option value="all">Toutes les specialites</option>
+          {allSpecialties.map(spec => (
+            <option key={spec} value={spec}>{spec}</option>
+          ))}
+        </select>
+        <div className="flex gap-1">
+          <button
+            onClick={() => setViewMode('grid')}
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+              viewMode === 'grid' ? 'bg-gray-100 text-gray-900' : 'text-gray-500'
+            }`}
           >
-            <option value="all">Tous les contrats</option>
-            <option value="vacation">Vacation</option>
-            <option value="cdi">CDI</option>
-            <option value="cdd">CDD</option>
-            <option value="freelance">Freelance</option>
-          </select>
-          <select
-            value={filterAvailability}
-            onChange={(e) => setFilterAvailability(e.target.value)}
-            className="input"
+            Grille
+          </button>
+          <button
+            onClick={() => setViewMode('list')}
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+              viewMode === 'list' ? 'bg-gray-100 text-gray-900' : 'text-gray-500'
+            }`}
           >
-            <option value="all">Toutes disponibilites</option>
-            <option value="available">Disponible</option>
-            <option value="busy">Occupe</option>
-            <option value="unavailable">Indisponible</option>
-          </select>
-          <select
-            value={filterSpecialty}
-            onChange={(e) => setFilterSpecialty(e.target.value)}
-            className="input"
-          >
-            <option value="all">Toutes les specialites</option>
-            {allSpecialties.map(spec => (
-              <option key={spec} value={spec}>{spec}</option>
-            ))}
-          </select>
-          <div className="flex bg-gray-200 rounded-xl p-1">
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                viewMode === 'grid' ? 'bg-white text-gray-900' : 'text-gray-500'
-              }`}
-            >
-              Grille
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                viewMode === 'list' ? 'bg-white text-gray-900' : 'text-gray-500'
-              }`}
-            >
-              Liste
-            </button>
-          </div>
+            Liste
+          </button>
         </div>
       </div>
 
@@ -972,16 +956,16 @@ export default function Teachers() {
           ))}
           {filteredTeachers.length === 0 && (
             <div className="col-span-full p-12 text-center text-gray-500">
-              <Users size={48} strokeWidth={1.75} className="mx-auto mb-3 text-gray-300" />
+              <Users size={14} strokeWidth={1.5} className="mx-auto mb-3 text-gray-300" />
               <p>Aucun enseignant trouve</p>
             </div>
           )}
         </div>
       ) : (
-        <div className="bg-gray-50 rounded-2xl overflow-hidden">
+        <div className="overflow-hidden">
           <table className="w-full">
             <thead>
-              <tr className="bg-gray-100">
+              <tr className="border-b border-gray-100">
                 <th className="px-4 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Enseignant</th>
                 <th className="px-4 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Specialites</th>
                 <th className="px-4 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Contrat</th>
@@ -997,7 +981,7 @@ export default function Teachers() {
                 <tr
                   key={teacher.id}
                   onClick={() => setSelectedTeacher(teacher)}
-                  className="hover:bg-gray-100 cursor-pointer transition-colors bg-white"
+                  className="hover:bg-gray-50/50 cursor-pointer transition-colors border-b border-gray-100"
                 >
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
@@ -1029,7 +1013,7 @@ export default function Teachers() {
                   </td>
                   <td className="px-4 py-4 text-center">
                     <div className="flex items-center justify-center gap-1">
-                      <Star size={14} strokeWidth={1.75} className="text-amber-500 fill-amber-500" />
+                      <Star size={14} strokeWidth={1.5} className="text-amber-500 fill-amber-500" />
                       <span className="font-semibold text-amber-600">{teacher.averageRating.toFixed(1)}</span>
                     </div>
                   </td>
@@ -1051,7 +1035,7 @@ export default function Teachers() {
                         }}
                         className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
                       >
-                        <Eye size={16} strokeWidth={1.75} className="text-gray-500" />
+                        <Eye size={14} strokeWidth={1.5} className="text-gray-500" />
                       </button>
                       <button
                         onClick={(e) => {
@@ -1060,7 +1044,7 @@ export default function Teachers() {
                         }}
                         className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
                       >
-                        <Edit2 size={16} strokeWidth={1.75} className="text-gray-500" />
+                        <Edit2 size={14} strokeWidth={1.5} className="text-gray-500" />
                       </button>
                     </div>
                   </td>
@@ -1069,8 +1053,8 @@ export default function Teachers() {
             </tbody>
           </table>
           {filteredTeachers.length === 0 && (
-            <div className="p-12 text-center text-gray-500 bg-white">
-              <Users size={48} strokeWidth={1.75} className="mx-auto mb-3 text-gray-300" />
+            <div className="p-12 text-center text-gray-500">
+              <Users size={14} strokeWidth={1.5} className="mx-auto mb-3 text-gray-300" />
               <p>Aucun enseignant trouve</p>
             </div>
           )}

@@ -52,7 +52,7 @@ function AlumniCard({ alumni, onView, onContact }) {
   const country = COUNTRIES.find(c => c.code === alumni.country);
 
   return (
-    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-colors group">
+    <div className="py-4 border-b border-gray-100 group">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-xl bg-primary-500 flex items-center justify-center text-white text-sm font-semibold">
@@ -65,7 +65,7 @@ function AlumniCard({ alumni, onView, onContact }) {
               </h4>
               {alumni.isMentor && (
                 <span className="px-2 py-0.5 bg-amber-500/10 text-amber-600 rounded-lg text-xs font-medium flex items-center gap-1">
-                  <Star size={10} strokeWidth={1.75} fill="currentColor" />
+                  <Star size={14} strokeWidth={1.5} fill="currentColor" />
                   Mentor
                 </span>
               )}
@@ -80,15 +80,15 @@ function AlumniCard({ alumni, onView, onContact }) {
 
       <div className="space-y-2 mb-4">
         <div className="flex items-center gap-2 text-sm">
-          <Briefcase size={14} strokeWidth={1.75} className="text-gray-400" />
+          <Briefcase size={14} strokeWidth={1.5} className="text-gray-400" />
           <span className="text-gray-900 font-medium">{alumni.currentPosition}</span>
         </div>
         <div className="flex items-center gap-2 text-sm text-gray-600">
-          <Building2 size={14} strokeWidth={1.75} className="text-gray-400" />
+          <Building2 size={14} strokeWidth={1.5} className="text-gray-400" />
           <span>{alumni.company}</span>
         </div>
         <div className="flex items-center gap-2 text-sm text-gray-500">
-          <MapPin size={14} strokeWidth={1.75} className="text-gray-400" />
+          <MapPin size={14} strokeWidth={1.5} className="text-gray-400" />
           <span>{alumni.location}, {country?.name}</span>
         </div>
       </div>
@@ -109,13 +109,13 @@ function AlumniCard({ alumni, onView, onContact }) {
       {alumni.achievements.length > 0 && (
         <div className="mb-4 p-3 bg-amber-500/10 rounded-xl">
           <div className="flex items-center gap-1.5 text-xs text-amber-600">
-            <Award size={12} strokeWidth={1.75} />
+            <Award size={14} strokeWidth={1.5} />
             <span className="font-medium">{alumni.achievements[0]}</span>
           </div>
         </div>
       )}
 
-      <div className="flex items-center justify-between pt-4">
+      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
         <div className="flex items-center gap-1">
           {alumni.linkedin && (
             <a
@@ -125,7 +125,7 @@ function AlumniCard({ alumni, onView, onContact }) {
               className="p-2 hover:bg-blue-500/10 rounded-xl transition-colors"
               title="LinkedIn"
             >
-              <Linkedin size={16} strokeWidth={1.75} className="text-blue-600" />
+              <Linkedin size={14} strokeWidth={1.5} className="text-blue-600" />
             </a>
           )}
           <button
@@ -133,15 +133,15 @@ function AlumniCard({ alumni, onView, onContact }) {
             className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
             title="Contacter"
           >
-            <Mail size={16} strokeWidth={1.75} className="text-gray-500" />
+            <Mail size={14} strokeWidth={1.5} className="text-gray-500" />
           </button>
         </div>
         <button
           onClick={() => onView(alumni)}
-          className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1"
+          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
         >
           Voir profil
-          <ExternalLink size={14} strokeWidth={1.75} />
+          <ExternalLink size={14} strokeWidth={1.5} />
         </button>
       </div>
     </div>
@@ -152,18 +152,18 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
   const country = COUNTRIES.find(c => c.code === alumni.country);
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="relative">
-          <div className="h-32 bg-primary-500 rounded-t-2xl"></div>
+          <div className="h-32 bg-primary-500 rounded-t-lg"></div>
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-xl transition-colors"
+            className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors"
           >
-            <X size={18} strokeWidth={1.75} className="text-white" />
+            <X size={14} strokeWidth={1.5} className="text-white" />
           </button>
           <div className="absolute -bottom-12 left-6">
-            <div className="w-24 h-24 rounded-2xl bg-primary-500 flex items-center justify-center text-white text-2xl font-semibold">
+            <div className="w-24 h-24 rounded-lg bg-primary-500 flex items-center justify-center text-white text-2xl font-semibold">
               {alumni.firstName[0]}{alumni.lastName[0]}
             </div>
           </div>
@@ -177,46 +177,46 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
                   {alumni.firstName} {alumni.lastName}
                 </h2>
                 {alumni.isMentor && (
-                  <span className="px-2 py-1 bg-amber-500/10 text-amber-600 rounded-xl text-xs font-medium flex items-center gap-1">
-                    <Star size={12} strokeWidth={1.75} fill="currentColor" />
+                  <span className="px-2 py-1 bg-amber-500/10 text-amber-600 rounded-lg text-xs font-medium flex items-center gap-1">
+                    <Star size={14} strokeWidth={1.5} fill="currentColor" />
                     Mentor disponible
                   </span>
                 )}
               </div>
               <p className="text-gray-500 mt-1">{alumni.promotion}</p>
             </div>
-            <span className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-xl text-sm font-medium">
+            <span className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium">
               {country?.abbr}
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-6">
-            <div className="p-4 bg-gray-50 rounded-2xl">
+            <div className="py-4 border-b border-gray-100">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <Briefcase size={14} strokeWidth={1.75} />
+                <Briefcase size={14} strokeWidth={1.5} />
                 Poste actuel
               </div>
               <p className="font-medium text-gray-900">{alumni.currentPosition}</p>
               <p className="text-sm text-gray-600">{alumni.company}</p>
             </div>
-            <div className="p-4 bg-gray-50 rounded-2xl">
+            <div className="py-4 border-b border-gray-100">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <MapPin size={14} strokeWidth={1.75} />
+                <MapPin size={14} strokeWidth={1.5} />
                 Localisation
               </div>
               <p className="font-medium text-gray-900">{alumni.location}</p>
               <p className="text-sm text-gray-600">{country?.name}</p>
             </div>
-            <div className="p-4 bg-gray-50 rounded-2xl">
+            <div className="py-4 border-b border-gray-100">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <Building2 size={14} strokeWidth={1.75} />
+                <Building2 size={14} strokeWidth={1.5} />
                 Secteur
               </div>
               <p className="font-medium text-gray-900">{alumni.sector}</p>
             </div>
-            <div className="p-4 bg-gray-50 rounded-2xl">
+            <div className="py-4 border-b border-gray-100">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <GraduationCap size={14} strokeWidth={1.75} />
+                <GraduationCap size={14} strokeWidth={1.5} />
                 Diplome(e) en
               </div>
               <p className="font-medium text-gray-900">{alumni.graduationYear}</p>
@@ -234,7 +234,7 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
             <h4 className="heading-3 text-gray-900 mb-2">Competences</h4>
             <div className="flex flex-wrap gap-2">
               {alumni.skills.map((skill, i) => (
-                <span key={i} className="px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium">
+                <span key={i} className="px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-lg text-sm font-medium">
                   {skill}
                 </span>
               ))}
@@ -246,8 +246,8 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
               <h4 className="heading-3 text-gray-900 mb-2">Distinctions</h4>
               <div className="space-y-2">
                 {alumni.achievements.map((achievement, i) => (
-                  <div key={i} className="flex items-center gap-2 p-3 bg-amber-500/10 rounded-xl">
-                    <Award size={16} strokeWidth={1.75} className="text-amber-600" />
+                  <div key={i} className="flex items-center gap-2 p-3 bg-amber-500/10 rounded-lg">
+                    <Award size={14} strokeWidth={1.5} className="text-amber-600" />
                     <span className="text-sm font-medium text-amber-700">{achievement}</span>
                   </div>
                 ))}
@@ -255,22 +255,22 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
             </div>
           )}
 
-          <div className="p-4 bg-gray-50 rounded-2xl mb-6">
+          <div className="py-4 border-b border-gray-100 mb-6">
             <h4 className="heading-3 text-gray-900 mb-3">Contact</h4>
             <div className="space-y-2">
               <a href={`mailto:${alumni.email}`} className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors">
-                <Mail size={16} strokeWidth={1.75} />
+                <Mail size={14} strokeWidth={1.5} />
                 <span>{alumni.email}</span>
               </a>
               {alumni.phone && (
                 <a href={`tel:${alumni.phone}`} className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors">
-                  <Phone size={16} strokeWidth={1.75} />
+                  <Phone size={14} strokeWidth={1.5} />
                   <span>{alumni.phone}</span>
                 </a>
               )}
               {alumni.linkedin && (
                 <a href={`https://${alumni.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors">
-                  <Linkedin size={16} strokeWidth={1.75} />
+                  <Linkedin size={14} strokeWidth={1.5} />
                   <span>{alumni.linkedin}</span>
                 </a>
               )}
@@ -282,18 +282,18 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
               onClick={() => onContact(alumni)}
               className="btn-primary flex-1 flex items-center justify-center gap-2"
             >
-              <Send size={18} strokeWidth={1.75} />
+              <Send size={14} strokeWidth={1.5} />
               Contacter
             </button>
             {alumni.isMentor && (
               <button className="btn-secondary flex items-center justify-center gap-2 px-4">
-                <UserPlus size={18} strokeWidth={1.75} />
+                <UserPlus size={14} strokeWidth={1.5} />
                 Demander mentorat
               </button>
             )}
             <button
               onClick={onClose}
-              className="btn-secondary px-4"
+              className="text-sm text-primary-600 hover:text-primary-700 px-4"
             >
               Fermer
             </button>
@@ -349,13 +349,13 @@ function AddAlumniModal({ onClose, onAdd }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-lg">
           <div className="flex items-center justify-between">
             <h2 className="heading-2 text-gray-900">Ajouter un alumni</h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-              <X size={18} strokeWidth={1.75} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+              <X size={14} strokeWidth={1.5} className="text-gray-500" />
             </button>
           </div>
         </div>
@@ -512,17 +512,17 @@ function AddAlumniModal({ onClose, onAdd }) {
               <button
                 type="button"
                 onClick={addSkill}
-                className="p-3 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors"
+                className="p-3 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
               >
-                <Plus size={18} strokeWidth={1.75} />
+                <Plus size={14} strokeWidth={1.5} />
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
               {formData.skills.map((skill, i) => (
-                <span key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium">
+                <span key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-lg text-sm font-medium">
                   {skill}
                   <button type="button" onClick={() => removeSkill(i)} className="hover:text-primary-800">
-                    <X size={14} strokeWidth={1.75} />
+                    <X size={14} strokeWidth={1.5} />
                   </button>
                 </span>
               ))}
@@ -550,7 +550,7 @@ function AddAlumniModal({ onClose, onAdd }) {
             <button
               type="button"
               onClick={onClose}
-              className="btn-secondary px-6"
+              className="text-sm text-primary-600 hover:text-primary-700 px-6"
             >
               Annuler
             </button>
@@ -623,11 +623,11 @@ export default function Alumni() {
       </div>
 
       {/* Toolbar */}
-      <div className="bg-gray-50 rounded-2xl p-6">
+      <div className="py-4 border-b border-gray-100">
         <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
           <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
             <div className="relative flex-1 lg:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
               <input
                 type="text"
                 placeholder="Rechercher un alumni..."
@@ -658,21 +658,21 @@ export default function Alumni() {
             </select>
             <button
               onClick={() => setFilterMentor(!filterMentor)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-colors font-medium ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-lg transition-colors font-medium ${
                 filterMentor
                   ? 'bg-amber-500/10 text-amber-600'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              <Star size={16} strokeWidth={1.75} fill={filterMentor ? 'currentColor' : 'none'} />
+              <Star size={14} strokeWidth={1.5} fill={filterMentor ? 'currentColor' : 'none'} />
               Mentors
             </button>
           </div>
           <button
             onClick={() => setShowAddModal(true)}
-            className="btn-primary flex items-center gap-2 w-full lg:w-auto justify-center"
+            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 w-full lg:w-auto justify-center"
           >
-            <Plus size={18} strokeWidth={1.75} />
+            <Plus size={14} strokeWidth={1.5} />
             Ajouter un alumni
           </button>
         </div>
@@ -691,15 +691,15 @@ export default function Alumni() {
       </div>
 
       {filteredAlumni.length === 0 && (
-        <div className="bg-gray-50 rounded-2xl p-12 text-center">
-          <Users className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
+        <div className="py-4 border-b border-gray-100 text-center">
+          <Users className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.5} />
           <h3 className="heading-3 text-gray-900 mb-2">Aucun alumni trouve</h3>
           <p className="text-gray-500 mb-4">Ajoutez des alumni pour developper votre reseau.</p>
           <button
             onClick={() => setShowAddModal(true)}
-            className="btn-primary inline-flex items-center gap-2"
+            className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-2"
           >
-            <Plus size={18} strokeWidth={1.75} />
+            <Plus size={14} strokeWidth={1.5} />
             Ajouter un alumni
           </button>
         </div>

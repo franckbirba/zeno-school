@@ -189,61 +189,61 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col shadow-xl">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col shadow-sm">
         {/* Header */}
-        <div className="p-6 bg-gray-50">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-start justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-xl font-bold">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary-500 flex items-center justify-center text-white text-sm font-medium">
                 {candidate.firstName?.[0]}{candidate.lastName?.[0]}
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">
+                <h2 className="text-base font-medium text-gray-900">
                   {candidate.firstName} {candidate.lastName}
                 </h2>
-                <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-medium bg-${stage.color?.replace('bg-', '')}/10 ${stage.textColor} mt-2`}>
-                  <div className={`w-2 h-2 rounded-full ${stage.color}`}></div>
+                <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium bg-${stage.color?.replace('bg-', '')}/10 ${stage.textColor} mt-1`}>
+                  <div className={`w-1.5 h-1.5 rounded-full ${stage.color}`}></div>
                   {stage.label}
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <button
                 onClick={() => setIsEditing(!isEditing)}
-                className="p-2.5 hover:bg-gray-100 rounded-xl transition-colors"
+                className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
               >
-                <Edit size={18} strokeWidth={1.75} className="text-gray-500" />
+                <Edit size={14} strokeWidth={1.5} className="text-gray-500" />
               </button>
               <button
                 onClick={() => { onDelete(candidate.id); onClose(); }}
-                className="p-2.5 hover:bg-red-500/10 rounded-xl transition-colors"
+                className="p-2 hover:bg-red-50 rounded-lg transition-colors"
               >
-                <Trash2 size={18} strokeWidth={1.75} className="text-red-500" />
+                <Trash2 size={14} strokeWidth={1.5} className="text-red-500" />
               </button>
-              <button onClick={onClose} className="p-2.5 hover:bg-gray-100 rounded-xl transition-colors">
-                <X size={18} strokeWidth={1.75} className="text-gray-500" />
+              <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                <X size={14} strokeWidth={1.5} className="text-gray-500" />
               </button>
             </div>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="bg-gray-50 px-6 pb-4">
-          <div className="flex gap-1 bg-gray-100 p-1 rounded-xl">
+        <div className="px-5 py-3 border-b border-gray-100">
+          <div className="flex gap-1">
             {tabs.map(tab => {
               const Icon = tab.icon;
               return (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg transition-all text-sm font-medium ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded transition-all text-sm ${
                     activeTab === tab.id
-                      ? 'bg-white text-gray-900 shadow-sm'
-                      : 'text-gray-600 hover:text-gray-900'
+                      ? 'text-primary-600 bg-primary-50'
+                      : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
-                  <Icon size={16} strokeWidth={1.75} />
+                  <Icon size={14} strokeWidth={1.5} />
                   {tab.label}
                 </button>
               );
@@ -252,7 +252,7 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-5">
           {activeTab === 'info' && (
             <InfoTab
               candidate={editedCandidate}
@@ -296,7 +296,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
               type="text"
               value={candidate.firstName}
               onChange={(e) => onChange({ ...candidate, firstName: e.target.value })}
-              className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
             />
           </div>
           <div>
@@ -305,7 +305,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
               type="text"
               value={candidate.lastName}
               onChange={(e) => onChange({ ...candidate, lastName: e.target.value })}
-              className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
             />
           </div>
         </div>
@@ -315,7 +315,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
             type="email"
             value={candidate.email}
             onChange={(e) => onChange({ ...candidate, email: e.target.value })}
-            className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
           />
         </div>
         <div>
@@ -324,7 +324,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
             type="tel"
             value={candidate.phone}
             onChange={(e) => onChange({ ...candidate, phone: e.target.value })}
-            className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
           />
         </div>
         <div className="grid grid-cols-2 gap-4">
@@ -333,7 +333,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
             <select
               value={candidate.program}
               onChange={(e) => onChange({ ...candidate, program: e.target.value })}
-              className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
             >
               {programs.map(p => (
                 <option key={p.id} value={p.id}>{p.label}</option>
@@ -345,7 +345,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
             <select
               value={candidate.source}
               onChange={(e) => onChange({ ...candidate, source: e.target.value })}
-              className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
             >
               {SOURCES.map(s => (
                 <option key={s.id} value={s.id}>{s.label}</option>
@@ -367,7 +367,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
               }
               onChange(updatedCandidate);
             }}
-            className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
           >
             {allStatuses.map(s => (
               <option key={s.id} value={s.id}>{s.label}</option>
@@ -384,7 +384,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
             }
             onChange={(e) => onChange({ ...candidate, notes: e.target.value })}
             rows={3}
-            className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
           />
         </div>
         <div className="flex gap-3 pt-2">
@@ -406,48 +406,48 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-6">
-        <div className="bg-gray-50 rounded-2xl p-6 space-y-4">
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div className="py-4 border-b border-gray-100 space-y-3">
           <div>
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Contact</label>
-            <div className="mt-2 space-y-2">
-              <a href={`mailto:${candidate.email}`} className="flex items-center gap-2 text-gray-700 hover:text-primary-600 transition-colors">
-                <Mail size={16} strokeWidth={1.75} />
+            <label className="text-xs text-gray-500">Contact</label>
+            <div className="mt-1.5 space-y-1.5">
+              <a href={`mailto:${candidate.email}`} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary-600 transition-colors">
+                <Mail size={14} strokeWidth={1.5} />
                 <span>{candidate.email}</span>
               </a>
-              <a href={`tel:${candidate.phone}`} className="flex items-center gap-2 text-gray-700 hover:text-primary-600 transition-colors">
-                <Phone size={16} strokeWidth={1.75} />
+              <a href={`tel:${candidate.phone}`} className="flex items-center gap-2 text-sm text-gray-700 hover:text-primary-600 transition-colors">
+                <Phone size={14} strokeWidth={1.5} />
                 <span>{candidate.phone}</span>
               </a>
               {candidate.phone && onSendWhatsApp && (
                 <button
                   onClick={() => onSendWhatsApp(candidate)}
-                  className="flex items-center gap-2 text-gray-700 hover:text-emerald-600 transition-colors"
+                  className="flex items-center gap-2 text-sm text-gray-700 hover:text-emerald-600 transition-colors"
                 >
-                  <MessageCircle size={16} strokeWidth={1.75} />
+                  <MessageCircle size={14} strokeWidth={1.5} />
                   <span>WhatsApp</span>
                 </button>
               )}
             </div>
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Programme souhaite</label>
-            <p className="mt-1 font-medium text-gray-900">
+            <label className="text-xs text-gray-500">Programme souhaite</label>
+            <p className="mt-0.5 text-sm text-gray-900">
               {programs.find(p => p.id === candidate.program)?.label || candidate.program || 'Non specifie'}
             </p>
           </div>
         </div>
-        <div className="bg-gray-50 rounded-2xl p-6 space-y-4">
+        <div className="py-4 border-b border-gray-100 space-y-3">
           <div>
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Source</label>
-            <p className="mt-1 font-medium text-gray-900">
+            <label className="text-xs text-gray-500">Source</label>
+            <p className="mt-0.5 text-sm text-gray-900">
               {SOURCES.find(s => s.id === candidate.source)?.label}
             </p>
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Date de candidature</label>
-            <p className="mt-1 font-medium text-gray-900">
+            <label className="text-xs text-gray-500">Date de candidature</label>
+            <p className="mt-0.5 text-sm text-gray-900">
               {new Date(candidate.appliedAt || candidate.createdAt).toLocaleDateString('fr-FR', {
                 day: 'numeric',
                 month: 'long',
@@ -457,8 +457,8 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
           </div>
           {candidate.testScore && (
             <div>
-              <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Score du test</label>
-              <p className="mt-1 font-semibold text-primary-600 text-lg">{candidate.testScore}%</p>
+              <label className="text-xs text-gray-500">Score du test</label>
+              <p className="mt-0.5 text-sm font-medium text-primary-600">{candidate.testScore}%</p>
             </div>
           )}
         </div>
@@ -466,19 +466,19 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
 
       {candidate.notes && (
         <div>
-          <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Notes</label>
-          <div className="mt-2 space-y-2">
+          <label className="text-xs text-gray-500">Notes</label>
+          <div className="mt-1.5 space-y-2">
             {Array.isArray(candidate.notes) ? (
               candidate.notes.map((note, idx) => (
-                <div key={note._id || idx} className="bg-gray-50 p-4 rounded-2xl">
-                  <p className="text-gray-700">{note.content}</p>
-                  <p className="text-xs text-gray-500 mt-2">
+                <div key={note._id || idx} className="py-3 border-b border-gray-100">
+                  <p className="text-sm text-gray-700">{note.content}</p>
+                  <p className="text-xs text-gray-400 mt-1">
                     {note.author} - {new Date(note.createdAt).toLocaleDateString()}
                   </p>
                 </div>
               ))
             ) : (
-              <p className="text-gray-700 bg-gray-50 p-4 rounded-2xl">{candidate.notes}</p>
+              <p className="text-sm text-gray-700 py-3 border-b border-gray-100">{candidate.notes}</p>
             )}
           </div>
         </div>
@@ -552,14 +552,14 @@ function TestsTab({ candidate, onInviteToInterview }) {
           <p>Chargement des résultats...</p>
         </div>
       ) : testResults.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">
-          <Code size={48} strokeWidth={1.5} className="mx-auto mb-3 text-gray-300" />
-          <p className="font-medium">Aucun test passe</p>
+        <div className="text-center py-8 text-gray-500">
+          <Code size={24} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
+          <p className="text-sm">Aucun test passe</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {testResults.map((result) => (
-            <div key={result._id} className="bg-gray-50 rounded-2xl p-5 hover:bg-gray-100 transition-colors">
+            <div key={result._id} className="py-4 border-b border-gray-100 hover:bg-gray-50 transition-colors">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-3">
@@ -645,9 +645,9 @@ function TestsTab({ candidate, onInviteToInterview }) {
 
                 <button
                   onClick={() => handleViewDetails(result)}
-                  className="ml-4 px-4 py-2.5 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors text-sm font-medium flex items-center gap-2"
+                  className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
                 >
-                  <Eye size={16} strokeWidth={1.75} />
+                  <Eye size={14} strokeWidth={1.5} />
                   Voir details
                 </button>
               </div>
@@ -658,23 +658,23 @@ function TestsTab({ candidate, onInviteToInterview }) {
 
       {/* Modal details du test */}
       {selectedResult && detailedResult && (
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-xl">
-            <div className="sticky top-0 bg-gray-50 rounded-t-2xl p-6 flex items-center justify-between">
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+          <div className="bg-white border border-gray-100 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-sm">
+            <div className="sticky top-0 bg-white px-5 py-4 border-b border-gray-100 flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-semibold text-gray-900">{detailedResult.quiz?.name}</h3>
-                <p className="text-sm text-gray-500 mt-1">
+                <h3 className="text-base font-medium text-gray-900">{detailedResult.quiz?.name}</h3>
+                <p className="text-xs text-gray-500 mt-0.5">
                   {candidate.firstName} {candidate.lastName} - {new Date(detailedResult.completedAt).toLocaleDateString('fr-FR')}
                 </p>
               </div>
-              <button onClick={() => { setSelectedResult(null); setDetailedResult(null); }} className="p-2.5 hover:bg-gray-200 rounded-xl transition-colors">
-                <X size={20} strokeWidth={1.75} />
+              <button onClick={() => { setSelectedResult(null); setDetailedResult(null); }} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                <X size={14} strokeWidth={1.5} />
               </button>
             </div>
 
-            <div className="p-6 space-y-6">
+            <div className="p-5 space-y-5">
               {/* Resume global */}
-              <div className="bg-gray-50 rounded-2xl p-6">
+              <div className="py-4 border-b border-gray-100">
                 <div className="grid grid-cols-4 gap-6">
                   <div className="text-center">
                     <p className="text-sm text-gray-600 mb-2">Score final</p>
@@ -804,24 +804,24 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
   const availableDates = getAvailableDates();
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-2xl shadow-xl">
-        <div className="p-6 bg-gray-50 rounded-t-2xl">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl shadow-sm">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Planifier un entretien</h3>
-            <button onClick={onClose} className="p-2.5 hover:bg-gray-200 rounded-xl transition-colors">
-              <X size={18} strokeWidth={1.75} />
+            <h3 className="text-base font-medium text-gray-900">Planifier un entretien</h3>
+            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-xs text-gray-500 mt-0.5">
             {candidate.firstName} {candidate.lastName}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">Type d'entretien</label>
-            <div className="grid grid-cols-3 gap-3">
+            <label className="block text-xs text-gray-500 mb-2">Type d'entretien</label>
+            <div className="grid grid-cols-3 gap-2">
               {[
                 { id: 'phone', label: 'Telephone', icon: Phone },
                 { id: 'video', label: 'Visioconference', icon: Video },
@@ -833,14 +833,14 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
                   key={type.id}
                   type="button"
                   onClick={() => setInterviewType(type.id)}
-                  className={`p-4 rounded-2xl transition-all ${
+                  className={`p-3 rounded-lg transition-all border ${
                     interviewType === type.id
-                      ? 'bg-primary-500/10 ring-2 ring-primary-500'
-                      : 'bg-gray-50 hover:bg-gray-100'
+                      ? 'border-primary-500 bg-primary-50'
+                      : 'border-gray-100 hover:border-gray-200'
                   }`}
                 >
-                  <Icon size={24} strokeWidth={1.75} className={interviewType === type.id ? 'text-primary-600 mx-auto mb-2' : 'text-gray-500 mx-auto mb-2'} />
-                  <div className={`text-sm font-medium ${interviewType === type.id ? 'text-primary-600' : 'text-gray-700'}`}>{type.label}</div>
+                  <Icon size={14} strokeWidth={1.5} className={interviewType === type.id ? 'text-primary-600 mx-auto mb-1.5' : 'text-gray-500 mx-auto mb-1.5'} />
+                  <div className={`text-xs ${interviewType === type.id ? 'text-primary-600' : 'text-gray-600'}`}>{type.label}</div>
                 </button>
               )})}
             </div>
@@ -848,12 +848,12 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Date</label>
+              <label className="block text-xs text-gray-500 mb-1">Date</label>
               <select
                 required
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               >
                 <option value="">Selectionner une date</option>
                 {availableDates.map(date => (
@@ -865,12 +865,12 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Heure</label>
+              <label className="block text-xs text-gray-500 mb-1">Heure</label>
               <select
                 required
                 value={selectedTime}
                 onChange={(e) => setSelectedTime(e.target.value)}
-                className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               >
                 <option value="">Selectionner un creneau</option>
                 {timeSlots.map(time => (
@@ -881,41 +881,41 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Interviewer</label>
+            <label className="block text-xs text-gray-500 mb-1">Interviewer</label>
             <input
               type="text"
               required
               value={interviewer}
               onChange={(e) => setInterviewer(e.target.value)}
-              className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               placeholder="Nom de l'interviewer"
             />
           </div>
 
           {interviewType === 'in_person' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Lieu</label>
+              <label className="block text-xs text-gray-500 mb-1">Lieu</label>
               <input
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
                 placeholder="Salle, bureau, adresse..."
               />
             </div>
           )}
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-3">
             <button
               type="submit"
-              className="flex-1 bg-primary-500 text-white py-2.5 rounded-xl hover:bg-primary-600 transition-colors font-medium"
+              className="flex-1 bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition-colors text-sm font-medium"
             >
               Planifier l'entretien
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors font-medium text-gray-700"
+              className="text-sm text-gray-600 hover:text-gray-700 px-4"
             >
               Annuler
             </button>
@@ -1411,35 +1411,35 @@ function ContractsTab({ candidate, onSend }) {
     <div className="space-y-6">
       <button
         onClick={handleSend}
-        className="flex items-center gap-2 px-5 py-2.5 bg-teal-500 text-white rounded-xl hover:bg-teal-600 transition-colors font-medium"
+        className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
       >
-        <FileSignature size={18} strokeWidth={1.75} />
+        <FileSignature size={14} strokeWidth={1.5} />
         Envoyer un contrat
       </button>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {candidateContracts.map(contract => {
           const template = contractTemplates.find(t => t.id === contract.templateId);
 
           return (
-            <div key={contract.id} className="bg-gray-50 rounded-2xl p-5">
-              <div className="flex items-center justify-between mb-3">
-                <span className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
-                  contract.status === 'signed' || contract.status === 'completed' ? 'bg-emerald-500/10 text-emerald-600' :
-                  contract.status === 'viewed' ? 'bg-amber-500/10 text-amber-600' :
-                  'bg-gray-200 text-gray-600'
+            <div key={contract.id} className="py-4 border-b border-gray-100">
+              <div className="flex items-center justify-between mb-2">
+                <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                  contract.status === 'signed' || contract.status === 'completed' ? 'bg-emerald-50 text-emerald-600' :
+                  contract.status === 'viewed' ? 'bg-amber-50 text-amber-600' :
+                  'bg-gray-100 text-gray-600'
                 }`}>
                   {contract.status}
                 </span>
               </div>
-              <p className="font-medium text-gray-900">{template?.name || 'Template inconnu'}</p>
-              <p className="text-sm text-gray-600 mt-1">Envoye le {new Date(contract.sentAt).toLocaleDateString('fr-FR')}</p>
+              <p className="text-sm font-medium text-gray-900">{template?.name || 'Template inconnu'}</p>
+              <p className="text-xs text-gray-500 mt-0.5">Envoye le {new Date(contract.sentAt).toLocaleDateString('fr-FR')}</p>
               {contract.signedAt && (
-                <p className="text-sm text-emerald-600 mt-1">Signe le {new Date(contract.signedAt).toLocaleDateString('fr-FR')}</p>
+                <p className="text-xs text-emerald-600 mt-0.5">Signe le {new Date(contract.signedAt).toLocaleDateString('fr-FR')}</p>
               )}
               {contract.viewUrl && (
-                <a href={contract.viewUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-primary-600 hover:text-primary-700 mt-3 inline-flex items-center gap-1">
-                  <Eye size={14} strokeWidth={1.75} />
+                <a href={contract.viewUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary-600 hover:text-primary-700 mt-2 inline-flex items-center gap-1">
+                  <Eye size={12} strokeWidth={1.5} />
                   Voir le contrat
                 </a>
               )}
@@ -1448,9 +1448,9 @@ function ContractsTab({ candidate, onSend }) {
         })}
 
         {candidateContracts.length === 0 && (
-          <div className="text-center py-12 text-gray-500">
-            <FileSignature size={48} strokeWidth={1.5} className="mx-auto mb-3 text-gray-300" />
-            <p className="font-medium">Aucun contrat envoye</p>
+          <div className="text-center py-8 text-gray-500">
+            <FileSignature size={24} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
+            <p className="text-sm">Aucun contrat envoye</p>
           </div>
         )}
       </div>
@@ -1486,24 +1486,24 @@ function InteractionsTab({ candidate }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 mb-4">
-        <History size={20} strokeWidth={1.75} className="text-gray-500" />
-        <h3 className="font-semibold text-gray-900">Historique des interactions</h3>
-        <span className="px-2 py-0.5 bg-gray-100 rounded-lg text-sm text-gray-600">{interactions.length}</span>
+      <div className="flex items-center gap-2 mb-3">
+        <History size={14} strokeWidth={1.5} className="text-gray-500" />
+        <h3 className="text-sm font-medium text-gray-900">Historique des interactions</h3>
+        <span className="px-1.5 py-0.5 bg-gray-100 rounded text-xs text-gray-600">{interactions.length}</span>
       </div>
 
       {interactions.length === 0 && (
-        <div className="text-center py-12 text-gray-500">
-          <History size={48} strokeWidth={1.5} className="mx-auto mb-3 text-gray-300" />
-          <p className="font-medium">Aucune interaction enregistree</p>
+        <div className="text-center py-8 text-gray-500">
+          <History size={24} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
+          <p className="text-sm">Aucune interaction enregistree</p>
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {interactions.map((interaction) => (
           <div
             key={interaction.id}
-            className={`rounded-2xl p-4 ${getInteractionColor(interaction.type)}`}
+            className={`rounded-lg p-3 ${getInteractionColor(interaction.type)}`}
           >
             <div className="flex items-start gap-3">
               <div className="mt-1">
@@ -1566,18 +1566,18 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl">
-        <div className="p-6 bg-gray-50 rounded-t-2xl">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-lg shadow-sm">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-gray-900">Nouveau candidat</h2>
-            <button onClick={onClose} className="p-2.5 hover:bg-gray-200 rounded-xl transition-colors">
-              <X size={18} strokeWidth={1.75} className="text-gray-500" />
+            <h2 className="text-base font-medium text-gray-900">Nouveau candidat</h2>
+            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+              <X size={14} strokeWidth={1.5} className="text-gray-500" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">Prenom *</label>
@@ -1586,7 +1586,7 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
                 required
                 value={formData.firstName}
                 onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               />
             </div>
             <div>
@@ -1596,7 +1596,7 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
                 required
                 value={formData.lastName}
                 onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-                className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               />
             </div>
           </div>
@@ -1608,7 +1608,7 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
               required
               value={formData.email}
               onChange={(e) => setFormData({...formData, email: e.target.value})}
-              className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
             />
           </div>
 
@@ -1618,7 +1618,7 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
               type="tel"
               value={formData.phone}
               onChange={(e) => setFormData({...formData, phone: e.target.value})}
-              className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               placeholder="+225 XX XX XX XX XX"
             />
           </div>
@@ -1630,7 +1630,7 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
                 required
                 value={formData.program}
                 onChange={(e) => setFormData({...formData, program: e.target.value})}
-                className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               >
                 {programs.map(p => (
                   <option key={p.id} value={p.id}>{p.label}</option>
@@ -1642,7 +1642,7 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
               <select
                 value={formData.source}
                 onChange={(e) => setFormData({...formData, source: e.target.value})}
-                className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               >
                 {SOURCES.map(s => (
                   <option key={s.id} value={s.id}>{s.label}</option>
@@ -1657,22 +1657,22 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
               value={formData.notes}
               onChange={(e) => setFormData({...formData, notes: e.target.value})}
               rows={3}
-              className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white transition-colors"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
               placeholder="Informations supplementaires..."
             />
           </div>
 
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-3 pt-3">
             <button
               type="submit"
-              className="flex-1 bg-primary-500 text-white py-2.5 rounded-xl hover:bg-primary-600 transition-colors font-medium"
+              className="flex-1 bg-primary-600 text-white py-2 rounded-lg hover:bg-primary-700 transition-colors text-sm font-medium"
             >
               Ajouter le candidat
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors font-medium text-gray-700"
+              className="text-sm text-gray-600 hover:text-gray-700 px-4"
             >
               Annuler
             </button>
@@ -1935,37 +1935,37 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-xl">
-        <div className="p-6 bg-emerald-500">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-sm">
+        <div className="px-5 py-4 border-b border-gray-100 bg-emerald-50">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <MessageCircle className="text-white" size={24} strokeWidth={1.75} />
+              <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
+                <MessageCircle className="text-emerald-600" size={18} strokeWidth={1.5} />
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-white">Envoyer un message WhatsApp</h2>
-                <p className="text-sm text-emerald-100 mt-0.5">
+                <h2 className="text-base font-medium text-gray-900">Envoyer un message WhatsApp</h2>
+                <p className="text-xs text-gray-500 mt-0.5">
                   {candidate.firstName} {candidate.lastName} - {candidate.phone || 'Numero manquant'}
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-2.5 hover:bg-white/20 rounded-xl transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <X size={20} strokeWidth={1.75} className="text-white" />
+              <X size={14} strokeWidth={1.5} className="text-gray-500" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {!candidate.phone && (
-            <div className="bg-red-500/10 rounded-2xl p-4 flex items-start gap-3">
-              <AlertCircle className="text-red-600 flex-shrink-0" size={20} strokeWidth={1.75} />
+            <div className="bg-red-50 border border-red-100 rounded-lg p-4 flex items-start gap-3">
+              <AlertCircle className="text-red-600 flex-shrink-0" size={14} strokeWidth={1.5} />
               <div>
-                <p className="font-medium text-red-900">Numero de telephone manquant</p>
-                <p className="text-sm text-red-700 mt-1">
+                <p className="text-sm font-medium text-red-900">Numero de telephone manquant</p>
+                <p className="text-xs text-red-700 mt-0.5">
                   Veuillez ajouter un numero de telephone au candidat avant d'envoyer un message WhatsApp.
                 </p>
               </div>
@@ -1973,13 +1973,13 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-xs text-gray-500 mb-1.5">
               Template de message
             </label>
             <select
               value={selectedTemplate?.id || ''}
               onChange={(e) => handleTemplateChange(e.target.value)}
-              className="w-full px-4 py-2.5 bg-gray-100 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-colors"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors"
               disabled={whatsappTemplates.length === 0}
             >
               {whatsappTemplates.length === 0 ? (
@@ -1995,41 +1995,41 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-xs text-gray-500 mb-1.5">
               Message
             </label>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              rows={12}
-              className="w-full px-4 py-3 bg-gray-100 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-colors font-mono text-sm"
+              rows={10}
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors font-mono"
               placeholder="Ecrivez votre message..."
             />
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-gray-400 mt-1">
               {message.length} caracteres
             </p>
           </div>
 
-          <div className="bg-primary-500/10 rounded-2xl p-4">
-            <p className="text-sm text-primary-700">
-              <strong>Astuce :</strong> Le message sera ouvert dans WhatsApp Web. Vous pourrez encore le modifier avant de l'envoyer.
+          <div className="bg-gray-50 border border-gray-100 rounded-lg p-3">
+            <p className="text-xs text-gray-600">
+              <span className="font-medium">Astuce :</span> Le message sera ouvert dans WhatsApp Web. Vous pourrez encore le modifier avant de l'envoyer.
             </p>
           </div>
         </div>
 
-        <div className="p-6 bg-gray-50 flex gap-3">
+        <div className="px-5 py-4 border-t border-gray-100 flex gap-3 justify-end">
           <button
             onClick={onClose}
-            className="flex-1 px-6 py-2.5 bg-gray-200 rounded-xl hover:bg-gray-300 transition-colors font-medium text-gray-700"
+            className="text-sm text-gray-600 hover:text-gray-700 px-4"
           >
             Annuler
           </button>
           <button
             onClick={handleSendWhatsApp}
             disabled={!candidate.phone}
-            className="flex-1 bg-emerald-500 text-white py-2.5 rounded-xl hover:bg-emerald-600 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="bg-emerald-600 text-white py-2 px-4 rounded-lg hover:bg-emerald-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
-            <MessageCircle size={18} strokeWidth={1.75} />
+            <MessageCircle size={14} strokeWidth={1.5} />
             Ouvrir dans WhatsApp
           </button>
         </div>
@@ -2112,25 +2112,25 @@ END:VCALENDAR`;
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 text-white">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg shadow-sm max-w-2xl w-full max-h-[90vh] overflow-hidden">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold">
+              <h2 className="text-base font-medium text-gray-900">
                 {appointment ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous'}
               </h2>
               {candidate && (
-                <p className="text-indigo-100 mt-1">
-                  {candidate.firstName} {candidate.lastName} • {candidate.email}
+                <p className="text-xs text-gray-500 mt-0.5">
+                  {candidate.firstName} {candidate.lastName} - {candidate.email}
                 </p>
               )}
             </div>
             <button
               onClick={onClose}
-              className="hover:bg-white/20 p-2 rounded-lg transition-colors"
+              className="hover:bg-gray-50 p-2 rounded-lg transition-colors"
             >
-              <X size={24} />
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -2316,17 +2316,17 @@ END:VCALENDAR`;
         </form>
 
         {/* Footer avec boutons */}
-        <div className="border-t bg-gray-50 px-6 py-4 flex items-center justify-between">
+        <div className="border-t border-gray-100 px-5 py-4 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+            className="text-sm text-gray-600 hover:text-gray-700 px-4"
           >
             Annuler
           </button>
           <button
             onClick={handleSubmit}
-            className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+            className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm font-medium"
           >
             {appointment ? 'Mettre à jour' : 'Créer le rendez-vous'}
           </button>
@@ -4164,32 +4164,32 @@ function ProcessTemplatesListModal({ onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="p-6 border-b border-gray-100">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col shadow-sm">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-md bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
-                <Settings className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+                <Settings className="w-5 h-5 text-primary-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Templates de processus d'admission</h2>
-                <p className="text-sm text-gray-500">Gérez les différents workflows d'admission</p>
+                <h2 className="text-base font-medium text-gray-900">Templates de processus d'admission</h2>
+                <p className="text-xs text-gray-500">Gerez les differents workflows d'admission</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+              <X size={14} strokeWidth={1.5} className="text-gray-500" />
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-5">
           <div className="flex justify-end mb-4">
             <button
               onClick={handleCreate}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
             >
-              <Plus size={18} />
+              <Plus size={14} strokeWidth={1.5} />
               Nouveau template
             </button>
           </div>
@@ -4412,23 +4412,23 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-100">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto shadow-sm">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-md bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center">
-                <Settings className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+                <Settings className="w-5 h-5 text-primary-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">
+                <h2 className="text-base font-medium text-gray-900">
                   {isEditing ? 'Modifier le template' : 'Nouveau template de processus'}
                 </h2>
-                <p className="text-sm text-gray-500">Définissez les étapes du parcours d'admission</p>
+                <p className="text-xs text-gray-500">Definissez les etapes du parcours d'admission</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+              <X size={14} strokeWidth={1.5} className="text-gray-500" />
             </button>
           </div>
         </div>
@@ -4803,21 +4803,21 @@ function AutomationConfigModal({ onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[60] p-4">
-      <div className="bg-white rounded-md w-full max-w-2xl max-h-[80vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-100">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-[60] p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-2xl max-h-[80vh] overflow-y-auto shadow-sm">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
-                <Zap className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
+                <Zap className="w-5 h-5 text-amber-600" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Nouvelle automatisation</h3>
-                <p className="text-sm text-gray-500">Configurer une action automatique</p>
+                <h3 className="text-base font-medium text-gray-900">Nouvelle automatisation</h3>
+                <p className="text-xs text-gray-500">Configurer une action automatique</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+              <X size={14} strokeWidth={1.5} className="text-gray-500" />
             </button>
           </div>
         </div>
@@ -5088,21 +5088,21 @@ function CampaignModal({ onClose, onSave }) {
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-100">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-sm">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-md bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
-                <Megaphone className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+                <Megaphone className="w-5 h-5 text-primary-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Nouvelle campagne d'admission</h2>
-                <p className="text-sm text-gray-500">Définissez les objectifs et canaux de communication</p>
+                <h2 className="text-base font-medium text-gray-900">Nouvelle campagne d'admission</h2>
+                <p className="text-xs text-gray-500">Definissez les objectifs et canaux de communication</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+              <X size={14} strokeWidth={1.5} className="text-gray-500" />
             </button>
           </div>
         </div>
@@ -5337,21 +5337,21 @@ function AnalyticsDashboardModal({ onClose, getConversionRateByStage, getAverage
   const predictions = getPredictedAcceptances(futureDate.toISOString());
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg w-full max-w-6xl max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-6xl max-h-[90vh] overflow-y-auto shadow-sm">
+        <div className="px-5 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-md bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
-                <BarChart2 className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+                <BarChart2 className="w-5 h-5 text-primary-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">Analytics Dashboard</h2>
-                <p className="text-sm text-gray-500">Statistiques avancées et prédictions</p>
+                <h2 className="text-base font-medium text-gray-900">Analytics Dashboard</h2>
+                <p className="text-xs text-gray-500">Statistiques avancees et predictions</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+              <X size={14} strokeWidth={1.5} className="text-gray-500" />
             </button>
           </div>
         </div>
@@ -5534,28 +5534,28 @@ function ContractTemplateSelectModal({ isOpen, onClose, onSelect }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg shadow-sm max-w-2xl w-full max-h-[80vh] overflow-hidden">
         {/* Header */}
-        <div className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white p-6">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <FileSignature size={24} />
+              <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
+                <FileSignature size={18} className="text-teal-600" />
               </div>
               <div>
-                <h2 className="text-xl font-bold">Sélectionner un template</h2>
-                <p className="text-teal-100 text-sm">Choisissez le modèle de contrat à envoyer</p>
+                <h2 className="text-base font-medium text-gray-900">Selectionner un template</h2>
+                <p className="text-xs text-gray-500">Choisissez le modele de contrat a envoyer</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-lg">
-              <X size={20} />
+            <button onClick={onClose} className="p-2 hover:bg-gray-50 rounded-lg">
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
         {/* Search */}
-        <div className="p-4 border-b">
+        <div className="px-5 py-3 border-b border-gray-100">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
@@ -5563,41 +5563,41 @@ function ContractTemplateSelectModal({ isOpen, onClose, onSelect }) {
               placeholder="Rechercher un template..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-500"
+              className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
             />
           </div>
         </div>
 
         {/* Templates List */}
-        <div className="p-4 overflow-y-auto max-h-[50vh]">
+        <div className="p-5 overflow-y-auto max-h-[50vh]">
           {loading ? (
             <div className="flex items-center justify-center py-8">
               <LoadingSpinner size="sm" />
             </div>
           ) : filteredTemplates.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              Aucun template trouvé
+            <div className="text-center py-8 text-gray-500 text-sm">
+              Aucun template trouve
             </div>
           ) : (
-            <div className="grid gap-3">
+            <div className="space-y-2">
               {filteredTemplates.map((template) => (
                 <button
                   key={template.id || template.docusealId}
                   onClick={() => onSelect(template)}
-                  className="w-full p-4 border rounded-xl hover:border-teal-500 hover:bg-teal-50 transition-all text-left group"
+                  className="w-full py-3 border-b border-gray-100 hover:bg-gray-50 transition-all text-left group"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center text-teal-600 group-hover:bg-teal-200">
-                      <FileText size={20} />
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center text-teal-600">
+                      <FileText size={14} strokeWidth={1.5} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-medium text-gray-900 truncate">{template.name}</h3>
-                      <p className="text-sm text-gray-500">
+                      <h3 className="text-sm font-medium text-gray-900 truncate">{template.name}</h3>
+                      <p className="text-xs text-gray-500">
                         {template.submitters?.length || 0} signataire(s)
-                        {template.fields?.length > 0 && ` • ${template.fields.length} champs`}
+                        {template.fields?.length > 0 && ` - ${template.fields.length} champs`}
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-teal-600" />
+                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-teal-600" />
                   </div>
                 </button>
               ))}
@@ -5606,10 +5606,10 @@ function ContractTemplateSelectModal({ isOpen, onClose, onSelect }) {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t bg-gray-50">
+        <div className="px-5 py-4 border-t border-gray-100">
           <button
             onClick={onClose}
-            className="w-full px-4 py-2 text-gray-700 hover:bg-gray-200 rounded-lg transition-colors"
+            className="text-sm text-gray-600 hover:text-gray-700"
           >
             Annuler
           </button>

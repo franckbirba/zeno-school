@@ -51,94 +51,83 @@ function PromotionCard({ promotion, students, cursus, onView, onEdit, onGenerate
   };
 
   return (
-    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100/80 transition-all group">
-      <div className="flex items-start justify-between mb-4">
+    <div className="py-4 border-b border-gray-100 hover:bg-gray-50/50 transition-colors group">
+      <div className="flex items-start justify-between mb-3">
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <h3 className="text-lg font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
+          <div className="flex items-center gap-2">
+            <h3 className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
               {promotion.name}
             </h3>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[promotion.status]}`}>
+            <span className={`text-xs font-medium ${statusColors[promotion.status]}`}>
               {statusLabels[promotion.status]}
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <p className="text-sm text-gray-500">Annee {promotion.year}</p>
+          <div className="flex items-center gap-2 mt-1 text-sm text-gray-500">
+            <span>Annee {promotion.year}</span>
             {promotionCursus && (
               <>
-                <span className="text-gray-300">-</span>
-                <span className="text-xs font-medium px-2 py-0.5 rounded-lg bg-violet-500/10 text-violet-600">
-                  {promotionCursus.name}
-                </span>
+                <span>-</span>
+                <span className="text-violet-600">{promotionCursus.name}</span>
               </>
             )}
           </div>
         </div>
-        <div className="w-12 h-12 bg-primary-500 rounded-xl flex items-center justify-center text-white font-semibold">
+        <div className="text-sm font-medium text-gray-400">
           {promotion.name.slice(0, 2)}
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 mb-4">
-        <div className="text-center p-3 bg-white rounded-xl">
-          <p className="text-xl font-semibold text-gray-900">{promotionStudents.length}</p>
-          <p className="text-xs text-gray-500">Etudiants</p>
+      <div className="flex items-center gap-6 text-sm mb-3">
+        <div>
+          <span className="font-semibold text-gray-900">{promotionStudents.length}</span>
+          <span className="text-gray-400 ml-1">etudiants</span>
         </div>
-        <div className="text-center p-3 bg-white rounded-xl">
-          <p className="text-xl font-semibold text-emerald-600">{activeStudents.length}</p>
-          <p className="text-xs text-gray-500">Actifs</p>
+        <div>
+          <span className="font-semibold text-emerald-600">{activeStudents.length}</span>
+          <span className="text-gray-400 ml-1">actifs</span>
         </div>
-        <div className="text-center p-3 bg-white rounded-xl">
-          <p className="text-xl font-semibold text-primary-600">{averageCredits}</p>
-          <p className="text-xs text-gray-500">Credits moy.</p>
+        <div>
+          <span className="font-semibold text-gray-900">{averageCredits}</span>
+          <span className="text-gray-400 ml-1">credits moy.</span>
         </div>
-      </div>
-
-      {/* Planning Actions */}
-      <div className="mb-4 p-4 bg-white rounded-xl">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-medium text-gray-700">Planification</span>
-          <span className="text-xs text-gray-500">{planningEventsCount} evenement(s)</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onGeneratePlanning(promotion)}
-            className="btn-primary flex-1 px-3 py-2 text-xs font-medium flex items-center justify-center gap-1.5"
-            title="Generer automatiquement les evenements a partir des phases des modules"
-          >
-            <PlayCircle size={14} strokeWidth={1.75} />
-            Lancer
-          </button>
-          <button
-            onClick={() => onResetPlanning(promotion)}
-            className="flex-1 px-3 py-2 bg-red-500/10 text-red-600 hover:bg-red-500/20 text-xs font-medium rounded-xl transition-colors flex items-center justify-center gap-1.5"
-            title="Supprimer tous les evenements de planning de cette promotion"
-          >
-            <RotateCcw size={14} strokeWidth={1.75} />
-            Reinitialiser
-          </button>
+        <div>
+          <span className="text-gray-400">{planningEventsCount} evt</span>
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-4">
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          <Calendar size={16} strokeWidth={1.75} />
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 text-xs text-gray-400">
+          <Calendar size={12} strokeWidth={1.5} />
           <span>{promotion.startDate} - {promotion.endDate}</span>
         </div>
         <div className="flex items-center gap-1">
           <button
+            onClick={() => onGeneratePlanning(promotion)}
+            className="p-1.5 text-gray-400 hover:text-primary-600 transition-colors"
+            title="Generer planning"
+          >
+            <PlayCircle size={14} strokeWidth={1.5} />
+          </button>
+          <button
+            onClick={() => onResetPlanning(promotion)}
+            className="p-1.5 text-gray-400 hover:text-red-600 transition-colors"
+            title="Reinitialiser"
+          >
+            <RotateCcw size={14} strokeWidth={1.5} />
+          </button>
+          <button
             onClick={() => onView(promotion)}
-            className="p-2 hover:bg-white rounded-xl transition-colors"
+            className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
             title="Voir details"
           >
-            <Eye size={18} strokeWidth={1.75} className="text-gray-500" />
+            <Eye size={14} strokeWidth={1.5} />
           </button>
           <button
             onClick={() => onEdit(promotion)}
-            className="p-2 hover:bg-white rounded-xl transition-colors"
+            className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
             title="Modifier"
           >
-            <Edit size={18} strokeWidth={1.75} className="text-gray-500" />
+            <Edit size={14} strokeWidth={1.5} />
           </button>
         </div>
       </div>
@@ -245,55 +234,53 @@ Bob Johnson students +33987654321 - FR`;
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="p-6 flex items-center justify-between">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="px-5 py-4 flex items-center justify-between border-b border-gray-100">
           <div>
-            <h2 className="heading-2 text-gray-900">Importer des etudiants</h2>
-            <p className="text-sm text-gray-500 mt-1">Promotion: {promotion.name}</p>
+            <h2 className="text-base font-medium text-gray-900">Importer des etudiants</h2>
+            <p className="text-sm text-gray-500 mt-0.5">Promotion: {promotion.name}</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-            <X size={20} strokeWidth={1.75} />
+          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 transition-colors">
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
           {/* Template Download */}
-          <div className="bg-primary-500/10 rounded-2xl p-5">
-            <div className="flex items-start gap-3">
-              <FileText className="text-primary-600 flex-shrink-0 mt-0.5" size={20} strokeWidth={1.75} />
-              <div className="flex-1">
-                <h3 className="font-semibold text-gray-900 mb-1">Besoin d'un modele ?</h3>
-                <p className="text-sm text-gray-600 mb-3">
-                  Telechargez le modele CSV pour voir le format attendu
-                </p>
-                <button
-                  onClick={downloadTemplate}
-                  className="btn-primary flex items-center gap-2 px-4 py-2 text-sm"
-                >
-                  <Download size={16} strokeWidth={1.75} />
-                  Telecharger le modele
-                </button>
-              </div>
+          <div className="flex items-start gap-3 py-3 border-b border-gray-100">
+            <FileText className="text-primary-600 flex-shrink-0 mt-0.5" size={16} strokeWidth={1.5} />
+            <div className="flex-1">
+              <h3 className="text-sm font-medium text-gray-900 mb-1">Besoin d'un modele ?</h3>
+              <p className="text-sm text-gray-500 mb-2">
+                Telechargez le modele CSV pour voir le format attendu
+              </p>
+              <button
+                onClick={downloadTemplate}
+                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
+              >
+                <Download size={14} strokeWidth={1.5} />
+                Telecharger le modele
+              </button>
             </div>
           </div>
 
           {/* File Upload */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-xs text-gray-500 mb-1.5">
               Charger un fichier CSV/TXT
             </label>
             <input
               type="file"
               accept=".csv,.txt"
               onChange={handleFileUpload}
-              className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-medium file:bg-primary-500/10 file:text-primary-600 hover:file:bg-primary-500/20"
+              className="block w-full text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200"
             />
           </div>
 
           {/* Text Input */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-xs text-gray-500 mb-1.5">
               Ou collez le contenu directement
             </label>
             <textarea
@@ -301,47 +288,44 @@ Bob Johnson students +33987654321 - FR`;
               onChange={handleTextChange}
               placeholder="firstname lastname group tel external_email default_language
 John Doe students +33123456789 john.doe@example.com FR"
-              className="input w-full h-32 font-mono text-sm"
+              className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg placeholder:text-gray-400 focus:bg-gray-100 focus:outline-none h-32 font-mono resize-none"
             />
           </div>
 
           {/* Error Message */}
           {error && (
-            <div className="bg-red-500/10 rounded-2xl p-4 flex items-start gap-3">
-              <AlertTriangle className="text-red-600 flex-shrink-0 mt-0.5" size={20} strokeWidth={1.75} />
-              <div>
-                <h3 className="font-semibold text-red-700 mb-1">Erreur</h3>
-                <p className="text-sm text-red-600">{error}</p>
-              </div>
+            <div className="flex items-start gap-2 py-2 text-red-600">
+              <AlertTriangle size={16} strokeWidth={1.5} className="flex-shrink-0 mt-0.5" />
+              <p className="text-sm">{error}</p>
             </div>
           )}
 
           {/* Preview */}
           {preview.length > 0 && (
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3">
+              <h3 className="text-sm font-medium text-gray-900 mb-2">
                 Apercu ({preview.length} etudiant{preview.length > 1 ? 's' : ''})
               </h3>
-              <div className="bg-gray-50 rounded-2xl overflow-hidden">
+              <div className="border border-gray-100 rounded-lg overflow-hidden">
                 <div className="max-h-64 overflow-y-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-100 sticky top-0">
+                    <thead className="bg-gray-50 sticky top-0">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">#</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Prenom</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Nom</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Email</th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Telephone</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">#</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">Prenom</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">Nom</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">Email</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium text-gray-500">Telephone</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       {preview.map((student, idx) => (
-                        <tr key={idx} className="hover:bg-gray-100">
-                          <td className="px-4 py-2.5 text-gray-500">{idx + 1}</td>
-                          <td className="px-4 py-2.5 text-gray-900">{student.firstName}</td>
-                          <td className="px-4 py-2.5 text-gray-900">{student.lastName}</td>
-                          <td className="px-4 py-2.5 text-gray-600">{student.email}</td>
-                          <td className="px-4 py-2.5 text-gray-600">{student.phone || '-'}</td>
+                        <tr key={idx} className="hover:bg-gray-50">
+                          <td className="px-3 py-2 text-gray-500">{idx + 1}</td>
+                          <td className="px-3 py-2 text-gray-900">{student.firstName}</td>
+                          <td className="px-3 py-2 text-gray-900">{student.lastName}</td>
+                          <td className="px-3 py-2 text-gray-600">{student.email}</td>
+                          <td className="px-3 py-2 text-gray-600">{student.phone || '-'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -353,19 +337,19 @@ John Doe students +33123456789 john.doe@example.com FR"
         </div>
 
         {/* Footer */}
-        <div className="p-6 flex items-center justify-between">
+        <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-end gap-2">
           <button
             onClick={onClose}
-            className="btn-secondary px-6 py-2.5"
+            className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900"
           >
             Annuler
           </button>
           <button
             onClick={handleImport}
             disabled={preview.length === 0}
-            className="btn-primary px-6 py-2.5 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
           >
-            <Upload size={18} strokeWidth={1.75} />
+            <Upload size={14} strokeWidth={1.5} />
             Importer {preview.length > 0 && `${preview.length} etudiant${preview.length > 1 ? 's' : ''}`}
           </button>
         </div>
@@ -412,39 +396,35 @@ function PromotionDetailModal({ promotion, students, cursus, onClose, onEdit, on
   const progressPercent = Math.round((stats.averageCredits / stats.totalCredits) * 100);
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
-        <div className="p-6">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-4xl max-h-[90vh] overflow-hidden">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-start justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 bg-primary-500 rounded-2xl flex items-center justify-center text-white text-xl font-semibold">
-                {promotion.name.slice(0, 2)}
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-gray-400">{promotion.name.slice(0, 2)}</span>
+                <h2 className="text-base font-medium text-gray-900">{promotion.name}</h2>
               </div>
-              <div>
-                <h2 className="heading-2 text-gray-900">{promotion.name}</h2>
-                <div className="flex items-center gap-2 text-gray-500 mt-1">
-                  <span>Annee {promotion.year}</span>
-                  {promotionCursus && (
-                    <>
-                      <span>-</span>
-                      <span className="text-xs font-medium px-2 py-0.5 rounded-lg bg-violet-500/10 text-violet-600">
-                        {promotionCursus.name}
-                      </span>
-                    </>
-                  )}
-                  <span>-</span>
-                  <span>{promotion.startDate} - {promotion.endDate}</span>
-                </div>
+              <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+                <span>Annee {promotion.year}</span>
+                {promotionCursus && (
+                  <>
+                    <span>-</span>
+                    <span className="text-violet-600">{promotionCursus.name}</span>
+                  </>
+                )}
+                <span>-</span>
+                <span>{promotion.startDate} - {promotion.endDate}</span>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-              <X size={18} strokeWidth={1.75} className="text-gray-500" />
+            <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 transition-colors">
+              <X size={16} strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
-        <div className="px-6">
-          <div className="flex gap-1">
+        <div className="px-5 border-b border-gray-100">
+          <div className="flex gap-4">
             {[
               { id: 'overview', label: 'Vue d\'ensemble', icon: BarChart3 },
               { id: 'students', label: 'Etudiants', icon: Users },
@@ -452,97 +432,97 @@ function PromotionDetailModal({ promotion, students, cursus, onClose, onEdit, on
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium rounded-t-xl transition-colors ${
+                className={`flex items-center gap-1.5 py-2.5 text-sm border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'bg-gray-50 text-primary-600'
-                    : 'text-gray-500 hover:text-gray-700'
+                    ? 'border-gray-900 text-gray-900'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
-                <tab.icon size={16} strokeWidth={1.75} />
+                <tab.icon size={14} strokeWidth={1.5} />
                 {tab.label}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="p-6 bg-gray-50 overflow-y-auto max-h-[calc(90vh-200px)]">
+        <div className="px-5 py-4 overflow-y-auto max-h-[calc(90vh-200px)]">
           {activeTab === 'overview' && (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-white rounded-2xl p-4 text-center">
-                  <Users className="mx-auto text-primary-600 mb-2" size={20} strokeWidth={1.75} />
-                  <p className="text-2xl font-semibold text-gray-900">{stats.total}</p>
-                  <p className="text-sm text-gray-500">Total etudiants</p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div className="py-2">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Users size={14} strokeWidth={1.5} className="text-primary-600" />
+                    <span className="text-xs text-gray-400 uppercase tracking-wide">Total</span>
+                  </div>
+                  <p className="text-xl font-semibold text-gray-900 tabular-nums">{stats.total}</p>
                 </div>
-                <div className="bg-white rounded-2xl p-4 text-center">
-                  <UserCheck className="mx-auto text-emerald-600 mb-2" size={20} strokeWidth={1.75} />
-                  <p className="text-2xl font-semibold text-emerald-600">{stats.active}</p>
-                  <p className="text-sm text-gray-500">Actifs</p>
+                <div className="py-2">
+                  <div className="flex items-center gap-2 mb-1">
+                    <UserCheck size={14} strokeWidth={1.5} className="text-emerald-600" />
+                    <span className="text-xs text-gray-400 uppercase tracking-wide">Actifs</span>
+                  </div>
+                  <p className="text-xl font-semibold text-emerald-600 tabular-nums">{stats.active}</p>
                 </div>
-                <div className="bg-white rounded-2xl p-4 text-center">
-                  <AlertTriangle className="mx-auto text-amber-600 mb-2" size={20} strokeWidth={1.75} />
-                  <p className="text-2xl font-semibold text-amber-600">{stats.warning}</p>
-                  <p className="text-sm text-gray-500">En alerte</p>
+                <div className="py-2">
+                  <div className="flex items-center gap-2 mb-1">
+                    <AlertTriangle size={14} strokeWidth={1.5} className="text-amber-600" />
+                    <span className="text-xs text-gray-400 uppercase tracking-wide">Alerte</span>
+                  </div>
+                  <p className="text-xl font-semibold text-amber-600 tabular-nums">{stats.warning}</p>
                 </div>
-                <div className="bg-white rounded-2xl p-4 text-center">
-                  <Award className="mx-auto text-violet-600 mb-2" size={20} strokeWidth={1.75} />
-                  <p className="text-2xl font-semibold text-violet-600">{stats.averageCredits}</p>
-                  <p className="text-sm text-gray-500">Credits moyens</p>
+                <div className="py-2">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Award size={14} strokeWidth={1.5} className="text-violet-600" />
+                    <span className="text-xs text-gray-400 uppercase tracking-wide">Credits moy.</span>
+                  </div>
+                  <p className="text-xl font-semibold text-gray-900 tabular-nums">{stats.averageCredits}</p>
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl p-6">
-                <h4 className="font-semibold text-gray-900 mb-4">Progression de la promotion</h4>
-                <div className="flex items-center gap-4">
-                  <div className="flex-1">
-                    <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary-500 rounded-full transition-all"
-                        style={{ width: `${progressPercent}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                  <span className="text-lg font-semibold text-gray-900">{progressPercent}%</span>
+              <div className="py-4 border-t border-gray-100">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-sm font-medium text-gray-900">Progression</h4>
+                  <span className="text-sm font-medium text-gray-900">{progressPercent}%</span>
                 </div>
-                <p className="text-sm text-gray-500 mt-2">
+                <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gray-900 rounded-full transition-all"
+                    style={{ width: `${progressPercent}%` }}
+                  ></div>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
                   {stats.averageCredits} / {stats.totalCredits} credits en moyenne
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl p-6">
-                <h4 className="font-semibold text-gray-900 mb-4">Repartition des statuts</h4>
-                <div className="flex gap-1 h-8 rounded-xl overflow-hidden">
+              <div className="py-4 border-t border-gray-100">
+                <h4 className="text-sm font-medium text-gray-900 mb-3">Repartition</h4>
+                <div className="flex gap-0.5 h-2 rounded overflow-hidden">
                   <div
-                    className="bg-emerald-500 flex items-center justify-center text-white text-xs font-medium"
+                    className="bg-emerald-500"
                     style={{ width: `${(stats.active / stats.total) * 100}%` }}
-                  >
-                    {stats.active > 0 && `${stats.active}`}
-                  </div>
+                  ></div>
                   <div
-                    className="bg-amber-500 flex items-center justify-center text-white text-xs font-medium"
+                    className="bg-amber-500"
                     style={{ width: `${(stats.warning / stats.total) * 100}%` }}
-                  >
-                    {stats.warning > 0 && `${stats.warning}`}
-                  </div>
+                  ></div>
                   <div
-                    className="bg-red-500 flex items-center justify-center text-white text-xs font-medium"
+                    className="bg-red-500"
                     style={{ width: `${(stats.suspended / stats.total) * 100}%` }}
-                  >
-                    {stats.suspended > 0 && `${stats.suspended}`}
-                  </div>
+                  ></div>
                 </div>
-                <div className="flex items-center gap-6 mt-3 text-sm">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-emerald-500 rounded-full"></div>
-                    <span className="text-gray-600">Actifs</span>
+                <div className="flex items-center gap-4 mt-2 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                    <span className="text-gray-600">Actifs ({stats.active})</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-amber-500 rounded-full"></div>
-                    <span className="text-gray-600">En alerte</span>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                    <span className="text-gray-600">En alerte ({stats.warning})</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                    <span className="text-gray-600">Suspendus</span>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                    <span className="text-gray-600">Suspendus ({stats.suspended})</span>
                   </div>
                 </div>
               </div>
@@ -554,78 +534,73 @@ function PromotionDetailModal({ promotion, students, cursus, onClose, onEdit, on
               {/* Search and Actions Bar */}
               <div className="flex items-center gap-3">
                 <div className="flex-1 relative">
-                  <Search size={18} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                   <input
                     type="text"
-                    placeholder="Rechercher un etudiant..."
+                    placeholder="Rechercher..."
                     value={searchQuery}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
                       setCurrentPage(1);
                     }}
-                    className="input w-full pl-10"
+                    className="w-full pl-9 pr-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg placeholder:text-gray-400 focus:bg-gray-100 focus:outline-none"
                   />
                 </div>
                 <button
                   onClick={() => setShowImportModal(true)}
-                  className="btn-primary flex items-center gap-2 px-4 py-2"
+                  className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
                 >
-                  <Upload size={18} strokeWidth={1.75} />
-                  Importer CSV
+                  <Upload size={14} strokeWidth={1.5} />
+                  Importer
                 </button>
               </div>
 
               {/* Results count */}
-              <div className="text-sm text-gray-500">
+              <div className="text-xs text-gray-500">
                 {filteredStudents.length} etudiant{filteredStudents.length > 1 ? 's' : ''}
-                {searchQuery && ` (${promotionStudents.length} au total)`}
+                {searchQuery && ` sur ${promotionStudents.length}`}
               </div>
 
               {/* Students Table */}
-              <div className="bg-white rounded-2xl overflow-hidden">
+              <div className="border border-gray-100 rounded-lg overflow-hidden">
                 <table className="w-full">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th className="text-left py-3 px-4 text-xs font-medium text-gray-500">#</th>
-                      <th className="text-left py-3 px-4 text-xs font-medium text-gray-500">Etudiant</th>
-                      <th className="text-left py-3 px-4 text-xs font-medium text-gray-500">Matricule</th>
-                      <th className="text-left py-3 px-4 text-xs font-medium text-gray-500">Email</th>
-                      <th className="text-center py-3 px-4 text-xs font-medium text-gray-500">Credits</th>
-                      <th className="text-center py-3 px-4 text-xs font-medium text-gray-500">Statut</th>
+                      <th className="text-left py-2 px-3 text-xs font-medium text-gray-500">#</th>
+                      <th className="text-left py-2 px-3 text-xs font-medium text-gray-500">Etudiant</th>
+                      <th className="text-left py-2 px-3 text-xs font-medium text-gray-500">Matricule</th>
+                      <th className="text-left py-2 px-3 text-xs font-medium text-gray-500">Email</th>
+                      <th className="text-center py-2 px-3 text-xs font-medium text-gray-500">Credits</th>
+                      <th className="text-center py-2 px-3 text-xs font-medium text-gray-500">Statut</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {paginatedStudents.map((student, idx) => (
                       <tr key={student._id || student.id} className="hover:bg-gray-50">
-                        <td className="py-2.5 px-4 text-sm text-gray-500">
+                        <td className="py-2 px-3 text-sm text-gray-400">
                           {startIndex + idx + 1}
                         </td>
-                        <td className="py-2.5 px-4">
-                          <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-full bg-primary-500 flex items-center justify-center text-white text-xs font-medium">
-                              {student.firstName[0]}{student.lastName[0]}
-                            </div>
-                            <span className="font-medium text-gray-900 text-sm">
-                              {student.firstName} {student.lastName}
-                            </span>
-                          </div>
+                        <td className="py-2 px-3">
+                          <span className="font-medium text-gray-900 text-sm">
+                            {student.firstName} {student.lastName}
+                          </span>
                         </td>
-                        <td className="py-2.5 px-4 text-sm text-gray-600">
+                        <td className="py-2 px-3 text-sm text-gray-500 font-mono">
                           {student.matricule || '-'}
                         </td>
-                        <td className="py-2.5 px-4 text-sm text-gray-600">{student.email}</td>
-                        <td className="py-2.5 px-4 text-center text-sm">
+                        <td className="py-2 px-3 text-sm text-gray-500">{student.email}</td>
+                        <td className="py-2 px-3 text-center text-sm">
                           <span className="font-medium text-gray-900">{student.credits || 0}</span>
                           <span className="text-gray-400">/{stats.totalCredits}</span>
                         </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                            student.status === 'active' ? 'bg-emerald-500/10 text-emerald-600' :
-                            student.status === 'warning' ? 'bg-amber-500/10 text-amber-600' :
-                            'bg-red-500/10 text-red-600'
+                        <td className="py-2 px-3 text-center">
+                          <span className={`text-xs font-medium ${
+                            student.status === 'active' ? 'text-emerald-600' :
+                            student.status === 'warning' ? 'text-amber-600' :
+                            'text-red-600'
                           }`}>
                             {student.status === 'active' ? 'Actif' :
-                             student.status === 'warning' ? 'En alerte' : 'Suspendu'}
+                             student.status === 'warning' ? 'Alerte' : 'Suspendu'}
                           </span>
                         </td>
                       </tr>
@@ -637,41 +612,40 @@ function PromotionDetailModal({ promotion, students, cursus, onClose, onEdit, on
               {/* Pagination */}
               {totalPages > 1 && (
                 <div className="flex items-center justify-between pt-2">
-                  <div className="text-sm text-gray-500">
-                    Page {currentPage} sur {totalPages}
+                  <div className="text-xs text-gray-500">
+                    Page {currentPage} / {totalPages}
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                       disabled={currentPage === 1}
-                      className="btn-secondary px-3 py-1.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-2 py-1 text-xs text-gray-600 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      Precedent
+                      Prec.
                     </button>
                     <button
                       onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                       disabled={currentPage === totalPages}
-                      className="btn-secondary px-3 py-1.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-2 py-1 text-xs text-gray-600 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      Suivant
+                      Suiv.
                     </button>
                   </div>
                 </div>
               )}
 
               {filteredStudents.length === 0 && (
-                <div className="text-center py-12 text-gray-500">
-                  <Users className="mx-auto mb-2 opacity-50" size={32} strokeWidth={1.75} />
-                  <p>{searchQuery ? 'Aucun resultat' : 'Aucun etudiant dans cette promotion'}</p>
+                <div className="text-center py-8 text-gray-500">
+                  <p className="text-sm">{searchQuery ? 'Aucun resultat' : 'Aucun etudiant'}</p>
                   {searchQuery && (
                     <button
                       onClick={() => {
                         setSearchQuery('');
                         setCurrentPage(1);
                       }}
-                      className="mt-3 text-sm text-primary-600 hover:text-primary-700"
+                      className="mt-2 text-xs text-primary-600 hover:text-primary-700"
                     >
-                      Effacer la recherche
+                      Effacer
                     </button>
                   )}
                 </div>
@@ -681,26 +655,26 @@ function PromotionDetailModal({ promotion, students, cursus, onClose, onEdit, on
         </div>
 
         {/* Footer with actions */}
-        <div className="p-6 bg-white flex items-center justify-between">
+        <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-between">
           <button
             onClick={() => onDelete(promotion.id)}
-            className="px-4 py-2 text-red-600 hover:bg-red-500/10 rounded-xl font-medium transition-colors flex items-center gap-2"
+            className="text-sm text-red-600 hover:text-red-700 flex items-center gap-1.5"
           >
-            <Trash2 size={18} strokeWidth={1.75} />
+            <Trash2 size={14} strokeWidth={1.5} />
             Supprimer
           </button>
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="btn-secondary px-4 py-2"
+              className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900"
             >
               Fermer
             </button>
             <button
               onClick={() => onEdit(promotion)}
-              className="btn-primary px-4 py-2 flex items-center gap-2"
+              className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 flex items-center gap-1.5"
             >
-              <Edit size={18} strokeWidth={1.75} />
+              <Edit size={14} strokeWidth={1.5} />
               Modifier
             </button>
           </div>
@@ -741,39 +715,39 @@ function AddEditPromotionModal({ promotion, onClose, onSave, cursus }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-lg">
-        <div className="p-6">
+    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50 p-4">
+      <div className="bg-white border border-gray-100 rounded-lg w-full max-w-lg">
+        <div className="px-5 py-4 border-b border-gray-100">
           <div className="flex items-center justify-between">
-            <h2 className="heading-2 text-gray-900">
+            <h2 className="text-base font-medium text-gray-900">
               {promotion ? 'Modifier la promotion' : 'Nouvelle promotion'}
             </h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
-              <X size={18} strokeWidth={1.75} className="text-gray-500" />
+            <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 transition-colors">
+              <X size={16} strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-4">
+        <form onSubmit={handleSubmit} className="px-5 py-4 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Nom de la promotion *</label>
+            <label className="block text-xs text-gray-500 mb-1">Nom de la promotion *</label>
             <input
               type="text"
               required
               value={formData.name}
               onChange={(e) => setFormData({...formData, name: e.target.value})}
               placeholder="Ex: Tek1 2024"
-              className="input w-full"
+              className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg placeholder:text-gray-400 focus:bg-gray-100 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Cursus *</label>
+            <label className="block text-xs text-gray-500 mb-1">Cursus *</label>
             <select
               required
               value={formData.cursusId}
               onChange={(e) => setFormData({...formData, cursusId: e.target.value})}
-              className="input w-full"
+              className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
             >
               <option value="">Selectionner un cursus</option>
               {cursus.map(c => (
@@ -782,58 +756,58 @@ function AddEditPromotionModal({ promotion, onClose, onSave, cursus }) {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Annee *</label>
+              <label className="block text-xs text-gray-500 mb-1">Annee *</label>
               <input
                 type="number"
                 required
                 value={formData.year}
                 onChange={(e) => setFormData({...formData, year: parseInt(e.target.value)})}
-                className="input w-full"
+                className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Credits totaux *</label>
+              <label className="block text-xs text-gray-500 mb-1">Credits totaux *</label>
               <input
                 type="number"
                 required
                 value={formData.totalCredits}
                 onChange={(e) => setFormData({...formData, totalCredits: parseInt(e.target.value)})}
-                className="input w-full"
+                className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Date de debut *</label>
+              <label className="block text-xs text-gray-500 mb-1">Date de debut *</label>
               <input
                 type="date"
                 required
                 value={formData.startDate}
                 onChange={(e) => setFormData({...formData, startDate: e.target.value})}
-                className="input w-full"
+                className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Date de fin *</label>
+              <label className="block text-xs text-gray-500 mb-1">Date de fin *</label>
               <input
                 type="date"
                 required
                 value={formData.endDate}
                 onChange={(e) => setFormData({...formData, endDate: e.target.value})}
-                className="input w-full"
+                className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Statut</label>
+            <label className="block text-xs text-gray-500 mb-1">Statut</label>
             <select
               value={formData.status}
               onChange={(e) => setFormData({...formData, status: e.target.value})}
-              className="input w-full"
+              className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
             >
               <option value="upcoming">A venir</option>
               <option value="active">En cours</option>
@@ -841,38 +815,38 @@ function AddEditPromotionModal({ promotion, onClose, onSave, cursus }) {
             </select>
           </div>
 
-          <div className="pt-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
-              Airtable Table ID (pour l'import de candidats)
+          <div className="pt-2">
+            <label className="block text-xs text-gray-500 mb-1">
+              Airtable Table ID
             </label>
             <input
               type="text"
               value={formData.airtableTableId}
               onChange={(e) => setFormData({...formData, airtableTableId: e.target.value})}
               placeholder="Ex: tbl0nMwHqrgWB1y0u"
-              className="input w-full font-mono text-sm"
+              className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg placeholder:text-gray-400 focus:bg-gray-100 focus:outline-none font-mono"
             />
-            <p className="text-xs text-gray-500 mt-1.5">
-              L'ID de la table Airtable contenant les candidats pour cette promotion (optionnel)
+            <p className="text-xs text-gray-400 mt-1">
+              Pour l'import de candidats (optionnel)
             </p>
           </div>
-
-          <div className="flex gap-3 pt-4">
-            <button
-              type="submit"
-              className="btn-primary flex-1 py-2.5"
-            >
-              {promotion ? 'Enregistrer' : 'Creer la promotion'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-secondary px-6 py-2.5"
-            >
-              Annuler
-            </button>
-          </div>
         </form>
+
+        <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900"
+          >
+            Annuler
+          </button>
+          <button
+            onClick={handleSubmit}
+            className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800"
+          >
+            {promotion ? 'Enregistrer' : 'Creer'}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -1046,17 +1020,14 @@ export default function Promotions() {
 
   if (errors.promotions) {
     return (
-      <div className="p-8">
-        <div className="max-w-2xl mx-auto p-6 bg-red-500/10 rounded-2xl">
-          <h2 className="heading-2 text-red-700 mb-2">Erreur de chargement</h2>
-          <p className="text-red-600 mb-4">{errors.promotions}</p>
-          <button
-            onClick={() => fetchPromotions()}
-            className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors"
-          >
-            Reessayer
-          </button>
-        </div>
+      <div className="py-12 text-center">
+        <p className="text-sm text-red-600 mb-2">{errors.promotions}</p>
+        <button
+          onClick={() => fetchPromotions()}
+          className="text-sm text-primary-600 hover:text-primary-700"
+        >
+          Reessayer
+        </button>
       </div>
     );
   }
@@ -1093,42 +1064,40 @@ export default function Promotions() {
       </div>
 
       {/* Toolbar */}
-      <div className="bg-gray-50 rounded-2xl p-4">
-        <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <div className="relative flex-1 md:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
-              <input
-                type="text"
-                placeholder="Rechercher une promotion..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="input w-full pl-10"
-              />
-            </div>
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="input"
-            >
-              <option value="all">Tous les statuts</option>
-              <option value="active">En cours</option>
-              <option value="upcoming">A venir</option>
-              <option value="completed">Terminees</option>
-            </select>
+      <div className="flex flex-col md:flex-row gap-3 items-center justify-between py-2">
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <div className="relative flex-1 md:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
+            <input
+              type="text"
+              placeholder="Rechercher..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg placeholder:text-gray-400 focus:bg-gray-100 focus:outline-none"
+            />
           </div>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="btn-primary flex items-center gap-2 px-4 py-2 w-full md:w-auto justify-center"
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
           >
-            <Plus size={18} strokeWidth={1.75} />
-            Nouvelle promotion
-          </button>
+            <option value="all">Tous</option>
+            <option value="active">En cours</option>
+            <option value="upcoming">A venir</option>
+            <option value="completed">Terminees</option>
+          </select>
         </div>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5 w-full md:w-auto justify-center"
+        >
+          <Plus size={14} strokeWidth={1.5} />
+          Nouvelle promotion
+        </button>
       </div>
 
-      {/* Promotions Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Promotions List */}
+      <div>
         {filteredPromotions.map(promotion => {
           const promotionEventsCount = planningEvents.filter(e => String(e.promotionId) === String(promotion._id || promotion.id)).length;
 
@@ -1149,16 +1118,14 @@ export default function Promotions() {
       </div>
 
       {filteredPromotions.length === 0 && (
-        <div className="bg-gray-50 rounded-2xl p-12 text-center">
-          <GraduationCap className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
-          <h3 className="heading-3 text-gray-900 mb-2">Aucune promotion trouvee</h3>
-          <p className="text-gray-500 mb-4">Creez votre premiere promotion pour commencer.</p>
+        <div className="py-12 text-center">
+          <p className="text-sm text-gray-500 mb-2">Aucune promotion trouvee</p>
           <button
             onClick={() => setShowAddModal(true)}
-            className="btn-primary inline-flex items-center gap-2 px-4 py-2"
+            className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-1.5"
           >
-            <Plus size={18} strokeWidth={1.75} />
-            Nouvelle promotion
+            <Plus size={14} strokeWidth={1.5} />
+            Creer une promotion
           </button>
         </div>
       )}
