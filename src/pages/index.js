@@ -1,44 +1,76 @@
-export { default as Login } from './Login';
-export { default as AuthCallback } from './AuthCallback';
-export { default as Dashboard } from './Dashboard';
-export { default as Students } from './Students';
-export { default as Attendance } from './Attendance';
-export { default as Grades } from './Grades';
-export { default as Finance } from './Finance';
-export { default as StudentPortal } from './StudentPortal';
-export { default as ParentPortal } from './ParentPortal';
-export { default as Admissions } from './Admissions';
-export { default as Enrollments } from './Enrollments';
-export { default as Promotions } from './Promotions';
-export { default as Events } from './Events';
-export { default as Rooms } from './Rooms';
-export { default as Settings } from './Settings';
-export { default as Reports } from './Reports';
-export { default as Inventory } from './Inventory';
-export { default as Career } from './Career';
-export { default as Modules } from './Modules';
-export { default as Alumni } from './Alumni';
-export { default as PedagogicalTeam } from './PedagogicalTeam';
-export { default as Teachers } from './Teachers';
-export { default as Planning } from './Planning';
-export { default as RetroPlanning } from './RetroPlanning';
-export { default as TeamDashboard } from './TeamDashboard';
-export { default as TemplateEditor } from './TemplateEditor';
-export { default as Templates } from './Templates';
-export { default as CRM } from './CRM';
-export { default as Documents } from './Documents';
-export { default as TemplateBuilder } from './TemplateBuilder';
-export { default as Projects } from './Projects';
-export { default as Achievements } from './Achievements';
-export { default as DataImport } from './DataImport';
-export { default as FormsManager } from './FormsManager';
-export { default as DocumentValidation } from './DocumentValidation';
-export { default as PedagogicalRecord } from './PedagogicalRecord';
-export { default as PedagogicalAnalytics } from './PedagogicalAnalytics';
-export { default as QuizManagement } from './QuizManagement';
-export { default as TIGManagement } from './TIGManagement';
-export { default as ClassCouncils } from './ClassCouncils';
-export { default as DisciplinaryCouncils } from './DisciplinaryCouncils';
-export { default as BuildingsManagement } from './BuildingsManagement';
-export { default as StudentProfile } from './StudentProfile';
-export { default as FileExplorer } from './FileExplorer';
+// ============================================
+// Zeno School App - Page Exports
+// Organized by module for clean architecture
+// ============================================
+
+// Auth
+export { Login, AuthCallback } from './auth';
+
+// Dashboard
+export { Dashboard } from './dashboard';
+
+// Pedagogy (students, promotions, modules, grades, attendance, teachers, planning, councils, projects, analytics)
+export {
+  Students,
+  StudentProfile,
+  PedagogicalRecord,
+  Promotions,
+  Modules,
+  Grades,
+  EpitechActivitiesGrading,
+  Attendance,
+  Teachers,
+  PedagogicalTeam,
+  Planning,
+  RetroPlanning,
+  TeamDashboard,
+  TemplateEditor,
+  ClassCouncils,
+  DisciplinaryCouncils,
+  TIGManagement,
+  Projects,
+  PedagogicalAnalytics
+} from './pedagogy';
+
+// Admissions (pipeline, tests, interviews, enrollments, templates, candidates)
+export {
+  Admissions,
+  QuizManagement,
+  InterviewSlots,
+  Enrollments,
+  Templates,
+  CandidateSignup,
+  CandidatePortal
+} from './admissions';
+
+// CRM (contacts, documents, templates)
+export {
+  CRM,
+  Documents,
+  FileExplorer,
+  DocumentValidation,
+  TemplateBuilder
+} from './crm';
+
+// Campus (events, rooms, buildings, inventory)
+export {
+  Events,
+  Rooms,
+  BuildingsManagement,
+  Inventory
+} from './campus';
+
+// Career
+export { Career, Alumni, Achievements } from './career';
+
+// Finance
+export { Finance } from './finance';
+
+// Reports
+export { Reports } from './reports';
+
+// Settings
+export { Settings, DataImport, FormsManager } from './settings';
+
+// Portals (student, parent)
+export { StudentPortal, ParentPortal } from './portals';

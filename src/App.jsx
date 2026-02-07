@@ -15,11 +15,15 @@ import {
   Students,
   Attendance,
   Grades,
+  EpitechActivitiesGrading,
   Finance,
   StudentPortal,
   ParentPortal,
   Admissions,
   Enrollments,
+  InterviewSlots,
+  CandidateSignup,
+  CandidatePortal,
   Promotions,
   Events,
   Settings,
@@ -53,10 +57,6 @@ import {
   StudentProfile,
   FileExplorer
 } from './pages';
-import CandidateSignup from './pages/CandidateSignup';
-import CandidatePortal from './pages/CandidatePortal';
-import EpitechActivitiesGrading from './pages/EpitechActivitiesGrading';
-import InterviewSlots from './pages/InterviewSlots';
 
 const MODULE_LABELS = {
   dashboard: 'Tableau de bord',

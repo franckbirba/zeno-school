@@ -1,0 +1,243 @@
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
+
+const iconProps = { size: 14, strokeWidth: 1.5 };
+import { useAuthStore } from '../../store/authStore';
+import {
+  LoadingSpinner,
+  Heading,
+  Label,
+  Text,
+  Caption,
+  Strong,
+  Stack,
+  Flex,
+  Inline,
+  Grid,
+  Center,
+  Alert
+} from '../../components/ui';
+
+const GoogleLogo = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20">
+    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+  </svg>
+);
+
+const MicrosoftLogo = () => (
+  <svg viewBox="0 0 21 21" width="20" height="20">
+    <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+    <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+    <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+    <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+  </svg>
+);
+
+export default function Login() {
+  const location = useLocation();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const { login, loginWithMicrosoft, loginWithGoogle, isLoading, error, clearError } = useAuthStore();
+
+  useEffect(() => {
+    if (location.state?.error) {
+      setTimeout(() => clearError(), 5000);
+    }
+  }, [location.state, clearError]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    clearError();
+    await login(email, password);
+  };
+
+  const demoAccounts = [
+    { email: 'directeur@epitech.ci', role: 'Directeur', password: 'demo123' },
+    { email: 'pedagogy@epitech.ci', role: 'Pédagogie', password: 'demo123' },
+    { email: 'daf@epitech.ci', role: 'Finance', password: 'demo123' },
+    { email: 'fatou.diallo@epitech.ci', role: 'Étudiant', password: 'demo123' },
+  ];
+
+  return (
+    <Flex className="min-h-screen bg-gray-50">
+      {/* Left - Branding */}
+      <Flex direction="column" justify="between" className="hidden lg:flex lg:w-1/2 bg-primary-500 p-12">
+        <Stack gap={0}>
+          <Center className="w-12 h-12 bg-white rounded-2xl mb-8">
+            <Strong className="text-primary-500 text-xl">Z</Strong>
+          </Center>
+          <h1 className="text-4xl font-bold text-white mb-4">Zeno</h1>
+          <p className="text-xl text-white/80">Plateforme de gestion scolaire pour Epitech Africa</p>
+        </Stack>
+
+        <Stack gap={6}>
+          <Inline gap={4} className="text-white/90">
+            <Center className="w-10 h-10 rounded-xl bg-white/20">
+              <span className="text-lg">1</span>
+            </Center>
+            <p>Gestion des admissions et inscriptions</p>
+          </Inline>
+          <Inline gap={4} className="text-white/90">
+            <Center className="w-10 h-10 rounded-xl bg-white/20">
+              <span className="text-lg">2</span>
+            </Center>
+            <p>Suivi pédagogique et notation</p>
+          </Inline>
+          <Inline gap={4} className="text-white/90">
+            <Center className="w-10 h-10 rounded-xl bg-white/20">
+              <span className="text-lg">3</span>
+            </Center>
+            <p>Finance et reporting</p>
+          </Inline>
+        </Stack>
+
+        <Caption className="text-white/60">(C) 2026 Epitech Africa - Campus Abidjan</Caption>
+      </Flex>
+
+      {/* Right - Login Form */}
+      <Center className="flex-1 p-8">
+        <Stack gap={0} className="w-full max-w-md">
+          {/* Mobile Logo */}
+          <Center className="lg:hidden flex-col mb-8">
+            <Center className="w-12 h-12 bg-primary-500 rounded-2xl mb-4">
+              <Strong className="text-white text-xl">Z</Strong>
+            </Center>
+            <Heading level={1}>Zeno</Heading>
+          </Center>
+
+          <Stack gap={1} className="mb-8">
+            <Heading level={1}>Connexion</Heading>
+            <Text variant="body" muted>Accedez a votre espace</Text>
+          </Stack>
+
+          <form onSubmit={handleSubmit}>
+            <Stack gap={5}>
+              {error && (
+                <Alert variant="error" className="p-3 border border-red-200 rounded-lg">
+                  {error}
+                </Alert>
+              )}
+
+              <Stack gap={1}>
+                <Label className="block">Email</Label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
+                  placeholder="votre@email.com"
+                  required
+                />
+              </Stack>
+
+              <Stack gap={1}>
+                <Label className="block">Mot de passe</Label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none pr-10"
+                    placeholder="********"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? <EyeOff {...iconProps} /> : <Eye {...iconProps} />}
+                  </button>
+                </div>
+              </Stack>
+
+              <Flex justify="between">
+                <Inline gap={2} className="text-sm text-gray-600">
+                  <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500" />
+                  <span>Se souvenir</span>
+                </Inline>
+                <button type="button" className="text-sm text-primary-500 hover:text-primary-600">
+                  Mot de passe oublie ?
+                </button>
+              </Flex>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full px-3 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50"
+              >
+                {isLoading ? (
+                  <Inline gap={2} justify="center">
+                    <LoadingSpinner size="sm" className="text-white" />
+                    <span>Connexion...</span>
+                  </Inline>
+                ) : (
+                  'Se connecter'
+                )}
+              </button>
+
+              {/* Divider */}
+              <div className="relative py-4">
+                <Center className="absolute inset-0">
+                  <div className="w-full border-t border-gray-200" />
+                </Center>
+                <Center className="relative">
+                  <Caption className="px-4 bg-gray-50">ou</Caption>
+                </Center>
+              </div>
+
+              {/* OAuth Buttons */}
+              <button
+                type="button"
+                onClick={loginWithGoogle}
+                disabled={isLoading}
+                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                <Inline gap={3} justify="center">
+                  <GoogleLogo />
+                  <span>Continuer avec Google</span>
+                </Inline>
+              </button>
+
+              <button
+                type="button"
+                onClick={loginWithMicrosoft}
+                disabled={isLoading}
+                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                <Inline gap={3} justify="center">
+                  <MicrosoftLogo />
+                  <span>Continuer avec Microsoft 365</span>
+                </Inline>
+              </button>
+            </Stack>
+          </form>
+
+          {/* Demo accounts */}
+          <Stack gap={4} className="mt-8 pt-8 border-t border-gray-200">
+            <Center>
+              <Text variant="body" muted>Comptes demo</Text>
+            </Center>
+            <Grid columns={2} gap={2}>
+              {demoAccounts.map((account, i) => (
+                <button
+                  key={i}
+                  onClick={() => { setEmail(account.email); setPassword(account.password); }}
+                  className="p-3 border border-gray-100 hover:bg-gray-50 rounded-lg text-left transition-colors"
+                >
+                  <Text variant="value">{account.role}</Text>
+                  <Caption className="block truncate">{account.email}</Caption>
+                </button>
+              ))}
+            </Grid>
+          </Stack>
+        </Stack>
+      </Center>
+    </Flex>
+  );
+}
