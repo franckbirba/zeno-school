@@ -26,7 +26,7 @@ import {
 import { useAuthStore } from '../store/authStore';
 import apiService from '../services/apiService';
 import RoomBookingSelector from '../components/RoomBookingSelector';
-import { LoadingSpinner } from '../components/ui';
+import { LoadingSpinner, StatCard, StatsGrid, PageHeader, FilterBar, EmptyState } from '../components/ui';
 
 const COUNCIL_STATUS = {
   scheduled: { label: 'Planifie', color: 'bg-blue-500/10 text-blue-600' },
@@ -823,101 +823,57 @@ export default function ClassCouncils() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Conseils de Classe</h1>
-          <p className="text-gray-500 mt-1">Gestion des sessions de conseil de classe</p>
-        </div>
-        <div className="flex gap-4">
-          <button
-            onClick={fetchCouncils}
-            className="text-sm text-primary-600 hover:text-primary-700 transition-colors flex items-center gap-2"
-          >
-            <RefreshCw size={14} strokeWidth={1.5} />
-            Actualiser
-          </button>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="text-sm text-primary-600 hover:text-primary-700 transition-colors flex items-center gap-2"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            Planifier un conseil
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Conseils de Classe"
+        subtitle="Gestion des sessions de conseil de classe"
+        actions={
+          <>
+            <button onClick={fetchCouncils} className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5">
+              <RefreshCw size={14} strokeWidth={1.5} />
+              Actualiser
+            </button>
+            <button onClick={() => setShowCreateModal(true)} className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5">
+              <Plus size={14} strokeWidth={1.5} />
+              Planifier un conseil
+            </button>
+          </>
+        }
+      />
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-4 gap-4">
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-1">
-            <Users size={14} strokeWidth={1.5} className="text-primary-600" />
-            <span className="text-sm text-gray-600">Total Conseils</span>
-          </div>
-          <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-1">
-            <Calendar size={14} strokeWidth={1.5} className="text-blue-500" />
-            <span className="text-sm text-gray-600">Planifies</span>
-          </div>
-          <p className="text-xl font-semibold text-blue-600">{stats.scheduled}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-1">
-            <Play size={14} strokeWidth={1.5} className="text-amber-500" />
-            <span className="text-sm text-gray-600">En cours</span>
-          </div>
-          <p className="text-xl font-semibold text-amber-600">{stats.inProgress}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-1">
-            <CheckCircle size={14} strokeWidth={1.5} className="text-green-500" />
-            <span className="text-sm text-gray-600">Termines</span>
-          </div>
-          <p className="text-xl font-semibold text-green-600">{stats.completed}</p>
-        </div>
-      </div>
+      <StatsGrid columns={4}>
+        <StatCard icon={Users} label="Total Conseils" value={stats.total} color="primary" highlight />
+        <StatCard icon={Calendar} label="Planifies" value={stats.scheduled} color="blue" />
+        <StatCard icon={Play} label="En cours" value={stats.inProgress} color="orange" />
+        <StatCard icon={CheckCircle} label="Termines" value={stats.completed} color="green" />
+      </StatsGrid>
 
       {/* Filters */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-            <input
-              type="text"
-              placeholder="Rechercher par code ou promotion..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="input w-full pl-10"
-            />
-          </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="input"
-          >
-            <option value="all">Tous les statuts</option>
-            <option value="scheduled">Planifies</option>
-            <option value="in_progress">En cours</option>
-            <option value="completed">Termines</option>
-            <option value="cancelled">Annules</option>
-          </select>
-        </div>
-      </div>
+      <FilterBar
+        search={searchQuery}
+        onSearchChange={(e) => setSearchQuery(e.target.value)}
+        searchPlaceholder="Rechercher par code ou promotion..."
+      >
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg">
+          <option value="all">Tous les statuts</option>
+          <option value="scheduled">Planifies</option>
+          <option value="in_progress">En cours</option>
+          <option value="completed">Termines</option>
+          <option value="cancelled">Annules</option>
+        </select>
+      </FilterBar>
 
       {/* Councils List */}
       <div className="border border-gray-100 rounded-lg overflow-hidden">
         {filteredCouncils.length === 0 ? (
-          <div className="text-center py-12">
-            <Users size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
-            <p className="text-sm text-gray-500">Aucun conseil de classe</p>
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="text-sm text-primary-600 hover:text-primary-700 mt-4 transition-colors"
-            >
-              Planifier le premier conseil
-            </button>
-          </div>
+          <EmptyState
+            icon={Users}
+            title="Aucun conseil de classe"
+            description="Planifiez votre premier conseil de classe pour commencer"
+            action={() => setShowCreateModal(true)}
+            actionLabel="Planifier le premier conseil"
+            actionIcon={Plus}
+          />
         ) : (
           <table className="w-full">
             <thead className="border-b border-gray-100">

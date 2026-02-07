@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Briefcase,
   Plus,
-  Search,
   MapPin,
   Clock,
   Building2,
@@ -18,7 +17,8 @@ import {
   Award
 } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
-import { StatCard } from '../components/ui';
+import { StatCard, StatsGrid, PageHeader, FilterBar, FilterSelect, EmptyState } from '../components/ui';
+import { Button } from '../components/ui/Button';
 
 const JOB_TYPES = [
   { id: 'internship', label: 'Stage', color: 'bg-blue-500/10 text-blue-600' },
@@ -533,8 +533,14 @@ export default function Career() {
 
   return (
     <div className="space-y-6">
+      {/* Page Header */}
+      <PageHeader
+        title="Centre de carrieres"
+        subtitle="Gestion des offres d'emploi et suivi des candidatures"
+      />
+
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <StatsGrid columns={4}>
         <StatCard
           icon={Briefcase}
           label="Offres actives"
@@ -559,7 +565,7 @@ export default function Career() {
           value={`${stats.placementRate}%`}
           color="orange"
         />
-      </div>
+      </StatsGrid>
 
       {/* Tabs */}
       <div className="bg-gray-50 rounded-2xl p-6">
@@ -601,37 +607,28 @@ export default function Career() {
         <div>
           {activeTab === 'offers' && (
             <div className="space-y-4">
-              <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-                <div className="flex items-center gap-3 w-full md:w-auto">
-                  <div className="relative flex-1 md:w-72">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-                    <input
-                      type="text"
-                      placeholder="Rechercher une offre..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="input w-full pl-10"
-                    />
-                  </div>
-                  <select
-                    value={filterType}
-                    onChange={(e) => setFilterType(e.target.value)}
-                    className="input"
+              <FilterBar
+                search={searchQuery}
+                onSearchChange={setSearchQuery}
+                searchPlaceholder="Rechercher une offre..."
+                actions={
+                  <Button
+                    icon={Plus}
+                    onClick={() => { setEditOffer(null); setShowAddModal(true); }}
                   >
-                    <option value="all">Tous les types</option>
-                    {JOB_TYPES.map(t => (
-                      <option key={t.id} value={t.id}>{t.label}</option>
-                    ))}
-                  </select>
-                </div>
-                <button
-                  onClick={() => { setEditOffer(null); setShowAddModal(true); }}
-                  className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 w-full md:w-auto justify-center"
-                >
-                  <Plus size={14} strokeWidth={1.5} />
-                  Nouvelle offre
-                </button>
-              </div>
+                    Nouvelle offre
+                  </Button>
+                }
+              >
+                <FilterSelect
+                  value={filterType}
+                  onChange={setFilterType}
+                  options={[
+                    { value: 'all', label: 'Tous les types' },
+                    ...JOB_TYPES.map(t => ({ value: t.id, label: t.label }))
+                  ]}
+                />
+              </FilterBar>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredOffers.map(offer => (
@@ -646,11 +643,14 @@ export default function Career() {
               </div>
 
               {filteredOffers.length === 0 && (
-                <div className="text-center py-12">
-                  <Briefcase className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.5} />
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucune offre trouvee</h3>
-                  <p className="text-gray-500">Publiez votre premiere offre d'emploi.</p>
-                </div>
+                <EmptyState
+                  icon={Briefcase}
+                  title="Aucune offre trouvee"
+                  description="Publiez votre premiere offre d'emploi."
+                  action={() => { setEditOffer(null); setShowAddModal(true); }}
+                  actionLabel="Nouvelle offre"
+                  actionIcon={Plus}
+                />
               )}
             </div>
           )}
@@ -691,15 +691,14 @@ export default function Career() {
           )}
 
           {activeTab === 'partners' && (
-            <div className="text-center py-12">
-              <Building2 className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.5} />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Partenaires entreprises</h3>
-              <p className="text-gray-500 mb-4">Gerez vos partenariats avec les entreprises locales et internationales.</p>
-              <button className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-2 mx-auto">
-                <Plus size={14} strokeWidth={1.5} />
-                Ajouter un partenaire
-              </button>
-            </div>
+            <EmptyState
+              icon={Building2}
+              title="Partenaires entreprises"
+              description="Gerez vos partenariats avec les entreprises locales et internationales."
+              action={() => {}}
+              actionLabel="Ajouter un partenaire"
+              actionIcon={Plus}
+            />
           )}
         </div>
       </div>

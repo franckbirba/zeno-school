@@ -8,7 +8,15 @@ import {
   GitBranch, Zap, Mail, MessageSquare, Pencil, FileCheck, X
 } from 'lucide-react';
 import { SendContractModal, ContractsTracker } from '../components/contracts';
-import { StatCard, LoadingSpinner } from '../components/ui';
+import {
+  PageHeader,
+  StatCard,
+  StatsGrid,
+  FilterBar,
+  FilterSelect,
+  EmptyState,
+  LoadingSpinner
+} from '../components/ui';
 
 export default function Documents() {
   const {
@@ -71,33 +79,31 @@ export default function Documents() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="heading-1">Gestion des Documents</h1>
-          <p className="text-gray-500 mt-1">
-            Templates DocuSeal, versionnement et automatisation des envois
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          {syncing && (
-            <div className="flex items-center gap-2 px-4 py-2 bg-primary-500/10 text-primary-600 rounded-xl">
-              <LoadingSpinner size="sm" />
-              <span className="text-sm font-medium">Synchronisation...</span>
-            </div>
-          )}
-          <button
-            onClick={handleSyncTemplates}
-            disabled={syncing}
-            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 disabled:opacity-50"
-          >
-            <RefreshCw size={14} strokeWidth={1.5} />
-            Sync DocuSeal
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Gestion des Documents"
+        subtitle="Templates DocuSeal, versionnement et automatisation des envois"
+        actions={
+          <>
+            {syncing && (
+              <div className="flex items-center gap-2 px-4 py-2 bg-primary-500/10 text-primary-600 rounded-xl">
+                <LoadingSpinner size="sm" />
+                <span className="text-sm font-medium">Synchronisation...</span>
+              </div>
+            )}
+            <button
+              onClick={handleSyncTemplates}
+              disabled={syncing}
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 disabled:opacity-50"
+            >
+              <RefreshCw size={14} strokeWidth={1.5} />
+              Sync DocuSeal
+            </button>
+          </>
+        }
+      />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <StatsGrid columns={4}>
         <StatCard
           icon={FileSignature}
           label="Templates Totaux"
@@ -122,7 +128,7 @@ export default function Documents() {
           value={stats.documentsSent}
           color="blue"
         />
-      </div>
+      </StatsGrid>
 
       {/* Tabs */}
       <div className="bg-gray-50 rounded-2xl">
@@ -277,41 +283,38 @@ function TabButton({ active, onClick, icon: Icon, label }) {
 }
 
 function TemplatesTab({ templates, searchQuery, setSearchQuery, filterCategory, setFilterCategory, onSelectTemplate, onEditTemplate, onSendContract }) {
+  const categoryOptions = [
+    { value: 'all', label: 'Toutes categories' },
+    { value: 'contract', label: 'Contrats' },
+    { value: 'convention', label: 'Conventions' },
+    { value: 'invoice', label: 'Factures' },
+    { value: 'certificate', label: 'Certificats' },
+    { value: 'other', label: 'Autres' },
+  ];
+
   return (
     <div className="space-y-4">
       {/* Search & Filter */}
-      <div className="flex gap-4">
-        <div className="flex-1 relative">
-          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-          <input
-            type="text"
-            placeholder="Rechercher un template..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="input w-full pl-11"
-          />
-        </div>
-        <select
+      <FilterBar
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Rechercher un template..."
+      >
+        <FilterSelect
           value={filterCategory}
-          onChange={(e) => setFilterCategory(e.target.value)}
-          className="input min-w-[180px]"
-        >
-          <option value="all">Toutes categories</option>
-          <option value="contract">Contrats</option>
-          <option value="convention">Conventions</option>
-          <option value="invoice">Factures</option>
-          <option value="certificate">Certificats</option>
-          <option value="other">Autres</option>
-        </select>
-      </div>
+          onChange={setFilterCategory}
+          options={categoryOptions}
+          className="min-w-[180px]"
+        />
+      </FilterBar>
 
       {/* Templates Grid */}
       {templates.length === 0 ? (
-        <div className="text-center py-16">
-          <FileSignature size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-4" />
-          <p className="text-gray-500 mb-2">Aucun template disponible</p>
-          <p className="text-sm text-gray-400">Synchronisez depuis DocuSeal pour commencer</p>
-        </div>
+        <EmptyState
+          icon={FileSignature}
+          title="Aucun template disponible"
+          description="Synchronisez depuis DocuSeal pour commencer"
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {templates.map(template => (
@@ -857,25 +860,21 @@ function TemplateSelectionModal({ templates, onSelect, onClose }) {
 
         {/* Search */}
         <div className="px-5 py-4">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-            <input
-              type="text"
-              placeholder="Rechercher un template..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="input w-full pl-11"
-            />
-          </div>
+          <FilterBar
+            search={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Rechercher un template..."
+            className="py-0"
+          />
         </div>
 
         {/* Templates List */}
         <div className="flex-1 overflow-y-auto px-5 pb-5">
           {filteredTemplates.length === 0 ? (
-            <div className="text-center py-16">
-              <FileSignature size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-4" />
-              <p className="text-gray-500">Aucun template trouve</p>
-            </div>
+            <EmptyState
+              icon={FileSignature}
+              title="Aucun template trouve"
+            />
           ) : (
             <div className="divide-y divide-gray-100">
               {filteredTemplates.map(template => (
@@ -963,10 +962,10 @@ function HistoryTab({ documents }) {
   return (
     <div className="space-y-4">
       {documents.length === 0 ? (
-        <div className="text-center py-16">
-          <History size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-4" />
-          <p className="text-gray-500">Aucun document envoye</p>
-        </div>
+        <EmptyState
+          icon={History}
+          title="Aucun document envoye"
+        />
       ) : (
         <div className="divide-y divide-gray-100">
           {documents.slice(0, 20).map(doc => (
@@ -1185,17 +1184,13 @@ function ContactSelectModal({ isOpen, templateName, onClose, onSelect, onSkip })
         </div>
 
         {/* Search */}
-        <div className="p-4">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-            <input
-              type="text"
-              placeholder="Rechercher par nom ou email..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="input w-full pl-11"
-            />
-          </div>
+        <div className="px-4 pt-4">
+          <FilterBar
+            search={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Rechercher par nom ou email..."
+            className="py-0"
+          />
         </div>
 
         {/* Contacts List */}
@@ -1205,9 +1200,11 @@ function ContactSelectModal({ isOpen, templateName, onClose, onSelect, onSkip })
               <LoadingSpinner size="md" />
             </div>
           ) : filteredContacts.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              {searchQuery ? 'Aucun contact trouve' : 'Aucun contact disponible'}
-            </div>
+            <EmptyState
+              icon={Users}
+              title={searchQuery ? 'Aucun contact trouve' : 'Aucun contact disponible'}
+              className="py-8"
+            />
           ) : (
             <div className="divide-y divide-gray-100">
               {filteredContacts.slice(0, 20).map((contact) => (

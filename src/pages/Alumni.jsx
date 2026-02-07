@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Users,
   Plus,
-  Search,
   MapPin,
   Briefcase,
   Building2,
@@ -20,7 +19,7 @@ import {
   Send
 } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
-import { StatCard } from '../components/ui';
+import { StatCard, StatsGrid, PageHeader, FilterBar, FilterSelect, EmptyState } from '../components/ui';
 
 const GRADUATION_YEARS = [2024, 2023, 2022, 2021, 2020, 2019, 2018];
 
@@ -592,10 +591,35 @@ export default function Alumni() {
     international: alumni.filter(a => a.country !== 'CI').length,
   };
 
+  const yearOptions = [
+    { value: 'all', label: 'Toutes promotions' },
+    ...GRADUATION_YEARS.map(year => ({ value: year.toString(), label: year.toString() }))
+  ];
+
+  const countryOptions = [
+    { value: 'all', label: 'Tous pays' },
+    ...COUNTRIES.map(c => ({ value: c.code, label: c.name }))
+  ];
+
   return (
     <div className="space-y-6">
+      {/* Header */}
+      <PageHeader
+        title="Reseau Alumni"
+        subtitle="Gerez et connectez-vous avec les anciens etudiants"
+        actions={
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
+          >
+            <Plus size={14} strokeWidth={1.5} />
+            Ajouter un alumni
+          </button>
+        }
+      />
+
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <StatsGrid columns={4}>
         <StatCard
           icon={Users}
           label="Total alumni"
@@ -620,63 +644,36 @@ export default function Alumni() {
           value={stats.international}
           color="purple"
         />
-      </div>
+      </StatsGrid>
 
-      {/* Toolbar */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
-          <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-            <div className="relative flex-1 lg:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-              <input
-                type="text"
-                placeholder="Rechercher un alumni..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="input w-full pl-10"
-              />
-            </div>
-            <select
-              value={filterYear}
-              onChange={(e) => setFilterYear(e.target.value)}
-              className="input"
-            >
-              <option value="all">Toutes promotions</option>
-              {GRADUATION_YEARS.map(year => (
-                <option key={year} value={year.toString()}>{year}</option>
-              ))}
-            </select>
-            <select
-              value={filterCountry}
-              onChange={(e) => setFilterCountry(e.target.value)}
-              className="input"
-            >
-              <option value="all">Tous pays</option>
-              {COUNTRIES.map(c => (
-                <option key={c.code} value={c.code}>{c.name}</option>
-              ))}
-            </select>
-            <button
-              onClick={() => setFilterMentor(!filterMentor)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-lg transition-colors font-medium ${
-                filterMentor
-                  ? 'bg-amber-500/10 text-amber-600'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              <Star size={14} strokeWidth={1.5} fill={filterMentor ? 'currentColor' : 'none'} />
-              Mentors
-            </button>
-          </div>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 w-full lg:w-auto justify-center"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            Ajouter un alumni
-          </button>
-        </div>
-      </div>
+      {/* Filters */}
+      <FilterBar
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Rechercher un alumni..."
+      >
+        <FilterSelect
+          value={filterYear}
+          onChange={setFilterYear}
+          options={yearOptions}
+        />
+        <FilterSelect
+          value={filterCountry}
+          onChange={setFilterCountry}
+          options={countryOptions}
+        />
+        <button
+          onClick={() => setFilterMentor(!filterMentor)}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg transition-colors font-medium ${
+            filterMentor
+              ? 'bg-amber-500/10 text-amber-600'
+              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+          }`}
+        >
+          <Star size={14} strokeWidth={1.5} fill={filterMentor ? 'currentColor' : 'none'} />
+          Mentors
+        </button>
+      </FilterBar>
 
       {/* Alumni Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -691,18 +688,14 @@ export default function Alumni() {
       </div>
 
       {filteredAlumni.length === 0 && (
-        <div className="py-4 border-b border-gray-100 text-center">
-          <Users className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.5} />
-          <h3 className="heading-3 text-gray-900 mb-2">Aucun alumni trouve</h3>
-          <p className="text-gray-500 mb-4">Ajoutez des alumni pour developper votre reseau.</p>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-2"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            Ajouter un alumni
-          </button>
-        </div>
+        <EmptyState
+          icon={Users}
+          title="Aucun alumni trouve"
+          description="Ajoutez des alumni pour developper votre reseau."
+          action={() => setShowAddModal(true)}
+          actionLabel="Ajouter un alumni"
+          actionIcon={Plus}
+        />
       )}
 
       {/* Modals */}

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { usePlanningStore } from '../store/planningStore';
 import { LEAD_OPTIONS } from '../data/planningTemplates';
+import { StatCard, StatsGrid, PageHeader } from '../components/ui';
 import {
   Users,
   Clock,
@@ -89,66 +90,32 @@ export default function TeamDashboard() {
     <div className="h-full flex flex-col bg-white">
       {/* Header */}
       <div className="px-8 py-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Dashboard Equipe</h1>
-            <p className="text-sm text-gray-500 mt-1">
-              Suivi des taches et charge de travail par equipe
-            </p>
-          </div>
-
-          {/* Team Selector */}
-          <select
-            value={selectedTeam}
-            onChange={(e) => setSelectedTeam(e.target.value)}
-            className="input px-4 py-2.5 text-base font-medium min-w-[200px]"
-          >
-            {LEAD_OPTIONS.map(team => (
-              <option key={team} value={team}>
-                {team}
-              </option>
-            ))}
-          </select>
-        </div>
+        <PageHeader
+          title="Dashboard Equipe"
+          subtitle="Suivi des taches et charge de travail par equipe"
+          actions={
+            <select
+              value={selectedTeam}
+              onChange={(e) => setSelectedTeam(e.target.value)}
+              className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
+            >
+              {LEAD_OPTIONS.map(team => (
+                <option key={team} value={team}>{team}</option>
+              ))}
+            </select>
+          }
+        />
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-auto px-8 pb-8">
         {/* Stats Cards */}
-        <div className="grid grid-cols-4 gap-4 mb-6">
-          <div className="py-4 border-b border-gray-100">
-            <div className="flex items-center justify-between mb-2">
-              <ListTodo size={14} strokeWidth={1.5} className="text-primary-600" />
-              <span className="text-2xl font-semibold text-gray-900">{teamStats.total}</span>
-            </div>
-            <h3 className="text-xs text-gray-500">Total</h3>
-          </div>
-
-          <div className="py-4 border-b border-gray-100">
-            <div className="flex items-center justify-between mb-2">
-              <CheckCircle2 size={14} strokeWidth={1.5} className="text-emerald-600" />
-              <span className="text-2xl font-semibold text-emerald-600">{teamStats.completed}</span>
-            </div>
-            <h3 className="text-xs text-gray-500">Terminees</h3>
-            <p className="text-xs text-gray-400">{teamStats.completionRate}%</p>
-          </div>
-
-          <div className="py-4 border-b border-gray-100">
-            <div className="flex items-center justify-between mb-2">
-              <PlayCircle size={14} strokeWidth={1.5} className="text-blue-600" />
-              <span className="text-2xl font-semibold text-blue-600">{teamStats.inProgress}</span>
-            </div>
-            <h3 className="text-xs text-gray-500">En Cours</h3>
-          </div>
-
-          <div className="py-4 border-b border-gray-100">
-            <div className="flex items-center justify-between mb-2">
-              <AlertCircle size={14} strokeWidth={1.5} className="text-red-600" />
-              <span className="text-2xl font-semibold text-red-600">{teamStats.overdue}</span>
-            </div>
-            <h3 className="text-xs text-gray-500">En Retard</h3>
-          </div>
-        </div>
+        <StatsGrid columns={4} className="mb-6">
+          <StatCard icon={ListTodo} label="Total Taches" value={teamStats.total} color="primary" />
+          <StatCard icon={CheckCircle2} label="Terminees" value={teamStats.completed} color="green" subValue={`${teamStats.completionRate}% de reussite`} />
+          <StatCard icon={PlayCircle} label="En Cours" value={teamStats.inProgress} color="blue" />
+          <StatCard icon={AlertCircle} label="En Retard" value={teamStats.overdue} color="red" />
+        </StatsGrid>
 
         <div className="grid grid-cols-3 gap-6">
           {/* Upcoming Tasks */}

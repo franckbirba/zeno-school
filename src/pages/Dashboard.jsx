@@ -6,7 +6,7 @@ import {
 import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 import { useAuthStore } from '../store/authStore';
-import { StatCard } from '../components/ui';
+import { StatCard, StatsGrid, PageHeader, SectionHeader } from '../components/ui';
 
 function QuickAction({ icon: Icon, label, onClick }) {
   return (
@@ -103,17 +103,14 @@ export default function Dashboard() {
   return (
     <div className="max-w-6xl mx-auto space-y-8">
       {/* Header */}
-      <div className="pt-2">
-        <h1 className="heading-1">
-          Bonjour, {user?.firstName || 'Utilisateur'}
-        </h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Voici l'etat de votre campus aujourd'hui
-        </p>
-      </div>
+      <PageHeader
+        title={`Bonjour, ${user?.firstName || 'Utilisateur'}`}
+        subtitle="Voici l'etat de votre campus aujourd'hui"
+        className="pt-2"
+      />
 
       {/* Metrics */}
-      <div className="grid grid-cols-4 gap-6 py-4 border-b border-gray-100">
+      <StatsGrid columns={4} className="py-4 border-b border-gray-100">
         <StatCard
           icon={Users}
           label="Etudiants actifs"
@@ -121,20 +118,13 @@ export default function Dashboard() {
           subValue={`sur ${totalStudents} inscrits`}
           color="blue"
         />
-        <div className="py-2">
-          <div className="flex items-start gap-3">
-            <TrendingUp size={14} strokeWidth={1.5} className={`mt-0.5 ${avgAttendance >= 85 ? 'text-emerald-600' : 'text-red-500'}`} />
-            <div className="flex-1 min-w-0">
-              <p className="text-xs text-gray-400 uppercase tracking-wide">Taux de presence</p>
-              <div className="flex items-baseline gap-2 mt-0.5">
-                <p className="text-xl font-semibold text-gray-900 tabular-nums">{avgAttendance}%</p>
-                <span className={`text-xs font-medium ${avgAttendance >= 85 ? 'text-emerald-600' : 'text-red-500'}`}>
-                  {avgAttendance >= 85 ? '+2%' : '-3%'}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <StatCard
+          icon={TrendingUp}
+          label="Taux de presence"
+          value={`${avgAttendance}%`}
+          trend={avgAttendance >= 85 ? '+2%' : '-3%'}
+          color={avgAttendance >= 85 ? 'green' : 'red'}
+        />
         <StatCard
           icon={GraduationCap}
           label="Promotions"
@@ -149,22 +139,25 @@ export default function Dashboard() {
           subValue="etudiants"
           color="red"
         />
-      </div>
+      </StatsGrid>
 
       <div className="grid grid-cols-3 gap-8">
         {/* Left column - Promotions */}
         <div className="col-span-2 space-y-8">
           {/* Promotions */}
           <section>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="heading-3">Promotions</h2>
-              <button
-                onClick={() => setActiveModule('promotions')}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-              >
-                Tout voir <ArrowRight size={14} strokeWidth={1.5} />
-              </button>
-            </div>
+            <SectionHeader
+              title="Promotions"
+              actions={
+                <button
+                  onClick={() => setActiveModule('promotions')}
+                  className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
+                >
+                  Tout voir <ArrowRight size={14} strokeWidth={1.5} />
+                </button>
+              }
+              className="mb-4"
+            />
 
             <div>
               {promotions.length > 0 ? (
@@ -197,11 +190,11 @@ export default function Dashboard() {
           {/* Alerts */}
           {studentsAtRisk.length > 0 && (
             <section>
-              <div className="flex items-center gap-2 mb-4">
-                <AlertCircle size={14} strokeWidth={1.5} className="text-red-500" />
-                <h2 className="heading-3">Etudiants a surveiller</h2>
-                <span className="text-xs text-gray-400">({studentsAtRisk.length})</span>
-              </div>
+              <SectionHeader
+                title="Etudiants a surveiller"
+                subtitle={`${studentsAtRisk.length} etudiants`}
+                className="mb-4"
+              />
 
               <div className="border border-gray-100 rounded-lg p-4">
                 <div>
@@ -224,7 +217,7 @@ export default function Dashboard() {
 
         {/* Right column - Quick Actions */}
         <div>
-          <h2 className="heading-3 mb-4">Actions rapides</h2>
+          <SectionHeader title="Actions rapides" className="mb-4" />
           <div>
             {quickActions.map((action, i) => (
               <QuickAction key={i} {...action} />

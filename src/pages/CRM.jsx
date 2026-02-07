@@ -4,7 +4,7 @@ import { useApiStore } from '../store/apiStore';
 import FilloutCSVImporter from '../components/FilloutCSVImporter';
 import { getApiUrl } from '../config/api';
 import apiService from '../services/apiService';
-import { StatCard, LoadingSpinner } from '../components/ui';
+import { StatCard, StatsGrid, PageHeader, FilterBar, FilterSelect, Tabs, Tab, EmptyState, LoadingSpinner } from '../components/ui';
 import {
   Users, FileText, Send, Eye, CheckCircle, XCircle,
   Clock, Download, RefreshCw, Plus, Search, Filter,
@@ -222,30 +222,26 @@ export default function CRM() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="heading-1 text-gray-900">Gestion des Contacts</h1>
-          <p className="text-gray-500 mt-1">
-            Vue centralisee de tous les contacts : etudiants, parents, candidats, partenaires
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          {syncing && (
-            <div className="flex items-center gap-2 text-sm text-primary-600">
-              <LoadingSpinner size="sm" />
-              <span className="text-sm font-medium">Synchronisation...</span>
-            </div>
-          )}
-          <button
-            onClick={handleRefreshContacts}
-            disabled={syncing}
-            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Recharger tous les contacts (etudiants, candidats, contacts)"
-          >
-            <RefreshCw size={14} strokeWidth={1.5} className={syncing ? 'animate-spin' : ''} />
-            Rafraichir Contacts
-          </button>
-          <div className="flex items-center gap-4">
+      <PageHeader
+        title="Gestion des Contacts"
+        subtitle="Vue centralisee de tous les contacts : etudiants, parents, candidats, partenaires"
+        actions={
+          <>
+            {syncing && (
+              <div className="flex items-center gap-2 text-sm text-primary-600">
+                <LoadingSpinner size="sm" />
+                <span className="text-sm font-medium">Synchronisation...</span>
+              </div>
+            )}
+            <button
+              onClick={handleRefreshContacts}
+              disabled={syncing}
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Recharger tous les contacts (etudiants, candidats, contacts)"
+            >
+              <RefreshCw size={14} strokeWidth={1.5} className={syncing ? 'animate-spin' : ''} />
+              Rafraichir Contacts
+            </button>
             <button
               onClick={() => setShowCSVImporter(true)}
               className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
@@ -260,12 +256,12 @@ export default function CRM() {
               <UserPlus size={14} strokeWidth={1.5} />
               Ajouter un Contact
             </button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Stats by Contact Type */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <StatsGrid columns={5}>
         <StatCard
           icon={Users}
           label="Total Contacts"
@@ -296,7 +292,7 @@ export default function CRM() {
           value={stats.totalDocuments}
           color="green"
         />
-      </div>
+      </StatsGrid>
 
       {/* Main Contacts View */}
       <div className="border border-gray-100 rounded-lg">
@@ -438,36 +434,34 @@ function ContactsTab({
   resolveAllForContact,
   ignoreAllForContact
 }) {
+  const filterTypeOptions = [
+    { value: 'all', label: 'Tous les types' },
+    { value: 'student', label: 'Etudiants' },
+    { value: 'parent', label: 'Parents' },
+    { value: 'candidate', label: 'Candidats' },
+    { value: 'lead', label: 'Leads' },
+    { value: 'partner', label: 'Partenaires' },
+    { value: 'alumni', label: 'Alumni' },
+    { value: 'staff', label: 'Staff' },
+    { value: 'company', label: 'Entreprises' },
+  ];
+
   return (
     <div className="space-y-4">
       {/* Search & Filter */}
-      <div className="flex gap-4 py-4 border-b border-gray-100">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-          <input
-            type="text"
-            placeholder="Rechercher un contact (nom, email, telephone)..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500"
-          />
-        </div>
-        <select
+      <FilterBar
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Rechercher un contact (nom, email, telephone)..."
+        className="border-b border-gray-100"
+      >
+        <FilterSelect
           value={filterType}
-          onChange={(e) => setFilterType(e.target.value)}
-          className="px-4 py-2 text-sm border border-gray-100 rounded-lg focus:outline-none focus:border-primary-500 min-w-[180px]"
-        >
-          <option value="all">Tous les types</option>
-          <option value="student">Etudiants</option>
-          <option value="parent">Parents</option>
-          <option value="candidate">Candidats</option>
-          <option value="lead">Leads</option>
-          <option value="partner">Partenaires</option>
-          <option value="alumni">Alumni</option>
-          <option value="staff">Staff</option>
-          <option value="company">Entreprises</option>
-        </select>
-      </div>
+          onChange={setFilterType}
+          options={filterTypeOptions}
+          className="min-w-[180px]"
+        />
+      </FilterBar>
 
       {/* Contacts List */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -560,10 +554,11 @@ function ContactsTab({
       </div>
 
       {contacts.length === 0 && (
-        <div className="text-center py-12">
-          <Users size={24} strokeWidth={1.5} className="mx-auto text-gray-300 mb-4" />
-          <p className="text-gray-500 text-sm">Aucun contact trouvé</p>
-        </div>
+        <EmptyState
+          icon={Users}
+          title="Aucun contact trouvé"
+          description="Essayez de modifier vos critères de recherche ou d'ajouter un nouveau contact."
+        />
       )}
 
       {/* Modal de resolution des conflits */}
@@ -862,73 +857,13 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
 
           {/* Tabs pour etudiants */}
           {isStudent && (
-            <div className="flex gap-4 border-b border-gray-100 mt-4">
-              <button
-                onClick={() => setActiveTab('info')}
-                className={`pb-2 text-sm font-medium transition-colors ${
-                  activeTab === 'info'
-                    ? 'text-primary-600 border-b-2 border-primary-600'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                <div className="flex items-center gap-1">
-                  <User size={14} strokeWidth={1.5} />
-                  Informations
-                </div>
-              </button>
-              <button
-                onClick={() => setActiveTab('documents')}
-                className={`pb-2 text-sm font-medium transition-colors ${
-                  activeTab === 'documents'
-                    ? 'text-primary-600 border-b-2 border-primary-600'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                <div className="flex items-center gap-1">
-                  <File size={14} strokeWidth={1.5} />
-                  Documents Admin
-                </div>
-              </button>
-              <button
-                onClick={() => setActiveTab('legal')}
-                className={`pb-2 text-sm font-medium transition-colors ${
-                  activeTab === 'legal'
-                    ? 'text-primary-600 border-b-2 border-primary-600'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                <div className="flex items-center gap-1">
-                  <UserCircle size={14} strokeWidth={1.5} />
-                  Repr. Legal
-                </div>
-              </button>
-              <button
-                onClick={() => setActiveTab('financial')}
-                className={`pb-2 text-sm font-medium transition-colors ${
-                  activeTab === 'financial'
-                    ? 'text-primary-600 border-b-2 border-primary-600'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                <div className="flex items-center gap-1">
-                  <CreditCard size={14} strokeWidth={1.5} />
-                  Repr. Financier
-                </div>
-              </button>
-              <button
-                onClick={() => setActiveTab('history')}
-                className={`pb-2 text-sm font-medium transition-colors ${
-                  activeTab === 'history'
-                    ? 'text-primary-600 border-b-2 border-primary-600'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                <div className="flex items-center gap-1">
-                  <Clock size={14} strokeWidth={1.5} />
-                  Historique
-                </div>
-              </button>
-            </div>
+            <Tabs value={activeTab} onChange={setActiveTab} className="mt-4">
+              <Tab value="info" icon={User}>Informations</Tab>
+              <Tab value="documents" icon={File}>Documents Admin</Tab>
+              <Tab value="legal" icon={UserCircle}>Repr. Legal</Tab>
+              <Tab value="financial" icon={CreditCard}>Repr. Financier</Tab>
+              <Tab value="history" icon={Clock}>Historique</Tab>
+            </Tabs>
           )}
         </div>
 

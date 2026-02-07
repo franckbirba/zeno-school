@@ -2,21 +2,16 @@ import React, { useState, useEffect } from 'react';
 import {
   ClipboardCheck,
   Search,
-  Filter,
   Clock,
   CheckCircle,
   AlertCircle,
-  Users,
   Timer,
   Play,
   Eye,
   RefreshCw,
-  BarChart3,
-  Calendar,
   User,
   X,
   Plus,
-  TrendingUp,
   Settings,
   Save,
   Trash2,
@@ -24,7 +19,17 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import apiService from '../services/apiService';
-import { LoadingSpinner } from '../components/ui';
+import {
+  LoadingSpinner,
+  StatCard,
+  StatsGrid,
+  PageHeader,
+  Tabs,
+  Tab,
+  FilterBar,
+  FilterSelect,
+  EmptyState
+} from '../components/ui';
 
 const TABS = [
   { id: 'tracking', label: 'Suivi des TIG', icon: ClipboardCheck },
@@ -571,11 +576,11 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
         <h3 className="text-xs font-medium text-gray-900 mb-4">Types configures ({tigTypes.length})</h3>
 
         {tigTypes.length === 0 ? (
-          <div className="text-center py-8">
-            <ClipboardCheck size={14} strokeWidth={1.5} className="mx-auto text-gray-300 mb-4" />
-            <p className="text-sm text-gray-500">Aucun type de TIG configure</p>
-            <p className="text-xs text-gray-400">Ajoutez des types ci-dessous pour pouvoir assigner des TIG</p>
-          </div>
+          <EmptyState
+            icon={ClipboardCheck}
+            title="Aucun type de TIG configure"
+            description="Ajoutez des types ci-dessous pour pouvoir assigner des TIG"
+          />
         ) : (
           <div>
             {tigTypes.map((type) => (
@@ -820,51 +825,37 @@ export default function TIGManagement() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Gestion des TIG</h1>
-          <p className="text-gray-500 mt-1">Travaux d'Interet General - Suivi et validation</p>
-        </div>
-        {activeTab === 'tracking' && (
-          <div className="flex gap-3">
+      <PageHeader
+        title="Gestion des TIG"
+        subtitle="Travaux d'Interet General - Suivi et validation"
+        actions={activeTab === 'tracking' && (
+          <>
             <button
               onClick={fetchTIGs}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 transition-colors"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
             >
               <RefreshCw size={14} strokeWidth={1.5} />
               Actualiser
             </button>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 transition-colors"
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1.5"
             >
               <Plus size={14} strokeWidth={1.5} />
               Assigner un TIG
             </button>
-          </div>
+          </>
         )}
-      </div>
+      />
 
       {/* Tabs */}
-      <div className="flex gap-4 border-b border-gray-100">
-        {TABS.map(tab => {
-          const Icon = tab.icon;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-1 py-3 text-sm transition-colors border-b-2 -mb-px ${
-                activeTab === tab.id
-                  ? 'border-primary-500 text-primary-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              <Icon size={14} strokeWidth={1.5} />
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <Tabs value={activeTab} onChange={setActiveTab}>
+        {TABS.map(tab => (
+          <Tab key={tab.id} value={tab.id} icon={tab.icon}>
+            {tab.label}
+          </Tab>
+        ))}
+      </Tabs>
 
       {/* Config Tab */}
       {activeTab === 'config' && (
@@ -880,81 +871,41 @@ export default function TIGManagement() {
         <>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-5 gap-4">
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <ClipboardCheck size={14} strokeWidth={1.5} className="text-primary-500" />
-            <span className="text-xs font-medium text-gray-600">Total TIG</span>
-          </div>
-          <p className="text-2xl font-medium text-gray-900">{stats.total}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-            <span className="text-xs font-medium text-gray-600">Assignes</span>
-          </div>
-          <p className="text-2xl font-medium text-blue-600">{stats.assigned}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-amber-500"></div>
-            <span className="text-xs font-medium text-gray-600">En cours</span>
-          </div>
-          <p className="text-2xl font-medium text-amber-600">{stats.inProgress}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-green-500"></div>
-            <span className="text-xs font-medium text-gray-600">Termines</span>
-          </div>
-          <p className="text-2xl font-medium text-green-600">{stats.completed}</p>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-2 mb-2">
-            <Timer size={14} strokeWidth={1.5} className="text-purple-600" />
-            <span className="text-xs font-medium text-gray-600">Heures effectuees</span>
-          </div>
-          <p className="text-2xl font-medium text-purple-600">{stats.totalHours}h</p>
-        </div>
-      </div>
+      <StatsGrid columns={5}>
+        <StatCard icon={ClipboardCheck} label="Total TIG" value={stats.total} color="primary" highlight />
+        <StatCard icon={Clock} label="Assignes" value={stats.assigned} color="blue" />
+        <StatCard icon={Clock} label="En cours" value={stats.inProgress} color="orange" />
+        <StatCard icon={CheckCircle} label="Termines" value={stats.completed} color="green" />
+        <StatCard icon={Timer} label="Heures effectuees" value={`${stats.totalHours}h`} color="purple" />
+      </StatsGrid>
 
       {/* Filters */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex items-center gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-            <input
-              type="text"
-              placeholder="Rechercher par etudiant ou motif..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="input w-full pl-10"
-            />
-          </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="input"
-          >
-            <option value="active">Actifs (assignes + en cours)</option>
-            <option value="assigned">Assignes uniquement</option>
-            <option value="in_progress">En cours uniquement</option>
-            <option value="completed">Termines</option>
-            <option value="all">Tous</option>
-          </select>
-        </div>
-      </div>
+      <FilterBar
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Rechercher par etudiant ou motif..."
+      >
+        <FilterSelect
+          value={statusFilter}
+          onChange={setStatusFilter}
+          options={[
+            { value: 'active', label: 'Actifs (assignes + en cours)' },
+            { value: 'assigned', label: 'Assignes uniquement' },
+            { value: 'in_progress', label: 'En cours uniquement' },
+            { value: 'completed', label: 'Termines' },
+            { value: 'all', label: 'Tous' },
+          ]}
+        />
+      </FilterBar>
 
       {/* TIG List */}
       <div className="border border-gray-100 rounded-lg overflow-hidden">
         {filteredTigs.length === 0 ? (
-          <div className="text-center py-12">
-            <ClipboardCheck size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
-            <p className="text-sm text-gray-500">Aucun TIG trouve</p>
-            <p className="text-xs text-gray-400 mt-1">
-              {statusFilter !== 'all' ? 'Essayez de modifier les filtres' : 'Aucun TIG n\'a ete assigne'}
-            </p>
-          </div>
+          <EmptyState
+            icon={ClipboardCheck}
+            title="Aucun TIG trouve"
+            description={statusFilter !== 'all' ? 'Essayez de modifier les filtres' : 'Aucun TIG n\'a ete assigne'}
+          />
         ) : (
           <table className="w-full">
             <thead className="border-b border-gray-100">

@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useApiStore } from '../store/apiStore';
 import { exportPaymentsToExcel } from '../utils/exportUtils';
-import { StatCard, LoadingSpinner } from '../components/ui';
+import { StatCard, StatsGrid, PageHeader, FilterBar, FilterSelect, Tabs, Tab, LoadingSpinner } from '../components/ui';
 
 const PAYMENT_STATUS = {
   paid: { label: 'Solde', color: 'bg-emerald-500/10 text-emerald-600', dot: 'bg-emerald-500' },
@@ -470,11 +470,6 @@ export default function Finance() {
 
   const recentPayments = payments.slice(-5).reverse();
 
-  const tabs = [
-    { id: 'overview', label: 'Vue d\'ensemble', icon: BarChart3 },
-    { id: 'students', label: 'Etudiants', icon: Users },
-    { id: 'promos', label: 'Par promo', icon: PieChart },
-  ];
 
   // Loading state
   if (loading.students || loading.payments || loading.promotions) {
@@ -516,34 +511,23 @@ export default function Finance() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="heading-1 text-gray-900">Dashboard Finance</h1>
-          <p className="text-gray-500 mt-1">Suivi des paiements et recouvrement</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex gap-1">
-            {tabs.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
-                  activeTab === tab.id
-                    ? 'bg-gray-100 text-primary-600'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                <tab.icon size={14} strokeWidth={1.5} />
-                <span className="hidden md:inline">{tab.label}</span>
-              </button>
-            ))}
-          </div>
+      <PageHeader
+        title="Dashboard Finance"
+        subtitle="Suivi des paiements et recouvrement"
+        actions={
           <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2">
             <Download size={14} strokeWidth={1.5} />
             Exporter
           </button>
-        </div>
-      </div>
+        }
+      />
+
+      {/* Tabs */}
+      <Tabs value={activeTab} onChange={setActiveTab}>
+        <Tab value="overview" icon={BarChart3}>Vue d'ensemble</Tab>
+        <Tab value="students" icon={Users}>Etudiants</Tab>
+        <Tab value="promos" icon={PieChart}>Par promo</Tab>
+      </Tabs>
 
       {/* Overview Tab */}
       {activeTab === 'overview' && (
@@ -572,7 +556,7 @@ export default function Finance() {
           )}
 
           {/* Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatsGrid columns={4}>
             <StatCard
               icon={DollarSign}
               label="Total attendu"
@@ -598,7 +582,7 @@ export default function Finance() {
               value={lateStudents.length}
               color="red"
             />
-          </div>
+          </StatsGrid>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Collection Chart */}
@@ -711,38 +695,30 @@ export default function Finance() {
       {activeTab === 'students' && (
         <div className="space-y-4">
           {/* Filters */}
-          <div className="flex items-center gap-4 flex-wrap">
-            <div className="flex-1 min-w-[250px] relative">
-              <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Rechercher un etudiant..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="input w-full pl-10"
-              />
-            </div>
-            <select
+          <FilterBar
+            search={searchTerm}
+            onSearchChange={setSearchTerm}
+            searchPlaceholder="Rechercher un etudiant..."
+          >
+            <FilterSelect
               value={filterPromo}
-              onChange={(e) => setFilterPromo(e.target.value)}
-              className="input"
-            >
-              <option value="all">Toutes les promotions</option>
-              {promotions.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-            <select
+              onChange={setFilterPromo}
+              options={[
+                { value: 'all', label: 'Toutes les promotions' },
+                ...promotions.map(p => ({ value: p._id || p.id, label: p.name }))
+              ]}
+            />
+            <FilterSelect
               value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="input"
-            >
-              <option value="all">Tous les statuts</option>
-              <option value="paid">Solde</option>
-              <option value="partial">Partiel</option>
-              <option value="late">En retard</option>
-            </select>
-          </div>
+              onChange={setFilterStatus}
+              options={[
+                { value: 'all', label: 'Tous les statuts' },
+                { value: 'paid', label: 'Solde' },
+                { value: 'partial', label: 'Partiel' },
+                { value: 'late', label: 'En retard' }
+              ]}
+            />
+          </FilterBar>
 
           {/* Table */}
           <div className="border border-gray-100 rounded-lg overflow-hidden">

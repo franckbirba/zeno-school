@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useAppStore } from '../store/appStore';
 import {
-  StatCard, Modal, PageHeader, EmptyState, Badge, Avatar,
-  Button, IconButton, FormField, Input, SearchInput, Select, Checkbox
+  StatCard, StatsGrid, Modal, PageHeader, EmptyState, Badge, Avatar,
+  Button, IconButton, FormField, Input, Select, Checkbox,
+  FilterBar, FilterSelect
 } from '../components/ui';
 import {
   Users, Plus, Mail, Phone, BookOpen, Edit2, Trash2,
@@ -298,32 +299,28 @@ export default function PedagogicalTeam() {
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-4 border-b border-gray-100">
+      <StatsGrid columns={4}>
         <StatCard icon={Users} label="Total" value={stats.total} color="blue" />
         <StatCard icon={GraduationCap} label="Enseignants" value={stats.teachers} color="green" />
         <StatCard icon={Award} label="Coordinateurs" value={stats.coordinators} color="purple" />
         <StatCard icon={UserCheck} label="Tuteurs" value={stats.tutors} color="orange" />
-      </div>
+      </StatsGrid>
 
       {/* Filters */}
-      <div className="flex items-center gap-4 flex-wrap py-4 border-b border-gray-100">
-        <SearchInput
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Rechercher par nom, email..."
-          className="flex-1 min-w-[250px]"
-        />
-        <Select
+      <FilterBar
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Rechercher par nom, email..."
+      >
+        <FilterSelect
           value={filterRole}
-          onChange={(e) => setFilterRole(e.target.value)}
-          className="w-auto"
-        >
-          <option value="all">Tous les roles</option>
-          {ROLES.map(role => (
-            <option key={role.id} value={role.id}>{role.label}</option>
-          ))}
-        </Select>
-      </div>
+          onChange={setFilterRole}
+          options={[
+            { value: 'all', label: 'Tous les roles' },
+            ...ROLES.map(role => ({ value: role.id, label: role.label }))
+          ]}
+        />
+      </FilterBar>
 
       {/* Team Grid */}
       {filteredTeam.length > 0 ? (

@@ -43,7 +43,7 @@ import {
   ExternalLink,
   Info,
 } from 'lucide-react';
-import { LoadingSpinner } from '../components/ui';
+import { LoadingSpinner, PageHeader, EmptyState, FilterSelect, FilterBar } from '../components/ui';
 // Room reservations are now fetched from API (Planning + Events modules)
 import apiService from '../services/apiService';
 import useNavigationStore from '../store/navigationStore';
@@ -431,32 +431,30 @@ export default function Rooms() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="heading-1 text-gray-900">Gestion des Salles</h1>
-          <p className="text-gray-500 mt-1">
-            Visualisez la disponibilite des salles et organisez des evenements campus
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <button
-            onClick={() => setShowRoomManagement(!showRoomManagement)}
-            className={`text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 ${
-              showRoomManagement ? 'text-primary-700' : ''
-            }`}
-          >
-            <Settings size={14} strokeWidth={1.5} />
-            Gerer les salles
-          </button>
-          <button
-            onClick={() => { setEditEvent(null); setShowEventModal(true); }}
-            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            Nouvel evenement
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Gestion des Salles"
+        subtitle="Visualisez la disponibilite des salles et organisez des evenements campus"
+        actions={
+          <>
+            <button
+              onClick={() => setShowRoomManagement(!showRoomManagement)}
+              className={`text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 ${
+                showRoomManagement ? 'text-primary-700' : ''
+              }`}
+            >
+              <Settings size={14} strokeWidth={1.5} />
+              Gerer les salles
+            </button>
+            <button
+              onClick={() => { setEditEvent(null); setShowEventModal(true); }}
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
+            >
+              <Plus size={14} strokeWidth={1.5} />
+              Nouvel evenement
+            </button>
+          </>
+        }
+      />
 
       {/* Room Management Panel */}
       {showRoomManagement && (
@@ -486,22 +484,21 @@ export default function Rooms() {
 
           {/* Building filter */}
           {buildings.length > 0 && rooms.length > 0 && (
-            <div className="mb-4 flex items-center gap-3">
-              <label className="text-sm font-medium text-gray-700">Filtrer par batiment :</label>
-              <select
+            <FilterBar className="mb-4">
+              <span className="text-sm font-medium text-gray-700">Filtrer par batiment :</span>
+              <FilterSelect
                 value={selectedBuildingFilter}
-                onChange={(e) => setSelectedBuildingFilter(e.target.value)}
-                className="input text-sm"
-              >
-                <option value="all">Tous les batiments</option>
-                {buildings.filter(b => b.active !== false).map(building => (
-                  <option key={building.id} value={building.name}>
-                    {building.name} {building.code ? `(${building.code})` : ''}
-                  </option>
-                ))}
-                <option value="other">Autres / Non assigne</option>
-              </select>
-            </div>
+                onChange={setSelectedBuildingFilter}
+                options={[
+                  { value: 'all', label: 'Tous les batiments' },
+                  ...buildings.filter(b => b.active !== false).map(building => ({
+                    value: building.name,
+                    label: `${building.name}${building.code ? ` (${building.code})` : ''}`
+                  })),
+                  { value: 'other', label: 'Autres / Non assigne' }
+                ]}
+              />
+            </FilterBar>
           )}
 
           {loadingRooms ? (
@@ -510,16 +507,15 @@ export default function Rooms() {
               <p className="text-gray-500">Chargement des salles...</p>
             </div>
           ) : rooms.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-lg border border-gray-100">
-              <Building2 size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
-              <p className="text-gray-500 mb-4">Aucune salle configuree</p>
-              <button
-                onClick={() => { setEditRoom(null); setShowRoomModal(true); }}
-                className="text-sm text-primary-600 hover:text-primary-700"
-              >
-                Creer la premiere salle
-              </button>
-            </div>
+            <EmptyState
+              icon={Building2}
+              title="Aucune salle configuree"
+              description="Commencez par creer votre premiere salle"
+              action={() => { setEditRoom(null); setShowRoomModal(true); }}
+              actionLabel="Creer la premiere salle"
+              actionIcon={Plus}
+              className="bg-white rounded-lg border border-gray-100"
+            />
           ) : (
             <div className="space-y-6">
               {(() => {
@@ -548,9 +544,11 @@ export default function Rooms() {
 
                 if (sortedBuildings.length === 0) {
                   return (
-                    <div className="text-center py-8 text-gray-500">
-                      Aucune salle dans ce bâtiment
-                    </div>
+                    <EmptyState
+                      icon={Building2}
+                      title="Aucune salle dans ce batiment"
+                      description="Selectionnez un autre batiment ou creez une nouvelle salle"
+                    />
                   );
                 }
 
@@ -2115,13 +2113,11 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
                   <span className="ml-2 text-gray-600">Chargement de l'inventaire...</span>
                 </div>
               ) : filteredInventory.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
-                  <Package size={14} strokeWidth={1.5} className="mx-auto mb-2 text-gray-300" />
-                  <p className="text-sm">Aucun équipement disponible</p>
-                  {inventorySearchTerm && (
-                    <p className="text-xs mt-1">Essayez de modifier votre recherche</p>
-                  )}
-                </div>
+                <EmptyState
+                  icon={Package}
+                  title="Aucun equipement disponible"
+                  description={inventorySearchTerm ? "Essayez de modifier votre recherche" : undefined}
+                />
               ) : (
                 <div className="divide-y divide-gray-100">
                   {filteredInventory.map(item => {

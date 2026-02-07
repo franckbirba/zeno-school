@@ -4,7 +4,16 @@ import {
   Filter, Download, Edit2, Trash2, Copy, Move, AlertCircle, CheckCircle,
   Video, School, FileText, Award, Play, X, Save, MoreVertical, ArrowRight, UserCheck, XCircle
 } from 'lucide-react';
-import { StatCard, LoadingSpinner } from '../components/ui';
+import {
+  StatCard,
+  StatsGrid,
+  LoadingSpinner,
+  PageHeader,
+  FilterBar,
+  FilterSelect,
+  TabList,
+  TabItem
+} from '../components/ui';
 import { useAdmissionsStore } from '../store/admissionsStore';
 import apiService from '../services/apiService';
 
@@ -1341,95 +1350,72 @@ export default function Planning() {
     hoursScheduled: filteredEvents.reduce((sum, e) => sum + (parseFloat(e.duration) || 0), 0),
   };
 
+  // Prepare promotion options for FilterSelect
+  const promotionOptions = promotions.map(p => ({ value: p.id, label: p.name }));
+
+  // Prepare event type options for FilterSelect
+  const eventTypeOptions = Object.entries(EVENT_TYPES).map(([key, val]) => ({
+    value: key,
+    label: val.label
+  }));
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Planning & Planification</h1>
-          <p className="text-gray-500">Gestion des emplois du temps et reservations</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowBulkShiftModal(true)}
-            className="text-sm text-primary-600 hover:text-primary-700 px-4 py-2 border border-gray-200 rounded-lg transition-colors font-medium flex items-center gap-2"
-          >
-            <Move size={14} strokeWidth={1.5} />
-            Decaler planning
-          </button>
-          <button
-            onClick={() => { setEditEvent(null); setShowEventModal(true); }}
-            className="text-sm text-white bg-primary-600 hover:bg-primary-700 px-4 py-2 rounded-lg transition-colors font-medium flex items-center gap-2"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            Nouvel evenement
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Planning & Planification"
+        subtitle="Gestion des emplois du temps et reservations"
+        actions={
+          <>
+            <button
+              onClick={() => setShowBulkShiftModal(true)}
+              className="text-sm text-primary-600 hover:text-primary-700 px-4 py-2 border border-gray-200 rounded-lg transition-colors font-medium flex items-center gap-2"
+            >
+              <Move size={14} strokeWidth={1.5} />
+              Decaler planning
+            </button>
+            <button
+              onClick={() => { setEditEvent(null); setShowEventModal(true); }}
+              className="text-sm text-white bg-primary-600 hover:bg-primary-700 px-4 py-2 rounded-lg transition-colors font-medium flex items-center gap-2"
+            >
+              <Plus size={14} strokeWidth={1.5} />
+              Nouvel evenement
+            </button>
+          </>
+        }
+      />
+
+      {/* Stats */}
+      <StatsGrid columns={4}>
+        <StatCard
+          icon={Calendar}
+          label="Evenements"
+          value={stats.totalEvents}
+          color="primary"
+        />
+        <StatCard
+          icon={CheckCircle}
+          label="Confirmes"
+          value={stats.confirmedEvents}
+          color="green"
+        />
+        <StatCard
+          icon={MapPin}
+          label="Salles reservees"
+          value={stats.roomsBooked}
+          color="purple"
+        />
+        <StatCard
+          icon={Clock}
+          label="Heures planifiees"
+          value={`${stats.hoursScheduled}h`}
+          color="orange"
+        />
+      </StatsGrid>
 
       {/* Filters & Navigation */}
-      <div className="border border-gray-100 rounded-lg p-4">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-3">
-            {/* View Mode Selector */}
-            <div className="flex border border-gray-100 rounded-lg p-1">
-              <button
-                onClick={() => setViewMode('week')}
-                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
-                  viewMode === 'week' ? 'bg-gray-50 text-gray-900' : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                Semaine
-              </button>
-              <button
-                onClick={() => setViewMode('day')}
-                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
-                  viewMode === 'day' ? 'bg-gray-50 text-gray-900' : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                Jour
-              </button>
-              <button
-                onClick={() => setViewMode('month')}
-                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
-                  viewMode === 'month' ? 'bg-gray-50 text-gray-900' : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                Mois
-              </button>
-              <button
-                onClick={() => setViewMode('gantt')}
-                className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
-                  viewMode === 'gantt' ? 'bg-gray-50 text-gray-900' : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                Gantt
-              </button>
-            </div>
-
-            <select
-              value={selectedPromo}
-              onChange={(e) => setSelectedPromo(e.target.value)}
-              className="px-3 py-2 border border-gray-100 rounded-lg text-sm focus:ring-1 focus:ring-primary-500"
-            >
-              <option value="all">Toutes les promotions</option>
-              {promotions.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              className="px-3 py-2 border border-gray-100 rounded-lg text-sm focus:ring-1 focus:ring-primary-500"
-            >
-              <option value="all">Tous les types</option>
-              {Object.entries(EVENT_TYPES).map(([key, val]) => (
-                <option key={key} value={key}>{val.label}</option>
-              ))}
-            </select>
-          </div>
-
+      <FilterBar
+        actions={
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigateWeek('prev')}
@@ -1450,8 +1436,30 @@ export default function Planning() {
               <ChevronRight size={14} strokeWidth={1.5} />
             </button>
           </div>
-        </div>
-      </div>
+        }
+      >
+        {/* View Mode Selector using TabList */}
+        <TabList value={viewMode} onChange={setViewMode}>
+          <TabItem value="week">Semaine</TabItem>
+          <TabItem value="day">Jour</TabItem>
+          <TabItem value="month">Mois</TabItem>
+          <TabItem value="gantt">Gantt</TabItem>
+        </TabList>
+
+        <FilterSelect
+          value={selectedPromo}
+          onChange={setSelectedPromo}
+          options={promotionOptions}
+          placeholder="Toutes les promotions"
+        />
+
+        <FilterSelect
+          value={filterType}
+          onChange={setFilterType}
+          options={eventTypeOptions}
+          placeholder="Tous les types"
+        />
+      </FilterBar>
 
       {/* Loading indicator */}
       {isLoading && (

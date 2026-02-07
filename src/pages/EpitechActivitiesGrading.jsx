@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { EpitechGradingModal } from '../components/grading/EpitechGradingModal';
 import { apiService } from '../services/apiService';
-import { LoadingSpinner } from '../components/ui';
+import { LoadingSpinner, StatCard, StatsGrid, PageHeader } from '../components/ui';
 
 /**
  * Page de gestion des activités et notation Epitech
@@ -119,63 +119,19 @@ function EpitechActivitiesGrading() {
   if (!selectedModule) {
     return (
       <div className="p-6 max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-2xl font-semibold text-gray-900 mb-1">Notation Epitech</h1>
-          <p className="text-sm text-gray-500">
-            Gerez la notation des activites avec criteres, competences et moulinette
-          </p>
-        </div>
+        <PageHeader
+          title="Notation Epitech"
+          subtitle="Gerez la notation des activites avec criteres, competences et moulinette"
+          className="mb-8"
+        />
 
         {/* Statistiques globales */}
-        <div className="grid grid-cols-4 gap-4 mb-8">
-          <div className="border border-gray-100 rounded-lg p-4">
-            <div className="flex items-center gap-3">
-              <BookOpen size={14} strokeWidth={1.5} className="text-primary-600" />
-              <div>
-                <p className="text-lg font-semibold text-gray-900">{epitechModules.length}</p>
-                <p className="text-xs text-gray-500">Modules</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="border border-gray-100 rounded-lg p-4">
-            <div className="flex items-center gap-3">
-              <Target size={14} strokeWidth={1.5} className="text-blue-600" />
-              <div>
-                <p className="text-lg font-semibold text-gray-900">
-                  {epitechModules.reduce((sum, m) =>
-                    sum + (m.phases?.filter(p => p.gradingSchema)?.length || 0), 0
-                  )}
-                </p>
-                <p className="text-xs text-gray-500">Activites</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="border border-gray-100 rounded-lg p-4">
-            <div className="flex items-center gap-3">
-              <Cpu size={14} strokeWidth={1.5} className="text-purple-600" />
-              <div>
-                <p className="text-lg font-semibold text-gray-900">
-                  {epitechModules.reduce((sum, m) =>
-                    sum + (m.phases?.filter(p => p.gradingSchema?.gradingSystem?.hasMoulinette)?.length || 0), 0
-                  )}
-                </p>
-                <p className="text-xs text-gray-500">Moulinettes</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="border border-gray-100 rounded-lg p-4">
-            <div className="flex items-center gap-3">
-              <Users size={14} strokeWidth={1.5} className="text-emerald-600" />
-              <div>
-                <p className="text-lg font-semibold text-gray-900">{students.length}</p>
-                <p className="text-xs text-gray-500">Etudiants</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <StatsGrid columns={4} className="mb-8">
+          <StatCard icon={BookOpen} label="Modules Epitech" value={epitechModules.length} color="primary" />
+          <StatCard icon={Target} label="Activites notables" value={epitechModules.reduce((sum, m) => sum + (m.phases?.filter(p => p.gradingSchema)?.length || 0), 0)} color="blue" />
+          <StatCard icon={Cpu} label="Moulinettes" value={epitechModules.reduce((sum, m) => sum + (m.phases?.filter(p => p.gradingSchema?.gradingSystem?.hasMoulinette)?.length || 0), 0)} color="purple" />
+          <StatCard icon={Users} label="Etudiants" value={students.length} color="green" />
+        </StatsGrid>
 
         {/* Liste des modules */}
         <div className="border border-gray-100 rounded-lg overflow-hidden">

@@ -2,12 +2,9 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Package,
   Plus,
-  Search,
-  Filter,
   Edit,
   Trash2,
   X,
-  AlertTriangle,
   CheckCircle,
   Clock,
   Monitor,
@@ -21,7 +18,6 @@ import {
   Box,
   Tag,
   MapPin,
-  Calendar,
   BarChart3,
   Eye,
   QrCode,
@@ -36,7 +32,15 @@ import {
   DollarSign,
   Info,
 } from 'lucide-react';
-import { StatCard, LoadingSpinner } from '../components/ui';
+import {
+  PageHeader,
+  StatCard,
+  StatsGrid,
+  FilterBar,
+  FilterSelect,
+  EmptyState,
+  LoadingSpinner,
+} from '../components/ui';
 import apiService from '../services/apiService';
 
 // Categories matching backend Inventory model
@@ -829,10 +833,49 @@ export default function Inventory() {
     );
   }
 
+  // Build filter options for FilterSelect components
+  const categoryOptions = [
+    { value: 'all', label: 'Toutes categories' },
+    ...CATEGORIES.map(c => ({ value: c.id, label: c.label }))
+  ];
+
+  const statusOptions = [
+    { value: 'all', label: 'Tous statuts' },
+    ...Object.entries(STATUS_CONFIG).map(([key, val]) => ({ value: key, label: val.label }))
+  ];
+
   return (
     <div className="space-y-6">
+      {/* Page Header */}
+      <PageHeader
+        title="Inventaire"
+        subtitle="Gestion des equipements et actifs"
+        actions={
+          <>
+            <button
+              onClick={() => fetchData(true)}
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
+            >
+              <RefreshCw size={14} strokeWidth={1.5} />
+              Actualiser
+            </button>
+            <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2">
+              <Download size={14} strokeWidth={1.5} />
+              Exporter
+            </button>
+            <button
+              onClick={() => { setEditItem(null); setShowAddModal(true); }}
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
+            >
+              <Plus size={14} strokeWidth={1.5} />
+              Ajouter
+            </button>
+          </>
+        }
+      />
+
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <StatsGrid columns={4}>
         <StatCard
           icon={Package}
           label="Total equipements"
@@ -861,65 +904,25 @@ export default function Inventory() {
           }
           color="purple"
         />
-      </div>
+      </StatsGrid>
 
-      {/* Toolbar */}
-      <div className="py-4 border-b border-gray-100">
-        <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
-          <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
-            <div className="relative flex-1 lg:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-              <input
-                type="text"
-                placeholder="Rechercher..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="input w-full pl-10"
-              />
-            </div>
-            <select
-              value={filterCategory}
-              onChange={(e) => setFilterCategory(e.target.value)}
-              className="input"
-            >
-              <option value="all">Toutes categories</option>
-              {CATEGORIES.map(c => (
-                <option key={c.id} value={c.id}>{c.label}</option>
-              ))}
-            </select>
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-              className="input"
-            >
-              <option value="all">Tous statuts</option>
-              {Object.entries(STATUS_CONFIG).map(([key, val]) => (
-                <option key={key} value={key}>{val.label}</option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center gap-3 w-full lg:w-auto">
-            <button
-              onClick={() => fetchData(true)}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-            >
-              <RefreshCw size={14} strokeWidth={1.5} />
-              Actualiser
-            </button>
-            <button className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2">
-              <Download size={14} strokeWidth={1.5} />
-              Exporter
-            </button>
-            <button
-              onClick={() => { setEditItem(null); setShowAddModal(true); }}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-            >
-              <Plus size={14} strokeWidth={1.5} />
-              Ajouter
-            </button>
-          </div>
-        </div>
-      </div>
+      {/* Filter Bar */}
+      <FilterBar
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Rechercher par nom, code, marque..."
+      >
+        <FilterSelect
+          value={filterCategory}
+          onChange={setFilterCategory}
+          options={categoryOptions}
+        />
+        <FilterSelect
+          value={filterStatus}
+          onChange={setFilterStatus}
+          options={statusOptions}
+        />
+      </FilterBar>
 
       {/* Inventory Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -935,25 +938,21 @@ export default function Inventory() {
       </div>
 
       {filteredInventory.length === 0 && (
-        <div className="py-4 border-b border-gray-100 p-12 text-center">
-          <Package className="mx-auto text-gray-300 mb-4" size={14} strokeWidth={1.5} />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">Aucun equipement trouve</h3>
-          <p className="text-gray-500 mb-4">
-            {searchQuery || filterCategory !== 'all' || filterStatus !== 'all'
+        <EmptyState
+          icon={Package}
+          title="Aucun equipement trouve"
+          description={
+            searchQuery || filterCategory !== 'all' || filterStatus !== 'all'
               ? 'Aucun equipement ne correspond a vos criteres de recherche.'
               : 'Ajoutez votre premier equipement pour commencer.'
-            }
-          </p>
-          {!searchQuery && filterCategory === 'all' && filterStatus === 'all' && (
-            <button
-              onClick={() => { setEditItem(null); setShowAddModal(true); }}
-              className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-2"
-            >
-              <Plus size={14} strokeWidth={1.5} />
-              Ajouter un equipement
-            </button>
-          )}
-        </div>
+          }
+          action={!searchQuery && filterCategory === 'all' && filterStatus === 'all'
+            ? () => { setEditItem(null); setShowAddModal(true); }
+            : undefined
+          }
+          actionLabel="Ajouter un equipement"
+          actionIcon={Plus}
+        />
       )}
 
       {/* Modals */}

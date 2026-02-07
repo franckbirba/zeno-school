@@ -6,6 +6,18 @@ import {
   BookOpen, TrendingUp, MapPin, Briefcase, ChevronRight, ChevronDown
 } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
+import {
+  StatCard,
+  StatsGrid,
+  PageHeader,
+  FilterBar,
+  FilterSelect,
+  ResultsCount,
+  EmptyState,
+  TabList,
+  TabItem,
+  Button
+} from '../components/ui';
 
 // Badge Components
 function StatusBadge({ status }) {
@@ -806,143 +818,101 @@ export default function Teachers() {
     totalHours: teachers.reduce((sum, t) => sum + t.totalHoursCompleted, 0),
   };
 
+  // Build specialty options for FilterSelect
+  const specialtyOptions = allSpecialties.map(spec => ({ value: spec, label: spec }));
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="heading-1 text-gray-900">Gestion des Enseignants</h1>
-          <p className="text-gray-500">{teachers.length} enseignants au total</p>
-        </div>
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-        >
-          <Plus size={14} strokeWidth={1.5} />
-          Ajouter
-        </button>
-      </div>
+      <PageHeader
+        title="Gestion des Enseignants"
+        subtitle={`${teachers.length} enseignants au total`}
+        actions={
+          <Button icon={Plus} onClick={() => setShowAddModal(true)}>
+            Ajouter
+          </Button>
+        }
+      />
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-5 gap-4">
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <Users size={14} strokeWidth={1.5} className="text-primary-600" />
-            <div>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-              <p className="text-sm text-gray-500">Total</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
-            <div>
-              <p className="text-2xl font-bold text-gray-900">{stats.active}</p>
-              <p className="text-sm text-gray-500">Actifs</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <Calendar size={14} strokeWidth={1.5} className="text-blue-600" />
-            <div>
-              <p className="text-2xl font-bold text-gray-900">{stats.available}</p>
-              <p className="text-sm text-gray-500">Disponibles</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <Star size={14} strokeWidth={1.5} className="text-amber-600" />
-            <div>
-              <p className="text-2xl font-bold text-gray-900">{stats.avgRating}</p>
-              <p className="text-sm text-gray-500">Note moyenne</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <Clock size={14} strokeWidth={1.5} className="text-violet-600" />
-            <div>
-              <p className="text-2xl font-bold text-gray-900">{stats.totalHours}h</p>
-              <p className="text-sm text-gray-500">Heures totales</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <StatsGrid columns={5}>
+        <StatCard
+          icon={Users}
+          label="Total"
+          value={stats.total}
+          color="primary"
+        />
+        <StatCard
+          icon={CheckCircle}
+          label="Actifs"
+          value={stats.active}
+          color="emerald"
+        />
+        <StatCard
+          icon={Calendar}
+          label="Disponibles"
+          value={stats.available}
+          color="blue"
+        />
+        <StatCard
+          icon={Star}
+          label="Note moyenne"
+          value={stats.avgRating}
+          color="amber"
+        />
+        <StatCard
+          icon={Clock}
+          label="Heures totales"
+          value={`${stats.totalHours}h`}
+          color="violet"
+        />
+      </StatsGrid>
 
       {/* Filters */}
-      <div className="flex items-center gap-4 flex-wrap">
-        <div className="flex-1 min-w-[250px] relative">
-          <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Rechercher par nom, email, specialite..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full pl-10"
-          />
-        </div>
-        <select
+      <FilterBar
+        search={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Rechercher par nom, email, specialite..."
+        actions={
+          <TabList value={viewMode} onChange={setViewMode}>
+            <TabItem value="grid">Grille</TabItem>
+            <TabItem value="list">Liste</TabItem>
+          </TabList>
+        }
+      >
+        <FilterSelect
           value={filterContract}
-          onChange={(e) => setFilterContract(e.target.value)}
-          className="px-3 py-2 text-sm bg-gray-50 rounded-lg"
-        >
-          <option value="all">Tous les contrats</option>
-          <option value="vacation">Vacation</option>
-          <option value="cdi">CDI</option>
-          <option value="cdd">CDD</option>
-          <option value="freelance">Freelance</option>
-        </select>
-        <select
+          onChange={setFilterContract}
+          options={[
+            { value: 'all', label: 'Tous les contrats' },
+            { value: 'vacation', label: 'Vacation' },
+            { value: 'cdi', label: 'CDI' },
+            { value: 'cdd', label: 'CDD' },
+            { value: 'freelance', label: 'Freelance' },
+          ]}
+        />
+        <FilterSelect
           value={filterAvailability}
-          onChange={(e) => setFilterAvailability(e.target.value)}
-          className="px-3 py-2 text-sm bg-gray-50 rounded-lg"
-        >
-          <option value="all">Toutes disponibilites</option>
-          <option value="available">Disponible</option>
-          <option value="busy">Occupe</option>
-          <option value="unavailable">Indisponible</option>
-        </select>
-        <select
+          onChange={setFilterAvailability}
+          options={[
+            { value: 'all', label: 'Toutes disponibilites' },
+            { value: 'available', label: 'Disponible' },
+            { value: 'busy', label: 'Occupe' },
+            { value: 'unavailable', label: 'Indisponible' },
+          ]}
+        />
+        <FilterSelect
           value={filterSpecialty}
-          onChange={(e) => setFilterSpecialty(e.target.value)}
-          className="px-3 py-2 text-sm bg-gray-50 rounded-lg"
-        >
-          <option value="all">Toutes les specialites</option>
-          {allSpecialties.map(spec => (
-            <option key={spec} value={spec}>{spec}</option>
-          ))}
-        </select>
-        <div className="flex gap-1">
-          <button
-            onClick={() => setViewMode('grid')}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-              viewMode === 'grid' ? 'bg-gray-100 text-gray-900' : 'text-gray-500'
-            }`}
-          >
-            Grille
-          </button>
-          <button
-            onClick={() => setViewMode('list')}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-              viewMode === 'list' ? 'bg-gray-100 text-gray-900' : 'text-gray-500'
-            }`}
-          >
-            Liste
-          </button>
-        </div>
-      </div>
+          onChange={setFilterSpecialty}
+          options={[
+            { value: 'all', label: 'Toutes les specialites' },
+            ...specialtyOptions,
+          ]}
+        />
+      </FilterBar>
 
       {/* Results count */}
-      <div className="text-sm text-gray-500">
-        {filteredTeachers.length} resultat(s) trouve(s)
-      </div>
+      <ResultsCount count={filteredTeachers.length} total={teachers.length} label="resultat" />
 
       {/* Teachers Grid/List */}
       {viewMode === 'grid' ? (
@@ -955,9 +925,15 @@ export default function Teachers() {
             />
           ))}
           {filteredTeachers.length === 0 && (
-            <div className="col-span-full p-12 text-center text-gray-500">
-              <Users size={14} strokeWidth={1.5} className="mx-auto mb-3 text-gray-300" />
-              <p>Aucun enseignant trouve</p>
+            <div className="col-span-full">
+              <EmptyState
+                icon={Users}
+                title="Aucun enseignant trouve"
+                description={searchTerm ? `Aucun resultat pour "${searchTerm}"` : "Ajoutez votre premier enseignant"}
+                action={!searchTerm ? () => setShowAddModal(true) : undefined}
+                actionLabel={!searchTerm ? "Ajouter un enseignant" : undefined}
+                actionIcon={Plus}
+              />
             </div>
           )}
         </div>
@@ -1053,10 +1029,14 @@ export default function Teachers() {
             </tbody>
           </table>
           {filteredTeachers.length === 0 && (
-            <div className="p-12 text-center text-gray-500">
-              <Users size={14} strokeWidth={1.5} className="mx-auto mb-3 text-gray-300" />
-              <p>Aucun enseignant trouve</p>
-            </div>
+            <EmptyState
+              icon={Users}
+              title="Aucun enseignant trouve"
+              description={searchTerm ? `Aucun resultat pour "${searchTerm}"` : "Ajoutez votre premier enseignant"}
+              action={!searchTerm ? () => setShowAddModal(true) : undefined}
+              actionLabel={!searchTerm ? "Ajouter un enseignant" : undefined}
+              actionIcon={Plus}
+            />
           )}
         </div>
       )}

@@ -23,7 +23,7 @@ import {
   exportGradesToExcel,
   generateAttendanceReport
 } from '../utils/exportUtils';
-import { StatCard } from '../components/ui';
+import { StatCard, StatsGrid, PageHeader, FilterBar, FilterSelect, EmptyState } from '../components/ui';
 
 function ProgressBar({ label, value, max, color }) {
   const percent = Math.round((value / max) * 100);
@@ -243,63 +243,69 @@ export default function Reports() {
     { label: 'Juin', value: 90, color: 'bg-primary-500' },
   ];
 
+  const periodOptions = [
+    { value: 'week', label: 'Cette semaine' },
+    { value: 'month', label: 'Ce mois' },
+    { value: 'quarter', label: 'Ce trimestre' },
+    { value: 'year', label: 'Cette annee' }
+  ];
+
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-        <div>
-          <h1 className="heading-1 text-gray-900">Rapports et Analyses</h1>
-          <p className="text-gray-500 mt-1">Vue d'ensemble des performances de l'etablissement</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <select
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-            className="text-sm text-gray-600 border border-gray-100 rounded-lg px-3 py-2 bg-transparent focus:outline-none focus:border-gray-200"
-          >
-            <option value="week">Cette semaine</option>
-            <option value="month">Ce mois</option>
-            <option value="quarter">Ce trimestre</option>
-            <option value="year">Cette annee</option>
-          </select>
+      <PageHeader
+        title="Rapports et Analyses"
+        subtitle="Vue d'ensemble des performances de l'etablissement"
+        actions={
           <button className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 transition-colors">
             <Download size={14} strokeWidth={1.5} />
             Exporter
           </button>
-        </div>
-      </div>
+        }
+      />
+
+      {/* Filter Bar */}
+      <FilterBar
+        actions={
+          <FilterSelect
+            value={period}
+            onChange={setPeriod}
+            options={periodOptions}
+          />
+        }
+      />
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <StatsGrid columns={4}>
         <StatCard
           icon={Users}
           label="Etudiants actifs"
           value={activeStudents}
-          subValue="+5%"
+          trend="+5%"
           color="blue"
         />
         <StatCard
           icon={CheckCircle}
           label="Taux d'assiduite"
           value={`${attendanceRate}%`}
-          subValue="+2%"
+          trend="+2%"
           color="green"
         />
         <StatCard
           icon={CreditCard}
           label="Taux de recouvrement"
           value={`${collectionRate}%`}
-          subValue="-3%"
+          trend="-3%"
           color="purple"
         />
         <StatCard
           icon={TrendingUp}
           label="Taux de conversion"
           value={`${conversionRate}%`}
-          subValue="+8%"
+          trend="+8%"
           color="orange"
         />
-      </div>
+      </StatsGrid>
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -320,9 +326,11 @@ export default function Reports() {
           {statusData.length > 0 ? (
             <PieChartSimple data={statusData} />
           ) : (
-            <div className="text-center py-6 text-xs text-gray-400">
-              Aucune donnee disponible
-            </div>
+            <EmptyState
+              icon={PieChart}
+              title="Aucune donnee disponible"
+              description="Les donnees de statut des etudiants apparaitront ici."
+            />
           )}
         </div>
 

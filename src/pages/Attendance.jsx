@@ -8,11 +8,12 @@ import {
   LoadingSpinner,
   Avatar,
   Button,
-  SearchInput,
   Select,
   Badge,
   Tabs,
-  Tab
+  Tab,
+  PageHeader,
+  FilterBar
 } from '../components/ui';
 import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
@@ -280,24 +281,24 @@ export default function Attendance() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-semibold text-gray-900">Gestion des Absences</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Suivi de l'assiduite des etudiants</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Tabs value={activeView} onChange={setActiveView}>
-            {views.map(view => (
-              <Tab key={view.id} value={view.id} icon={view.icon}>
-                <span className="hidden md:inline">{view.label}</span>
-              </Tab>
-            ))}
-          </Tabs>
-          <Button variant="primary-solid" icon={Download}>
-            Exporter
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Gestion des Absences"
+        subtitle="Suivi de l'assiduite des etudiants"
+        actions={
+          <>
+            <Tabs value={activeView} onChange={setActiveView}>
+              {views.map(view => (
+                <Tab key={view.id} value={view.id} icon={view.icon}>
+                  <span className="hidden md:inline">{view.label}</span>
+                </Tab>
+              ))}
+            </Tabs>
+            <Button variant="primary-solid" icon={Download}>
+              Exporter
+            </Button>
+          </>
+        }
+      />
 
       {/* Call View */}
       {activeView === 'call' && (
@@ -341,7 +342,11 @@ export default function Attendance() {
           </div>
 
           {/* Filters */}
-          <div className="flex items-center gap-3 flex-wrap">
+          <FilterBar
+            search={searchTerm}
+            onSearchChange={setSearchTerm}
+            searchPlaceholder="Rechercher un etudiant..."
+          >
             <div className="flex items-center gap-1">
               <button
                 onClick={() => {
@@ -371,13 +376,6 @@ export default function Attendance() {
               </button>
             </div>
 
-            <SearchInput
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Rechercher un etudiant..."
-              className="flex-1 max-w-xs"
-            />
-
             <Select
               value={selectedPromo}
               onChange={(e) => setSelectedPromo(e.target.value)}
@@ -388,7 +386,7 @@ export default function Attendance() {
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
             </Select>
-          </div>
+          </FilterBar>
 
           {/* Student list */}
           <div>

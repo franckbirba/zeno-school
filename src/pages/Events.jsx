@@ -63,7 +63,7 @@ import {
   Download,
 } from 'lucide-react';
 import { AudienceSelector, InvitationManager, CONTACT_TYPES } from '../components/AudienceSelector';
-import { LoadingSpinner } from '../components/ui';
+import { LoadingSpinner, StatCard, StatsGrid, FilterBar, FilterSelect, EmptyState } from '../components/ui';
 
 // RSVP status config
 const RSVP_STATUS_CONFIG = {
@@ -1702,97 +1702,71 @@ export default function Events() {
   return (
     <div className="space-y-6">
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">Total evenements</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{stats.total}</p>
-            </div>
-            <div className="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
-              <CalendarDays className="text-blue-600" size={14} strokeWidth={1.5} />
-            </div>
-          </div>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">A venir</p>
-              <p className="text-2xl font-bold text-emerald-600 mt-1">{stats.upcoming}</p>
-            </div>
-            <div className="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center">
-              <Clock className="text-emerald-600" size={14} strokeWidth={1.5} />
-            </div>
-          </div>
-        </div>
-        <div className="py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">Ce mois-ci</p>
-              <p className="text-2xl font-bold text-purple-600 mt-1">{stats.thisMonth}</p>
-            </div>
-            <div className="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center">
-              <Calendar className="text-purple-600" size={14} strokeWidth={1.5} />
-            </div>
-          </div>
-        </div>
-      </div>
+      <StatsGrid columns={3}>
+        <StatCard
+          icon={CalendarDays}
+          label="Total evenements"
+          value={stats.total}
+          color="blue"
+        />
+        <StatCard
+          icon={Clock}
+          label="A venir"
+          value={stats.upcoming}
+          color="emerald"
+        />
+        <StatCard
+          icon={Calendar}
+          label="Ce mois-ci"
+          value={stats.thisMonth}
+          color="purple"
+        />
+      </StatsGrid>
 
       {/* Toolbar */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between py-4 border-b border-gray-100">
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="relative flex-1 md:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-            <input
-              type="text"
-              placeholder="Rechercher un evenement..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="input w-full pl-10 pr-4 py-2"
-            />
-          </div>
-          <select
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            className="input px-4 py-2"
-          >
-            <option value="all">Tous les types</option>
-            {EVENT_TYPES.map(t => (
-              <option key={t.id} value={t.id}>{t.label}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="flex items-center gap-1">
+      <FilterBar
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder="Rechercher un evenement..."
+        actions={
+          <>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setView('grid')}
+                className={`p-2 transition-colors ${view === 'grid' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
+              >
+                <Grid3X3 size={14} strokeWidth={1.5} />
+              </button>
+              <button
+                onClick={() => setView('calendar')}
+                className={`p-2 transition-colors ${view === 'calendar' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
+              >
+                <CalendarDays size={14} strokeWidth={1.5} />
+              </button>
+              <button
+                onClick={() => setView('list')}
+                className={`p-2 transition-colors ${view === 'list' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
+              >
+                <List size={14} strokeWidth={1.5} />
+              </button>
+            </div>
             <button
-              onClick={() => setView('grid')}
-              className={`p-2 transition-colors ${view === 'grid' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
+              onClick={() => setShowAddModal(true)}
+              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
             >
-              <Grid3X3 size={14} strokeWidth={1.5} />
+              <Plus size={14} strokeWidth={1.5} />
+              Nouvel evenement
             </button>
-            <button
-              onClick={() => setView('calendar')}
-              className={`p-2 transition-colors ${view === 'calendar' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
-            >
-              <CalendarDays size={14} strokeWidth={1.5} />
-            </button>
-            <button
-              onClick={() => setView('list')}
-              className={`p-2 transition-colors ${view === 'list' ? 'text-primary-600' : 'text-gray-400 hover:text-gray-600'}`}
-            >
-              <List size={14} strokeWidth={1.5} />
-            </button>
-          </div>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            Nouvel evenement
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      >
+        <FilterSelect
+          value={filterType}
+          onChange={setFilterType}
+          options={EVENT_TYPES.map(t => ({ value: t.id, label: t.label }))}
+          placeholder="Tous les types"
+        />
+      </FilterBar>
 
       {/* Content */}
       {view === 'calendar' ? (
@@ -1873,18 +1847,14 @@ export default function Events() {
       )}
 
       {filteredEvents.length === 0 && (
-        <div className="py-12 text-center border-b border-gray-100">
-          <Calendar className="mx-auto text-gray-300 mb-4" size={14} strokeWidth={1.5} />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun evenement trouve</h3>
-          <p className="text-gray-500 mb-4">Creez votre premier evenement pour animer votre campus.</p>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className="text-sm text-primary-600 hover:text-primary-700 inline-flex items-center gap-2"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            Nouvel evenement
-          </button>
-        </div>
+        <EmptyState
+          icon={Calendar}
+          title="Aucun evenement trouve"
+          description="Creez votre premier evenement pour animer votre campus."
+          action={() => setShowAddModal(true)}
+          actionLabel="Nouvel evenement"
+          actionIcon={Plus}
+        />
       )}
 
       {/* Modals */}
