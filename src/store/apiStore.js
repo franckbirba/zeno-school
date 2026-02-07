@@ -174,12 +174,34 @@ export const useApiStore = create((set, get) => ({
 
   // ========== MODULES ==========
   fetchModules: async (params) => {
-    const { setLoading, setError } = get();
+    const { setLoading, setError, modules: currentModules } = get();
     setLoading('modules', true);
     setError('modules', null);
 
     try {
-      const modules = await apiService.getModules(params);
+      const fetchedModules = await apiService.getModules(params);
+
+      // Try to get saved order from localStorage as fallback
+      let savedOrder = {};
+      try {
+        const saved = localStorage.getItem('moduleOrder');
+        if (saved) savedOrder = JSON.parse(saved);
+      } catch (e) { /* ignore parse errors */ }
+
+      // Preserve moduleOrder from current state or localStorage
+      const moduleOrderMap = new Map(
+        currentModules.map(m => [m._id || m.id, m.moduleOrder])
+      );
+
+      const modules = fetchedModules.map(m => {
+        const id = m._id || m.id;
+        return {
+          ...m,
+          // Priority: API value > current state > localStorage > default
+          moduleOrder: m.moduleOrder ?? moduleOrderMap.get(id) ?? savedOrder[id] ?? 999
+        };
+      });
+
       set({ modules });
       return modules;
     } catch (error) {
@@ -205,11 +227,24 @@ export const useApiStore = create((set, get) => ({
   updateModule: async (id, updates) => {
     try {
       const updated = await apiService.updateModule(id, updates);
-      set((state) => ({
-        modules: state.modules.map((m) =>
-          m._id === id || m.id === id ? { ...m, ...updated } : m
-        ),
-      }));
+      set((state) => {
+        const newModules = state.modules.map((m) =>
+          // Merge: original module + our updates + API response
+          // This ensures moduleOrder is preserved even if API doesn't return it
+          m._id === id || m.id === id ? { ...m, ...updates, ...updated } : m
+        );
+
+        // Save moduleOrder to localStorage as backup persistence
+        if (updates.moduleOrder !== undefined) {
+          try {
+            const savedOrder = JSON.parse(localStorage.getItem('moduleOrder') || '{}');
+            savedOrder[id] = updates.moduleOrder;
+            localStorage.setItem('moduleOrder', JSON.stringify(savedOrder));
+          } catch (e) { /* ignore storage errors */ }
+        }
+
+        return { modules: newModules };
+      });
       return updated;
     } catch (error) {
       console.error('Error updating module:', error);

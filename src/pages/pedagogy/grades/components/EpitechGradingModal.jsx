@@ -3,7 +3,7 @@ import {
   X, Check, Award, Target, Cpu,
   ChevronDown, ChevronUp, Info
 } from 'lucide-react';
-import { Button, Badge, Textarea, Checkbox } from '../../../../components/ui';
+import { Button, Badge, Textarea, Checkbox, Input } from '../../../../components/ui';
 
 /**
  * Badge de note Epitech (A, B, C, D, Echec)
@@ -433,14 +433,14 @@ function CriterionInput({ criterion, score, onChange, isMoulinette = false }) {
         {/* Input de valeur (si requiresValue) */}
         {criterion.requiresValue && (
           <div className="flex items-center gap-2">
-            <input
+            <Input
               type="number"
               min="0"
               max="1"
               step="0.1"
               value={score.value}
               onChange={(e) => onChange('value', e.target.value)}
-              className="w-20 px-3 py-1.5 bg-gray-50 rounded-xl border-0 text-center font-medium focus:ring-2 focus:ring-primary-500"
+              className="w-20 text-center font-medium"
               placeholder="0.0"
             />
             <span className="text-sm text-gray-500">/1</span>

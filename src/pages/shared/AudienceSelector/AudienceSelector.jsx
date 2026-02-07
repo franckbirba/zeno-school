@@ -26,7 +26,7 @@ import {
   Users,
 } from 'lucide-react';
 import audienceService, { CONTACT_TYPES } from '../../../services/audienceService';
-import { Button } from '../../../components/ui';
+import { Button, Checkbox, Input, SearchInput } from '../../../components/ui';
 
 function AudienceSelector({
   audience,
@@ -456,15 +456,11 @@ function AudienceSelector({
           {/* Barre d'actions */}
           <div className="bg-white px-6 py-3 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={previewContacts.length > 0 && previewContacts.every(c => c.selected)}
-                  onChange={toggleSelectAll}
-                  className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-2 focus:ring-primary-500"
-                />
-                <span className="text-sm text-gray-600">Tout selectionner</span>
-              </label>
+              <Checkbox
+                label="Tout selectionner"
+                checked={previewContacts.length > 0 && previewContacts.every(c => c.selected)}
+                onChange={toggleSelectAll}
+              />
               <span className="text-sm text-gray-500">
                 {selectedCount} / {totalCount} selectionnes
               </span>
@@ -483,20 +479,15 @@ function AudienceSelector({
           {/* Recherche manuelle */}
           <div className="bg-white px-6 py-3 relative">
             <div className="relative">
-              <Search size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
+              <SearchInput
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   searchContacts(e.target.value);
                 }}
                 placeholder="Rechercher et ajouter un contact manuellement..."
-                className="w-full pl-10 pr-4 py-2 bg-gray-50 rounded-xl border-0 text-sm focus:ring-2 focus:ring-primary-500 placeholder:text-gray-400"
+                loading={searchLoading}
               />
-              {searchLoading && (
-                <Loader2 size={16} strokeWidth={1.75} className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-gray-400" />
-              )}
             </div>
 
             {/* Resultats de recherche */}
@@ -539,12 +530,10 @@ function AudienceSelector({
                   contact.selected === false ? 'bg-gray-50 opacity-60' : ''
                 }`}
               >
-                <label className="flex items-center gap-3 flex-1 cursor-pointer">
-                  <input
-                    type="checkbox"
+                <div className="flex items-center gap-3 flex-1">
+                  <Checkbox
                     checked={contact.selected !== false}
                     onChange={() => toggleContactSelection(contact.email)}
-                    className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-2 focus:ring-primary-500"
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
@@ -567,7 +556,7 @@ function AudienceSelector({
                       )}
                     </div>
                   </div>
-                </label>
+                </div>
                 {contact.addedManually && (
                   <button
                     type="button"

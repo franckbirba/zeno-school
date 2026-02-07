@@ -2,12 +2,6 @@ import React from 'react';
 
 /**
  * Grid - Responsive grid layout
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Grid items
- * @param {number} props.columns - Number of columns (1-6)
- * @param {number} props.gap - Gap size (1-8)
- * @param {string} props.className - Additional CSS classes
  */
 export function Grid({ children, columns = 3, gap = 4, className = '' }) {
   const colsMap = {
@@ -38,15 +32,6 @@ export function Grid({ children, columns = 3, gap = 4, className = '' }) {
 
 /**
  * Flex - Flexible box layout
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Flex items
- * @param {string} props.direction - row | column
- * @param {string} props.align - items-start | items-center | items-end | items-stretch
- * @param {string} props.justify - justify-start | justify-center | justify-end | justify-between
- * @param {number} props.gap - Gap size (1-8)
- * @param {boolean} props.wrap - Enable flex-wrap
- * @param {string} props.className - Additional CSS classes
  */
 export function Flex({
   children,
@@ -99,11 +84,6 @@ export function Flex({
 
 /**
  * Stack - Vertical stack (shorthand for Flex column)
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Stack items
- * @param {number} props.gap - Gap size (1-8)
- * @param {string} props.className - Additional CSS classes
  */
 export function Stack({ children, gap = 4, className = '' }) {
   return (
@@ -115,12 +95,6 @@ export function Stack({ children, gap = 4, className = '' }) {
 
 /**
  * Inline - Horizontal inline layout (shorthand for Flex row)
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Inline items
- * @param {number} props.gap - Gap size (1-8)
- * @param {string} props.align - Vertical alignment
- * @param {string} props.className - Additional CSS classes
  */
 export function Inline({ children, gap = 2, align = 'center', className = '' }) {
   return (
@@ -132,12 +106,9 @@ export function Inline({ children, gap = 2, align = 'center', className = '' }) 
 
 /**
  * Divider - Visual separator line
- *
- * @param {Object} props
- * @param {string} props.className - Additional CSS classes
  */
 export function Divider({ className = '' }) {
-  return <div className={`border-t border-gray-100 ${className}`} />;
+  return <div className={`border-t border-[var(--border-subtle)] ${className}`} />;
 }
 
 /**
@@ -149,10 +120,6 @@ export function Spacer() {
 
 /**
  * Center - Center content horizontally and vertically
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Content to center
- * @param {string} props.className - Additional CSS classes
  */
 export function Center({ children, className = '' }) {
   return (

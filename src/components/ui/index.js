@@ -1,5 +1,5 @@
 // Zeno UI Component Library
-// Generic, reusable components following the minimal design system
+// Generic, reusable components following the terminal design system
 
 // Typography
 export { Text, Heading, Label, Caption, Small, TextLink, Code, Strong } from './Typography';
@@ -25,26 +25,52 @@ export { Avatar, AvatarGroup } from './Avatar';
 export { ProgressBar, CircularProgress } from './ProgressBar';
 export { Tooltip } from './Tooltip';
 
+// Charts
+export { BarChart, VerticalBarChart, LineChart, ScatterPlot, DonutChart, SparkLine } from './Charts';
+
 // Specialized Views
 export { Kanban, KanbanColumn, KanbanCard, KanbanCardHeader, KanbanCardBody, KanbanCardFooter, KanbanCardMeta } from './Kanban';
 export { Calendar, CalendarHeader, CalendarDay, CalendarEvent, WeekView } from './Calendar';
 export { Gantt, GanttHeader, GanttRow, SimpleTimeline, TimelineItem, GanttNavigator } from './Gantt';
 
+// Accordion / Collapsible
+export { Accordion, AccordionItem, Collapsible, TreeView } from './Accordion';
+
+// Date Picker
+export { DatePicker, MiniCalendar, DateRangePicker } from './DatePicker';
+
+// Stepper
+export { Stepper, VerticalStepper } from './Stepper';
+
 // Feedback
 export { Modal, ModalFooter } from './Modal';
-export { ConfirmDialog, useConfirmDialog } from './ConfirmDialog';
+export { ConfirmDialog, ConfirmInline, useConfirmDialog } from './ConfirmDialog';
 export { Alert, Toast, useToast } from './Alert';
 export { EmptyState, NoResults, LoadingPlaceholder } from './EmptyState';
 export { LoadingState, LoadingSpinner, Skeleton } from './LoadingState';
 
 // Navigation
 export { Tabs, Tab, TabPanel, TabList, TabItem } from './Tabs';
-export { Pagination, SimplePagination } from './Pagination';
+export { Pagination, SimplePagination, FullPagination } from './Pagination';
 export { Dropdown, DropdownItem, DropdownDivider, ActionsDropdown, SelectDropdown } from './Dropdown';
 
-// Forms
+// Forms - Basic
 export { Button, IconButton } from './Button';
-export { FormField, Input, SearchInput, Select, Textarea, Checkbox } from './Form';
+export { FormField, Input, SearchInput, Select } from './Form';
+
+// Forms - Checkbox, Radio, Toggle
+export { Checkbox, CheckboxGroup } from './Checkbox';
+export { Radio, RadioGroup } from './Radio';
+export { Toggle, ToggleGroup } from './Toggle';
+
+// Forms - Specialized Inputs
+export { Textarea } from './Textarea';
+export { NumberInput } from './NumberInput';
+export { DateInput, TimeInput, DateTimeInput } from './DateInput';
+export { FileInput, FileDropzone } from './FileInput';
+
+// Rich Text / Code Editor
+export { RichTextEditor, CodeEditor } from './RichTextEditor';
 
 // Filters
 export { FilterBar, SearchField, FilterSelect, ResultsCount, ActiveFilters } from './FilterBar';

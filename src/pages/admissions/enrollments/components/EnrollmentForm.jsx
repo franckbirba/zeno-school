@@ -27,6 +27,7 @@ import {
   Select,
   Textarea,
   Checkbox,
+  Radio,
   Card,
   CardHeader,
   CardContent,
@@ -751,13 +752,9 @@ function AbandonModal({ onConfirm, onCancel, currentStep }) {
               }`}
             >
               <Inline gap={3}>
-                <input
-                  type="radio"
-                  name="reason"
-                  value={reason.id}
+                <Radio
                   checked={selectedReason === reason.id}
-                  onChange={(e) => setSelectedReason(e.target.value)}
-                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
+                  onChange={() => setSelectedReason(reason.id)}
                 />
                 <Description className="text-gray-700">{reason.label}</Description>
               </Inline>

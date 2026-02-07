@@ -83,6 +83,7 @@ import {
   CardHeader,
   CardContent,
   CardFooter,
+  Select,
 } from '../../../components/ui';
 import {
   Users,
@@ -1266,16 +1267,15 @@ export default function Admissions() {
                     <Strong>{Math.min(endIndex, filteredCandidates.length)}</Strong> sur{' '}
                     <Strong>{filteredCandidates.length}</Strong> candidats
                   </Text>
-                  <select
+                  <Select
                     value={itemsPerPage}
                     onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                    className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm"
                   >
                     <option value={25}>25 par page</option>
                     <option value={50}>50 par page</option>
                     <option value={100}>100 par page</option>
                     <option value={200}>200 par page</option>
-                  </select>
+                  </Select>
                 </Inline>
 
                 <Inline gap={2}>

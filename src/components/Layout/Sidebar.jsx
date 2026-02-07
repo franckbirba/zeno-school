@@ -120,22 +120,22 @@ export default function Sidebar({ isOpen, activeModule, setActiveModule, expande
   const { user, logout } = useAuthStore();
 
   return (
-    <aside className={`fixed left-0 top-0 h-full bg-gray-50 z-40 transition-all duration-200 flex flex-col ${isOpen ? 'w-64' : 'w-20'}`}>
+    <aside className={`fixed left-0 top-0 h-full bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] z-40 transition-all duration-200 flex flex-col ${isOpen ? 'w-64' : 'w-20'}`}>
       {/* Logo */}
       <div className={`h-16 flex items-center ${isOpen ? 'px-5' : 'justify-center'}`}>
         {isOpen ? (
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-primary-500 flex items-center justify-center">
-              <span className="text-white font-bold text-lg">Z</span>
+            <div className="w-9 h-9 rounded bg-[var(--accent-primary)] flex items-center justify-center">
+              <span className="text-[var(--text-on-accent)] font-bold text-lg">Z</span>
             </div>
             <div>
-              <h1 className="font-semibold text-gray-900">Zeno</h1>
-              <p className="text-xs text-gray-400">Epitech Africa</p>
+              <h1 className="font-semibold text-[var(--text-primary)]">Zeno</h1>
+              <p className="text-xs text-[var(--text-muted)]">Epitech Africa</p>
             </div>
           </div>
         ) : (
-          <div className="w-10 h-10 rounded-xl bg-primary-500 flex items-center justify-center">
-            <span className="text-white font-bold text-lg">Z</span>
+          <div className="w-10 h-10 rounded bg-[var(--accent-primary)] flex items-center justify-center">
+            <span className="text-[var(--text-on-accent)] font-bold text-lg">Z</span>
           </div>
         )}
       </div>
@@ -148,12 +148,12 @@ export default function Sidebar({ isOpen, activeModule, setActiveModule, expande
               <>
                 <button
                   onClick={() => toggleSection(module.id)}
-                  className={`w-full flex items-center rounded-xl text-sm transition-colors duration-150 ${
+                  className={`w-full flex items-center rounded text-sm transition-colors duration-150 ${
                     isOpen ? 'gap-3 px-3 py-2.5' : 'justify-center p-3'
                   } ${
                     expandedSections.includes(module.id)
-                      ? 'text-gray-900 bg-gray-100'
-                      : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100/50'
+                      ? 'text-[var(--text-primary)] bg-[var(--bg-elevated)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                   }`}
                   title={!isOpen ? module.label : undefined}
                 >
@@ -163,22 +163,22 @@ export default function Sidebar({ isOpen, activeModule, setActiveModule, expande
                       <span className="flex-1 text-left font-medium">{module.label}</span>
                       <ChevronDown
                         size={16}
-                        className={`text-gray-400 transition-transform duration-150 ${expandedSections.includes(module.id) ? 'rotate-180' : ''}`}
+                        className={`text-[var(--text-muted)] transition-transform duration-150 ${expandedSections.includes(module.id) ? 'rotate-180' : ''}`}
                       />
                     </>
                   )}
                 </button>
 
                 {isOpen && expandedSections.includes(module.id) && (
-                  <div className="mt-1 ml-4 pl-4 border-l border-gray-200 space-y-0.5">
+                  <div className="mt-1 ml-4 pl-4 border-l border-[var(--border-default)] space-y-0.5">
                     {module.children.map(child => (
                       <button
                         key={child.id}
                         onClick={() => setActiveModule(child.id)}
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm transition-colors duration-150 ${
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded text-sm transition-colors duration-150 ${
                           activeModule === child.id
-                            ? 'bg-primary-500 text-white font-medium'
-                            : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100/50'
+                            ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] font-medium'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                         }`}
                       >
                         <child.icon size={16} strokeWidth={activeModule === child.id ? 2 : 1.75} />
@@ -191,12 +191,12 @@ export default function Sidebar({ isOpen, activeModule, setActiveModule, expande
             ) : (
               <button
                 onClick={() => setActiveModule(module.id)}
-                className={`w-full flex items-center rounded-xl text-sm transition-colors duration-150 ${
+                className={`w-full flex items-center rounded text-sm transition-colors duration-150 ${
                   isOpen ? 'gap-3 px-3 py-2.5' : 'justify-center p-3'
                 } ${
                   activeModule === module.id
-                    ? 'bg-primary-500 text-white font-medium'
-                    : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100/50'
+                    ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] font-medium'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                 }`}
                 title={!isOpen ? module.label : undefined}
               >
@@ -211,23 +211,23 @@ export default function Sidebar({ isOpen, activeModule, setActiveModule, expande
       {/* User section */}
       <div className="p-3 mt-auto">
         {user && (
-          <div className={`flex items-center gap-3 p-3 rounded-xl bg-gray-100/50 ${isOpen ? '' : 'justify-center'}`}>
-            <div className="w-9 h-9 rounded-xl bg-primary-500 flex items-center justify-center text-white font-medium text-sm">
+          <div className={`flex items-center gap-3 p-3 rounded bg-[var(--bg-elevated)] ${isOpen ? '' : 'justify-center'}`}>
+            <div className="w-9 h-9 rounded bg-[var(--accent-primary)] flex items-center justify-center text-[var(--text-on-accent)] font-medium text-sm">
               {user.firstName[0]}{user.lastName[0]}
             </div>
             {isOpen && (
               <>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
+                  <p className="text-sm font-medium text-[var(--text-primary)] truncate">
                     {user.firstName} {user.lastName}
                   </p>
-                  <p className="text-xs text-gray-400 truncate">
+                  <p className="text-xs text-[var(--text-muted)] truncate">
                     {user.roleInfo?.label}
                   </p>
                 </div>
                 <button
                   onClick={logout}
-                  className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
+                  className="p-2 text-[var(--text-muted)] hover:text-[var(--accent-error)] hover:bg-[rgba(239,68,68,0.1)] rounded transition-colors"
                   title="Déconnexion"
                 >
                   <LogOut size={16} />

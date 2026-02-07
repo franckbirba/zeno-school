@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import audienceService from '../../../services/audienceService';
 import { getTemplatePreview } from '../../../utils/templateUtils';
-import { Button } from '../../../components/ui';
+import { Button, Select, Input, FormField, Inline, Stack, Flex, Muted } from '../../../components/ui';
 
 // Configuration des modes
 const MODE_CONFIG = {
@@ -519,18 +519,18 @@ function InvitationManager({
           ))}
         </div>
 
-        <select
+        <Select
           value={formData.templateId}
           onChange={(e) => setFormData(prev => ({ ...prev, templateId: e.target.value }))}
-          className="w-full px-4 py-2.5 bg-gray-50 rounded-xl border-0 focus:ring-2 focus:ring-primary-500 text-gray-900"
-        >
-          <option value="">-- Selectionner un template --</option>
-          {filteredTemplates.map(t => (
-            <option key={t._id || t.id} value={t._id || t.id}>
-              [{t.category}] {t.name}
-            </option>
-          ))}
-        </select>
+          fullWidth
+          options={[
+            { value: '', label: '-- Selectionner un template --' },
+            ...filteredTemplates.map(t => ({
+              value: t._id || t.id,
+              label: `[${t.category}] ${t.name}`
+            }))
+          ]}
+        />
       </div>
 
       {/* Preview section */}
@@ -544,20 +544,17 @@ function InvitationManager({
 
             {/* Contact selector for preview */}
             {recipients.length > 0 && (
-              <select
+              <Select
                 value={previewContact?.email || ''}
                 onChange={(e) => {
                   const contact = recipients.find(r => r.email === e.target.value);
                   setPreviewContact(contact);
                 }}
-                className="text-xs bg-white rounded-xl px-3 py-1.5 border-0 focus:ring-2 focus:ring-primary-500"
-              >
-                {recipients.slice(0, 10).map(r => (
-                  <option key={r.email} value={r.email}>
-                    {r.firstName} {r.lastName}
-                  </option>
-                ))}
-              </select>
+                options={recipients.slice(0, 10).map(r => ({
+                  value: r.email,
+                  label: `${r.firstName} ${r.lastName}`
+                }))}
+              />
             )}
           </div>
           <div className="p-6 pt-0 space-y-3">
@@ -611,89 +608,69 @@ function InvitationManager({
       )}
 
       {/* Email settings */}
-      <div className="space-y-4">
+      <Stack gap={4}>
         {/* Domaine et Nom - en premier */}
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1.5">
-              Domaine Resend <span className="text-red-500">*</span>
-            </label>
-            <select
+        <Flex gap={4}>
+          <FormField label="Domaine Resend" required className="flex-1">
+            <Select
               value={formData.resendDomainId}
               onChange={(e) => setFormData(prev => ({ ...prev, resendDomainId: e.target.value }))}
-              className="w-full px-4 py-2.5 bg-gray-50 rounded-xl border-0 text-sm focus:ring-2 focus:ring-primary-500"
-            >
-              <option value="">-- Selectionner un domaine --</option>
-              {domains.map(d => (
-                <option key={d.id} value={d.id}>{d.name}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1.5">Nom de l'emetteur</label>
-            <input
+              fullWidth
+              options={[
+                { value: '', label: '-- Selectionner un domaine --' },
+                ...domains.map(d => ({ value: d.id, label: d.name }))
+              ]}
+            />
+          </FormField>
+          <FormField label="Nom de l'emetteur" className="flex-1">
+            <Input
               type="text"
               value={formData.fromName}
               onChange={(e) => setFormData(prev => ({ ...prev, fromName: e.target.value }))}
               placeholder="Epitech Africa"
-              className="w-full px-4 py-2.5 bg-gray-50 rounded-xl border-0 text-sm focus:ring-2 focus:ring-primary-500"
             />
-          </div>
-        </div>
+          </FormField>
+        </Flex>
 
         {/* Emails avec suffixe de domaine */}
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1.5">
-              Email d'envoi <span className="text-red-500">*</span>
-            </label>
-            <div className="flex">
-              <input
-                type="text"
-                required
-                value={formData.fromEmailLocal}
-                onChange={(e) => setFormData(prev => ({ ...prev, fromEmailLocal: e.target.value.replace(/@.*$/, '') }))}
-                placeholder={selectedDomain ? 'noreply' : 'Selectionnez un domaine'}
-                disabled={!selectedDomain}
-                className={`flex-1 px-4 py-2.5 bg-gray-50 text-sm focus:ring-2 focus:ring-primary-500 border-0 ${
-                  selectedDomain ? 'rounded-l-xl' : 'rounded-xl'
-                } ${!selectedDomain ? 'text-gray-400 cursor-not-allowed' : ''}`}
-              />
-              {selectedDomain && (
-                <span className="inline-flex items-center px-4 py-2.5 bg-gray-100 text-gray-500 text-sm rounded-r-xl">
-                  {domainSuffix}
-                </span>
-              )}
-            </div>
+        <Flex gap={4}>
+          <Stack gap={1} className="flex-1">
+            <FormField label="Email d'envoi" required>
+              <Inline gap={0}>
+                <Input
+                  type="text"
+                  required
+                  value={formData.fromEmailLocal}
+                  onChange={(e) => setFormData(prev => ({ ...prev, fromEmailLocal: e.target.value.replace(/@.*$/, '') }))}
+                  placeholder={selectedDomain ? 'noreply' : 'Selectionnez un domaine'}
+                  disabled={!selectedDomain}
+                  suffix={selectedDomain ? domainSuffix : undefined}
+                />
+              </Inline>
+            </FormField>
             {fullFromEmail && (
-              <p className="text-xs text-emerald-600 mt-1.5">{fullFromEmail}</p>
+              <Muted className="text-xs text-emerald-600">{fullFromEmail}</Muted>
             )}
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-900 mb-1.5">Email de reponse</label>
-            <div className="flex">
-              <input
-                type="text"
-                value={formData.replyToLocal}
-                onChange={(e) => setFormData(prev => ({ ...prev, replyToLocal: e.target.value.replace(/@.*$/, '') }))}
-                placeholder={selectedDomain ? 'contact' : 'Selectionnez un domaine'}
-                disabled={!selectedDomain}
-                className={`flex-1 px-4 py-2.5 bg-gray-50 text-sm focus:ring-2 focus:ring-primary-500 border-0 ${
-                  selectedDomain ? 'rounded-l-xl' : 'rounded-xl'
-                } ${!selectedDomain ? 'text-gray-400 cursor-not-allowed' : ''}`}
-              />
-              {selectedDomain && (
-                <span className="inline-flex items-center px-4 py-2.5 bg-gray-100 text-gray-500 text-sm rounded-r-xl">
-                  {domainSuffix}
-                </span>
-              )}
-            </div>
+          </Stack>
+          <Stack gap={1} className="flex-1">
+            <FormField label="Email de reponse">
+              <Inline gap={0}>
+                <Input
+                  type="text"
+                  value={formData.replyToLocal}
+                  onChange={(e) => setFormData(prev => ({ ...prev, replyToLocal: e.target.value.replace(/@.*$/, '') }))}
+                  placeholder={selectedDomain ? 'contact' : 'Selectionnez un domaine'}
+                  disabled={!selectedDomain}
+                  suffix={selectedDomain ? domainSuffix : undefined}
+                />
+              </Inline>
+            </FormField>
             {fullReplyTo && (
-              <p className="text-xs text-emerald-600 mt-1.5">{fullReplyTo}</p>
+              <Muted className="text-xs text-emerald-600">{fullReplyTo}</Muted>
             )}
-          </div>
-        </div>
-      </div>
+          </Stack>
+        </Flex>
+      </Stack>
 
       {/* Feedback message */}
       {feedback && (

@@ -3,7 +3,7 @@ import {
   Send, Mail, Loader2, Globe, FileText, Users, ChevronDown, Info
 } from 'lucide-react';
 import { apiService } from '../../../../services/apiService';
-import { Modal, Alert, Button, Badge, FormField, Input, Select, Textarea } from '../../../../components/ui';
+import { Modal, Alert, Button, Badge, FormField, Input, Select, Textarea, Checkbox } from '../../../../components/ui';
 
 /**
  * SendInvitationModal - Modal for sending contract signing invitations via Resend
@@ -259,19 +259,18 @@ export default function SendInvitationModal({
               ) : (
                 <div className="space-y-2">
                   {pendingSigners.map((signer) => (
-                    <label
+                    <div
                       key={signer.submitterId}
                       className={`flex items-center gap-3 p-4 rounded-xl cursor-pointer transition-colors ${
                         selectedSigners.includes(signer.submitterId)
                           ? 'bg-primary-500/10 ring-2 ring-primary-500/30'
                           : 'bg-white hover:bg-gray-100'
                       }`}
+                      onClick={() => toggleSigner(signer.submitterId)}
                     >
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={selectedSigners.includes(signer.submitterId)}
                         onChange={() => toggleSigner(signer.submitterId)}
-                        className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500"
                       />
                       <div className="flex-1">
                         <p className="font-medium text-gray-900">{signer.role}</p>
@@ -282,7 +281,7 @@ export default function SendInvitationModal({
                       <Badge variant="warning" size="lg">
                         En attente
                       </Badge>
-                    </label>
+                    </div>
                   ))}
                 </div>
               )}
@@ -311,21 +310,14 @@ export default function SendInvitationModal({
                       Chargement...
                     </div>
                   ) : (
-                    <div className="relative">
-                      <Globe size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <select
-                        value={selectedDomain}
-                        onChange={(e) => handleDomainChange(e.target.value)}
-                        className="input w-full pl-10 pr-10 appearance-none"
-                      >
-                        {domains.map((domain) => (
-                          <option key={domain.id} value={domain.name}>
-                            {domain.name}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown size={16} strokeWidth={1.75} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-                    </div>
+                    <Select
+                      value={selectedDomain}
+                      onChange={(e) => handleDomainChange(e.target.value)}
+                      options={domains.map((domain) => ({
+                        value: domain.name,
+                        label: domain.name
+                      }))}
+                    />
                   )}
                 </FormField>
 
@@ -403,14 +395,12 @@ export default function SendInvitationModal({
                       <Select
                         value={selectedTemplate}
                         onChange={(e) => setSelectedTemplate(e.target.value)}
-                      >
-                        <option value="">Selectionner un template...</option>
-                        {templates.map((template) => (
-                          <option key={template._id} value={template._id}>
-                            {template.name}
-                          </option>
-                        ))}
-                      </Select>
+                        placeholder="Selectionner un template..."
+                        options={templates.map((template) => ({
+                          value: template._id,
+                          label: template.name
+                        }))}
+                      />
                     )}
                   </FormField>
 

@@ -18,7 +18,8 @@ import {
   ProgressBar, CircularProgress,
   Tabs, Tab, TabPanel,
   EmptyState, LoadingState, LoadingSpinner,
-  Avatar, Divider, Inline, Muted
+  Avatar, Divider, Inline, Muted,
+  Input, Select, Textarea, DateInput
 } from '../../components/ui';
 
 const PAYMENT_STATUS = {
@@ -142,69 +143,51 @@ function AddPaymentModal({ student, isOpen, onClose, onSave }) {
             value={`${student.firstName} ${student.lastName}`}
           />
 
-          <Stack gap={1}>
-            <Muted>Montant (FCFA) <Badge variant="error">*</Badge></Muted>
-            <input
-              type="number"
-              required
-              value={formData.amount}
-              onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
-              className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg placeholder:text-gray-400 focus:bg-gray-100 focus:outline-none transition-colors"
-              placeholder="500000"
-              min="1"
-            />
-            <Muted>Reste a payer: {formatCurrency(student.tuitionTotal - student.tuitionPaid)}</Muted>
-          </Stack>
+          <Input
+            label="Montant (FCFA) *"
+            type="number"
+            required
+            value={formData.amount}
+            onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
+            placeholder="500000"
+            min="1"
+            hint={`Reste a payer: ${formatCurrency(student.tuitionTotal - student.tuitionPaid)}`}
+          />
 
-          <Stack gap={1}>
-            <Muted>Mode de paiement <Badge variant="error">*</Badge></Muted>
-            <select
-              required
-              value={formData.method}
-              onChange={(e) => setFormData(prev => ({ ...prev, method: e.target.value }))}
-              className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none transition-colors"
-            >
-              {Object.entries(PAYMENT_METHODS).map(([key, method]) => (
-                <option key={key} value={key}>
-                  {method.label}
-                </option>
-              ))}
-            </select>
-          </Stack>
+          <Select
+            label="Mode de paiement *"
+            required
+            value={formData.method}
+            onChange={(e) => setFormData(prev => ({ ...prev, method: e.target.value }))}
+            options={Object.entries(PAYMENT_METHODS).map(([key, method]) => ({
+              value: key,
+              label: method.label
+            }))}
+          />
 
-          <Stack gap={1}>
-            <Muted>Reference <Badge variant="error">*</Badge></Muted>
-            <input
-              type="text"
-              required
-              value={formData.reference}
-              onChange={(e) => setFormData(prev => ({ ...prev, reference: e.target.value }))}
-              className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg placeholder:text-gray-400 focus:bg-gray-100 focus:outline-none transition-colors"
-              placeholder="TXN123456789"
-            />
-          </Stack>
+          <Input
+            label="Reference *"
+            type="text"
+            required
+            value={formData.reference}
+            onChange={(e) => setFormData(prev => ({ ...prev, reference: e.target.value }))}
+            placeholder="TXN123456789"
+          />
 
-          <Stack gap={1}>
-            <Muted>Date <Badge variant="error">*</Badge></Muted>
-            <input
-              type="date"
-              required
-              value={formData.date}
-              onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
-              className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none transition-colors"
-            />
-          </Stack>
+          <DateInput
+            label="Date *"
+            required
+            value={formData.date}
+            onChange={(value) => setFormData(prev => ({ ...prev, date: value }))}
+          />
 
-          <Stack gap={1}>
-            <Muted>Notes</Muted>
-            <textarea
-              value={formData.notes}
-              onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-              className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg placeholder:text-gray-400 focus:bg-gray-100 focus:outline-none transition-colors resize-none"
-              rows="2"
-              placeholder="Informations complementaires..."
-            />
-          </Stack>
+          <Textarea
+            label="Notes"
+            value={formData.notes}
+            onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+            rows={2}
+            placeholder="Informations complementaires..."
+          />
         </Stack>
       </form>
     </Modal>

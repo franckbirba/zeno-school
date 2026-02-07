@@ -16,6 +16,8 @@ import {
   Badge,
   Avatar,
   LoadingSpinner,
+  NumberInput,
+  SearchInput,
 } from '../../../../components/ui';
 
 /**
@@ -610,8 +612,8 @@ export default function SendContractModal({
                           <FormField label="Email" required>
                             <div className="flex gap-2">
                               <div className="relative flex-1">
-                                <Mail size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                                <input
+                                <Mail size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" />
+                                <Input
                                   type="email"
                                   value={signer.email}
                                   onChange={(e) => {
@@ -619,17 +621,16 @@ export default function SendContractModal({
                                     searchContacts(e.target.value, index);
                                   }}
                                   placeholder="email@exemple.com"
-                                  className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-primary-500 text-sm"
+                                  className="pl-10"
                                 />
                               </div>
-                              <button
-                                type="button"
+                              <Button
+                                variant="secondary"
                                 onClick={() => openContactPicker(index)}
-                                className="btn-secondary px-3 py-2 flex items-center gap-1"
                                 title="Rechercher un contact"
                               >
                                 <Search size={16} strokeWidth={1.75} />
-                              </button>
+                              </Button>
                             </div>
                           </FormField>
 
@@ -656,13 +657,13 @@ export default function SendContractModal({
                         {/* Name */}
                         <FormField label="Nom complet">
                           <div className="relative">
-                            <User size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                            <input
+                            <User size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" />
+                            <Input
                               type="text"
                               value={signer.name}
                               onChange={(e) => updateSignerField(index, 'name', e.target.value)}
                               placeholder="Prenom Nom"
-                              className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-primary-500 text-sm"
+                              className="pl-10"
                             />
                           </div>
                         </FormField>
@@ -671,13 +672,13 @@ export default function SendContractModal({
                         <div className="md:col-span-2">
                           <FormField label="Telephone (optionnel)">
                             <div className="relative">
-                              <Phone size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                              <input
+                              <Phone size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 z-10" />
+                              <Input
                                 type="tel"
                                 value={signer.phone}
                                 onChange={(e) => updateSignerField(index, 'phone', e.target.value)}
                                 placeholder="+225 XX XX XX XX"
-                                className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-primary-500 text-sm"
+                                className="pl-10"
                               />
                             </div>
                           </FormField>
@@ -699,30 +700,29 @@ export default function SendContractModal({
                   <Checkbox
                     label="Me notifier a chaque signature"
                     checked={notifications.notifyOnEachSignature}
-                    onChange={(e) => setNotifications({ ...notifications, notifyOnEachSignature: e.target.checked })}
+                    onChange={(checked) => setNotifications({ ...notifications, notifyOnEachSignature: checked })}
                   />
 
                   <Checkbox
                     label="Me notifier quand tous ont signe"
                     checked={notifications.notifyOnCompletion}
-                    onChange={(e) => setNotifications({ ...notifications, notifyOnCompletion: e.target.checked })}
+                    onChange={(checked) => setNotifications({ ...notifications, notifyOnCompletion: checked })}
                   />
 
                   <div className="flex items-center gap-3">
                     <Checkbox
-                      label=""
                       checked={notifications.reminderEnabled}
-                      onChange={(e) => setNotifications({ ...notifications, reminderEnabled: e.target.checked })}
+                      onChange={(checked) => setNotifications({ ...notifications, reminderEnabled: checked })}
                     />
                     <span className="text-sm text-gray-600">
                       Envoyer des rappels automatiques apres{' '}
-                      <input
+                      <Input
                         type="number"
                         min="1"
                         max="30"
                         value={notifications.reminderDays}
                         onChange={(e) => setNotifications({ ...notifications, reminderDays: parseInt(e.target.value) })}
-                        className="w-12 px-2 py-1 bg-white rounded-lg border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-primary-500 text-center mx-1 text-sm"
+                        className="w-16 text-center mx-1"
                       />
                       jours
                     </span>
@@ -732,12 +732,12 @@ export default function SendContractModal({
                   <div className="pt-4">
                     <FormField label="Emails supplementaires a notifier">
                       <div className="flex gap-2">
-                        <input
+                        <Input
                           type="email"
                           value={additionalEmail}
                           onChange={(e) => setAdditionalEmail(e.target.value)}
                           placeholder="email@exemple.com"
-                          className="flex-1 px-4 py-2 bg-white rounded-xl border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-primary-500 text-sm"
+                          className="flex-1"
                           onKeyPress={(e) => e.key === 'Enter' && addNotificationEmail()}
                         />
                         <Button variant="secondary" onClick={addNotificationEmail}>
@@ -818,17 +818,12 @@ export default function SendContractModal({
 
             {/* Search */}
             <div className="px-6 pb-4">
-              <div className="relative">
-                <Search size={18} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Rechercher par nom ou email..."
-                  value={contactPickerSearch}
-                  onChange={(e) => searchContactsForPicker(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50 rounded-xl border-0 focus:ring-2 focus:ring-primary-500 text-sm"
-                  autoFocus
-                />
-              </div>
+              <SearchInput
+                placeholder="Rechercher par nom ou email..."
+                value={contactPickerSearch}
+                onChange={(e) => searchContactsForPicker(e.target.value)}
+                autoFocus
+              />
             </div>
 
             {/* Contacts List */}

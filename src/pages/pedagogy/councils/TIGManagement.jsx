@@ -40,7 +40,10 @@ import {
   Inline,
   Grid,
   Card,
-  Modal
+  Modal,
+  Input,
+  Select,
+  Textarea,
 } from '../../../components/ui';
 
 const TABS = [
@@ -137,11 +140,11 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
               <Stack gap={2}>
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-                  <input
+                  <Input
                     type="text"
                     value={studentSearch}
                     onChange={(e) => setStudentSearch(e.target.value)}
-                    className="input w-full pl-10"
+                    className="pl-10"
                     placeholder="Rechercher un etudiant..."
                   />
                 </div>
@@ -176,11 +179,10 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
 
           <div>
             <Label className="block mb-2">Motif *</Label>
-            <input
+            <Input
               type="text"
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className="input w-full"
               placeholder="Ex: Retards repetes, comportement inapproprie..."
               required
             />
@@ -189,26 +191,25 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
           <Grid columns={2} gap={4}>
             <div>
               <Label className="block mb-2">Type de TIG</Label>
-              <select
+              <Select
                 value={formData.tigType}
                 onChange={(e) => setFormData({ ...formData, tigType: e.target.value })}
-                className="input w-full"
+                fullWidth
               >
                 <option value="">Selectionner un type</option>
                 {tigTypes?.map(type => (
                   <option key={type.id} value={type.id}>{type.label}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <Label className="block mb-2">Heures requises *</Label>
-              <input
+              <Input
                 type="number"
                 min="1"
                 max="100"
                 value={formData.hoursRequired}
                 onChange={(e) => setFormData({ ...formData, hoursRequired: e.target.value })}
-                className="input w-full"
                 required
               />
             </div>
@@ -216,21 +217,19 @@ function CreateTIGModal({ isOpen, onClose, onCreate, students, tigTypes }) {
 
           <div>
             <Label className="block mb-2">Date limite</Label>
-            <input
+            <Input
               type="date"
               value={formData.deadline}
               onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-              className="input w-full"
             />
           </div>
 
           <div>
             <Label className="block mb-2">Notes</Label>
-            <textarea
+            <Textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="input w-full"
-              rows="3"
+              rows={3}
               placeholder="Instructions ou details supplementaires..."
             />
           </div>
@@ -455,35 +454,32 @@ function TIGDetailModal({ isOpen, onClose, tig, tigTypes, onUpdate }) {
                 <Grid columns={2} gap={4}>
                   <div>
                     <Label className="block mb-1">Date</Label>
-                    <input
+                    <Input
                       type="date"
                       value={activityForm.date}
                       onChange={(e) => setActivityForm({ ...activityForm, date: e.target.value })}
-                      className="input w-full"
                       required
                     />
                   </div>
                   <div>
                     <Label className="block mb-1">Heures</Label>
-                    <input
+                    <Input
                       type="number"
                       min="0.5"
                       max={remainingHours}
                       step="0.5"
                       value={activityForm.hoursWorked}
                       onChange={(e) => setActivityForm({ ...activityForm, hoursWorked: e.target.value })}
-                      className="input w-full"
                       required
                     />
                   </div>
                 </Grid>
                 <div>
                   <Label className="block mb-1">Description</Label>
-                  <input
+                  <Input
                     type="text"
                     value={activityForm.description}
                     onChange={(e) => setActivityForm({ ...activityForm, description: e.target.value })}
-                    className="input w-full"
                     placeholder="Taches effectuees..."
                     required
                   />
@@ -645,44 +641,40 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
         <Grid columns={2} gap={4}>
           <div>
             <Label className="block mb-1">Identifiant *</Label>
-            <input
+            <Input
               type="text"
               value={newType.id}
               onChange={(e) => setNewType({ ...newType, id: e.target.value.toLowerCase().replace(/\s+/g, '_') })}
               placeholder="ex: cleaning, organization..."
-              className="input w-full"
             />
             <Caption className="mt-1">Identifiant unique sans espaces</Caption>
           </div>
           <div>
             <Label className="block mb-1">Libelle *</Label>
-            <input
+            <Input
               type="text"
               value={newType.label}
               onChange={(e) => setNewType({ ...newType, label: e.target.value })}
               placeholder="ex: Nettoyage, Rangement..."
-              className="input w-full"
             />
           </div>
           <div>
             <Label className="block mb-1">Description</Label>
-            <input
+            <Input
               type="text"
               value={newType.description}
               onChange={(e) => setNewType({ ...newType, description: e.target.value })}
               placeholder="Description optionnelle..."
-              className="input w-full"
             />
           </div>
           <div>
             <Label className="block mb-1">Heures par defaut</Label>
-            <input
+            <Input
               type="number"
               min="1"
               max="100"
               value={newType.defaultHours}
               onChange={(e) => setNewType({ ...newType, defaultHours: parseInt(e.target.value) || 2 })}
-              className="input w-full"
             />
           </div>
         </Grid>

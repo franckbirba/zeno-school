@@ -2,15 +2,10 @@ import React from 'react';
 
 /**
  * Table - Minimal table container
- * Uses border instead of background for definition
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Table content (TableHead, TableBody)
- * @param {string} props.className - Additional CSS classes
  */
 export function Table({ children, className = '' }) {
   return (
-    <div className={`border border-gray-100 rounded-lg overflow-hidden ${className}`}>
+    <div className={`border border-[var(--border-subtle)] rounded overflow-hidden ${className}`}>
       <table className="w-full">
         {children}
       </table>
@@ -23,7 +18,7 @@ export function Table({ children, className = '' }) {
  */
 export function TableHead({ children }) {
   return (
-    <thead className="bg-gray-50">
+    <thead className="bg-[var(--bg-surface)]">
       {children}
     </thead>
   );
@@ -34,7 +29,7 @@ export function TableHead({ children }) {
  */
 export function TableBody({ children }) {
   return (
-    <tbody className="divide-y divide-gray-100">
+    <tbody className="divide-y divide-[var(--border-subtle)]">
       {children}
     </tbody>
   );
@@ -46,7 +41,7 @@ export function TableBody({ children }) {
 export function TableRow({ children, onClick, selected = false, className = '' }) {
   return (
     <tr
-      className={`${onClick ? 'cursor-pointer hover:bg-gray-50' : ''} ${selected ? 'bg-primary-50' : ''} transition-colors ${className}`}
+      className={`${onClick ? 'cursor-pointer hover:bg-[var(--bg-surface)]' : ''} ${selected ? 'bg-[rgba(34,197,94,0.05)]' : ''} transition-colors ${className}`}
       onClick={onClick}
     >
       {children}
@@ -63,20 +58,20 @@ export function TableHeader({ children, align = 'left', sortable = false, sorted
   if (sortable) {
     return (
       <th
-        className={`py-2.5 px-3 text-xs font-medium text-gray-500 uppercase tracking-wide ${alignClass} cursor-pointer hover:text-gray-700 select-none ${className}`}
+        className={`py-2.5 px-3 text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wide ${alignClass} cursor-pointer hover:text-[var(--text-secondary)] select-none ${className}`}
         onClick={onSort}
       >
         <span className="inline-flex items-center gap-1">
           {children}
-          {sorted === 'asc' && <span className="text-gray-400">↑</span>}
-          {sorted === 'desc' && <span className="text-gray-400">↓</span>}
+          {sorted === 'asc' && <span className="text-[var(--text-muted)]">↑</span>}
+          {sorted === 'desc' && <span className="text-[var(--text-muted)]">↓</span>}
         </span>
       </th>
     );
   }
 
   return (
-    <th className={`py-2.5 px-3 text-xs font-medium text-gray-500 uppercase tracking-wide ${alignClass} ${className}`}>
+    <th className={`py-2.5 px-3 text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wide ${alignClass} ${className}`}>
       {children}
     </th>
   );
@@ -87,7 +82,7 @@ export function TableHeader({ children, align = 'left', sortable = false, sorted
  */
 export function TableCell({ children, align = 'left', muted = false, className = '' }) {
   const alignClass = align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left';
-  const textClass = muted ? 'text-gray-500' : 'text-gray-900';
+  const textClass = muted ? 'text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]';
 
   return (
     <td className={`py-2.5 px-3 text-sm ${alignClass} ${textClass} ${className}`}>
@@ -98,7 +93,6 @@ export function TableCell({ children, align = 'left', muted = false, className =
 
 /**
  * SimpleTable - Borderless table for simple data display
- * Use within cards or modals
  */
 export function SimpleTable({ children, className = '' }) {
   return (
@@ -110,7 +104,6 @@ export function SimpleTable({ children, className = '' }) {
 
 /**
  * DataList - Key-value list display
- * Alternative to table for simple metadata
  */
 export function DataList({ children, className = '' }) {
   return (
@@ -122,9 +115,9 @@ export function DataList({ children, className = '' }) {
 
 export function DataListItem({ label, value, className = '' }) {
   return (
-    <div className={`flex items-baseline justify-between py-2 border-b border-gray-100 last:border-0 ${className}`}>
-      <dt className="text-xs text-gray-500">{label}</dt>
-      <dd className="text-sm font-medium text-gray-900">{value}</dd>
+    <div className={`flex items-baseline justify-between py-2 border-b border-[var(--border-subtle)] last:border-0 ${className}`}>
+      <dt className="text-xs text-[var(--text-tertiary)]">{label}</dt>
+      <dd className="text-sm font-medium text-[var(--text-primary)]">{value}</dd>
     </div>
   );
 }

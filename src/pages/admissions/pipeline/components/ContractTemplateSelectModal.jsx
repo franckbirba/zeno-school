@@ -14,6 +14,7 @@ import {
   Small,
   Caption,
   Card,
+  SearchInput,
 } from '../../../../components/ui';
 import {
   Search,
@@ -70,16 +71,11 @@ function ContractTemplateSelectModal({ isOpen, onClose, onSelect }) {
     >
       <Stack gap={4}>
         {/* Search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Rechercher un template..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-          />
-        </div>
+        <SearchInput
+          placeholder="Rechercher un template..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
 
         {/* Templates List */}
         <Stack gap={2} className="overflow-y-auto max-h-[50vh]">

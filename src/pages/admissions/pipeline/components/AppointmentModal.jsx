@@ -14,6 +14,11 @@ import {
   Strong,
   ActionBar,
   Button,
+  DateInput,
+  TimeInput,
+  Select,
+  Input,
+  Textarea,
 } from '../../../../components/ui';
 
 // Modal de gestion des rendez-vous
@@ -101,53 +106,40 @@ END:VCALENDAR`;
         <Stack gap={6} className="overflow-y-auto max-h-[calc(90vh-180px)]">
           {/* Date et Heure */}
           <Grid columns={2} gap={4}>
-            <Stack gap={2}>
-              <Label>Date <span className="text-red-500">*</span></Label>
-              <input
-                type="date"
-                value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                required
-              />
-            </Stack>
-            <Stack gap={2}>
-              <Label>Heure <span className="text-red-500">*</span></Label>
-              <input
-                type="time"
-                value={formData.time}
-                onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                required
-              />
-            </Stack>
+            <DateInput
+              label="Date *"
+              value={formData.date}
+              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+              required
+            />
+            <TimeInput
+              label="Heure *"
+              value={formData.time}
+              onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+              required
+            />
           </Grid>
 
           {/* Type et Lieu */}
           <Grid columns={2} gap={4}>
-            <Stack gap={2}>
-              <Label>Type de RDV <span className="text-red-500">*</span></Label>
-              <select
-                value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              >
-                <option value="interview">Entretien</option>
-                <option value="test">Test technique</option>
-                <option value="visit">Visite campus</option>
-                <option value="other">Autre</option>
-              </select>
-            </Stack>
-            <Stack gap={2}>
-              <Label>Lieu</Label>
-              <input
-                type="text"
-                value={formData.location}
-                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                placeholder="Campus Epitech Africa"
-              />
-            </Stack>
+            <Select
+              label="Type de RDV *"
+              value={formData.type}
+              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+              options={[
+                { value: 'interview', label: 'Entretien' },
+                { value: 'test', label: 'Test technique' },
+                { value: 'visit', label: 'Visite campus' },
+                { value: 'other', label: 'Autre' }
+              ]}
+            />
+            <Input
+              label="Lieu"
+              type="text"
+              value={formData.location}
+              onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+              placeholder="Campus Epitech Africa"
+            />
           </Grid>
 
           {/* Statut */}
@@ -179,16 +171,13 @@ END:VCALENDAR`;
           </Stack>
 
           {/* Notes RDV */}
-          <Stack gap={2}>
-            <Label>Notes / Instructions</Label>
-            <textarea
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              rows="3"
-              placeholder="Documents a apporter, preparation, etc."
-            />
-          </Stack>
+          <Textarea
+            label="Notes / Instructions"
+            value={formData.notes}
+            onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+            rows={3}
+            placeholder="Documents a apporter, preparation, etc."
+          />
 
           {/* Section post-RDV (si statut = attended ou no_show) */}
           {(formData.status === 'attended' || formData.status === 'no_show') && (
@@ -221,16 +210,13 @@ END:VCALENDAR`;
                 </Stack>
               )}
 
-              <Stack gap={2}>
-                <Label>Notes du RDV</Label>
-                <textarea
-                  value={formData.attendanceNotes}
-                  onChange={(e) => setFormData({ ...formData, attendanceNotes: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                  rows="4"
-                  placeholder="Comment s'est passe le rendez-vous ? Points discutes, prochaines etapes..."
-                />
-              </Stack>
+              <Textarea
+                label="Notes du RDV"
+                value={formData.attendanceNotes}
+                onChange={(e) => setFormData({ ...formData, attendanceNotes: e.target.value })}
+                rows={4}
+                placeholder="Comment s'est passe le rendez-vous ? Points discutes, prochaines etapes..."
+              />
             </Stack>
           )}
 

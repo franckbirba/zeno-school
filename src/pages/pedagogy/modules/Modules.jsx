@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useApiStore } from '../../../store/apiStore';
 import { useAppStore } from '../../../store/appStore';
 import {
@@ -82,7 +82,9 @@ export default function Modules() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
   const [filterSemester, setFilterSemester] = useState('all');
-  const [draggedModuleIndex, setDraggedModuleIndex] = useState(null);
+
+  // Drag and drop using refs to avoid re-render issues
+  const dragIndexRef = useRef(null);
 
   useEffect(() => {
     fetchModules();
@@ -171,8 +173,11 @@ export default function Modules() {
   };
 
   const handleModuleDragStart = (e, index) => {
-    setDraggedModuleIndex(index);
+    dragIndexRef.current = index;
     e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', index.toString());
+    // Add visual feedback to dragged element
+    e.currentTarget.style.opacity = '0.5';
   };
 
   const handleModuleDragOver = (e) => {
@@ -180,34 +185,72 @@ export default function Modules() {
     e.dataTransfer.dropEffect = 'move';
   };
 
+  const handleModuleDragEnter = (e, index) => {
+    e.preventDefault();
+    if (dragIndexRef.current !== null && dragIndexRef.current !== index) {
+      e.currentTarget.style.borderColor = '#22c55e';
+      e.currentTarget.style.backgroundColor = '#f0fdf4';
+    }
+  };
+
   const handleModuleDragLeave = (e) => {
-    e.currentTarget.classList.remove('border-primary-500', 'bg-primary-50');
+    e.currentTarget.style.borderColor = '';
+    e.currentTarget.style.backgroundColor = '';
   };
 
   const handleModuleDrop = async (e, dropIndex) => {
     e.preventDefault();
-    e.currentTarget.classList.remove('border-primary-500', 'bg-primary-50');
+    e.currentTarget.style.borderColor = '';
+    e.currentTarget.style.backgroundColor = '';
 
-    if (draggedModuleIndex === null || draggedModuleIndex === dropIndex) return;
-
-    const reorderedModules = [...filteredModules];
-    const draggedModule = reorderedModules[draggedModuleIndex];
-    reorderedModules.splice(draggedModuleIndex, 1);
-    reorderedModules.splice(dropIndex, 0, draggedModule);
-
-    try {
-      await Promise.all(reorderedModules.map((mod, idx) =>
-        apiUpdateModule(mod._id || mod.id, { ...mod, moduleOrder: idx })
-      ));
-    } catch (err) {
-      console.error('Error reordering modules:', err);
+    const dragIndex = dragIndexRef.current;
+    if (dragIndex === null || dragIndex === dropIndex) {
+      dragIndexRef.current = null;
+      return;
     }
 
-    setDraggedModuleIndex(null);
+    // Calculate affected range
+    const minIndex = Math.min(dragIndex, dropIndex);
+    const maxIndex = Math.max(dragIndex, dropIndex);
+
+    // Build reordered list
+    const reorderedModules = [...filteredModules];
+    const draggedModule = reorderedModules[dragIndex];
+    reorderedModules.splice(dragIndex, 1);
+    reorderedModules.splice(dropIndex, 0, draggedModule);
+
+    // Only update modules in the affected range (optimization)
+    // Send full module data with updated moduleOrder to ensure backend saves it
+    const modulesToUpdate = reorderedModules
+      .slice(minIndex, maxIndex + 1)
+      .map((mod, i) => ({
+        ...mod,
+        moduleOrder: minIndex + i
+      }));
+
+    dragIndexRef.current = null;
+
+    try {
+      // Update affected modules in parallel with full module data
+      await Promise.all(
+        modulesToUpdate.map((mod) =>
+          apiUpdateModule(mod._id || mod.id, {
+            ...mod,
+            moduleOrder: mod.moduleOrder
+          })
+        )
+      );
+      // Verify save by refetching
+      await fetchModules();
+    } catch (err) {
+      console.error('Error reordering modules:', err);
+      await fetchModules();
+    }
   };
 
-  const handleModuleDragEnd = () => {
-    setDraggedModuleIndex(null);
+  const handleModuleDragEnd = (e) => {
+    e.currentTarget.style.opacity = '';
+    dragIndexRef.current = null;
   };
 
   const statsModules = selectedCursus
@@ -388,13 +431,12 @@ export default function Modules() {
                   key={module._id || module.id}
                   draggable
                   onDragStart={(e) => handleModuleDragStart(e, index)}
-                  onDragOver={(e) => handleModuleDragOver(e, index)}
+                  onDragOver={handleModuleDragOver}
+                  onDragEnter={(e) => handleModuleDragEnter(e, index)}
                   onDragLeave={handleModuleDragLeave}
                   onDrop={(e) => handleModuleDrop(e, index)}
                   onDragEnd={handleModuleDragEnd}
-                  className={`py-4 border-b border-gray-100 cursor-move ${
-                    draggedModuleIndex === index ? 'opacity-50' : ''
-                  }`}
+                  className="py-4 cursor-move border-b border-gray-100"
                 >
                   <Flex gap={4}>
                     <Flex className="flex-shrink-0 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing">

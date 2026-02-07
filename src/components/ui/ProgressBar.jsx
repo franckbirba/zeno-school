@@ -18,18 +18,18 @@ export function ProgressBar({
   };
 
   const colors = {
-    primary: 'bg-primary-500',
-    success: 'bg-emerald-500',
-    warning: 'bg-amber-500',
-    danger: 'bg-red-500',
-    info: 'bg-violet-500'
+    primary: 'bg-[var(--accent-primary)]',
+    success: 'bg-[var(--accent-primary)]',
+    warning: 'bg-[var(--accent-warning)]',
+    danger: 'bg-[var(--accent-error)]',
+    info: 'bg-[var(--accent-info)]'
   };
 
   // Dynamic color based on percentage
   const getAutoColor = () => {
-    if (percentage >= 80) return 'bg-emerald-500';
-    if (percentage >= 50) return 'bg-amber-500';
-    return 'bg-red-500';
+    if (percentage >= 80) return 'bg-[var(--accent-primary)]';
+    if (percentage >= 50) return 'bg-[var(--accent-warning)]';
+    return 'bg-[var(--accent-error)]';
   };
 
   const barColor = color === 'auto' ? getAutoColor() : colors[color];
@@ -38,11 +38,11 @@ export function ProgressBar({
     <div className={className}>
       {showLabel && (
         <div className="flex justify-between items-center mb-1">
-          <span className="text-sm text-gray-600">{label}</span>
-          <span className="text-sm font-medium text-gray-900">{Math.round(percentage)}%</span>
+          <span className="text-sm text-[var(--text-secondary)]">{label}</span>
+          <span className="text-sm font-medium text-[var(--text-primary)]">{Math.round(percentage)}%</span>
         </div>
       )}
-      <div className={`w-full bg-gray-200 rounded-full overflow-hidden ${sizes[size]}`}>
+      <div className={`w-full bg-[var(--bg-elevated)] rounded-full overflow-hidden ${sizes[size]}`}>
         <div
           className={`${barColor} ${sizes[size]} rounded-full transition-all duration-300`}
           style={{ width: `${percentage}%` }}
@@ -67,11 +67,11 @@ export function CircularProgress({
   const offset = circumference - (percentage / 100) * circumference;
 
   const colors = {
-    primary: 'text-primary-500',
-    success: 'text-emerald-500',
-    warning: 'text-amber-500',
-    danger: 'text-red-500',
-    info: 'text-violet-500'
+    primary: 'text-[var(--accent-primary)]',
+    success: 'text-[var(--accent-primary)]',
+    warning: 'text-[var(--accent-warning)]',
+    danger: 'text-[var(--accent-error)]',
+    info: 'text-[var(--accent-info)]'
   };
 
   return (
@@ -84,7 +84,7 @@ export function CircularProgress({
           stroke="currentColor"
           strokeWidth={strokeWidth}
           fill="none"
-          className="text-gray-200"
+          className="text-[var(--bg-elevated)]"
         />
         <circle
           cx={size / 2}
@@ -100,7 +100,7 @@ export function CircularProgress({
         />
       </svg>
       {showValue && (
-        <span className="absolute text-sm font-medium text-gray-900">
+        <span className="absolute text-sm font-medium text-[var(--text-primary)]">
           {Math.round(percentage)}%
         </span>
       )}

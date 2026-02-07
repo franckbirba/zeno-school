@@ -2,10 +2,6 @@ import React from 'react';
 
 /**
  * Kanban - Kanban board container
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - KanbanColumn components
- * @param {string} props.className - Additional CSS classes
  */
 export function Kanban({ children, className = '' }) {
   return (
@@ -17,14 +13,6 @@ export function Kanban({ children, className = '' }) {
 
 /**
  * KanbanColumn - Single column in Kanban board
- *
- * @param {Object} props
- * @param {string} props.title - Column title
- * @param {number} props.count - Number of items
- * @param {string} props.color - Color theme (gray, blue, green, orange, red, purple)
- * @param {React.ReactNode} props.children - KanbanCard components
- * @param {React.ReactNode} props.actions - Header action buttons
- * @param {string} props.className - Additional CSS classes
  */
 export function KanbanColumn({
   title,
@@ -35,14 +23,14 @@ export function KanbanColumn({
   className = ''
 }) {
   const colorMap = {
-    gray: 'bg-gray-100 text-gray-600',
-    blue: 'bg-blue-100 text-blue-600',
-    green: 'bg-emerald-100 text-emerald-600',
-    orange: 'bg-orange-100 text-orange-600',
-    red: 'bg-red-100 text-red-600',
-    purple: 'bg-purple-100 text-purple-600',
-    amber: 'bg-amber-100 text-amber-600',
-    primary: 'bg-primary-100 text-primary-600',
+    gray: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
+    blue: 'bg-[rgba(59,130,246,0.1)] text-[var(--accent-info)]',
+    green: 'bg-[rgba(34,197,94,0.1)] text-[var(--accent-primary)]',
+    orange: 'bg-[rgba(245,158,11,0.1)] text-[var(--accent-warning)]',
+    red: 'bg-[rgba(239,68,68,0.1)] text-[var(--accent-error)]',
+    purple: 'bg-[rgba(139,92,246,0.1)] text-violet-500',
+    amber: 'bg-[rgba(245,158,11,0.1)] text-[var(--accent-warning)]',
+    primary: 'bg-[rgba(34,197,94,0.1)] text-[var(--accent-primary)]',
   };
 
   return (
@@ -50,7 +38,7 @@ export function KanbanColumn({
       {/* Column Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-gray-900">{title}</span>
+          <span className="text-sm font-medium text-[var(--text-primary)]">{title}</span>
           <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${colorMap[color] || colorMap.gray}`}>
             {count}
           </span>
@@ -72,12 +60,6 @@ export function KanbanColumn({
 
 /**
  * KanbanCard - Individual card in Kanban column
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Card content
- * @param {Function} props.onClick - Click handler
- * @param {boolean} props.selected - Selected state
- * @param {string} props.className - Additional CSS classes
  */
 export function KanbanCard({
   children,
@@ -88,9 +70,9 @@ export function KanbanCard({
   return (
     <div
       className={`
-        bg-white border rounded-lg p-3 transition-all
-        ${selected ? 'border-primary-500 ring-1 ring-primary-500' : 'border-gray-100'}
-        ${onClick ? 'cursor-pointer hover:border-gray-200 hover:shadow-sm' : ''}
+        bg-[var(--bg-base)] border rounded p-3 transition-all
+        ${selected ? 'border-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]' : 'border-[var(--border-subtle)]'}
+        ${onClick ? 'cursor-pointer hover:border-[var(--border-default)] hover:shadow-sm' : ''}
         ${className}
       `}
       onClick={onClick}
@@ -102,16 +84,11 @@ export function KanbanCard({
 
 /**
  * KanbanCardHeader - Card header with title and badge
- *
- * @param {Object} props
- * @param {string} props.title - Card title
- * @param {React.ReactNode} props.badge - Optional badge
- * @param {string} props.className - Additional CSS classes
  */
 export function KanbanCardHeader({ title, badge, className = '' }) {
   return (
     <div className={`flex items-start justify-between gap-2 ${className}`}>
-      <span className="text-sm font-medium text-gray-900 line-clamp-2">{title}</span>
+      <span className="text-sm font-medium text-[var(--text-primary)] line-clamp-2">{title}</span>
       {badge}
     </div>
   );
@@ -119,10 +96,6 @@ export function KanbanCardHeader({ title, badge, className = '' }) {
 
 /**
  * KanbanCardBody - Card body content
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Body content
- * @param {string} props.className - Additional CSS classes
  */
 export function KanbanCardBody({ children, className = '' }) {
   return (
@@ -134,14 +107,10 @@ export function KanbanCardBody({ children, className = '' }) {
 
 /**
  * KanbanCardFooter - Card footer with meta info
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Footer content
- * @param {string} props.className - Additional CSS classes
  */
 export function KanbanCardFooter({ children, className = '' }) {
   return (
-    <div className={`mt-3 pt-2 border-t border-gray-100 flex items-center gap-2 text-xs text-gray-500 ${className}`}>
+    <div className={`mt-3 pt-2 border-t border-[var(--border-subtle)] flex items-center gap-2 text-xs text-[var(--text-muted)] ${className}`}>
       {children}
     </div>
   );
@@ -149,16 +118,11 @@ export function KanbanCardFooter({ children, className = '' }) {
 
 /**
  * KanbanCardMeta - Small meta info row
- *
- * @param {Object} props
- * @param {React.ComponentType} props.icon - Lucide icon
- * @param {React.ReactNode} props.children - Text content
- * @param {string} props.className - Additional CSS classes
  */
 export function KanbanCardMeta({ icon: Icon, children, className = '' }) {
   return (
-    <div className={`flex items-center gap-1.5 text-xs text-gray-500 ${className}`}>
-      {Icon && <Icon size={12} strokeWidth={1.5} className="text-gray-400" />}
+    <div className={`flex items-center gap-1.5 text-xs text-[var(--text-muted)] ${className}`}>
+      {Icon && <Icon size={12} strokeWidth={1.5} className="text-[var(--text-muted)]" />}
       {children}
     </div>
   );

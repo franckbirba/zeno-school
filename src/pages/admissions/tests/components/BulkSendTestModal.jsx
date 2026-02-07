@@ -4,7 +4,7 @@ import { MoodleService } from '../../../../services/moodleService';
 import { useMoodleStore } from '../../../../store/moodleStore';
 import { useAdmissionsStore } from '../../../../store/admissionsStore';
 import { useAppStore } from '../../../../store/appStore';
-import { Modal, ModalFooter, Button, Alert, ProgressBar, LoadingSpinner, FormField, Select, Stack, Flex, Inline, Grid, Card, SectionHeader, EmptyState, Badge, Center } from '../../../../components/ui';
+import { Modal, ModalFooter, Button, Alert, ProgressBar, LoadingSpinner, FormField, Select, Stack, Flex, Inline, Grid, Card, SectionHeader, EmptyState, Badge, Center, Checkbox } from '../../../../components/ui';
 
 const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
@@ -291,29 +291,27 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
                         </Inline>
                         <Stack gap={2}>
                           {typeModules.map(module => (
-                            <label
+                            <Card
                               key={module.id}
-                              className="cursor-pointer"
+                              hover
+                              onClick={() => toggleModule(module.id)}
+                              className="p-3 bg-gray-50 rounded-xl cursor-pointer"
                             >
-                              <Card hover className="p-3 bg-gray-50 rounded-xl">
-                                <Flex align="center" gap={3}>
-                                  <input
-                                    type="checkbox"
-                                    checked={selectedModuleIds.includes(module.id)}
-                                    onChange={() => toggleModule(module.id)}
-                                    className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
-                                  />
-                                  <Stack gap={0} className="flex-1">
-                                    <span className="font-medium text-gray-900 text-sm">
-                                      {module.name}
-                                    </span>
-                                    <span className="text-xs text-gray-500">
-                                      {module.code} - Quiz ID: {module.moodleQuizId}
-                                    </span>
-                                  </Stack>
-                                </Flex>
-                              </Card>
-                            </label>
+                              <Flex align="center" gap={3}>
+                                <Checkbox
+                                  checked={selectedModuleIds.includes(module.id)}
+                                  onChange={() => toggleModule(module.id)}
+                                />
+                                <Stack gap={0} className="flex-1">
+                                  <span className="font-medium text-gray-900 text-sm">
+                                    {module.name}
+                                  </span>
+                                  <span className="text-xs text-gray-500">
+                                    {module.code} - Quiz ID: {module.moodleQuizId}
+                                  </span>
+                                </Stack>
+                              </Flex>
+                            </Card>
                           ))}
                         </Stack>
                       </Stack>
@@ -329,24 +327,24 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
                 <Mail size={18} strokeWidth={1.75} className="text-primary-600" />
                 <span className="font-medium text-gray-900">Options d'envoi</span>
               </Inline>
-              <label className="cursor-pointer">
-                <Card hover className="p-4 bg-gray-50 rounded-xl">
-                  <Flex align="center" gap={3}>
-                    <input
-                      type="checkbox"
-                      checked={sendEmail}
-                      onChange={(e) => setSendEmail(e.target.checked)}
-                      className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
-                    />
-                    <Stack gap={0} className="flex-1">
-                      <span className="font-medium text-gray-900 text-sm">Envoyer l'email d'invitation</span>
-                      <span className="text-xs text-gray-500">
-                        Chaque candidat recevra un email avec les liens d'acces aux tests
-                      </span>
-                    </Stack>
-                  </Flex>
-                </Card>
-              </label>
+              <Card
+                hover
+                onClick={() => setSendEmail(!sendEmail)}
+                className="p-4 bg-gray-50 rounded-xl cursor-pointer"
+              >
+                <Flex align="center" gap={3}>
+                  <Checkbox
+                    checked={sendEmail}
+                    onChange={(checked) => setSendEmail(checked)}
+                  />
+                  <Stack gap={0} className="flex-1">
+                    <span className="font-medium text-gray-900 text-sm">Envoyer l'email d'invitation</span>
+                    <span className="text-xs text-gray-500">
+                      Chaque candidat recevra un email avec les liens d'acces aux tests
+                    </span>
+                  </Stack>
+                </Flex>
+              </Card>
             </Stack>
 
             {/* Liste des candidats */}
@@ -386,30 +384,28 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
                 <Card className="bg-gray-50 rounded-2xl p-4 max-h-64 overflow-y-auto">
                   <Stack gap={2}>
                     {filteredCandidates.map(candidate => (
-                      <label
+                      <Card
                         key={candidate.id}
-                        className="cursor-pointer"
+                        hover
+                        onClick={() => toggleCandidate(candidate.id)}
+                        className="p-3 rounded-xl cursor-pointer"
                       >
-                        <Card hover className="p-3 rounded-xl">
-                          <Flex align="center" gap={3}>
-                            <input
-                              type="checkbox"
-                              checked={candidate.selected}
-                              onChange={() => toggleCandidate(candidate.id)}
-                              className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
-                            />
-                            <Stack gap={0} className="flex-1">
-                              <span className="font-medium text-gray-900 text-sm">
-                                {candidate.firstName} {candidate.lastName}
-                              </span>
-                              <span className="text-xs text-gray-500">{candidate.email}</span>
-                            </Stack>
-                            <Badge variant="default" className="bg-gray-200/50 px-2 py-0.5 rounded-full">
-                              {candidate.program || 'N/A'}
-                            </Badge>
-                          </Flex>
-                        </Card>
-                      </label>
+                        <Flex align="center" gap={3}>
+                          <Checkbox
+                            checked={candidate.selected}
+                            onChange={() => toggleCandidate(candidate.id)}
+                          />
+                          <Stack gap={0} className="flex-1">
+                            <span className="font-medium text-gray-900 text-sm">
+                              {candidate.firstName} {candidate.lastName}
+                            </span>
+                            <span className="text-xs text-gray-500">{candidate.email}</span>
+                          </Stack>
+                          <Badge variant="default" className="bg-gray-200/50 px-2 py-0.5 rounded-full">
+                            {candidate.program || 'N/A'}
+                          </Badge>
+                        </Flex>
+                      </Card>
                     ))}
                   </Stack>
                 </Card>

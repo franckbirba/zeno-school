@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { BarChart3, Users, GraduationCap, UserMinus, TrendingDown, TrendingUp, MapPin, BookOpen, User, Calendar, RotateCcw, LineChart, XCircle, ChevronDown, ChevronUp, Download, Award, DollarSign } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
-import { PageHeader, StatCard, StatsGrid, Text, Heading, Caption, Small, Strong, Label, Stack, Flex, Inline, Grid, Card, Badge, Center } from '../../../components/ui';
+import { PageHeader, StatCard, StatsGrid, Text, Heading, Caption, Small, Strong, Label, Stack, Flex, Inline, Grid, Card, Badge, Center, Select } from '../../../components/ui';
 
 export default function PedagogicalAnalytics() {
   const { academicRecords, students, fetchAcademicRecords, fetchStudents } = useApiStore();
@@ -564,16 +564,15 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">
                 Annee academique
               </Label>
-              <select
+              <Select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(e.target.value)}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg border-0 focus:ring-1 focus:ring-primary-500"
               >
                 <option value="all">Toutes</option>
                 {years.map(year => (
                   <option key={year} value={year}>{year}</option>
                 ))}
-              </select>
+              </Select>
             </Stack>
 
             {/* Section Filter */}
@@ -581,16 +580,15 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">
                 Section
               </Label>
-              <select
+              <Select
                 value={selectedSection}
                 onChange={(e) => setSelectedSection(e.target.value)}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg border-0 focus:ring-1 focus:ring-primary-500"
               >
                 <option value="all">Toutes</option>
                 {sections.map(section => (
                   <option key={section} value={section}>{section}</option>
                 ))}
-              </select>
+              </Select>
             </Stack>
 
             {/* Program Filter */}
@@ -598,16 +596,15 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">
                 Programme
               </Label>
-              <select
+              <Select
                 value={selectedProgram}
                 onChange={(e) => setSelectedProgram(e.target.value)}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg border-0 focus:ring-1 focus:ring-primary-500"
               >
                 <option value="all">Tous</option>
                 {programs.map(program => (
                   <option key={program} value={program}>{program}</option>
                 ))}
-              </select>
+              </Select>
             </Stack>
 
             {/* Status Filter */}
@@ -615,10 +612,9 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">
                 Statut
               </Label>
-              <select
+              <Select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg border-0 focus:ring-1 focus:ring-primary-500"
               >
                 <option value="all">Tous</option>
                 <option value="active">Inscrit</option>
@@ -626,7 +622,7 @@ export default function PedagogicalAnalytics() {
                 <option value="dismissed">Abandon / Exclu</option>
                 <option value="inactive">Sortie / Mobilite</option>
                 <option value="suspended">Suspendu</option>
-              </select>
+              </Select>
             </Stack>
 
             {/* Clear Filters Button */}
@@ -995,10 +991,9 @@ export default function PedagogicalAnalytics() {
           {/* Metric Selector */}
           <Inline gap={3}>
             <Label>Metrique:</Label>
-            <select
+            <Select
               value={chartMetric}
               onChange={(e) => setChartMetric(e.target.value)}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg border-0 focus:ring-1 focus:ring-primary-500"
             >
               <option value="total">Total Etudiants</option>
               <option value="active">Inscrits (Actifs)</option>
@@ -1007,7 +1002,7 @@ export default function PedagogicalAnalytics() {
               <option value="female">Femmes</option>
               <option value="male">Hommes</option>
               <option value="scholarships">Total Bourses (FCFA)</option>
-            </select>
+            </Select>
           </Inline>
         </Flex>
         <Stack gap={4} className="p-5">
@@ -1084,7 +1079,7 @@ export default function PedagogicalAnalytics() {
                       </div>
 
                       {/* Bars */}
-                      <Flex align="end" justify="around" gap={2} className="absolute inset-0 px-4">
+                      <div className="absolute inset-0 px-4 flex items-end justify-around gap-2">
                         {evolutionData.map((d, i) => {
                           const value = values[i];
                           const barHeight = (value / yMax) * 100;
@@ -1100,12 +1095,10 @@ export default function PedagogicalAnalytics() {
                           }
 
                           return (
-                            <Stack
+                            <div
                               key={d.year}
-                              gap={0}
-                              align="center"
-                              className="relative h-full justify-end"
-                              style={{ width: `${barWidthPercent}%` }}
+                              className="relative flex flex-col items-center justify-end"
+                              style={{ width: `${barWidthPercent}%`, height: '100%' }}
                             >
                               {/* Growth label - positioned to the left at mid-height */}
                               {metricGrowthRate !== 0 && i > 0 && (
@@ -1124,12 +1117,12 @@ export default function PedagogicalAnalytics() {
 
                               {/* Value label on top of bar */}
                               <div
-                                className="absolute"
+                                className="absolute left-1/2 -translate-x-1/2"
                                 style={{
                                   bottom: `calc(${barHeight}% + 4px)`
                                 }}
                               >
-                                <Strong className="text-gray-700">
+                                <Strong className="text-gray-700 whitespace-nowrap">
                                   {chartMetric === 'scholarships'
                                     ? `${(value / 1000000).toFixed(1)}M`
                                     : value
@@ -1140,13 +1133,13 @@ export default function PedagogicalAnalytics() {
                               {/* Bar */}
                               <div
                                 className={`w-full ${barColor} transition-all cursor-pointer rounded-t-lg`}
-                                style={{ height: `${barHeight}%`, minHeight: value > 0 ? '2px' : '0' }}
+                                style={{ height: `${barHeight}%`, minHeight: value > 0 ? '4px' : '0' }}
                                 title={`${d.year}: ${chartMetric === 'scholarships' ? `${(value / 1000000).toFixed(2)}M FCFA` : value} ${metricLabel.toLowerCase()}`}
                               />
-                            </Stack>
+                            </div>
                           );
                         })}
-                      </Flex>
+                      </div>
                     </div>
 
                     {/* X-axis labels */}

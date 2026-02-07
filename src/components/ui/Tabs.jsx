@@ -2,16 +2,10 @@ import React from 'react';
 
 /**
  * Tabs - Underline-style tab navigation
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Tab components
- * @param {string} props.value - Currently active tab value
- * @param {Function} props.onChange - Callback when tab changes
- * @param {string} props.className - Additional CSS classes
  */
 export function Tabs({ children, value, onChange, className = '' }) {
   return (
-    <div className={`flex gap-1 border-b border-gray-100 ${className}`}>
+    <div className={`flex gap-1 border-b border-[var(--border-subtle)] ${className}`}>
       {React.Children.map(children, child => {
         if (!React.isValidElement(child)) return null;
         return React.cloneElement(child, {
@@ -25,15 +19,6 @@ export function Tabs({ children, value, onChange, className = '' }) {
 
 /**
  * Tab - Individual tab button with underline active state
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Tab label
- * @param {string} props.value - Tab identifier
- * @param {React.ComponentType} props.icon - Optional Lucide icon
- * @param {boolean} props.active - Whether tab is active
- * @param {Function} props.onClick - Click handler
- * @param {number} props.count - Optional badge count
- * @param {string} props.className - Additional CSS classes
  */
 export function Tab({
   children,
@@ -49,15 +34,15 @@ export function Tab({
       onClick={onClick}
       className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
         active
-          ? 'border-gray-900 text-gray-900'
-          : 'border-transparent text-gray-500 hover:text-gray-700'
+          ? 'border-[var(--accent-primary)] text-[var(--text-primary)]'
+          : 'border-transparent text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
       } ${className}`}
     >
       {Icon && <Icon size={14} strokeWidth={1.5} />}
       {children}
       {count !== undefined && (
         <span className={`ml-1.5 px-1.5 py-0.5 text-xs rounded ${
-          active ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-500'
+          active ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)]' : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
         }`}>
           {count}
         </span>
@@ -68,13 +53,6 @@ export function Tab({
 
 /**
  * TabPanel - Container for tab content
- * Only renders when active
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Panel content
- * @param {string} props.value - Panel identifier
- * @param {string} props.activeValue - Currently active tab value
- * @param {string} props.className - Additional CSS classes
  */
 export function TabPanel({ children, value, activeValue, className = '' }) {
   if (value !== activeValue) return null;
@@ -88,11 +66,10 @@ export function TabPanel({ children, value, activeValue, className = '' }) {
 
 /**
  * TabList - Alternative pill-style tabs
- * Use for secondary navigation or toggle groups
  */
 export function TabList({ children, value, onChange, className = '' }) {
   return (
-    <div className={`inline-flex bg-gray-100 rounded-lg p-0.5 ${className}`}>
+    <div className={`inline-flex bg-[var(--bg-elevated)] rounded p-0.5 ${className}`}>
       {React.Children.map(children, child => {
         if (!React.isValidElement(child)) return null;
         return React.cloneElement(child, {
@@ -120,10 +97,10 @@ export function TabItem({
     return (
       <button
         onClick={onClick}
-        className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+        className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
           active
-            ? 'bg-white text-gray-900 shadow-sm'
-            : 'text-gray-500 hover:text-gray-700'
+            ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
+            : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
         } ${className}`}
       >
         {children}

@@ -44,7 +44,8 @@ import {
   Heading,
   Caption,
   Small,
-  Strong
+  Strong,
+  Input
 } from '../../../components/ui';
 
 function GradeBadge({ grade, type = 'numeric' }) {
@@ -304,14 +305,14 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
                   <Badge variant="info">{item.weight}%</Badge>
                 </Flex>
                 <Flex gap={3} align="center">
-                  <input
+                  <Input
                     type="number"
                     min="0"
                     max="20"
                     step="0.5"
                     value={gradeEntries[selectedStudent.id]?.breakdown[item.name] || ''}
                     onChange={(e) => handleBreakdownChange(selectedStudent.id, item.name, e.target.value)}
-                    className="flex-1 px-3 py-2 text-sm bg-gray-50 rounded-lg text-center font-medium focus:bg-gray-100 focus:outline-none"
+                    className="flex-1 text-center font-medium"
                     placeholder="--"
                   />
                   <Muted>/20</Muted>
@@ -455,14 +456,14 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
                   <Muted>{student.matricule}</Muted>
                 </Stack>
                 <Inline gap={3}>
-                  <input
+                  <Input
                     type="number"
                     min="0"
                     max="20"
                     step="0.5"
                     value={gradeEntries[student.id]?.final || ''}
                     onChange={(e) => handleLegacyGradeChange(student.id, e.target.value)}
-                    className="w-20 px-3 py-2 text-sm bg-gray-50 rounded-lg text-center font-medium focus:bg-gray-100 focus:outline-none"
+                    className="w-20 text-center font-medium"
                     placeholder="--"
                   />
                   <Muted>/20</Muted>

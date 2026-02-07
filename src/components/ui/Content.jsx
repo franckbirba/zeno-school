@@ -3,11 +3,6 @@ import { Text as BaseText } from './Typography';
 
 /**
  * ContentGrid - Grid layout for content inside cards/modals
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Grid items
- * @param {number} props.columns - Number of columns (1-4)
- * @param {string} props.className - Additional CSS classes
  */
 export function ContentGrid({ children, columns = 2, className = '' }) {
   const colsMap = {
@@ -26,10 +21,6 @@ export function ContentGrid({ children, columns = 2, className = '' }) {
 
 /**
  * ContentRow - Horizontal row of content items
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Row items
- * @param {string} props.className - Additional CSS classes
  */
 export function ContentRow({ children, className = '' }) {
   return (
@@ -41,17 +32,11 @@ export function ContentRow({ children, className = '' }) {
 
 /**
  * LabelValue - Key-value pair display
- *
- * @param {Object} props
- * @param {string} props.label - Label text
- * @param {React.ReactNode} props.value - Value content
- * @param {boolean} props.horizontal - Display horizontally
- * @param {string} props.className - Additional CSS classes
  */
 export function LabelValue({ label, value, horizontal = false, className = '' }) {
   if (horizontal) {
     return (
-      <div className={`flex items-baseline justify-between py-2 border-b border-gray-100 last:border-0 ${className}`}>
+      <div className={`flex items-baseline justify-between py-2 border-b border-[var(--border-subtle)] last:border-0 ${className}`}>
         <BaseText variant="small" muted>{label}</BaseText>
         <BaseText variant="value">{value}</BaseText>
       </div>
@@ -68,11 +53,6 @@ export function LabelValue({ label, value, horizontal = false, className = '' })
 
 /**
  * ActionBar - Row of action buttons (typically at bottom of modal/card)
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Action buttons
- * @param {string} props.align - left | center | right | between
- * @param {string} props.className - Additional CSS classes
  */
 export function ActionBar({ children, align = 'right', className = '' }) {
   const alignMap = {
@@ -91,16 +71,11 @@ export function ActionBar({ children, align = 'right', className = '' }) {
 
 /**
  * InfoRow - Icon + text info row
- *
- * @param {Object} props
- * @param {React.ComponentType} props.icon - Lucide icon component
- * @param {React.ReactNode} props.children - Text content
- * @param {string} props.className - Additional CSS classes
  */
 export function InfoRow({ icon: Icon, children, className = '' }) {
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      {Icon && <Icon size={14} strokeWidth={1.5} className="text-gray-400 flex-shrink-0" />}
+      {Icon && <Icon size={14} strokeWidth={1.5} className="text-[var(--text-muted)] flex-shrink-0" />}
       <BaseText variant="small">{children}</BaseText>
     </div>
   );
@@ -108,10 +83,6 @@ export function InfoRow({ icon: Icon, children, className = '' }) {
 
 /**
  * Description - Muted description text block
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Description text
- * @param {string} props.className - Additional CSS classes
  */
 export function Description({ children, className = '' }) {
   return (
@@ -123,10 +94,6 @@ export function Description({ children, className = '' }) {
 
 /**
  * Title - Section title within content
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Title text
- * @param {string} props.className - Additional CSS classes
  */
 export function Title({ children, className = '' }) {
   return (
@@ -138,10 +105,6 @@ export function Title({ children, className = '' }) {
 
 /**
  * Muted - Muted/secondary text
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Text content
- * @param {string} props.className - Additional CSS classes
  */
 export function Muted({ children, className = '' }) {
   return (

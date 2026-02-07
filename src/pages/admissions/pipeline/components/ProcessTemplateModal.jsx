@@ -21,6 +21,10 @@ import {
   Label,
   Caption,
   Card,
+  Input,
+  Select,
+  Textarea,
+  Checkbox,
 } from '../../../../components/ui';
 import {
   Settings,
@@ -204,57 +208,39 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
             </Inline>
 
             <Grid columns={2} gap={4}>
-              <Stack gap={1}>
-                <Label>Nom du template *</Label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                  placeholder="Ex: Processus Tek1 Standard"
-                />
-              </Stack>
-              <Stack gap={1}>
-                <Label>Promotion cible</Label>
-                <select
-                  value={formData.promotionId}
-                  onChange={(e) => setFormData({...formData, promotionId: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                >
-                  <option value="">Aucune (template général)</option>
-                  {promotions.map(promo => (
-                    <option key={promo.id} value={promo.id}>
-                      {promo.name} - {promo.program} ({promo.year})
-                    </option>
-                  ))}
-                </select>
-              </Stack>
+              <Input
+                label="Nom du template *"
+                type="text"
+                required
+                value={formData.name}
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                placeholder="Ex: Processus Tek1 Standard"
+              />
+              <Select
+                label="Promotion cible"
+                value={formData.promotionId}
+                onChange={(e) => setFormData({...formData, promotionId: e.target.value})}
+                placeholder="Aucune (template general)"
+                options={promotions.map(promo => ({
+                  value: promo.id,
+                  label: `${promo.name} - ${promo.program} (${promo.year})`
+                }))}
+              />
             </Grid>
 
-            <Stack gap={1}>
-              <Label>Description</Label>
-              <textarea
-                value={formData.description}
-                onChange={(e) => setFormData({...formData, description: e.target.value})}
-                rows={2}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="Décrivez ce processus d'admission..."
-              />
-            </Stack>
+            <Textarea
+              label="Description"
+              value={formData.description}
+              onChange={(e) => setFormData({...formData, description: e.target.value})}
+              rows={2}
+              placeholder="Decrivez ce processus d'admission..."
+            />
 
-            <Inline gap={2}>
-              <input
-                type="checkbox"
-                id="isDefault"
-                checked={formData.isDefault}
-                onChange={(e) => setFormData({...formData, isDefault: e.target.checked})}
-                className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
-              />
-              <Text variant="body" as="label" htmlFor="isDefault">
-                Definir comme template par defaut
-              </Text>
-            </Inline>
+            <Checkbox
+              label="Definir comme template par defaut"
+              checked={formData.isDefault}
+              onChange={(e) => setFormData({...formData, isDefault: e.target.checked})}
+            />
           </Stack>
 
           {/* Étapes du processus */}
@@ -306,129 +292,97 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
                       {/* Contenu de l'étape */}
                       <Stack gap={3} className="flex-1">
                         <Grid columns={3} gap={3}>
-                          <Stack gap={1}>
-                            <Small className="font-medium">Nom de l'etape</Small>
-                            <input
-                              type="text"
-                              value={step.label}
-                              onChange={(e) => updateStep(step.id, 'label', e.target.value)}
-                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                              placeholder="Ex: Entretien RH"
-                            />
-                          </Stack>
-                          <Stack gap={1}>
-                            <Small className="font-medium">Type d'etape</Small>
-                            <select
-                              value={step.type}
-                              onChange={(e) => updateStep(step.id, 'type', e.target.value)}
-                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            >
-                              {stepTypes.map(type => (
-                                <option key={type.id} value={type.id}>
-                                  {type.icon} {type.label}
-                                </option>
-                              ))}
-                            </select>
-                          </Stack>
-                          <Stack gap={1}>
-                            <Small className="font-medium">Obligatoire</Small>
-                            <select
-                              value={step.required ? 'yes' : 'no'}
-                              onChange={(e) => updateStep(step.id, 'required', e.target.value === 'yes')}
-                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            >
-                              <option value="yes">Oui</option>
-                              <option value="no">Non</option>
-                            </select>
-                          </Stack>
+                          <Input
+                            label="Nom de l'etape"
+                            type="text"
+                            value={step.label}
+                            onChange={(e) => updateStep(step.id, 'label', e.target.value)}
+                            placeholder="Ex: Entretien RH"
+                          />
+                          <Select
+                            label="Type d'etape"
+                            value={step.type}
+                            onChange={(e) => updateStep(step.id, 'type', e.target.value)}
+                            options={stepTypes.map(type => ({
+                              value: type.id,
+                              label: `${type.icon} ${type.label}`
+                            }))}
+                          />
+                          <Select
+                            label="Obligatoire"
+                            value={step.required ? 'yes' : 'no'}
+                            onChange={(e) => updateStep(step.id, 'required', e.target.value === 'yes')}
+                            options={[
+                              { value: 'yes', label: 'Oui' },
+                              { value: 'no', label: 'Non' }
+                            ]}
+                          />
                         </Grid>
 
                         {/* Configuration spécifique selon le type */}
                         {stepTypeInfo?.platforms && (
-                          <Stack gap={1}>
-                            <Small className="font-medium">Plateforme</Small>
-                            <select
-                              value={step.platform || ''}
-                              onChange={(e) => updateStep(step.id, 'platform', e.target.value)}
-                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            >
-                              <option value="">Sélectionner...</option>
-                              {stepTypeInfo.platforms.map(platform => (
-                                <option key={platform} value={platform}>
-                                  {platform.charAt(0).toUpperCase() + platform.slice(1)}
-                                </option>
-                              ))}
-                            </select>
-                          </Stack>
+                          <Select
+                            label="Plateforme"
+                            value={step.platform || ''}
+                            onChange={(e) => updateStep(step.id, 'platform', e.target.value)}
+                            placeholder="Selectionner..."
+                            options={stepTypeInfo.platforms.map(platform => ({
+                              value: platform,
+                              label: platform.charAt(0).toUpperCase() + platform.slice(1)
+                            }))}
+                          />
                         )}
 
                         {step.type === 'interview' && stepTypeInfo?.types && (
-                          <Stack gap={1}>
-                            <Small className="font-medium">Type d'entretien</Small>
-                            <select
-                              value={step.interviewType || ''}
-                              onChange={(e) => updateStep(step.id, 'interviewType', e.target.value)}
-                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            >
-                              <option value="">Sélectionner...</option>
-                              {stepTypeInfo.types.map(type => (
-                                <option key={type} value={type}>
-                                  {type === 'phone' ? 'Téléphone' : type === 'video' ? 'Visio' : 'En personne'}
-                                </option>
-                              ))}
-                            </select>
-                          </Stack>
+                          <Select
+                            label="Type d'entretien"
+                            value={step.interviewType || ''}
+                            onChange={(e) => updateStep(step.id, 'interviewType', e.target.value)}
+                            placeholder="Selectionner..."
+                            options={stepTypeInfo.types.map(type => ({
+                              value: type,
+                              label: type === 'phone' ? 'Telephone' : type === 'video' ? 'Visio' : 'En personne'
+                            }))}
+                          />
                         )}
 
                         {/* NOUVELLE FONCTIONNALITÉ: Deadline configurable par étape */}
                         <Grid columns={3} gap={3}>
-                          <Stack gap={1}>
-                            <Small className="font-medium">
-                              <Clock className="w-3 h-3 inline mr-1" />
-                              Deadline
-                            </Small>
-                            <input
-                              type="number"
-                              min="0"
-                              value={step.deadline?.value || ''}
-                              onChange={(e) => updateStep(step.id, 'deadline', {
-                                ...(step.deadline || {}),
-                                value: parseInt(e.target.value) || 0
-                              })}
-                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                              placeholder="Ex: 48"
-                            />
-                          </Stack>
-                          <Stack gap={1}>
-                            <Small className="font-medium">Unite</Small>
-                            <select
-                              value={step.deadline?.unit || 'hours'}
-                              onChange={(e) => updateStep(step.id, 'deadline', {
-                                ...(step.deadline || {}),
-                                unit: e.target.value
-                              })}
-                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                            >
-                              <option value="hours">Heures</option>
-                              <option value="days">Jours</option>
-                              <option value="weeks">Semaines</option>
-                            </select>
-                          </Stack>
-                          <Stack gap={1}>
-                            <Small className="font-medium">Type</Small>
-                            <select
-                              value={step.deadline?.type || 'soft'}
-                              onChange={(e) => updateStep(step.id, 'deadline', {
-                                ...(step.deadline || {}),
-                                type: e.target.value
-                              })}
-                              className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                              title={step.deadline?.type === 'hard' ? 'Bloquant: empêche le passage à l\'étape suivante' : 'Non bloquant: simple alerte'}
-                            >
-                              <option value="soft">Soft (alerte)</option>
-                              <option value="hard">Hard (bloquant)</option>
-                            </select>
-                          </Stack>
+                          <Input
+                            label="Deadline"
+                            type="number"
+                            value={step.deadline?.value || ''}
+                            onChange={(e) => updateStep(step.id, 'deadline', {
+                              ...(step.deadline || {}),
+                              value: parseInt(e.target.value) || 0
+                            })}
+                            placeholder="Ex: 48"
+                          />
+                          <Select
+                            label="Unite"
+                            value={step.deadline?.unit || 'hours'}
+                            onChange={(e) => updateStep(step.id, 'deadline', {
+                              ...(step.deadline || {}),
+                              unit: e.target.value
+                            })}
+                            options={[
+                              { value: 'hours', label: 'Heures' },
+                              { value: 'days', label: 'Jours' },
+                              { value: 'weeks', label: 'Semaines' }
+                            ]}
+                          />
+                          <Select
+                            label="Type"
+                            value={step.deadline?.type || 'soft'}
+                            onChange={(e) => updateStep(step.id, 'deadline', {
+                              ...(step.deadline || {}),
+                              type: e.target.value
+                            })}
+                            options={[
+                              { value: 'soft', label: 'Soft (alerte)' },
+                              { value: 'hard', label: 'Hard (bloquant)' }
+                            ]}
+                          />
                         </Grid>
 
                         {/* Automatisations */}

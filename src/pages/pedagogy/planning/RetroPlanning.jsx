@@ -24,6 +24,8 @@ import {
   Toolbar,
   ToolbarLeft,
   ToolbarRight,
+  Input,
+  Select,
 } from '../../../components/ui';
 import {
   Plus,
@@ -171,17 +173,17 @@ export default function RetroPlanning() {
         {/* Project Selector & Stats */}
         {currentProject && (
           <Stack gap={4}>
-            <select
+            <Select
               value={selectedProject || ''}
               onChange={(e) => setSelectedProject(e.target.value)}
-              className="input w-64"
+              className="w-64"
             >
               {projects.map(project => (
                 <option key={project.id} value={project.id}>
                   {project.name}
                 </option>
               ))}
-            </select>
+            </Select>
 
             {stats && (
               <StatsGrid columns={5}>
@@ -228,12 +230,12 @@ export default function RetroPlanning() {
             {/* Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-              <input
+              <Input
                 type="text"
                 placeholder="Rechercher une tache..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="input pl-10 w-72"
+                className="pl-10 w-72"
               />
             </div>
 
@@ -289,39 +291,39 @@ export default function RetroPlanning() {
             <Grid columns={4} gap={4}>
               <Stack gap={2}>
                 <Text variant="label">Statut</Text>
-                <select className="input w-full">
+                <Select className="w-full">
                   <option value="">Tous</option>
                   {STATUS_OPTIONS.map(status => (
                     <option key={status.value} value={status.value}>{status.label}</option>
                   ))}
-                </select>
+                </Select>
               </Stack>
               <Stack gap={2}>
                 <Text variant="label">Responsable</Text>
-                <select className="input w-full">
+                <Select className="w-full">
                   <option value="">Tous</option>
                   {LEAD_OPTIONS.map(lead => (
                     <option key={lead} value={lead}>{lead}</option>
                   ))}
-                </select>
+                </Select>
               </Stack>
               <Stack gap={2}>
                 <Text variant="label">Priorite</Text>
-                <select className="input w-full">
+                <Select className="w-full">
                   <option value="">Toutes</option>
                   {PRIORITY_OPTIONS.map(priority => (
                     <option key={priority.value} value={priority.value}>{priority.label}</option>
                   ))}
-                </select>
+                </Select>
               </Stack>
               <Stack gap={2}>
                 <Text variant="label">Periode</Text>
-                <select className="input w-full">
+                <Select className="w-full">
                   <option value="">Toutes</option>
                   <option value="upcoming">7 prochains jours</option>
                   <option value="month">Ce mois</option>
                   <option value="overdue">En retard</option>
-                </select>
+                </Select>
               </Stack>
             </Grid>
           </Card>

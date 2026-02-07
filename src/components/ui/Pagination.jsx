@@ -1,6 +1,9 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+/**
+ * Pagination - Terminal-style pagination (matches Pencil pagination_component)
+ * Uses < prev / next > text style for authentic terminal aesthetic
+ */
 export function Pagination({
   currentPage,
   totalPages,
@@ -13,32 +16,38 @@ export function Pagination({
   return (
     <div className={`flex items-center justify-between ${className}`}>
       {showInfo && (
-        <div className="text-sm text-gray-500">
+        <div className="text-xs font-mono text-[var(--text-muted)]">
           Page {currentPage} sur {totalPages}
         </div>
       )}
       <div className="flex items-center gap-2">
+        {/* Prev button - matches Pencil prev_btn */}
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="btn-secondary px-3 py-1.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+          className="h-8 px-3 text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 transition-colors"
         >
-          <ChevronLeft size={16} />
-          Precedent
+          <span>&lt;</span>
+          <span>prev</span>
         </button>
+        {/* Next button - matches Pencil next_btn */}
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="btn-secondary px-3 py-1.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+          className="h-8 px-3 text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 transition-colors"
         >
-          Suivant
-          <ChevronRight size={16} />
+          <span>next</span>
+          <span>&gt;</span>
         </button>
       </div>
     </div>
   );
 }
 
+/**
+ * SimplePagination - Page number pagination (matches Pencil pages section)
+ * Shows page numbers with active state highlighting
+ */
 export function SimplePagination({
   currentPage,
   totalPages,
@@ -64,21 +73,89 @@ export function SimplePagination({
     <div className={`flex items-center gap-1 ${className}`}>
       {pages.map((page, idx) => (
         page === '...' ? (
-          <span key={`ellipsis-${idx}`} className="px-2 text-gray-400">...</span>
+          <span key={`ellipsis-${idx}`} className="px-2 text-xs font-mono text-[var(--text-tertiary)]">...</span>
         ) : (
           <button
             key={page}
             onClick={() => onPageChange(page)}
-            className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
+            className={`w-8 h-8 text-xs font-mono transition-colors flex items-center justify-center ${
               page === currentPage
-                ? 'bg-primary-500 text-white'
-                : 'text-gray-600 hover:bg-gray-100'
+                ? 'bg-[var(--accent-primary)] text-white'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {page}
           </button>
         )
       ))}
+    </div>
+  );
+}
+
+/**
+ * FullPagination - Complete pagination with prev/pages/next (matches Pencil pagination_component)
+ */
+export function FullPagination({
+  currentPage,
+  totalPages,
+  onPageChange,
+  className = ''
+}) {
+  if (totalPages <= 1) return null;
+
+  const pages = [];
+  for (let i = 1; i <= Math.min(totalPages, 3); i++) {
+    pages.push(i);
+  }
+  if (totalPages > 4) {
+    pages.push('...');
+  }
+  if (totalPages > 3) {
+    pages.push(totalPages);
+  }
+
+  return (
+    <div className={`flex items-center gap-2 ${className}`}>
+      {/* Prev button */}
+      <button
+        onClick={() => onPageChange(currentPage - 1)}
+        disabled={currentPage === 1}
+        className="h-8 px-3 text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 transition-colors"
+      >
+        <span>&lt;</span>
+        <span>prev</span>
+      </button>
+
+      {/* Page numbers */}
+      <div className="flex items-center gap-1">
+        {pages.map((page, idx) => (
+          page === '...' ? (
+            <span key={`dots-${idx}`} className="text-xs font-mono text-[var(--text-tertiary)]">...</span>
+          ) : (
+            <button
+              key={page}
+              onClick={() => onPageChange(page)}
+              className={`w-8 h-8 text-xs font-mono transition-colors flex items-center justify-center ${
+                page === currentPage
+                  ? 'bg-[var(--accent-primary)] text-white'
+                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {page}
+            </button>
+          )
+        ))}
+      </div>
+
+      {/* Next button */}
+      <button
+        onClick={() => onPageChange(currentPage + 1)}
+        disabled={currentPage === totalPages}
+        className="h-8 px-3 text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 transition-colors"
+      >
+        <span>next</span>
+        <span>&gt;</span>
+      </button>
     </div>
   );
 }

@@ -1,44 +1,34 @@
 import React from 'react';
 
 const colorClasses = {
-  primary: 'text-primary-600',
-  blue: 'text-primary-600',
-  green: 'text-emerald-600',
-  emerald: 'text-emerald-600',
-  purple: 'text-violet-600',
-  violet: 'text-violet-600',
-  orange: 'text-amber-600',
-  amber: 'text-amber-600',
-  red: 'text-red-600',
-  gray: 'text-gray-600',
-  default: 'text-gray-600',
+  primary: 'text-[var(--accent-primary)]',
+  blue: 'text-[var(--accent-info)]',
+  green: 'text-[var(--accent-primary)]',
+  emerald: 'text-[var(--accent-primary)]',
+  purple: 'text-violet-500',
+  violet: 'text-violet-500',
+  orange: 'text-[var(--accent-warning)]',
+  amber: 'text-[var(--accent-warning)]',
+  red: 'text-[var(--accent-error)]',
+  gray: 'text-[var(--text-secondary)]',
+  default: 'text-[var(--text-secondary)]',
 };
 
 const bgColorClasses = {
-  primary: 'bg-primary-600',
-  blue: 'bg-primary-600',
-  green: 'bg-emerald-600',
-  emerald: 'bg-emerald-600',
-  purple: 'bg-violet-600',
-  violet: 'bg-violet-600',
-  orange: 'bg-amber-600',
-  amber: 'bg-amber-600',
-  red: 'bg-red-600',
-  gray: 'bg-gray-600',
+  primary: 'bg-[var(--accent-primary)]',
+  blue: 'bg-[var(--accent-info)]',
+  green: 'bg-[var(--accent-primary)]',
+  emerald: 'bg-[var(--accent-primary)]',
+  purple: 'bg-violet-500',
+  violet: 'bg-violet-500',
+  orange: 'bg-[var(--accent-warning)]',
+  amber: 'bg-[var(--accent-warning)]',
+  red: 'bg-[var(--accent-error)]',
+  gray: 'bg-[var(--bg-elevated)]',
 };
 
 /**
  * StatCard - Unified stat display component
- *
- * @param {Object} props
- * @param {React.ComponentType} props.icon - Lucide icon component
- * @param {string} props.label - Stat label (displayed in uppercase)
- * @param {string|number} props.value - Main value to display
- * @param {string} props.subValue - Optional secondary value/description
- * @param {string} props.color - Color theme (primary, green, purple, orange, red, gray)
- * @param {boolean} props.highlight - If true, shows as highlighted card with background
- * @param {string} props.trend - Optional trend indicator (+X%, -X%)
- * @param {string} props.className - Additional CSS classes
  */
 export function StatCard({
   icon: Icon,
@@ -56,52 +46,46 @@ export function StatCard({
   // Highlighted variant (colored background)
   if (highlight) {
     return (
-      <div className={`${bgColor} text-white rounded-lg p-4 ${className}`}>
+      <div className={`${bgColor} text-[var(--text-on-accent)] rounded p-4 ${className}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            {Icon && <Icon size={14} strokeWidth={1.5} className="text-white/80" />}
-            <span className="text-xs text-white/80 uppercase tracking-wide">{label}</span>
+            {Icon && <Icon size={14} strokeWidth={1.5} className="opacity-80" />}
+            <span className="text-xs opacity-80 uppercase tracking-wide">{label}</span>
           </div>
           {trend && (
-            <span className="text-xs font-medium text-white/80">{trend}</span>
+            <span className="text-xs font-medium opacity-80">{trend}</span>
           )}
         </div>
         <p className="text-2xl font-semibold mt-2 tabular-nums">{value}</p>
-        {subValue && <p className="text-xs text-white/70 mt-0.5">{subValue}</p>}
+        {subValue && <p className="text-xs opacity-70 mt-0.5">{subValue}</p>}
       </div>
     );
   }
 
-  // Default variant (minimal, no background)
+  // Default variant - light terminal style card
   return (
-    <div className={`py-3 ${className}`}>
-      <div className="flex items-center gap-2 mb-1.5">
+    <div className={`bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded p-5 ${className}`}>
+      <div className="flex items-center gap-2 mb-2">
         {Icon && <Icon size={14} strokeWidth={1.5} className={textColor} />}
-        <span className="text-xs text-gray-400 uppercase tracking-wide">{label}</span>
+        <span className="text-xs text-[var(--text-tertiary)] uppercase tracking-wide">{label}</span>
       </div>
       <div className="flex items-baseline gap-2">
-        <p className={`text-xl font-semibold tabular-nums ${color !== 'gray' && color !== 'default' ? textColor : 'text-gray-900'}`}>
+        <p className={`text-2xl font-semibold tabular-nums ${color !== 'gray' && color !== 'default' ? textColor : 'text-[var(--text-primary)]'}`}>
           {value}
         </p>
         {trend && (
-          <span className={`text-xs font-medium ${trend.startsWith('+') ? 'text-emerald-600' : trend.startsWith('-') ? 'text-red-600' : 'text-gray-500'}`}>
+          <span className={`text-xs font-medium ${trend.startsWith('+') ? 'text-[var(--accent-primary)]' : trend.startsWith('-') ? 'text-[var(--accent-error)]' : 'text-[var(--text-muted)]'}`}>
             {trend}
           </span>
         )}
       </div>
-      {subValue && <p className="text-xs text-gray-400 mt-0.5">{subValue}</p>}
+      {subValue && <p className="text-xs text-[var(--text-muted)] mt-1">{subValue}</p>}
     </div>
   );
 }
 
 /**
  * StatsGrid - Container for stat cards
- * Provides consistent grid layout for stats sections
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - StatCard components
- * @param {number} props.columns - Number of columns (2, 3, 4, 5)
- * @param {string} props.className - Additional CSS classes
  */
 export function StatsGrid({ children, columns = 4, className = '' }) {
   const gridCols = {
@@ -120,7 +104,6 @@ export function StatsGrid({ children, columns = 4, className = '' }) {
 
 /**
  * StatValue - Simple inline stat display
- * For use in tables, lists, or compact areas
  */
 export function StatValue({ value, label, color = 'gray', className = '' }) {
   const textColor = colorClasses[color] || colorClasses.default;
@@ -128,7 +111,7 @@ export function StatValue({ value, label, color = 'gray', className = '' }) {
   return (
     <div className={`text-center ${className}`}>
       <p className={`text-lg font-semibold tabular-nums ${textColor}`}>{value}</p>
-      {label && <p className="text-xs text-gray-400">{label}</p>}
+      {label && <p className="text-xs text-[var(--text-muted)]">{label}</p>}
     </div>
   );
 }

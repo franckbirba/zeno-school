@@ -2,18 +2,18 @@ import React from 'react';
 import { Loader2 } from 'lucide-react';
 
 const variants = {
-  primary: 'text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded-lg',
-  'primary-solid': 'bg-gray-900 text-white hover:bg-gray-800 rounded-lg',
-  secondary: 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg',
-  ghost: 'text-gray-500 hover:text-gray-900',
-  danger: 'text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg',
-  'danger-ghost': 'text-red-500 hover:text-red-600',
+  primary: 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] hover:brightness-95 rounded',
+  'primary-solid': 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] hover:brightness-95 rounded',
+  secondary: 'bg-transparent text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] rounded',
+  ghost: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]',
+  danger: 'bg-[var(--accent-error)] text-white hover:brightness-95 rounded',
+  'danger-ghost': 'text-[var(--accent-error)] hover:bg-[rgba(239,68,68,0.1)]',
 };
 
 const sizes = {
-  sm: 'px-2 py-1 text-sm gap-1',
-  md: 'px-3 py-1.5 gap-1.5',
-  lg: 'px-4 py-2 gap-2',
+  sm: 'px-3 py-1.5 text-sm gap-1',
+  md: 'px-4 py-2 gap-1.5',
+  lg: 'px-5 py-2.5 gap-2',
 };
 
 export function Button({
@@ -61,7 +61,7 @@ export function IconButton({
 
   return (
     <button
-      className={`${variants[variant]} ${sizeClasses[size]} rounded-md transition-colors ${className}`}
+      className={`${variants[variant]} ${sizeClasses[size]} rounded transition-colors ${className}`}
       {...props}
     >
       <Icon size={size === 'sm' ? 14 : size === 'lg' ? 18 : 16} strokeWidth={1.5} />

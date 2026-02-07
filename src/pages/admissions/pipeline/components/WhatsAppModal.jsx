@@ -17,6 +17,8 @@ import {
   Strong,
   ActionBar,
   Button,
+  Select,
+  Textarea,
 } from '../../../../components/ui';
 
 // Modal WhatsApp avec templates
@@ -123,43 +125,28 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
           </Card>
         )}
 
-        <Stack gap={1}>
-          <Small muted>
-            Template de message
-          </Small>
-          <select
-            value={selectedTemplate?.id || ''}
-            onChange={(e) => handleTemplateChange(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors"
-            disabled={whatsappTemplates.length === 0}
-          >
-            {whatsappTemplates.length === 0 ? (
-              <option value="">Chargement des templates...</option>
-            ) : (
-              whatsappTemplates.map(template => (
-                <option key={template.id} value={template.id}>
-                  {template.name}
-                </option>
-              ))
-            )}
-          </select>
-        </Stack>
+        <Select
+          label="Template de message"
+          value={selectedTemplate?.id || ''}
+          onChange={(e) => handleTemplateChange(e.target.value)}
+          disabled={whatsappTemplates.length === 0}
+          options={whatsappTemplates.length === 0
+            ? [{ value: '', label: 'Chargement des templates...' }]
+            : whatsappTemplates.map(template => ({
+                value: template.id,
+                label: template.name
+              }))
+          }
+        />
 
-        <Stack gap={1}>
-          <Small muted>
-            Message
-          </Small>
-          <textarea
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            rows={10}
-            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-colors font-mono"
-            placeholder="Ecrivez votre message..."
-          />
-          <Caption>
-            {message.length} caracteres
-          </Caption>
-        </Stack>
+        <Textarea
+          label="Message"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          rows={10}
+          placeholder="Ecrivez votre message..."
+          showCharCount
+        />
 
         <Card className="bg-gray-50 border border-gray-100 rounded-lg p-3">
           <Small>

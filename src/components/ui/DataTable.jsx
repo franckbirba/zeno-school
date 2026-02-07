@@ -1,19 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Download, Filter, ArrowUpDown } from 'lucide-react';
 
 /**
- * DataTable - Table with integrated pagination, sorting, and empty state
- *
- * @param {Object} props
- * @param {Array} props.columns - Column definitions [{ key, label, align, sortable, render }]
- * @param {Array} props.data - Data array
- * @param {number} props.pageSize - Items per page (default 20)
- * @param {string} props.emptyMessage - Message when no data
- * @param {string} props.emptyIcon - Icon component for empty state
- * @param {Function} props.onRowClick - Row click handler
- * @param {boolean} props.striped - Alternate row colors
- * @param {boolean} props.hoverable - Highlight rows on hover
- * @param {string} props.className - Additional CSS classes
+ * DataTable - Terminal-style rich data table (matches Pencil rich_data_table)
+ * Includes search, filter, sort, pagination
  */
 export function DataTable({
   columns = [],
@@ -24,10 +14,17 @@ export function DataTable({
   onRowClick,
   striped = false,
   hoverable = true,
+  title,
+  subtitle,
+  showToolbar = false,
+  searchPlaceholder = 'search...',
+  onSearch,
+  onExport,
   className = ''
 }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [sortConfig, setSortConfig] = useState({ key: null, direction: null });
+  const [searchValue, setSearchValue] = useState('');
 
   // Sorting
   const sortedData = useMemo(() => {
@@ -76,31 +73,89 @@ export function DataTable({
   if (data.length === 0) {
     return (
       <div className={`py-12 text-center ${className}`}>
-        {EmptyIcon && <EmptyIcon className="mx-auto text-gray-300 mb-4" size={40} strokeWidth={1.5} />}
-        <p className="text-sm text-gray-500">{emptyMessage}</p>
+        {EmptyIcon && <EmptyIcon className="mx-auto text-[var(--text-muted)] mb-4" size={40} strokeWidth={1.5} />}
+        <p className="text-[13px] font-mono text-[var(--text-muted)]">{emptyMessage}</p>
       </div>
     );
   }
 
   return (
-    <div className={`space-y-3 ${className}`}>
-      {/* Table */}
-      <div className="border border-gray-100 rounded-lg overflow-hidden">
+    <div className={`bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded ${className}`}>
+      {/* Header - matches Pencil table_header */}
+      {(title || subtitle) && (
+        <div className="flex items-center justify-between p-5 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-mono font-medium text-[var(--text-primary)]">{title}</span>
+            {subtitle && (
+              <span className="text-xs font-mono text-[var(--text-tertiary)]">// {subtitle}</span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Control bar - matches Pencil control_bar */}
+      {showToolbar && (
+        <div className="flex items-center gap-3 p-4 border-b border-[var(--border-subtle)]">
+          {/* Search box - matches Pencil search_box */}
+          <div className="flex items-center gap-2 h-8 px-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+            <Search size={14} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+            <input
+              type="text"
+              value={searchValue}
+              onChange={(e) => {
+                setSearchValue(e.target.value);
+                onSearch?.(e.target.value);
+              }}
+              placeholder={searchPlaceholder}
+              className="bg-transparent text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none w-48"
+            />
+          </div>
+
+          {/* Filter dropdown - matches Pencil filter_dropdown */}
+          <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-mono text-[var(--text-secondary)] border border-[var(--border-subtle)] cursor-pointer hover:bg-[var(--bg-elevated)]">
+            <Filter size={12} strokeWidth={1.5} />
+            <span>filter</span>
+          </div>
+
+          {/* Sort dropdown - matches Pencil sort_dropdown */}
+          <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-mono text-[var(--text-secondary)] border border-[var(--border-subtle)] cursor-pointer hover:bg-[var(--bg-elevated)]">
+            <ArrowUpDown size={12} strokeWidth={1.5} />
+            <span>sort</span>
+          </div>
+
+          <div className="flex-1" />
+
+          {/* Export button - matches Pencil export_btn */}
+          {onExport && (
+            <button
+              onClick={onExport}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <Download size={12} strokeWidth={1.5} />
+              <span>export</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Table - matches Pencil data_container */}
+      <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50">
+          {/* Headers row - matches Pencil headers_row */}
+          <thead className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`py-2.5 px-3 text-xs font-medium text-gray-500 uppercase tracking-wide ${getAlignClass(col.align)} ${
-                    col.sortable ? 'cursor-pointer hover:text-gray-700 select-none' : ''
+                  className={`h-9 px-3 text-[11px] font-mono font-medium text-[var(--text-tertiary)] uppercase tracking-wide ${getAlignClass(col.align)} ${
+                    col.sortable ? 'cursor-pointer hover:text-[var(--text-secondary)] select-none' : ''
                   }`}
                   onClick={col.sortable ? () => handleSort(col.key) : undefined}
                 >
                   <span className="inline-flex items-center gap-1">
                     {col.label}
                     {col.sortable && sortConfig.key === col.key && (
-                      <span className="text-gray-400">
+                      <span className="text-[var(--text-muted)]">
                         {sortConfig.direction === 'asc' ? '↑' : '↓'}
                       </span>
                     )}
@@ -109,14 +164,16 @@ export function DataTable({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          {/* Data rows - matches Pencil data_row */}
+          <tbody className="bg-[var(--bg-elevated)]">
             {paginatedData.map((row, rowIndex) => (
               <tr
                 key={row.id || row._id || rowIndex}
                 className={`
+                  h-10 border-b border-[var(--border-subtle)]
                   ${onRowClick ? 'cursor-pointer' : ''}
-                  ${hoverable ? 'hover:bg-gray-50' : ''}
-                  ${striped && rowIndex % 2 === 1 ? 'bg-gray-50/50' : ''}
+                  ${hoverable ? 'hover:bg-[var(--bg-surface)]' : ''}
+                  ${striped && rowIndex % 2 === 1 ? 'bg-[var(--bg-surface)]' : ''}
                   transition-colors
                 `}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
@@ -124,8 +181,8 @@ export function DataTable({
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`py-2.5 px-3 text-sm ${getAlignClass(col.align)} ${
-                      col.muted ? 'text-gray-500' : 'text-gray-900'
+                    className={`px-3 text-xs font-mono ${getAlignClass(col.align)} ${
+                      col.muted ? 'text-[var(--text-tertiary)]' : 'text-[var(--text-primary)]'
                     }`}
                   >
                     {col.render ? col.render(row[col.key], row, startIndex + rowIndex) : row[col.key]}
@@ -137,29 +194,38 @@ export function DataTable({
         </table>
       </div>
 
-      {/* Pagination */}
+      {/* Pagination footer - matches Pencil pagination_footer */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500">
-            {startIndex + 1}-{Math.min(startIndex + pageSize, sortedData.length)} sur {sortedData.length}
+        <div className="flex items-center justify-between px-5 py-3 border-t border-[var(--border-subtle)]">
+          {/* Items per page selector */}
+          <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--text-secondary)]">
+            <span>{pageSize}</span>
+            <span className="text-[var(--text-muted)]">per page</span>
+          </div>
+
+          {/* Page info */}
+          <span className="text-[11px] font-mono text-[var(--text-secondary)]">
+            {startIndex + 1}-{Math.min(startIndex + pageSize, sortedData.length)} of {sortedData.length}
           </span>
-          <div className="flex items-center gap-1">
+
+          {/* Page controls */}
+          <div className="flex items-center gap-2">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ChevronLeft size={16} strokeWidth={1.5} />
+              &lt;
             </button>
-            <span className="text-xs text-gray-600 min-w-[60px] text-center">
+            <span className="text-xs font-mono text-[var(--text-secondary)] min-w-[50px] text-center">
               {currentPage} / {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ChevronRight size={16} strokeWidth={1.5} />
+              &gt;
             </button>
           </div>
         </div>
@@ -170,13 +236,6 @@ export function DataTable({
 
 /**
  * DataList - Simple list with pagination (alternative to DataTable for non-tabular data)
- *
- * @param {Object} props
- * @param {Array} props.data - Data array
- * @param {Function} props.renderItem - Render function for each item
- * @param {number} props.pageSize - Items per page
- * @param {string} props.emptyMessage - Message when no data
- * @param {string} props.className - Additional CSS classes
  */
 export function DataList({
   data = [],
@@ -199,40 +258,40 @@ export function DataList({
   if (data.length === 0) {
     return (
       <div className={`py-12 text-center ${className}`}>
-        {EmptyIcon && <EmptyIcon className="mx-auto text-gray-300 mb-4" size={40} strokeWidth={1.5} />}
-        <p className="text-sm text-gray-500">{emptyMessage}</p>
+        {EmptyIcon && <EmptyIcon className="mx-auto text-[var(--text-muted)] mb-4" size={40} strokeWidth={1.5} />}
+        <p className="text-[13px] font-mono text-[var(--text-muted)]">{emptyMessage}</p>
       </div>
     );
   }
 
   return (
     <div className={`space-y-3 ${className}`}>
-      <div className="divide-y divide-gray-100 border border-gray-100 rounded-lg overflow-hidden">
+      <div className="divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded overflow-hidden">
         {paginatedData.map((item, index) => renderItem(item, startIndex + index))}
       </div>
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500">
-            {startIndex + 1}-{Math.min(startIndex + pageSize, data.length)} sur {data.length}
+          <span className="text-[11px] font-mono text-[var(--text-muted)]">
+            {startIndex + 1}-{Math.min(startIndex + pageSize, data.length)} of {data.length}
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ChevronLeft size={16} strokeWidth={1.5} />
+              &lt; prev
             </button>
-            <span className="text-xs text-gray-600 min-w-[60px] text-center">
+            <span className="text-xs font-mono text-[var(--text-secondary)] min-w-[50px] text-center">
               {currentPage} / {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <ChevronRight size={16} strokeWidth={1.5} />
+              next &gt;
             </button>
           </div>
         </div>

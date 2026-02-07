@@ -34,6 +34,7 @@ import {
   Small,
   Strong,
   Label,
+  Muted,
 } from '../../../components/ui';
 
 /**

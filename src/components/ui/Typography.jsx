@@ -2,18 +2,6 @@ import React from 'react';
 
 /**
  * Text - Universal text component with semantic variants
- *
- * Variants follow a strict hierarchy:
- * - h1: Page titles (2xl semibold)
- * - h2: Section headers (xl semibold)
- * - h3: Subsection headers (lg medium)
- * - h4: Card/group headers (base medium)
- * - body: Standard body text (sm normal)
- * - small: Secondary text (xs normal)
- * - label: Form/data labels (xs medium uppercase)
- * - caption: Timestamps, meta (xs normal muted)
- * - value: Data values (sm medium)
- * - stat: Large stat numbers (2xl semibold tabular)
  */
 export function Text({
   variant = 'body',
@@ -25,26 +13,26 @@ export function Text({
   ...props
 }) {
   const variantStyles = {
-    h1: 'text-2xl font-semibold text-gray-900',
-    h2: 'text-xl font-semibold text-gray-900',
-    h3: 'text-lg font-medium text-gray-900',
-    h4: 'text-base font-medium text-gray-900',
-    body: 'text-sm text-gray-900',
-    small: 'text-xs text-gray-600',
-    label: 'text-xs font-medium text-gray-500 uppercase tracking-wide',
-    caption: 'text-xs text-gray-400',
-    value: 'text-sm font-medium text-gray-900',
-    stat: 'text-2xl font-semibold text-gray-900 tabular-nums',
-    code: 'text-sm font-mono text-gray-800 bg-gray-100 px-1 py-0.5 rounded',
+    h1: 'text-2xl font-semibold text-[var(--text-primary)]',
+    h2: 'text-xl font-semibold text-[var(--text-primary)]',
+    h3: 'text-lg font-medium text-[var(--text-primary)]',
+    h4: 'text-base font-medium text-[var(--text-primary)]',
+    body: 'text-sm text-[var(--text-primary)]',
+    small: 'text-xs text-[var(--text-secondary)]',
+    label: 'text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wide',
+    caption: 'text-xs text-[var(--text-muted)]',
+    value: 'text-sm font-medium text-[var(--text-primary)]',
+    stat: 'text-2xl font-semibold text-[var(--text-primary)] tabular-nums',
+    code: 'text-sm font-mono text-[var(--text-primary)] bg-[var(--bg-elevated)] px-1 py-0.5 rounded',
   };
 
   const colorStyles = {
-    primary: 'text-primary-600',
-    success: 'text-emerald-600',
-    warning: 'text-amber-600',
-    error: 'text-red-600',
-    muted: 'text-gray-400',
-    secondary: 'text-gray-500',
+    primary: 'text-[var(--accent-primary)]',
+    success: 'text-[var(--accent-primary)]',
+    warning: 'text-[var(--accent-warning)]',
+    error: 'text-[var(--accent-error)]',
+    muted: 'text-[var(--text-muted)]',
+    secondary: 'text-[var(--text-tertiary)]',
   };
 
   // Determine the element to render
@@ -67,13 +55,13 @@ export function Text({
   let finalStyles = variantStyles[variant] || variantStyles.body;
 
   // Apply color override
-  if (color) {
-    finalStyles = finalStyles.replace(/text-gray-\d+/, colorStyles[color] || color);
+  if (color && colorStyles[color]) {
+    finalStyles = finalStyles.replace(/text-\[var\(--text-[^\]]+\)\]/, colorStyles[color]);
   }
 
   // Apply muted modifier
   if (muted) {
-    finalStyles = finalStyles.replace(/text-gray-\d+/, 'text-gray-400');
+    finalStyles = finalStyles.replace(/text-\[var\(--text-[^\]]+\)\]/, 'text-[var(--text-muted)]');
   }
 
   return (
@@ -85,7 +73,6 @@ export function Text({
 
 /**
  * Heading - Semantic heading component
- * Shorthand for Text with heading variants
  */
 export function Heading({ level = 2, children, className = '', ...props }) {
   const variant = `h${level}`;
@@ -103,7 +90,7 @@ export function Label({ children, required = false, className = '', ...props }) 
   return (
     <Text variant="label" as="label" className={className} {...props}>
       {children}
-      {required && <span className="text-red-500 ml-0.5">*</span>}
+      {required && <span className="text-[var(--accent-error)] ml-0.5">*</span>}
     </Text>
   );
 }
@@ -137,7 +124,7 @@ export function TextLink({ href, children, external = false, className = '', ...
   return (
     <a
       href={href}
-      className={`text-sm text-primary-600 hover:text-primary-700 hover:underline transition-colors ${className}`}
+      className={`text-sm text-[var(--accent-primary)] hover:underline transition-colors ${className}`}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       {...props}
     >
@@ -162,7 +149,7 @@ export function Code({ children, className = '', ...props }) {
  */
 export function Strong({ children, className = '', ...props }) {
   return (
-    <span className={`font-semibold text-gray-900 ${className}`} {...props}>
+    <span className={`font-semibold text-[var(--text-primary)] ${className}`} {...props}>
       {children}
     </span>
   );

@@ -1,213 +1,435 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ========================================
-   ZENO DESIGN SYSTEM
-   Terminal-inspired minimal design
+   TERMINAL DESIGN SYSTEM - LIGHT THEME
+   Clean, minimal, monospace-first
    ======================================== */
+
+:root {
+  /* Background - Light */
+  --bg-base: #FFFFFF;
+  --bg-surface: #FAFAFA;
+  --bg-elevated: #F5F5F5;
+
+  /* Text - Dark on light */
+  --text-primary: #171717;
+  --text-secondary: #525252;
+  --text-tertiary: #737373;
+  --text-muted: #A3A3A3;
+  --text-on-accent: #FFFFFF;
+
+  /* Accent Colors */
+  --accent-primary: #22C55E;
+  --accent-info: #3B82F6;
+  --accent-warning: #F59E0B;
+  --accent-error: #EF4444;
+
+  /* Borders - Light */
+  --border-subtle: #F0F0F0;
+  --border-default: #E5E5E5;
+  --border-strong: #D4D4D4;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 6px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+
+  /* Border Radius */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* Font */
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Monaco', 'Consolas', monospace;
+}
 
 @layer base {
   html {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-family: var(--font-mono);
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    @apply bg-white text-gray-900;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
     margin: 0;
   }
 
   *:focus {
     outline: none;
   }
+
+  *:focus-visible {
+    outline: 1px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
   /* ----------------------------------------
-     BUTTONS - Minimal, text-forward
+     BUTTONS - Terminal style
      ---------------------------------------- */
   .btn {
     @apply inline-flex items-center justify-center gap-2 font-medium transition-all duration-100;
+    font-family: var(--font-mono);
   }
 
   .btn-primary {
-    @apply btn px-3 py-1.5 text-primary-600 hover:text-primary-700 hover:bg-primary-50 rounded-lg;
+    @apply btn px-4 py-2 rounded;
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+  }
+
+  .btn-primary:hover {
+    filter: brightness(0.95);
   }
 
   .btn-secondary {
-    @apply btn px-3 py-1.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg;
+    @apply btn px-4 py-2 rounded;
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-strong);
   }
 
   .btn-ghost {
-    @apply btn px-2 py-1 text-gray-500 hover:text-gray-900;
+    @apply btn px-3 py-2;
+    color: var(--text-secondary);
+  }
+
+  .btn-ghost:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-elevated);
   }
 
   .btn-danger {
-    @apply btn px-3 py-1.5 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg;
+    @apply btn px-4 py-2 rounded;
+    background-color: var(--accent-error);
+    color: white;
+  }
+
+  .btn-danger:hover {
+    filter: brightness(0.95);
   }
 
   .btn-sm {
-    @apply px-2 py-1 text-sm gap-1;
+    @apply px-3 py-1.5 text-sm gap-1;
   }
 
   .btn-lg {
-    @apply px-4 py-2 text-base;
+    @apply px-5 py-2.5 text-base;
   }
 
-  /* Solid variants for emphasis */
   .btn-primary-solid {
-    @apply btn px-3 py-1.5 bg-gray-900 text-white hover:bg-gray-800 rounded-lg;
+    @apply btn-primary;
   }
 
   /* ----------------------------------------
-     INPUTS - Clean, borderless
+     INPUTS - Light terminal style
      ---------------------------------------- */
   .input {
-    @apply w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg;
-    @apply placeholder:text-gray-400;
-    @apply focus:bg-gray-100 focus:ring-0;
-    @apply transition-colors duration-100;
-    border: none;
+    @apply w-full px-3 py-2 text-sm rounded;
+    font-family: var(--font-mono);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+
+  .input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .input:focus {
+    border-color: var(--accent-primary);
+    background-color: var(--bg-base);
   }
 
   .select {
     @apply input appearance-none cursor-pointer pr-8;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239CA3AF' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23737373' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
     background-size: 1rem;
     background-position: right 0.5rem center;
     background-repeat: no-repeat;
   }
 
   /* ----------------------------------------
-     BADGES - Subtle, text-based
+     BADGES - Minimal colored text
      ---------------------------------------- */
   .badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-sm;
+    font-family: var(--font-mono);
   }
 
   .badge-subtle {
-    @apply badge text-gray-500;
+    @apply badge;
+    color: var(--text-tertiary);
+    background-color: var(--bg-elevated);
   }
 
   .badge-primary {
-    @apply badge text-primary-600;
+    @apply badge;
+    color: var(--accent-primary);
+    background-color: rgba(34, 197, 94, 0.1);
   }
 
   .badge-success {
-    @apply badge text-emerald-600;
+    @apply badge;
+    color: var(--accent-primary);
+    background-color: rgba(34, 197, 94, 0.1);
   }
 
   .badge-warning {
-    @apply badge text-amber-600;
+    @apply badge;
+    color: var(--accent-warning);
+    background-color: rgba(245, 158, 11, 0.1);
   }
 
   .badge-error {
-    @apply badge text-red-600;
+    @apply badge;
+    color: var(--accent-error);
+    background-color: rgba(239, 68, 68, 0.1);
+  }
+
+  .badge-info {
+    @apply badge;
+    color: var(--accent-info);
+    background-color: rgba(59, 130, 246, 0.1);
   }
 
   /* ----------------------------------------
      TYPOGRAPHY
      ---------------------------------------- */
   .heading-1 {
-    @apply text-2xl font-semibold text-gray-900;
+    @apply text-2xl font-semibold;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
   }
 
   .heading-2 {
-    @apply text-xl font-semibold text-gray-900;
+    @apply text-xl font-semibold;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
   }
 
   .heading-3 {
-    @apply text-lg font-medium text-gray-900;
+    @apply text-lg font-medium;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
   }
 
   .heading-4 {
-    @apply text-base font-medium text-gray-900;
+    @apply text-base font-medium;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
   }
 
   /* ----------------------------------------
-     CARDS - Minimal, just structure
+     CARDS - Light surface with border
      ---------------------------------------- */
   .card {
-    @apply bg-white;
+    background-color: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
   }
 
   .card-bordered {
-    @apply border border-gray-100 rounded-lg;
+    @apply card;
   }
 
   .card-hover {
-    @apply hover:bg-gray-50 transition-colors cursor-pointer;
+    @apply card cursor-pointer transition-colors;
+  }
+
+  .card-hover:hover {
+    background-color: var(--bg-surface);
+    border-color: var(--border-default);
   }
 
   /* ----------------------------------------
      STATS
      ---------------------------------------- */
   .stat-value {
-    @apply text-2xl font-semibold text-gray-900 tabular-nums;
+    @apply text-2xl font-semibold tabular-nums;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
   }
 
   .stat-label {
-    @apply text-xs text-gray-400 uppercase tracking-wide;
+    @apply text-xs uppercase tracking-wide;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
   }
 
   /* ----------------------------------------
      TABLE
      ---------------------------------------- */
   .table-header {
-    @apply text-xs font-medium text-gray-400 uppercase tracking-wide;
+    @apply text-xs font-medium uppercase tracking-wide;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
   }
 
   .table-row {
-    @apply border-b border-gray-50 hover:bg-gray-50/50 transition-colors;
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background-color 0.1s;
+  }
+
+  .table-row:hover {
+    background-color: var(--bg-surface);
   }
 
   .table-cell {
-    @apply py-3 text-sm text-gray-900;
+    @apply py-3 text-sm;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
   }
 
   /* ----------------------------------------
      MODAL
      ---------------------------------------- */
   .modal-overlay {
-    @apply fixed inset-0 bg-black/20 backdrop-blur-[2px];
-    @apply flex items-center justify-center p-4 z-50;
+    @apply fixed inset-0 flex items-center justify-center p-4 z-50;
+    background-color: rgba(0, 0, 0, 0.3);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
   }
 
   .modal-content {
-    @apply bg-white rounded-xl shadow-lg border border-gray-100;
+    background-color: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
     @apply max-h-[90vh] overflow-hidden;
+  }
+
+  /* ----------------------------------------
+     SIDEBAR
+     ---------------------------------------- */
+  .sidebar {
+    background-color: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-2 rounded text-sm transition-colors;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+  }
+
+  .nav-item:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-elevated);
+  }
+
+  .nav-item-active {
+    color: var(--accent-primary);
+    background-color: rgba(34, 197, 94, 0.1);
+  }
+
+  /* ----------------------------------------
+     TABS
+     ---------------------------------------- */
+  .tabs {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .tab {
+    @apply px-4 py-2 text-sm font-medium transition-colors;
+    color: var(--text-tertiary);
+    font-family: var(--font-mono);
+  }
+
+  .tab:hover {
+    color: var(--text-primary);
+  }
+
+  .tab-active {
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--accent-primary);
   }
 
   /* ----------------------------------------
      DIVIDERS
      ---------------------------------------- */
   .divider {
-    @apply border-t border-gray-100;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  /* ----------------------------------------
+     PROGRESS BAR
+     ---------------------------------------- */
+  .progress-bar {
+    @apply h-1.5 rounded-full overflow-hidden;
+    background-color: var(--bg-elevated);
+  }
+
+  .progress-bar-fill {
+    @apply h-full rounded-full transition-all;
+    background-color: var(--accent-primary);
+  }
+
+  /* ----------------------------------------
+     METRIC CARD
+     ---------------------------------------- */
+  .metric-card {
+    @apply card p-5;
+  }
+
+  .metric-card .metric-label {
+    @apply text-xs mb-2;
+    color: var(--text-tertiary);
+  }
+
+  .metric-card .metric-value {
+    @apply text-3xl font-semibold;
+    color: var(--text-primary);
+  }
+
+  .metric-card .metric-change {
+    @apply text-xs mt-2;
+  }
+
+  .metric-card .metric-change.positive {
+    color: var(--accent-primary);
+  }
+
+  .metric-card .metric-change.negative {
+    color: var(--accent-error);
   }
 }
 
 @layer utilities {
   .scrollbar-minimal {
     scrollbar-width: thin;
-    scrollbar-color: #E5E5E5 transparent;
+    scrollbar-color: var(--border-strong) transparent;
   }
 
   .scrollbar-minimal::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    width: 6px;
+    height: 6px;
   }
 
   .scrollbar-minimal::-webkit-scrollbar-thumb {
-    @apply bg-gray-200 rounded-full;
+    background-color: var(--border-strong);
+    border-radius: 3px;
   }
 
   .scrollbar-minimal::-webkit-scrollbar-track {
-    @apply bg-transparent;
+    background-color: transparent;
   }
 
   .scrollbar-none {
@@ -221,5 +443,22 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Terminal text colors */
+  .text-accent-primary {
+    color: var(--accent-primary);
+  }
+
+  .text-accent-info {
+    color: var(--accent-info);
+  }
+
+  .text-accent-warning {
+    color: var(--accent-warning);
+  }
+
+  .text-accent-error {
+    color: var(--accent-error);
   }
 }

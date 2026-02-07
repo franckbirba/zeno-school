@@ -9,9 +9,11 @@ import {
   LabelValue,
   ActionBar,
   Button,
-  Label,
   Text,
   Caption,
+  Input,
+  Select,
+  Textarea,
 } from '../../../../../components/ui';
 import {
   Mail,
@@ -87,102 +89,69 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
     return (
       <Stack gap={4}>
         <Grid columns={2} gap={4}>
-          <Stack gap={1}>
-            <Label className="block">Prenom</Label>
-            <input
-              type="text"
-              value={candidate.firstName}
-              onChange={(e) => onChange({ ...candidate, firstName: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-            />
-          </Stack>
-          <Stack gap={1}>
-            <Label className="block">Nom</Label>
-            <input
-              type="text"
-              value={candidate.lastName}
-              onChange={(e) => onChange({ ...candidate, lastName: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-            />
-          </Stack>
+          <Input
+            label="Prenom"
+            type="text"
+            value={candidate.firstName}
+            onChange={(e) => onChange({ ...candidate, firstName: e.target.value })}
+          />
+          <Input
+            label="Nom"
+            type="text"
+            value={candidate.lastName}
+            onChange={(e) => onChange({ ...candidate, lastName: e.target.value })}
+          />
         </Grid>
-        <Stack gap={1}>
-          <Label className="block">Email</Label>
-          <input
-            type="email"
-            value={candidate.email}
-            onChange={(e) => onChange({ ...candidate, email: e.target.value })}
-            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-          />
-        </Stack>
-        <Stack gap={1}>
-          <Label className="block">Telephone</Label>
-          <input
-            type="tel"
-            value={candidate.phone}
-            onChange={(e) => onChange({ ...candidate, phone: e.target.value })}
-            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-          />
-        </Stack>
+        <Input
+          label="Email"
+          type="email"
+          value={candidate.email}
+          onChange={(e) => onChange({ ...candidate, email: e.target.value })}
+        />
+        <Input
+          label="Telephone"
+          type="tel"
+          value={candidate.phone}
+          onChange={(e) => onChange({ ...candidate, phone: e.target.value })}
+        />
         <Grid columns={2} gap={4}>
-          <Stack gap={1}>
-            <Label className="block">Programme</Label>
-            <select
-              value={candidate.program}
-              onChange={(e) => onChange({ ...candidate, program: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-            >
-              {programs.map(p => (
-                <option key={p.id} value={p.id}>{p.label}</option>
-              ))}
-            </select>
-          </Stack>
-          <Stack gap={1}>
-            <Label className="block">Source</Label>
-            <select
-              value={candidate.source}
-              onChange={(e) => onChange({ ...candidate, source: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-            >
-              {SOURCES.map(s => (
-                <option key={s.id} value={s.id}>{s.label}</option>
-              ))}
-            </select>
-          </Stack>
-        </Grid>
-        <Stack gap={1}>
-          <Label className="block">Statut</Label>
-          <select
-            value={candidate.stage || candidate.status}
-            onChange={(e) => {
-              const updatedCandidate = { ...candidate };
-              if (candidate._id) {
-                updatedCandidate.stage = e.target.value;
-              } else {
-                updatedCandidate.status = e.target.value;
-              }
-              onChange(updatedCandidate);
-            }}
-            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-          >
-            {allStatuses.map(s => (
-              <option key={s.id} value={s.id}>{s.label}</option>
-            ))}
-          </select>
-        </Stack>
-        <Stack gap={1}>
-          <Label className="block">Notes</Label>
-          <textarea
-            value={
-              Array.isArray(candidate.notes)
-                ? candidate.notes.map(n => n.content).join('\n\n')
-                : (candidate.notes || '')
-            }
-            onChange={(e) => onChange({ ...candidate, notes: e.target.value })}
-            rows={3}
-            className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
+          <Select
+            label="Programme"
+            value={candidate.program}
+            onChange={(e) => onChange({ ...candidate, program: e.target.value })}
+            options={programs.map(p => ({ value: p.id, label: p.label }))}
           />
-        </Stack>
+          <Select
+            label="Source"
+            value={candidate.source}
+            onChange={(e) => onChange({ ...candidate, source: e.target.value })}
+            options={SOURCES.map(s => ({ value: s.id, label: s.label }))}
+          />
+        </Grid>
+        <Select
+          label="Statut"
+          value={candidate.stage || candidate.status}
+          onChange={(e) => {
+            const updatedCandidate = { ...candidate };
+            if (candidate._id) {
+              updatedCandidate.stage = e.target.value;
+            } else {
+              updatedCandidate.status = e.target.value;
+            }
+            onChange(updatedCandidate);
+          }}
+          options={allStatuses.map(s => ({ value: s.id, label: s.label }))}
+        />
+        <Textarea
+          label="Notes"
+          value={
+            Array.isArray(candidate.notes)
+              ? candidate.notes.map(n => n.content).join('\n\n')
+              : (candidate.notes || '')
+          }
+          onChange={(e) => onChange({ ...candidate, notes: e.target.value })}
+          rows={3}
+        />
         <ActionBar align="left">
           <Button variant="primary-solid" onClick={onSave}>Enregistrer</Button>
           <Button variant="secondary" onClick={onCancel}>Annuler</Button>

@@ -19,6 +19,9 @@ import {
   Strong,
   Label,
   Card,
+  Input,
+  Select,
+  Textarea,
 } from '../../../../../components/ui';
 import {
   Calendar,
@@ -222,24 +225,17 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
 
                     {/* Motivation / 7 */}
                     <Stack gap={2} className="border-l-4 border-indigo-500 pl-3">
-                      <Label>Motivation <Strong className="text-indigo-600">/7</Strong></Label>
-                      <Inline gap={2}>
-                        <input
-                          type="number"
-                          min="0"
-                          max="7"
-                          step="0.5"
-                          value={notesForm.motivation.score}
-                          onChange={(e) => setNotesForm({...notesForm, motivation: {...notesForm.motivation, score: e.target.value}})}
-                          className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
-                          placeholder="0"
-                        />
-                        <Text variant="small" muted className="flex items-center">/ 7</Text>
-                      </Inline>
-                      <textarea
+                      <Input
+                        label="Motivation /7"
+                        type="number"
+                        value={notesForm.motivation.score}
+                        onChange={(e) => setNotesForm({...notesForm, motivation: {...notesForm.motivation, score: e.target.value}})}
+                        placeholder="0"
+                        suffix="/ 7"
+                      />
+                      <Textarea
                         value={notesForm.motivation.comments}
                         onChange={(e) => setNotesForm({...notesForm, motivation: {...notesForm.motivation, comments: e.target.value}})}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
                         rows={2}
                         placeholder="Commentaires sur la motivation du candidat..."
                       />
@@ -247,24 +243,17 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
 
                     {/* Presentation / 3 */}
                     <Stack gap={2} className="border-l-4 border-emerald-500 pl-3">
-                      <Label>Presentation <Strong className="text-emerald-600">/3</Strong></Label>
-                      <Inline gap={2}>
-                        <input
-                          type="number"
-                          min="0"
-                          max="3"
-                          step="0.5"
-                          value={notesForm.presentation.score}
-                          onChange={(e) => setNotesForm({...notesForm, presentation: {...notesForm.presentation, score: e.target.value}})}
-                          className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
-                          placeholder="0"
-                        />
-                        <Text variant="small" muted className="flex items-center">/ 3</Text>
-                      </Inline>
-                      <textarea
+                      <Input
+                        label="Presentation /3"
+                        type="number"
+                        value={notesForm.presentation.score}
+                        onChange={(e) => setNotesForm({...notesForm, presentation: {...notesForm.presentation, score: e.target.value}})}
+                        placeholder="0"
+                        suffix="/ 3"
+                      />
+                      <Textarea
                         value={notesForm.presentation.comments}
                         onChange={(e) => setNotesForm({...notesForm, presentation: {...notesForm.presentation, comments: e.target.value}})}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
                         rows={2}
                         placeholder="Commentaires sur la presentation..."
                       />
@@ -272,24 +261,17 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
 
                     {/* Soft Skills / 10 */}
                     <Stack gap={2} className="border-l-4 border-violet-500 pl-3">
-                      <Label>Soft Skills <Strong className="text-violet-600">/10</Strong></Label>
-                      <Inline gap={2}>
-                        <input
-                          type="number"
-                          min="0"
-                          max="10"
-                          step="0.5"
-                          value={notesForm.softSkills.score}
-                          onChange={(e) => setNotesForm({...notesForm, softSkills: {...notesForm.softSkills, score: e.target.value}})}
-                          className="w-24 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500"
-                          placeholder="0"
-                        />
-                        <Text variant="small" muted className="flex items-center">/ 10</Text>
-                      </Inline>
-                      <textarea
+                      <Input
+                        label="Soft Skills /10"
+                        type="number"
+                        value={notesForm.softSkills.score}
+                        onChange={(e) => setNotesForm({...notesForm, softSkills: {...notesForm.softSkills, score: e.target.value}})}
+                        placeholder="0"
+                        suffix="/ 10"
+                      />
+                      <Textarea
                         value={notesForm.softSkills.comments}
                         onChange={(e) => setNotesForm({...notesForm, softSkills: {...notesForm.softSkills, comments: e.target.value}})}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-violet-500"
                         rows={2}
                         placeholder="Communication, esprit d'equipe, adaptabilite..."
                       />
@@ -303,30 +285,25 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
                       </Text>
                     </Card>
 
-                    <Stack gap={1}>
-                      <Label>Decision</Label>
-                    <select
+                    <Select
+                      label="Decision"
                       value={notesForm.decision}
                       onChange={(e) => setNotesForm({...notesForm, decision: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
-                    >
-                      <option value="">Selectionner...</option>
-                      <option value="accepted">Accepte</option>
-                      <option value="rejected">Refuse</option>
-                      <option value="pending">En attente</option>
-                    </select>
-                    </Stack>
+                      placeholder="Selectionner..."
+                      options={[
+                        { value: 'accepted', label: 'Accepte' },
+                        { value: 'rejected', label: 'Refuse' },
+                        { value: 'pending', label: 'En attente' }
+                      ]}
+                    />
 
-                    <Stack gap={1}>
-                      <Label>Commentaires</Label>
-                      <textarea
-                        value={notesForm.comments}
-                        onChange={(e) => setNotesForm({...notesForm, comments: e.target.value})}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
-                        rows={3}
-                        placeholder="Remarques supplementaires..."
-                      />
-                    </Stack>
+                    <Textarea
+                      label="Commentaires"
+                      value={notesForm.comments}
+                      onChange={(e) => setNotesForm({...notesForm, comments: e.target.value})}
+                      rows={3}
+                      placeholder="Remarques supplementaires..."
+                    />
 
                     <ActionBar className="pt-2">
                       <Button

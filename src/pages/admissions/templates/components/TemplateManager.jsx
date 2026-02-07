@@ -24,6 +24,8 @@ import {
   Select,
   Textarea,
   EmptyState,
+  Radio,
+  RadioGroup,
 } from '../../../../components/ui';
 
 // Categories for templates - synchronized with backend MessageTemplate model
@@ -284,30 +286,15 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
               {/* Type & Category */}
               <div className="grid grid-cols-2 gap-4">
                 <FormField label="Type" required>
-                  <div className="flex gap-4">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        value="whatsapp"
-                        checked={formData.type === 'whatsapp'}
-                        onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                        className="w-4 h-4 text-primary-500 focus:ring-primary-500"
-                      />
-                      <MessageCircle size={14} strokeWidth={1.5} className="text-emerald-600" />
-                      <span className="text-sm text-gray-900">WhatsApp</span>
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        value="email"
-                        checked={formData.type === 'email'}
-                        onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                        className="w-4 h-4 text-primary-500 focus:ring-primary-500"
-                      />
-                      <Mail size={14} strokeWidth={1.5} className="text-primary-600" />
-                      <span className="text-sm text-gray-900">Email</span>
-                    </label>
-                  </div>
+                  <RadioGroup
+                    value={formData.type}
+                    onChange={(value) => setFormData({ ...formData, type: value })}
+                    options={[
+                      { value: 'whatsapp', label: 'WhatsApp' },
+                      { value: 'email', label: 'Email' },
+                    ]}
+                    className="flex gap-4"
+                  />
                 </FormField>
 
                 <FormField label="Categorie" required>

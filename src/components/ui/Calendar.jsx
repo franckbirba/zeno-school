@@ -3,15 +3,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
  * Calendar - Monthly calendar view
- *
- * @param {Object} props
- * @param {Date} props.date - Current month/year to display
- * @param {Array} props.events - Array of events [{ date, title, color }]
- * @param {Function} props.onDateClick - Date click handler
- * @param {Function} props.onEventClick - Event click handler
- * @param {Function} props.onPrevMonth - Previous month handler
- * @param {Function} props.onNextMonth - Next month handler
- * @param {string} props.className - Additional CSS classes
  */
 export function Calendar({
   date = new Date(),
@@ -92,13 +83,13 @@ export function Calendar({
       />
 
       {/* Calendar Grid */}
-      <div className="border border-gray-100 rounded-lg overflow-hidden">
+      <div className="border border-[var(--border-subtle)] rounded overflow-hidden">
         {/* Day names */}
-        <div className="grid grid-cols-7 bg-gray-50">
+        <div className="grid grid-cols-7 bg-[var(--bg-surface)]">
           {dayNames.map((day) => (
             <div
               key={day}
-              className="py-2 text-center text-xs font-medium text-gray-500 uppercase"
+              className="py-2 text-center text-xs font-medium text-[var(--text-muted)] uppercase"
             >
               {day}
             </div>
@@ -106,7 +97,7 @@ export function Calendar({
         </div>
 
         {/* Days */}
-        <div className="grid grid-cols-7 divide-x divide-y divide-gray-100">
+        <div className="grid grid-cols-7 divide-x divide-y divide-[var(--border-subtle)]">
           {days.map((day, index) => {
             const dayEvents = getEventsForDate(day.date);
             return (
@@ -136,16 +127,16 @@ export function CalendarHeader({ month, year, onPrev, onNext, className = '' }) 
       <div className="flex items-center gap-2">
         <button
           onClick={onPrev}
-          className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+          className="p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
         >
           <ChevronLeft size={16} strokeWidth={1.5} />
         </button>
-        <span className="text-sm font-medium text-gray-900 min-w-[140px] text-center">
+        <span className="text-sm font-medium text-[var(--text-primary)] min-w-[140px] text-center">
           {month} {year}
         </span>
         <button
           onClick={onNext}
-          className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+          className="p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
         >
           <ChevronRight size={16} strokeWidth={1.5} />
         </button>
@@ -169,9 +160,9 @@ export function CalendarDay({
   return (
     <div
       className={`
-        min-h-[80px] p-1 bg-white
-        ${!isCurrentMonth ? 'bg-gray-50' : ''}
-        ${onClick ? 'cursor-pointer hover:bg-gray-50' : ''}
+        min-h-[80px] p-1 bg-[var(--bg-base)]
+        ${!isCurrentMonth ? 'bg-[var(--bg-surface)]' : ''}
+        ${onClick ? 'cursor-pointer hover:bg-[var(--bg-surface)]' : ''}
         ${className}
       `}
       onClick={onClick ? () => onClick(date) : undefined}
@@ -179,8 +170,8 @@ export function CalendarDay({
       {/* Date number */}
       <div className={`
         text-xs font-medium mb-1
-        ${isToday ? 'w-5 h-5 rounded-full bg-gray-900 text-white flex items-center justify-center' : ''}
-        ${!isCurrentMonth ? 'text-gray-300' : 'text-gray-600'}
+        ${isToday ? 'w-5 h-5 rounded-full bg-[var(--accent-primary)] text-[var(--text-on-accent)] flex items-center justify-center' : ''}
+        ${!isCurrentMonth ? 'text-[var(--text-muted)]' : 'text-[var(--text-secondary)]'}
       `}>
         {date.getDate()}
       </div>
@@ -195,7 +186,7 @@ export function CalendarDay({
           />
         ))}
         {events.length > 2 && (
-          <div className="text-xs text-gray-400 pl-1">
+          <div className="text-xs text-[var(--text-muted)] pl-1">
             +{events.length - 2} autres
           </div>
         )}
@@ -209,13 +200,13 @@ export function CalendarDay({
  */
 export function CalendarEvent({ event, onClick, className = '' }) {
   const colorMap = {
-    gray: 'bg-gray-100 text-gray-700',
-    blue: 'bg-blue-100 text-blue-700',
-    green: 'bg-emerald-100 text-emerald-700',
-    orange: 'bg-orange-100 text-orange-700',
-    red: 'bg-red-100 text-red-700',
-    purple: 'bg-purple-100 text-purple-700',
-    primary: 'bg-primary-100 text-primary-700',
+    gray: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]',
+    blue: 'bg-[rgba(59,130,246,0.1)] text-[var(--accent-info)]',
+    green: 'bg-[rgba(34,197,94,0.1)] text-[var(--accent-primary)]',
+    orange: 'bg-[rgba(245,158,11,0.1)] text-[var(--accent-warning)]',
+    red: 'bg-[rgba(239,68,68,0.1)] text-[var(--accent-error)]',
+    purple: 'bg-[rgba(139,92,246,0.1)] text-violet-500',
+    primary: 'bg-[rgba(34,197,94,0.1)] text-[var(--accent-primary)]',
   };
 
   return (
@@ -270,16 +261,16 @@ export function WeekView({
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={onPrevWeek}
-          className="p-1 text-gray-400 hover:text-gray-600"
+          className="p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
         >
           <ChevronLeft size={16} strokeWidth={1.5} />
         </button>
-        <span className="text-sm font-medium text-gray-900">
+        <span className="text-sm font-medium text-[var(--text-primary)]">
           Semaine du {weekDays[0].toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
         </span>
         <button
           onClick={onNextWeek}
-          className="p-1 text-gray-400 hover:text-gray-600"
+          className="p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
         >
           <ChevronRight size={16} strokeWidth={1.5} />
         </button>
@@ -294,11 +285,11 @@ export function WeekView({
             <div
               key={index}
               className={`
-                border border-gray-100 rounded-lg p-2 min-h-[120px]
-                ${isToday ? 'border-gray-300' : ''}
+                border border-[var(--border-subtle)] rounded p-2 min-h-[120px]
+                ${isToday ? 'border-[var(--border-strong)]' : ''}
               `}
             >
-              <div className={`text-xs font-medium mb-2 ${isToday ? 'text-gray-900' : 'text-gray-500'}`}>
+              <div className={`text-xs font-medium mb-2 ${isToday ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>
                 {dayNames[index]} {day.getDate()}
               </div>
               <div className="space-y-1">

@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../../../store/authStore';
 import apiService from '../../../services/apiService';
-import { LoadingSpinner } from '../../../components/ui';
+import { LoadingSpinner, Input, Select, Textarea, Checkbox } from '../../../components/ui';
 
 const COMMENT_CATEGORIES = [
   { id: 'general', label: 'General', color: 'bg-gray-500/10 text-gray-600' },
@@ -133,39 +133,38 @@ function AddCommentModal({ isOpen, onClose, onAdd, studentId }) {
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Categorie</label>
-            <select
+            <Select
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+              fullWidth
             >
               {COMMENT_CATEGORIES.map(cat => (
                 <option key={cat.id} value={cat.id}>{cat.label}</option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Commentaire</label>
-            <textarea
+            <Textarea
               value={formData.content}
               onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-              className="input w-full"
-              rows="4"
+              rows={4}
               required
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Visibilite</label>
-            <select
+            <Select
               value={formData.visibility}
               onChange={(e) => setFormData({ ...formData, visibility: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+              fullWidth
             >
               <option value="staff">Personnel uniquement</option>
               <option value="teachers">Enseignants</option>
               <option value="all">Tous</option>
-            </select>
+            </Select>
           </div>
 
           <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
@@ -228,24 +227,23 @@ function AddSanctionModal({ isOpen, onClose, onAdd }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
-              <select
+              <Select
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+                fullWidth
                 required
               >
                 {SANCTION_TYPES.map(type => (
                   <option key={type.id} value={type.id}>{type.label}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Date de debut</label>
-              <input
+              <Input
                 type="date"
                 value={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               />
             </div>
@@ -253,44 +251,34 @@ function AddSanctionModal({ isOpen, onClose, onAdd }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Raison</label>
-            <input
+            <Input
               type="text"
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               required
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <textarea
+            <Textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-              rows="3"
+              rows={3}
             />
           </div>
 
           <div className="flex gap-4">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={formData.notifiedStudent}
-                onChange={(e) => setFormData({ ...formData, notifiedStudent: e.target.checked })}
-                className="rounded"
-              />
-              <span className="text-sm text-gray-700">Notifier l'etudiant</span>
-            </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={formData.notifiedParents}
-                onChange={(e) => setFormData({ ...formData, notifiedParents: e.target.checked })}
-                className="rounded"
-              />
-              <span className="text-sm text-gray-700">Notifier les parents</span>
-            </label>
+            <Checkbox
+              checked={formData.notifiedStudent}
+              onChange={(e) => setFormData({ ...formData, notifiedStudent: e.target.checked })}
+              label="Notifier l'etudiant"
+            />
+            <Checkbox
+              checked={formData.notifiedParents}
+              onChange={(e) => setFormData({ ...formData, notifiedParents: e.target.checked })}
+              label="Notifier les parents"
+            />
           </div>
 
           <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
@@ -360,25 +348,24 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Type de convocation</label>
-            <select
+            <Select
               value={formData.type}
               onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+              fullWidth
               required
             >
               {CONVOCATION_TYPES.map(type => (
                 <option key={type.id} value={type.id}>{type.label}</option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Motif</label>
-            <input
+            <Input
               type="text"
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               required
             />
           </div>
@@ -386,21 +373,19 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
-              <input
+              <Input
                 type="date"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Heure</label>
-              <input
+              <Input
                 type="time"
                 value={formData.time}
                 onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               />
             </div>
@@ -408,11 +393,10 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Lieu</label>
-            <input
+            <Input
               type="text"
               value={formData.location}
               onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               placeholder="Bureau du directeur pedagogique"
               required
             />
@@ -420,22 +404,20 @@ function AddConvocationModal({ isOpen, onClose, onAdd }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Participants (optionnel)</label>
-            <input
+            <Input
               type="text"
               value={formData.attendees}
               onChange={(e) => setFormData({ ...formData, attendees: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               placeholder="Ex: Directeur, Referent pedagogique"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Notes (optionnel)</label>
-            <textarea
+            <Textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-              rows="3"
+              rows={3}
               placeholder="Informations complementaires..."
             />
           </div>
@@ -504,40 +486,39 @@ function AddAlertModal({ isOpen, onClose, onAdd }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Type d'alerte</label>
-              <select
+              <Select
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+                fullWidth
                 required
               >
                 {ALERT_TYPES.map(type => (
                   <option key={type.id} value={type.id}>{type.label}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Gravite</label>
-              <select
+              <Select
                 value={formData.severity}
                 onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+                fullWidth
                 required
               >
                 <option value="low">Faible</option>
                 <option value="medium">Moyenne</option>
                 <option value="high">Elevee</option>
                 <option value="critical">Critique</option>
-              </select>
+              </Select>
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Titre</label>
-            <input
+            <Input
               type="text"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               placeholder="Ex: Absence repetee aux cours"
               required
             />
@@ -545,11 +526,10 @@ function AddAlertModal({ isOpen, onClose, onAdd }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <textarea
+            <Textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-              rows="3"
+              rows={3}
               placeholder="Details de la situation..."
               required
             />
@@ -557,11 +537,10 @@ function AddAlertModal({ isOpen, onClose, onAdd }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Action requise (optionnel)</label>
-            <textarea
+            <Textarea
               value={formData.actionRequired}
               onChange={(e) => setFormData({ ...formData, actionRequired: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-              rows="2"
+              rows={2}
               placeholder="Actions a entreprendre..."
             />
           </div>
@@ -634,24 +613,23 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
-              <select
+              <Select
                 value={formData.type}
                 onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+                fullWidth
                 required
               >
                 {TRACKING_TYPES.map(type => (
                   <option key={type.id} value={type.id}>{type.label}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
-              <input
+              <Input
                 type="date"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               />
             </div>
@@ -659,11 +637,10 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <textarea
+            <Textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-              rows="3"
+              rows={3}
               placeholder="Objet et contexte de la seance..."
               required
             />
@@ -672,21 +649,19 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Duree (optionnel)</label>
-              <input
+              <Input
                 type="text"
                 value={formData.duration}
                 onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 placeholder="Ex: 1h30"
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Participants (optionnel)</label>
-              <input
+              <Input
                 type="text"
                 value={formData.participants}
                 onChange={(e) => setFormData({ ...formData, participants: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 placeholder="Ex: Tuteur, Etudiant"
               />
             </div>
@@ -694,22 +669,20 @@ function AddTrackingModal({ isOpen, onClose, onAdd }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Resultats/Points cles (optionnel)</label>
-            <textarea
+            <Textarea
               value={formData.outcomes}
               onChange={(e) => setFormData({ ...formData, outcomes: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-              rows="2"
+              rows={2}
               placeholder="Points principaux discutes..."
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Prochaines etapes (optionnel)</label>
-            <textarea
+            <Textarea
               value={formData.nextSteps}
               onChange={(e) => setFormData({ ...formData, nextSteps: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-              rows="2"
+              rows={2}
               placeholder="Actions a suivre..."
             />
           </div>
@@ -778,11 +751,10 @@ function AddTIGModal({ isOpen, onClose, onAdd, tigTypes }) {
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Motif *</label>
-            <input
+            <Input
               type="text"
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
               placeholder="Ex: Retards repetes en cours"
               required
             />
@@ -791,26 +763,25 @@ function AddTIGModal({ isOpen, onClose, onAdd, tigTypes }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Type de TIG</label>
-              <select
+              <Select
                 value={formData.tigType}
                 onChange={(e) => setFormData({ ...formData, tigType: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
+                fullWidth
               >
                 <option value="">Selectionner un type</option>
                 {tigTypes?.map(type => (
                   <option key={type.id} value={type.id}>{type.label}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Heures requises *</label>
-              <input
+              <Input
                 type="number"
                 min="1"
                 max="100"
                 value={formData.hoursRequired}
                 onChange={(e) => setFormData({ ...formData, hoursRequired: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                 required
               />
             </div>
@@ -818,21 +789,19 @@ function AddTIGModal({ isOpen, onClose, onAdd, tigTypes }) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Date limite</label>
-            <input
+            <Input
               type="date"
               value={formData.deadline}
               onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
-            <textarea
+            <Textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-              rows="3"
+              rows={3}
               placeholder="Instructions ou details supplementaires..."
             />
           </div>
@@ -907,24 +876,22 @@ function AddActivityModal({ isOpen, onClose, onAdd, tig }) {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
-                <input
+                <Input
                   type="date"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                   required
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Heures effectuees *</label>
-                <input
+                <Input
                   type="number"
                   min="0.5"
                   max={remainingHours}
                   step="0.5"
                   value={formData.hoursWorked}
                   onChange={(e) => setFormData({ ...formData, hoursWorked: e.target.value })}
-                  className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
                   required
                 />
               </div>
@@ -932,11 +899,10 @@ function AddActivityModal({ isOpen, onClose, onAdd, tig }) {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Description de l'activite *</label>
-              <textarea
+              <Textarea
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="px-3 py-2 text-sm bg-gray-50 rounded-lg w-full border-0 focus:ring-1 focus:ring-primary-500"
-                rows="3"
+                rows={3}
                 placeholder="Taches effectuees..."
                 required
               />

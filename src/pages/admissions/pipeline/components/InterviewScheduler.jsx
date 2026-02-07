@@ -7,6 +7,8 @@ import {
   Button,
   Text,
   Small,
+  Select,
+  Input,
 } from '../../../../components/ui';
 import {
   Phone,
@@ -96,62 +98,46 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
           </Stack>
 
           <Grid columns={2} gap={4}>
-            <Stack gap={1}>
-              <Small muted>Date</Small>
-              <select
-                required
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-              >
-                <option value="">Selectionner une date</option>
-                {availableDates.map(date => (
-                  <option key={date.toISOString()} value={date.toISOString().split('T')[0]}>
-                    {date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-                  </option>
-                ))}
-              </select>
-            </Stack>
+            <Select
+              label="Date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              placeholder="Selectionner une date"
+              options={availableDates.map(date => ({
+                value: date.toISOString().split('T')[0],
+                label: date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+              }))}
+            />
 
-            <Stack gap={1}>
-              <Small muted>Heure</Small>
-              <select
-                required
-                value={selectedTime}
-                onChange={(e) => setSelectedTime(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-              >
-                <option value="">Selectionner un creneau</option>
-                {timeSlots.map(time => (
-                  <option key={time} value={time}>{time}</option>
-                ))}
-              </select>
-            </Stack>
+            <Select
+              label="Heure"
+              value={selectedTime}
+              onChange={(e) => setSelectedTime(e.target.value)}
+              placeholder="Selectionner un creneau"
+              options={timeSlots.map(time => ({
+                value: time,
+                label: time
+              }))}
+            />
           </Grid>
 
-          <Stack gap={1}>
-            <Small muted>Interviewer</Small>
-            <input
-              type="text"
-              required
-              value={interviewer}
-              onChange={(e) => setInterviewer(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-              placeholder="Nom de l'interviewer"
-            />
-          </Stack>
+          <Input
+            label="Interviewer"
+            type="text"
+            required
+            value={interviewer}
+            onChange={(e) => setInterviewer(e.target.value)}
+            placeholder="Nom de l'interviewer"
+          />
 
           {interviewType === 'in_person' && (
-            <Stack gap={1}>
-              <Small muted>Lieu</Small>
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-colors"
-                placeholder="Salle, bureau, adresse..."
-              />
-            </Stack>
+            <Input
+              label="Lieu"
+              type="text"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder="Salle, bureau, adresse..."
+            />
           )}
 
           <ActionBar className="pt-3">

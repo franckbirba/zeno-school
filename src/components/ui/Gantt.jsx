@@ -3,13 +3,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
  * Gantt - Timeline/Gantt chart component
- *
- * @param {Object} props
- * @param {Array} props.items - Array of items [{ id, label, start, end, progress, color, group }]
- * @param {Date} props.startDate - Timeline start date
- * @param {Date} props.endDate - Timeline end date
- * @param {Function} props.onItemClick - Item click handler
- * @param {string} props.className - Additional CSS classes
  */
 export function Gantt({
   items = [],
@@ -74,7 +67,7 @@ export function Gantt({
         <GanttHeader months={months} dates={dates} totalDays={totalDays} />
 
         {/* Rows */}
-        <div className="divide-y divide-gray-100">
+        <div className="divide-y divide-[var(--border-subtle)]">
           {items.map((item) => (
             <GanttRow
               key={item.id}
@@ -95,15 +88,15 @@ export function Gantt({
  */
 export function GanttHeader({ months, dates, totalDays, className = '' }) {
   return (
-    <div className={`border-b border-gray-100 ${className}`}>
+    <div className={`border-b border-[var(--border-subtle)] ${className}`}>
       {/* Months row */}
       <div className="flex">
-        <div className="w-48 flex-shrink-0 px-3 py-2 border-r border-gray-100" />
+        <div className="w-48 flex-shrink-0 px-3 py-2 border-r border-[var(--border-subtle)]" />
         <div className="flex-1 flex">
           {months.map((month, index) => (
             <div
               key={index}
-              className="text-xs font-medium text-gray-500 text-center py-1 border-r border-gray-100"
+              className="text-xs font-medium text-[var(--text-tertiary)] text-center py-1 border-r border-[var(--border-subtle)]"
               style={{ width: `${(month.days / totalDays) * 100}%` }}
             >
               {month.name}
@@ -114,7 +107,7 @@ export function GanttHeader({ months, dates, totalDays, className = '' }) {
 
       {/* Days row */}
       <div className="flex">
-        <div className="w-48 flex-shrink-0 px-3 py-1 border-r border-gray-100 text-xs text-gray-400">
+        <div className="w-48 flex-shrink-0 px-3 py-1 border-r border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
           Element
         </div>
         <div className="flex-1 flex">
@@ -125,9 +118,9 @@ export function GanttHeader({ months, dates, totalDays, className = '' }) {
               <div
                 key={index}
                 className={`
-                  text-xs text-center py-1 border-r border-gray-50
-                  ${isWeekend ? 'bg-gray-50 text-gray-400' : 'text-gray-500'}
-                  ${isToday ? 'bg-primary-50 text-primary-600 font-medium' : ''}
+                  text-xs text-center py-1 border-r border-[var(--border-subtle)]
+                  ${isWeekend ? 'bg-[var(--bg-surface)] text-[var(--text-muted)]' : 'text-[var(--text-tertiary)]'}
+                  ${isToday ? 'bg-[rgba(34,197,94,0.1)] text-[var(--accent-primary)] font-medium' : ''}
                 `}
                 style={{ width: `${100 / totalDays}%` }}
               >
@@ -152,30 +145,30 @@ export function GanttRow({
   className = ''
 }) {
   const colorMap = {
-    gray: 'bg-gray-200',
-    blue: 'bg-blue-500',
-    green: 'bg-emerald-500',
-    orange: 'bg-orange-500',
-    red: 'bg-red-500',
-    purple: 'bg-purple-500',
-    primary: 'bg-primary-500',
+    gray: 'bg-[var(--bg-elevated)]',
+    blue: 'bg-[var(--accent-info)]',
+    green: 'bg-[var(--accent-primary)]',
+    orange: 'bg-[var(--accent-warning)]',
+    red: 'bg-[var(--accent-error)]',
+    purple: 'bg-violet-500',
+    primary: 'bg-[var(--accent-primary)]',
   };
 
   const progressColorMap = {
-    gray: 'bg-gray-400',
+    gray: 'bg-[var(--text-muted)]',
     blue: 'bg-blue-600',
-    green: 'bg-emerald-600',
+    green: 'bg-green-600',
     orange: 'bg-orange-600',
     red: 'bg-red-600',
     purple: 'bg-purple-600',
-    primary: 'bg-primary-600',
+    primary: 'bg-green-600',
   };
 
   return (
     <div className={`flex h-10 ${className}`}>
       {/* Label */}
-      <div className="w-48 flex-shrink-0 px-3 flex items-center border-r border-gray-100">
-        <span className="text-sm text-gray-900 truncate">{item.label}</span>
+      <div className="w-48 flex-shrink-0 px-3 flex items-center border-r border-[var(--border-subtle)]">
+        <span className="text-sm text-[var(--text-primary)] truncate">{item.label}</span>
       </div>
 
       {/* Timeline */}
@@ -232,13 +225,13 @@ export function SimpleTimeline({
  */
 export function TimelineItem({ item, onClick, className = '' }) {
   const colorMap = {
-    gray: 'border-gray-300 bg-gray-50',
-    blue: 'border-blue-300 bg-blue-50',
-    green: 'border-emerald-300 bg-emerald-50',
-    orange: 'border-orange-300 bg-orange-50',
-    red: 'border-red-300 bg-red-50',
-    purple: 'border-purple-300 bg-purple-50',
-    primary: 'border-primary-300 bg-primary-50',
+    gray: 'border-[var(--border-default)] bg-[var(--bg-surface)]',
+    blue: 'border-[var(--accent-info)] bg-[rgba(59,130,246,0.05)]',
+    green: 'border-[var(--accent-primary)] bg-[rgba(34,197,94,0.05)]',
+    orange: 'border-[var(--accent-warning)] bg-[rgba(245,158,11,0.05)]',
+    red: 'border-[var(--accent-error)] bg-[rgba(239,68,68,0.05)]',
+    purple: 'border-violet-400 bg-[rgba(139,92,246,0.05)]',
+    primary: 'border-[var(--accent-primary)] bg-[rgba(34,197,94,0.05)]',
   };
 
   const formatDate = (date) => {
@@ -251,7 +244,7 @@ export function TimelineItem({ item, onClick, className = '' }) {
   return (
     <div
       className={`
-        flex items-center gap-3 p-3 border rounded-lg
+        flex items-center gap-3 p-3 border rounded
         ${colorMap[item.color] || colorMap.gray}
         ${onClick ? 'cursor-pointer hover:shadow-sm' : ''}
         ${className}
@@ -259,13 +252,13 @@ export function TimelineItem({ item, onClick, className = '' }) {
       onClick={onClick ? () => onClick(item) : undefined}
     >
       <div className="flex-1">
-        <div className="text-sm font-medium text-gray-900">{item.label}</div>
-        <div className="text-xs text-gray-500">
+        <div className="text-sm font-medium text-[var(--text-primary)]">{item.label}</div>
+        <div className="text-xs text-[var(--text-muted)]">
           {formatDate(item.start)} - {formatDate(item.end)}
         </div>
       </div>
       {item.progress !== undefined && (
-        <div className="text-sm font-medium text-gray-600">
+        <div className="text-sm font-medium text-[var(--text-secondary)]">
           {item.progress}%
         </div>
       )}
@@ -295,16 +288,16 @@ export function GanttNavigator({
     <div className={`flex items-center gap-2 ${className}`}>
       <button
         onClick={onPrev}
-        className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+        className="p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
       >
         <ChevronLeft size={16} strokeWidth={1.5} />
       </button>
-      <span className="text-sm text-gray-600 min-w-[180px] text-center">
+      <span className="text-sm text-[var(--text-secondary)] min-w-[180px] text-center">
         {formatRange()}
       </span>
       <button
         onClick={onNext}
-        className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+        className="p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
       >
         <ChevronRight size={16} strokeWidth={1.5} />
       </button>

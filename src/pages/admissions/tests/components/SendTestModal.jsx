@@ -3,7 +3,7 @@ import { X, Send, Clock, FileText, GraduationCap, Copy, Code, Target, Users, Glo
 import { MoodleService } from '../../../../services/moodleService';
 import { useMoodleStore } from '../../../../store/moodleStore';
 import { useAppStore } from '../../../../store/appStore';
-import { Button, Alert } from '../../../../components/ui';
+import { Button, Alert, Checkbox, Input } from '../../../../components/ui';
 
 const SendTestModal = ({ candidate, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
@@ -201,17 +201,16 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
                     </h4>
                     <div className="space-y-2">
                       {typeModules.map(module => (
-                        <label
+                        <div
                           key={module.id}
+                          onClick={() => toggleModule(module.id)}
                           className={`flex items-center gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer transition-colors ${
                             selectedModuleIds.includes(module.id) ? 'ring-2 ring-primary-500' : ''
                           }`}
                         >
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             checked={selectedModuleIds.includes(module.id)}
                             onChange={() => toggleModule(module.id)}
-                            className="w-4 h-4 rounded text-primary-500 focus:ring-2 focus:ring-primary-500 border-0 bg-white"
                           />
                           <div className="flex-1">
                             <div className="font-medium text-gray-900">
@@ -221,7 +220,7 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
                               {module.code} - Quiz ID: {module.moodleQuizId}
                             </p>
                           </div>
-                        </label>
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -236,12 +235,13 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
               <Send size={18} strokeWidth={1.75} className="text-primary-600" />
               Options d'envoi
             </h3>
-            <label className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer">
-              <input
-                type="checkbox"
+            <div
+              onClick={() => setSendEmail(!sendEmail)}
+              className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer"
+            >
+              <Checkbox
                 checked={sendEmail}
-                onChange={(e) => setSendEmail(e.target.checked)}
-                className="w-4 h-4 rounded text-primary-500 focus:ring-2 focus:ring-primary-500 border-0 bg-white"
+                onChange={(checked) => setSendEmail(checked)}
               />
               <div className="flex-1">
                 <p className="font-medium text-gray-900">Envoyer l'email d'invitation</p>
@@ -249,7 +249,7 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
                   Le candidat recevra un email avec les liens d'acces aux tests
                 </p>
               </div>
-            </label>
+            </div>
           </div>
 
           {/* Generated Links (after sending) */}
@@ -269,11 +269,11 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
                         {module.name}
                       </p>
                       <div className="flex items-center gap-2">
-                        <input
+                        <Input
                           type="text"
                           value={link.url}
                           readOnly
-                          className="flex-1 text-xs px-3 py-2 bg-gray-50 rounded-xl border-0 focus:ring-2 focus:ring-primary-500"
+                          className="flex-1 text-xs"
                         />
                         <Button
                           variant="secondary"

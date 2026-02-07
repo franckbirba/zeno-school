@@ -10,7 +10,7 @@ const sizes = {
 
 const shapes = {
   circle: 'rounded-full',
-  square: 'rounded-xl',
+  square: 'rounded',
 };
 
 export function Avatar({
@@ -39,7 +39,7 @@ export function Avatar({
   }
 
   return (
-    <div className={`${sizes[size]} ${shapes[shape]} bg-primary-500 flex items-center justify-center text-white font-medium ${className}`}>
+    <div className={`${sizes[size]} ${shapes[shape]} bg-[var(--accent-primary)] flex items-center justify-center text-[var(--text-on-accent)] font-medium ${className}`}>
       {displayInitials.toUpperCase()}
     </div>
   );
@@ -53,12 +53,12 @@ export function AvatarGroup({ children, max = 4, size = 'sm' }) {
   return (
     <div className="flex -space-x-2">
       {visible.map((child, i) => (
-        <div key={i} className="ring-2 ring-white rounded-full">
+        <div key={i} className="ring-2 ring-[var(--bg-base)] rounded-full">
           {React.cloneElement(child, { size })}
         </div>
       ))}
       {remaining > 0 && (
-        <div className={`${sizes[size]} rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-medium ring-2 ring-white`}>
+        <div className={`${sizes[size]} rounded-full bg-[var(--bg-elevated)] flex items-center justify-center text-[var(--text-secondary)] font-medium ring-2 ring-[var(--bg-base)]`}>
           +{remaining}
         </div>
       )}

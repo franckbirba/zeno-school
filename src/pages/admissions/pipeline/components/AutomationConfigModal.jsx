@@ -15,6 +15,8 @@ import {
   Label,
   Caption,
   Card,
+  Select,
+  Input,
 } from '../../../../components/ui';
 import {
   Zap,
@@ -97,131 +99,101 @@ function AutomationConfigModal({ onClose, onSave }) {
                 <Stack gap={3}>
                   {/* Recipients (pour email, WhatsApp, SMS) */}
                   {(actionType.fields?.includes('recipients')) && (
-                    <Stack gap={1}>
-                      <Small className="font-medium">Destinataires *</Small>
-                      <select
-                        value={config.recipients || ''}
-                        onChange={(e) => setConfig({...config, recipients: e.target.value})}
-                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
-                      >
-                        <option value="">Sélectionner...</option>
-                        <option value="candidate">Candidat</option>
-                        <option value="parents">Parents</option>
-                        <option value="team">Équipe admission</option>
-                        <option value="custom">Email personnalisé</option>
-                      </select>
-                    </Stack>
+                    <Select
+                      label="Destinataires *"
+                      value={config.recipients || ''}
+                      onChange={(e) => setConfig({...config, recipients: e.target.value})}
+                      placeholder="Selectionner..."
+                      options={[
+                        { value: 'candidate', label: 'Candidat' },
+                        { value: 'parents', label: 'Parents' },
+                        { value: 'team', label: 'Equipe admission' },
+                        { value: 'custom', label: 'Email personnalise' }
+                      ]}
+                    />
                   )}
 
                   {/* Template ID */}
                   {(actionType.fields?.includes('templateId')) && (
-                    <Stack gap={1}>
-                      <Small className="font-medium">Template *</Small>
-                      <input
-                        type="text"
-                        value={config.templateId || ''}
-                        onChange={(e) => setConfig({...config, templateId: e.target.value})}
-                        placeholder="ID du template"
-                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
-                      />
-                    </Stack>
+                    <Input
+                      label="Template *"
+                      type="text"
+                      value={config.templateId || ''}
+                      onChange={(e) => setConfig({...config, templateId: e.target.value})}
+                      placeholder="ID du template"
+                    />
                   )}
 
                   {/* Subject (pour email) */}
                   {(actionType.fields?.includes('subject')) && (
-                    <Stack gap={1}>
-                      <Small className="font-medium">Sujet</Small>
-                      <input
-                        type="text"
-                        value={config.subject || ''}
-                        onChange={(e) => setConfig({...config, subject: e.target.value})}
-                        placeholder="Sujet de l'email"
-                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
-                      />
-                      <Caption>
-                        Variables disponibles: {Object.values(CONTEXT_VARIABLES).slice(0, 4).map(v => v.key).join(', ')}
-                      </Caption>
-                    </Stack>
+                    <Input
+                      label="Sujet"
+                      type="text"
+                      value={config.subject || ''}
+                      onChange={(e) => setConfig({...config, subject: e.target.value})}
+                      placeholder="Sujet de l'email"
+                      hint={`Variables disponibles: ${Object.values(CONTEXT_VARIABLES).slice(0, 4).map(v => v.key).join(', ')}`}
+                    />
                   )}
 
                   {/* Platform (pour documents) */}
                   {(actionType.platforms) && (
-                    <Stack gap={1}>
-                      <Small className="font-medium">Plateforme *</Small>
-                      <select
-                        value={config.platform || ''}
-                        onChange={(e) => setConfig({...config, platform: e.target.value})}
-                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
-                      >
-                        <option value="">Sélectionner...</option>
-                        {actionType.platforms.map(platform => (
-                          <option key={platform} value={platform}>
-                            {platform.charAt(0).toUpperCase() + platform.slice(1)}
-                          </option>
-                        ))}
-                      </select>
-                    </Stack>
+                    <Select
+                      label="Plateforme *"
+                      value={config.platform || ''}
+                      onChange={(e) => setConfig({...config, platform: e.target.value})}
+                      placeholder="Selectionner..."
+                      options={actionType.platforms.map(platform => ({
+                        value: platform,
+                        label: platform.charAt(0).toUpperCase() + platform.slice(1)
+                      }))}
+                    />
                   )}
 
                   {/* Assignee (pour tâches) */}
                   {(actionType.fields?.includes('assignee')) && (
-                    <Stack gap={1}>
-                      <Small className="font-medium">Assigne a *</Small>
-                      <input
-                        type="text"
-                        value={config.assignee || ''}
-                        onChange={(e) => setConfig({...config, assignee: e.target.value})}
-                        placeholder="Email du membre de l'équipe"
-                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
-                      />
-                    </Stack>
+                    <Input
+                      label="Assigne a *"
+                      type="text"
+                      value={config.assignee || ''}
+                      onChange={(e) => setConfig({...config, assignee: e.target.value})}
+                      placeholder="Email du membre de l'equipe"
+                    />
                   )}
 
                   {/* Title (pour tâches) */}
                   {(actionType.fields?.includes('title')) && (
-                    <Stack gap={1}>
-                      <Small className="font-medium">Titre *</Small>
-                      <input
-                        type="text"
-                        value={config.title || ''}
-                        onChange={(e) => setConfig({...config, title: e.target.value})}
-                        placeholder="Titre de la tâche"
-                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
-                      />
-                    </Stack>
+                    <Input
+                      label="Titre *"
+                      type="text"
+                      value={config.title || ''}
+                      onChange={(e) => setConfig({...config, title: e.target.value})}
+                      placeholder="Titre de la tache"
+                    />
                   )}
 
                   {/* New Status (pour update_status) */}
                   {(actionType.fields?.includes('newStatus')) && (
-                    <Stack gap={1}>
-                      <Small className="font-medium">Nouveau statut *</Small>
-                      <input
-                        type="text"
-                        value={config.newStatus || ''}
-                        onChange={(e) => setConfig({...config, newStatus: e.target.value})}
-                        placeholder="Statut cible"
-                        className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
-                      />
-                    </Stack>
+                    <Input
+                      label="Nouveau statut *"
+                      type="text"
+                      value={config.newStatus || ''}
+                      onChange={(e) => setConfig({...config, newStatus: e.target.value})}
+                      placeholder="Statut cible"
+                    />
                   )}
                 </Stack>
               </Stack>
 
               {/* Délai */}
-              <Stack gap={2}>
-                <Label>Delai d'execution</Label>
-                <Inline gap={3} align="center">
-                  <input
-                    type="number"
-                    min="0"
-                    value={delay}
-                    onChange={(e) => setDelay(e.target.value)}
-                    className="w-32 px-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-amber-500"
-                  />
-                  <Text variant="body" muted>minutes après le déclenchement</Text>
-                </Inline>
-                <Caption>Laisser à 0 pour exécuter immédiatement</Caption>
-              </Stack>
+              <Input
+                label="Delai d'execution"
+                type="number"
+                value={delay}
+                onChange={(e) => setDelay(e.target.value)}
+                suffix="minutes apres le declenchement"
+                hint="Laisser a 0 pour executer immediatement"
+              />
             </>
           )}
         </Stack>

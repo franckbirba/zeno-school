@@ -17,6 +17,9 @@ import {
   Strong,
   Label,
   Card,
+  Input,
+  Select,
+  DateInput,
 } from '../../../../components/ui';
 import {
   Plus,
@@ -125,84 +128,59 @@ function CampaignModal({ onClose, onSave }) {
               <Strong>Informations generales</Strong>
             </Inline>
 
-            <Stack gap={1}>
-              <Label>Nom de la campagne *</Label>
-              <input
-                type="text"
-                required
-                value={formData.name}
-                onChange={(e) => setFormData({...formData, name: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="Ex: Rentrée Septembre 2025"
-              />
-            </Stack>
+            <Input
+              label="Nom de la campagne *"
+              type="text"
+              required
+              value={formData.name}
+              onChange={(e) => setFormData({...formData, name: e.target.value})}
+              placeholder="Ex: Rentree Septembre 2025"
+            />
 
             <Grid columns={2} gap={4}>
-              <Stack gap={1}>
-                <Label>Promotion cible *</Label>
-                <select
-                  required
-                  value={formData.promotionId}
-                  onChange={(e) => setFormData({...formData, promotionId: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                >
-                  <option value="">Sélectionner une promotion</option>
-                  {promotions.map(promo => (
-                    <option key={promo.id} value={promo.id}>
-                      {promo.name} - {promo.program} ({promo.year})
-                    </option>
-                  ))}
-                </select>
-              </Stack>
+              <Select
+                label="Promotion cible *"
+                value={formData.promotionId}
+                onChange={(e) => setFormData({...formData, promotionId: e.target.value})}
+                placeholder="Selectionner une promotion"
+                options={promotions.map(promo => ({
+                  value: promo.id,
+                  label: `${promo.name} - ${promo.program} (${promo.year})`
+                }))}
+              />
 
-              <Stack gap={1}>
-                <Label>Template de processus</Label>
-                <select
-                  value={formData.processTemplateId}
-                  onChange={(e) => setFormData({...formData, processTemplateId: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                >
-                  <option value="">Par défaut</option>
-                  {admissionProcesses.map(process => (
-                    <option key={process.id} value={process.id}>
-                      {process.name}
-                    </option>
-                  ))}
-                </select>
-              </Stack>
+              <Select
+                label="Template de processus"
+                value={formData.processTemplateId}
+                onChange={(e) => setFormData({...formData, processTemplateId: e.target.value})}
+                placeholder="Par defaut"
+                options={admissionProcesses.map(process => ({
+                  value: process.id,
+                  label: process.name
+                }))}
+              />
             </Grid>
 
             <Grid columns={2} gap={4}>
-              <Stack gap={1}>
-                <Label>Date de debut</Label>
-                <input
-                  type="date"
-                  value={formData.startDate}
-                  onChange={(e) => setFormData({...formData, startDate: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                />
-              </Stack>
-              <Stack gap={1}>
-                <Label>Date de fin</Label>
-                <input
-                  type="date"
-                  value={formData.endDate}
-                  onChange={(e) => setFormData({...formData, endDate: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                />
-              </Stack>
+              <DateInput
+                label="Date de debut"
+                value={formData.startDate}
+                onChange={(e) => setFormData({...formData, startDate: e.target.value})}
+              />
+              <DateInput
+                label="Date de fin"
+                value={formData.endDate}
+                onChange={(e) => setFormData({...formData, endDate: e.target.value})}
+              />
             </Grid>
 
-            <Stack gap={1}>
-              <Label>Budget (FCFA)</Label>
-              <input
-                type="number"
-                value={formData.budget}
-                onChange={(e) => setFormData({...formData, budget: parseInt(e.target.value) || 0})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                placeholder="0"
-              />
-            </Stack>
+            <Input
+              label="Budget (FCFA)"
+              type="number"
+              value={formData.budget}
+              onChange={(e) => setFormData({...formData, budget: parseInt(e.target.value) || 0})}
+              placeholder="0"
+            />
           </Stack>
 
           {/* Objectifs */}
@@ -228,40 +206,28 @@ function CampaignModal({ onClose, onSave }) {
                 <Card key={goal.id} className="p-3 bg-gray-50">
                   <Flex gap={3} align="start">
                     <Grid columns={3} gap={3} className="flex-1">
-                      <Stack gap={1}>
-                        <Small className="font-medium">Nom de l'objectif</Small>
-                        <input
-                          type="text"
-                          value={goal.name}
-                          onChange={(e) => updateGoal(goal.id, 'name', e.target.value)}
-                          className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                          placeholder="Ex: Total candidats"
-                        />
-                      </Stack>
-                      <Stack gap={1}>
-                        <Small className="font-medium">Type</Small>
-                        <select
-                          value={goal.type}
-                          onChange={(e) => updateGoal(goal.id, 'type', e.target.value)}
-                          className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                        >
-                          <option value="number">Nombre</option>
-                          <option value="percentage">Pourcentage</option>
-                        </select>
-                      </Stack>
-                      <Stack gap={1}>
-                        <Small className="font-medium">
-                          Cible {goal.type === 'percentage' && '(%)'}
-                        </Small>
-                        <input
-                          type="number"
-                          value={goal.target}
-                          onChange={(e) => updateGoal(goal.id, 'target', parseInt(e.target.value) || 0)}
-                          min="0"
-                          max={goal.type === 'percentage' ? 100 : undefined}
-                          className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                        />
-                      </Stack>
+                      <Input
+                        label="Nom de l'objectif"
+                        type="text"
+                        value={goal.name}
+                        onChange={(e) => updateGoal(goal.id, 'name', e.target.value)}
+                        placeholder="Ex: Total candidats"
+                      />
+                      <Select
+                        label="Type"
+                        value={goal.type}
+                        onChange={(e) => updateGoal(goal.id, 'type', e.target.value)}
+                        options={[
+                          { value: 'number', label: 'Nombre' },
+                          { value: 'percentage', label: 'Pourcentage' }
+                        ]}
+                      />
+                      <Input
+                        label={`Cible ${goal.type === 'percentage' ? '(%)' : ''}`}
+                        type="number"
+                        value={goal.target}
+                        onChange={(e) => updateGoal(goal.id, 'target', parseInt(e.target.value) || 0)}
+                      />
                     </Grid>
                     <IconButton
                       icon={X}

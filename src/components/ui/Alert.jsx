@@ -1,44 +1,50 @@
 import React from 'react';
-import { CheckCircle, AlertTriangle, XCircle, Info, X } from 'lucide-react';
 
+/**
+ * Alert - Terminal-style alert notification (matches Pencil alert_notification)
+ * Uses [!] text icon for authentic terminal aesthetic
+ */
 export function Alert({
   children,
   variant = 'info',
   title,
   dismissible = false,
   onDismiss,
-  icon: CustomIcon,
   className = ''
 }) {
   const variants = {
-    success: { text: 'text-emerald-600', icon: CheckCircle },
-    warning: { text: 'text-amber-600', icon: AlertTriangle },
-    error: { text: 'text-red-600', icon: XCircle },
-    info: { text: 'text-gray-600', icon: Info }
+    success: { icon: '[✓]', color: 'text-[var(--accent-primary)]', border: 'border-[var(--accent-primary)]' },
+    warning: { icon: '[!]', color: 'text-[var(--accent-warning)]', border: 'border-[var(--accent-warning)]' },
+    error: { icon: '[x]', color: 'text-[var(--accent-error)]', border: 'border-[var(--accent-error)]' },
+    info: { icon: '[i]', color: 'text-[var(--accent-info)]', border: 'border-[var(--accent-info)]' }
   };
 
-  const { text, icon: DefaultIcon } = variants[variant];
-  const Icon = CustomIcon || DefaultIcon;
+  const { icon, color, border } = variants[variant];
 
   return (
-    <div className={`flex gap-2 py-2 ${className}`}>
-      <Icon size={16} strokeWidth={1.5} className={`${text} flex-shrink-0 mt-0.5`} />
+    <div className={`flex items-center gap-3 p-4 bg-[var(--bg-surface)] border ${border} ${className}`}>
+      {/* Terminal-style icon */}
+      <span className={`text-sm font-mono font-semibold ${color}`}>{icon}</span>
       <div className="flex-1 min-w-0">
-        {title && <p className={`text-sm font-medium ${text}`}>{title}</p>}
-        <div className="text-sm text-gray-600">{children}</div>
+        {title && <p className={`text-[13px] font-mono font-medium ${color}`}>{title}</p>}
+        <div className="text-xs font-mono text-[var(--text-secondary)]">{children}</div>
       </div>
       {dismissible && onDismiss && (
         <button
           onClick={onDismiss}
-          className="text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+          className="text-base font-mono text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors flex-shrink-0"
         >
-          <X size={14} strokeWidth={1.5} />
+          ×
         </button>
       )}
     </div>
   );
 }
 
+/**
+ * Toast - Terminal-style toast notification (matches Pencil toast_notification)
+ * Uses indicator bar and timer for authentic terminal aesthetic
+ */
 export function Toast({
   message,
   variant = 'info',
@@ -47,11 +53,20 @@ export function Toast({
   duration = 3000,
   position = 'bottom-right'
 }) {
+  const [secondsLeft, setSecondsLeft] = React.useState(Math.ceil(duration / 1000));
+
   React.useEffect(() => {
     if (isVisible && duration > 0) {
       const timer = setTimeout(onClose, duration);
-      return () => clearTimeout(timer);
+      const interval = setInterval(() => {
+        setSecondsLeft(prev => Math.max(0, prev - 1));
+      }, 1000);
+      return () => {
+        clearTimeout(timer);
+        clearInterval(interval);
+      };
     }
+    setSecondsLeft(Math.ceil(duration / 1000));
   }, [isVisible, duration, onClose]);
 
   if (!isVisible) return null;
@@ -65,30 +80,30 @@ export function Toast({
     'bottom-center': 'bottom-4 left-1/2 -translate-x-1/2'
   };
 
-  const variantStyles = {
-    success: 'text-emerald-600',
-    warning: 'text-amber-600',
-    error: 'text-red-600',
-    info: 'text-gray-900'
+  const variantColors = {
+    success: 'bg-[var(--accent-primary)]',
+    warning: 'bg-[var(--accent-warning)]',
+    error: 'bg-[var(--accent-error)]',
+    info: 'bg-[var(--accent-info)]'
   };
 
-  const icons = {
-    success: CheckCircle,
-    warning: AlertTriangle,
-    error: XCircle,
-    info: Info
+  const variantIcons = {
+    success: '✓',
+    warning: '!',
+    error: '×',
+    info: 'i'
   };
-
-  const Icon = icons[variant];
 
   return (
     <div className={`fixed ${positions[position]} z-50`}>
-      <div className="bg-white border border-gray-100 shadow-lg rounded-lg px-4 py-3 flex items-center gap-3">
-        <Icon size={16} strokeWidth={1.5} className={variantStyles[variant]} />
-        <span className="text-sm text-gray-900">{message}</span>
-        <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
-          <X size={14} strokeWidth={1.5} />
-        </button>
+      <div className="flex items-center gap-3 p-3 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded">
+        {/* Indicator bar - matches Pencil toast_indicator */}
+        <div className={`w-1 h-full rounded ${variantColors[variant]} self-stretch`} />
+        <span className="text-[13px] font-mono text-[var(--text-primary)]">
+          {variantIcons[variant]} {message}
+        </span>
+        {/* Timer - matches Pencil toast_timer */}
+        <span className="text-[11px] font-mono text-[var(--text-muted)]">{secondsLeft}s</span>
       </div>
     </div>
   );

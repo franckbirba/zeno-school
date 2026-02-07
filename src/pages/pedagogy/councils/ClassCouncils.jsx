@@ -47,7 +47,10 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardContent
+  CardContent,
+  Input,
+  Select,
+  Textarea,
 } from '../../../components/ui';
 
 const COUNCIL_STATUS = {
@@ -154,34 +157,33 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
               <Grid columns={2} gap={4}>
                 <Stack gap={2}>
                   <label className="block text-sm font-medium text-gray-700">Annee academique *</label>
-                  <input
+                  <Input
                     type="text"
                     value={formData.academicYear}
                     onChange={(e) => setFormData({ ...formData, academicYear: e.target.value })}
-                    className="input w-full"
                     required
                   />
                 </Stack>
                 <Stack gap={2}>
                   <label className="block text-sm font-medium text-gray-700">Semestre *</label>
-                  <select
+                  <Select
                     value={formData.semester}
                     onChange={(e) => setFormData({ ...formData, semester: e.target.value })}
-                    className="input w-full"
+                    fullWidth
                     required
                   >
                     <option value="S1">Semestre 1</option>
                     <option value="S2">Semestre 2</option>
-                  </select>
+                  </Select>
                 </Stack>
               </Grid>
 
               <Stack gap={2}>
                 <label className="block text-sm font-medium text-gray-700">Promotion *</label>
-                <select
+                <Select
                   value={formData.promotionId}
                   onChange={(e) => setFormData({ ...formData, promotionId: e.target.value })}
-                  className="input w-full"
+                  fullWidth
                   required
                 >
                   <option value="">Selectionner une promotion</option>
@@ -190,7 +192,7 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
                       {promo.name} - {promo.program} ({promo.studentCount || '?'} etudiants)
                     </option>
                   ))}
-                </select>
+                </Select>
               </Stack>
             </Stack>
 
@@ -204,30 +206,27 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
               <Grid columns={3} gap={4}>
                 <Stack gap={2}>
                   <label className="block text-sm font-medium text-gray-700">Date *</label>
-                  <input
+                  <Input
                     type="date"
                     value={formData.scheduledDate}
                     onChange={(e) => setFormData({ ...formData, scheduledDate: e.target.value })}
-                    className="input w-full"
                     required
                   />
                 </Stack>
                 <Stack gap={2}>
                   <label className="block text-sm font-medium text-gray-700">Heure debut</label>
-                  <input
+                  <Input
                     type="time"
                     value={formData.startTime}
                     onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                    className="input w-full"
                   />
                 </Stack>
                 <Stack gap={2}>
                   <label className="block text-sm font-medium text-gray-700">Heure fin</label>
-                  <input
+                  <Input
                     type="time"
                     value={formData.endTime}
                     onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                    className="input w-full"
                   />
                 </Stack>
               </Grid>
@@ -276,11 +275,10 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
                   <label className="block text-sm font-medium text-gray-700">
                     Ou saisir manuellement
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    className="input w-full"
                     placeholder="Ex: Salle externe, Visioconference..."
                   />
                 </Stack>
@@ -542,11 +540,10 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
 
                       <Stack gap={2}>
                         <label className="block text-sm font-medium text-gray-700">Details</label>
-                        <textarea
+                        <Textarea
                           value={decisionForm.decisionDetails}
                           onChange={(e) => setDecisionForm({ ...decisionForm, decisionDetails: e.target.value })}
-                          className="input w-full"
-                          rows="3"
+                          rows={3}
                           placeholder="Commentaires sur la decision..."
                         />
                       </Stack>
@@ -555,11 +552,11 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                         <Stack gap={2}>
                           <label className="block text-sm font-medium text-gray-700">Conditions</label>
                           <Flex gap={2}>
-                            <input
+                            <Input
                               type="text"
                               value={newCondition}
                               onChange={(e) => setNewCondition(e.target.value)}
-                              className="input flex-1"
+                              className="flex-1"
                               placeholder="Ajouter une condition..."
                               onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCondition())}
                             />
@@ -617,22 +614,20 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
             <Stack gap={6}>
               <Stack gap={2}>
                 <label className="block text-sm font-medium text-gray-700">Resume general</label>
-                <textarea
+                <Textarea
                   value={minutesForm.summary}
                   onChange={(e) => setMinutesForm({ ...minutesForm, summary: e.target.value })}
-                  className="input w-full"
-                  rows="4"
+                  rows={4}
                   placeholder="Resume des deliberations..."
                 />
               </Stack>
 
               <Stack gap={2}>
                 <label className="block text-sm font-medium text-gray-700">Observations generales</label>
-                <textarea
+                <Textarea
                   value={minutesForm.generalObservations}
                   onChange={(e) => setMinutesForm({ ...minutesForm, generalObservations: e.target.value })}
-                  className="input w-full"
-                  rows="3"
+                  rows={3}
                   placeholder="Observations sur la promotion..."
                 />
               </Stack>
@@ -640,11 +635,11 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
               <Stack gap={2}>
                 <label className="block text-sm font-medium text-gray-700">Recommandations</label>
                 <Flex gap={2} className="mb-2">
-                  <input
+                  <Input
                     type="text"
                     value={newRecommendation}
                     onChange={(e) => setNewRecommendation(e.target.value)}
-                    className="input flex-1"
+                    className="flex-1"
                     placeholder="Ajouter une recommandation..."
                     onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addRecommendation())}
                   />
@@ -880,13 +875,13 @@ export default function ClassCouncils() {
         onSearchChange={(e) => setSearchQuery(e.target.value)}
         searchPlaceholder="Rechercher par code ou promotion..."
       >
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg">
+        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="all">Tous les statuts</option>
           <option value="scheduled">Planifies</option>
           <option value="in_progress">En cours</option>
           <option value="completed">Termines</option>
           <option value="cancelled">Annules</option>
-        </select>
+        </Select>
       </FilterBar>
 
       {/* Councils List */}

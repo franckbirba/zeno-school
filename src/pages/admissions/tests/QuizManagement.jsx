@@ -646,11 +646,9 @@ function QuizFormContent({ form, setForm, questions }) {
                 className="py-3 px-4 border-b border-gray-100 last:border-0 cursor-pointer hover:bg-gray-50 transition-colors"
                 onClick={() => toggleQuestion(q._id)}
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={selectedQuestions.includes(q._id)}
                   onChange={() => toggleQuestion(q._id)}
-                  className="mt-0.5 rounded text-primary-500 focus:ring-primary-500"
                 />
                 <Stack gap={1} className="flex-1">
                   <span className="text-sm text-gray-900">{q.text}</span>
@@ -815,12 +813,9 @@ function QuestionFormContent({ form, setForm, updateChoice, addChoice, removeCho
         <Stack gap={2}>
           {form.choices.map((choice, index) => (
             <Inline key={index} gap={3}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={choice.isCorrect}
-                onChange={(e) => updateChoice(index, 'isCorrect', e.target.checked)}
-                className="rounded text-primary-500 focus:ring-primary-500"
-                title="Reponse correcte"
+                onChange={(checked) => updateChoice(index, 'isCorrect', checked)}
               />
               <Input
                 value={choice.text}

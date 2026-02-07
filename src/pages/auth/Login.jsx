@@ -16,7 +16,10 @@ import {
   Inline,
   Grid,
   Center,
-  Alert
+  Alert,
+  Input,
+  Checkbox,
+  Button
 } from '../../components/ui';
 
 const GoogleLogo = () => (
@@ -123,63 +126,49 @@ export default function Login() {
                 </Alert>
               )}
 
-              <Stack gap={1}>
-                <Label className="block">Email</Label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none"
-                  placeholder="votre@email.com"
-                  required
-                />
-              </Stack>
+              <Input
+                label="Email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="votre@email.com"
+                required
+              />
 
-              <Stack gap={1}>
-                <Label className="block">Mot de passe</Label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3 py-2 text-sm text-gray-900 bg-gray-50 rounded-lg focus:bg-gray-100 focus:outline-none pr-10"
-                    placeholder="********"
-                    required
-                  />
+              <Input
+                label="Mot de passe"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="********"
+                required
+                suffix={
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    className="text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
                   >
                     {showPassword ? <EyeOff {...iconProps} /> : <Eye {...iconProps} />}
                   </button>
-                </div>
-              </Stack>
+                }
+              />
 
-              <Flex justify="between">
-                <Inline gap={2} className="text-sm text-gray-600">
-                  <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500" />
-                  <span>Se souvenir</span>
-                </Inline>
-                <button type="button" className="text-sm text-primary-500 hover:text-primary-600">
+              <Flex justify="between" align="center">
+                <Checkbox label="Se souvenir" />
+                <Button variant="ghost" size="sm" type="button">
                   Mot de passe oublie ?
-                </button>
+                </Button>
               </Flex>
 
-              <button
+              <Button
                 type="submit"
+                variant="primary-solid"
                 disabled={isLoading}
-                className="w-full px-3 py-2 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-800 disabled:opacity-50"
+                loading={isLoading}
+                className="w-full"
               >
-                {isLoading ? (
-                  <Inline gap={2} justify="center">
-                    <LoadingSpinner size="sm" className="text-white" />
-                    <span>Connexion...</span>
-                  </Inline>
-                ) : (
-                  'Se connecter'
-                )}
-              </button>
+                {isLoading ? 'Connexion...' : 'Se connecter'}
+              </Button>
 
               {/* Divider */}
               <div className="relative py-4">
@@ -192,29 +181,31 @@ export default function Login() {
               </div>
 
               {/* OAuth Buttons */}
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 onClick={loginWithGoogle}
                 disabled={isLoading}
-                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                className="w-full"
               >
                 <Inline gap={3} justify="center">
                   <GoogleLogo />
                   <span>Continuer avec Google</span>
                 </Inline>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 onClick={loginWithMicrosoft}
                 disabled={isLoading}
-                className="w-full px-3 py-2 text-sm border border-gray-100 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
+                className="w-full"
               >
                 <Inline gap={3} justify="center">
                   <MicrosoftLogo />
                   <span>Continuer avec Microsoft 365</span>
                 </Inline>
-              </button>
+              </Button>
             </Stack>
           </form>
 
