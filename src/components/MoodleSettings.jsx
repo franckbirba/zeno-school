@@ -2,6 +2,22 @@ import React, { useState } from 'react';
 import { useMoodleStore } from '../store/moodleStore';
 import { moodleService } from '../services/moodleService';
 import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  Alert,
+  Badge,
+  Button,
+  FormField,
+  Input,
+  Textarea,
+  Checkbox,
+  Tabs,
+  Tab,
+} from './ui';
+import {
   Settings,
   Key,
   TestTube,
@@ -9,12 +25,9 @@ import {
   Mail,
   Check,
   X,
-  AlertCircle,
-  CheckCircle,
-  Save,
   RefreshCw,
-  Plus,
-  Trash2,
+  Globe,
+  FileText,
 } from 'lucide-react';
 
 export default function MoodleSettings() {
@@ -55,7 +68,7 @@ export default function MoodleSettings() {
   // Sauvegarder et afficher message
   const handleSave = (callback) => {
     callback();
-    setSavedMessage('Configuration sauvegardée !');
+    setSavedMessage('Configuration sauvegardee !');
     setTimeout(() => setSavedMessage(''), 3000);
   };
 
@@ -72,92 +85,82 @@ export default function MoodleSettings() {
   return (
     <div className="space-y-6">
       {/* Header avec statut */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <Card>
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <Settings className="text-primary-600" size={28} />
+              <Settings size={28} strokeWidth={1.75} className="text-primary-600" />
               Configuration Moodle
             </h2>
-            <p className="text-gray-600 mt-1">
-              Paramètres d'intégration avec Moodle LMS pour les tests d'admission
+            <p className="text-gray-500 mt-1">
+              Parametres d'integration avec Moodle LMS pour les tests d'admission
             </p>
           </div>
-          <div className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
-            configStatus.configured
-              ? 'bg-green-50 text-green-700'
-              : 'bg-amber-50 text-amber-700'
-          }`}>
-            {configStatus.configured ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
-            <span className="font-medium">
-              {configStatus.configured ? 'Configuré' : 'Configuration incomplète'}
-            </span>
-          </div>
+          <Badge variant={configStatus.configured ? 'success' : 'warning'} size="lg">
+            {configStatus.configured ? 'Configure' : 'Configuration incomplete'}
+          </Badge>
         </div>
 
-        {/* Status détaillé */}
+        {/* Status detaille */}
         <div className="mt-6 grid grid-cols-3 gap-4">
           <div className={`p-4 rounded-xl ${
-            configStatus.hasToken ? 'bg-green-50' : 'bg-gray-50'
+            configStatus.hasToken ? 'bg-emerald-500/10' : 'bg-gray-100'
           }`}>
             <div className="flex items-center gap-2">
               {configStatus.hasToken ? (
-                <Check size={18} className="text-green-600" />
+                <Check size={18} strokeWidth={1.75} className="text-emerald-600" />
               ) : (
-                <X size={18} className="text-gray-400" />
+                <X size={18} strokeWidth={1.75} className="text-gray-400" />
               )}
               <span className={`text-sm font-medium ${
-                configStatus.hasToken ? 'text-green-700' : 'text-gray-500'
+                configStatus.hasToken ? 'text-emerald-600' : 'text-gray-500'
               }`}>
                 Token API
               </span>
             </div>
           </div>
           <div className={`p-4 rounded-xl ${
-            configStatus.hasEnglishTest ? 'bg-green-50' : 'bg-gray-50'
+            configStatus.hasEnglishTest ? 'bg-emerald-500/10' : 'bg-gray-100'
           }`}>
             <div className="flex items-center gap-2">
               {configStatus.hasEnglishTest ? (
-                <Check size={18} className="text-green-600" />
+                <Check size={18} strokeWidth={1.75} className="text-emerald-600" />
               ) : (
-                <X size={18} className="text-gray-400" />
+                <X size={18} strokeWidth={1.75} className="text-gray-400" />
               )}
               <span className={`text-sm font-medium ${
-                configStatus.hasEnglishTest ? 'text-green-700' : 'text-gray-500'
+                configStatus.hasEnglishTest ? 'text-emerald-600' : 'text-gray-500'
               }`}>
                 Test Anglais
               </span>
             </div>
           </div>
           <div className={`p-4 rounded-xl ${
-            configStatus.hasTechnicalTest ? 'bg-green-50' : 'bg-gray-50'
+            configStatus.hasTechnicalTest ? 'bg-emerald-500/10' : 'bg-gray-100'
           }`}>
             <div className="flex items-center gap-2">
               {configStatus.hasTechnicalTest ? (
-                <Check size={18} className="text-green-600" />
+                <Check size={18} strokeWidth={1.75} className="text-emerald-600" />
               ) : (
-                <X size={18} className="text-gray-400" />
+                <X size={18} strokeWidth={1.75} className="text-gray-400" />
               )}
               <span className={`text-sm font-medium ${
-                configStatus.hasTechnicalTest ? 'text-green-700' : 'text-gray-500'
+                configStatus.hasTechnicalTest ? 'text-emerald-600' : 'text-gray-500'
               }`}>
                 Test Technique
               </span>
             </div>
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Saved Message */}
       {savedMessage && (
-        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl flex items-center gap-2">
-          <CheckCircle size={18} />
-          <span className="font-medium">{savedMessage}</span>
-        </div>
+        <Alert variant="success" title={savedMessage} />
       )}
 
       {/* Navigation Sections */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-2">
+      <Card className="p-2">
         <div className="flex gap-1">
           {sections.map(section => (
             <button
@@ -166,118 +169,80 @@ export default function MoodleSettings() {
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 activeSection === section.id
                   ? 'bg-primary-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
+                  : 'text-gray-500 hover:bg-gray-100'
               }`}
             >
-              <section.icon size={18} />
+              <section.icon size={18} strokeWidth={1.75} />
               {section.label}
             </button>
           ))}
         </div>
-      </div>
+      </Card>
 
       {/* Section Content */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <Card>
         {/* API Configuration */}
         {activeSection === 'api' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Connexion API Moodle</h3>
-              <p className="text-sm text-gray-600 mb-6">
-                Configurez les paramètres de connexion à votre instance Moodle.
+              <h3 className="text-lg font-semibold text-gray-900 mb-1">Connexion API Moodle</h3>
+              <p className="text-sm text-gray-500">
+                Configurez les parametres de connexion a votre instance Moodle.
               </p>
             </div>
 
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  URL de base Moodle
-                </label>
-                <input
+              <FormField label="URL de base Moodle">
+                <Input
                   type="url"
                   value={config.baseUrl}
                   onChange={(e) => handleSave(() => updateApiConfig({ baseUrl: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="http://localhost:8080"
                 />
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  URL de l'API Moodle
-                </label>
-                <input
+              <FormField label="URL de l'API Moodle">
+                <Input
                   type="url"
                   value={config.apiUrl}
                   onChange={(e) => handleSave(() => updateApiConfig({ apiUrl: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="http://localhost:8080/webservice/rest/server.php"
                 />
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Token API
-                </label>
-                <input
+              <FormField label="Token API">
+                <Input
                   type="password"
                   value={config.token}
                   onChange={(e) => handleSave(() => updateApiConfig({ token: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="Entrez le token API Moodle"
                 />
                 <p className="text-xs text-gray-500 mt-2">
-                  Générez un token depuis Admin &gt; Plugins &gt; Web services &gt; Gérer les jetons
+                  Generez un token depuis Admin &gt; Plugins &gt; Web services &gt; Gerer les jetons
                 </p>
-              </div>
+              </FormField>
 
               <div className="flex gap-3">
-                <button
+                <Button
                   onClick={testConnection}
                   disabled={!config.token || isTesting}
-                  className="px-6 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
+                  icon={isTesting ? RefreshCw : TestTube}
+                  loading={isTesting}
                 >
-                  {isTesting ? (
-                    <>
-                      <RefreshCw size={18} className="animate-spin" />
-                      Test en cours...
-                    </>
-                  ) : (
-                    <>
-                      <TestTube size={18} />
-                      Tester la connexion
-                    </>
-                  )}
-                </button>
+                  {isTesting ? 'Test en cours...' : 'Tester la connexion'}
+                </Button>
               </div>
 
               {testResult && (
-                <div className={`p-4 rounded-lg ${
-                  testResult.success ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
-                }`}>
-                  <div className="flex items-start gap-3">
-                    {testResult.success ? (
-                      <CheckCircle size={20} className="text-green-600 mt-0.5" />
-                    ) : (
-                      <AlertCircle size={20} className="text-red-600 mt-0.5" />
-                    )}
-                    <div className="flex-1">
-                      <p className={`font-medium ${testResult.success ? 'text-green-700' : 'text-red-700'}`}>
-                        {testResult.success ? 'Connexion réussie !' : 'Échec de connexion'}
-                      </p>
-                      {testResult.success && testResult.data && (
-                        <p className="text-sm text-green-600 mt-1">
-                          Connecté à : {testResult.data.sitename || 'Moodle'}
-                        </p>
-                      )}
-                      {testResult.error && (
-                        <p className="text-sm text-red-600 mt-1">
-                          {testResult.error}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                <Alert
+                  variant={testResult.success ? 'success' : 'error'}
+                  title={testResult.success ? 'Connexion reussie !' : 'Echec de connexion'}
+                >
+                  {testResult.success && testResult.data && (
+                    <span>Connecte a : {testResult.data.sitename || 'Moodle'}</span>
+                  )}
+                  {testResult.error && <span>{testResult.error}</span>}
+                </Alert>
               )}
             </div>
           </div>
@@ -287,129 +252,99 @@ export default function MoodleSettings() {
         {activeSection === 'tests' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Configuration des Tests</h3>
-              <p className="text-sm text-gray-600 mb-6">
-                Paramétrez les tests d'anglais et technique pour les candidats.
+              <h3 className="text-lg font-semibold text-gray-900 mb-1">Configuration des Tests</h3>
+              <p className="text-sm text-gray-500">
+                Parametrez les tests d'anglais et technique pour les candidats.
               </p>
             </div>
 
             {/* Test Anglais */}
-            <div className="p-6 border border-gray-200 rounded-xl space-y-4">
+            <div className="bg-gray-50 rounded-2xl p-6 space-y-4">
               <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                🇬🇧 Test d'Anglais
+                <Globe size={18} strokeWidth={1.75} className="text-primary-600" />
+                Test d'Anglais
               </h4>
 
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    ID du Quiz Moodle
-                  </label>
-                  <input
+                <FormField label="ID du Quiz Moodle">
+                  <Input
                     type="text"
                     value={testConfig.english.testId}
                     onChange={(e) => handleSave(() => updateTestConfig('english', { testId: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                     placeholder="Ex: 42"
                   />
-                </div>
+                </FormField>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Score de réussite (%)
-                  </label>
-                  <input
+                <FormField label="Score de reussite (%)">
+                  <Input
                     type="number"
                     min="0"
                     max="100"
                     value={testConfig.english.passingScore}
                     onChange={(e) => handleSave(() => updateTestConfig('english', { passingScore: parseInt(e.target.value) }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   />
-                </div>
+                </FormField>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Durée (minutes)
-                  </label>
-                  <input
+                <FormField label="Duree (minutes)">
+                  <Input
                     type="number"
                     value={testConfig.english.duration}
                     onChange={(e) => handleSave(() => updateTestConfig('english', { duration: parseInt(e.target.value) }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   />
-                </div>
+                </FormField>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Nombre de questions
-                  </label>
-                  <input
+                <FormField label="Nombre de questions">
+                  <Input
                     type="number"
                     value={testConfig.english.questions}
                     onChange={(e) => handleSave(() => updateTestConfig('english', { questions: parseInt(e.target.value) }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   />
-                </div>
+                </FormField>
               </div>
             </div>
 
             {/* Test Technique */}
-            <div className="p-6 border border-gray-200 rounded-xl space-y-4">
+            <div className="bg-gray-50 rounded-2xl p-6 space-y-4">
               <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                💻 Test Technique
+                <FileText size={18} strokeWidth={1.75} className="text-primary-600" />
+                Test Technique
               </h4>
 
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    ID du Quiz Moodle
-                  </label>
-                  <input
+                <FormField label="ID du Quiz Moodle">
+                  <Input
                     type="text"
                     value={testConfig.technical.testId}
                     onChange={(e) => handleSave(() => updateTestConfig('technical', { testId: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                     placeholder="Ex: 43"
                   />
-                </div>
+                </FormField>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Score de réussite (%)
-                  </label>
-                  <input
+                <FormField label="Score de reussite (%)">
+                  <Input
                     type="number"
                     min="0"
                     max="100"
                     value={testConfig.technical.passingScore}
                     onChange={(e) => handleSave(() => updateTestConfig('technical', { passingScore: parseInt(e.target.value) }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   />
-                </div>
+                </FormField>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Durée (minutes)
-                  </label>
-                  <input
+                <FormField label="Duree (minutes)">
+                  <Input
                     type="number"
                     value={testConfig.technical.duration}
                     onChange={(e) => handleSave(() => updateTestConfig('technical', { duration: parseInt(e.target.value) }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   />
-                </div>
+                </FormField>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Nombre de questions
-                  </label>
-                  <input
+                <FormField label="Nombre de questions">
+                  <Input
                     type="number"
                     value={testConfig.technical.questions}
                     onChange={(e) => handleSave(() => updateTestConfig('technical', { questions: parseInt(e.target.value) }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   />
-                </div>
+                </FormField>
               </div>
             </div>
           </div>
@@ -419,49 +354,40 @@ export default function MoodleSettings() {
         {activeSection === 'reminders' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Relances Automatiques</h3>
-              <p className="text-sm text-gray-600 mb-6">
-                Configurez les délais de relance pour les candidats qui n'ont pas complété leurs tests.
+              <h3 className="text-lg font-semibold text-gray-900 mb-1">Relances Automatiques</h3>
+              <p className="text-sm text-gray-500">
+                Configurez les delais de relance pour les candidats qui n'ont pas complete leurs tests.
               </p>
             </div>
 
             <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
-              <input
-                type="checkbox"
+              <Checkbox
                 id="autoSend"
                 checked={reminderConfig.autoSend}
                 onChange={(e) => handleSave(() => updateReminderConfig({ autoSend: e.target.checked }))}
-                className="w-5 h-5 text-primary-600 rounded focus:ring-primary-500"
+                label="Activer les relances automatiques"
               />
-              <label htmlFor="autoSend" className="text-sm font-medium text-gray-700">
-                Activer les relances automatiques
-              </label>
             </div>
 
             <div className="space-y-3">
               {reminderConfig.delays.map((delay, index) => (
-                <div key={index} className="p-4 border border-gray-200 rounded-xl">
+                <div key={index} className="bg-gray-50 rounded-2xl p-6">
                   <div className="grid grid-cols-3 gap-4">
                     <div className="col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Libellé
-                      </label>
-                      <input
-                        type="text"
-                        value={delay.label}
-                        onChange={(e) => {
-                          const newDelays = [...reminderConfig.delays];
-                          newDelays[index].label = e.target.value;
-                          handleSave(() => updateReminderConfig({ delays: newDelays }));
-                        }}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
-                      />
+                      <FormField label="Libelle">
+                        <Input
+                          type="text"
+                          value={delay.label}
+                          onChange={(e) => {
+                            const newDelays = [...reminderConfig.delays];
+                            newDelays[index].label = e.target.value;
+                            handleSave(() => updateReminderConfig({ delays: newDelays }));
+                          }}
+                        />
+                      </FormField>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Délai (heures)
-                      </label>
-                      <input
+                    <FormField label="Delai (heures)">
+                      <Input
                         type="number"
                         value={delay.hours}
                         onChange={(e) => {
@@ -469,9 +395,8 @@ export default function MoodleSettings() {
                           newDelays[index].hours = parseInt(e.target.value);
                           handleSave(() => updateReminderConfig({ delays: newDelays }));
                         }}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                       />
-                    </div>
+                    </FormField>
                   </div>
                 </div>
               ))}
@@ -483,63 +408,56 @@ export default function MoodleSettings() {
         {activeSection === 'emails' && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Templates d'Emails</h3>
-              <p className="text-sm text-gray-600 mb-6">
-                Personnalisez les emails envoyés aux candidats. Variables disponibles: {'{{firstName}}'}, {'{{lastName}}'}, etc.
+              <h3 className="text-lg font-semibold text-gray-900 mb-1">Templates d'Emails</h3>
+              <p className="text-sm text-gray-500">
+                Personnalisez les emails envoyes aux candidats. Variables disponibles: {'{{firstName}}'}, {'{{lastName}}'}, etc.
               </p>
             </div>
 
             {Object.entries(emailTemplates).map(([key, template]) => (
-              <div key={key} className="p-6 border border-gray-200 rounded-xl space-y-4">
+              <div key={key} className="bg-gray-50 rounded-2xl p-6 space-y-4">
                 <h4 className="font-semibold text-gray-900 capitalize">
                   {key.replace(/([A-Z])/g, ' $1').trim()}
                 </h4>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Objet
-                  </label>
-                  <input
+                <FormField label="Objet">
+                  <Input
                     type="text"
                     value={template.subject}
                     onChange={(e) => handleSave(() => updateEmailTemplate(key, { subject: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   />
-                </div>
+                </FormField>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Corps du message
-                  </label>
-                  <textarea
+                <FormField label="Corps du message">
+                  <Textarea
                     value={template.body}
                     onChange={(e) => handleSave(() => updateEmailTemplate(key, { body: e.target.value }))}
                     rows={8}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 font-mono text-sm"
+                    className="font-mono text-sm"
                   />
-                </div>
+                </FormField>
               </div>
             ))}
           </div>
         )}
 
         {/* Reset Button */}
-        <div className="pt-6 border-t border-gray-200 flex justify-between items-center">
-          <button
+        <div className="pt-6 mt-6 border-t border-gray-100 flex justify-between items-center">
+          <Button
+            variant="danger-ghost"
+            icon={RefreshCw}
             onClick={() => {
-              if (confirm('Êtes-vous sûr de vouloir réinitialiser toute la configuration ?')) {
+              if (confirm('Etes-vous sur de vouloir reinitialiser toute la configuration ?')) {
                 resetConfig();
-                setSavedMessage('Configuration réinitialisée');
+                setSavedMessage('Configuration reinitialisee');
                 setTimeout(() => setSavedMessage(''), 3000);
               }
             }}
-            className="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center gap-2"
           >
-            <RefreshCw size={18} />
-            Réinitialiser la configuration
-          </button>
+            Reinitialiser la configuration
+          </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

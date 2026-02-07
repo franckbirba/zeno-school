@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar } from 'lucide-react';
+import { Card, EmptyState, Badge, Tooltip } from '../ui';
 
 export default function GanttChart({ tasks, startDate, endDate }) {
   // Calculate timeline
@@ -43,25 +44,25 @@ export default function GanttChart({ tasks, startDate, endDate }) {
     };
   };
 
-  const getStatusColor = (status) => {
+  const getStatusConfig = (status) => {
     switch (status) {
-      case 'terminé':
-        return 'bg-emerald-500';
+      case 'termine':
+        return { color: 'bg-emerald-500', variant: 'success' };
       case 'en cours':
-        return 'bg-blue-500';
+        return { color: 'bg-primary-500', variant: 'info' };
       case 'en retard':
-        return 'bg-red-500';
-      case 'bloqué':
-        return 'bg-orange-500';
+        return { color: 'bg-red-500', variant: 'error' };
+      case 'bloque':
+        return { color: 'bg-amber-500', variant: 'warning' };
       default:
-        return 'bg-gray-400';
+        return { color: 'bg-gray-400', variant: 'default' };
     }
   };
 
   // Group tasks by category
   const tasksByCategory = useMemo(() => {
     return tasks.reduce((acc, task) => {
-      const cat = task.categoryName || 'Sans catégorie';
+      const cat = task.categoryName || 'Sans categorie';
       if (!acc[cat]) {
         acc[cat] = {
           name: cat,
@@ -76,34 +77,31 @@ export default function GanttChart({ tasks, startDate, endDate }) {
 
   if (!tasks || tasks.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64 bg-white rounded-xl border border-gray-200">
-        <div className="text-center text-gray-500">
-          <Calendar className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-          <p className="font-semibold">Aucune tâche à afficher</p>
-        </div>
-      </div>
+      <EmptyState
+        icon={Calendar}
+        title="Aucune tache a afficher"
+        description="Les taches apparaitront ici une fois creees"
+      />
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <Card className="overflow-hidden p-0">
       {/* Timeline Header */}
-      <div className="border-b border-gray-200 bg-gray-50">
+      <div className="bg-gray-100/50 rounded-t-2xl">
         <div className="flex">
-          <div className="w-64 px-6 py-4 font-semibold text-gray-900 border-r border-gray-200">
-            Tâches
+          <div className="w-64 px-6 py-4 font-semibold text-gray-900">
+            Taches
           </div>
           <div className="flex-1 overflow-x-auto">
             <div className="flex h-full">
               {weeks.map((week, index) => {
                 const weekStart = new Date(week);
-                const weekEnd = new Date(week);
-                weekEnd.setDate(weekEnd.getDate() + 6);
 
                 return (
                   <div
                     key={index}
-                    className="flex-1 min-w-[80px] px-2 py-4 text-center border-r border-gray-200 last:border-r-0"
+                    className="flex-1 min-w-[80px] px-2 py-4 text-center"
                   >
                     <div className="text-xs font-semibold text-gray-900">
                       S{index + 1}
@@ -120,12 +118,12 @@ export default function GanttChart({ tasks, startDate, endDate }) {
       </div>
 
       {/* Gantt Rows */}
-      <div className="divide-y divide-gray-200">
+      <div className="divide-y divide-gray-100">
         {Object.values(tasksByCategory).map((category) => (
           <div key={category.name}>
             {/* Category Header */}
             <div
-              className="px-6 py-3 font-semibold text-white text-sm"
+              className="px-6 py-3 font-semibold text-white text-sm rounded-lg mx-2 mt-2"
               style={{ backgroundColor: category.color }}
             >
               {category.name} ({category.tasks.length})
@@ -134,11 +132,23 @@ export default function GanttChart({ tasks, startDate, endDate }) {
             {/* Tasks in Category */}
             {category.tasks.map((task) => {
               const position = getTaskPosition(task);
+              const statusConfig = getStatusConfig(task.status);
+
+              const tooltipContent = (
+                <div>
+                  <div className="font-semibold mb-1">{task.title}</div>
+                  <div>
+                    {new Date(task.startDate).toLocaleDateString('fr-FR')} -{' '}
+                    {new Date(task.endDate).toLocaleDateString('fr-FR')}
+                  </div>
+                  <div className="mt-1">Avancement: {task.progress}%</div>
+                </div>
+              );
 
               return (
-                <div key={task.id} className="flex hover:bg-gray-50 transition-colors">
+                <div key={task.id} className="flex hover:bg-gray-50/50 transition-colors">
                   {/* Task Name */}
-                  <div className="w-64 px-6 py-4 border-r border-gray-200">
+                  <div className="w-64 px-6 py-4">
                     <div className="font-medium text-sm text-gray-900 truncate">
                       {task.title}
                     </div>
@@ -155,37 +165,25 @@ export default function GanttChart({ tasks, startDate, endDate }) {
                         {weeks.map((_, index) => (
                           <div
                             key={index}
-                            className="flex-1 border-r border-gray-100 last:border-r-0"
+                            className="flex-1 border-r border-gray-100/50 last:border-r-0"
                           />
                         ))}
                       </div>
 
                       {/* Task Bar */}
-                      <div
-                        className={`absolute h-8 rounded-lg ${getStatusColor(task.status)} flex items-center px-3 shadow-sm cursor-pointer hover:shadow-md transition-shadow group`}
-                        style={{
-                          left: `${position.left}%`,
-                          width: `${position.width}%`,
-                        }}
-                      >
-                        <span className="text-xs text-white font-medium truncate">
-                          {task.progress}%
-                        </span>
-
-                        {/* Tooltip on hover */}
-                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10">
-                          <div className="bg-gray-900 text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap shadow-xl">
-                            <div className="font-semibold mb-1">{task.title}</div>
-                            <div>
-                              {new Date(task.startDate).toLocaleDateString('fr-FR')} -{' '}
-                              {new Date(task.endDate).toLocaleDateString('fr-FR')}
-                            </div>
-                            <div className="mt-1">Avancement: {task.progress}%</div>
-                          </div>
-                          {/* Arrow */}
-                          <div className="w-2 h-2 bg-gray-900 rotate-45 absolute top-full left-1/2 -translate-x-1/2 -mt-1"></div>
+                      <Tooltip content={tooltipContent} position="top">
+                        <div
+                          className={`absolute h-8 rounded-xl ${statusConfig.color} flex items-center px-3 cursor-pointer hover:opacity-90 transition-opacity`}
+                          style={{
+                            left: `${position.left}%`,
+                            width: `${position.width}%`,
+                          }}
+                        >
+                          <span className="text-xs text-white font-medium truncate">
+                            {task.progress}%
+                          </span>
                         </div>
-                      </div>
+                      </Tooltip>
                     </div>
                   </div>
                 </div>
@@ -212,14 +210,14 @@ export default function GanttChart({ tasks, startDate, endDate }) {
               style={{ left: `calc(16rem + ${todayPosition}%)` }}
             >
               <div className="absolute -top-2 -left-2 w-4 h-4 bg-red-500 rounded-full"></div>
-              <div className="absolute -top-6 left-2 text-xs font-semibold text-red-600 whitespace-nowrap">
+              <Badge variant="error" size="sm" className="absolute -top-6 left-2 whitespace-nowrap">
                 Aujourd'hui
-              </div>
+              </Badge>
             </div>
           );
         }
         return null;
       })()}
-    </div>
+    </Card>
   );
 }

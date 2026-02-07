@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Clock, User, MapPin, Video, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { Calendar, Clock, User, MapPin, Video, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
+import { Card, CardTitle, Button, Alert, EmptyState, LoadingSpinner } from './ui';
 import { apiUrl } from '../config/api';
 
 export default function InterviewSlotBooking({ candidateEmail, token, onBooked, onBookingStatusChange }) {
@@ -39,7 +40,7 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
         setSlots(data.slots);
         setSlotsByDate(data.slotsByDate);
       } else {
-        setError('Erreur lors du chargement des créneaux');
+        setError('Erreur lors du chargement des creneaux');
       }
     } catch (err) {
       console.error('Error fetching slots:', err);
@@ -51,7 +52,7 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
 
   const fetchMyBooking = async () => {
     try {
-      // Récupérer les créneaux booked OU completed pour ce candidat
+      // Recuperer les creneaux booked OU completed pour ce candidat
       const response = await fetch(apiUrl(`api/interview-slots?candidateEmail=${candidateEmail}&type=motivation`), {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -61,10 +62,9 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
       const data = await response.json();
 
       if (data.success && data.slots.length > 0) {
-        // Prendre le premier créneau booked ou completed
+        // Prendre le premier creneau booked ou completed
         const mySlot = data.slots.find(s => s.status === 'booked' || s.status === 'completed');
         if (mySlot) {
-          console.log('📅 My booking found:', mySlot);
           setMyBooking(mySlot);
         }
       }
@@ -93,13 +93,13 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
         setSuccess(true);
         setMyBooking(data.slot);
         setSelectedSlot(null);
-        await fetchAvailableSlots(); // Rafraîchir la liste
+        await fetchAvailableSlots(); // Rafraichir la liste
 
         if (onBooked) {
           onBooked(data.slot);
         }
       } else {
-        setError(data.error || 'Erreur lors de la réservation');
+        setError(data.error || 'Erreur lors de la reservation');
       }
     } catch (err) {
       console.error('Error booking slot:', err);
@@ -110,7 +110,7 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
   };
 
   const handleCancelBooking = async () => {
-    if (!myBooking || !window.confirm('Êtes-vous sûr de vouloir annuler ce créneau ?')) {
+    if (!myBooking || !window.confirm('Etes-vous sur de vouloir annuler ce creneau ?')) {
       return;
     }
 
@@ -161,180 +161,178 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+        <LoadingSpinner size="md" />
       </div>
     );
   }
 
-  // Si le candidat a déjà un créneau réservé
+  // Si le candidat a deja un creneau reserve
   if (myBooking) {
-    // Vérifier si l'entretien a été effectué (status completed ou notes présentes)
+    // Verifier si l'entretien a ete effectue (status completed ou notes presentes)
     const interviewCompleted = myBooking.status === 'completed' || myBooking.interviewNotes;
     const interviewPassed = myBooking.date && new Date(myBooking.date) < new Date();
 
-    // Si l'entretien est terminé, afficher le statut de la décision
+    // Si l'entretien est termine, afficher le statut de la decision
     if (interviewCompleted || interviewPassed) {
       const decision = myBooking.interviewNotes?.decision;
 
       return (
         <div className="space-y-6">
-          <div className={`border rounded-2xl p-6 ${
-            decision === 'accepted' ? 'bg-emerald-50 border-emerald-200' :
-            decision === 'rejected' ? 'bg-red-50 border-red-200' :
-            'bg-blue-50 border-blue-200'
-          }`}>
+          <Card className={
+            decision === 'accepted' ? 'bg-emerald-500/10' :
+            decision === 'rejected' ? 'bg-red-500/10' :
+            'bg-primary-500/10'
+          }>
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0">
                 {decision === 'accepted' ? (
-                  <CheckCircle className="w-6 h-6 text-emerald-600" />
+                  <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-600" />
                 ) : decision === 'rejected' ? (
-                  <XCircle className="w-6 h-6 text-red-600" />
+                  <XCircle size={20} strokeWidth={1.75} className="text-red-600" />
                 ) : (
-                  <Clock className="w-6 h-6 text-blue-600" />
+                  <Clock size={20} strokeWidth={1.75} className="text-primary-600" />
                 )}
               </div>
               <div className="flex-1">
                 <h3 className={`text-lg font-semibold mb-2 ${
-                  decision === 'accepted' ? 'text-emerald-900' :
-                  decision === 'rejected' ? 'text-red-900' :
-                  'text-blue-900'
+                  decision === 'accepted' ? 'text-emerald-600' :
+                  decision === 'rejected' ? 'text-red-600' :
+                  'text-primary-600'
                 }`}>
-                  {decision === 'accepted' ? 'Félicitations ! Vous êtes accepté(e)' :
-                   decision === 'rejected' ? 'Décision défavorable' :
-                   'Entretien effectué - En attente de décision'}
+                  {decision === 'accepted' ? 'Felicitations ! Vous etes accepte(e)' :
+                   decision === 'rejected' ? 'Decision defavorable' :
+                   'Entretien effectue - En attente de decision'}
                 </h3>
                 <p className={`text-sm mb-4 ${
-                  decision === 'accepted' ? 'text-emerald-800' :
-                  decision === 'rejected' ? 'text-red-800' :
-                  'text-blue-800'
+                  decision === 'accepted' ? 'text-emerald-600' :
+                  decision === 'rejected' ? 'text-red-600' :
+                  'text-primary-600'
                 }`}>
-                  {decision === 'accepted' ? 'Votre candidature a été retenue. Vous recevrez prochainement un email avec les prochaines étapes.' :
-                   decision === 'rejected' ? 'Malheureusement, votre candidature n\'a pas été retenue pour cette session. Nous vous encourageons à retenter votre chance lors d\'une prochaine session.' :
-                   'Votre entretien de motivation a bien eu lieu. Notre équipe étudie actuellement votre dossier et vous communiquera sa décision dans les meilleurs délais.'}
+                  {decision === 'accepted' ? 'Votre candidature a ete retenue. Vous recevrez prochainement un email avec les prochaines etapes.' :
+                   decision === 'rejected' ? 'Malheureusement, votre candidature n\'a pas ete retenue pour cette session. Nous vous encourageons a retenter votre chance lors d\'une prochaine session.' :
+                   'Votre entretien de motivation a bien eu lieu. Notre equipe etudie actuellement votre dossier et vous communiquera sa decision dans les meilleurs delais.'}
                 </p>
 
                 <div className="space-y-2 text-sm">
                   <div className={`flex items-center gap-2 ${
-                    decision === 'accepted' ? 'text-emerald-700' :
-                    decision === 'rejected' ? 'text-red-700' :
-                    'text-blue-700'
+                    decision === 'accepted' ? 'text-emerald-600' :
+                    decision === 'rejected' ? 'text-red-600' :
+                    'text-primary-600'
                   }`}>
-                    <Calendar className="w-4 h-4" />
+                    <Calendar size={16} strokeWidth={1.75} />
                     <span>Entretien du {formatDate(myBooking.date)}</span>
                   </div>
                   <div className={`flex items-center gap-2 ${
-                    decision === 'accepted' ? 'text-emerald-700' :
-                    decision === 'rejected' ? 'text-red-700' :
-                    'text-blue-700'
+                    decision === 'accepted' ? 'text-emerald-600' :
+                    decision === 'rejected' ? 'text-red-600' :
+                    'text-primary-600'
                   }`}>
-                    <Clock className="w-4 h-4" />
+                    <Clock size={16} strokeWidth={1.75} />
                     <span>{formatTime(myBooking.startTime)} - {formatTime(myBooking.endTime)}</span>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       );
     }
 
-    // Sinon, afficher le créneau réservé (entretien à venir)
+    // Sinon, afficher le creneau reserve (entretien a venir)
     return (
       <div className="space-y-6">
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6">
+        <Card className="bg-emerald-500/10">
           <div className="flex items-start gap-4">
             <div className="flex-shrink-0">
-              <CheckCircle className="w-6 h-6 text-emerald-600" />
+              <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-600" />
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-emerald-900 mb-4">
-                Créneau d'entretien réservé
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                Creneau d'entretien reserve
               </h3>
 
               <div className="space-y-3">
-                <div className="flex items-center gap-3 text-emerald-800">
-                  <Calendar className="w-5 h-5" />
+                <div className="flex items-center gap-3 text-gray-900">
+                  <Calendar size={18} strokeWidth={1.75} className="text-emerald-600" />
                   <span className="font-medium">{formatDate(myBooking.date)}</span>
                 </div>
 
-                <div className="flex items-center gap-3 text-emerald-800">
-                  <Clock className="w-5 h-5" />
+                <div className="flex items-center gap-3 text-gray-900">
+                  <Clock size={18} strokeWidth={1.75} className="text-emerald-600" />
                   <span>{formatTime(myBooking.startTime)} - {formatTime(myBooking.endTime)}</span>
                 </div>
 
-                <div className="flex items-center gap-3 text-emerald-800">
-                  <User className="w-5 h-5" />
+                <div className="flex items-center gap-3 text-gray-900">
+                  <User size={18} strokeWidth={1.75} className="text-emerald-600" />
                   <span>{myBooking.interviewer}</span>
                 </div>
 
                 {myBooking.location && (
-                  <div className="flex items-center gap-3 text-emerald-800">
-                    <MapPin className="w-5 h-5" />
+                  <div className="flex items-center gap-3 text-gray-900">
+                    <MapPin size={18} strokeWidth={1.75} className="text-emerald-600" />
                     <span>{myBooking.location}</span>
                   </div>
                 )}
 
                 {myBooking.meetingLink && (
-                  <div className="flex items-center gap-3 text-emerald-800">
-                    <Video className="w-5 h-5" />
+                  <div className="flex items-center gap-3 text-gray-900">
+                    <Video size={18} strokeWidth={1.75} className="text-emerald-600" />
                     <a
                       href={myBooking.meetingLink}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary-600 hover:text-primary-700 underline"
                     >
-                      Lien de visioconférence
+                      Lien de visioconference
                     </a>
                   </div>
                 )}
               </div>
 
-              <div className="mt-6 pt-6 border-t border-emerald-200">
-                <button
+              <div className="mt-6 pt-6 border-t border-emerald-500/20">
+                <Button
+                  variant="danger-ghost"
+                  size="sm"
                   onClick={handleCancelBooking}
                   disabled={booking}
-                  className="text-sm text-red-600 hover:text-red-700 font-medium disabled:opacity-50"
+                  loading={booking}
                 >
-                  {booking ? 'Annulation...' : 'Annuler ce créneau'}
-                </button>
+                  Annuler ce creneau
+                </Button>
               </div>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
     );
   }
 
-  // Afficher les créneaux disponibles
+  // Afficher les creneaux disponibles
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">
-          Choisissez un créneau pour votre entretien de motivation
-        </h3>
+      <Card>
+        <CardTitle className="mb-4">
+          Choisissez un creneau pour votre entretien de motivation
+        </CardTitle>
 
         {error && (
-          <div className="mb-4 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-red-800">{error}</p>
-          </div>
+          <Alert variant="error" className="mb-4">
+            {error}
+          </Alert>
         )}
 
         {success && (
-          <div className="mb-4 bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-start gap-3">
-            <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-emerald-800">Créneau réservé avec succès !</p>
-          </div>
+          <Alert variant="success" className="mb-4">
+            Creneau reserve avec succes !
+          </Alert>
         )}
 
         {Object.keys(slotsByDate).length === 0 ? (
-          <div className="text-center py-12">
-            <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600">Aucun créneau disponible pour le moment</p>
-            <p className="text-sm text-gray-500 mt-2">
-              Les créneaux seront bientôt publiés. Revenez plus tard.
-            </p>
-          </div>
+          <EmptyState
+            icon={Calendar}
+            title="Aucun creneau disponible"
+            description="Les creneaux seront bientot publies. Revenez plus tard."
+          />
         ) : (
           <div className="space-y-6">
             {Object.entries(slotsByDate).map(([date, dateSlots]) => (
@@ -348,25 +346,21 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
                     <button
                       key={slot._id}
                       onClick={() => setSelectedSlot(slot)}
-                      className="text-left p-4 border-2 border-gray-200 rounded-xl hover:border-primary-500 hover:bg-primary-50 transition-all"
+                      className="text-left p-4 bg-white rounded-xl hover:bg-gray-100 transition-all"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <Clock className="w-5 h-5 text-gray-600" />
+                          <Clock size={18} strokeWidth={1.75} className="text-gray-500" />
                           <div>
                             <p className="font-medium text-gray-900">
                               {formatTime(slot.startTime)} - {formatTime(slot.endTime)}
                             </p>
-                            <p className="text-sm text-gray-600 mt-1">
+                            <p className="text-sm text-gray-500 mt-1">
                               {slot.interviewer}
                             </p>
                           </div>
                         </div>
-                        <div className="text-primary-600">
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                          </svg>
-                        </div>
+                        <ChevronRight size={18} strokeWidth={1.75} className="text-primary-600" />
                       </div>
                     </button>
                   ))}
@@ -375,57 +369,60 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
             ))}
           </div>
         )}
-      </div>
+      </Card>
 
       {/* Modal de confirmation */}
       {selectedSlot && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Confirmer la réservation
-            </h3>
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <Card className="max-w-md w-full bg-white">
+            <CardTitle className="mb-4">
+              Confirmer la reservation
+            </CardTitle>
 
             <div className="space-y-3 mb-6">
-              <div className="flex items-center gap-3 text-gray-700">
-                <Calendar className="w-5 h-5" />
+              <div className="flex items-center gap-3 text-gray-900">
+                <Calendar size={18} strokeWidth={1.75} className="text-gray-500" />
                 <span>{formatDate(selectedSlot.date)}</span>
               </div>
 
-              <div className="flex items-center gap-3 text-gray-700">
-                <Clock className="w-5 h-5" />
+              <div className="flex items-center gap-3 text-gray-900">
+                <Clock size={18} strokeWidth={1.75} className="text-gray-500" />
                 <span>{formatTime(selectedSlot.startTime)} - {formatTime(selectedSlot.endTime)}</span>
               </div>
 
-              <div className="flex items-center gap-3 text-gray-700">
-                <User className="w-5 h-5" />
+              <div className="flex items-center gap-3 text-gray-900">
+                <User size={18} strokeWidth={1.75} className="text-gray-500" />
                 <span>{selectedSlot.interviewer}</span>
               </div>
 
               {selectedSlot.location && (
-                <div className="flex items-center gap-3 text-gray-700">
-                  <MapPin className="w-5 h-5" />
+                <div className="flex items-center gap-3 text-gray-900">
+                  <MapPin size={18} strokeWidth={1.75} className="text-gray-500" />
                   <span>{selectedSlot.location}</span>
                 </div>
               )}
             </div>
 
             <div className="flex gap-3">
-              <button
+              <Button
+                variant="secondary"
                 onClick={() => setSelectedSlot(null)}
                 disabled={booking}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                className="flex-1"
               >
                 Annuler
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="primary"
                 onClick={() => handleBookSlot(selectedSlot._id)}
                 disabled={booking}
-                className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 disabled:opacity-50"
+                loading={booking}
+                className="flex-1"
               >
-                {booking ? 'Réservation...' : 'Confirmer'}
-              </button>
+                Confirmer
+              </Button>
             </div>
-          </div>
+          </Card>
         </div>
       )}
     </div>

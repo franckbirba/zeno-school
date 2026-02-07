@@ -1,21 +1,79 @@
 import React, { useState, useEffect } from 'react';
-import { Save, AlertCircle, CheckCircle } from 'lucide-react';
+import { Save, CheckCircle, User, MapPin, GraduationCap, School, Heart, Target, CreditCard, BookOpen } from 'lucide-react';
 import { apiUrl } from '../config/api';
+import { Card, CardTitle, CardDescription, CardContent } from './ui/Card';
+import { Button } from './ui/Button';
+import { Alert } from './ui/Alert';
 
 const WEST_AFRICAN_COUNTRIES = [
-  'Bénin', 'Burkina Faso', 'Cap-Vert', 'Côte d\'Ivoire', 'Gambie', 'Ghana',
-  'Guinée', 'Guinée-Bissau', 'Liberia', 'Mali', 'Mauritanie', 'Niger',
-  'Nigeria', 'Sénégal', 'Sierra Leone', 'Togo'
+  'Benin', 'Burkina Faso', 'Cap-Vert', 'Cote d\'Ivoire', 'Gambie', 'Ghana',
+  'Guinee', 'Guinee-Bissau', 'Liberia', 'Mali', 'Mauritanie', 'Niger',
+  'Nigeria', 'Senegal', 'Sierra Leone', 'Togo'
 ];
 
 const SPORTS = [
   'Football', 'Basket-ball', 'Volleyball', 'Tennis', 'Natation',
-  'Boxe', 'Sport en salle', 'Athlétisme', 'Autres'
+  'Boxe', 'Sport en salle', 'Athletisme', 'Autres'
 ];
+
+// Reusable input component following Zeno design system
+function FormInput({ label, required, error, disabled, className = '', ...props }) {
+  return (
+    <div className={className}>
+      {label && (
+        <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          {label} {required && <span className="text-red-500">*</span>}
+        </label>
+      )}
+      <input
+        disabled={disabled}
+        className={`w-full px-4 py-2.5 bg-gray-50 rounded-xl border-0 focus:ring-2 focus:ring-primary-500 transition-all text-gray-900 placeholder:text-gray-400 ${disabled ? 'opacity-60 cursor-not-allowed' : ''} ${error ? 'ring-2 ring-red-500' : ''}`}
+        {...props}
+      />
+      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+    </div>
+  );
+}
+
+// Reusable select component following Zeno design system
+function FormSelect({ label, required, error, disabled, children, className = '', ...props }) {
+  return (
+    <div className={className}>
+      {label && (
+        <label className="block text-sm font-medium text-gray-700 mb-1.5">
+          {label} {required && <span className="text-red-500">*</span>}
+        </label>
+      )}
+      <select
+        disabled={disabled}
+        className={`w-full px-4 py-2.5 bg-gray-50 rounded-xl border-0 focus:ring-2 focus:ring-primary-500 transition-all text-gray-900 ${disabled ? 'opacity-60 cursor-not-allowed' : ''} ${error ? 'ring-2 ring-red-500' : ''}`}
+        {...props}
+      >
+        {children}
+      </select>
+      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+    </div>
+  );
+}
+
+// Section header component
+function SectionHeader({ icon: Icon, title, description }) {
+  return (
+    <div className="flex items-start gap-3 mb-4">
+      <div className="p-2 bg-primary-500/10 rounded-xl">
+        <Icon size={20} strokeWidth={1.75} className="text-primary-600" />
+      </div>
+      <div>
+        <CardTitle>{title}</CardTitle>
+        {description && <CardDescription>{description}</CardDescription>}
+      </div>
+    </div>
+  );
+}
 
 export default function AdmissionForm({ userId, userEmail, initialData, onComplete }) {
   const [formData, setFormData] = useState({
-    // Identité (email pré-rempli depuis Google)
+    // Identite (email pre-rempli depuis Google)
     lastName: '',
     firstName: '',
     preferredName: '',
@@ -28,10 +86,10 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
     // Adresse
     address: '',
     city: '',
-    country: 'Côte d\'Ivoire',
+    country: 'Cote d\'Ivoire',
     phone: '',
 
-    // Baccalauréat
+    // Baccalaureat
     bacType: 'Bac',
     bacSeries: '',
     bacSpecialty: '',
@@ -42,7 +100,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
     bacHighSchoolCity: '',
     bacHighSchoolCountry: '',
 
-    // Études supérieures
+    // Etudes superieures
     hasHigherEducation: 'Non',
     higherEducationProgram: '',
     higherEducationDiploma: '',
@@ -50,14 +108,14 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
     higherEducationUniversityCity: '',
     higherEducationUniversityCountry: '',
 
-    // Santé et préférences
+    // Sante et preferences
     allergies: '',
     sportsPreference: '',
 
-    // Programme désiré
+    // Programme desire
     desiredProgram: '',
 
-    // Référent financier
+    // Referent financier
     financialGuardianFirstName: '',
     financialGuardianLastName: '',
     financialGuardianRelationship: '',
@@ -65,7 +123,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
     financialGuardianPhone: '',
     financialGuardianEmail: '',
 
-    // Référent pédagogique/légal
+    // Referent pedagogique/legal
     legalGuardianFirstName: '',
     legalGuardianLastName: '',
     legalGuardianRelationship: '',
@@ -99,7 +157,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
     fetchCursus();
   }, []);
 
-  // Pré-remplir le formulaire avec les données existantes
+  // Pre-remplir le formulaire avec les donnees existantes
   useEffect(() => {
     if (initialData) {
       setFormData({
@@ -113,7 +171,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
         age: initialData.age || '',
         address: initialData.address || '',
         city: initialData.city || '',
-        country: initialData.country || 'Côte d\'Ivoire',
+        country: initialData.country || 'Cote d\'Ivoire',
         phone: initialData.phone || '',
 
         bacType: initialData.bac?.bacType || 'Bac',
@@ -152,7 +210,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
         legalGuardianEmail: initialData.legalGuardian?.email || '',
       });
 
-      // Calculer si majeur lors du chargement des données initiales
+      // Calculer si majeur lors du chargement des donnees initiales
       if (initialData.dateOfBirth) {
         const age = calculateAge(initialData.dateOfBirth);
         setIsMajor(age >= 18);
@@ -160,7 +218,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
     }
   }, [initialData]);
 
-  // Calculer l'âge à partir de la date de naissance
+  // Calculer l'age a partir de la date de naissance
   const calculateAge = (birthDate) => {
     if (!birthDate) return 0;
     const today = new Date();
@@ -173,7 +231,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
     return age;
   };
 
-  // Détecter si majeur quand la date de naissance change
+  // Detecter si majeur quand la date de naissance change
   useEffect(() => {
     if (formData.dateOfBirth) {
       const age = calculateAge(formData.dateOfBirth);
@@ -192,35 +250,35 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
   const validateForm = () => {
     const newErrors = {};
 
-    // Champs obligatoires - Identité
+    // Champs obligatoires - Identite
     if (!formData.lastName.trim()) newErrors.lastName = 'Nom requis';
-    if (!formData.firstName.trim()) newErrors.firstName = 'Prénom requis';
+    if (!formData.firstName.trim()) newErrors.firstName = 'Prenom requis';
     if (!formData.dateOfBirth) newErrors.dateOfBirth = 'Date de naissance requise';
     if (!formData.birthPlace.trim()) newErrors.birthPlace = 'Lieu de naissance requis';
-    if (!formData.nationality) newErrors.nationality = 'Nationalité requise';
+    if (!formData.nationality) newErrors.nationality = 'Nationalite requise';
     if (!formData.gender) newErrors.gender = 'Genre requis';
 
     // Adresse
     if (!formData.address.trim()) newErrors.address = 'Adresse requise';
     if (!formData.city.trim()) newErrors.city = 'Ville requise';
     if (!formData.phone.trim()) {
-      newErrors.phone = 'Téléphone requis';
+      newErrors.phone = 'Telephone requis';
     } else if (!validatePhone(formData.phone)) {
-      newErrors.phone = 'Format de téléphone invalide';
+      newErrors.phone = 'Format de telephone invalide';
     }
 
-    // Baccalauréat
-    if (!formData.bacSeries) newErrors.bacSeries = 'Série du bac requise';
-    if (!formData.bacYear) newErrors.bacYear = 'Année du bac requise';
-    if (!formData.bacNationality) newErrors.bacNationality = 'Nationalité du bac requise';
-    if (!formData.bacHighSchoolName.trim()) newErrors.bacHighSchoolName = 'Nom du lycée requis';
-    if (!formData.bacHighSchoolCity.trim()) newErrors.bacHighSchoolCity = 'Ville du lycée requise';
-    if (!formData.bacHighSchoolCountry.trim()) newErrors.bacHighSchoolCountry = 'Pays du lycée requis';
+    // Baccalaureat
+    if (!formData.bacSeries) newErrors.bacSeries = 'Serie du bac requise';
+    if (!formData.bacYear) newErrors.bacYear = 'Annee du bac requise';
+    if (!formData.bacNationality) newErrors.bacNationality = 'Nationalite du bac requise';
+    if (!formData.bacHighSchoolName.trim()) newErrors.bacHighSchoolName = 'Nom du lycee requis';
+    if (!formData.bacHighSchoolCity.trim()) newErrors.bacHighSchoolCity = 'Ville du lycee requise';
+    if (!formData.bacHighSchoolCountry.trim()) newErrors.bacHighSchoolCountry = 'Pays du lycee requis';
 
-    // Programme désiré
+    // Programme desire
     if (!formData.desiredProgram) newErrors.desiredProgram = 'Programme requis';
 
-    // Référent financier (optionnel - valider seulement si des champs sont remplis)
+    // Referent financier (optionnel - valider seulement si des champs sont remplis)
     const hasFinancialGuardianData =
       formData.financialGuardianFirstName.trim() ||
       formData.financialGuardianLastName.trim() ||
@@ -228,12 +286,12 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
       formData.financialGuardianEmail.trim();
 
     if (hasFinancialGuardianData) {
-      if (!formData.financialGuardianFirstName.trim()) newErrors.financialGuardianFirstName = 'Prénom requis';
+      if (!formData.financialGuardianFirstName.trim()) newErrors.financialGuardianFirstName = 'Prenom requis';
       if (!formData.financialGuardianLastName.trim()) newErrors.financialGuardianLastName = 'Nom requis';
       if (!formData.financialGuardianRelationship.trim()) newErrors.financialGuardianRelationship = 'Relation requise';
       if (!formData.financialGuardianOccupation.trim()) newErrors.financialGuardianOccupation = 'Emploi requis';
       if (!formData.financialGuardianPhone.trim()) {
-        newErrors.financialGuardianPhone = 'Téléphone requis';
+        newErrors.financialGuardianPhone = 'Telephone requis';
       } else if (!validatePhone(formData.financialGuardianPhone)) {
         newErrors.financialGuardianPhone = 'Format invalide';
       }
@@ -244,14 +302,14 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
       }
     }
 
-    // Référent pédagogique (obligatoire seulement si mineur)
+    // Referent pedagogique (obligatoire seulement si mineur)
     if (!isMajor) {
-      if (!formData.legalGuardianFirstName.trim()) newErrors.legalGuardianFirstName = 'Prénom requis';
+      if (!formData.legalGuardianFirstName.trim()) newErrors.legalGuardianFirstName = 'Prenom requis';
       if (!formData.legalGuardianLastName.trim()) newErrors.legalGuardianLastName = 'Nom requis';
       if (!formData.legalGuardianRelationship.trim()) newErrors.legalGuardianRelationship = 'Relation requise';
       if (!formData.legalGuardianOccupation.trim()) newErrors.legalGuardianOccupation = 'Emploi requis';
       if (!formData.legalGuardianPhone.trim()) {
-        newErrors.legalGuardianPhone = 'Téléphone requis';
+        newErrors.legalGuardianPhone = 'Telephone requis';
       } else if (!validatePhone(formData.legalGuardianPhone)) {
         newErrors.legalGuardianPhone = 'Format invalide';
       }
@@ -277,7 +335,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
     try {
       setSubmitting(true);
 
-      // Préparer les données au format du modèle Candidate
+      // Preparer les donnees au format du modele Candidate
       const candidateData = {
         userId,
         email: userEmail, // Email depuis Google OAuth
@@ -348,7 +406,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
         },
       };
 
-      const response = await fetch(`${getApiUrl()}/candidates/admission-form`, {
+      const response = await fetch(apiUrl('candidates/admission-form'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(candidateData),
@@ -365,7 +423,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
 
     } catch (error) {
       console.error('Error submitting form:', error);
-      setErrors({ submit: 'Erreur lors de la soumission. Veuillez réessayer.' });
+      setErrors({ submit: 'Erreur lors de la soumission. Veuillez reessayer.' });
     } finally {
       setSubmitting(false);
     }
@@ -384,687 +442,531 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
 
   if (success) {
     return (
-      <div className="bg-green-50 border-2 border-green-200 rounded-xl p-8 text-center">
-        <CheckCircle className="mx-auto text-green-600 mb-4" size={48} />
-        <h3 className="text-xl font-bold text-green-900 mb-2">Formulaire complété !</h3>
-        <p className="text-green-700">
-          Vos informations ont été enregistrées avec succès.
-          Vous allez être redirigé vers l'étape suivante...
-        </p>
-      </div>
+      <Card className="text-center py-8">
+        <div className="flex flex-col items-center gap-4">
+          <div className="p-4 bg-emerald-500/10 rounded-full">
+            <CheckCircle size={48} strokeWidth={1.75} className="text-emerald-600" />
+          </div>
+          <div>
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">Formulaire complete</h3>
+            <p className="text-gray-500">
+              Vos informations ont ete enregistrees avec succes.
+              Vous allez etre redirige vers l'etape suivante...
+            </p>
+          </div>
+        </div>
+      </Card>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {errors.submit && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-          <AlertCircle className="text-red-600 flex-shrink-0" size={20} />
-          <p className="text-red-900 text-sm">{errors.submit}</p>
-        </div>
+        <Alert variant="error">
+          {errors.submit}
+        </Alert>
       )}
 
-      {/* 1. IDENTITÉ */}
-      <div className="bg-white border-2 border-gray-200 rounded-xl p-6">
-        <h3 className="font-bold text-lg text-gray-900 mb-4">👤 Identité</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nom <span className="text-red-500">*</span>
-            </label>
-            <input
+      {/* 1. IDENTITE */}
+      <Card>
+        <SectionHeader icon={User} title="Identite" />
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormInput
+              label="Nom"
+              required
               type="text"
               value={formData.lastName}
               onChange={(e) => handleChange('lastName', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.lastName ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.lastName}
             />
-            {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Prénom(s) <span className="text-red-500">*</span>
-            </label>
-            <input
+            <FormInput
+              label="Prenom(s)"
+              required
               type="text"
               value={formData.firstName}
               onChange={(e) => handleChange('firstName', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.firstName ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.firstName}
             />
-            {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Prénom préféré
-            </label>
-            <input
+            <FormInput
+              label="Prenom prefere"
               type="text"
               value={formData.preferredName}
               onChange={(e) => handleChange('preferredName', e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg"
-              placeholder="Comment voulez-vous être appelé(e) ?"
+              placeholder="Comment voulez-vous etre appele(e) ?"
             />
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Date de naissance <span className="text-red-500">*</span>
-            </label>
-            <input
+            <FormInput
+              label="Date de naissance"
+              required
               type="date"
               value={formData.dateOfBirth}
               onChange={(e) => handleChange('dateOfBirth', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.dateOfBirth ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.dateOfBirth}
             />
-            {errors.dateOfBirth && <p className="text-red-500 text-xs mt-1">{errors.dateOfBirth}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Lieu de naissance <span className="text-red-500">*</span>
-            </label>
-            <input
+            <FormInput
+              label="Lieu de naissance"
+              required
               type="text"
               value={formData.birthPlace}
               onChange={(e) => handleChange('birthPlace', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.birthPlace ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.birthPlace}
             />
-            {errors.birthPlace && <p className="text-red-500 text-xs mt-1">{errors.birthPlace}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nationalité <span className="text-red-500">*</span>
-            </label>
-            <select
+            <FormSelect
+              label="Nationalite"
+              required
               value={formData.nationality}
               onChange={(e) => handleChange('nationality', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.nationality ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.nationality}
             >
-              <option value="">Sélectionner</option>
+              <option value="">Selectionner</option>
               {WEST_AFRICAN_COUNTRIES.map(country => (
                 <option key={country} value={country}>{country}</option>
               ))}
-            </select>
-            {errors.nationality && <p className="text-red-500 text-xs mt-1">{errors.nationality}</p>}
-          </div>
+            </FormSelect>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Genre <span className="text-red-500">*</span>
-            </label>
-            <select
+            <FormSelect
+              label="Genre"
+              required
               value={formData.gender}
               onChange={(e) => handleChange('gender', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.gender ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.gender}
             >
-              <option value="">Sélectionner</option>
+              <option value="">Selectionner</option>
               <option value="Masculin">Masculin</option>
-              <option value="Féminin">Féminin</option>
-            </select>
-            {errors.gender && <p className="text-red-500 text-xs mt-1">{errors.gender}</p>}
-          </div>
+              <option value="Feminin">Feminin</option>
+            </FormSelect>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Âge à l'inscription
-            </label>
-            <input
+            <FormInput
+              label="Age a l'inscription"
               type="text"
               value={formData.age ? `${formData.age} ans${isMajor ? ' (majeur)' : ' (mineur)'}` : ''}
               disabled
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600"
-              placeholder="Sera calculé automatiquement"
+              placeholder="Sera calcule automatiquement"
             />
-            <p className="text-xs text-gray-500 mt-1">Calculé à partir de votre date de naissance</p>
           </div>
-        </div>
-      </div>
+          <p className="text-xs text-gray-500 mt-2">Calcule a partir de votre date de naissance</p>
+        </CardContent>
+      </Card>
 
       {/* 2. ADRESSE ET CONTACT */}
-      <div className="bg-white border-2 border-gray-200 rounded-xl p-6">
-        <h3 className="font-bold text-lg text-gray-900 mb-4">📍 Adresse et contact</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Adresse de résidence <span className="text-red-500">*</span>
-            </label>
-            <input
+      <Card>
+        <SectionHeader icon={MapPin} title="Adresse et contact" />
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormInput
+              label="Adresse de residence"
+              required
               type="text"
               value={formData.address}
               onChange={(e) => handleChange('address', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.address ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.address}
+              className="md:col-span-2"
             />
-            {errors.address && <p className="text-red-500 text-xs mt-1">{errors.address}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Ville <span className="text-red-500">*</span>
-            </label>
-            <input
+            <FormInput
+              label="Ville"
+              required
               type="text"
               value={formData.city}
               onChange={(e) => handleChange('city', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.city ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.city}
             />
-            {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Pays de résidence
-            </label>
-            <input
+            <FormInput
+              label="Pays de residence"
               type="text"
               value={formData.country}
               onChange={(e) => handleChange('country', e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg"
             />
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Numéro de téléphone <span className="text-red-500">*</span>
-            </label>
-            <input
+            <FormInput
+              label="Numero de telephone"
+              required
               type="tel"
               value={formData.phone}
               onChange={(e) => handleChange('phone', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.phone ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.phone}
               placeholder="+225 XX XX XX XX XX"
             />
-            {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Email
-            </label>
-            <input
-              type="email"
-              value={userEmail}
-              disabled
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600"
-            />
-            <p className="text-xs text-gray-500 mt-1">Email de connexion Google</p>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                Email
+              </label>
+              <input
+                type="email"
+                value={userEmail}
+                disabled
+                className="w-full px-4 py-2.5 bg-gray-100 rounded-xl border-0 text-gray-500 cursor-not-allowed"
+              />
+              <p className="text-xs text-gray-500 mt-1">Email de connexion Google</p>
+            </div>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      {/* 3. BACCALAURÉAT */}
-      <div className="bg-white border-2 border-gray-200 rounded-xl p-6">
-        <h3 className="font-bold text-lg text-gray-900 mb-4">🎓 Baccalauréat ou équivalent</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Série <span className="text-red-500">*</span>
-            </label>
-            <select
+      {/* 3. BACCALAUREAT */}
+      <Card>
+        <SectionHeader icon={GraduationCap} title="Baccalaureat ou equivalent" />
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormSelect
+              label="Serie"
+              required
               value={formData.bacSeries}
               onChange={(e) => handleChange('bacSeries', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.bacSeries ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.bacSeries}
             >
-              <option value="">Sélectionner</option>
+              <option value="">Selectionner</option>
               <option value="A1">A1</option>
               <option value="A2">A2</option>
               <option value="C">C</option>
               <option value="D">D</option>
               <option value="E">E</option>
-              <option value="GÉNÉRALE">Générale</option>
+              <option value="GENERALE">Generale</option>
               <option value="Autre">Autre</option>
-            </select>
-            {errors.bacSeries && <p className="text-red-500 text-xs mt-1">{errors.bacSeries}</p>}
-          </div>
+            </FormSelect>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Spécialité (si applicable)
-            </label>
-            <input
+            <FormInput
+              label="Specialite (si applicable)"
               type="text"
               value={formData.bacSpecialty}
               onChange={(e) => handleChange('bacSpecialty', e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg"
             />
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Numéro de table/inscription
-            </label>
-            <input
+            <FormInput
+              label="Numero de table/inscription"
               type="text"
               value={formData.bacNumber}
               onChange={(e) => handleChange('bacNumber', e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg"
             />
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Année d'obtention <span className="text-red-500">*</span>
-            </label>
-            <input
+            <FormInput
+              label="Annee d'obtention"
+              required
               type="number"
               value={formData.bacYear}
               onChange={(e) => handleChange('bacYear', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.bacYear ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.bacYear}
               min="2000"
               max="2030"
             />
-            {errors.bacYear && <p className="text-red-500 text-xs mt-1">{errors.bacYear}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nationalité du Bac <span className="text-red-500">*</span>
-            </label>
-            <input
+            <FormInput
+              label="Nationalite du Bac"
+              required
               type="text"
               value={formData.bacNationality}
               onChange={(e) => handleChange('bacNationality', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.bacNationality ? 'border-red-500' : 'border-gray-300'}`}
-              placeholder="Ex: Ivoirienne, Française..."
+              error={errors.bacNationality}
+              placeholder="Ex: Ivoirienne, Francaise..."
             />
-            {errors.bacNationality && <p className="text-red-500 text-xs mt-1">{errors.bacNationality}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nom du lycée <span className="text-red-500">*</span>
-            </label>
-            <input
+            <FormInput
+              label="Nom du lycee"
+              required
               type="text"
               value={formData.bacHighSchoolName}
               onChange={(e) => handleChange('bacHighSchoolName', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.bacHighSchoolName ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.bacHighSchoolName}
             />
-            {errors.bacHighSchoolName && <p className="text-red-500 text-xs mt-1">{errors.bacHighSchoolName}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Ville du lycée <span className="text-red-500">*</span>
-            </label>
-            <input
+            <FormInput
+              label="Ville du lycee"
+              required
               type="text"
               value={formData.bacHighSchoolCity}
               onChange={(e) => handleChange('bacHighSchoolCity', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.bacHighSchoolCity ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.bacHighSchoolCity}
             />
-            {errors.bacHighSchoolCity && <p className="text-red-500 text-xs mt-1">{errors.bacHighSchoolCity}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Pays du lycée <span className="text-red-500">*</span>
-            </label>
-            <input
+            <FormInput
+              label="Pays du lycee"
+              required
               type="text"
               value={formData.bacHighSchoolCountry}
               onChange={(e) => handleChange('bacHighSchoolCountry', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.bacHighSchoolCountry ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.bacHighSchoolCountry}
             />
-            {errors.bacHighSchoolCountry && <p className="text-red-500 text-xs mt-1">{errors.bacHighSchoolCountry}</p>}
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      {/* 4. ÉTUDES SUPÉRIEURES */}
-      <div className="bg-white border-2 border-gray-200 rounded-xl p-6">
-        <h3 className="font-bold text-lg text-gray-900 mb-4">🏫 Études supérieures</h3>
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Avez-vous suivi des études supérieures après le baccalauréat ?
-          </label>
-          <div className="flex gap-4">
-            <label className="flex items-center">
-              <input
-                type="radio"
-                value="Oui"
-                checked={formData.hasHigherEducation === 'Oui'}
-                onChange={(e) => handleChange('hasHigherEducation', e.target.value)}
-                className="mr-2"
-              />
-              Oui
+      {/* 4. ETUDES SUPERIEURES */}
+      <Card>
+        <SectionHeader icon={School} title="Etudes superieures" />
+        <CardContent>
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-3">
+              Avez-vous suivi des etudes superieures apres le baccalaureat ?
             </label>
-            <label className="flex items-center">
-              <input
-                type="radio"
-                value="Non"
-                checked={formData.hasHigherEducation === 'Non'}
-                onChange={(e) => handleChange('hasHigherEducation', e.target.value)}
-                className="mr-2"
-              />
-              Non
-            </label>
-          </div>
-        </div>
-
-        {formData.hasHigherEducation === 'Oui' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Dénomination de la formation
+            <div className="flex gap-6">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  value="Oui"
+                  checked={formData.hasHigherEducation === 'Oui'}
+                  onChange={(e) => handleChange('hasHigherEducation', e.target.value)}
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
+                />
+                <span className="text-gray-700">Oui</span>
               </label>
-              <input
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  value="Non"
+                  checked={formData.hasHigherEducation === 'Non'}
+                  onChange={(e) => handleChange('hasHigherEducation', e.target.value)}
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
+                />
+                <span className="text-gray-700">Non</span>
+              </label>
+            </div>
+          </div>
+
+          {formData.hasHigherEducation === 'Oui' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-gray-200">
+              <FormInput
+                label="Denomination de la formation"
                 type="text"
                 value={formData.higherEducationProgram}
                 onChange={(e) => handleChange('higherEducationProgram', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg"
               />
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Diplôme obtenu
-              </label>
-              <input
+              <FormInput
+                label="Diplome obtenu"
                 type="text"
                 value={formData.higherEducationDiploma}
                 onChange={(e) => handleChange('higherEducationDiploma', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg"
               />
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Nom de l'université
-              </label>
-              <input
+              <FormInput
+                label="Nom de l'universite"
                 type="text"
                 value={formData.higherEducationUniversityName}
                 onChange={(e) => handleChange('higherEducationUniversityName', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg"
               />
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Ville
-              </label>
-              <input
+              <FormInput
+                label="Ville"
                 type="text"
                 value={formData.higherEducationUniversityCity}
                 onChange={(e) => handleChange('higherEducationUniversityCity', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg"
               />
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Pays
-              </label>
-              <input
+              <FormInput
+                label="Pays"
                 type="text"
                 value={formData.higherEducationUniversityCountry}
                 onChange={(e) => handleChange('higherEducationUniversityCountry', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg"
               />
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </CardContent>
+      </Card>
 
-      {/* 5. SANTÉ ET PRÉFÉRENCES */}
-      <div className="bg-white border-2 border-gray-200 rounded-xl p-6">
-        <h3 className="font-bold text-lg text-gray-900 mb-4">⚕️ Santé et préférences</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Souffrez-vous d'une allergie particulière ?
-            </label>
-            <input
+      {/* 5. SANTE ET PREFERENCES */}
+      <Card>
+        <SectionHeader icon={Heart} title="Sante et preferences" />
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormInput
+              label="Souffrez-vous d'une allergie particuliere ?"
               type="text"
               value={formData.allergies}
               onChange={(e) => handleChange('allergies', e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg"
               placeholder="RAS si aucune"
             />
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Préférence pour les activités sportives
-            </label>
-            <select
+            <FormSelect
+              label="Preference pour les activites sportives"
               value={formData.sportsPreference}
               onChange={(e) => handleChange('sportsPreference', e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg"
             >
-              <option value="">Sélectionner</option>
+              <option value="">Selectionner</option>
               {SPORTS.map(sport => (
                 <option key={sport} value={sport}>{sport}</option>
               ))}
-            </select>
+            </FormSelect>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      {/* 6. PROGRAMME DÉSIRÉ */}
-      <div className="bg-white border-2 border-gray-200 rounded-xl p-6">
-        <h3 className="font-bold text-lg text-gray-900 mb-4">🎯 Programme désiré</h3>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Programme <span className="text-red-500">*</span>
-          </label>
-          <select
+      {/* 6. PROGRAMME DESIRE */}
+      <Card>
+        <SectionHeader icon={Target} title="Programme desire" />
+        <CardContent>
+          <FormSelect
+            label="Programme"
+            required
             value={formData.desiredProgram}
             onChange={(e) => handleChange('desiredProgram', e.target.value)}
             disabled={loadingCursus}
-            className={`w-full px-4 py-2 border rounded-lg ${errors.desiredProgram ? 'border-red-500' : 'border-gray-300'} ${loadingCursus ? 'opacity-50' : ''}`}
+            error={errors.desiredProgram}
           >
-            <option value="">{loadingCursus ? 'Chargement...' : 'Sélectionner un programme'}</option>
+            <option value="">{loadingCursus ? 'Chargement...' : 'Selectionner un programme'}</option>
             {availableCursus.map((cursus) => (
               <option key={cursus._id} value={cursus.name}>
                 {cursus.name} {cursus.duration ? `(${cursus.duration})` : ''}
               </option>
             ))}
-          </select>
-          {errors.desiredProgram && <p className="text-red-500 text-xs mt-1">{errors.desiredProgram}</p>}
-        </div>
-      </div>
+          </FormSelect>
+        </CardContent>
+      </Card>
 
-      {/* 7. RÉFÉRENT FINANCIER */}
-      <div className="bg-white border-2 border-gray-200 rounded-xl p-6">
-        <h3 className="font-bold text-lg text-gray-900 mb-2">💳 Référent financier</h3>
-        <p className="text-sm text-gray-500 mb-4">
-          Optionnel - Remplissez cette section si quelqu'un d'autre finance vos études
-        </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Prénom
-            </label>
-            <input
+      {/* 7. REFERENT FINANCIER */}
+      <Card>
+        <SectionHeader
+          icon={CreditCard}
+          title="Referent financier"
+          description="Optionnel - Remplissez cette section si quelqu'un d'autre finance vos etudes"
+        />
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormInput
+              label="Prenom"
               type="text"
               value={formData.financialGuardianFirstName}
               onChange={(e) => handleChange('financialGuardianFirstName', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.financialGuardianFirstName ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.financialGuardianFirstName}
             />
-            {errors.financialGuardianFirstName && <p className="text-red-500 text-xs mt-1">{errors.financialGuardianFirstName}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nom
-            </label>
-            <input
+            <FormInput
+              label="Nom"
               type="text"
               value={formData.financialGuardianLastName}
               onChange={(e) => handleChange('financialGuardianLastName', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.financialGuardianLastName ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.financialGuardianLastName}
             />
-            {errors.financialGuardianLastName && <p className="text-red-500 text-xs mt-1">{errors.financialGuardianLastName}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Relation avec l'étudiant(e)
-            </label>
-            <input
+            <FormInput
+              label="Relation avec l'etudiant(e)"
               type="text"
               value={formData.financialGuardianRelationship}
               onChange={(e) => handleChange('financialGuardianRelationship', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.financialGuardianRelationship ? 'border-red-500' : 'border-gray-300'}`}
-              placeholder="Ex: Père, Mère, Tuteur..."
+              error={errors.financialGuardianRelationship}
+              placeholder="Ex: Pere, Mere, Tuteur..."
             />
-            {errors.financialGuardianRelationship && <p className="text-red-500 text-xs mt-1">{errors.financialGuardianRelationship}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Emploi/Fonction
-            </label>
-            <input
+            <FormInput
+              label="Emploi/Fonction"
               type="text"
               value={formData.financialGuardianOccupation}
               onChange={(e) => handleChange('financialGuardianOccupation', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.financialGuardianOccupation ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.financialGuardianOccupation}
             />
-            {errors.financialGuardianOccupation && <p className="text-red-500 text-xs mt-1">{errors.financialGuardianOccupation}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Téléphone
-            </label>
-            <input
+            <FormInput
+              label="Telephone"
               type="tel"
               value={formData.financialGuardianPhone}
               onChange={(e) => handleChange('financialGuardianPhone', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.financialGuardianPhone ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.financialGuardianPhone}
               placeholder="+225 XX XX XX XX XX"
             />
-            {errors.financialGuardianPhone && <p className="text-red-500 text-xs mt-1">{errors.financialGuardianPhone}</p>}
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Email
-            </label>
-            <input
+            <FormInput
+              label="Email"
               type="email"
               value={formData.financialGuardianEmail}
               onChange={(e) => handleChange('financialGuardianEmail', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.financialGuardianEmail ? 'border-red-500' : 'border-gray-300'}`}
+              error={errors.financialGuardianEmail}
             />
-            {errors.financialGuardianEmail && <p className="text-red-500 text-xs mt-1">{errors.financialGuardianEmail}</p>}
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      {/* 8. RÉFÉRENT PÉDAGOGIQUE (seulement si mineur) */}
+      {/* 8. REFERENT PEDAGOGIQUE (seulement si mineur) */}
       {!isMajor && (
-        <div className="bg-white border-2 border-gray-200 rounded-xl p-6">
-          <h3 className="font-bold text-lg text-gray-900 mb-2">📚 Référent pédagogique</h3>
-          <p className="text-sm text-gray-500 mb-4">
-            Obligatoire pour les mineurs (moins de 18 ans)
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Prénom <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={formData.legalGuardianFirstName}
-              onChange={(e) => handleChange('legalGuardianFirstName', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.legalGuardianFirstName ? 'border-red-500' : 'border-gray-300'}`}
-            />
-            {errors.legalGuardianFirstName && <p className="text-red-500 text-xs mt-1">{errors.legalGuardianFirstName}</p>}
-          </div>
+        <Card>
+          <SectionHeader
+            icon={BookOpen}
+            title="Referent pedagogique"
+            description="Obligatoire pour les mineurs (moins de 18 ans)"
+          />
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormInput
+                label="Prenom"
+                required
+                type="text"
+                value={formData.legalGuardianFirstName}
+                onChange={(e) => handleChange('legalGuardianFirstName', e.target.value)}
+                error={errors.legalGuardianFirstName}
+              />
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nom <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={formData.legalGuardianLastName}
-              onChange={(e) => handleChange('legalGuardianLastName', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.legalGuardianLastName ? 'border-red-500' : 'border-gray-300'}`}
-            />
-            {errors.legalGuardianLastName && <p className="text-red-500 text-xs mt-1">{errors.legalGuardianLastName}</p>}
-          </div>
+              <FormInput
+                label="Nom"
+                required
+                type="text"
+                value={formData.legalGuardianLastName}
+                onChange={(e) => handleChange('legalGuardianLastName', e.target.value)}
+                error={errors.legalGuardianLastName}
+              />
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Relation avec l'étudiant(e) <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={formData.legalGuardianRelationship}
-              onChange={(e) => handleChange('legalGuardianRelationship', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.legalGuardianRelationship ? 'border-red-500' : 'border-gray-300'}`}
-              placeholder="Ex: Père, Mère, Tuteur..."
-            />
-            {errors.legalGuardianRelationship && <p className="text-red-500 text-xs mt-1">{errors.legalGuardianRelationship}</p>}
-          </div>
+              <FormInput
+                label="Relation avec l'etudiant(e)"
+                required
+                type="text"
+                value={formData.legalGuardianRelationship}
+                onChange={(e) => handleChange('legalGuardianRelationship', e.target.value)}
+                error={errors.legalGuardianRelationship}
+                placeholder="Ex: Pere, Mere, Tuteur..."
+              />
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Emploi/Fonction <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={formData.legalGuardianOccupation}
-              onChange={(e) => handleChange('legalGuardianOccupation', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.legalGuardianOccupation ? 'border-red-500' : 'border-gray-300'}`}
-            />
-            {errors.legalGuardianOccupation && <p className="text-red-500 text-xs mt-1">{errors.legalGuardianOccupation}</p>}
-          </div>
+              <FormInput
+                label="Emploi/Fonction"
+                required
+                type="text"
+                value={formData.legalGuardianOccupation}
+                onChange={(e) => handleChange('legalGuardianOccupation', e.target.value)}
+                error={errors.legalGuardianOccupation}
+              />
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Téléphone <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="tel"
-              value={formData.legalGuardianPhone}
-              onChange={(e) => handleChange('legalGuardianPhone', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.legalGuardianPhone ? 'border-red-500' : 'border-gray-300'}`}
-              placeholder="+225 XX XX XX XX XX"
-            />
-            {errors.legalGuardianPhone && <p className="text-red-500 text-xs mt-1">{errors.legalGuardianPhone}</p>}
-          </div>
+              <FormInput
+                label="Telephone"
+                required
+                type="tel"
+                value={formData.legalGuardianPhone}
+                onChange={(e) => handleChange('legalGuardianPhone', e.target.value)}
+                error={errors.legalGuardianPhone}
+                placeholder="+225 XX XX XX XX XX"
+              />
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Email <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="email"
-              value={formData.legalGuardianEmail}
-              onChange={(e) => handleChange('legalGuardianEmail', e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg ${errors.legalGuardianEmail ? 'border-red-500' : 'border-gray-300'}`}
-            />
-            {errors.legalGuardianEmail && <p className="text-red-500 text-xs mt-1">{errors.legalGuardianEmail}</p>}
-          </div>
-        </div>
-      </div>
+              <FormInput
+                label="Email"
+                required
+                type="email"
+                value={formData.legalGuardianEmail}
+                onChange={(e) => handleChange('legalGuardianEmail', e.target.value)}
+                error={errors.legalGuardianEmail}
+              />
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {isMajor && (
-        <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
-          <p className="text-blue-900 text-sm">
-            ✓ Vous êtes majeur(e), aucun référent pédagogique n'est requis.
-          </p>
-        </div>
+        <Alert variant="info">
+          Vous etes majeur(e), aucun referent pedagogique n'est requis.
+        </Alert>
       )}
 
       {/* SUBMIT */}
       <div className="flex justify-end pt-4">
-        <button
+        <Button
           type="submit"
-          disabled={submitting}
-          className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-indigo-500 to-violet-600 text-white rounded-xl font-semibold hover:from-indigo-600 hover:to-violet-700 transition-all shadow-lg disabled:opacity-50"
+          icon={Save}
+          loading={submitting}
+          size="lg"
         >
-          <Save size={20} />
           {submitting ? 'Enregistrement...' : 'Enregistrer et continuer'}
-        </button>
+        </Button>
       </div>
     </form>
   );

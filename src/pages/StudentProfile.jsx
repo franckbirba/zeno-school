@@ -7,13 +7,14 @@ import {
 } from 'lucide-react';
 import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
+import { LoadingSpinner } from '../components/ui';
 import PedagogicalRecord from './PedagogicalRecord';
 
 function StatusBadge({ status }) {
   const styles = {
-    active: 'bg-emerald-100 text-emerald-700',
-    inactive: 'bg-gray-100 text-gray-700',
-    suspended: 'bg-red-100 text-red-700',
+    active: 'bg-emerald-500/10 text-emerald-600',
+    inactive: 'bg-gray-500/10 text-gray-600',
+    suspended: 'bg-red-500/10 text-red-600',
   };
 
   const labels = {
@@ -23,7 +24,7 @@ function StatusBadge({ status }) {
   };
 
   return (
-    <span className={`px-3 py-1 rounded-full text-sm font-medium ${styles[status]}`}>
+    <span className={`px-3 py-1 rounded-xl text-sm font-medium ${styles[status]}`}>
       {labels[status]}
     </span>
   );
@@ -31,19 +32,19 @@ function StatusBadge({ status }) {
 
 function TuitionBadge({ status }) {
   const styles = {
-    paid: 'bg-emerald-100 text-emerald-700',
-    partial: 'bg-amber-100 text-amber-700',
-    late: 'bg-red-100 text-red-700',
+    paid: 'bg-emerald-500/10 text-emerald-600',
+    partial: 'bg-amber-500/10 text-amber-600',
+    late: 'bg-red-500/10 text-red-600',
   };
 
   const labels = {
-    paid: 'Soldé',
+    paid: 'Solde',
     partial: 'Partiel',
     late: 'En retard',
   };
 
   return (
-    <span className={`px-3 py-1 rounded-full text-sm font-medium ${styles[status]}`}>
+    <span className={`px-3 py-1 rounded-xl text-sm font-medium ${styles[status]}`}>
       {labels[status]}
     </span>
   );
@@ -51,7 +52,7 @@ function TuitionBadge({ status }) {
 
 const TABS = [
   { id: 'overview', label: 'Vue d\'ensemble', icon: Eye },
-  { id: 'pedagogical', label: 'Carnet Pédagogique', icon: BookOpen },
+  { id: 'pedagogical', label: 'Carnet Pedagogique', icon: BookOpen },
   { id: 'projects', label: 'Projets', icon: Target },
   { id: 'finance', label: 'Finance', icon: DollarSign },
   { id: 'documents', label: 'Documents', icon: FileText },
@@ -93,8 +94,8 @@ export default function StudentProfile({ studentId, onBack }) {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-gray-500">Chargement du profil étudiant...</p>
+          <LoadingSpinner size="lg" className="mx-auto mb-4" />
+          <p className="text-gray-500">Chargement du profil etudiant...</p>
         </div>
       </div>
     );
@@ -108,22 +109,22 @@ export default function StudentProfile({ studentId, onBack }) {
       <div className="flex items-center gap-4">
         <button
           onClick={onBack}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
         >
           <ArrowLeft size={24} className="text-gray-600" />
         </button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-gray-900">Profil Étudiant</h1>
-          <p className="text-gray-500">Gestion complète de l'étudiant</p>
+          <h1 className="text-2xl font-bold text-gray-900">Profil Etudiant</h1>
+          <p className="text-gray-500">Gestion complete de l'etudiant</p>
         </div>
       </div>
 
       {/* Student Header Card */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-gray-50 rounded-2xl overflow-hidden">
         {/* Banner */}
-        <div className="h-32 bg-gradient-to-r from-primary-600 to-violet-600 relative">
+        <div className="h-32 bg-gradient-to-r from-primary-500 to-violet-500 relative">
           <div className="absolute -bottom-12 left-6 flex items-end gap-4">
-            <div className="w-24 h-24 rounded-xl bg-gradient-to-br from-primary-500 to-violet-600 flex items-center justify-center text-white text-3xl font-bold border-4 border-white shadow-xl">
+            <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white text-3xl font-bold shadow-xl">
               {student.firstName[0]}{student.lastName[0]}
             </div>
           </div>
@@ -138,7 +139,7 @@ export default function StudentProfile({ studentId, onBack }) {
               </h2>
               <p className="text-gray-500 flex items-center gap-2">
                 <span className="font-mono">{student.matricule}</span>
-                <span>•</span>
+                <span>-</span>
                 <span className="flex items-center gap-1">
                   <GraduationCap size={16} />
                   {student.promoName}
@@ -148,7 +149,7 @@ export default function StudentProfile({ studentId, onBack }) {
             <div className="flex items-center gap-2">
               <StatusBadge status={student.status} />
               <TuitionBadge status={student.tuitionStatus} />
-              <button className="btn-secondary flex items-center gap-2">
+              <button className="btn-secondary rounded-xl flex items-center gap-2">
                 <Edit2 size={16} />
                 Modifier
               </button>
@@ -157,32 +158,32 @@ export default function StudentProfile({ studentId, onBack }) {
 
           {/* Quick Stats */}
           <div className="grid grid-cols-4 gap-4">
-            <div className="p-4 bg-primary-50 rounded-lg text-center">
-              <p className="text-3xl font-bold text-primary-600">{student.gpa?.toFixed(2) || '0.00'}</p>
-              <p className="text-sm text-primary-700">GPA</p>
+            <div className="p-4 bg-primary-500/10 rounded-2xl text-center">
+              <p className="text-3xl font-bold text-primary-500">{student.gpa?.toFixed(2) || '0.00'}</p>
+              <p className="text-sm text-primary-600">GPA</p>
             </div>
-            <div className="p-4 bg-emerald-50 rounded-lg text-center">
+            <div className="p-4 bg-emerald-500/10 rounded-2xl text-center">
               <p className={`text-3xl font-bold ${student.attendanceRate >= 90 ? 'text-emerald-600' : student.attendanceRate >= 70 ? 'text-amber-600' : 'text-red-600'}`}>
                 {student.attendanceRate}%
               </p>
-              <p className="text-sm text-emerald-700">Présence</p>
+              <p className="text-sm text-emerald-600">Presence</p>
             </div>
-            <div className="p-4 bg-violet-50 rounded-lg text-center">
+            <div className="p-4 bg-violet-500/10 rounded-2xl text-center">
               <p className="text-3xl font-bold text-violet-600">{student.credits || 0}</p>
-              <p className="text-sm text-violet-700">Crédits ECTS</p>
+              <p className="text-sm text-violet-600">Credits ECTS</p>
             </div>
-            <div className="p-4 bg-amber-50 rounded-lg text-center">
+            <div className="p-4 bg-amber-500/10 rounded-2xl text-center">
               <p className="text-3xl font-bold text-amber-600">
                 {student.totalCredits > 0 ? Math.round((student.credits / student.totalCredits) * 100) : 0}%
               </p>
-              <p className="text-sm text-amber-700">Progression</p>
+              <p className="text-sm text-amber-600">Progression</p>
             </div>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="px-6 border-t border-gray-200">
-          <div className="flex gap-1 -mb-px">
+        <div className="px-6 bg-white/50">
+          <div className="flex gap-1">
             {TABS.map(tab => {
               const Icon = tab.icon;
               const count = tab.id === 'projects' ? studentProjects.length : undefined;
@@ -190,17 +191,17 @@ export default function StudentProfile({ studentId, onBack }) {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-3 text-sm font-medium transition-colors flex items-center gap-2 border-b-2 ${
+                  className={`px-4 py-3 text-sm font-medium transition-colors flex items-center gap-2 rounded-t-xl ${
                     activeTab === tab.id
-                      ? 'border-primary-600 text-primary-700'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                      ? 'bg-white text-primary-500'
+                      : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                   }`}
                 >
                   <Icon size={16} />
                   {tab.label}
                   {count !== undefined && (
-                    <span className={`px-2 py-0.5 rounded-full text-xs ${
-                      activeTab === tab.id ? 'bg-primary-100' : 'bg-gray-100'
+                    <span className={`px-2 py-0.5 rounded-xl text-xs ${
+                      activeTab === tab.id ? 'bg-primary-500/10 text-primary-600' : 'bg-gray-500/10 text-gray-600'
                     }`}>
                       {count}
                     </span>
@@ -213,13 +214,13 @@ export default function StudentProfile({ studentId, onBack }) {
       </div>
 
       {/* Tab Content */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6">
+      <div className="bg-gray-50 rounded-2xl p-6">
         {activeTab === 'overview' && (
           <div className="space-y-6">
             {/* Personal Info & Financial in columns */}
             <div className="grid grid-cols-2 gap-6">
               {/* Personal Information */}
-              <div className="p-5 bg-gray-50 rounded-lg">
+              <div className="p-5 bg-white rounded-2xl">
                 <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <Users size={18} />
                   Informations personnelles
@@ -240,39 +241,39 @@ export default function StudentProfile({ studentId, onBack }) {
                   <div className="flex items-center gap-3">
                     <Calendar size={18} className="text-gray-400" />
                     <span className="text-gray-600">
-                      Né(e) le {new Date(student.birthDate).toLocaleDateString('fr-FR')}
+                      Ne(e) le {new Date(student.birthDate).toLocaleDateString('fr-FR')}
                     </span>
                   </div>
                 </div>
               </div>
 
               {/* Financial Info */}
-              <div className="p-5 bg-gray-50 rounded-lg">
+              <div className="p-5 bg-white rounded-2xl">
                 <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <DollarSign size={18} />
-                  Situation financière
+                  Situation financiere
                 </h3>
                 <div className="space-y-3">
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Scolarité totale</span>
+                    <span className="text-gray-500">Scolarite totale</span>
                     <span className="font-medium text-gray-900">{formatCurrency(student.tuitionTotal)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Montant payé</span>
+                    <span className="text-gray-500">Montant paye</span>
                     <span className="font-medium text-emerald-600">{formatCurrency(student.tuitionPaid)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Reste à payer</span>
+                    <span className="text-gray-500">Reste a payer</span>
                     <span className={`font-medium ${student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
                       {formatCurrency(student.tuitionTotal - student.tuitionPaid)}
                     </span>
                   </div>
-                  <div className="pt-3 mt-3 border-t border-gray-200">
+                  <div className="pt-3 mt-3">
                     <div className="flex justify-between text-sm mb-2">
                       <span className="text-gray-500">Progression paiement</span>
                       <span className="font-medium">{Math.round((student.tuitionPaid / student.tuitionTotal) * 100)}%</span>
                     </div>
-                    <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-emerald-500 rounded-full transition-all"
                         style={{ width: `${(student.tuitionPaid / student.tuitionTotal) * 100}%` }}
@@ -284,15 +285,15 @@ export default function StudentProfile({ studentId, onBack }) {
             </div>
 
             {/* Credits Progress */}
-            <div className="p-5 bg-gradient-to-r from-primary-50 to-violet-50 rounded-lg">
+            <div className="p-5 bg-gradient-to-r from-primary-500/10 to-violet-500/10 rounded-2xl">
               <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <TrendingUp size={18} />
-                Progression académique
+                Progression academique
               </h3>
               <div className="flex items-center gap-4">
                 <div className="flex-1">
                   <div className="flex justify-between text-sm mb-2">
-                    <span className="text-gray-500">Crédits ECTS validés</span>
+                    <span className="text-gray-500">Credits ECTS valides</span>
                     <span className="font-medium">{student.credits} / {student.totalCredits}</span>
                   </div>
                   <div className="h-4 bg-white rounded-full overflow-hidden shadow-inner">
@@ -303,14 +304,14 @@ export default function StudentProfile({ studentId, onBack }) {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-3xl font-bold text-primary-600">{student.totalCredits - student.credits}</p>
-                  <p className="text-sm text-gray-500">crédits restants</p>
+                  <p className="text-3xl font-bold text-primary-500">{student.totalCredits - student.credits}</p>
+                  <p className="text-sm text-gray-500">credits restants</p>
                 </div>
               </div>
             </div>
 
             {/* Emergency Contact */}
-            <div className="p-5 bg-red-50 rounded-lg">
+            <div className="p-5 bg-red-500/10 rounded-2xl">
               <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                 <AlertTriangle size={18} className="text-red-500" />
                 Contact d'urgence
@@ -320,13 +321,13 @@ export default function StudentProfile({ studentId, onBack }) {
 
             {/* CRM Link */}
             {student.candidateId && (
-              <div className="p-5 bg-violet-50 rounded-lg">
+              <div className="p-5 bg-violet-500/10 rounded-2xl">
                 <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   <ExternalLink size={18} className="text-violet-500" />
                   Lien CRM
                 </h3>
-                <p className="text-gray-600 mb-3">Cet étudiant a une fiche candidat associée dans le CRM.</p>
-                <button className="px-4 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors flex items-center gap-2">
+                <p className="text-gray-600 mb-3">Cet etudiant a une fiche candidat associee dans le CRM.</p>
+                <button className="btn-primary rounded-xl flex items-center gap-2">
                   <ExternalLink size={16} />
                   Voir la fiche CRM
                 </button>
@@ -352,7 +353,7 @@ export default function StudentProfile({ studentId, onBack }) {
             </h3>
             {studentProjects.length > 0 ? (
               studentProjects.map(project => (
-                <div key={project.id} className="p-5 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all">
+                <div key={project.id} className="p-5 bg-white rounded-2xl hover:shadow-md transition-all">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
                       <h4 className="font-semibold text-gray-900 mb-1">{project.name}</h4>
@@ -360,13 +361,13 @@ export default function StudentProfile({ studentId, onBack }) {
                     </div>
                     <div className="flex items-center gap-2">
                       {project.status === 'completed' && (
-                        <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-medium flex items-center gap-1">
+                        <span className="px-3 py-1 bg-emerald-500/10 text-emerald-600 rounded-xl text-xs font-medium flex items-center gap-1">
                           <CheckCircle size={14} />
-                          Terminé
+                          Termine
                         </span>
                       )}
                       {project.status === 'in_progress' && (
-                        <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-medium flex items-center gap-1">
+                        <span className="px-3 py-1 bg-amber-500/10 text-amber-600 rounded-xl text-xs font-medium flex items-center gap-1">
                           <Clock size={14} />
                           En cours
                         </span>
@@ -379,7 +380,7 @@ export default function StudentProfile({ studentId, onBack }) {
                       {new Date(project.startDate).toLocaleDateString('fr-FR')} - {new Date(project.endDate).toLocaleDateString('fr-FR')}
                     </span>
                     {project.team && (
-                      <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs font-medium">
+                      <span className="px-2 py-1 bg-blue-500/10 text-blue-600 rounded-xl text-xs font-medium">
                         {project.team}
                       </span>
                     )}
@@ -387,7 +388,7 @@ export default function StudentProfile({ studentId, onBack }) {
                   {project.technologies && project.technologies.length > 0 && (
                     <div className="flex items-center gap-2 flex-wrap mb-3">
                       {project.technologies.slice(0, 5).map(tech => (
-                        <span key={tech} className="px-2 py-1 bg-gray-100 text-gray-600 rounded-lg text-xs">
+                        <span key={tech} className="px-2 py-1 bg-gray-500/10 text-gray-600 rounded-xl text-xs">
                           {tech}
                         </span>
                       ))}
@@ -411,14 +412,14 @@ export default function StudentProfile({ studentId, onBack }) {
                     </div>
                   )}
                   {project.evaluations && project.evaluations.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-gray-100">
+                    <div className="mt-3 pt-3">
                       <div className="flex items-center gap-2">
                         <Award size={16} className="text-amber-500" />
                         <span className="text-sm font-semibold text-gray-700">
                           Moyenne: {(project.evaluations.reduce((acc, e) => acc + parseFloat(e.score), 0) / project.evaluations.length).toFixed(2)}/20
                         </span>
                         <span className="text-xs text-gray-500">
-                          ({project.evaluations.length} évaluation{project.evaluations.length > 1 ? 's' : ''})
+                          ({project.evaluations.length} evaluation{project.evaluations.length > 1 ? 's' : ''})
                         </span>
                       </div>
                     </div>
@@ -428,8 +429,8 @@ export default function StudentProfile({ studentId, onBack }) {
             ) : (
               <div className="text-center py-12 text-gray-500">
                 <Target size={48} className="mx-auto mb-4 text-gray-300" />
-                <p className="text-lg font-medium">Aucun projet assigné</p>
-                <p className="text-sm">Cet étudiant n'a pas encore de projets enregistrés.</p>
+                <p className="text-lg font-medium">Aucun projet assigne</p>
+                <p className="text-sm">Cet etudiant n'a pas encore de projets enregistres.</p>
               </div>
             )}
           </div>
@@ -439,22 +440,22 @@ export default function StudentProfile({ studentId, onBack }) {
           <div className="space-y-6">
             <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <DollarSign size={18} />
-              Détails financiers
+              Details financiers
             </h3>
 
             {/* Payment Summary */}
             <div className="grid grid-cols-3 gap-4">
-              <div className="p-5 bg-gray-50 rounded-lg text-center">
-                <p className="text-sm text-gray-500 mb-1">Scolarité totale</p>
+              <div className="p-5 bg-white rounded-2xl text-center">
+                <p className="text-sm text-gray-500 mb-1">Scolarite totale</p>
                 <p className="text-2xl font-bold text-gray-900">{formatCurrency(student.tuitionTotal)}</p>
               </div>
-              <div className="p-5 bg-emerald-50 rounded-lg text-center">
-                <p className="text-sm text-emerald-700 mb-1">Montant payé</p>
+              <div className="p-5 bg-emerald-500/10 rounded-2xl text-center">
+                <p className="text-sm text-emerald-600 mb-1">Montant paye</p>
                 <p className="text-2xl font-bold text-emerald-600">{formatCurrency(student.tuitionPaid)}</p>
               </div>
-              <div className={`p-5 rounded-lg text-center ${student.tuitionTotal - student.tuitionPaid > 0 ? 'bg-red-50' : 'bg-emerald-50'}`}>
-                <p className={`text-sm mb-1 ${student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-700' : 'text-emerald-700'}`}>
-                  Reste à payer
+              <div className={`p-5 rounded-2xl text-center ${student.tuitionTotal - student.tuitionPaid > 0 ? 'bg-red-500/10' : 'bg-emerald-500/10'}`}>
+                <p className={`text-sm mb-1 ${student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+                  Reste a payer
                 </p>
                 <p className={`text-2xl font-bold ${student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
                   {formatCurrency(student.tuitionTotal - student.tuitionPaid)}
@@ -463,12 +464,12 @@ export default function StudentProfile({ studentId, onBack }) {
             </div>
 
             {/* Payment Progress */}
-            <div className="p-5 bg-gray-50 rounded-lg">
+            <div className="p-5 bg-white rounded-2xl">
               <div className="flex justify-between text-sm mb-2">
                 <span className="text-gray-600">Progression du paiement</span>
                 <span className="font-semibold">{Math.round((student.tuitionPaid / student.tuitionTotal) * 100)}%</span>
               </div>
-              <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
+              <div className="h-4 bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all ${
                     student.tuitionPaid >= student.tuitionTotal
@@ -483,16 +484,16 @@ export default function StudentProfile({ studentId, onBack }) {
             </div>
 
             {/* Payment Status */}
-            <div className={`p-5 rounded-lg ${
-              student.tuitionStatus === 'paid' ? 'bg-emerald-50 border border-emerald-200' :
-              student.tuitionStatus === 'partial' ? 'bg-amber-50 border border-amber-200' :
-              'bg-red-50 border border-red-200'
+            <div className={`p-5 rounded-2xl ${
+              student.tuitionStatus === 'paid' ? 'bg-emerald-500/10' :
+              student.tuitionStatus === 'partial' ? 'bg-amber-500/10' :
+              'bg-red-500/10'
             }`}>
               <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${
-                  student.tuitionStatus === 'paid' ? 'bg-emerald-100' :
-                  student.tuitionStatus === 'partial' ? 'bg-amber-100' :
-                  'bg-red-100'
+                <div className={`p-2 rounded-xl ${
+                  student.tuitionStatus === 'paid' ? 'bg-emerald-500/20' :
+                  student.tuitionStatus === 'partial' ? 'bg-amber-500/20' :
+                  'bg-red-500/20'
                 }`}>
                   {student.tuitionStatus === 'paid' ? (
                     <CheckCircle size={24} className="text-emerald-600" />
@@ -504,24 +505,24 @@ export default function StudentProfile({ studentId, onBack }) {
                 </div>
                 <div>
                   <p className={`font-semibold ${
-                    student.tuitionStatus === 'paid' ? 'text-emerald-900' :
-                    student.tuitionStatus === 'partial' ? 'text-amber-900' :
-                    'text-red-900'
+                    student.tuitionStatus === 'paid' ? 'text-emerald-600' :
+                    student.tuitionStatus === 'partial' ? 'text-amber-600' :
+                    'text-red-600'
                   }`}>
-                    {student.tuitionStatus === 'paid' ? 'Scolarité soldée' :
+                    {student.tuitionStatus === 'paid' ? 'Scolarite soldee' :
                      student.tuitionStatus === 'partial' ? 'Paiement partiel' :
                      'Paiement en retard'}
                   </p>
                   <p className={`text-sm ${
-                    student.tuitionStatus === 'paid' ? 'text-emerald-700' :
-                    student.tuitionStatus === 'partial' ? 'text-amber-700' :
-                    'text-red-700'
+                    student.tuitionStatus === 'paid' ? 'text-emerald-600' :
+                    student.tuitionStatus === 'partial' ? 'text-amber-600' :
+                    'text-red-600'
                   }`}>
                     {student.tuitionStatus === 'paid'
-                      ? 'L\'étudiant est à jour de ses paiements.'
+                      ? 'L\'etudiant est a jour de ses paiements.'
                       : student.tuitionStatus === 'partial'
-                        ? 'L\'étudiant a effectué des paiements mais n\'est pas encore à jour.'
-                        : 'L\'étudiant a des paiements en retard à régulariser.'
+                        ? 'L\'etudiant a effectue des paiements mais n\'est pas encore a jour.'
+                        : 'L\'etudiant a des paiements en retard a regulariser.'
                     }
                   </p>
                 </div>
@@ -534,12 +535,12 @@ export default function StudentProfile({ studentId, onBack }) {
           <div className="space-y-6">
             <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <FileText size={18} />
-              Documents de l'étudiant
+              Documents de l'etudiant
             </h3>
             <div className="text-center py-12 text-gray-500">
               <FileText size={48} className="mx-auto mb-4 text-gray-300" />
-              <p className="text-lg font-medium">Fonctionnalité à venir</p>
-              <p className="text-sm">La gestion des documents sera bientôt disponible.</p>
+              <p className="text-lg font-medium">Fonctionnalite a venir</p>
+              <p className="text-sm">La gestion des documents sera bientot disponible.</p>
             </div>
           </div>
         )}

@@ -14,11 +14,22 @@ import {
   CheckCircle,
   Eye,
   EyeOff,
-  Save,
   TestTube,
   RefreshCw,
   Bug,
 } from 'lucide-react';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  Button,
+  Badge,
+  Alert,
+  FormField,
+  Input,
+} from './ui';
 
 export default function IntegrationsSettings() {
   const {
@@ -80,7 +91,7 @@ export default function IntegrationsSettings() {
     alert('Check console for debug info');
   };
 
-  const handleSave = (message = 'Configuration sauvegardée !') => {
+  const handleSave = (message = 'Configuration sauvegardee !') => {
     setSavedMessage(message);
     setTimeout(() => setSavedMessage(''), 3000);
   };
@@ -96,7 +107,7 @@ export default function IntegrationsSettings() {
     try {
       const { fetchCandidatesFromAirtable } = await import('../services/integrations');
 
-      // Tester avec le table ID configuré ou 'Candidates' par défaut
+      // Tester avec le table ID configure ou 'Candidates' par defaut
       const tableId = airtable.tableId || 'Candidates';
 
       console.log('[Test Airtable] Configuration:', {
@@ -110,7 +121,7 @@ export default function IntegrationsSettings() {
 
       setTestResult({
         success: true,
-        message: `Connexion réussie ! ${data.length} enregistrement(s) trouvé(s) dans la table "${tableId}".`,
+        message: `Connexion reussie ! ${data.length} enregistrement(s) trouve(s) dans la table "${tableId}".`,
         data: data.slice(0, 3), // Montrer les 3 premiers
       });
     } catch (error) {
@@ -132,7 +143,7 @@ export default function IntegrationsSettings() {
       label: 'Airtable',
       icon: Database,
       color: 'text-orange-600',
-      bgColor: 'bg-orange-50',
+      bgColor: 'bg-orange-500/10',
       configured: airtable.configured,
     },
     {
@@ -140,7 +151,7 @@ export default function IntegrationsSettings() {
       label: 'Moodle',
       icon: GraduationCap,
       color: 'text-orange-500',
-      bgColor: 'bg-orange-50',
+      bgColor: 'bg-orange-500/10',
       configured: moodle.configured,
     },
     {
@@ -148,7 +159,7 @@ export default function IntegrationsSettings() {
       label: 'Coderbyte',
       icon: Code,
       color: 'text-blue-600',
-      bgColor: 'bg-blue-50',
+      bgColor: 'bg-blue-500/10',
       configured: coderbyte.configured,
     },
     {
@@ -156,7 +167,7 @@ export default function IntegrationsSettings() {
       label: 'Formbricks',
       icon: FileText,
       color: 'text-purple-600',
-      bgColor: 'bg-purple-50',
+      bgColor: 'bg-purple-500/10',
       configured: formbricks.configured,
     },
     {
@@ -164,7 +175,7 @@ export default function IntegrationsSettings() {
       label: 'DocuSeal',
       icon: FileSignature,
       color: 'text-green-600',
-      bgColor: 'bg-green-50',
+      bgColor: 'bg-green-500/10',
       configured: docuseal.configured,
     },
     {
@@ -172,7 +183,7 @@ export default function IntegrationsSettings() {
       label: 'Mailchimp',
       icon: Mail,
       color: 'text-yellow-600',
-      bgColor: 'bg-yellow-50',
+      bgColor: 'bg-yellow-500/10',
       configured: mailchimp.configured,
     },
     {
@@ -180,66 +191,65 @@ export default function IntegrationsSettings() {
       label: 'Resend',
       icon: Mail,
       color: 'text-purple-600',
-      bgColor: 'bg-purple-50',
+      bgColor: 'bg-purple-500/10',
       configured: resend.configured,
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Header avec statut */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      {/* Header with status */}
+      <Card>
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <Database className="text-primary-600" size={28} />
-              Configuration des Intégrations
+              <Database className="text-primary-600" size={28} strokeWidth={1.75} />
+              Configuration des Integrations
             </h2>
-            <p className="text-gray-600 mt-1">
+            <p className="text-gray-500 mt-1">
               Connectez vos outils externes pour automatiser votre workflow
             </p>
           </div>
           <div className="flex items-center gap-3">
             <button
               onClick={debugStore}
-              className="px-3 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 flex items-center gap-2 text-sm transition-colors"
+              className="btn-secondary flex items-center gap-2 text-sm"
               title="Debug Store (check console)"
             >
-              <Bug size={16} />
+              <Bug size={16} strokeWidth={1.75} />
               Debug
             </button>
-            <div className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
-              integrationStatus.totalConfigured > 0
-                ? 'bg-green-50 text-green-700'
-                : 'bg-amber-50 text-amber-700'
-            }`}>
-              {integrationStatus.totalConfigured > 0 ? (
-                <CheckCircle size={18} />
-              ) : (
-                <AlertCircle size={18} />
-              )}
-              <span className="font-medium">
-                {integrationStatus.totalConfigured}/6 configurées
+            <Badge
+              variant={integrationStatus.totalConfigured > 0 ? 'success' : 'warning'}
+              size="lg"
+            >
+              <span className="flex items-center gap-2">
+                {integrationStatus.totalConfigured > 0 ? (
+                  <CheckCircle size={16} strokeWidth={1.75} />
+                ) : (
+                  <AlertCircle size={16} strokeWidth={1.75} />
+                )}
+                {integrationStatus.totalConfigured}/6 configurees
               </span>
-            </div>
+            </Badge>
           </div>
         </div>
 
         {/* Status grid */}
-        <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3">
           {sections.map(section => (
             <div
               key={section.id}
-              className={`p-3 rounded-xl ${section.configured ? 'bg-green-50' : 'bg-gray-50'}`}
+              className={`p-3 rounded-xl ${section.configured ? 'bg-emerald-500/10' : 'bg-gray-100'}`}
             >
               <div className="flex items-center gap-2">
                 {section.configured ? (
-                  <Check size={16} className="text-green-600" />
+                  <Check size={16} strokeWidth={1.75} className="text-emerald-600" />
                 ) : (
-                  <X size={16} className="text-gray-400" />
+                  <X size={16} strokeWidth={1.75} className="text-gray-400" />
                 )}
                 <span className={`text-xs font-medium ${
-                  section.configured ? 'text-green-700' : 'text-gray-500'
+                  section.configured ? 'text-emerald-600' : 'text-gray-500'
                 }`}>
                   {section.label}
                 </span>
@@ -247,88 +257,77 @@ export default function IntegrationsSettings() {
             </div>
           ))}
         </div>
-      </div>
+      </Card>
 
       {/* Saved Message */}
       {savedMessage && (
-        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl flex items-center gap-2">
-          <CheckCircle size={18} />
-          <span className="font-medium">{savedMessage}</span>
-        </div>
+        <Alert variant="success" title={savedMessage} />
       )}
 
       {/* Navigation Sections */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-2">
-        <div className="flex gap-1">
+      <Card className="p-2">
+        <div className="flex gap-1 flex-wrap">
           {sections.map(section => (
             <button
               key={section.id}
               onClick={() => setActiveSection(section.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 activeSection === section.id
-                  ? 'bg-primary-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
+                  ? 'btn-primary'
+                  : 'text-gray-500 hover:bg-gray-100'
               }`}
             >
-              <section.icon size={18} />
+              <section.icon size={18} strokeWidth={1.75} />
               {section.label}
               {section.configured && activeSection !== section.id && (
-                <Check size={14} className="text-green-600" />
+                <Check size={14} strokeWidth={1.75} className="text-emerald-600" />
               )}
             </button>
           ))}
         </div>
-      </div>
+      </Card>
 
       {/* Section Content */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-
+      <Card>
         {/* AIRTABLE */}
         {activeSection === 'airtable' && (
           <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Database className="text-orange-600" size={24} />
+            <CardHeader className="mb-0">
+              <CardTitle className="flex items-center gap-2">
+                <Database className="text-orange-600" size={24} strokeWidth={1.75} />
                 Airtable
-              </h3>
-              <p className="text-sm text-gray-600">
+              </CardTitle>
+              <CardDescription>
                 Connectez votre base Airtable pour synchroniser les candidatures.
-              </p>
-            </div>
+              </CardDescription>
+            </CardHeader>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Base ID
-                </label>
-                <input
+            <CardContent className="space-y-4">
+              <FormField label="Base ID">
+                <Input
                   type="text"
                   value={airtable.baseId}
                   onChange={(e) => {
                     updateAirtableConfig({ baseId: e.target.value });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="appXXXXXXXXXXXXXX"
                 />
                 <p className="text-xs text-gray-500 mt-1">
                   Trouvez le dans l'URL de votre base (commence par "app")
                 </p>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Personal Access Token
-                </label>
+              <FormField label="Personal Access Token">
                 <div className="relative">
-                  <input
+                  <Input
                     type={showTokens.airtable ? 'text' : 'password'}
                     value={airtable.apiKey}
                     onChange={(e) => {
                       updateAirtableConfig({ apiKey: e.target.value });
                       handleSave();
                     }}
-                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="pr-10"
                     placeholder="patXXXXXXXXXXXXXX"
                   />
                   <button
@@ -336,116 +335,87 @@ export default function IntegrationsSettings() {
                     onClick={() => toggleTokenVisibility('airtable')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   >
-                    {showTokens.airtable ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showTokens.airtable ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  Créez un token sur <a href="https://airtable.com/create/tokens" target="_blank" className="text-primary-600 hover:underline">airtable.com/create/tokens</a>
+                  Creez un token sur <a href="https://airtable.com/create/tokens" target="_blank" className="text-primary-600 hover:underline">airtable.com/create/tokens</a>
                 </p>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Table ID (optionnel)
-                </label>
-                <input
+              <FormField label="Table ID (optionnel)">
+                <Input
                   type="text"
                   value={airtable.tableId}
                   onChange={(e) => {
                     updateAirtableConfig({ tableId: e.target.value });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="tblXXXXXXXXXXXXXX"
                 />
                 <p className="text-xs text-gray-500 mt-1">
                   Trouvez le dans l'URL de votre table (commence par "tbl")
                 </p>
-              </div>
+              </FormField>
 
               {/* Test Connection Button */}
               <div className="flex gap-3">
-                <button
+                <Button
                   onClick={testAirtableConnection}
                   disabled={!airtable.baseId || !airtable.apiKey || isTesting}
-                  className="px-6 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
+                  loading={isTesting}
+                  icon={isTesting ? RefreshCw : TestTube}
                 >
-                  {isTesting ? (
-                    <>
-                      <RefreshCw size={18} className="animate-spin" />
-                      Test en cours...
-                    </>
-                  ) : (
-                    <>
-                      <TestTube size={18} />
-                      Tester la connexion
-                    </>
-                  )}
-                </button>
+                  {isTesting ? 'Test en cours...' : 'Tester la connexion'}
+                </Button>
               </div>
 
               {/* Test Result */}
               {testResult && (
-                <div className={`p-4 rounded-lg ${
-                  testResult.success ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
-                }`}>
-                  <div className="flex items-start gap-3">
-                    {testResult.success ? (
-                      <CheckCircle size={20} className="text-green-600 mt-0.5" />
-                    ) : (
-                      <AlertCircle size={20} className="text-red-600 mt-0.5" />
-                    )}
-                    <div className="flex-1">
-                      <p className={`font-medium ${testResult.success ? 'text-green-700' : 'text-red-700'}`}>
-                        {testResult.success ? 'Connexion réussie !' : 'Échec de connexion'}
-                      </p>
-                      <p className={`text-sm mt-1 ${testResult.success ? 'text-green-600' : 'text-red-600'}`}>
-                        {testResult.message}
-                      </p>
-                      {!testResult.success && testResult.details && (
-                        <pre className="mt-2 text-xs text-red-600 bg-red-50 p-2 rounded overflow-auto whitespace-pre-wrap">
-                          {testResult.details}
-                        </pre>
-                      )}
-                      {testResult.success && testResult.data && testResult.data.length > 0 && (
-                        <div className="mt-3 text-sm text-green-700">
-                          <p className="font-medium mb-2">Aperçu des données :</p>
-                          <ul className="list-disc list-inside space-y-1">
-                            {testResult.data.map((record, idx) => (
-                              <li key={idx}>
-                                {record.firstName} {record.lastName} ({record.email})
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
+                <Alert
+                  variant={testResult.success ? 'success' : 'error'}
+                  title={testResult.success ? 'Connexion reussie !' : 'Echec de connexion'}
+                >
+                  <p className="text-sm">{testResult.message}</p>
+                  {!testResult.success && testResult.details && (
+                    <pre className="mt-2 text-xs bg-red-500/10 p-2 rounded-xl overflow-auto whitespace-pre-wrap">
+                      {testResult.details}
+                    </pre>
+                  )}
+                  {testResult.success && testResult.data && testResult.data.length > 0 && (
+                    <div className="mt-3 text-sm">
+                      <p className="font-medium mb-2">Apercu des donnees :</p>
+                      <ul className="list-disc list-inside space-y-1">
+                        {testResult.data.map((record, idx) => (
+                          <li key={idx}>
+                            {record.firstName} {record.lastName} ({record.email})
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  </div>
-                </div>
+                  )}
+                </Alert>
               )}
-            </div>
+            </CardContent>
           </div>
         )}
 
         {/* MOODLE */}
         {activeSection === 'moodle' && (
           <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <GraduationCap className="text-orange-500" size={24} />
+            <CardHeader className="mb-0">
+              <CardTitle className="flex items-center gap-2">
+                <GraduationCap className="text-orange-500" size={24} strokeWidth={1.75} />
                 Moodle LMS
-              </h3>
-              <p className="text-sm text-gray-600">
+              </CardTitle>
+              <CardDescription>
                 Connectez votre instance Moodle pour envoyer les tests en ligne.
-              </p>
-            </div>
+              </CardDescription>
+            </CardHeader>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  URL de base Moodle
-                </label>
-                <input
+            <CardContent className="space-y-4">
+              <FormField label="URL de base Moodle">
+                <Input
                   type="url"
                   value={moodle.baseUrl}
                   onChange={(e) => {
@@ -454,44 +424,37 @@ export default function IntegrationsSettings() {
                     updateMoodleConfig({ baseUrl, apiUrl });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="https://moodle.epitech.ci"
                 />
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  URL de l'API
-                </label>
-                <input
+              <FormField label="URL de l'API">
+                <Input
                   type="url"
                   value={moodle.apiUrl}
                   onChange={(e) => {
                     updateMoodleConfig({ apiUrl: e.target.value });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-gray-50"
                   placeholder="https://moodle.epitech.ci/webservice/rest/server.php"
                   readOnly
+                  className="bg-gray-100"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Généré automatiquement depuis l'URL de base
+                  Genere automatiquement depuis l'URL de base
                 </p>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Token API
-                </label>
+              <FormField label="Token API">
                 <div className="relative">
-                  <input
+                  <Input
                     type={showTokens.moodle ? 'text' : 'password'}
                     value={moodle.token}
                     onChange={(e) => {
                       updateMoodleConfig({ token: e.target.value });
                       handleSave();
                     }}
-                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="pr-10"
                     placeholder="Collez votre token Moodle"
                   />
                   <button
@@ -499,192 +462,168 @@ export default function IntegrationsSettings() {
                     onClick={() => toggleTokenVisibility('moodle')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   >
-                    {showTokens.moodle ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showTokens.moodle ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  Admin → Serveur → Services web → Gérer les jetons
+                  Admin - Serveur - Services web - Gerer les jetons
                 </p>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Course ID (optionnel)
-                </label>
-                <input
+              <FormField label="Course ID (optionnel)">
+                <Input
                   type="text"
                   value={moodle.courseId}
                   onChange={(e) => {
                     updateMoodleConfig({ courseId: e.target.value });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="2"
                 />
-              </div>
-            </div>
+              </FormField>
+            </CardContent>
           </div>
         )}
 
         {/* CODERBYTE */}
         {activeSection === 'coderbyte' && (
           <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Code className="text-blue-600" size={24} />
+            <CardHeader className="mb-0">
+              <CardTitle className="flex items-center gap-2">
+                <Code className="text-blue-600" size={24} strokeWidth={1.75} />
                 Coderbyte
-              </h3>
-              <p className="text-sm text-gray-600">
+              </CardTitle>
+              <CardDescription>
                 Connectez Coderbyte pour envoyer des challenges techniques.
-              </p>
-            </div>
+              </CardDescription>
+            </CardHeader>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  API Key
-                </label>
+            <CardContent className="space-y-4">
+              <FormField label="API Key">
                 <div className="relative">
-                  <input
+                  <Input
                     type={showTokens.coderbyte ? 'text' : 'password'}
                     value={coderbyte.apiKey}
                     onChange={(e) => {
                       updateCoderbyteConfig({ apiKey: e.target.value });
                       handleSave();
                     }}
-                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder="Votre clé API Coderbyte"
+                    className="pr-10"
+                    placeholder="Votre cle API Coderbyte"
                   />
                   <button
                     type="button"
                     onClick={() => toggleTokenVisibility('coderbyte')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   >
-                    {showTokens.coderbyte ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showTokens.coderbyte ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
                   </button>
                 </div>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Organization ID
-                </label>
-                <input
+              <FormField label="Organization ID">
+                <Input
                   type="text"
                   value={coderbyte.organizationId}
                   onChange={(e) => {
                     updateCoderbyteConfig({ organizationId: e.target.value });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="Votre Organization ID"
                 />
-              </div>
-            </div>
+              </FormField>
+            </CardContent>
           </div>
         )}
 
         {/* FORMBRICKS */}
         {activeSection === 'formbricks' && (
           <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="text-purple-600" size={24} />
+            <CardHeader className="mb-0">
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="text-purple-600" size={24} strokeWidth={1.75} />
                 Formbricks
-              </h3>
-              <p className="text-sm text-gray-600">
-                Plateforme de formulaires et sondages intégrée. Créez vos formulaires dans Formbricks et affichez-les directement dans l'application.
-              </p>
-              <div className="mt-3 p-3 bg-purple-50 border border-purple-200 rounded-lg">
-                <p className="text-xs text-purple-800">
-                  <strong>Comment obtenir vos credentials:</strong><br />
-                  1. Accédez à Formbricks: <a href="http://localhost:3002" target="_blank" className="underline">http://localhost:3002</a><br />
-                  2. Allez dans Settings → API Keys<br />
-                  3. Copiez l'Environment ID et créez une API Key<br />
-                  4. Créez vos surveys et copiez leurs IDs
-                </p>
-              </div>
-            </div>
+              </CardTitle>
+              <CardDescription>
+                Plateforme de formulaires et sondages integree. Creez vos formulaires dans Formbricks et affichez-les directement dans l'application.
+              </CardDescription>
+            </CardHeader>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  URL de base Formbricks
-                </label>
-                <input
+            <Alert variant="info" className="mt-4">
+              <div className="text-xs">
+                <strong>Comment obtenir vos credentials:</strong><br />
+                1. Accedez a Formbricks: <a href="http://localhost:3002" target="_blank" className="underline">http://localhost:3002</a><br />
+                2. Allez dans Settings - API Keys<br />
+                3. Copiez l'Environment ID et creez une API Key<br />
+                4. Creez vos surveys et copiez leurs IDs
+              </div>
+            </Alert>
+
+            <CardContent className="space-y-4">
+              <FormField label="URL de base Formbricks">
+                <Input
                   type="url"
                   value={formbricks.baseUrl}
                   onChange={(e) => {
                     updateFormbricksConfig({ baseUrl: e.target.value });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="http://localhost:3002"
                 />
                 <p className="text-xs text-gray-500 mt-1">
                   URL de votre instance Formbricks self-hosted
                 </p>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Environment ID *
-                </label>
-                <input
+              <FormField label="Environment ID" required>
+                <Input
                   type="text"
                   value={formbricks.environmentId}
                   onChange={(e) => {
                     updateFormbricksConfig({ environmentId: e.target.value });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="cmk7hnesz0009mr017rm5utdk"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Trouvez-le dans Settings → API Keys de Formbricks
+                  Trouvez-le dans Settings - API Keys de Formbricks
                 </p>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  API Key *
-                </label>
+              <FormField label="API Key" required>
                 <div className="relative">
-                  <input
+                  <Input
                     type={showTokens.formbricks ? 'text' : 'password'}
                     value={formbricks.apiKey}
                     onChange={(e) => {
                       updateFormbricksConfig({ apiKey: e.target.value });
                       handleSave();
                     }}
-                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder="Générez une API Key dans Formbricks"
+                    className="pr-10"
+                    placeholder="Generez une API Key dans Formbricks"
                   />
                   <button
                     type="button"
                     onClick={() => toggleTokenVisibility('formbricks')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   >
-                    {showTokens.formbricks ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showTokens.formbricks ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  Utilisée pour récupérer les réponses via l'API
+                  Utilisee pour recuperer les reponses via l'API
                 </p>
-              </div>
+              </FormField>
 
-              <div className="border-t pt-4">
+              <div className="pt-4">
                 <h4 className="text-sm font-semibold text-gray-900 mb-3">Survey IDs (optionnel)</h4>
-                <p className="text-xs text-gray-600 mb-3">
-                  Mappez vos surveys Formbricks aux différents cas d'usage dans l'application.
+                <p className="text-xs text-gray-500 mb-3">
+                  Mappez vos surveys Formbricks aux differents cas d'usage dans l'application.
                 </p>
 
                 <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Formulaire d'admission
-                    </label>
-                    <input
+                  <FormField label="Formulaire d'admission">
+                    <Input
                       type="text"
                       value={formbricks.surveyIds?.admission || ''}
                       onChange={(e) => {
@@ -693,16 +632,12 @@ export default function IntegrationsSettings() {
                         });
                         handleSave();
                       }}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                       placeholder="ID du survey pour les candidatures"
                     />
-                  </div>
+                  </FormField>
 
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Satisfaction étudiants
-                    </label>
-                    <input
+                  <FormField label="Satisfaction etudiants">
+                    <Input
                       type="text"
                       value={formbricks.surveyIds?.satisfaction || ''}
                       onChange={(e) => {
@@ -711,16 +646,12 @@ export default function IntegrationsSettings() {
                         });
                         handleSave();
                       }}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                       placeholder="ID du survey de satisfaction"
                     />
-                  </div>
+                  </FormField>
 
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Feedback général
-                    </label>
-                    <input
+                  <FormField label="Feedback general">
+                    <Input
                       type="text"
                       value={formbricks.surveyIds?.feedback || ''}
                       onChange={(e) => {
@@ -729,208 +660,188 @@ export default function IntegrationsSettings() {
                         });
                         handleSave();
                       }}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                       placeholder="ID du survey de feedback"
                     />
-                  </div>
+                  </FormField>
                 </div>
               </div>
-            </div>
+            </CardContent>
           </div>
         )}
 
         {/* DOCUSEAL */}
         {activeSection === 'docuseal' && (
           <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileSignature className="text-green-600" size={24} />
+            <CardHeader className="mb-0">
+              <CardTitle className="flex items-center gap-2">
+                <FileSignature className="text-green-600" size={24} strokeWidth={1.75} />
                 DocuSeal
-              </h3>
-              <p className="text-sm text-gray-600">
-                Connectez DocuSeal pour envoyer et signer les contrats électroniquement.
-              </p>
-            </div>
+              </CardTitle>
+              <CardDescription>
+                Connectez DocuSeal pour envoyer et signer les contrats electroniquement.
+              </CardDescription>
+            </CardHeader>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  URL de base DocuSeal
-                </label>
-                <input
+            <CardContent className="space-y-4">
+              <FormField label="URL de base DocuSeal">
+                <Input
                   type="url"
                   value={docuseal.baseUrl}
                   onChange={(e) => {
                     updateDocuSealConfig({ baseUrl: e.target.value });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="https://docuseal.yourdomain.com"
                 />
                 <p className="text-xs text-gray-500 mt-1">
                   URL de votre instance DocuSeal self-hosted
                 </p>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  API Key
-                </label>
+              <FormField label="API Key">
                 <div className="relative">
-                  <input
+                  <Input
                     type={showTokens.docuseal ? 'text' : 'password'}
                     value={docuseal.apiKey}
                     onChange={(e) => {
                       updateDocuSealConfig({ apiKey: e.target.value });
                       handleSave();
                     }}
-                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder="Votre clé API DocuSeal"
+                    className="pr-10"
+                    placeholder="Votre cle API DocuSeal"
                   />
                   <button
                     type="button"
                     onClick={() => toggleTokenVisibility('docuseal')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   >
-                    {showTokens.docuseal ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showTokens.docuseal ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
                   </button>
                 </div>
-              </div>
-            </div>
+              </FormField>
+            </CardContent>
           </div>
         )}
 
         {/* MAILCHIMP */}
         {activeSection === 'mailchimp' && (
           <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Mail className="text-yellow-600" size={24} />
+            <CardHeader className="mb-0">
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="text-yellow-600" size={24} strokeWidth={1.75} />
                 Mailchimp
-              </h3>
-              <p className="text-sm text-gray-600">
-                Connectez Mailchimp pour envoyer des emails en masse aux candidats et étudiants.
-              </p>
-              <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-xs text-yellow-800">
-                  <strong>Comment obtenir vos credentials:</strong><br />
-                  1. Connectez-vous à <a href="https://mailchimp.com" target="_blank" rel="noopener noreferrer" className="underline">mailchimp.com</a><br />
-                  2. Allez dans Profile → Extras → API Keys<br />
-                  3. Créez une nouvelle API Key<br />
-                  4. Le Server Prefix se trouve dans l'URL (ex: us1, us2, etc.)<br />
-                  5. L'Audience ID se trouve dans Audience → Settings → Audience name and defaults
-                </p>
-              </div>
-            </div>
+              </CardTitle>
+              <CardDescription>
+                Connectez Mailchimp pour envoyer des emails en masse aux candidats et etudiants.
+              </CardDescription>
+            </CardHeader>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  API Key *
-                </label>
+            <Alert variant="warning" className="mt-4">
+              <div className="text-xs">
+                <strong>Comment obtenir vos credentials:</strong><br />
+                1. Connectez-vous a <a href="https://mailchimp.com" target="_blank" rel="noopener noreferrer" className="underline">mailchimp.com</a><br />
+                2. Allez dans Profile - Extras - API Keys<br />
+                3. Creez une nouvelle API Key<br />
+                4. Le Server Prefix se trouve dans l'URL (ex: us1, us2, etc.)<br />
+                5. L'Audience ID se trouve dans Audience - Settings - Audience name and defaults
+              </div>
+            </Alert>
+
+            <CardContent className="space-y-4">
+              <FormField label="API Key" required>
                 <div className="relative">
-                  <input
+                  <Input
                     type={showTokens.mailchimp ? 'text' : 'password'}
                     value={mailchimp.apiKey}
                     onChange={(e) => {
                       updateMailchimpConfig({ apiKey: e.target.value });
                       handleSave();
                     }}
-                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder="Votre clé API Mailchimp"
+                    className="pr-10"
+                    placeholder="Votre cle API Mailchimp"
                   />
                   <button
                     type="button"
                     onClick={() => toggleTokenVisibility('mailchimp')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   >
-                    {showTokens.mailchimp ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showTokens.mailchimp ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  Créez une API Key dans Profile → Extras → API Keys
+                  Creez une API Key dans Profile - Extras - API Keys
                 </p>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Server Prefix *
-                </label>
-                <input
+              <FormField label="Server Prefix" required>
+                <Input
                   type="text"
                   value={mailchimp.serverPrefix}
                   onChange={(e) => {
                     updateMailchimpConfig({ serverPrefix: e.target.value });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="us1"
                 />
                 <p className="text-xs text-gray-500 mt-1">
                   Trouvez-le dans l'URL de votre compte Mailchimp (ex: us1, us2, us19, etc.)
                 </p>
-              </div>
+              </FormField>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Audience ID *
-                </label>
-                <input
+              <FormField label="Audience ID" required>
+                <Input
                   type="text"
                   value={mailchimp.audienceId}
                   onChange={(e) => {
                     updateMailchimpConfig({ audienceId: e.target.value });
                     handleSave();
                   }}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   placeholder="a1b2c3d4e5"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Trouvez-le dans Audience → Settings → Audience name and defaults
+                  Trouvez-le dans Audience - Settings - Audience name and defaults
                 </p>
-              </div>
-            </div>
+              </FormField>
+            </CardContent>
           </div>
         )}
 
         {/* Resend Configuration */}
         {activeSection === 'resend' && (
           <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Mail className="text-purple-600" size={24} />
+            <CardHeader className="mb-0">
+              <CardTitle className="flex items-center gap-2">
+                <Mail className="text-purple-600" size={24} strokeWidth={1.75} />
                 Resend
-              </h3>
-              <p className="text-sm text-gray-600">
+              </CardTitle>
+              <CardDescription>
                 Connectez Resend pour envoyer des emails transactionnels (invitations de signature, notifications, etc.).
-              </p>
-              <div className="mt-3 p-3 bg-purple-50 border border-purple-200 rounded-lg">
-                <p className="text-xs text-purple-800">
-                  <strong>Comment obtenir votre API Key:</strong><br />
-                  1. Connectez-vous à <a href="https://resend.com" target="_blank" rel="noopener noreferrer" className="underline">resend.com</a><br />
-                  2. Allez dans API Keys dans le menu de gauche<br />
-                  3. Créez une nouvelle API Key<br />
-                  4. Copiez la clé (elle ne sera affichée qu'une seule fois)<br />
-                  <br />
-                  <strong>Note:</strong> Les domaines d'envoi sont configurés directement dans Resend et seront récupérés automatiquement lors de l'envoi d'emails.
-                </p>
-              </div>
-            </div>
+              </CardDescription>
+            </CardHeader>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  API Key *
-                </label>
+            <Alert variant="info" className="mt-4">
+              <div className="text-xs">
+                <strong>Comment obtenir votre API Key:</strong><br />
+                1. Connectez-vous a <a href="https://resend.com" target="_blank" rel="noopener noreferrer" className="underline">resend.com</a><br />
+                2. Allez dans API Keys dans le menu de gauche<br />
+                3. Creez une nouvelle API Key<br />
+                4. Copiez la cle (elle ne sera affichee qu'une seule fois)<br />
+                <br />
+                <strong>Note:</strong> Les domaines d'envoi sont configures directement dans Resend et seront recuperes automatiquement lors de l'envoi d'emails.
+              </div>
+            </Alert>
+
+            <CardContent className="space-y-4">
+              <FormField label="API Key" required>
                 <div className="relative">
-                  <input
+                  <Input
                     type={showTokens.resend ? 'text' : 'password'}
                     value={resend.apiKey}
                     onChange={(e) => {
                       updateResendConfig({ apiKey: e.target.value });
                       handleSave();
                     }}
-                    className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="pr-10"
                     placeholder="re_xxxxxxxxxxxxxxxxxxxx"
                   />
                   <button
@@ -938,17 +849,18 @@ export default function IntegrationsSettings() {
                     onClick={() => toggleTokenVisibility('resend')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   >
-                    {showTokens.resend ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showTokens.resend ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  Créez une API Key dans votre dashboard Resend
+                  Creez une API Key dans votre dashboard Resend
                 </p>
-              </div>
+              </FormField>
 
               {/* Test Connection Button */}
               <div className="flex items-center gap-3 pt-2">
-                <button
+                <Button
+                  variant="primary"
                   onClick={async () => {
                     if (!resend.apiKey) {
                       alert('Veuillez entrer une API Key');
@@ -962,12 +874,12 @@ export default function IntegrationsSettings() {
                       if (data.success && data.domains.length > 0) {
                         setTestResult({
                           success: true,
-                          message: `Connexion réussie! ${data.domains.length} domaine(s) vérifié(s) trouvé(s): ${data.domains.map(d => d.name).join(', ')}`,
+                          message: `Connexion reussie! ${data.domains.length} domaine(s) verifie(s) trouve(s): ${data.domains.map(d => d.name).join(', ')}`,
                         });
                       } else {
                         setTestResult({
                           success: false,
-                          message: 'Aucun domaine vérifié trouvé. Veuillez configurer un domaine dans Resend.',
+                          message: 'Aucun domaine verifie trouve. Veuillez configurer un domaine dans Resend.',
                         });
                       }
                     } catch (error) {
@@ -980,23 +892,23 @@ export default function IntegrationsSettings() {
                     }
                   }}
                   disabled={!resend.apiKey || isTesting}
-                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  loading={isTesting}
+                  icon={TestTube}
                 >
-                  <TestTube size={16} />
                   {isTesting ? 'Test en cours...' : 'Tester la connexion'}
-                </button>
+                </Button>
 
                 {testResult && (
-                  <div className={`flex items-center gap-2 ${testResult.success ? 'text-green-600' : 'text-red-600'}`}>
-                    {testResult.success ? <CheckCircle size={18} /> : <AlertCircle size={18} />}
+                  <div className={`flex items-center gap-2 ${testResult.success ? 'text-emerald-600' : 'text-red-600'}`}>
+                    {testResult.success ? <CheckCircle size={18} strokeWidth={1.75} /> : <AlertCircle size={18} strokeWidth={1.75} />}
                     <span className="text-sm">{testResult.message}</span>
                   </div>
                 )}
               </div>
-            </div>
+            </CardContent>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

@@ -4,20 +4,21 @@ import {
   Bell, Settings, LogOut, ChevronRight, Clock, CheckCircle,
   AlertTriangle, TrendingUp, FileText, Download, Mail,
   GraduationCap, Target, BarChart3, Zap, CalendarDays, MapPin,
-  UserPlus, UserCheck, X, Loader2
+  UserPlus, UserCheck, X
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useApiStore } from '../store/apiStore';
 import apiService from '../services/apiService';
 import DocumentUpload from '../components/DocumentUpload';
 import { getApiUrl } from '../config/api';
+import { LoadingSpinner } from '../components/ui';
 
 // RSVP Status config for events
 const RSVP_STATUS = {
-  invited: { label: 'Invité', color: 'amber', icon: Mail },
+  invited: { label: 'Invite', color: 'amber', icon: Mail },
   registered: { label: 'Inscrit', color: 'blue', icon: UserPlus },
-  confirmed: { label: 'Confirmé', color: 'emerald', icon: UserCheck },
-  declined: { label: 'Décliné', color: 'red', icon: X },
+  confirmed: { label: 'Confirme', color: 'emerald', icon: UserCheck },
+  declined: { label: 'Decline', color: 'red', icon: X },
 };
 
 function ProgressRing({ value, max, size = 120, strokeWidth = 10, color = 'text-primary-500' }) {
@@ -63,9 +64,9 @@ function ProgressRing({ value, max, size = 120, strokeWidth = 10, color = 'text-
 
 function QuickStatCard({ icon: Icon, label, value, subValue, color }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-5 hover:shadow-md transition-shadow">
-      <div className={`w-12 h-12 rounded-xl ${color} flex items-center justify-center mb-3`}>
-        <Icon size={24} className="text-white" />
+    <div className="bg-gray-50 rounded-2xl p-6">
+      <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center mb-3`}>
+        <Icon size={20} strokeWidth={1.75} className="text-white" />
       </div>
       <p className="text-2xl font-bold text-gray-900">{value}</p>
       <p className="text-sm text-gray-500">{label}</p>
@@ -76,32 +77,32 @@ function QuickStatCard({ icon: Icon, label, value, subValue, color }) {
 
 function ModuleProgressCard({ module, grade, status }) {
   const statusStyles = {
-    completed: { bg: 'bg-emerald-100', text: 'text-emerald-700', label: 'Validé' },
-    in_progress: { bg: 'bg-blue-100', text: 'text-blue-700', label: 'En cours' },
-    upcoming: { bg: 'bg-gray-100', text: 'text-gray-600', label: 'À venir' },
-    failed: { bg: 'bg-red-100', text: 'text-red-700', label: 'Non validé' },
+    completed: { bg: 'bg-emerald-500/10', text: 'text-emerald-600', label: 'Valide' },
+    in_progress: { bg: 'bg-blue-500/10', text: 'text-blue-600', label: 'En cours' },
+    upcoming: { bg: 'bg-gray-500/10', text: 'text-gray-600', label: 'A venir' },
+    failed: { bg: 'bg-red-500/10', text: 'text-red-600', label: 'Non valide' },
   };
 
   const style = statusStyles[status] || statusStyles.upcoming;
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-4 hover:shadow-md transition-shadow">
+    <div className="bg-gray-50 rounded-2xl p-5">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center">
-            <BookOpen size={20} className="text-primary-600" />
+          <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
+            <BookOpen size={18} strokeWidth={1.75} className="text-primary-600" />
           </div>
           <div>
             <h4 className="font-semibold text-gray-900">{module.name}</h4>
             <p className="text-xs text-gray-500">{module.code}</p>
           </div>
         </div>
-        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${style.bg} ${style.text}`}>
+        <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${style.bg} ${style.text}`}>
           {style.label}
         </span>
       </div>
       <div className="flex items-center justify-between">
-        <span className="text-sm text-gray-500">{module.credits} crédits ECTS</span>
+        <span className="text-sm text-gray-500">{module.credits} credits ECTS</span>
         {grade !== null && grade !== undefined && (
           <span className={`text-lg font-bold ${grade >= 10 ? 'text-emerald-600' : 'text-red-600'}`}>
             {grade.toFixed(1)}/20
@@ -137,10 +138,10 @@ function AttendanceCalendar({ attendance }) {
         return (
           <div
             key={day}
-            className={`aspect-square rounded flex items-center justify-center text-xs font-medium ${
-              isWeekend ? 'bg-gray-50 text-gray-300' :
+            className={`aspect-square rounded-lg flex items-center justify-center text-xs font-medium ${
+              isWeekend ? 'bg-gray-100 text-gray-300' :
               record ? `${statusColors[record.status]} text-white` :
-              day > today.getDate() ? 'bg-gray-50 text-gray-300' :
+              day > today.getDate() ? 'bg-gray-100 text-gray-300' :
               'bg-gray-100 text-gray-400'
             }`}
           >
@@ -154,17 +155,24 @@ function AttendanceCalendar({ attendance }) {
 
 function EventCard({ event }) {
   const typeColors = {
-    academic: 'border-l-blue-500 bg-blue-50',
-    event: 'border-l-purple-500 bg-purple-50',
-    deadline: 'border-l-red-500 bg-red-50',
-    jpo: 'border-l-emerald-500 bg-emerald-50',
+    academic: 'bg-blue-500/10',
+    event: 'bg-violet-500/10',
+    deadline: 'bg-red-500/10',
+    jpo: 'bg-emerald-500/10',
+  };
+
+  const typeTextColors = {
+    academic: 'text-blue-600',
+    event: 'text-violet-600',
+    deadline: 'text-red-600',
+    jpo: 'text-emerald-600',
   };
 
   return (
-    <div className={`p-4 rounded-xl border-l-4 ${typeColors[event.type] || 'border-l-gray-300 bg-gray-50'}`}>
+    <div className={`p-4 rounded-2xl ${typeColors[event.type] || 'bg-gray-50'}`}>
       <div className="flex items-start justify-between">
         <div>
-          <h4 className="font-medium text-gray-900">{event.title}</h4>
+          <h4 className={`font-medium ${typeTextColors[event.type] || 'text-gray-900'}`}>{event.title}</h4>
           <p className="text-sm text-gray-500 mt-1">{event.description}</p>
         </div>
         <div className="text-right">
@@ -279,7 +287,7 @@ export default function StudentPortal() {
       await fetchPortalEvents();
     } catch (error) {
       console.error('Error unregistering:', error);
-      alert(error.message || 'Erreur lors de la désinscription');
+      alert(error.message || 'Erreur lors de la desinscription');
     } finally {
       setEventLoading(null);
     }
@@ -313,8 +321,8 @@ export default function StudentPortal() {
     { id: 'overview', label: 'Accueil', icon: Home },
     { id: 'modules', label: 'Modules', icon: BookOpen },
     { id: 'grades', label: 'Notes', icon: Award },
-    { id: 'attendance', label: 'Assiduité', icon: Calendar },
-    { id: 'events', label: 'Événements', icon: CalendarDays },
+    { id: 'attendance', label: 'Assiduite', icon: Calendar },
+    { id: 'events', label: 'Evenements', icon: CalendarDays },
     { id: 'documents', label: 'Documents', icon: FileText },
     { id: 'finance', label: 'Finances', icon: DollarSign },
   ];
@@ -325,38 +333,38 @@ export default function StudentPortal() {
 
   if (!student) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <p className="text-gray-500">Chargement...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-gray-100">
       {/* Header */}
-      <header className="bg-gradient-to-r from-primary-600 to-violet-600 text-white">
+      <header className="bg-primary-500 text-white">
         <div className="max-w-6xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <Zap size={28} />
+              <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center">
+                <Zap size={24} strokeWidth={1.75} />
               </div>
               <div>
                 <h1 className="text-xl font-bold">Epitech Campus</h1>
-                <p className="text-primary-200 text-sm">Portail Étudiant</p>
+                <p className="text-primary-200 text-sm">Portail Etudiant</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <button className="p-2 hover:bg-white/10 rounded-xl relative">
-                <Bell size={20} />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
+              <button className="p-2.5 hover:bg-white/10 rounded-xl relative transition-colors">
+                <Bell size={20} strokeWidth={1.75} />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
               </button>
               <button
                 onClick={logout}
-                className="p-2 hover:bg-white/10 rounded-xl transition-colors"
-                title="Déconnexion"
+                className="p-2.5 hover:bg-white/10 rounded-xl transition-colors"
+                title="Deconnexion"
               >
-                <LogOut size={20} />
+                <LogOut size={20} strokeWidth={1.75} />
               </button>
               <div className="flex items-center gap-3 pl-3 border-l border-white/20">
                 <div className="text-right hidden sm:block">
@@ -376,13 +384,13 @@ export default function StudentPortal() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium whitespace-nowrap transition-all ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium whitespace-nowrap transition-all ${
                   activeTab === tab.id
                     ? 'bg-white text-primary-600'
                     : 'text-white/80 hover:bg-white/10'
                 }`}
               >
-                <tab.icon size={18} />
+                <tab.icon size={18} strokeWidth={1.75} />
                 {tab.label}
               </button>
             ))}
@@ -390,15 +398,15 @@ export default function StudentPortal() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6">
+      <main className="max-w-6xl mx-auto px-4 py-8">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
             {/* Welcome banner */}
-            <div className="bg-gradient-to-r from-primary-500 to-violet-500 rounded-2xl p-6 text-white">
+            <div className="bg-primary-500 rounded-2xl p-6 text-white">
               <h2 className="text-2xl font-bold mb-2">Bonjour, {student.firstName} !</h2>
               <p className="text-primary-100">
-                Voici un aperçu de ta progression. Continue comme ça !
+                Voici un apercu de ta progression. Continue comme ca !
               </p>
             </div>
 
@@ -412,20 +420,20 @@ export default function StudentPortal() {
               />
               <QuickStatCard
                 icon={Target}
-                label="Crédits ECTS"
+                label="Credits ECTS"
                 value={student.credits}
                 subValue={`sur ${student.totalCredits}`}
                 color="bg-violet-500"
               />
               <QuickStatCard
                 icon={Calendar}
-                label="Présence"
+                label="Presence"
                 value={`${attendanceStats.rate}%`}
                 color="bg-emerald-500"
               />
               <QuickStatCard
                 icon={CheckCircle}
-                label="Modules validés"
+                label="Modules valides"
                 value={studentGrades.filter(g => g.grade >= 10).length}
                 color="bg-amber-500"
               />
@@ -433,17 +441,17 @@ export default function StudentPortal() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Progress */}
-              <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 p-6">
-                <h3 className="font-bold text-gray-900 mb-6">Progression académique</h3>
+              <div className="lg:col-span-2 bg-gray-50 rounded-2xl p-6">
+                <h3 className="font-bold text-gray-900 mb-6">Progression academique</h3>
                 <div className="flex items-center gap-8">
                   <ProgressRing value={student.credits} max={student.totalCredits} />
                   <div className="flex-1 space-y-4">
                     <div>
                       <div className="flex justify-between text-sm mb-1">
-                        <span className="text-gray-500">Crédits validés</span>
+                        <span className="text-gray-500">Credits valides</span>
                         <span className="font-medium">{student.credits}/{student.totalCredits}</span>
                       </div>
-                      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-primary-500 rounded-full"
                           style={{ width: `${(student.credits / student.totalCredits) * 100}%` }}
@@ -451,12 +459,12 @@ export default function StudentPortal() {
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                      <div className="p-3 bg-primary-50 rounded-xl">
-                        <p className="text-sm text-primary-600">Année en cours</p>
+                      <div className="p-4 bg-primary-500/10 rounded-xl">
+                        <p className="text-sm text-primary-600">Annee en cours</p>
                         <p className="text-lg font-bold text-primary-700">Tek{student.promoName.includes('Tek1') ? '1' : student.promoName.includes('Tek2') ? '2' : '3'}</p>
                       </div>
-                      <div className="p-3 bg-emerald-50 rounded-xl">
-                        <p className="text-sm text-emerald-600">Moyenne générale</p>
+                      <div className="p-4 bg-emerald-500/10 rounded-xl">
+                        <p className="text-sm text-emerald-600">Moyenne generale</p>
                         <p className="text-lg font-bold text-emerald-700">{avgGrade.toFixed(1)}/20</p>
                       </div>
                     </div>
@@ -465,24 +473,24 @@ export default function StudentPortal() {
               </div>
 
               {/* Upcoming events */}
-              <div className="bg-white rounded-2xl border border-gray-100 p-6">
-                <h3 className="font-bold text-gray-900 mb-4">Prochains événements</h3>
+              <div className="bg-gray-50 rounded-2xl p-6">
+                <h3 className="font-bold text-gray-900 mb-4">Prochains evenements</h3>
                 <div className="space-y-3">
                   {upcomingEvents.length > 0 ? upcomingEvents.map(event => (
                     <EventCard key={event.id} event={event} />
                   )) : (
-                    <p className="text-gray-500 text-center py-4">Aucun événement à venir</p>
+                    <p className="text-gray-500 text-center py-4">Aucun evenement a venir</p>
                   )}
                 </div>
               </div>
             </div>
 
             {/* Recent modules */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-6">
+            <div className="bg-gray-50 rounded-2xl p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-gray-900">Modules récents</h3>
-                <button className="text-sm text-primary-600 font-medium hover:text-primary-700">
-                  Voir tous →
+                <h3 className="font-bold text-gray-900">Modules recents</h3>
+                <button className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1">
+                  Voir tous <ChevronRight size={16} strokeWidth={1.75} />
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -505,7 +513,7 @@ export default function StudentPortal() {
         {/* Modules Tab */}
         {activeTab === 'modules' && (
           <div className="space-y-6">
-            <div className="bg-white rounded-2xl border border-gray-100 p-6">
+            <div className="bg-gray-50 rounded-2xl p-6">
               <h3 className="font-bold text-gray-900 mb-6">Mes Modules</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {modules.map(module => {
@@ -529,68 +537,70 @@ export default function StudentPortal() {
           <div className="space-y-6">
             {/* Summary */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-gradient-to-br from-primary-500 to-violet-600 rounded-2xl p-6 text-white">
-                <p className="text-primary-200">Moyenne générale</p>
+              <div className="bg-primary-500 rounded-2xl p-6 text-white">
+                <p className="text-primary-200">Moyenne generale</p>
                 <p className="text-4xl font-bold mt-2">{avgGrade.toFixed(2)}</p>
                 <p className="text-primary-200 mt-1">sur 20</p>
               </div>
-              <div className="bg-white rounded-2xl border border-gray-100 p-6">
-                <p className="text-gray-500">Modules validés</p>
+              <div className="bg-gray-50 rounded-2xl p-6">
+                <p className="text-gray-500">Modules valides</p>
                 <p className="text-4xl font-bold text-emerald-600 mt-2">
                   {studentGrades.filter(g => g.grade >= 10).length}
                 </p>
                 <p className="text-gray-400 mt-1">sur {studentGrades.length}</p>
               </div>
-              <div className="bg-white rounded-2xl border border-gray-100 p-6">
-                <p className="text-gray-500">Crédits obtenus</p>
+              <div className="bg-gray-50 rounded-2xl p-6">
+                <p className="text-gray-500">Credits obtenus</p>
                 <p className="text-4xl font-bold text-primary-600 mt-2">{student.credits}</p>
                 <p className="text-gray-400 mt-1">ECTS</p>
               </div>
             </div>
 
             {/* Grades table */}
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-              <div className="p-6 border-b border-gray-100">
+            <div className="bg-gray-50 rounded-2xl overflow-hidden">
+              <div className="p-6">
                 <h3 className="font-bold text-gray-900">Mes notes</h3>
               </div>
-              <table className="w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Module</th>
-                    <th className="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Crédits</th>
-                    <th className="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Note</th>
-                    <th className="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Statut</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {studentGrades.map(grade => {
-                    const module = modules.find(m => m.id === grade.moduleId);
-                    return (
-                      <tr key={grade.id} className="hover:bg-gray-50">
-                        <td className="px-6 py-4">
-                          <p className="font-medium text-gray-900">{module?.name}</p>
-                          <p className="text-sm text-gray-500">{module?.code}</p>
-                        </td>
-                        <td className="px-6 py-4 text-center text-gray-600">{module?.credits}</td>
-                        <td className="px-6 py-4 text-center">
-                          <span className={`text-lg font-bold ${grade.grade >= 10 ? 'text-emerald-600' : 'text-red-600'}`}>
-                            {grade.grade.toFixed(1)}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-center">
-                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                            grade.grade >= 10
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-red-100 text-red-700'
-                          }`}>
-                            {grade.grade >= 10 ? 'Validé' : 'Non validé'}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <div className="bg-white rounded-2xl mx-4 mb-4 overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Module</th>
+                      <th className="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Credits</th>
+                      <th className="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Note</th>
+                      <th className="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {studentGrades.map((grade, index) => {
+                      const module = modules.find(m => m.id === grade.moduleId);
+                      return (
+                        <tr key={grade.id} className={`hover:bg-gray-50 ${index !== studentGrades.length - 1 ? 'border-b border-gray-100' : ''}`}>
+                          <td className="px-6 py-4">
+                            <p className="font-medium text-gray-900">{module?.name}</p>
+                            <p className="text-sm text-gray-500">{module?.code}</p>
+                          </td>
+                          <td className="px-6 py-4 text-center text-gray-600">{module?.credits}</td>
+                          <td className="px-6 py-4 text-center">
+                            <span className={`text-lg font-bold ${grade.grade >= 10 ? 'text-emerald-600' : 'text-red-600'}`}>
+                              {grade.grade.toFixed(1)}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-center">
+                            <span className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
+                              grade.grade >= 10
+                                ? 'bg-emerald-500/10 text-emerald-600'
+                                : 'bg-red-500/10 text-red-600'
+                            }`}>
+                              {grade.grade >= 10 ? 'Valide' : 'Non valide'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}
@@ -600,56 +610,56 @@ export default function StudentPortal() {
           <div className="space-y-6">
             {/* Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-emerald-50 rounded-2xl p-5 text-center">
+              <div className="bg-emerald-500/10 rounded-2xl p-5 text-center">
                 <p className="text-3xl font-bold text-emerald-600">{attendanceStats.P}</p>
-                <p className="text-sm text-emerald-700">Présent</p>
+                <p className="text-sm text-emerald-700">Present</p>
               </div>
-              <div className="bg-amber-50 rounded-2xl p-5 text-center">
+              <div className="bg-amber-500/10 rounded-2xl p-5 text-center">
                 <p className="text-3xl font-bold text-amber-600">{attendanceStats.R}</p>
                 <p className="text-sm text-amber-700">Retard</p>
               </div>
-              <div className="bg-red-50 rounded-2xl p-5 text-center">
+              <div className="bg-red-500/10 rounded-2xl p-5 text-center">
                 <p className="text-3xl font-bold text-red-600">{attendanceStats.A}</p>
                 <p className="text-sm text-red-700">Absent</p>
               </div>
-              <div className="bg-blue-50 rounded-2xl p-5 text-center">
+              <div className="bg-blue-500/10 rounded-2xl p-5 text-center">
                 <p className="text-3xl font-bold text-blue-600">{attendanceStats.J}</p>
-                <p className="text-sm text-blue-700">Justifié</p>
+                <p className="text-sm text-blue-700">Justifie</p>
               </div>
             </div>
 
             {/* Calendar */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-6">
+            <div className="bg-gray-50 rounded-2xl p-6">
               <h3 className="font-bold text-gray-900 mb-6">Calendrier du mois</h3>
               <AttendanceCalendar attendance={studentAttendance} />
               <div className="flex items-center justify-center gap-6 mt-6">
                 <span className="flex items-center gap-2 text-sm text-gray-600">
-                  <span className="w-4 h-4 bg-emerald-500 rounded" /> Présent
+                  <span className="w-4 h-4 bg-emerald-500 rounded-lg" /> Present
                 </span>
                 <span className="flex items-center gap-2 text-sm text-gray-600">
-                  <span className="w-4 h-4 bg-amber-500 rounded" /> Retard
+                  <span className="w-4 h-4 bg-amber-500 rounded-lg" /> Retard
                 </span>
                 <span className="flex items-center gap-2 text-sm text-gray-600">
-                  <span className="w-4 h-4 bg-red-500 rounded" /> Absent
+                  <span className="w-4 h-4 bg-red-500 rounded-lg" /> Absent
                 </span>
                 <span className="flex items-center gap-2 text-sm text-gray-600">
-                  <span className="w-4 h-4 bg-blue-500 rounded" /> Justifié
+                  <span className="w-4 h-4 bg-blue-500 rounded-lg" /> Justifie
                 </span>
               </div>
             </div>
 
             {/* Rate */}
-            <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-6 text-white">
+            <div className="bg-emerald-500 rounded-2xl p-6 text-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-emerald-100">Taux de présence global</p>
+                  <p className="text-emerald-100">Taux de presence global</p>
                   <p className="text-4xl font-bold mt-2">{attendanceStats.rate}%</p>
                   <p className="text-emerald-100 mt-1">
                     {attendanceStats.rate >= 80 ? 'Excellent !' : attendanceStats.rate >= 60 ? 'Peut mieux faire' : 'Attention !'}
                   </p>
                 </div>
-                <div className="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center">
-                  <Calendar size={48} />
+                <div className="w-24 h-24 bg-white/20 rounded-2xl flex items-center justify-center">
+                  <Calendar size={40} strokeWidth={1.75} />
                 </div>
               </div>
             </div>
@@ -659,10 +669,10 @@ export default function StudentPortal() {
         {/* Documents Tab */}
         {activeTab === 'documents' && (
           <div className="space-y-6">
-            <div className="bg-white rounded-2xl border border-gray-100 p-6">
+            <div className="bg-gray-50 rounded-2xl p-6">
               <h3 className="font-bold text-gray-900 mb-4">Mes Documents administratifs</h3>
               <p className="text-gray-600 mb-6">
-                Téléversez et gérez vos documents administratifs requis pour votre dossier étudiant.
+                Televersez et gerez vos documents administratifs requis pour votre dossier etudiant.
               </p>
 
               {studentData && (
@@ -683,9 +693,9 @@ export default function StudentPortal() {
           <div className="space-y-6">
             {/* My registrations */}
             {portalEvents.filter(e => e.myRegistration && ['registered', 'confirmed'].includes(e.myRegistration.status)).length > 0 && (
-              <div className="bg-emerald-50 rounded-2xl p-6">
+              <div className="bg-emerald-500/10 rounded-2xl p-6">
                 <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <UserCheck size={20} className="text-emerald-600" />
+                  <UserCheck size={20} strokeWidth={1.75} className="text-emerald-600" />
                   Mes inscriptions
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -696,31 +706,31 @@ export default function StudentPortal() {
                       const regStatus = event.myRegistration?.status ? RSVP_STATUS[event.myRegistration.status] : null;
                       const RegIcon = regStatus?.icon || UserCheck;
                       return (
-                        <div key={event._id} className="bg-white rounded-xl border border-gray-100 p-4">
+                        <div key={event._id} className="bg-white rounded-2xl p-5">
                           <div className="flex items-start justify-between mb-3">
                             <div>
                               <h4 className="font-semibold text-gray-900">{event.name}</h4>
                               <p className="text-sm text-gray-500 mt-1 line-clamp-2">{event.description}</p>
                             </div>
                             {regStatus && (
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium bg-${regStatus.color}-100 text-${regStatus.color}-700 flex items-center gap-1`}>
-                                <RegIcon size={12} />
+                              <span className={`px-2.5 py-1 rounded-lg text-xs font-medium bg-${regStatus.color}-500/10 text-${regStatus.color}-600 flex items-center gap-1`}>
+                                <RegIcon size={12} strokeWidth={1.75} />
                                 {regStatus.label}
                               </span>
                             )}
                           </div>
                           <div className="space-y-2 text-sm text-gray-500 mb-4">
                             <div className="flex items-center gap-2">
-                              <CalendarDays size={14} className="text-gray-400" />
+                              <CalendarDays size={16} strokeWidth={1.75} className="text-gray-400" />
                               <span>{eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Clock size={14} className="text-gray-400" />
+                              <Clock size={16} strokeWidth={1.75} className="text-gray-400" />
                               <span>{event.startTime} - {event.endTime}</span>
                             </div>
                             {(event.location || event.roomName) && (
                               <div className="flex items-center gap-2">
-                                <MapPin size={14} className="text-gray-400" />
+                                <MapPin size={16} strokeWidth={1.75} className="text-gray-400" />
                                 <span>{event.roomName || event.location}</span>
                               </div>
                             )}
@@ -728,10 +738,10 @@ export default function StudentPortal() {
                           <button
                             onClick={() => handleEventUnregister(event)}
                             disabled={eventLoading === event._id}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-2 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors font-medium disabled:opacity-50"
+                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition-colors font-medium disabled:opacity-50"
                           >
-                            {eventLoading === event._id ? <Loader2 size={16} className="animate-spin" /> : <X size={16} />}
-                            Se désinscrire
+                            {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <X size={16} strokeWidth={1.75} />}
+                            Se desinscrire
                           </button>
                         </div>
                       );
@@ -741,8 +751,8 @@ export default function StudentPortal() {
             )}
 
             {/* Available events */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-6">
-              <h3 className="font-bold text-gray-900 mb-4">Événements disponibles</h3>
+            <div className="bg-gray-50 rounded-2xl p-6">
+              <h3 className="font-bold text-gray-900 mb-4">Evenements disponibles</h3>
               {portalEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {portalEvents
@@ -753,31 +763,31 @@ export default function StudentPortal() {
                       const RegIcon = regStatus?.icon;
                       const isRegistered = event.myRegistration && ['registered', 'confirmed'].includes(event.myRegistration.status);
                       return (
-                        <div key={event._id} className="bg-gray-50 rounded-xl p-4 hover:shadow-md transition-shadow">
+                        <div key={event._id} className="bg-white rounded-2xl p-5">
                           <div className="flex items-start justify-between mb-3">
                             <div>
                               <h4 className="font-semibold text-gray-900">{event.name}</h4>
                               <p className="text-sm text-gray-500 mt-1 line-clamp-2">{event.description}</p>
                             </div>
                             {regStatus && (
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium bg-${regStatus.color}-100 text-${regStatus.color}-700 flex items-center gap-1`}>
-                                {RegIcon && <RegIcon size={12} />}
+                              <span className={`px-2.5 py-1 rounded-lg text-xs font-medium bg-${regStatus.color}-500/10 text-${regStatus.color}-600 flex items-center gap-1`}>
+                                {RegIcon && <RegIcon size={12} strokeWidth={1.75} />}
                                 {regStatus.label}
                               </span>
                             )}
                           </div>
                           <div className="space-y-2 text-sm text-gray-500 mb-4">
                             <div className="flex items-center gap-2">
-                              <CalendarDays size={14} className="text-gray-400" />
+                              <CalendarDays size={16} strokeWidth={1.75} className="text-gray-400" />
                               <span>{eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Clock size={14} className="text-gray-400" />
+                              <Clock size={16} strokeWidth={1.75} className="text-gray-400" />
                               <span>{event.startTime} - {event.endTime}</span>
                             </div>
                             {(event.location || event.roomName) && (
                               <div className="flex items-center gap-2">
-                                <MapPin size={14} className="text-gray-400" />
+                                <MapPin size={16} strokeWidth={1.75} className="text-gray-400" />
                                 <span>{event.roomName || event.location}</span>
                               </div>
                             )}
@@ -786,19 +796,19 @@ export default function StudentPortal() {
                             <button
                               onClick={() => handleEventRegister(event)}
                               disabled={eventLoading === event._id}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium disabled:opacity-50"
+                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors font-medium disabled:opacity-50"
                             >
-                              {eventLoading === event._id ? <Loader2 size={16} className="animate-spin" /> : <UserPlus size={16} />}
+                              {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <UserPlus size={16} strokeWidth={1.75} />}
                               S'inscrire
                             </button>
                           ) : (
                             <button
                               onClick={() => handleEventUnregister(event)}
                               disabled={eventLoading === event._id}
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-100 transition-colors font-medium disabled:opacity-50"
+                              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition-colors font-medium disabled:opacity-50"
                             >
-                              {eventLoading === event._id ? <Loader2 size={16} className="animate-spin" /> : <X size={16} />}
-                              Se désinscrire
+                              {eventLoading === event._id ? <LoadingSpinner size="sm" /> : <X size={16} strokeWidth={1.75} />}
+                              Se desinscrire
                             </button>
                           )}
                         </div>
@@ -806,9 +816,9 @@ export default function StudentPortal() {
                     })}
                 </div>
               ) : (
-                <div className="text-center py-8 text-gray-500">
-                  <CalendarDays size={48} className="mx-auto text-gray-300 mb-4" />
-                  <p>Aucun événement disponible pour le moment</p>
+                <div className="text-center py-12 text-gray-500">
+                  <CalendarDays size={48} strokeWidth={1.75} className="mx-auto text-gray-300 mb-4" />
+                  <p>Aucun evenement disponible pour le moment</p>
                 </div>
               )}
             </div>
@@ -819,12 +829,12 @@ export default function StudentPortal() {
         {activeTab === 'finance' && (
           <div className="space-y-6">
             {/* Summary */}
-            <div className="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-6 text-white">
+            <div className="bg-amber-500 rounded-2xl p-6 text-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-amber-100">Situation financière</p>
+                  <p className="text-amber-100">Situation financiere</p>
                   <p className="text-2xl font-bold mt-2">
-                    {student.tuitionStatus === 'paid' ? 'Scolarité soldée' :
+                    {student.tuitionStatus === 'paid' ? 'Scolarite soldee' :
                      student.tuitionStatus === 'partial' ? 'Paiement partiel' : 'Paiement en retard'}
                   </p>
                 </div>
@@ -832,7 +842,7 @@ export default function StudentPortal() {
                   student.tuitionStatus === 'paid' ? 'bg-emerald-500' :
                   student.tuitionStatus === 'partial' ? 'bg-amber-600' : 'bg-red-500'
                 }`}>
-                  {student.tuitionStatus === 'paid' ? 'Soldé' :
+                  {student.tuitionStatus === 'paid' ? 'Solde' :
                    student.tuitionStatus === 'partial' ? 'Partiel' : 'En retard'}
                 </span>
               </div>
@@ -840,52 +850,52 @@ export default function StudentPortal() {
 
             {/* Details */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-white rounded-2xl border border-gray-100 p-6">
-                <p className="text-gray-500">Scolarité totale</p>
+              <div className="bg-gray-50 rounded-2xl p-6">
+                <p className="text-gray-500">Scolarite totale</p>
                 <p className="text-2xl font-bold text-gray-900 mt-2">{formatCurrency(student.tuitionTotal)}</p>
               </div>
-              <div className="bg-white rounded-2xl border border-gray-100 p-6">
-                <p className="text-gray-500">Montant payé</p>
+              <div className="bg-gray-50 rounded-2xl p-6">
+                <p className="text-gray-500">Montant paye</p>
                 <p className="text-2xl font-bold text-emerald-600 mt-2">{formatCurrency(student.tuitionPaid)}</p>
               </div>
-              <div className="bg-white rounded-2xl border border-gray-100 p-6">
-                <p className="text-gray-500">Reste à payer</p>
+              <div className="bg-gray-50 rounded-2xl p-6">
+                <p className="text-gray-500">Reste a payer</p>
                 <p className="text-2xl font-bold text-red-600 mt-2">{formatCurrency(student.tuitionTotal - student.tuitionPaid)}</p>
               </div>
             </div>
 
             {/* Progress */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-6">
+            <div className="bg-gray-50 rounded-2xl p-6">
               <h3 className="font-bold text-gray-900 mb-4">Progression des paiements</h3>
-              <div className="h-4 bg-gray-100 rounded-full overflow-hidden">
+              <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-emerald-500 rounded-full"
                   style={{ width: `${(student.tuitionPaid / student.tuitionTotal) * 100}%` }}
                 />
               </div>
-              <div className="flex justify-between text-sm mt-2">
+              <div className="flex justify-between text-sm mt-3">
                 <span className="text-gray-500">0 FCFA</span>
                 <span className="font-medium text-primary-600">
-                  {((student.tuitionPaid / student.tuitionTotal) * 100).toFixed(0)}% payé
+                  {((student.tuitionPaid / student.tuitionTotal) * 100).toFixed(0)}% paye
                 </span>
                 <span className="text-gray-500">{formatCurrency(student.tuitionTotal)}</span>
               </div>
             </div>
 
             {/* Payment history */}
-            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-              <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+            <div className="bg-gray-50 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
                 <h3 className="font-bold text-gray-900">Historique des paiements</h3>
-                <button className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1">
-                  <Download size={16} /> Télécharger relevé
+                <button className="text-sm text-primary-600 font-medium hover:text-primary-700 flex items-center gap-1.5">
+                  <Download size={16} strokeWidth={1.75} /> Telecharger releve
                 </button>
               </div>
-              <div className="divide-y divide-gray-100">
-                {studentPayments.length > 0 ? studentPayments.map(payment => (
-                  <div key={payment.id} className="p-4 flex items-center justify-between hover:bg-gray-50">
+              <div className="bg-white rounded-2xl overflow-hidden">
+                {studentPayments.length > 0 ? studentPayments.map((payment, index) => (
+                  <div key={payment.id} className={`p-4 flex items-center justify-between hover:bg-gray-50 ${index !== studentPayments.length - 1 ? 'border-b border-gray-100' : ''}`}>
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
-                        <DollarSign size={20} className="text-emerald-600" />
+                      <div className="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+                        <DollarSign size={18} strokeWidth={1.75} className="text-emerald-600" />
                       </div>
                       <div>
                         <p className="font-medium text-gray-900">{payment.reference}</p>
@@ -898,7 +908,7 @@ export default function StudentPortal() {
                   </div>
                 )) : (
                   <div className="p-8 text-center text-gray-500">
-                    Aucun paiement enregistré
+                    Aucun paiement enregistre
                   </div>
                 )}
               </div>
@@ -908,9 +918,9 @@ export default function StudentPortal() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-gray-100 py-4 mt-8">
+      <footer className="bg-gray-50 py-6 mt-8">
         <div className="max-w-6xl mx-auto px-4 text-center text-sm text-gray-500">
-          © 2026 Epitech Africa - Campus Abidjan | Portail Étudiant
+          2026 Epitech Africa - Campus Abidjan | Portail Etudiant
         </div>
       </footer>
     </div>

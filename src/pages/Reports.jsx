@@ -4,7 +4,6 @@ import {
   BarChart3,
   PieChart,
   TrendingUp,
-  TrendingDown,
   Download,
   Calendar,
   Users,
@@ -24,43 +23,15 @@ import {
   exportGradesToExcel,
   generateAttendanceReport
 } from '../utils/exportUtils';
-
-function StatCard({ icon: Icon, label, value, change, changeType, color }) {
-  const colorClasses = {
-    blue: 'bg-blue-100 text-blue-600',
-    green: 'bg-green-100 text-green-600',
-    purple: 'bg-purple-100 text-purple-600',
-    orange: 'bg-orange-100 text-orange-600',
-  };
-
-  return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-      <div className="flex items-center justify-between mb-3">
-        <div className={`w-12 h-12 ${colorClasses[color]} rounded-xl flex items-center justify-center`}>
-          <Icon size={24} />
-        </div>
-        {change && (
-          <div className={`flex items-center gap-1 text-sm font-medium ${
-            changeType === 'up' ? 'text-green-600' : 'text-red-600'
-          }`}>
-            {changeType === 'up' ? <TrendingUp size={16} /> : <TrendingDown size={16} />}
-            {change}
-          </div>
-        )}
-      </div>
-      <p className="text-sm text-gray-500">{label}</p>
-      <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-    </div>
-  );
-}
+import { StatCard } from '../components/ui';
 
 function ProgressBar({ label, value, max, color }) {
   const percent = Math.round((value / max) * 100);
   const colorClasses = {
-    blue: 'bg-blue-500',
-    green: 'bg-green-500',
-    purple: 'bg-purple-500',
-    orange: 'bg-orange-500',
+    blue: 'bg-primary-500',
+    green: 'bg-emerald-500',
+    purple: 'bg-violet-500',
+    orange: 'bg-amber-500',
     red: 'bg-red-500',
   };
 
@@ -70,7 +41,7 @@ function ProgressBar({ label, value, max, color }) {
         <span className="text-gray-600">{label}</span>
         <span className="font-medium text-gray-900">{percent}%</span>
       </div>
-      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+      <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
         <div
           className={`h-full ${colorClasses[color]} rounded-full transition-all`}
           style={{ width: `${percent}%` }}
@@ -84,11 +55,11 @@ function BarChartSimple({ data, height = 200 }) {
   const maxValue = Math.max(...data.map(d => d.value));
 
   return (
-    <div className="flex items-end justify-between gap-2" style={{ height }}>
+    <div className="flex items-end justify-between gap-3" style={{ height }}>
       {data.map((item, index) => (
         <div key={index} className="flex-1 flex flex-col items-center gap-2">
           <div
-            className={`w-full ${item.color} rounded-t-lg transition-all hover:opacity-80`}
+            className={`w-full ${item.color} rounded-lg transition-all hover:opacity-80`}
             style={{ height: `${(item.value / maxValue) * 100}%`, minHeight: 4 }}
           />
           <span className="text-xs text-gray-500 text-center">{item.label}</span>
@@ -139,20 +110,20 @@ function PieChartSimple({ data, size = 160 }) {
 
 function ReportCard({ title, description, icon: Icon, onGenerate }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-all">
+    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-colors">
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center flex-shrink-0">
-          <Icon className="text-primary-600" size={24} />
+        <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
+          <Icon className="text-primary-600" size={20} strokeWidth={1.75} />
         </div>
         <div className="flex-1">
           <h4 className="font-semibold text-gray-900 mb-1">{title}</h4>
-          <p className="text-sm text-gray-500 mb-3">{description}</p>
+          <p className="text-sm text-gray-500 mb-4">{description}</p>
           <button
             onClick={onGenerate}
-            className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700 font-medium"
+            className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors"
           >
-            <Download size={16} />
-            Générer le rapport
+            <Download size={16} strokeWidth={1.75} />
+            Generer le rapport
           </button>
         </div>
       </div>
@@ -210,10 +181,10 @@ export default function Reports() {
     const data = candidates.map(c => ({
       'Nom': `${c.firstName} ${c.lastName}`,
       'Email': c.email,
-      'Téléphone': c.phone,
+      'Telephone': c.phone,
       'Programme': c.program,
       'Statut': c.status,
-      'Étape': c.stage,
+      'Etape': c.stage,
       'Date': c.applicationDate,
     }));
 
@@ -250,24 +221,24 @@ export default function Reports() {
     return {
       label: p.name,
       value: promoStudents.length,
-      color: ['bg-blue-500', 'bg-purple-500', 'bg-orange-500'][i % 3]
+      color: ['bg-primary-500', 'bg-violet-500', 'bg-amber-500'][i % 3]
     };
   });
 
   const statusData = [
-    { label: 'Actifs', percent: Math.round((activeStudents / totalStudents) * 100) || 0, color: '#22c55e' },
-    { label: 'En alerte', percent: Math.round((warningStudents / totalStudents) * 100) || 0, color: '#f97316' },
+    { label: 'Actifs', percent: Math.round((activeStudents / totalStudents) * 100) || 0, color: '#10b981' },
+    { label: 'En alerte', percent: Math.round((warningStudents / totalStudents) * 100) || 0, color: '#f59e0b' },
     { label: 'Suspendus', percent: Math.round(((totalStudents - activeStudents - warningStudents) / totalStudents) * 100) || 0, color: '#ef4444' },
   ].filter(d => d.percent > 0);
 
   const financeData = [
-    { label: 'Collecté', percent: collectionRate, color: '#22c55e' },
-    { label: 'En attente', percent: 100 - collectionRate, color: '#f97316' },
+    { label: 'Collecte', percent: collectionRate, color: '#10b981' },
+    { label: 'En attente', percent: 100 - collectionRate, color: '#f59e0b' },
   ];
 
   const monthlyData = [
     { label: 'Jan', value: 85, color: 'bg-primary-500' },
-    { label: 'Fév', value: 92, color: 'bg-primary-500' },
+    { label: 'Fev', value: 92, color: 'bg-primary-500' },
     { label: 'Mar', value: 78, color: 'bg-primary-500' },
     { label: 'Avr', value: 95, color: 'bg-primary-500' },
     { label: 'Mai', value: 88, color: 'bg-primary-500' },
@@ -275,26 +246,26 @@ export default function Reports() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Rapports & Analyses</h2>
-          <p className="text-gray-500">Vue d'ensemble des performances de l'établissement</p>
+          <h1 className="heading-1 text-gray-900">Rapports et Analyses</h1>
+          <p className="text-gray-500 mt-1">Vue d'ensemble des performances de l'etablissement</p>
         </div>
         <div className="flex items-center gap-3">
           <select
             value={period}
             onChange={(e) => setPeriod(e.target.value)}
-            className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="input px-4 py-2.5"
           >
             <option value="week">Cette semaine</option>
             <option value="month">Ce mois</option>
             <option value="quarter">Ce trimestre</option>
-            <option value="year">Cette année</option>
+            <option value="year">Cette annee</option>
           </select>
-          <button className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
-            <Download size={18} />
+          <button className="btn-primary flex items-center gap-2">
+            <Download size={18} strokeWidth={1.75} />
             Exporter
           </button>
         </div>
@@ -304,34 +275,30 @@ export default function Reports() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           icon={Users}
-          label="Étudiants actifs"
+          label="Etudiants actifs"
           value={activeStudents}
-          change="+5%"
-          changeType="up"
+          subValue="+5%"
           color="blue"
         />
         <StatCard
           icon={CheckCircle}
-          label="Taux d'assiduité"
+          label="Taux d'assiduite"
           value={`${attendanceRate}%`}
-          change="+2%"
-          changeType="up"
+          subValue="+2%"
           color="green"
         />
         <StatCard
           icon={CreditCard}
           label="Taux de recouvrement"
           value={`${collectionRate}%`}
-          change="-3%"
-          changeType="down"
+          subValue="-3%"
           color="purple"
         />
         <StatCard
           icon={TrendingUp}
           label="Taux de conversion"
           value={`${conversionRate}%`}
-          change="+8%"
-          changeType="up"
+          subValue="+8%"
           color="orange"
         />
       </div>
@@ -339,43 +306,43 @@ export default function Reports() {
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Attendance Evolution */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="font-semibold text-gray-900">Évolution de l'assiduité</h3>
+            <h3 className="heading-3 text-gray-900">Evolution de l'assiduite</h3>
             <span className="text-sm text-gray-500">6 derniers mois</span>
           </div>
           <BarChartSimple data={monthlyData} />
         </div>
 
         {/* Student Status Distribution */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="font-semibold text-gray-900">Répartition des statuts</h3>
+            <h3 className="heading-3 text-gray-900">Repartition des statuts</h3>
           </div>
           {statusData.length > 0 ? (
             <PieChartSimple data={statusData} />
           ) : (
             <div className="text-center py-8 text-gray-500">
-              Aucune donnée disponible
+              Aucune donnee disponible
             </div>
           )}
         </div>
 
         {/* Students by Promotion */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="font-semibold text-gray-900">Étudiants par promotion</h3>
+            <h3 className="heading-3 text-gray-900">Etudiants par promotion</h3>
           </div>
           <BarChartSimple data={promotionData} height={180} />
         </div>
 
         {/* Finance Overview */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="font-semibold text-gray-900">Recouvrement financier</h3>
+            <h3 className="heading-3 text-gray-900">Recouvrement financier</h3>
           </div>
           <PieChartSimple data={financeData} />
-          <div className="mt-6 pt-4 border-t border-gray-100">
+          <div className="mt-6 pt-4 border-t border-gray-200">
             <div className="flex items-center justify-between text-sm">
               <span className="text-gray-500">Montant attendu</span>
               <span className="font-semibold text-gray-900">
@@ -383,8 +350,8 @@ export default function Reports() {
               </span>
             </div>
             <div className="flex items-center justify-between text-sm mt-2">
-              <span className="text-gray-500">Montant collecté</span>
-              <span className="font-semibold text-green-600">
+              <span className="text-gray-500">Montant collecte</span>
+              <span className="font-semibold text-emerald-600">
                 {totalCollected.toLocaleString()} FCFA
               </span>
             </div>
@@ -393,11 +360,11 @@ export default function Reports() {
       </div>
 
       {/* Progress Metrics */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-        <h3 className="font-semibold text-gray-900 mb-6">Indicateurs de performance</h3>
+      <div className="bg-gray-50 rounded-2xl p-6">
+        <h3 className="heading-3 text-gray-900 mb-6">Indicateurs de performance</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <ProgressBar label="Objectif d'inscription" value={totalStudents} max={100} color="blue" />
-          <ProgressBar label="Taux de rétention" value={activeStudents} max={totalStudents || 1} color="green" />
+          <ProgressBar label="Taux de retention" value={activeStudents} max={totalStudents || 1} color="green" />
           <ProgressBar label="Recouvrement financier" value={totalCollected} max={totalExpected || 1} color="purple" />
           <ProgressBar label="Conversion admissions" value={acceptedCandidates} max={candidates.length || 1} color="orange" />
         </div>
@@ -405,23 +372,23 @@ export default function Reports() {
 
       {/* Report Templates */}
       <div>
-        <h3 className="font-semibold text-gray-900 mb-4">Rapports disponibles</h3>
+        <h3 className="heading-3 text-gray-900 mb-4">Rapports disponibles</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <ReportCard
-            title="Rapport d'assiduité"
-            description="Statistiques détaillées sur la présence des étudiants par promotion et par période."
+            title="Rapport d'assiduite"
+            description="Statistiques detaillees sur la presence des etudiants par promotion et par periode."
             icon={CheckCircle}
             onGenerate={handleGenerateAttendanceReport}
           />
           <ReportCard
             title="Rapport financier"
-            description="État des paiements, recouvrements et prévisions budgétaires."
+            description="Etat des paiements, recouvrements et previsions budgetaires."
             icon={CreditCard}
             onGenerate={handleGenerateFinancialReport}
           />
           <ReportCard
-            title="Rapport pédagogique"
-            description="Analyse des résultats académiques et progression des étudiants."
+            title="Rapport pedagogique"
+            description="Analyse des resultats academiques et progression des etudiants."
             icon={GraduationCap}
             onGenerate={handleGeneratePedagogicalReport}
           />
@@ -432,14 +399,14 @@ export default function Reports() {
             onGenerate={handleGenerateAdmissionsReport}
           />
           <ReportCard
-            title="Rapport d'activité"
-            description="Vue d'ensemble mensuelle de toutes les activités du campus."
+            title="Rapport d'activite"
+            description="Vue d'ensemble mensuelle de toutes les activites du campus."
             icon={BarChart3}
             onGenerate={handleGenerateActivityReport}
           />
           <ReportCard
-            title="Rapport personnalisé"
-            description="Créez un rapport sur mesure avec les métriques de votre choix."
+            title="Rapport personnalise"
+            description="Creez un rapport sur mesure avec les metriques de votre choix."
             icon={FileText}
             onGenerate={() => exportStudentsToExcel(students)}
           />
@@ -447,25 +414,25 @@ export default function Reports() {
       </div>
 
       {/* Alert Summary */}
-      <div className="bg-orange-50 rounded-2xl p-6 border border-orange-100">
+      <div className="bg-amber-500/10 rounded-2xl p-6">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0">
-            <AlertTriangle className="text-orange-600" size={24} />
+          <div className="w-10 h-10 bg-amber-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
+            <AlertTriangle className="text-amber-600" size={20} strokeWidth={1.75} />
           </div>
           <div>
-            <h4 className="font-semibold text-gray-900 mb-2">Points d'attention</h4>
+            <h4 className="font-semibold text-gray-900 mb-3">Points d'attention</h4>
             <ul className="space-y-2 text-sm text-gray-700">
-              <li className="flex items-center gap-2">
-                <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
-                {warningStudents} étudiant(s) en situation d'alerte académique
+              <li className="flex items-center gap-3">
+                <span className="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+                {warningStudents} etudiant(s) en situation d'alerte academique
               </li>
-              <li className="flex items-center gap-2">
-                <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
+              <li className="flex items-center gap-3">
+                <span className="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
                 {Math.round(totalExpected - totalCollected).toLocaleString()} FCFA de paiements en attente
               </li>
-              <li className="flex items-center gap-2">
-                <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
-                {candidates.filter(c => c.status === 'lead').length} candidat(s) à contacter
+              <li className="flex items-center gap-3">
+                <span className="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>
+                {candidates.filter(c => c.status === 'lead').length} candidat(s) a contacter
               </li>
             </ul>
           </div>

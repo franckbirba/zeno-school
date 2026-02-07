@@ -2,8 +2,9 @@ import React, { useState, useMemo, useEffect } from 'react';
 import {
   Calendar, Clock, MapPin, Users, Monitor, Plus, ChevronLeft, ChevronRight,
   Filter, Download, Edit2, Trash2, Copy, Move, AlertCircle, CheckCircle,
-  Video, School, FileText, Award, Play, X, Save, MoreVertical, ArrowRight, UserCheck, XCircle, Loader2
+  Video, School, FileText, Award, Play, X, Save, MoreVertical, ArrowRight, UserCheck, XCircle
 } from 'lucide-react';
+import { StatCard, LoadingSpinner } from '../components/ui';
 import { useAdmissionsStore } from '../store/admissionsStore';
 import apiService from '../services/apiService';
 
@@ -37,22 +38,6 @@ const TIME_SLOTS = [
   '16:00', '16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00'
 ];
 
-function StatCard({ icon: Icon, label, value, color }) {
-  return (
-    <div className="bg-white rounded-xl p-4 border border-gray-100">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-        </div>
-        <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center`}>
-          <Icon size={20} className="text-white" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // Compact event card for week view
 function CompactEventCard({ event, rooms, onClick }) {
   const eventType = EVENT_TYPES[event.type] || EVENT_TYPES.other;
@@ -61,14 +46,14 @@ function CompactEventCard({ event, rooms, onClick }) {
   return (
     <div
       onClick={() => onClick && onClick(event)}
-      className={`${eventType.color} bg-opacity-90 rounded-lg p-2 mb-1 cursor-pointer hover:bg-opacity-100 transition-all text-white text-xs group`}
+      className={`${eventType.color} rounded-xl p-2 mb-1 cursor-pointer hover:opacity-90 transition-all text-white text-xs group`}
       title={`${event.title}\n${event.startTime} - ${event.endTime}\n${room?.name || 'Pas de salle'}\n${event.instructor || ''}`}
     >
       <div className="font-semibold truncate">{event.startTime}</div>
       <div className="truncate opacity-90">{event.title}</div>
       {room && (
         <div className="flex items-center gap-1 mt-1 opacity-75">
-          <MapPin size={10} />
+          <MapPin size={10} strokeWidth={1.75} />
           <span className="truncate text-[10px]">{room.name}</span>
         </div>
       )}
@@ -91,12 +76,12 @@ function DetailedEventCard({ event, rooms, onEdit, onDelete, onDuplicate, onClic
   return (
     <div
       onClick={() => onClick && onClick(event)}
-      className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all cursor-pointer group"
+      className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-all cursor-pointer group"
     >
-      <div className="flex items-start justify-between mb-3">
+      <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3 flex-1">
-          <div className={`w-10 h-10 ${eventType.color} rounded-lg flex items-center justify-center flex-shrink-0`}>
-            <EventIcon size={20} className="text-white" />
+          <div className={`w-10 h-10 ${eventType.color} rounded-xl flex items-center justify-center flex-shrink-0`}>
+            <EventIcon size={18} strokeWidth={1.75} className="text-white" />
           </div>
           <div className="min-w-0 flex-1">
             <h4 className="font-semibold text-gray-900 truncate">{event.title}</h4>
@@ -107,29 +92,29 @@ function DetailedEventCard({ event, rooms, onEdit, onDelete, onDuplicate, onClic
           <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={(e) => { e.stopPropagation(); onEdit(event); }}
-              className="p-1.5 hover:bg-gray-100 rounded transition-colors"
+              className="p-2 hover:bg-white rounded-xl transition-colors"
               title="Modifier"
             >
-              <Edit2 size={14} className="text-gray-600" />
+              <Edit2 size={16} strokeWidth={1.75} className="text-gray-600" />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onDuplicate(event); }}
-              className="p-1.5 hover:bg-gray-100 rounded transition-colors"
+              className="p-2 hover:bg-white rounded-xl transition-colors"
               title="Dupliquer"
             >
-              <Copy size={14} className="text-gray-600" />
+              <Copy size={16} strokeWidth={1.75} className="text-gray-600" />
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onDelete(event._id || event.id); }}
-              className="p-1.5 hover:bg-red-50 rounded transition-colors"
+              className="p-2 hover:bg-red-500/10 rounded-xl transition-colors"
               title="Supprimer"
             >
-              <Trash2 size={14} className="text-red-600" />
+              <Trash2 size={16} strokeWidth={1.75} className="text-red-600" />
             </button>
           </div>
         )}
         {event.isAdmission && (
-          <div className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+          <div className="text-xs text-gray-600 bg-gray-200/50 px-3 py-1.5 rounded-xl">
             Depuis le module Admissions
           </div>
         )}
@@ -137,33 +122,33 @@ function DetailedEventCard({ event, rooms, onEdit, onDelete, onDuplicate, onClic
 
       <div className="space-y-2 text-sm">
         <div className="flex items-center gap-2 text-gray-600">
-          <Clock size={14} />
+          <Clock size={16} strokeWidth={1.75} />
           <span>{startTime} - {endTime} ({duration}h)</span>
         </div>
         <div className="flex items-center gap-2 text-gray-600">
-          <DeliveryIcon size={14} className={deliveryMode.color} />
+          <DeliveryIcon size={16} strokeWidth={1.75} className={deliveryMode.color} />
           <span>{deliveryMode.label}</span>
         </div>
         {room && (
           <div className="flex items-center gap-2 text-gray-600">
-            <MapPin size={14} />
+            <MapPin size={16} strokeWidth={1.75} />
             <span>{room.name} (Cap: {room.capacity})</span>
           </div>
         )}
         {event.instructor && (
           <div className="flex items-center gap-2 text-gray-600">
-            <Users size={14} />
+            <Users size={16} strokeWidth={1.75} />
             <span>{event.instructor}</span>
           </div>
         )}
       </div>
 
       {event.status && (
-        <div className="mt-3 pt-3 border-t border-gray-100">
-          <span className={`text-xs px-2 py-1 rounded-full ${
-            event.status === 'confirmed' ? 'bg-green-100 text-green-700' :
-            event.status === 'tentative' ? 'bg-yellow-100 text-yellow-700' :
-            'bg-gray-100 text-gray-700'
+        <div className="mt-4 pt-4">
+          <span className={`text-xs px-3 py-1.5 rounded-full font-medium ${
+            event.status === 'confirmed' ? 'bg-green-500/10 text-green-600' :
+            event.status === 'tentative' ? 'bg-yellow-500/10 text-yellow-600' :
+            'bg-gray-500/10 text-gray-600'
           }`}>
             {event.status === 'confirmed' ? 'Confirmé' :
              event.status === 'tentative' ? 'Provisoire' : 'Brouillon'}
@@ -405,13 +390,13 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-100 p-6 rounded-t-2xl">
+        <div className="sticky top-0 bg-white p-6 rounded-t-2xl">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">
-              {event ? 'Modifier l\'événement' : 'Nouvel événement'}
+            <h2 className="heading-2 text-gray-900">
+              {event ? 'Modifier l\'evenement' : 'Nouvel evenement'}
             </h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={20} />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <X size={20} strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -420,12 +405,12 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
           {/* Type & Module */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Type d'événement *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Type d'evenement *</label>
               <select
                 required
                 value={formData.type}
                 onChange={(e) => setFormData({...formData, type: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="input w-full"
               >
                 {Object.entries(EVENT_TYPES).map(([key, val]) => (
                   <option key={key} value={key}>{val.label}</option>
@@ -433,14 +418,14 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Module *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Module *</label>
               <select
                 required
                 value={formData.moduleId}
                 onChange={(e) => handleModuleChange(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="input w-full"
               >
-                <option value="">Sélectionner un module</option>
+                <option value="">Selectionner un module</option>
                 {modules.map(m => (
                   <option key={m.id} value={m.id}>{m.code} - {m.name}</option>
                 ))}
@@ -451,25 +436,25 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
           {/* Title & Promotion */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Titre *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Titre *</label>
               <input
                 type="text"
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({...formData, title: e.target.value})}
                 placeholder="Ex: Introduction au C"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="input w-full"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Promotion *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Promotion *</label>
               <select
                 required
                 value={formData.promotionId}
                 onChange={(e) => setFormData({...formData, promotionId: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="input w-full"
               >
-                <option value="">Sélectionner une promotion</option>
+                <option value="">Selectionner une promotion</option>
                 {promotions.map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
@@ -480,22 +465,22 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
           {/* Date & Time */}
           <div className="grid grid-cols-4 gap-4">
             <div className="col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1">Date *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
               <input
                 type="date"
                 required
                 value={formData.date}
                 onChange={(e) => setFormData({...formData, date: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="input w-full"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Début *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Debut *</label>
               <select
                 required
                 value={formData.startTime}
                 onChange={(e) => handleTimeChange('startTime', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="input w-full"
               >
                 {TIME_SLOTS.map(time => (
                   <option key={time} value={time}>{time}</option>
@@ -503,12 +488,12 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Fin *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Fin *</label>
               <select
                 required
                 value={formData.endTime}
                 onChange={(e) => handleTimeChange('endTime', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="input w-full"
               >
                 {TIME_SLOTS.map(time => (
                   <option key={time} value={time}>{time}</option>
@@ -520,12 +505,12 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
           {/* Delivery Mode & Room */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Mode de livraison *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Mode de livraison *</label>
               <select
                 required
                 value={formData.deliveryMode}
                 onChange={(e) => setFormData({...formData, deliveryMode: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="input w-full"
               >
                 {Object.entries(DELIVERY_MODES).map(([key, val]) => (
                   <option key={key} value={key}>{val.label}</option>
@@ -534,7 +519,7 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
             </div>
             {formData.deliveryMode !== 'online' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Salle</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Salle</label>
                 <select
                   value={formData.roomId}
                   onChange={(e) => {
@@ -545,7 +530,7 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
                       capacity: room?.capacity || 0
                     });
                   }}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                  className="input w-full"
                 >
                   <option value="">Aucune salle</option>
                   {rooms.map(r => (
@@ -560,11 +545,11 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
 
           {/* Intervenants (Pedagogos) - Multi-select with chips */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Intervenants</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Intervenants</label>
 
             {/* Selected pedagogos as chips */}
             {formData.pedagogoIds.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-2">
+              <div className="flex flex-wrap gap-2 mb-3">
                 {formData.pedagogoIds.map(pedagoId => {
                   const pedago = pedagogicalTeam.find(p => p.id === pedagoId);
                   if (!pedago) return null;
@@ -572,16 +557,16 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
                   return (
                     <div
                       key={pedagoId}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-100 text-primary-700 rounded-full text-sm font-medium"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium"
                     >
-                      <Users size={14} />
+                      <Users size={14} strokeWidth={1.75} />
                       <span>{pedago.firstName} {pedago.lastName}</span>
                       <button
                         type="button"
                         onClick={() => removePedago(pedagoId)}
-                        className="hover:bg-primary-200 rounded-full p-0.5 transition-colors"
+                        className="hover:bg-primary-500/20 rounded-full p-0.5 transition-colors"
                       >
-                        <XCircle size={14} />
+                        <XCircle size={14} strokeWidth={1.75} />
                       </button>
                     </div>
                   );
@@ -594,7 +579,7 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
               <select
                 value={selectedPedagoToAdd}
                 onChange={(e) => setSelectedPedagoToAdd(e.target.value)}
-                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="input flex-1"
               >
                 <option value="">Ajouter un intervenant...</option>
                 {pedagogicalTeam
@@ -609,25 +594,25 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
                 type="button"
                 onClick={() => addPedago(selectedPedagoToAdd)}
                 disabled={!selectedPedagoToAdd}
-                className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="btn-primary px-4 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Plus size={18} />
+                <Plus size={18} strokeWidth={1.75} />
               </button>
             </div>
           </div>
 
           {/* Defense Slots - Only for defense type */}
           {formData.type === 'defense' && (
-            <div className="border border-gray-200 rounded-xl p-4">
-              <div className="flex items-center justify-between mb-3">
+            <div className="bg-gray-50 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h4 className="font-semibold text-gray-900">Créneaux de soutenance</h4>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <h4 className="font-semibold text-gray-900">Creneaux de soutenance</h4>
+                  <p className="text-xs text-gray-500 mt-1">
                     {formData.promotionId && (
                       <>
-                        {promoStudents.length} étudiant(s) • {formData.pedagogoIds.length} intervenant(s) sélectionné(s)
+                        {promoStudents.length} etudiant(s) - {formData.pedagogoIds.length} intervenant(s) selectionne(s)
                         {selectedModule?.phases?.find(p => p.type === 'defense' || p.type === 'exam') && (
-                          <> • {selectedModule.phases.find(p => p.type === 'defense' || p.type === 'exam').defenseSlotDuration || 30}min/créneau</>
+                          <> - {selectedModule.phases.find(p => p.type === 'defense' || p.type === 'exam').defenseSlotDuration || 30}min/creneau</>
                         )}
                       </>
                     )}
@@ -638,35 +623,35 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
                     type="button"
                     onClick={generateDefenseSlots}
                     disabled={!formData.promotionId || formData.pedagogoIds.length === 0}
-                    className="text-sm px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    title="Génère automatiquement les créneaux pour tous les étudiants"
+                    className="text-sm px-3 py-1.5 bg-green-500 text-white rounded-xl hover:bg-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    title="Genere automatiquement les creneaux pour tous les etudiants"
                   >
-                    <CheckCircle size={14} className="inline mr-1" />
-                    Générer auto
+                    <CheckCircle size={14} strokeWidth={1.75} className="inline mr-1" />
+                    Generer auto
                   </button>
                   <button
                     type="button"
                     onClick={addDefenseSlot}
-                    className="text-sm px-3 py-1.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+                    className="btn-primary text-sm px-3 py-1.5"
                   >
-                    <Plus size={14} className="inline mr-1" />
+                    <Plus size={14} strokeWidth={1.75} className="inline mr-1" />
                     Ajouter
                   </button>
                 </div>
               </div>
 
               {formData.pedagogoIds.length === 0 && (
-                <div className="mb-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                  <p className="text-sm text-yellow-800">
-                    <AlertCircle size={14} className="inline mr-1" />
-                    Aucun intervenant sélectionné. Ajoutez des intervenants ci-dessus pour la génération automatique des créneaux.
+                <div className="mb-4 p-4 bg-yellow-500/10 rounded-xl">
+                  <p className="text-sm text-yellow-600">
+                    <AlertCircle size={14} strokeWidth={1.75} className="inline mr-1" />
+                    Aucun intervenant selectionne. Ajoutez des intervenants ci-dessus pour la generation automatique des creneaux.
                   </p>
                 </div>
               )}
 
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {(formData.defenseSlots || []).map((slot, idx) => (
-                  <div key={slot.id} className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
+                  <div key={slot.id} className="flex items-center gap-2 p-3 bg-white rounded-xl">
                     <span className="text-sm font-medium text-gray-700 w-8">{idx + 1}.</span>
                     <select
                       value={slot.startTime}
@@ -675,13 +660,13 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
                         newSlots[idx].startTime = e.target.value;
                         setFormData({...formData, defenseSlots: newSlots});
                       }}
-                      className="px-2 py-1 border border-gray-200 rounded text-sm"
+                      className="input px-2 py-1.5 text-sm"
                     >
                       {TIME_SLOTS.map(time => (
                         <option key={time} value={time}>{time}</option>
                       ))}
                     </select>
-                    <span className="text-gray-500">-</span>
+                    <span className="text-gray-400">-</span>
                     <select
                       value={slot.endTime}
                       onChange={(e) => {
@@ -689,29 +674,29 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
                         newSlots[idx].endTime = e.target.value;
                         setFormData({...formData, defenseSlots: newSlots});
                       }}
-                      className="px-2 py-1 border border-gray-200 rounded text-sm"
+                      className="input px-2 py-1.5 text-sm"
                     >
                       {TIME_SLOTS.map(time => (
                         <option key={time} value={time}>{time}</option>
                       ))}
                     </select>
                     {slot.assignedPedago && (
-                      <span className="text-xs text-gray-600 px-2 py-1 bg-blue-100 rounded">
+                      <span className="text-xs text-blue-600 px-2 py-1 bg-blue-500/10 rounded-lg">
                         {slot.assignedPedago}
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => removeDefenseSlot(slot.id)}
-                      className="ml-auto p-1 hover:bg-red-100 rounded text-red-600"
+                      className="ml-auto p-1.5 hover:bg-red-500/10 rounded-xl text-red-600 transition-colors"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={14} strokeWidth={1.75} />
                     </button>
                   </div>
                 ))}
                 {formData.defenseSlots?.length === 0 && (
-                  <p className="text-sm text-gray-500 text-center py-4">
-                    Aucun créneau. Utilisez "Générer auto" ou "Ajouter" pour créer des créneaux.
+                  <p className="text-sm text-gray-500 text-center py-6">
+                    Aucun creneau. Utilisez "Generer auto" ou "Ajouter" pour creer des creneaux.
                   </p>
                 )}
               </div>
@@ -720,42 +705,42 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}
               rows={3}
-              placeholder="Notes et détails supplémentaires..."
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+              placeholder="Notes et details supplementaires..."
+              className="input w-full"
             />
           </div>
 
           {/* Status */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Statut</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Statut</label>
             <select
               value={formData.status}
               onChange={(e) => setFormData({...formData, status: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+              className="input w-full"
             >
               <option value="draft">Brouillon</option>
               <option value="tentative">Provisoire</option>
-              <option value="confirmed">Confirmé</option>
+              <option value="confirmed">Confirme</option>
             </select>
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-gray-100">
+          <div className="flex gap-3 pt-6">
             <button
               type="submit"
-              className="flex-1 bg-primary-600 text-white py-2.5 rounded-xl hover:bg-primary-700 transition-colors font-medium"
+              className="btn-primary flex-1 py-3"
             >
-              {event ? 'Enregistrer' : 'Créer l\'événement'}
+              {event ? 'Enregistrer' : 'Creer l\'evenement'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+              className="btn-secondary px-6 py-3"
             >
               Annuler
             </button>
@@ -779,44 +764,44 @@ function BulkShiftModal({ onClose, onShift }) {
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-md">
-        <div className="p-6 border-b border-gray-100">
-          <h2 className="text-xl font-bold text-gray-900">Décaler le planning</h2>
-          <p className="text-sm text-gray-500 mt-1">Tous les événements seront déplacés</p>
+        <div className="p-6">
+          <h2 className="heading-2 text-gray-900">Decaler le planning</h2>
+          <p className="text-sm text-gray-500 mt-1">Tous les evenements seront deplaces</p>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div className="px-6 pb-6 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Direction</label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setShiftType('forward')}
-                className={`p-3 border-2 rounded-lg transition-all ${
+                className={`p-4 rounded-2xl transition-all ${
                   shiftType === 'forward'
-                    ? 'border-primary-500 bg-primary-50'
-                    : 'border-gray-200 hover:border-gray-300'
+                    ? 'bg-primary-500/10 text-primary-600'
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                 }`}
               >
-                <ArrowRight className="mx-auto mb-1" size={20} />
+                <ArrowRight className="mx-auto mb-1" size={20} strokeWidth={1.75} />
                 <p className="text-sm font-medium">Avancer</p>
               </button>
               <button
                 type="button"
                 onClick={() => setShiftType('backward')}
-                className={`p-3 border-2 rounded-lg transition-all ${
+                className={`p-4 rounded-2xl transition-all ${
                   shiftType === 'backward'
-                    ? 'border-primary-500 bg-primary-50'
-                    : 'border-gray-200 hover:border-gray-300'
+                    ? 'bg-primary-500/10 text-primary-600'
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                 }`}
               >
-                <ChevronLeft className="mx-auto mb-1" size={20} />
+                <ChevronLeft className="mx-auto mb-1" size={20} strokeWidth={1.75} />
                 <p className="text-sm font-medium">Reculer</p>
               </button>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
               Nombre de jours
             </label>
             <input
@@ -825,28 +810,28 @@ function BulkShiftModal({ onClose, onShift }) {
               max="365"
               value={shiftDays}
               onChange={(e) => setShiftDays(parseInt(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+              className="input w-full"
             />
           </div>
 
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <p className="text-sm text-yellow-800">
-              <AlertCircle size={14} className="inline mr-1" />
-              Cette action déplacera tous les événements de {shiftDays} jour(s) {shiftType === 'forward' ? 'en avant' : 'en arrière'}.
+          <div className="bg-yellow-500/10 rounded-xl p-4">
+            <p className="text-sm text-yellow-600">
+              <AlertCircle size={14} strokeWidth={1.75} className="inline mr-1" />
+              Cette action deplacera tous les evenements de {shiftDays} jour(s) {shiftType === 'forward' ? 'en avant' : 'en arriere'}.
             </p>
           </div>
         </div>
 
-        <div className="p-6 border-t border-gray-100 flex gap-3">
+        <div className="p-6 flex gap-3">
           <button
             onClick={handleShift}
-            className="flex-1 bg-primary-600 text-white py-2.5 rounded-xl hover:bg-primary-700 transition-colors font-medium"
+            className="btn-primary flex-1 py-3"
           >
-            Décaler le planning
+            Decaler le planning
           </button>
           <button
             onClick={onClose}
-            className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+            className="btn-secondary px-6 py-3"
           >
             Annuler
           </button>
@@ -1471,7 +1456,7 @@ export default function Planning() {
       {/* Loading indicator */}
       {isLoading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="animate-spin text-primary-600" size={32} />
+          <LoadingSpinner size="md" className="text-primary-600" />
           <span className="ml-3 text-gray-600">Chargement des événements...</span>
         </div>
       )}

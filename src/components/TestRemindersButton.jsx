@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, Loader, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { Bell, Loader2, CheckCircle, XCircle, AlertCircle, X, Globe, Code, RefreshCw } from 'lucide-react';
 import { testRemindersService } from '../services/testRemindersService';
+import { Button, IconButton } from './ui';
 
 /**
- * Bouton pour déclencher manuellement le traitement des relances
- * Affiche également les statistiques et le nombre de relances en attente
+ * Bouton pour declencher manuellement le traitement des relances
+ * Affiche egalement les statistiques et le nombre de relances en attente
  */
 export default function TestRemindersButton() {
   const [processing, setProcessing] = useState(false);
@@ -46,7 +47,7 @@ export default function TestRemindersButton() {
       // Recharger le compteur
       await loadPendingCount();
 
-      // Masquer les détails après 10 secondes
+      // Masquer les details apres 10 secondes
       setTimeout(() => {
         setShowDetails(false);
       }, 10000);
@@ -69,11 +70,11 @@ export default function TestRemindersButton() {
       <button
         onClick={handleProcessReminders}
         disabled={processing || pendingCount === 0 || loading}
-        className={`relative flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
+        className={`relative flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors ${
           pendingCount > 0
             ? 'bg-amber-600 text-white hover:bg-amber-700'
             : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-        } ${processing ? 'opacity-75' : ''}`}
+        } ${processing ? 'opacity-50 cursor-not-allowed' : ''}`}
         title={
           pendingCount > 0
             ? `${pendingCount} relance(s) en attente`
@@ -82,15 +83,15 @@ export default function TestRemindersButton() {
       >
         {processing ? (
           <>
-            <Loader size={18} className="animate-spin" />
-            Envoi...
+            <Loader2 size={18} strokeWidth={1.75} className="animate-spin" />
+            <span>Envoi...</span>
           </>
         ) : (
           <>
-            <Bell size={18} />
-            Relances auto
+            <Bell size={18} strokeWidth={1.75} />
+            <span>Relances auto</span>
             {pendingCount > 0 && (
-              <span className="ml-1 px-2 py-0.5 bg-white/20 rounded-full text-xs font-bold">
+              <span className="bg-amber-500/10 text-amber-600 rounded-full px-3 py-1 text-xs font-medium">
                 {pendingCount}
               </span>
             )}
@@ -105,44 +106,51 @@ export default function TestRemindersButton() {
         </div>
       )}
 
-      {/* Résultats détaillés */}
+      {/* Resultats detailles */}
       {showDetails && result && (
-        <div className="absolute top-full right-0 mt-2 w-96 bg-white rounded-xl shadow-2xl border border-gray-200 z-50 overflow-hidden">
-          <div className="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border-b border-gray-200">
+        <div className="absolute top-full right-0 mt-2 w-96 bg-white rounded-2xl z-50 overflow-hidden">
+          <div className="p-4 bg-gray-50 rounded-t-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <Bell size={18} className="text-amber-600" />
-                Résultat des relances
+                <Bell size={18} strokeWidth={1.75} className="text-amber-600" />
+                Resultat des relances
               </h3>
-              <button
+              <IconButton
+                icon={X}
+                variant="ghost"
+                size="sm"
                 onClick={() => setShowDetails(false)}
-                className="p-1 hover:bg-gray-100 rounded transition-colors"
-              >
-                ✕
-              </button>
+              />
             </div>
           </div>
 
           <div className="p-4 space-y-4 max-h-96 overflow-y-auto">
-            {/* Relances envoyées */}
+            {/* Relances envoyees */}
             {result.sent.length > 0 && (
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle size={18} className="text-green-600" />
-                  <span className="font-semibold text-green-900">
-                    {result.sent.length} relance(s) envoyée(s)
+              <div className="bg-emerald-500/10 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <CheckCircle size={18} strokeWidth={1.75} className="text-emerald-600" />
+                  <span className="font-semibold text-gray-900">
+                    {result.sent.length} relance(s) envoyee(s)
                   </span>
                 </div>
                 <div className="space-y-2 max-h-48 overflow-y-auto">
                   {result.sent.map((item, i) => (
-                    <div key={i} className="text-sm bg-white rounded p-2">
+                    <div key={i} className="bg-white rounded-xl p-3">
                       <p className="font-medium text-gray-900">
                         {item.candidate.firstName} {item.candidate.lastName}
                       </p>
-                      <p className="text-gray-600 text-xs">
-                        {item.testType === 'english' ? '🇬🇧 Test d\'Anglais' : '💻 Test Technique'}
-                        {' • '}
-                        {item.delay.label}
+                      <p className="text-gray-500 text-xs flex items-center gap-2 mt-1">
+                        {item.testType === 'english' ? (
+                          <Globe size={14} strokeWidth={1.75} />
+                        ) : (
+                          <Code size={14} strokeWidth={1.75} />
+                        )}
+                        <span>
+                          {item.testType === 'english' ? "Test d'Anglais" : 'Test Technique'}
+                        </span>
+                        <span className="text-gray-400">-</span>
+                        <span>{item.delay.label}</span>
                       </p>
                     </div>
                   ))}
@@ -150,67 +158,68 @@ export default function TestRemindersButton() {
               </div>
             )}
 
-            {/* Échecs */}
+            {/* Echecs */}
             {result.failed.length > 0 && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                <div className="flex items-center gap-2 mb-2">
-                  <XCircle size={18} className="text-red-600" />
-                  <span className="font-semibold text-red-900">
-                    {result.failed.length} échec(s)
+              <div className="bg-red-500/10 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <XCircle size={18} strokeWidth={1.75} className="text-red-600" />
+                  <span className="font-semibold text-gray-900">
+                    {result.failed.length} echec(s)
                   </span>
                 </div>
                 <div className="space-y-2 max-h-32 overflow-y-auto">
                   {result.failed.map((item, i) => (
-                    <div key={i} className="text-sm bg-white rounded p-2">
+                    <div key={i} className="bg-white rounded-xl p-3">
                       <p className="font-medium text-gray-900">
                         {item.candidate?.firstName || 'Erreur'} {item.candidate?.lastName || ''}
                       </p>
-                      <p className="text-red-600 text-xs">{item.error}</p>
+                      <p className="text-red-600 text-xs mt-1">{item.error}</p>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Ignorés */}
+            {/* Ignores */}
             {result.skipped.length > 0 && (
-              <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+              <div className="bg-gray-50 rounded-xl p-4">
                 <div className="flex items-center gap-2">
-                  <AlertCircle size={18} className="text-gray-600" />
+                  <AlertCircle size={18} strokeWidth={1.75} className="text-gray-500" />
                   <span className="font-semibold text-gray-900">
-                    {result.skipped.length} candidat(s) ignoré(s)
+                    {result.skipped.length} candidat(s) ignore(s)
                   </span>
                 </div>
-                <p className="text-xs text-gray-600 mt-1">
-                  Tests déjà complétés ou aucune relance nécessaire
+                <p className="text-xs text-gray-500 mt-2">
+                  Tests deja completes ou aucune relance necessaire
                 </p>
               </div>
             )}
 
             {/* Aucune relance */}
             {result.sent.length === 0 && result.failed.length === 0 && (
-              <div className="text-center py-6 text-gray-500">
-                <AlertCircle size={32} className="mx-auto mb-2 opacity-50" />
-                <p className="text-sm">Aucune relance n'a été envoyée</p>
-                <p className="text-xs mt-1">
-                  Tous les candidats ont complété leurs tests ou ne nécessitent pas encore de relance
+              <div className="text-center py-6">
+                <AlertCircle size={32} strokeWidth={1.75} className="mx-auto mb-2 text-gray-400" />
+                <p className="text-sm text-gray-500">Aucune relance n'a ete envoyee</p>
+                <p className="text-xs text-gray-400 mt-1">
+                  Tous les candidats ont complete leurs tests ou ne necessitent pas encore de relance
                 </p>
               </div>
             )}
           </div>
 
           {/* Footer */}
-          <div className="p-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between">
-            <span className="text-xs text-gray-600">
-              Traité il y a quelques secondes
+          <div className="p-4 bg-gray-50 rounded-b-2xl flex items-center justify-between">
+            <span className="text-xs text-gray-500">
+              Traite il y a quelques secondes
             </span>
             <button
               onClick={() => {
                 setShowDetails(false);
                 loadPendingCount();
               }}
-              className="text-xs text-primary-600 hover:text-primary-700 font-medium"
+              className="flex items-center gap-1 text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors"
             >
+              <RefreshCw size={14} strokeWidth={1.75} />
               Actualiser
             </button>
           </div>

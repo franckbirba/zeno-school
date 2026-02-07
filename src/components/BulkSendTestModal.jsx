@@ -1,9 +1,14 @@
 import { useState, useEffect, useMemo } from 'react';
-import { X, Send, Check, AlertCircle, Loader, Users, Mail, CheckSquare, Square, Megaphone, GraduationCap, FileText } from 'lucide-react';
+import { X, Send, Check, AlertCircle, Users, Mail, CheckSquare, Square, FileText, Code, Target, Users2, Globe, FolderOpen } from 'lucide-react';
 import { MoodleService } from '../services/moodleService';
 import { useMoodleStore } from '../store/moodleStore';
 import { useAdmissionsStore } from '../store/admissionsStore';
 import { useAppStore } from '../store/appStore';
+import { Button } from './ui/Button';
+import { Alert } from './ui/Alert';
+import { ProgressBar } from './ui/ProgressBar';
+import { LoadingSpinner } from './ui/LoadingState';
+import { FormField, Select, Checkbox } from './ui/Form';
 
 const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
@@ -18,7 +23,7 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
   const [filteredCandidates, setFilteredCandidates] = useState([]);
 
   const { getConfig, isConfigured } = useMoodleStore();
-  const config = getConfig(); // Récupère la config depuis integrationsStore
+  const config = getConfig();
   const { campaigns } = useAdmissionsStore();
   const { promotions, modules } = useAppStore();
   const moodleService = new MoodleService();
@@ -32,7 +37,7 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
     );
   }, [modules]);
 
-  // Initialiser selectedModuleIds avec tous les modules disponibles sélectionnés par défaut
+  // Initialiser selectedModuleIds avec tous les modules disponibles selectionnes par defaut
   const [selectedModuleIds, setSelectedModuleIds] = useState(() =>
     availableTestModules.map(m => m.id)
   );
@@ -90,27 +95,27 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
 
   const handleBulkSend = async () => {
     if (!isConfigured()) {
-      setError('Moodle n\'est pas configuré. Allez dans Paramètres > Intégrations > Moodle.');
+      setError('Moodle n\'est pas configure. Allez dans Parametres > Integrations > Moodle.');
       return;
     }
 
     if (!selectedCampaignId) {
-      setError('Veuillez sélectionner une campagne.');
+      setError('Veuillez selectionner une campagne.');
       return;
     }
 
     if (!selectedPromotionId) {
-      setError('Veuillez sélectionner une promotion.');
+      setError('Veuillez selectionner une promotion.');
       return;
     }
 
     if (selectedModuleIds.length === 0) {
-      setError('Veuillez sélectionner au moins un test à envoyer.');
+      setError('Veuillez selectionner au moins un test a envoyer.');
       return;
     }
 
     if (selectedCount === 0) {
-      setError('Veuillez sélectionner au moins un candidat.');
+      setError('Veuillez selectionner au moins un candidat.');
       return;
     }
 
@@ -126,10 +131,10 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
       setCurrentIndex(i + 1);
 
       try {
-        // 1. Créer utilisateur Moodle
+        // 1. Creer utilisateur Moodle
         const moodleUser = await moodleService.createUser(candidate);
 
-        // 2. Générer les liens pour chaque module sélectionné
+        // 2. Generer les liens pour chaque module selectionne
         const links = {};
         for (const module of selectedModules) {
           links[module.id] = await moodleService.generateTestLink(
@@ -140,7 +145,7 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
           );
         }
 
-        // 3. Envoyer email si demandé
+        // 3. Envoyer email si demande
         if (sendEmail) {
           await moodleService.sendTestInvitation(candidate, links, selectedModules);
         }
@@ -170,7 +175,7 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
     setProcessing(false);
     setCompleted(true);
 
-    // Notifier le parent des succès
+    // Notifier le parent des succes
     if (onSuccess) {
       const successResults = resultsArray.filter(r => r.success);
       onSuccess(successResults);
@@ -180,167 +185,148 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
   const successCount = results.filter(r => r.success).length;
   const errorCount = results.filter(r => !r.success).length;
 
-  // Icônes et labels pour les types de tests
+  // Icones pour les types de tests
   const testTypeConfig = {
-    'technical': { icon: '💻', label: 'Techniques' },
-    'diagnostic': { icon: '🎯', label: 'Diagnostics' },
-    'soft-skills': { icon: '🤝', label: 'Soft Skills' },
-    'language': { icon: '🇬🇧', label: 'Langues' },
-    'project': { icon: '📦', label: 'Projets' },
+    'technical': { icon: Code, label: 'Techniques' },
+    'diagnostic': { icon: Target, label: 'Diagnostics' },
+    'soft-skills': { icon: Users2, label: 'Soft Skills' },
+    'language': { icon: Globe, label: 'Langues' },
+    'project': { icon: FolderOpen, label: 'Projets' },
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <Users size={24} />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold">Envoi de tests en masse</h2>
-                <p className="text-indigo-100 text-sm mt-1">
-                  {selectedCount} candidat{selectedCount > 1 ? 's' : ''} sélectionné{selectedCount > 1 ? 's' : ''}
-                </p>
-              </div>
+        <div className="p-6 flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
+              <Users size={20} strokeWidth={1.75} className="text-primary-600" />
             </div>
-            <button
-              onClick={onClose}
-              disabled={processing}
-              className="p-2 hover:bg-white/20 rounded-lg transition-colors disabled:opacity-50"
-            >
-              <X size={20} />
-            </button>
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">Envoi de tests en masse</h2>
+              <p className="text-sm text-gray-500 mt-0.5">
+                {selectedCount} candidat{selectedCount > 1 ? 's' : ''} selectionne{selectedCount > 1 ? 's' : ''}
+              </p>
+            </div>
           </div>
+          <button
+            onClick={onClose}
+            disabled={processing}
+            className="p-2 hover:bg-gray-100 rounded-xl transition-colors disabled:opacity-50"
+          >
+            <X size={20} strokeWidth={1.75} className="text-gray-500" />
+          </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+        <div className="flex-1 overflow-y-auto p-6 pt-0 space-y-6">
           {!processing && !completed && (
             <>
               {/* Configuration Moodle */}
               {!isConfigured() && (
-                <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 flex items-start gap-3">
-                  <AlertCircle className="text-amber-600 flex-shrink-0 mt-0.5" size={20} />
-                  <div className="flex-1">
-                    <p className="font-medium text-amber-900">Configuration Moodle requise</p>
-                    <p className="text-sm text-amber-700 mt-1">
-                      Veuillez configurer l'intégration Moodle dans Paramètres &gt; Intégrations avant d'envoyer des tests.
-                    </p>
-                  </div>
-                </div>
+                <Alert variant="warning" title="Configuration Moodle requise">
+                  Veuillez configurer l'integration Moodle dans Parametres &gt; Integrations avant d'envoyer des tests.
+                </Alert>
               )}
 
               {/* Filtres */}
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Campagne
-                  </label>
-                  <select
+                <FormField label="Campagne">
+                  <Select
                     value={selectedCampaignId}
                     onChange={(e) => setSelectedCampaignId(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="">Toutes les campagnes</option>
                     {campaigns.map(c => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
-                  </select>
-                </div>
+                  </Select>
+                </FormField>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Promotion / Programme
-                  </label>
-                  <select
+                <FormField label="Promotion / Programme">
+                  <Select
                     value={selectedPromotionId}
                     onChange={(e) => setSelectedPromotionId(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
                   >
                     <option value="">Tous les programmes</option>
                     {promotions.map(p => (
                       <option key={p.id} value={p.name}>{p.name}</option>
                     ))}
-                  </select>
-                </div>
+                  </Select>
+                </FormField>
               </div>
 
               {/* Avertissement si aucun module disponible */}
               {availableTestModules.length === 0 && (
-                <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 flex items-start gap-3">
-                  <AlertCircle className="text-amber-600 flex-shrink-0 mt-0.5" size={20} />
-                  <div className="flex-1">
-                    <p className="font-medium text-amber-900">Aucun test d'admission configuré</p>
-                    <p className="text-sm text-amber-700 mt-1">
-                      Aucun module n'est configuré comme test d'admission. Allez dans Modules &gt; Modifier un module &gt; Intégration Moodle pour configurer des tests.
-                    </p>
-                  </div>
-                </div>
+                <Alert variant="warning" title="Aucun test d'admission configure">
+                  Aucun module n'est configure comme test d'admission. Allez dans Modules &gt; Modifier un module &gt; Integration Moodle pour configurer des tests.
+                </Alert>
               )}
 
-              {/* Sélection des tests - Groupés par type */}
+              {/* Selection des tests - Groupes par type */}
               {availableTestModules.length > 0 && (
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <FileText size={18} className="text-indigo-600" />
-                    Tests à envoyer
+                  <h3 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                    <FileText size={18} strokeWidth={1.75} className="text-primary-600" />
+                    Tests a envoyer
                   </h3>
                   <div className="space-y-4">
-                    {Object.entries(modulesByType).map(([type, typeModules]) => (
-                      <div key={type}>
-                        <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                          <span>{testTypeConfig[type]?.icon || '📝'}</span>
-                          <span>{testTypeConfig[type]?.label || type}</span>
-                        </h4>
-                        <div className="space-y-2">
-                          {typeModules.map(module => (
-                            <label
-                              key={module.id}
-                              className="flex items-center gap-3 p-3 bg-white border-2 border-gray-200 rounded-lg hover:border-indigo-300 transition-colors cursor-pointer"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={selectedModuleIds.includes(module.id)}
-                                onChange={() => toggleModule(module.id)}
-                                className="w-5 h-5 text-indigo-600 rounded focus:ring-2 focus:ring-indigo-500"
-                              />
-                              <div className="flex-1">
-                                <div className="font-medium text-gray-900">
-                                  {module.name}
+                    {Object.entries(modulesByType).map(([type, typeModules]) => {
+                      const TypeIcon = testTypeConfig[type]?.icon || FileText;
+                      return (
+                        <div key={type}>
+                          <h4 className="text-sm font-medium text-gray-500 mb-2 flex items-center gap-2">
+                            <TypeIcon size={16} strokeWidth={1.75} />
+                            <span>{testTypeConfig[type]?.label || type}</span>
+                          </h4>
+                          <div className="space-y-2">
+                            {typeModules.map(module => (
+                              <label
+                                key={module.id}
+                                className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={selectedModuleIds.includes(module.id)}
+                                  onChange={() => toggleModule(module.id)}
+                                  className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
+                                />
+                                <div className="flex-1">
+                                  <div className="font-medium text-gray-900 text-sm">
+                                    {module.name}
+                                  </div>
+                                  <p className="text-xs text-gray-500 mt-0.5">
+                                    {module.code} - Quiz ID: {module.moodleQuizId}
+                                  </p>
                                 </div>
-                                <p className="text-xs text-gray-600 mt-0.5">
-                                  {module.code} • Quiz ID: {module.moodleQuizId}
-                                </p>
-                              </div>
-                            </label>
-                          ))}
+                              </label>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}
 
               {/* Options d'envoi */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                  <Mail size={18} className="text-indigo-600" />
+                <h3 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                  <Mail size={18} strokeWidth={1.75} className="text-primary-600" />
                   Options d'envoi
                 </h3>
-                <label className="flex items-center gap-3 p-4 bg-white border-2 border-gray-200 rounded-xl hover:border-indigo-300 transition-colors cursor-pointer">
+                <label className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer">
                   <input
                     type="checkbox"
                     checked={sendEmail}
                     onChange={(e) => setSendEmail(e.target.checked)}
-                    className="w-5 h-5 text-indigo-600 rounded focus:ring-2 focus:ring-indigo-500"
+                    className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
                   />
                   <div className="flex-1">
-                    <p className="font-medium text-gray-900">Envoyer l'email d'invitation</p>
-                    <p className="text-sm text-gray-600 mt-1">
-                      Chaque candidat recevra un email avec les liens d'accès aux tests
+                    <p className="font-medium text-gray-900 text-sm">Envoyer l'email d'invitation</p>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Chaque candidat recevra un email avec les liens d'acces aux tests
                     </p>
                   </div>
                 </label>
@@ -349,54 +335,56 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
               {/* Liste des candidats */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                    <Users size={18} className="text-indigo-600" />
+                  <h3 className="font-medium text-gray-900 flex items-center gap-2">
+                    <Users size={18} strokeWidth={1.75} className="text-primary-600" />
                     Candidats ({filteredCandidates.length})
                   </h3>
                   <button
                     onClick={toggleAll}
-                    className="text-sm text-indigo-600 hover:text-indigo-700 font-medium flex items-center gap-1"
+                    className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1"
                   >
                     {filteredCandidates.every(c => c.selected) ? (
                       <>
-                        <Square size={16} />
-                        Tout désélectionner
+                        <Square size={16} strokeWidth={1.75} />
+                        Tout deselectionner
                       </>
                     ) : (
                       <>
-                        <CheckSquare size={16} />
-                        Tout sélectionner
+                        <CheckSquare size={16} strokeWidth={1.75} />
+                        Tout selectionner
                       </>
                     )}
                   </button>
                 </div>
 
                 {filteredCandidates.length === 0 ? (
-                  <div className="bg-gray-50 border-2 border-gray-200 rounded-xl p-8 text-center">
-                    <p className="text-gray-600">
-                      Aucun candidat ne correspond aux filtres sélectionnés.
+                  <div className="bg-gray-50 rounded-2xl p-8 text-center">
+                    <p className="text-gray-500">
+                      Aucun candidat ne correspond aux filtres selectionnes.
                     </p>
                   </div>
                 ) : (
-                  <div className="bg-white border-2 border-gray-200 rounded-xl p-4 max-h-64 overflow-y-auto space-y-2">
+                  <div className="bg-gray-50 rounded-2xl p-4 max-h-64 overflow-y-auto space-y-2">
                     {filteredCandidates.map(candidate => (
                       <label
                         key={candidate.id}
-                        className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg cursor-pointer transition-colors"
+                        className="flex items-center gap-3 p-3 hover:bg-gray-100 rounded-xl cursor-pointer transition-colors"
                       >
                         <input
                           type="checkbox"
                           checked={candidate.selected}
                           onChange={() => toggleCandidate(candidate.id)}
-                          className="w-4 h-4 text-indigo-600 rounded focus:ring-2 focus:ring-indigo-500"
+                          className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
                         />
                         <div className="flex-1">
                           <p className="font-medium text-gray-900 text-sm">
                             {candidate.firstName} {candidate.lastName}
                           </p>
-                          <p className="text-xs text-gray-600">{candidate.email}</p>
+                          <p className="text-xs text-gray-500">{candidate.email}</p>
                         </div>
-                        <span className="text-xs text-gray-500">{candidate.program || 'N/A'}</span>
+                        <span className="text-xs text-gray-500 bg-gray-200/50 px-2 py-0.5 rounded-full">
+                          {candidate.program || 'N/A'}
+                        </span>
                       </label>
                     ))}
                   </div>
@@ -405,75 +393,61 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
 
               {/* Message d'erreur */}
               {error && (
-                <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4 flex items-start gap-3">
-                  <AlertCircle className="text-red-600 flex-shrink-0 mt-0.5" size={20} />
-                  <div className="flex-1">
-                    <p className="font-medium text-red-900">Erreur</p>
-                    <p className="text-sm text-red-700 mt-1">{error}</p>
-                  </div>
-                </div>
+                <Alert variant="error" title="Erreur">
+                  {error}
+                </Alert>
               )}
             </>
           )}
 
           {/* Progression */}
           {processing && (
-            <div className="space-y-4">
+            <div className="space-y-6 py-8">
               <div className="text-center">
-                <Loader className="animate-spin mx-auto mb-4 text-indigo-600" size={48} />
+                <LoadingSpinner size="lg" className="mx-auto mb-4" />
                 <p className="font-semibold text-gray-900 text-lg">
                   Envoi en cours...
                 </p>
-                <p className="text-gray-600 mt-2">
+                <p className="text-gray-500 mt-2">
                   Candidat {currentIndex} sur {filteredCandidates.filter(c => c.selected).length}
                 </p>
               </div>
 
-              {/* Barre de progression */}
-              <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-indigo-600 to-purple-600 h-full transition-all duration-500 ease-out"
-                  style={{
-                    width: `${(currentIndex / filteredCandidates.filter(c => c.selected).length) * 100}%`
-                  }}
-                />
-              </div>
+              <ProgressBar
+                value={currentIndex}
+                max={filteredCandidates.filter(c => c.selected).length}
+                size="lg"
+                color="primary"
+              />
             </div>
           )}
 
-          {/* Résultats */}
+          {/* Resultats */}
           {completed && (
             <div className="space-y-4">
-              <div className={`border-2 rounded-xl p-4 ${
-                errorCount === 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'
-              }`}>
-                <div className="flex items-center gap-2 mb-2">
-                  <Check className={errorCount === 0 ? 'text-emerald-600' : 'text-amber-600'} size={20} />
-                  <p className={`font-semibold ${errorCount === 0 ? 'text-emerald-900' : 'text-amber-900'}`}>
-                    Opération terminée
-                  </p>
-                </div>
-                <p className={`text-sm ${errorCount === 0 ? 'text-emerald-700' : 'text-amber-700'}`}>
-                  {successCount} envoi{successCount > 1 ? 's' : ''} réussi{successCount > 1 ? 's' : ''}
-                  {errorCount > 0 && `, ${errorCount} échec${errorCount > 1 ? 's' : ''}`}
-                </p>
-              </div>
+              <Alert
+                variant={errorCount === 0 ? 'success' : 'warning'}
+                title="Operation terminee"
+              >
+                {successCount} envoi{successCount > 1 ? 's' : ''} reussi{successCount > 1 ? 's' : ''}
+                {errorCount > 0 && `, ${errorCount} echec${errorCount > 1 ? 's' : ''}`}
+              </Alert>
 
-              {/* Détail des résultats */}
-              <div className="bg-white border-2 border-gray-200 rounded-xl p-4 max-h-64 overflow-y-auto">
-                <h4 className="font-semibold text-gray-900 mb-3">Détail des résultats</h4>
+              {/* Detail des resultats */}
+              <div className="bg-gray-50 rounded-2xl p-4 max-h-64 overflow-y-auto">
+                <h4 className="font-medium text-gray-900 mb-3">Detail des resultats</h4>
                 <div className="space-y-2">
                   {results.map((result, index) => (
                     <div
                       key={index}
-                      className={`flex items-center gap-3 p-3 rounded-lg ${
-                        result.success ? 'bg-emerald-50' : 'bg-red-50'
+                      className={`flex items-center gap-3 p-3 rounded-xl ${
+                        result.success ? 'bg-emerald-500/10' : 'bg-red-500/10'
                       }`}
                     >
                       {result.success ? (
-                        <Check className="text-emerald-600 flex-shrink-0" size={18} />
+                        <Check size={18} strokeWidth={1.75} className="text-emerald-600 flex-shrink-0" />
                       ) : (
-                        <AlertCircle className="text-red-600 flex-shrink-0" size={18} />
+                        <AlertCircle size={18} strokeWidth={1.75} className="text-red-600 flex-shrink-0" />
                       )}
                       <div className="flex-1">
                         <p className="font-medium text-gray-900 text-sm">
@@ -481,7 +455,7 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
                         </p>
                         {result.success ? (
                           <p className="text-xs text-emerald-700">
-                            {result.modules?.length || 0} test{result.modules?.length > 1 ? 's' : ''} envoyé{result.modules?.length > 1 ? 's' : ''}
+                            {result.modules?.length || 0} test{result.modules?.length > 1 ? 's' : ''} envoye{result.modules?.length > 1 ? 's' : ''}
                           </p>
                         ) : (
                           <p className="text-xs text-red-700">{result.error}</p>
@@ -496,16 +470,18 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-200 p-6 bg-gray-50 flex items-center justify-between">
-          <button
+        <div className="p-6 pt-0 flex items-center justify-end gap-3">
+          <Button
+            variant="secondary"
             onClick={onClose}
             disabled={processing}
-            className="px-6 py-2.5 text-gray-700 hover:bg-gray-200 rounded-xl transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {completed ? 'Fermer' : 'Annuler'}
-          </button>
+          </Button>
           {!processing && !completed && (
-            <button
+            <Button
+              variant="primary"
+              icon={Send}
               onClick={handleBulkSend}
               disabled={
                 !isConfigured() ||
@@ -514,11 +490,9 @@ const BulkSendTestModal = ({ candidates, currentCampaignId = null, onClose, onSu
                 selectedModuleIds.length === 0 ||
                 selectedCount === 0
               }
-              className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              <Send size={18} />
-              Envoyer à {selectedCount} candidat{selectedCount > 1 ? 's' : ''}
-            </button>
+              Envoyer a {selectedCount} candidat{selectedCount > 1 ? 's' : ''}
+            </Button>
           )}
         </div>
       </div>

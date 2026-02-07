@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { usePlanningStore } from '../../store/planningStore';
 import { STATUS_OPTIONS } from '../../data/planningTemplates';
-import { Clock, Users, Calendar, AlertCircle } from 'lucide-react';
+import { Clock, Users, Calendar, AlertCircle, GripVertical } from 'lucide-react';
+import { Badge, ProgressBar } from '../ui';
 
 export default function KanbanBoard({ tasks }) {
   const { updateTask } = usePlanningStore();
@@ -29,30 +30,62 @@ export default function KanbanBoard({ tasks }) {
     updateTask(taskId, { status: newStatus });
   };
 
-  const getColumnColor = (status) => {
+  const getColumnHeaderColor = (status) => {
     switch (status) {
-      case 'terminé':
-        return 'border-emerald-200 bg-emerald-50';
+      case 'termine':
+        return 'bg-emerald-500/10';
       case 'en cours':
-        return 'border-blue-200 bg-blue-50';
+        return 'bg-primary-500/10';
       case 'en retard':
-        return 'border-red-200 bg-red-50';
-      case 'bloqué':
-        return 'border-orange-200 bg-orange-50';
+        return 'bg-red-500/10';
+      case 'bloque':
+        return 'bg-amber-500/10';
       default:
-        return 'border-gray-200 bg-gray-50';
+        return 'bg-gray-100';
     }
   };
 
-  const getPriorityColor = (priority) => {
+  const getColumnTextColor = (status) => {
+    switch (status) {
+      case 'termine':
+        return 'text-emerald-600';
+      case 'en cours':
+        return 'text-primary-600';
+      case 'en retard':
+        return 'text-red-600';
+      case 'bloque':
+        return 'text-amber-600';
+      default:
+        return 'text-gray-600';
+    }
+  };
+
+  const getPriorityVariant = (priority) => {
     switch (priority) {
       case 'high':
-        return 'bg-red-100 text-red-700';
+        return 'error';
       case 'medium':
-        return 'bg-amber-100 text-amber-700';
+        return 'warning';
       default:
-        return 'bg-gray-100 text-gray-700';
+        return 'default';
     }
+  };
+
+  const getPriorityLabel = (priority) => {
+    switch (priority) {
+      case 'high':
+        return 'Haute';
+      case 'medium':
+        return 'Moyenne';
+      default:
+        return 'Basse';
+    }
+  };
+
+  const getProgressColor = (progress) => {
+    if (progress >= 80) return 'success';
+    if (progress >= 50) return 'warning';
+    return 'primary';
   };
 
   return (
@@ -65,30 +98,41 @@ export default function KanbanBoard({ tasks }) {
           onDrop={(e) => handleDrop(e, column.value)}
         >
           {/* Column Header */}
-          <div className={`rounded-t-xl border-2 ${getColumnColor(column.value)} px-4 py-3`}>
+          <div className={`rounded-t-2xl ${getColumnHeaderColor(column.value)} px-4 py-3`}>
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">{column.label}</h3>
-              <span className="px-2 py-1 bg-white rounded-full text-sm font-semibold text-gray-700">
+              <h3 className={`font-semibold ${getColumnTextColor(column.value)}`}>
+                {column.label}
+              </h3>
+              <span className={`px-3 py-1 bg-white/80 rounded-full text-sm font-medium ${getColumnTextColor(column.value)}`}>
                 {column.tasks.length}
               </span>
             </div>
           </div>
 
           {/* Cards Container */}
-          <div className={`border-2 border-t-0 ${getColumnColor(column.value)} rounded-b-xl p-3 space-y-3 min-h-[500px]`}>
+          <div className="bg-gray-50 rounded-b-2xl p-3 space-y-3 min-h-[500px]">
             {column.tasks.map(task => (
               <div
                 key={task.id}
                 draggable
                 onDragStart={(e) => handleDragStart(e, task.id)}
-                className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 cursor-move hover:shadow-md transition-shadow"
+                className="bg-white rounded-xl p-4 cursor-move hover:bg-gray-50 transition-colors group"
               >
-                {/* Category Badge */}
-                <div
-                  className="inline-block px-2 py-1 rounded text-xs font-semibold text-white mb-2"
-                  style={{ backgroundColor: task.categoryColor }}
-                >
-                  {task.categoryName}
+                {/* Drag Handle & Category Badge */}
+                <div className="flex items-start justify-between mb-3">
+                  <Badge
+                    variant={task.categoryColor ? 'info-solid' : 'default'}
+                    size="sm"
+                    className={task.categoryColor ? '' : ''}
+                    style={task.categoryColor ? { backgroundColor: task.categoryColor } : undefined}
+                  >
+                    {task.categoryName}
+                  </Badge>
+                  <GripVertical
+                    size={16}
+                    strokeWidth={1.75}
+                    className="text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                  />
                 </div>
 
                 {/* Task Title */}
@@ -96,70 +140,68 @@ export default function KanbanBoard({ tasks }) {
 
                 {/* Description */}
                 {task.description && (
-                  <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+                  <p className="text-sm text-gray-500 mb-3 line-clamp-2">
                     {task.description}
                   </p>
                 )}
 
                 {/* Progress Bar */}
-                <div className="mb-3">
-                  <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
-                    <span>Avancement</span>
-                    <span className="font-semibold">{task.progress}%</span>
-                  </div>
-                  <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 transition-all"
-                      style={{ width: `${task.progress}%` }}
-                    />
-                  </div>
+                <div className="mb-4">
+                  <ProgressBar
+                    value={task.progress}
+                    max={100}
+                    size="sm"
+                    color={getProgressColor(task.progress)}
+                    showLabel
+                    label="Avancement"
+                  />
                 </div>
 
                 {/* Meta Info */}
-                <div className="space-y-2 text-sm text-gray-600">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4" />
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                    <Users size={16} strokeWidth={1.75} />
                     <span>{task.lead}</span>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
-                    <span className="text-xs">
+                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                    <Calendar size={16} strokeWidth={1.75} />
+                    <span>
                       {new Date(task.startDate).toLocaleDateString('fr-FR')} -{' '}
                       {new Date(task.endDate).toLocaleDateString('fr-FR')}
                     </span>
                   </div>
 
                   {task.estimatedHours && (
-                    <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4" />
-                      <span>{task.estimatedHours}h estimées</span>
+                    <div className="flex items-center gap-2 text-sm text-gray-500">
+                      <Clock size={16} strokeWidth={1.75} />
+                      <span>{task.estimatedHours}h estimees</span>
                     </div>
                   )}
                 </div>
 
                 {/* Priority Badge */}
                 {task.priority && (
-                  <div className="mt-3 pt-3 border-t border-gray-100">
-                    <span className={`text-xs px-2 py-1 rounded-full ${getPriorityColor(task.priority)}`}>
-                      Priorité: {task.priority === 'high' ? 'Haute' : task.priority === 'medium' ? 'Moyenne' : 'Basse'}
-                    </span>
+                  <div className="mt-4 pt-3">
+                    <Badge variant={getPriorityVariant(task.priority)} size="lg">
+                      Priorite: {getPriorityLabel(task.priority)}
+                    </Badge>
                   </div>
                 )}
 
                 {/* Overdue Warning */}
-                {task.status !== 'terminé' && new Date(task.endDate) < new Date() && (
-                  <div className="mt-3 flex items-center gap-2 text-xs text-red-600 bg-red-50 px-2 py-1.5 rounded">
-                    <AlertCircle className="w-4 h-4" />
-                    <span>En retard</span>
+                {task.status !== 'termine' && new Date(task.endDate) < new Date() && (
+                  <div className="mt-3 flex items-center gap-2 bg-red-500/10 text-red-600 rounded-full px-3 py-1.5">
+                    <AlertCircle size={16} strokeWidth={1.75} />
+                    <span className="text-sm font-medium">En retard</span>
                   </div>
                 )}
               </div>
             ))}
 
             {column.tasks.length === 0 && (
-              <div className="text-center text-gray-400 py-8">
-                <p className="text-sm">Aucune tâche</p>
+              <div className="text-center text-gray-400 py-12">
+                <p className="text-sm">Aucune tache</p>
               </div>
             )}
           </div>

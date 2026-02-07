@@ -7,15 +7,29 @@ import {
   Trash2,
   Copy,
   Eye,
-  Search,
-  Filter,
   X,
   Save,
-  ChevronDown,
   AtSign,
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { getApiUrl } from '../config/api.js';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardFooter,
+  PageHeader,
+  Button,
+  IconButton,
+  Badge,
+  FormField,
+  Input,
+  SearchInput,
+  Select,
+  Textarea,
+  EmptyState,
+} from './ui';
 
 // Categories for templates - synchronized with backend MessageTemplate model
 const TEMPLATE_CATEGORIES = [
@@ -26,9 +40,21 @@ const TEMPLATE_CATEGORIES = [
   { id: 'payment', label: 'Paiement', color: 'red' },
   { id: 'test', label: 'Tests', color: 'purple' },
   { id: 'interview', label: 'Entretiens', color: 'amber' },
-  { id: 'event', label: 'Événements', color: 'emerald' },
-  { id: 'general', label: 'Général', color: 'gray' },
+  { id: 'event', label: 'Evenements', color: 'emerald' },
+  { id: 'general', label: 'General', color: 'gray' },
 ];
+
+// Map category colors to Badge variants
+const categoryVariantMap = {
+  gray: 'default',
+  blue: 'info',
+  indigo: 'purple',
+  orange: 'warning',
+  red: 'error',
+  purple: 'purple',
+  amber: 'warning',
+  emerald: 'success',
+};
 
 export default function TemplateManager({ templates, onSave, onDelete, onDuplicate }) {
   const { token } = useAuthStore();
@@ -176,116 +202,92 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
     return preview;
   };
 
-  // Get category color
-  const getCategoryColor = (categoryId) => {
+  // Get category badge variant
+  const getCategoryVariant = (categoryId) => {
     const category = TEMPLATE_CATEGORIES.find(c => c.id === categoryId);
-    return category?.color || 'gray';
+    return categoryVariantMap[category?.color] || 'default';
   };
 
   return (
-    <div className="h-full flex flex-col bg-gray-50">
+    <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="bg-white border-b px-6 py-4">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">Gestion des templates</h2>
-            <p className="text-sm text-gray-500 mt-1">
-              Gérez vos templates de messages WhatsApp et Email
-            </p>
-          </div>
-          <button
-            onClick={handleCreateNew}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            Nouveau template
-          </button>
-        </div>
+      <div className="mb-6">
+        <PageHeader
+          title="Gestion des templates"
+          subtitle="Gerez vos templates de messages WhatsApp et Email"
+          actions={
+            <Button onClick={handleCreateNew} icon={Plus}>
+              Nouveau template
+            </Button>
+          }
+        />
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-4">
+        <div className="flex flex-wrap gap-4 mt-4">
           {/* Search */}
-          <div className="flex-1 min-w-[300px] relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Rechercher un template..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-          </div>
+          <SearchInput
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Rechercher un template..."
+            className="flex-1 min-w-[300px]"
+          />
 
           {/* Type filter */}
-          <div className="relative">
-            <select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
-              className="appearance-none pl-4 pr-10 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="all">Tous les types</option>
-              <option value="whatsapp">WhatsApp</option>
-              <option value="email">Email</option>
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-          </div>
+          <Select
+            value={selectedType}
+            onChange={(e) => setSelectedType(e.target.value)}
+            className="w-auto min-w-[160px]"
+          >
+            <option value="all">Tous les types</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="email">Email</option>
+          </Select>
 
           {/* Category filter */}
-          <div className="relative">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="appearance-none pl-4 pr-10 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              {TEMPLATE_CATEGORIES.map(category => (
-                <option key={category.id} value={category.id}>
-                  {category.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-          </div>
+          <Select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="w-auto min-w-[180px]"
+          >
+            {TEMPLATE_CATEGORIES.map(category => (
+              <option key={category.id} value={category.id}>
+                {category.label}
+              </option>
+            ))}
+          </Select>
         </div>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto p-6">
+      <div className="flex-1 overflow-auto">
         {isEditing ? (
           /* Template Editor */
-          <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-xl font-semibold text-gray-900">
+          <Card className="max-w-4xl mx-auto">
+            <CardHeader className="flex items-center justify-between">
+              <CardTitle>
                 {editingTemplate ? 'Modifier le template' : 'Nouveau template'}
-              </h3>
-              <button
+              </CardTitle>
+              <IconButton
+                icon={X}
                 onClick={handleCancel}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                <X className="w-5 h-5 text-gray-500" />
-              </button>
-            </div>
+                variant="ghost"
+              />
+            </CardHeader>
 
-            <div className="space-y-6">
+            <CardContent className="space-y-6">
               {/* Template Name */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nom du template *
-                </label>
-                <input
+              <FormField label="Nom du template" required>
+                <Input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Ex: Relance - Test en attente"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
-              </div>
+              </FormField>
 
               {/* Type & Category */}
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Type *
-                  </label>
+                <FormField label="Type" required>
                   <div className="flex gap-4">
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
@@ -293,10 +295,10 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                         value="whatsapp"
                         checked={formData.type === 'whatsapp'}
                         onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                        className="w-4 h-4 text-blue-600"
+                        className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                       />
-                      <MessageCircle className="w-4 h-4 text-green-600" />
-                      <span className="text-sm">WhatsApp</span>
+                      <MessageCircle size={16} strokeWidth={1.75} className="text-emerald-600" />
+                      <span className="text-sm text-gray-900">WhatsApp</span>
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
@@ -304,69 +306,61 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                         value="email"
                         checked={formData.type === 'email'}
                         onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                        className="w-4 h-4 text-blue-600"
+                        className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                       />
-                      <Mail className="w-4 h-4 text-blue-600" />
-                      <span className="text-sm">Email</span>
+                      <Mail size={16} strokeWidth={1.75} className="text-primary-600" />
+                      <span className="text-sm text-gray-900">Email</span>
                     </label>
                   </div>
-                </div>
+                </FormField>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Catégorie *
-                  </label>
-                  <select
+                <FormField label="Categorie" required>
+                  <Select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     {TEMPLATE_CATEGORIES.filter(c => c.id !== 'all').map(category => (
                       <option key={category.id} value={category.id}>
                         {category.label}
                       </option>
                     ))}
-                  </select>
-                </div>
+                  </Select>
+                </FormField>
               </div>
 
               {/* Email Subject (only for email type) */}
               {formData.type === 'email' && (
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Objet de l'email *
-                    </label>
+                <FormField label="Objet de l'email" required>
+                  <div className="flex items-center justify-end mb-1.5">
                     <button
                       type="button"
                       onClick={() => {
                         const input = document.getElementById('template-subject');
                         input.focus();
                       }}
-                      className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                      className="text-xs text-primary-600 hover:text-primary-700 flex items-center gap-1"
                     >
-                      <AtSign className="w-3 h-3" />
-                      Cliquez une variable ci-dessous pour l'insérer
+                      <AtSign size={12} strokeWidth={1.75} />
+                      Cliquez une variable ci-dessous pour l'inserer
                     </button>
                   </div>
-                  <input
+                  <Input
                     id="template-subject"
                     type="text"
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                     onFocus={() => setLastFocusedField('subject')}
                     placeholder="Ex: Finalisez votre inscription - Epitech Africa"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
-                </div>
+                </FormField>
               )}
 
               {/* Variables Helper */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="bg-primary-500/5 rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <AtSign className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm font-medium text-blue-900">Variables disponibles ({templateVariables.length})</span>
-                  <span className="text-xs text-blue-600 ml-auto">Cliquez pour insérer</span>
+                  <AtSign size={16} strokeWidth={1.75} className="text-primary-600" />
+                  <span className="text-sm font-medium text-gray-900">Variables disponibles ({templateVariables.length})</span>
+                  <span className="text-xs text-gray-500 ml-auto">Cliquez pour inserer</span>
                 </div>
 
                 {/* Group by category */}
@@ -379,14 +373,14 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                   }, {})
                 ).map(([category, variables]) => (
                   <div key={category} className="mb-3 last:mb-0">
-                    <div className="text-xs font-semibold text-blue-800 mb-1.5">{category}</div>
+                    <div className="text-xs font-semibold text-gray-500 mb-1.5">{category}</div>
                     <div className="flex flex-wrap gap-1.5">
                       {variables.map(variable => (
                         <button
                           key={variable.id}
                           onClick={() => insertVariable(variable.id)}
-                          className="px-2.5 py-1 bg-white border border-blue-300 text-blue-700 rounded-md text-xs hover:bg-blue-100 transition-colors"
-                          title={`Insère: ${variable.id}`}
+                          className="px-3 py-1 bg-white text-primary-600 rounded-full text-xs hover:bg-primary-500/10 transition-colors"
+                          title={`Insere: ${variable.id}`}
                         >
                           {variable.label}
                         </button>
@@ -397,39 +391,36 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
               </div>
 
               {/* Message Content */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Message *
-                </label>
-                <textarea
+              <FormField label="Message" required>
+                <Textarea
                   id="template-message"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   onFocus={() => setLastFocusedField('message')}
                   placeholder="Tapez votre message ici. Utilisez les variables ci-dessus pour personnaliser."
                   rows={12}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+                  className="font-mono text-sm"
                 />
                 <div className="flex items-center justify-between mt-2">
                   <span className="text-xs text-gray-500">
-                    {formData.message.length} caractères
+                    {formData.message.length} caracteres
                   </span>
                   <button
                     onClick={() => setShowPreview(!showPreview)}
-                    className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700"
+                    className="flex items-center gap-1 text-xs text-primary-600 hover:text-primary-700"
                   >
-                    <Eye className="w-3 h-3" />
-                    {showPreview ? 'Masquer' : 'Voir'} l'aperçu
+                    <Eye size={12} strokeWidth={1.75} />
+                    {showPreview ? 'Masquer' : 'Voir'} l'apercu
                   </button>
                 </div>
-              </div>
+              </FormField>
 
               {/* Preview */}
               {showPreview && (
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                  <div className="text-sm font-medium text-gray-700 mb-2">Aperçu avec données exemple</div>
+                <div className="bg-gray-50 rounded-2xl p-4">
+                  <div className="text-sm font-medium text-gray-900 mb-2">Apercu avec donnees exemple</div>
                   {formData.type === 'email' && formData.subject && (
-                    <div className="mb-3 pb-3 border-b border-gray-300">
+                    <div className="mb-3 pb-3 border-b border-gray-200">
                       <span className="text-xs text-gray-500">Objet:</span>
                       <div className="text-sm font-medium text-gray-900 mt-1">
                         {templateVariables.reduce((text, v) => text.replaceAll(v.id, v.label), formData.subject)}
@@ -441,99 +432,90 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                   </div>
                 </div>
               )}
+            </CardContent>
 
-              {/* Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t">
-                <button
-                  onClick={handleCancel}
-                  className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-                >
+            {/* Actions */}
+            <CardFooter className="pt-4 border-t border-gray-100">
+              <div></div>
+              <div className="flex items-center gap-3">
+                <Button variant="secondary" onClick={handleCancel}>
                   Annuler
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={handleSave}
                   disabled={!formData.name || !formData.message || (formData.type === 'email' && !formData.subject)}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  icon={Save}
                 >
-                  <Save className="w-4 h-4" />
                   Enregistrer
-                </button>
+                </Button>
               </div>
-            </div>
-          </div>
+            </CardFooter>
+          </Card>
         ) : (
           /* Template List */
           <div className="max-w-6xl mx-auto">
             {filteredTemplates.length === 0 ? (
-              <div className="text-center py-12">
-                <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500">Aucun template trouvé</p>
-                <button
-                  onClick={handleCreateNew}
-                  className="mt-4 text-blue-600 hover:text-blue-700 text-sm"
-                >
-                  Créer votre premier template
-                </button>
-              </div>
+              <EmptyState
+                icon={MessageCircle}
+                title="Aucun template trouve"
+                description="Creez votre premier template pour commencer"
+                action={handleCreateNew}
+                actionLabel="Creer votre premier template"
+                actionIcon={Plus}
+              />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredTemplates.map((template) => (
-                  <div
-                    key={template.id}
-                    className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-md transition-shadow"
-                  >
+                  <Card key={template.id} hover className="flex flex-col">
                     {/* Header */}
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           {template.type === 'email' ? (
-                            <Mail className="w-4 h-4 text-blue-600" />
+                            <Mail size={16} strokeWidth={1.75} className="text-primary-600" />
                           ) : (
-                            <MessageCircle className="w-4 h-4 text-green-600" />
+                            <MessageCircle size={16} strokeWidth={1.75} className="text-emerald-600" />
                           )}
                           <h3 className="font-semibold text-gray-900">{template.name}</h3>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className={`px-2 py-0.5 bg-${getCategoryColor(template.category)}-100 text-${getCategoryColor(template.category)}-700 text-xs rounded-full`}>
-                            {TEMPLATE_CATEGORIES.find(c => c.id === template.category)?.label || 'Général'}
-                          </span>
+                          <Badge variant={getCategoryVariant(template.category)} size="lg">
+                            {TEMPLATE_CATEGORIES.find(c => c.id === template.category)?.label || 'General'}
+                          </Badge>
                           <span className="text-xs text-gray-500">
                             {template.type === 'email' ? 'Email' : 'WhatsApp'}
                           </span>
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button
+                        <IconButton
+                          icon={Edit2}
                           onClick={() => handleEdit(template)}
-                          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                          title="Modifier"
-                        >
-                          <Edit2 className="w-4 h-4 text-gray-600" />
-                        </button>
-                        <button
+                          variant="ghost"
+                          size="sm"
+                        />
+                        <IconButton
+                          icon={Copy}
                           onClick={() => onDuplicate(template)}
-                          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                          title="Dupliquer"
-                        >
-                          <Copy className="w-4 h-4 text-gray-600" />
-                        </button>
-                        <button
+                          variant="ghost"
+                          size="sm"
+                        />
+                        <IconButton
+                          icon={Trash2}
                           onClick={() => {
                             if (confirm(`Supprimer le template "${template.name}" ?`)) {
                               onDelete(template.id);
                             }
                           }}
-                          className="p-2 hover:bg-red-100 rounded-lg transition-colors"
-                          title="Supprimer"
-                        >
-                          <Trash2 className="w-4 h-4 text-red-600" />
-                        </button>
+                          variant="danger-ghost"
+                          size="sm"
+                        />
                       </div>
                     </div>
 
                     {/* Email Subject */}
                     {template.type === 'email' && template.subject && (
-                      <div className="mb-3 pb-3 border-b border-gray-100">
+                      <div className="mb-3 pb-3 border-b border-gray-200">
                         <span className="text-xs text-gray-500">Objet:</span>
                         <div className="text-sm text-gray-900 mt-1 font-medium">
                           {template.subject}
@@ -542,22 +524,22 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                     )}
 
                     {/* Message Preview */}
-                    <div className="bg-gray-50 rounded-lg p-3">
-                      <p className="text-sm text-gray-700 whitespace-pre-wrap line-clamp-4">
+                    <div className="bg-white rounded-xl p-3 flex-1">
+                      <p className="text-sm text-gray-500 whitespace-pre-wrap line-clamp-4">
                         {template.body || template.message || ''}
                       </p>
                     </div>
 
                     {/* Footer */}
-                    <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+                    <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
                       <span>
                         Variables: {((template.body || template.message || '').match(/\{\{[a-zA-Z0-9_.]+\}\}/g) || []).length}
                       </span>
                       <span>
-                        {(template.body || template.message || '').length} caractères
+                        {(template.body || template.message || '').length} caracteres
                       </span>
                     </div>
-                  </div>
+                  </Card>
                 ))}
               </div>
             )}

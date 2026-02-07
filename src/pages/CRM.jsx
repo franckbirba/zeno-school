@@ -4,6 +4,7 @@ import { useApiStore } from '../store/apiStore';
 import FilloutCSVImporter from '../components/FilloutCSVImporter';
 import { getApiUrl } from '../config/api';
 import apiService from '../services/apiService';
+import { StatCard, LoadingSpinner } from '../components/ui';
 import {
   Users, FileText, Send, Eye, CheckCircle, XCircle,
   Clock, Download, RefreshCw, Plus, Search, Filter,
@@ -132,12 +133,12 @@ export default function CRM() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'sent': return 'bg-blue-100 text-blue-700';
-      case 'viewed': return 'bg-purple-100 text-purple-700';
-      case 'signed': return 'bg-orange-100 text-orange-700';
-      case 'completed': return 'bg-green-100 text-green-700';
-      case 'declined': return 'bg-red-100 text-red-700';
-      default: return 'bg-gray-100 text-gray-700';
+      case 'sent': return 'bg-blue-500/10 text-blue-600';
+      case 'viewed': return 'bg-purple-500/10 text-purple-600';
+      case 'signed': return 'bg-orange-500/10 text-orange-600';
+      case 'completed': return 'bg-green-500/10 text-green-600';
+      case 'declined': return 'bg-red-500/10 text-red-600';
+      default: return 'bg-gray-500/10 text-gray-600';
     }
   };
 
@@ -223,40 +224,40 @@ export default function CRM() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Gestion des Contacts</h1>
+          <h1 className="heading-1 text-gray-900">Gestion des Contacts</h1>
           <p className="text-gray-500 mt-1">
-            Vue centralisée de tous les contacts : étudiants, parents, candidats, partenaires
+            Vue centralisee de tous les contacts : etudiants, parents, candidats, partenaires
           </p>
         </div>
         <div className="flex items-center gap-3">
           {syncing && (
-            <div className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-xl border border-blue-200">
-              <RefreshCw size={18} className="animate-spin" />
+            <div className="flex items-center gap-2 px-4 py-2 bg-primary-500/10 text-primary-600 rounded-xl">
+              <LoadingSpinner size="sm" />
               <span className="text-sm font-medium">Synchronisation...</span>
             </div>
           )}
           <button
             onClick={handleRefreshContacts}
             disabled={syncing}
-            className="flex items-center gap-2 px-3 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Recharger tous les contacts (étudiants, candidats, contacts)"
+            className="btn-secondary flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Recharger tous les contacts (etudiants, candidats, contacts)"
           >
-            <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} />
-            Rafraîchir Contacts
+            <RefreshCw size={16} strokeWidth={1.75} className={syncing ? 'animate-spin' : ''} />
+            Rafraichir Contacts
           </button>
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowCSVImporter(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors"
+              className="btn-secondary flex items-center gap-2"
             >
-              <Upload size={18} />
+              <Upload size={16} strokeWidth={1.75} />
               Importer CSV Fillout
             </button>
             <button
               onClick={() => setShowAddContactModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors"
+              className="btn-primary flex items-center gap-2"
             >
-              <UserPlus size={18} />
+              <UserPlus size={16} strokeWidth={1.75} />
               Ajouter un Contact
             </button>
           </div>
@@ -275,19 +276,19 @@ export default function CRM() {
           icon={GraduationCap}
           label="Étudiants"
           value={contacts.filter(c => c.type === 'student').length}
-          color="indigo"
+          color="blue"
         />
         <StatCard
           icon={UserCircle}
           label="Parents"
           value={contacts.filter(c => c.type === 'parent').length}
-          color="violet"
+          color="purple"
         />
         <StatCard
           icon={Briefcase}
           label="Partenaires"
           value={contacts.filter(c => c.type === 'partner').length}
-          color="amber"
+          color="orange"
         />
         <StatCard
           icon={FileText}
@@ -298,7 +299,7 @@ export default function CRM() {
       </div>
 
       {/* Main Contacts View */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
+      <div className="bg-gray-50 rounded-2xl">
         <div className="p-6">
           <ContactsTab
             contacts={paginatedContacts}
@@ -414,30 +415,6 @@ export default function CRM() {
 
 // ===== COMPONENTS =====
 
-function StatCard({ icon: Icon, label, value, color }) {
-  const colorClasses = {
-    blue: 'bg-blue-500',
-    indigo: 'bg-indigo-500',
-    violet: 'bg-violet-500',
-    amber: 'bg-amber-500',
-    green: 'bg-green-500',
-  };
-
-  return (
-    <div className="bg-white rounded-2xl p-6 border border-gray-100">
-      <div className="flex items-center gap-4">
-        <div className={`w-12 h-12 ${colorClasses[color]} rounded-xl flex items-center justify-center`}>
-          <Icon size={24} className="text-white" />
-        </div>
-        <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-900">{value}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function ContactsTab({
   contacts,
   totalContacts,
@@ -466,22 +443,22 @@ function ContactsTab({
       {/* Search & Filter */}
       <div className="flex gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
           <input
             type="text"
-            placeholder="Rechercher un contact (nom, email, téléphone)..."
+            placeholder="Rechercher un contact (nom, email, telephone)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="w-full pl-10 pr-4 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
         <select
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
-          className="px-4 py-2 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 min-w-[180px]"
+          className="px-4 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 min-w-[180px]"
         >
           <option value="all">Tous les types</option>
-          <option value="student">Étudiants</option>
+          <option value="student">Etudiants</option>
           <option value="parent">Parents</option>
           <option value="candidate">Candidats</option>
           <option value="lead">Leads</option>
@@ -499,12 +476,12 @@ function ContactsTab({
           return (
             <div
               key={contact.id}
-              className="bg-white border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow cursor-pointer"
+              className="bg-gray-50 rounded-2xl p-4 hover:bg-gray-100 transition-colors cursor-pointer"
               onClick={() => onSelectContact(contact)}
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-violet-500 rounded-lg flex items-center justify-center text-white font-semibold">
+                  <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center text-primary-600 font-semibold">
                     {contact.firstName?.[0]}{contact.lastName?.[0]}
                   </div>
                   <div>
@@ -512,7 +489,7 @@ function ContactsTab({
                       {contact.firstName} {contact.lastName}
                     </h3>
                     <div className="flex items-center gap-1 text-xs text-gray-500">
-                      <TypeIcon size={12} />
+                      <TypeIcon size={12} strokeWidth={1.75} />
                       <span className="capitalize">{contact.type || 'Contact'}</span>
                     </div>
                   </div>
@@ -522,22 +499,22 @@ function ContactsTab({
               <div className="space-y-1 text-sm text-gray-600 mb-3">
                 {contact.email && (
                   <div className="flex items-center gap-2">
-                    <Mail size={14} />
+                    <Mail size={14} strokeWidth={1.75} />
                     <span className="truncate">{contact.email}</span>
                   </div>
                 )}
                 {contact.phone && (
                   <div className="flex items-center gap-2">
-                    <Phone size={14} />
+                    <Phone size={14} strokeWidth={1.75} />
                     <span>{contact.phone}</span>
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+              <div className="flex items-center justify-between pt-3">
                 <div className="flex gap-1">
                   {contact.tags?.slice(0, 2).map((tag, idx) => (
-                    <span key={idx} className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">
+                    <span key={idx} className="px-2 py-0.5 bg-gray-200/50 text-gray-600 text-xs rounded-lg">
                       {tag}
                     </span>
                   ))}
@@ -547,10 +524,10 @@ function ContactsTab({
                     <a
                       href={`mailto:${contact.email}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                      className="p-1.5 text-blue-600 hover:bg-blue-500/10 rounded-lg transition-colors"
                       title="Envoyer un email"
                     >
-                      <Mail size={16} />
+                      <Mail size={16} strokeWidth={1.75} />
                     </a>
                   )}
                   {contact.phone && (
@@ -559,10 +536,10 @@ function ContactsTab({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                      className="p-1.5 text-green-600 hover:bg-green-500/10 rounded-lg transition-colors"
                       title="WhatsApp"
                     >
-                      <MessageSquare size={16} />
+                      <MessageSquare size={16} strokeWidth={1.75} />
                     </a>
                   )}
                   <button
@@ -570,10 +547,10 @@ function ContactsTab({
                       e.stopPropagation();
                       onSendDocument(contact);
                     }}
-                    className="p-1.5 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
+                    className="p-1.5 text-primary-600 hover:bg-primary-500/10 rounded-lg transition-colors"
                     title="Envoyer un document"
                   >
-                    <Send size={16} />
+                    <Send size={16} strokeWidth={1.75} />
                   </button>
                 </div>
               </div>
@@ -589,27 +566,27 @@ function ContactsTab({
         </div>
       )}
 
-      {/* Modal de résolution des conflits */}
+      {/* Modal de resolution des conflits */}
       {showConflictsModal && syncConflicts.length > 0 && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-gray-200 bg-amber-50">
+            <div className="px-6 py-4 bg-amber-500/10">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <AlertCircle className="text-amber-600" size={24} />
+                  <AlertCircle className="text-amber-600" size={20} strokeWidth={1.75} />
                   <div>
-                    <h2 className="text-xl font-bold text-gray-900">Conflits de synchronisation</h2>
-                    <p className="text-sm text-amber-700">
-                      {syncConflicts.length} contact{syncConflicts.length > 1 ? 's' : ''} avec des différences détectées
+                    <h2 className="heading-2 text-gray-900">Conflits de synchronisation</h2>
+                    <p className="text-sm text-amber-600">
+                      {syncConflicts.length} contact{syncConflicts.length > 1 ? 's' : ''} avec des differences detectees
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowConflictsModal(false)}
-                  className="p-2 hover:bg-amber-100 rounded-lg transition-colors"
+                  className="p-2 hover:bg-amber-500/10 rounded-xl transition-colors"
                 >
-                  <X size={20} />
+                  <X size={20} strokeWidth={1.75} />
                 </button>
               </div>
             </div>
@@ -617,15 +594,15 @@ function ContactsTab({
             {/* Content */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
               {syncConflicts.map((conflict) => (
-                <div key={conflict.contactId} className="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden">
+                <div key={conflict.contactId} className="bg-gray-50 rounded-2xl overflow-hidden">
                   {/* Contact Header */}
-                  <div className="px-4 py-3 bg-white border-b border-gray-200">
+                  <div className="px-4 py-3 bg-white">
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="font-semibold text-gray-900">{conflict.contactName}</h3>
                         <p className="text-sm text-gray-500">{conflict.email}</p>
                       </div>
-                      <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-medium">
+                      <span className="px-2 py-1 bg-blue-500/10 text-blue-600 rounded-lg text-xs font-medium">
                         {conflict.type}
                       </span>
                     </div>
@@ -634,22 +611,22 @@ function ContactsTab({
                   {/* Conflicts List */}
                   <div className="p-4 space-y-3">
                     {conflict.conflicts.map((fieldConflict) => (
-                      <div key={fieldConflict.field} className="bg-white rounded-lg border border-gray-200 p-4">
+                      <div key={fieldConflict.field} className="bg-white rounded-xl p-4">
                         <div className="flex items-start justify-between mb-3">
                           <span className="text-sm font-medium text-gray-700">{fieldConflict.label}</span>
-                          <span className="text-xs text-amber-600 font-medium">Conflit détecté</span>
+                          <span className="text-xs text-amber-600 font-medium">Conflit detecte</span>
                         </div>
 
                         <div className="grid grid-cols-2 gap-4 mb-3">
                           {/* Valeur actuelle */}
-                          <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                            <p className="text-xs font-medium text-red-700 mb-1">Valeur actuelle (CRM)</p>
+                          <div className="bg-red-500/10 rounded-xl p-3">
+                            <p className="text-xs font-medium text-red-600 mb-1">Valeur actuelle (CRM)</p>
                             <p className="text-sm text-gray-900">{fieldConflict.oldValue || <span className="italic text-gray-400">Vide</span>}</p>
                           </div>
 
                           {/* Nouvelle valeur */}
-                          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                            <p className="text-xs font-medium text-green-700 mb-1">Nouvelle valeur (Airtable)</p>
+                          <div className="bg-green-500/10 rounded-xl p-3">
+                            <p className="text-xs font-medium text-green-600 mb-1">Nouvelle valeur (Airtable)</p>
                             <p className="text-sm text-gray-900">{fieldConflict.newValue}</p>
                           </div>
                         </div>
@@ -658,13 +635,13 @@ function ContactsTab({
                         <div className="flex gap-2">
                           <button
                             onClick={() => resolveConflict(conflict.contactId, fieldConflict.field, fieldConflict.newValue)}
-                            className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+                            className="flex-1 px-3 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-sm font-medium"
                           >
-                            ✓ Appliquer Airtable
+                            Appliquer Airtable
                           </button>
                           <button
                             onClick={() => ignoreConflict(conflict.contactId, fieldConflict.field)}
-                            className="flex-1 px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm font-medium"
+                            className="flex-1 px-3 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors text-sm font-medium"
                           >
                             Garder CRM
                           </button>
@@ -674,16 +651,16 @@ function ContactsTab({
                   </div>
 
                   {/* Actions globales pour ce contact */}
-                  <div className="px-4 py-3 bg-gray-100 border-t border-gray-200 flex gap-2">
+                  <div className="px-4 py-3 bg-gray-100 flex gap-2">
                     <button
                       onClick={() => resolveAllForContact(conflict.contactId)}
-                      className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+                      className="flex-1 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors text-sm font-medium"
                     >
                       Tout appliquer depuis Airtable
                     </button>
                     <button
                       onClick={() => ignoreAllForContact(conflict.contactId)}
-                      className="flex-1 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-sm font-medium"
+                      className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-colors text-sm font-medium"
                     >
                       Tout garder du CRM
                     </button>
@@ -693,13 +670,13 @@ function ContactsTab({
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-between items-center">
+            <div className="px-6 py-4 bg-gray-50 flex justify-between items-center">
               <p className="text-sm text-gray-600">
-                {syncConflicts.length} contact{syncConflicts.length > 1 ? 's' : ''} en attente de résolution
+                {syncConflicts.length} contact{syncConflicts.length > 1 ? 's' : ''} en attente de resolution
               </p>
               <button
                 onClick={() => setShowConflictsModal(false)}
-                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                className="btn-secondary"
               >
                 Fermer
               </button>
@@ -710,12 +687,12 @@ function ContactsTab({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+        <div className="flex items-center justify-between pt-4">
           <div className="flex items-center gap-4">
             <p className="text-sm text-gray-600">
               {totalContacts > 0 ? (
                 <>
-                  Affichage de <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> à{' '}
+                  Affichage de <span className="font-medium">{(currentPage - 1) * itemsPerPage + 1}</span> a{' '}
                   <span className="font-medium">{Math.min(currentPage * itemsPerPage, totalContacts)}</span> sur{' '}
                   <span className="font-medium">{totalContacts}</span> contacts
                 </>
@@ -726,7 +703,7 @@ function ContactsTab({
             <select
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-              className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="px-3 py-1.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value={25}>25 par page</option>
               <option value={50}>50 par page</option>
@@ -739,9 +716,9 @@ function ContactsTab({
             <button
               onClick={() => onPageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-2 rounded-xl hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={18} strokeWidth={1.75} />
             </button>
 
             <div className="flex gap-1">
@@ -762,9 +739,9 @@ function ContactsTab({
                   <button
                     key={pageNum}
                     onClick={() => onPageChange(pageNum)}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                    className={`px-3 py-1.5 rounded-xl text-sm font-medium transition-colors ${
                       currentPage === pageNum
-                        ? 'bg-primary-600 text-white'
+                        ? 'bg-primary-500 text-white'
                         : 'hover:bg-gray-100 text-gray-700'
                     }`}
                   >
@@ -777,9 +754,9 @@ function ContactsTab({
             <button
               onClick={() => onPageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className="p-2 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="p-2 rounded-xl hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={18} strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -856,12 +833,12 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
   const isStudent = contact.type === 'student' || contact.type === 'candidate';
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 z-10">
+        <div className="sticky top-0 bg-white px-6 py-4 z-10">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="heading-2 text-gray-900">
                 {contact.firstName} {contact.lastName}
               </h2>
               <p className="text-sm text-gray-500 capitalize">{contact.type || 'Contact'}</p>
@@ -869,85 +846,85 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsEditing(!isEditing)}
-                className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                className="btn-secondary flex items-center gap-2 text-sm"
               >
-                <Edit size={16} />
+                <Edit size={16} strokeWidth={1.75} />
                 {isEditing ? 'Annuler' : 'Modifier'}
               </button>
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
               >
-                <X size={20} />
+                <X size={20} strokeWidth={1.75} />
               </button>
             </div>
           </div>
 
-          {/* Tabs pour étudiants */}
+          {/* Tabs pour etudiants */}
           {isStudent && (
-            <div className="flex gap-2 border-b border-gray-200 -mb-px">
+            <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setActiveTab('info')}
-                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                   activeTab === 'info'
-                    ? 'border-primary-600 text-primary-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                    ? 'bg-white text-primary-600 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <User size={16} />
+                  <User size={16} strokeWidth={1.75} />
                   Informations
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab('documents')}
-                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                   activeTab === 'documents'
-                    ? 'border-primary-600 text-primary-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                    ? 'bg-white text-primary-600 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <File size={16} />
+                  <File size={16} strokeWidth={1.75} />
                   Documents Admin
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab('legal')}
-                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                   activeTab === 'legal'
-                    ? 'border-primary-600 text-primary-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                    ? 'bg-white text-primary-600 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <UserCircle size={16} />
-                  Repr. Légal
+                  <UserCircle size={16} strokeWidth={1.75} />
+                  Repr. Legal
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab('financial')}
-                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                   activeTab === 'financial'
-                    ? 'border-primary-600 text-primary-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                    ? 'bg-white text-primary-600 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <CreditCard size={16} />
+                  <CreditCard size={16} strokeWidth={1.75} />
                   Repr. Financier
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab('history')}
-                className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                   activeTab === 'history'
-                    ? 'border-primary-600 text-primary-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                    ? 'bg-white text-primary-600 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Clock size={16} />
+                  <Clock size={16} strokeWidth={1.75} />
                   Historique
                 </div>
               </button>
@@ -974,7 +951,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             type="email"
                             value={formData.email || ''}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.email || '-'}</p>
@@ -987,7 +964,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             type="tel"
                             value={formData.phone || ''}
                             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.phone || '-'}</p>
@@ -1003,7 +980,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             type="tel"
                             value={formData.whatsapp || ''}
                             onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.whatsapp || '-'}</p>
@@ -1061,7 +1038,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             type="date"
                             value={formData.birthDate || ''}
                             onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.birthDate || '-'}</p>
@@ -1074,7 +1051,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             type="text"
                             value={formData.birthPlace || ''}
                             onChange={(e) => setFormData({ ...formData, birthPlace: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.birthPlace || '-'}</p>
@@ -1087,7 +1064,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             type="text"
                             value={formData.nationality || ''}
                             onChange={(e) => setFormData({ ...formData, nationality: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.nationality || '-'}</p>
@@ -1103,7 +1080,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             type="text"
                             value={formData.studentNumber || ''}
                             onChange={(e) => setFormData({ ...formData, studentNumber: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.studentNumber || '-'}</p>
@@ -1115,7 +1092,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                           <select
                             value={formData.maritalStatus || ''}
                             onChange={(e) => setFormData({ ...formData, maritalStatus: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           >
                             <option value="">Sélectionner...</option>
                             <option value="Célibataire">Célibataire</option>
@@ -1144,7 +1121,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             ...formData,
                             address: { ...(formData.address || {}), street: e.target.value }
                           })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       ) : (
                         <p className="font-medium text-gray-900">{contact.address?.street || '-'}</p>
@@ -1162,7 +1139,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               address: { ...(formData.address || {}), city: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.address?.city || '-'}</p>
@@ -1178,7 +1155,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               address: { ...(formData.address || {}), country: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.address?.country || '-'}</p>
@@ -1194,7 +1171,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               address: { ...(formData.address || {}), postalCode: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.address?.postalCode || '-'}</p>
@@ -1432,7 +1409,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               legalGuardian: { ...(formData.legalGuardian || {}), firstName: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.legalGuardian?.firstName || '-'}</p>
@@ -1448,7 +1425,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               legalGuardian: { ...(formData.legalGuardian || {}), lastName: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.legalGuardian?.lastName || '-'}</p>
@@ -1467,7 +1444,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             legalGuardian: { ...(formData.legalGuardian || {}), relationship: e.target.value }
                           })}
                           placeholder="Père, Mère, Tuteur, etc."
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       ) : (
                         <p className="font-medium text-gray-900">{contact.legalGuardian?.relationship || '-'}</p>
@@ -1485,7 +1462,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               legalGuardian: { ...(formData.legalGuardian || {}), email: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.legalGuardian?.email || '-'}</p>
@@ -1501,7 +1478,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               legalGuardian: { ...(formData.legalGuardian || {}), phone: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.legalGuardian?.phone || '-'}</p>
@@ -1517,7 +1494,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               legalGuardian: { ...(formData.legalGuardian || {}), whatsapp: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.legalGuardian?.whatsapp || '-'}</p>
@@ -1535,7 +1512,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             ...formData,
                             legalGuardian: { ...(formData.legalGuardian || {}), address: e.target.value }
                           })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       ) : (
                         <p className="font-medium text-gray-900">
@@ -1561,7 +1538,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             ...formData,
                             legalGuardian: { ...(formData.legalGuardian || {}), occupation: e.target.value }
                           })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       ) : (
                         <p className="font-medium text-gray-900">{contact.legalGuardian?.occupation || '-'}</p>
@@ -1588,7 +1565,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               financialGuardian: { ...(formData.financialGuardian || {}), firstName: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.financialGuardian?.firstName || '-'}</p>
@@ -1604,7 +1581,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               financialGuardian: { ...(formData.financialGuardian || {}), lastName: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.financialGuardian?.lastName || '-'}</p>
@@ -1623,7 +1600,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             financialGuardian: { ...(formData.financialGuardian || {}), relationship: e.target.value }
                           })}
                           placeholder="Père, Mère, Tuteur, etc."
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       ) : (
                         <p className="font-medium text-gray-900">{contact.financialGuardian?.relationship || '-'}</p>
@@ -1641,7 +1618,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               financialGuardian: { ...(formData.financialGuardian || {}), email: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.financialGuardian?.email || '-'}</p>
@@ -1657,7 +1634,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               financialGuardian: { ...(formData.financialGuardian || {}), phone: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.financialGuardian?.phone || '-'}</p>
@@ -1673,7 +1650,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                               ...formData,
                               financialGuardian: { ...(formData.financialGuardian || {}), whatsapp: e.target.value }
                             })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         ) : (
                           <p className="font-medium text-gray-900">{contact.financialGuardian?.whatsapp || '-'}</p>
@@ -1691,7 +1668,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             ...formData,
                             financialGuardian: { ...(formData.financialGuardian || {}), address: e.target.value }
                           })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       ) : (
                         <p className="font-medium text-gray-900">
@@ -1717,7 +1694,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             ...formData,
                             financialGuardian: { ...(formData.financialGuardian || {}), occupation: e.target.value }
                           })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       ) : (
                         <p className="font-medium text-gray-900">{contact.financialGuardian?.occupation || '-'}</p>
@@ -1839,7 +1816,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                           type="email"
                           value={formData.email || ''}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       </div>
                       <div>
@@ -1848,7 +1825,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                           type="tel"
                           value={formData.phone || ''}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       </div>
                     </div>
@@ -1860,7 +1837,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                           type="tel"
                           value={formData.whatsapp || ''}
                           onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       </div>
                       <div>
@@ -1910,7 +1887,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                           type="date"
                           value={formData.birthDate || ''}
                           onChange={(e) => setFormData({ ...formData, birthDate: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       </div>
                       <div>
@@ -1919,7 +1896,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                           type="text"
                           value={formData.birthPlace || ''}
                           onChange={(e) => setFormData({ ...formData, birthPlace: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       </div>
                       <div>
@@ -1928,7 +1905,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                           type="text"
                           value={formData.nationality || ''}
                           onChange={(e) => setFormData({ ...formData, nationality: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       </div>
                     </div>
@@ -1947,7 +1924,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                           ...formData,
                           address: { ...(formData.address || {}), street: e.target.value }
                         })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                       />
                     </div>
 
@@ -1961,7 +1938,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             ...formData,
                             address: { ...(formData.address || {}), city: e.target.value }
                           })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       </div>
                       <div>
@@ -1973,7 +1950,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             ...formData,
                             address: { ...(formData.address || {}), zipCode: e.target.value }
                           })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       </div>
                       <div>
@@ -1985,7 +1962,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             ...formData,
                             address: { ...(formData.address || {}), country: e.target.value }
                           })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                          className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                       </div>
                     </div>
@@ -2003,7 +1980,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             type="text"
                             value={formData.company || ''}
                             onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         </div>
                         <div>
@@ -2012,7 +1989,7 @@ function ContactModal({ contact, documents, communications, onClose, onSendDocum
                             type="text"
                             value={formData.position || ''}
                             onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            className="w-full px-3 py-2.5 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
                           />
                         </div>
                       </div>

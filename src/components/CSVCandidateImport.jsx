@@ -1,11 +1,12 @@
 import React, { useState, useRef } from 'react';
-import { Upload, Download, AlertCircle, CheckCircle, X, FileText, Users, Loader } from 'lucide-react';
+import { Upload, Download, AlertCircle, CheckCircle, X, FileText, Users } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
 import { admissionTestWorkflow } from '../services/moodleService';
+import { Modal, Button, Badge, Alert, LoadingSpinner } from './ui';
 
 /**
  * Composant d'import CSV pour les candidats
- * Permet d'uploader une base de prospects et de les créer automatiquement
+ * Permet d'uploader une base de prospects et de les creer automatiquement
  * avec envoi des invitations aux tests Moodle
  */
 export default function CSVCandidateImport({ onClose, onImportComplete }) {
@@ -20,21 +21,21 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
 
   // Format CSV attendu
   const CSV_FORMAT = [
-    { field: 'firstName', label: 'Prénom', required: true },
+    { field: 'firstName', label: 'Prenom', required: true },
     { field: 'lastName', label: 'Nom', required: true },
     { field: 'email', label: 'Email', required: true },
-    { field: 'phone', label: 'Téléphone', required: false },
+    { field: 'phone', label: 'Telephone', required: false },
     { field: 'source', label: 'Source', required: false },
     { field: 'program', label: 'Programme', required: false },
     { field: 'city', label: 'Ville', required: false },
     { field: 'country', label: 'Pays', required: false },
   ];
 
-  // Télécharger template CSV
+  // Telecharger template CSV
   const downloadTemplate = () => {
     const headers = CSV_FORMAT.map(f => f.field).join(',');
-    const example = 'Kouadio,Yao,yao.kouadio@example.com,+225XXXXXXXX,LinkedIn,Bachelor Computer Science,Abidjan,Côte d\'Ivoire\n' +
-                   'Amani,Konan,amani.konan@example.com,+225XXXXXXXX,Site Web,Bachelor Computer Science,Yamoussoukro,Côte d\'Ivoire';
+    const example = 'Kouadio,Yao,yao.kouadio@example.com,+225XXXXXXXX,LinkedIn,Bachelor Computer Science,Abidjan,Cote d\'Ivoire\n' +
+                   'Amani,Konan,amani.konan@example.com,+225XXXXXXXX,Site Web,Bachelor Computer Science,Yamoussoukro,Cote d\'Ivoire';
 
     const csv = `${headers}\n${example}`;
     const blob = new Blob([csv], { type: 'text/csv' });
@@ -50,14 +51,14 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
   const parseCSV = (text) => {
     const lines = text.split('\n').filter(line => line.trim());
     if (lines.length < 2) {
-      throw new Error('Le fichier CSV doit contenir au moins une ligne de données');
+      throw new Error('Le fichier CSV doit contenir au moins une ligne de donnees');
     }
 
     const headers = lines[0].split(',').map(h => h.trim());
     const candidates = [];
     const errors = [];
 
-    // Vérifier que les colonnes requises sont présentes
+    // Verifier que les colonnes requises sont presentes
     const requiredFields = CSV_FORMAT.filter(f => f.required).map(f => f.field);
     const missingFields = requiredFields.filter(f => !headers.includes(f));
 
@@ -106,7 +107,7 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
           source: candidate.source || 'Import CSV',
           program: candidate.program || 'Bachelor Computer Science',
           city: candidate.city || 'Abidjan',
-          country: candidate.country || 'Côte d\'Ivoire',
+          country: candidate.country || 'Cote d\'Ivoire',
           status: 'nouveau',
           stage: 'lead',
           createdAt: new Date().toISOString(),
@@ -119,13 +120,13 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
     return { candidates, errors };
   };
 
-  // Gérer sélection fichier
+  // Gerer selection fichier
   const handleFileSelect = (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
 
     if (!selectedFile.name.endsWith('.csv')) {
-      alert('Veuillez sélectionner un fichier CSV');
+      alert('Veuillez selectionner un fichier CSV');
       return;
     }
 
@@ -161,7 +162,7 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
         // 1. Ajouter le candidat dans la base
         addCandidate(candidate);
 
-        // 2. Si option activée, créer utilisateur Moodle et envoyer tests
+        // 2. Si option activee, creer utilisateur Moodle et envoyer tests
         if (sendTests) {
           try {
             await admissionTestWorkflow.initiateCandidateTesting(candidate);
@@ -201,75 +202,69 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b border-gray-200 flex items-center justify-between bg-gradient-to-r from-primary-50 to-violet-50">
+        <div className="p-6 flex items-start justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <Upload className="text-primary-600" size={28} />
+            <h2 className="heading-2 text-gray-900 flex items-center gap-3">
+              <div className="icon-badge icon-badge-md bg-primary-500/10">
+                <Upload size={20} strokeWidth={1.75} className="text-primary-600" />
+              </div>
               Import CSV Candidats
             </h2>
-            <p className="text-gray-600 mt-1">
+            <p className="text-sm text-gray-500 mt-1">
               Importez une base de prospects et envoyez automatiquement les tests d'admission
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
           >
-            <X size={24} className="text-gray-500" />
+            <X size={20} strokeWidth={1.75} className="text-gray-500" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-6 pt-0 space-y-6">
           {/* Instructions et Template */}
           {!file && !importResult && (
             <div className="space-y-6">
-              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-                  <AlertCircle size={18} />
-                  Format CSV requis
-                </h3>
-                <div className="text-sm text-blue-700 space-y-2">
-                  <p>Votre fichier CSV doit contenir les colonnes suivantes :</p>
-                  <div className="grid grid-cols-2 gap-2 mt-2">
-                    {CSV_FORMAT.map(field => (
-                      <div key={field.field} className="flex items-center gap-2">
-                        <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                          field.required ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'
-                        }`}>
-                          {field.required ? 'Requis' : 'Optionnel'}
-                        </span>
-                        <span className="font-mono text-xs">{field.field}</span>
-                      </div>
-                    ))}
-                  </div>
+              <Alert variant="info" title="Format CSV requis">
+                <p className="mb-3">Votre fichier CSV doit contenir les colonnes suivantes :</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {CSV_FORMAT.map(field => (
+                    <div key={field.field} className="flex items-center gap-2">
+                      <Badge variant={field.required ? 'error' : 'default'} size="sm">
+                        {field.required ? 'Requis' : 'Optionnel'}
+                      </Badge>
+                      <span className="font-mono text-xs">{field.field}</span>
+                    </div>
+                  ))}
                 </div>
-              </div>
+              </Alert>
 
               <div className="text-center">
-                <button
+                <Button
+                  variant="secondary"
+                  icon={Download}
                   onClick={downloadTemplate}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors"
                 >
-                  <Download size={18} />
-                  Télécharger le template CSV
-                </button>
+                  Telecharger le template CSV
+                </Button>
               </div>
 
               {/* Upload Zone */}
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-gray-300 rounded-xl p-12 text-center cursor-pointer hover:border-primary-500 hover:bg-primary-50/50 transition-all"
+                className="bg-gray-50 rounded-2xl p-12 text-center cursor-pointer hover:bg-gray-100 transition-colors"
               >
-                <Upload size={48} className="mx-auto text-gray-400 mb-4" />
-                <p className="text-lg font-medium text-gray-700 mb-2">
-                  Cliquez pour sélectionner un fichier CSV
+                <Upload size={48} strokeWidth={1.5} className="mx-auto text-gray-400 mb-4" />
+                <p className="text-lg font-medium text-gray-900 mb-2">
+                  Cliquez pour selectionner un fichier CSV
                 </p>
                 <p className="text-sm text-gray-500">
-                  ou glissez-déposez votre fichier ici
+                  ou glissez-deposez votre fichier ici
                 </p>
                 <input
                   ref={fileInputRef}
@@ -287,73 +282,69 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                    <FileText size={20} className="text-primary-600" />
+                  <h3 className="heading-4 text-gray-900 flex items-center gap-2">
+                    <FileText size={18} strokeWidth={1.75} className="text-primary-600" />
                     {file.name}
                   </h3>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-gray-500 mt-1">
                     {parseResult.candidates.length} candidat(s) valide(s)
-                    {parseResult.errors.length > 0 && ` • ${parseResult.errors.length} erreur(s)`}
+                    {parseResult.errors.length > 0 && ` - ${parseResult.errors.length} erreur(s)`}
                   </p>
                 </div>
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => {
                     setFile(null);
                     setParseResult(null);
                     if (fileInputRef.current) fileInputRef.current.value = '';
                   }}
-                  className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                 >
                   Changer de fichier
-                </button>
+                </Button>
               </div>
 
               {/* Errors */}
               {parseResult.errors.length > 0 && (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                  <h4 className="font-semibold text-red-900 mb-2 flex items-center gap-2">
-                    <AlertCircle size={18} />
-                    Erreurs détectées
-                  </h4>
-                  <ul className="text-sm text-red-700 space-y-1 max-h-40 overflow-y-auto">
+                <Alert variant="error" title="Erreurs detectees">
+                  <ul className="space-y-1 max-h-40 overflow-y-auto">
                     {parseResult.errors.map((error, i) => (
-                      <li key={i}>• {error}</li>
+                      <li key={i}>{error}</li>
                     ))}
                   </ul>
-                </div>
+                </Alert>
               )}
 
               {/* Candidates Preview */}
               {parseResult.candidates.length > 0 && (
-                <div className="border border-gray-200 rounded-xl overflow-hidden">
-                  <div className="bg-gray-50 px-4 py-2 border-b border-gray-200">
-                    <h4 className="font-semibold text-gray-900 flex items-center gap-2">
-                      <Users size={18} />
-                      Aperçu des candidats ({parseResult.candidates.length})
+                <div className="bg-gray-50 rounded-2xl overflow-hidden">
+                  <div className="px-4 py-3">
+                    <h4 className="font-medium text-gray-900 flex items-center gap-2">
+                      <Users size={18} strokeWidth={1.75} />
+                      Apercu des candidats ({parseResult.candidates.length})
                     </h4>
                   </div>
-                  <div className="max-h-96 overflow-y-auto">
+                  <div className="max-h-96 overflow-y-auto scrollbar-minimal">
                     <table className="w-full">
-                      <thead className="bg-gray-50 sticky top-0">
+                      <thead className="bg-gray-100 sticky top-0">
                         <tr>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-600">Prénom</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-600">Nom</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-600">Email</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-600">Téléphone</th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-600">Source</th>
+                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prenom</th>
+                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nom</th>
+                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Telephone</th>
+                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Source</th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="divide-y divide-gray-100">
                         {parseResult.candidates.map((candidate, i) => (
-                          <tr key={i} className="border-t border-gray-100 hover:bg-gray-50">
-                            <td className="px-4 py-2 text-sm">{candidate.firstName}</td>
-                            <td className="px-4 py-2 text-sm">{candidate.lastName}</td>
-                            <td className="px-4 py-2 text-sm text-gray-600">{candidate.email}</td>
-                            <td className="px-4 py-2 text-sm text-gray-600">{candidate.phone || '-'}</td>
-                            <td className="px-4 py-2 text-sm">
-                              <span className="px-2 py-1 bg-gray-100 rounded-full text-xs">
+                          <tr key={i} className="hover:bg-gray-100 transition-colors">
+                            <td className="px-4 py-3 text-sm text-gray-900">{candidate.firstName}</td>
+                            <td className="px-4 py-3 text-sm text-gray-900">{candidate.lastName}</td>
+                            <td className="px-4 py-3 text-sm text-gray-500">{candidate.email}</td>
+                            <td className="px-4 py-3 text-sm text-gray-500">{candidate.phone || '-'}</td>
+                            <td className="px-4 py-3 text-sm">
+                              <Badge variant="default" size="sm">
                                 {candidate.source}
-                              </span>
+                              </Badge>
                             </td>
                           </tr>
                         ))}
@@ -365,21 +356,21 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
 
               {/* Option: Envoyer tests */}
               {parseResult.candidates.length > 0 && (
-                <div className="bg-violet-50 border border-violet-200 rounded-xl p-4">
+                <div className="bg-violet-500/10 rounded-2xl p-4">
                   <label className="flex items-start gap-3 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={sendTests}
                       onChange={(e) => setSendTests(e.target.checked)}
-                      className="mt-1 w-5 h-5 text-primary-600 rounded focus:ring-primary-500"
+                      className="mt-1 w-5 h-5 text-primary-500 bg-gray-50 rounded-lg border-0 focus:ring-2 focus:ring-primary-500"
                     />
                     <div>
                       <p className="font-medium text-gray-900">
                         Envoyer automatiquement les invitations aux tests
                       </p>
-                      <p className="text-sm text-gray-600 mt-1">
-                        Chaque candidat recevra immédiatement un email avec les liens vers les tests d'anglais et technique.
-                        Les utilisateurs Moodle seront créés automatiquement.
+                      <p className="text-sm text-gray-500 mt-1">
+                        Chaque candidat recevra immediatement un email avec les liens vers les tests d'anglais et technique.
+                        Les utilisateurs Moodle seront crees automatiquement.
                       </p>
                     </div>
                   </label>
@@ -391,41 +382,39 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
           {/* Import Result */}
           {importResult && (
             <div className="space-y-6">
-              <div className="text-center">
-                <CheckCircle size={64} className="mx-auto text-green-500 mb-4" />
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                  Import terminé !
+              <div className="text-center py-6">
+                <div className="icon-badge icon-badge-lg bg-emerald-500/10 mx-auto mb-4">
+                  <CheckCircle size={32} strokeWidth={1.75} className="text-emerald-500" />
+                </div>
+                <h3 className="heading-2 text-gray-900 mb-2">
+                  Import termine
                 </h3>
-                <p className="text-gray-600">
-                  {importResult.imported.length} candidat(s) importé(s)
-                  {importResult.failed.length > 0 && ` • ${importResult.failed.length} échec(s)`}
+                <p className="text-gray-500">
+                  {importResult.imported.length} candidat(s) importe(s)
+                  {importResult.failed.length > 0 && ` - ${importResult.failed.length} echec(s)`}
                 </p>
               </div>
 
               {/* Success List */}
               {importResult.imported.length > 0 && (
-                <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-                  <h4 className="font-semibold text-green-900 mb-3 flex items-center gap-2">
-                    <CheckCircle size={18} />
-                    Candidats importés ({importResult.imported.length})
+                <div className="bg-emerald-500/10 rounded-2xl p-6">
+                  <h4 className="font-medium text-emerald-700 mb-4 flex items-center gap-2">
+                    <CheckCircle size={18} strokeWidth={1.75} />
+                    Candidats importes ({importResult.imported.length})
                   </h4>
-                  <div className="space-y-2 max-h-64 overflow-y-auto">
+                  <div className="space-y-2 max-h-64 overflow-y-auto scrollbar-minimal">
                     {importResult.imported.map((candidate, i) => (
-                      <div key={i} className="bg-white rounded-lg p-3 flex items-center justify-between">
+                      <div key={i} className="bg-white rounded-xl p-3 flex items-center justify-between">
                         <div>
                           <p className="font-medium text-gray-900">
                             {candidate.firstName} {candidate.lastName}
                           </p>
-                          <p className="text-sm text-gray-600">{candidate.email}</p>
+                          <p className="text-sm text-gray-500">{candidate.email}</p>
                         </div>
                         {sendTests && (
-                          <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                            candidate.testsSent
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-amber-100 text-amber-700'
-                          }`}>
-                            {candidate.testsSent ? 'Tests envoyés' : 'Tests non envoyés'}
-                          </span>
+                          <Badge variant={candidate.testsSent ? 'success' : 'warning'} size="lg">
+                            {candidate.testsSent ? 'Tests envoyes' : 'Tests non envoyes'}
+                          </Badge>
                         )}
                       </div>
                     ))}
@@ -435,14 +424,14 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
 
               {/* Failed List */}
               {importResult.failed.length > 0 && (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                  <h4 className="font-semibold text-red-900 mb-3 flex items-center gap-2">
-                    <AlertCircle size={18} />
-                    Échecs ({importResult.failed.length})
+                <div className="bg-red-500/10 rounded-2xl p-6">
+                  <h4 className="font-medium text-red-700 mb-4 flex items-center gap-2">
+                    <AlertCircle size={18} strokeWidth={1.75} />
+                    Echecs ({importResult.failed.length})
                   </h4>
-                  <div className="space-y-2 max-h-64 overflow-y-auto">
+                  <div className="space-y-2 max-h-64 overflow-y-auto scrollbar-minimal">
                     {importResult.failed.map((item, i) => (
-                      <div key={i} className="bg-white rounded-lg p-3">
+                      <div key={i} className="bg-white rounded-xl p-3">
                         <p className="font-medium text-gray-900">
                           {item.candidate.firstName} {item.candidate.lastName}
                         </p>
@@ -457,41 +446,30 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
-          <button
-            onClick={onClose}
-            className="px-6 py-2.5 text-gray-700 hover:bg-gray-200 rounded-lg transition-colors"
-          >
+        <div className="p-6 pt-0 flex items-center justify-between">
+          <Button variant="ghost" onClick={onClose}>
             Annuler
-          </button>
+          </Button>
 
           {parseResult && !importResult && parseResult.candidates.length > 0 && (
-            <button
-              onClick={handleImport}
+            <Button
+              variant="primary"
+              icon={importing ? null : Upload}
+              loading={importing}
               disabled={importing}
-              className="px-6 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-2 transition-colors"
+              onClick={handleImport}
             >
-              {importing ? (
-                <>
-                  <Loader size={18} className="animate-spin" />
-                  Import en cours... ({importResult?.imported.length || 0}/{parseResult.candidates.length})
-                </>
-              ) : (
-                <>
-                  <Upload size={18} />
-                  Importer {parseResult.candidates.length} candidat(s)
-                </>
-              )}
-            </button>
+              {importing
+                ? `Import en cours... (${importResult?.imported.length || 0}/${parseResult.candidates.length})`
+                : `Importer ${parseResult.candidates.length} candidat(s)`
+              }
+            </Button>
           )}
 
           {importResult && (
-            <button
-              onClick={handleFinish}
-              className="px-6 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
-            >
+            <Button variant="primary" onClick={handleFinish}>
               Terminer
-            </button>
+            </Button>
           )}
         </div>
       </div>

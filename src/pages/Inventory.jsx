@@ -26,7 +26,6 @@ import {
   Eye,
   QrCode,
   Download,
-  Loader2,
   Wrench,
   XCircle,
   Camera,
@@ -37,62 +36,47 @@ import {
   DollarSign,
   Info,
 } from 'lucide-react';
+import { StatCard, LoadingSpinner } from '../components/ui';
 import apiService from '../services/apiService';
 
 // Categories matching backend Inventory model
 const CATEGORIES = [
-  { id: 'computer', label: 'Ordinateurs', icon: Monitor, color: 'bg-blue-100 text-blue-600' },
-  { id: 'laptop', label: 'Portables', icon: Laptop, color: 'bg-indigo-100 text-indigo-600' },
-  { id: 'printer', label: 'Imprimantes', icon: Printer, color: 'bg-gray-100 text-gray-600' },
-  { id: 'projector', label: 'Vidéoprojecteurs', icon: Monitor, color: 'bg-purple-100 text-purple-600' },
-  { id: 'screen', label: 'Écrans', icon: Tv, color: 'bg-cyan-100 text-cyan-600' },
-  { id: 'network', label: 'Réseau', icon: Wifi, color: 'bg-green-100 text-green-600' },
-  { id: 'server', label: 'Serveurs', icon: Server, color: 'bg-slate-100 text-slate-600' },
-  { id: 'audiovisual', label: 'Audiovisuel', icon: Speaker, color: 'bg-pink-100 text-pink-600' },
-  { id: 'climate', label: 'Climatisation', icon: Thermometer, color: 'bg-sky-100 text-sky-600' },
-  { id: 'furniture', label: 'Mobilier', icon: Armchair, color: 'bg-amber-100 text-amber-600' },
-  { id: 'whiteboard', label: 'Tableaux', icon: Monitor, color: 'bg-emerald-100 text-emerald-600' },
-  { id: 'security', label: 'Sécurité', icon: Camera, color: 'bg-red-100 text-red-600' },
-  { id: 'other', label: 'Autres', icon: Box, color: 'bg-gray-100 text-gray-600' },
+  { id: 'computer', label: 'Ordinateurs', icon: Monitor, color: 'bg-blue-500/10 text-blue-600' },
+  { id: 'laptop', label: 'Portables', icon: Laptop, color: 'bg-indigo-500/10 text-indigo-600' },
+  { id: 'printer', label: 'Imprimantes', icon: Printer, color: 'bg-gray-500/10 text-gray-600' },
+  { id: 'projector', label: 'Videoprojecteurs', icon: Monitor, color: 'bg-purple-500/10 text-purple-600' },
+  { id: 'screen', label: 'Ecrans', icon: Tv, color: 'bg-cyan-500/10 text-cyan-600' },
+  { id: 'network', label: 'Reseau', icon: Wifi, color: 'bg-green-500/10 text-green-600' },
+  { id: 'server', label: 'Serveurs', icon: Server, color: 'bg-slate-500/10 text-slate-600' },
+  { id: 'audiovisual', label: 'Audiovisuel', icon: Speaker, color: 'bg-pink-500/10 text-pink-600' },
+  { id: 'climate', label: 'Climatisation', icon: Thermometer, color: 'bg-sky-500/10 text-sky-600' },
+  { id: 'furniture', label: 'Mobilier', icon: Armchair, color: 'bg-amber-500/10 text-amber-600' },
+  { id: 'whiteboard', label: 'Tableaux', icon: Monitor, color: 'bg-emerald-500/10 text-emerald-600' },
+  { id: 'security', label: 'Securite', icon: Camera, color: 'bg-red-500/10 text-red-600' },
+  { id: 'other', label: 'Autres', icon: Box, color: 'bg-gray-500/10 text-gray-600' },
 ];
 
 // Status config matching backend
 const STATUS_CONFIG = {
-  operational: { label: 'Opérationnel', color: 'bg-emerald-100 text-emerald-700', icon: CheckCircle },
-  in_use: { label: 'En utilisation', color: 'bg-blue-100 text-blue-700', icon: Clock },
-  maintenance: { label: 'Maintenance', color: 'bg-amber-100 text-amber-700', icon: Wrench },
-  repair: { label: 'En réparation', color: 'bg-orange-100 text-orange-700', icon: Wrench },
-  broken: { label: 'Hors service', color: 'bg-red-100 text-red-700', icon: XCircle },
-  retired: { label: 'Retiré', color: 'bg-gray-100 text-gray-700', icon: XCircle },
-  storage: { label: 'Stockage', color: 'bg-slate-100 text-slate-700', icon: Package },
+  operational: { label: 'Operationnel', color: 'bg-emerald-500/10 text-emerald-600', icon: CheckCircle },
+  in_use: { label: 'En utilisation', color: 'bg-blue-500/10 text-blue-600', icon: Clock },
+  maintenance: { label: 'Maintenance', color: 'bg-amber-500/10 text-amber-600', icon: Wrench },
+  repair: { label: 'En reparation', color: 'bg-orange-500/10 text-orange-600', icon: Wrench },
+  broken: { label: 'Hors service', color: 'bg-red-500/10 text-red-600', icon: XCircle },
+  retired: { label: 'Retire', color: 'bg-gray-500/10 text-gray-600', icon: XCircle },
+  storage: { label: 'Stockage', color: 'bg-slate-500/10 text-slate-600', icon: Package },
 };
 
 // Condition config
 const CONDITION_CONFIG = {
-  new: { label: 'Neuf', color: 'bg-emerald-100 text-emerald-700' },
-  excellent: { label: 'Excellent', color: 'bg-green-100 text-green-700' },
-  good: { label: 'Bon', color: 'bg-blue-100 text-blue-700' },
-  fair: { label: 'Correct', color: 'bg-amber-100 text-amber-700' },
-  poor: { label: 'Mauvais', color: 'bg-orange-100 text-orange-700' },
-  damaged: { label: 'Endommagé', color: 'bg-red-100 text-red-700' },
+  new: { label: 'Neuf', color: 'bg-emerald-500/10 text-emerald-600' },
+  excellent: { label: 'Excellent', color: 'bg-green-500/10 text-green-600' },
+  good: { label: 'Bon', color: 'bg-blue-500/10 text-blue-600' },
+  fair: { label: 'Correct', color: 'bg-amber-500/10 text-amber-600' },
+  poor: { label: 'Mauvais', color: 'bg-orange-500/10 text-orange-600' },
+  damaged: { label: 'Endommage', color: 'bg-red-500/10 text-red-600' },
 };
 
-function StatCard({ icon: Icon, label, value, color, subValue }) {
-  return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-          {subValue && <p className="text-xs text-gray-500 mt-1">{subValue}</p>}
-        </div>
-        <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center`}>
-          <Icon size={24} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function InventoryCard({ item, onView, onEdit, onDelete }) {
   const category = CATEGORIES.find(c => c.id === item.category);
@@ -101,20 +85,20 @@ function InventoryCard({ item, onView, onEdit, onDelete }) {
   const CategoryIcon = category?.icon || Box;
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-4 hover:shadow-md transition-all group">
-      <div className="flex items-start justify-between mb-3">
+    <div className="bg-gray-50 rounded-2xl p-5 hover:bg-gray-100/80 transition-all group">
+      <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className={`w-12 h-12 ${category?.color} rounded-xl flex items-center justify-center`}>
-            <CategoryIcon size={24} />
+          <div className={`w-11 h-11 ${category?.color} rounded-xl flex items-center justify-center`}>
+            <CategoryIcon size={20} strokeWidth={1.75} />
           </div>
           <div>
-            <h4 className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
+            <h4 className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
               {item.name}
             </h4>
             <p className="text-xs text-gray-500">{item.code}</p>
           </div>
         </div>
-        <span className={`px-2 py-1 rounded-full text-xs font-medium ${status.color}`}>
+        <span className={`px-2.5 py-1 rounded-lg text-xs font-medium ${status.color}`}>
           {status.label}
         </span>
       </div>
@@ -122,27 +106,27 @@ function InventoryCard({ item, onView, onEdit, onDelete }) {
       <div className="space-y-2 text-sm text-gray-600 mb-4">
         {item.roomName && (
           <div className="flex items-center gap-2">
-            <MapPin size={14} className="text-gray-400" />
+            <MapPin size={14} strokeWidth={1.75} className="text-gray-400" />
             <span>{item.roomName}</span>
           </div>
         )}
         {item.brand && (
           <div className="flex items-center gap-2">
-            <Tag size={14} className="text-gray-400" />
+            <Tag size={14} strokeWidth={1.75} className="text-gray-400" />
             <span>{item.brand} {item.model && `- ${item.model}`}</span>
           </div>
         )}
         <div className="flex items-center gap-2">
-          <Info size={14} className="text-gray-400" />
-          <span className={`px-1.5 py-0.5 rounded text-xs ${condition.color}`}>
+          <Info size={14} strokeWidth={1.75} className="text-gray-400" />
+          <span className={`px-2 py-0.5 rounded-lg text-xs ${condition.color}`}>
             {condition.label}
           </span>
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+      <div className="flex items-center justify-between pt-4">
         {item.purchasePrice ? (
-          <span className="text-sm font-semibold text-gray-900">
+          <span className="text-sm font-medium text-gray-900">
             {item.purchasePrice.toLocaleString()} FCFA
           </span>
         ) : (
@@ -151,21 +135,21 @@ function InventoryCard({ item, onView, onEdit, onDelete }) {
         <div className="flex items-center gap-1">
           <button
             onClick={() => onView(item)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-white rounded-xl transition-colors"
           >
-            <Eye size={16} className="text-gray-500" />
+            <Eye size={16} strokeWidth={1.75} className="text-gray-500" />
           </button>
           <button
             onClick={() => onEdit(item)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-white rounded-xl transition-colors"
           >
-            <Edit size={16} className="text-gray-500" />
+            <Edit size={16} strokeWidth={1.75} className="text-gray-500" />
           </button>
           <button
             onClick={() => onDelete(item._id)}
-            className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+            className="p-2 hover:bg-red-50 rounded-xl transition-colors"
           >
-            <Trash2 size={16} className="text-red-500" />
+            <Trash2 size={16} strokeWidth={1.75} className="text-red-500" />
           </button>
         </div>
       </div>
@@ -180,70 +164,70 @@ function InventoryDetailModal({ item, onClose }) {
   const CategoryIcon = category?.icon || Box;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl">
+        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className={`w-16 h-16 ${category?.color} rounded-2xl flex items-center justify-center`}>
-                <CategoryIcon size={32} />
+              <div className={`w-14 h-14 ${category?.color} rounded-2xl flex items-center justify-center`}>
+                <CategoryIcon size={28} strokeWidth={1.75} />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">{item.name}</h2>
+                <h2 className="text-xl font-semibold text-gray-900">{item.name}</h2>
                 <p className="text-gray-500">{item.code}</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <X size={18} strokeWidth={1.75} className="text-gray-500" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-6 pt-0 space-y-6">
           {/* Statut et condition */}
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <p className="text-sm text-gray-500 mb-2">Statut</p>
-              <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium ${status.color}`}>
-                <status.icon size={14} />
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium ${status.color}`}>
+                <status.icon size={14} strokeWidth={1.75} />
                 {status.label}
               </span>
             </div>
-            <div className="p-4 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <p className="text-sm text-gray-500 mb-2">Condition</p>
-              <span className={`inline-flex px-3 py-1.5 rounded-full text-sm font-medium ${condition.color}`}>
+              <span className={`inline-flex px-3 py-1.5 rounded-xl text-sm font-medium ${condition.color}`}>
                 {condition.label}
               </span>
             </div>
           </div>
 
-          {/* Informations générales */}
+          {/* Informations generales */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Info size={16} className="text-gray-400" />
-              Informations générales
+            <h3 className="font-medium text-gray-900 flex items-center gap-2">
+              <Info size={16} strokeWidth={1.75} className="text-gray-400" />
+              Informations generales
             </h3>
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 bg-gray-50 rounded-lg">
-                <p className="text-xs text-gray-500">Catégorie</p>
-                <p className="font-medium text-gray-900">{category?.label || item.category}</p>
+              <div className="p-4 bg-gray-50 rounded-2xl">
+                <p className="text-xs text-gray-500">Categorie</p>
+                <p className="font-medium text-gray-900 mt-1">{category?.label || item.category}</p>
               </div>
               {item.brand && (
-                <div className="p-3 bg-gray-50 rounded-lg">
+                <div className="p-4 bg-gray-50 rounded-2xl">
                   <p className="text-xs text-gray-500">Marque</p>
-                  <p className="font-medium text-gray-900">{item.brand}</p>
+                  <p className="font-medium text-gray-900 mt-1">{item.brand}</p>
                 </div>
               )}
               {item.model && (
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs text-gray-500">Modèle</p>
-                  <p className="font-medium text-gray-900">{item.model}</p>
+                <div className="p-4 bg-gray-50 rounded-2xl">
+                  <p className="text-xs text-gray-500">Modele</p>
+                  <p className="font-medium text-gray-900 mt-1">{item.model}</p>
                 </div>
               )}
               {item.serialNumber && (
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs text-gray-500">N° de série</p>
-                  <p className="font-medium text-gray-900">{item.serialNumber}</p>
+                <div className="p-4 bg-gray-50 rounded-2xl">
+                  <p className="text-xs text-gray-500">N de serie</p>
+                  <p className="font-medium text-gray-900 mt-1">{item.serialNumber}</p>
                 </div>
               )}
             </div>
@@ -252,65 +236,65 @@ function InventoryDetailModal({ item, onClose }) {
           {/* Localisation */}
           {(item.roomName || item.buildingName) && (
             <div className="space-y-3">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <Building2 size={16} className="text-gray-400" />
+              <h3 className="font-medium text-gray-900 flex items-center gap-2">
+                <Building2 size={16} strokeWidth={1.75} className="text-gray-400" />
                 Localisation
               </h3>
               <div className="grid grid-cols-2 gap-3">
                 {item.buildingName && (
-                  <div className="p-3 bg-gray-50 rounded-lg">
-                    <p className="text-xs text-gray-500">Bâtiment</p>
-                    <p className="font-medium text-gray-900">{item.buildingName}</p>
+                  <div className="p-4 bg-gray-50 rounded-2xl">
+                    <p className="text-xs text-gray-500">Batiment</p>
+                    <p className="font-medium text-gray-900 mt-1">{item.buildingName}</p>
                   </div>
                 )}
                 {item.roomName && (
-                  <div className="p-3 bg-gray-50 rounded-lg">
+                  <div className="p-4 bg-gray-50 rounded-2xl">
                     <p className="text-xs text-gray-500">Salle</p>
-                    <p className="font-medium text-gray-900">{item.roomName}</p>
+                    <p className="font-medium text-gray-900 mt-1">{item.roomName}</p>
                   </div>
                 )}
                 {item.floor && (
-                  <div className="p-3 bg-gray-50 rounded-lg">
-                    <p className="text-xs text-gray-500">Étage</p>
-                    <p className="font-medium text-gray-900">{item.floor}</p>
+                  <div className="p-4 bg-gray-50 rounded-2xl">
+                    <p className="text-xs text-gray-500">Etage</p>
+                    <p className="font-medium text-gray-900 mt-1">{item.floor}</p>
                   </div>
                 )}
               </div>
             </div>
           )}
 
-          {/* Informations financières */}
+          {/* Informations financieres */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <DollarSign size={16} className="text-gray-400" />
-              Informations financières
+            <h3 className="font-medium text-gray-900 flex items-center gap-2">
+              <DollarSign size={16} strokeWidth={1.75} className="text-gray-400" />
+              Informations financieres
             </h3>
             <div className="grid grid-cols-2 gap-3">
               {item.purchasePrice && (
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs text-gray-500">Prix d'achat</p>
-                  <p className="font-bold text-gray-900">{item.purchasePrice.toLocaleString()} FCFA</p>
+                <div className="p-4 bg-gray-50 rounded-2xl">
+                  <p className="text-xs text-gray-500">Prix d achat</p>
+                  <p className="font-semibold text-gray-900 mt-1">{item.purchasePrice.toLocaleString()} FCFA</p>
                 </div>
               )}
               {item.purchaseDate && (
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs text-gray-500">Date d'achat</p>
-                  <p className="font-medium text-gray-900">
+                <div className="p-4 bg-gray-50 rounded-2xl">
+                  <p className="text-xs text-gray-500">Date d achat</p>
+                  <p className="font-medium text-gray-900 mt-1">
                     {new Date(item.purchaseDate).toLocaleDateString('fr-FR')}
                   </p>
                 </div>
               )}
               {item.supplier && (
-                <div className="p-3 bg-gray-50 rounded-lg">
+                <div className="p-4 bg-gray-50 rounded-2xl">
                   <p className="text-xs text-gray-500">Fournisseur</p>
-                  <p className="font-medium text-gray-900">{item.supplier}</p>
+                  <p className="font-medium text-gray-900 mt-1">{item.supplier}</p>
                 </div>
               )}
               {item.depreciation && (
-                <div className="p-3 bg-gray-50 rounded-lg">
-                  <p className="text-xs text-gray-500">Valeur actuelle estimée</p>
-                  <p className="font-medium text-gray-900">{item.depreciation.currentValue?.toLocaleString()} FCFA</p>
-                  <p className="text-xs text-gray-500 mt-1">Dépréciation: {item.depreciation.rate}%</p>
+                <div className="p-4 bg-gray-50 rounded-2xl">
+                  <p className="text-xs text-gray-500">Valeur actuelle estimee</p>
+                  <p className="font-medium text-gray-900 mt-1">{item.depreciation.currentValue?.toLocaleString()} FCFA</p>
+                  <p className="text-xs text-gray-500 mt-1">Depreciation: {item.depreciation.rate}%</p>
                 </div>
               )}
             </div>
@@ -319,23 +303,23 @@ function InventoryDetailModal({ item, onClose }) {
           {/* Maintenance */}
           {(item.lastMaintenanceDate || item.nextMaintenanceDate) && (
             <div className="space-y-3">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <Wrench size={16} className="text-gray-400" />
+              <h3 className="font-medium text-gray-900 flex items-center gap-2">
+                <Wrench size={16} strokeWidth={1.75} className="text-gray-400" />
                 Maintenance
               </h3>
               <div className="grid grid-cols-2 gap-3">
                 {item.lastMaintenanceDate && (
-                  <div className="p-3 bg-gray-50 rounded-lg">
-                    <p className="text-xs text-gray-500">Dernière maintenance</p>
-                    <p className="font-medium text-gray-900">
+                  <div className="p-4 bg-gray-50 rounded-2xl">
+                    <p className="text-xs text-gray-500">Derniere maintenance</p>
+                    <p className="font-medium text-gray-900 mt-1">
                       {new Date(item.lastMaintenanceDate).toLocaleDateString('fr-FR')}
                     </p>
                   </div>
                 )}
                 {item.nextMaintenanceDate && (
-                  <div className={`p-3 rounded-lg ${item.maintenanceDue ? 'bg-amber-50' : 'bg-gray-50'}`}>
+                  <div className={`p-4 rounded-2xl ${item.maintenanceDue ? 'bg-amber-500/10' : 'bg-gray-50'}`}>
                     <p className="text-xs text-gray-500">Prochaine maintenance</p>
-                    <p className={`font-medium ${item.maintenanceDue ? 'text-amber-700' : 'text-gray-900'}`}>
+                    <p className={`font-medium mt-1 ${item.maintenanceDue ? 'text-amber-600' : 'text-gray-900'}`}>
                       {new Date(item.nextMaintenanceDate).toLocaleDateString('fr-FR')}
                       {item.maintenanceDue && <span className="text-xs ml-2">(due)</span>}
                     </p>
@@ -347,7 +331,7 @@ function InventoryDetailModal({ item, onClose }) {
 
           {/* Notes */}
           {item.notes && (
-            <div className="p-4 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <p className="text-sm text-gray-500 mb-1">Notes</p>
               <p className="text-gray-700">{item.notes}</p>
             </div>
@@ -356,16 +340,16 @@ function InventoryDetailModal({ item, onClose }) {
           {/* Historique des mouvements */}
           {item.movementHistory && item.movementHistory.length > 0 && (
             <div className="space-y-3">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <History size={16} className="text-gray-400" />
+              <h3 className="font-medium text-gray-900 flex items-center gap-2">
+                <History size={16} strokeWidth={1.75} className="text-gray-400" />
                 Historique des mouvements
               </h3>
               <div className="space-y-2 max-h-40 overflow-y-auto">
                 {item.movementHistory.slice().reverse().map((movement, idx) => (
-                  <div key={idx} className="p-3 bg-gray-50 rounded-lg text-sm">
+                  <div key={idx} className="p-4 bg-gray-50 rounded-2xl text-sm">
                     <div className="flex items-center justify-between">
                       <span className="text-gray-600">
-                        {movement.fromRoom} → {movement.toRoom}
+                        {movement.fromRoom} - {movement.toRoom}
                       </span>
                       <span className="text-xs text-gray-400">
                         {new Date(movement.date).toLocaleDateString('fr-FR')}
@@ -381,13 +365,13 @@ function InventoryDetailModal({ item, onClose }) {
           )}
 
           <div className="flex gap-3 pt-2">
-            <button className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
-              <QrCode size={18} />
-              Générer QR Code
+            <button className="btn-primary flex-1 flex items-center justify-center gap-2">
+              <QrCode size={18} strokeWidth={1.75} />
+              Generer QR Code
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+              className="btn-secondary px-6"
             >
               Fermer
             </button>
@@ -497,44 +481,44 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl">
+        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">
-              {editItem ? 'Modifier l\'équipement' : 'Nouvel équipement'}
+            <h2 className="text-xl font-semibold text-gray-900">
+              {editItem ? 'Modifier l equipement' : 'Nouvel equipement'}
             </h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <X size={18} strokeWidth={1.75} className="text-gray-500" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-6">
           {/* Informations de base */}
           <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 text-sm">Informations de base</h3>
+            <h3 className="font-medium text-gray-900 text-sm">Informations de base</h3>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nom de l'équipement *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Nom de l equipement *</label>
               <input
                 type="text"
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="Ex: MacBook Pro 14"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Catégorie *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Categorie *</label>
                 <select
                   required
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 >
                   {CATEGORIES.map(c => (
                     <option key={c.id} value={c.id}>{c.label}</option>
@@ -542,12 +526,12 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Statut *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Statut *</label>
                 <select
                   required
                   value={formData.status}
                   onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 >
                   {Object.entries(STATUS_CONFIG).map(([key, val]) => (
                     <option key={key} value={key}>{val.label}</option>
@@ -558,11 +542,11 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Condition</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Condition</label>
                 <select
                   value={formData.condition}
                   onChange={(e) => setFormData({ ...formData, condition: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 >
                   {Object.entries(CONDITION_CONFIG).map(([key, val]) => (
                     <option key={key} value={key}>{val.label}</option>
@@ -570,50 +554,50 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Quantité</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Quantite</label>
                 <input
                   type="number"
                   min="1"
                   value={formData.quantity}
                   onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
             </div>
           </div>
 
-          {/* Marque et modèle */}
+          {/* Marque et modele */}
           <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 text-sm">Marque et modèle</h3>
+            <h3 className="font-medium text-gray-900 text-sm">Marque et modele</h3>
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Marque</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Marque</label>
                 <input
                   type="text"
                   value={formData.brand}
                   onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
                   placeholder="Ex: Apple"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Modèle</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Modele</label>
                 <input
                   type="text"
                   value={formData.model}
                   onChange={(e) => setFormData({ ...formData, model: e.target.value })}
                   placeholder="Ex: Pro 14"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">N° de série</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">N de serie</label>
                 <input
                   type="text"
                   value={formData.serialNumber}
                   onChange={(e) => setFormData({ ...formData, serialNumber: e.target.value })}
                   placeholder="Ex: SN-2023-001"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
             </div>
@@ -621,15 +605,15 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
 
           {/* Localisation */}
           <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 text-sm">Localisation</h3>
+            <h3 className="font-medium text-gray-900 text-sm">Localisation</h3>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Salle</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Salle</label>
               <select
                 value={formData.roomId || ''}
                 onChange={(e) => handleRoomChange(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               >
-                <option value="">Non assigné (stockage)</option>
+                <option value="">Non assigne (stockage)</option>
                 {rooms.map(room => (
                   <option key={room._id || room.id} value={room._id || room.id}>
                     {room.name} ({room.code}) - {room.building}
@@ -638,59 +622,59 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
               </select>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-6">
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   checked={formData.isFixedEquipment}
                   onChange={(e) => setFormData({ ...formData, isFixedEquipment: e.target.checked })}
-                  className="w-4 h-4 text-primary-600 rounded"
+                  className="w-4 h-4 text-primary-500 rounded-lg bg-gray-100"
                 />
-                <span className="text-sm text-gray-700">Équipement fixe (installé dans la salle)</span>
+                <span className="text-sm text-gray-700">Equipement fixe (installe dans la salle)</span>
               </label>
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   checked={formData.isReservable}
                   onChange={(e) => setFormData({ ...formData, isReservable: e.target.checked })}
-                  className="w-4 h-4 text-primary-600 rounded"
+                  className="w-4 h-4 text-primary-500 rounded-lg bg-gray-100"
                 />
-                <span className="text-sm text-gray-700">Réservable</span>
+                <span className="text-sm text-gray-700">Reservable</span>
               </label>
             </div>
           </div>
 
-          {/* Informations d'achat */}
+          {/* Informations d achat */}
           <div className="space-y-4">
-            <h3 className="font-semibold text-gray-900 text-sm">Informations d'achat</h3>
+            <h3 className="font-medium text-gray-900 text-sm">Informations d achat</h3>
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Date d'achat</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Date d achat</label>
                 <input
                   type="date"
                   value={formData.purchaseDate}
                   onChange={(e) => setFormData({ ...formData, purchaseDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Prix (FCFA)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Prix (FCFA)</label>
                 <input
                   type="number"
                   value={formData.purchasePrice}
                   onChange={(e) => setFormData({ ...formData, purchasePrice: e.target.value })}
                   placeholder="0"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Fournisseur</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Fournisseur</label>
                 <input
                   type="text"
                   value={formData.supplier}
                   onChange={(e) => setFormData({ ...formData, supplier: e.target.value })}
                   placeholder="Ex: Tech CI"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
             </div>
@@ -698,13 +682,13 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
 
           {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
             <textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
               rows={2}
-              placeholder="Informations supplémentaires..."
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Informations supplementaires..."
+              className="input w-full"
             />
           </div>
 
@@ -712,15 +696,15 @@ function AddItemModal({ onClose, onSave, editItem, rooms, isSubmitting }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+              className="btn-primary flex-1 flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              {isSubmitting && <Loader2 size={18} className="animate-spin" />}
+              {isSubmitting && <LoadingSpinner size="sm" />}
               {editItem ? 'Enregistrer' : 'Ajouter'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="btn-secondary px-6"
             >
               Annuler
             </button>
@@ -798,14 +782,14 @@ export default function Inventory() {
       setShowAddModal(false);
     } catch (error) {
       console.error('Error saving inventory item:', error);
-      alert(error.message || 'Erreur lors de l\'enregistrement');
+      alert(error.message || 'Erreur lors de l enregistrement');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cet équipement ?')) return;
+    if (!confirm('Etes-vous sur de vouloir supprimer cet equipement ?')) return;
 
     try {
       await apiService.deleteInventoryItem(id);
@@ -839,8 +823,8 @@ export default function Inventory() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 size={32} className="animate-spin text-primary-600" />
-        <span className="ml-3 text-gray-600">Chargement de l'inventaire...</span>
+        <LoadingSpinner size="md" />
+        <span className="ml-3 text-gray-600">Chargement de l inventaire...</span>
       </div>
     );
   }
@@ -851,21 +835,21 @@ export default function Inventory() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           icon={Package}
-          label="Total équipements"
+          label="Total equipements"
           value={computedStats.total}
-          color="bg-blue-100 text-blue-600"
+          color="blue"
         />
         <StatCard
           icon={CheckCircle}
-          label="Opérationnels"
+          label="Operationnels"
           value={computedStats.operational}
-          color="bg-green-100 text-green-600"
+          color="green"
         />
         <StatCard
           icon={Wrench}
           label="En maintenance"
           value={computedStats.maintenance}
-          color="bg-orange-100 text-orange-600"
+          color="orange"
           subValue={computedStats.maintenanceDue ? `${computedStats.maintenanceDue} en retard` : undefined}
         />
         <StatCard
@@ -875,30 +859,30 @@ export default function Inventory() {
             ? `${(computedStats.totalValue / 1000000).toFixed(1)}M FCFA`
             : `${(computedStats.totalValue / 1000).toFixed(0)}K FCFA`
           }
-          color="bg-purple-100 text-purple-600"
+          color="purple"
         />
       </div>
 
       {/* Toolbar */}
-      <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+      <div className="bg-gray-50 rounded-2xl p-5">
         <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
           <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
             <div className="relative flex-1 lg:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
               <input
                 type="text"
                 placeholder="Rechercher..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full pl-10"
               />
             </div>
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input"
             >
-              <option value="all">Toutes catégories</option>
+              <option value="all">Toutes categories</option>
               {CATEGORIES.map(c => (
                 <option key={c.id} value={c.id}>{c.label}</option>
               ))}
@@ -906,7 +890,7 @@ export default function Inventory() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input"
             >
               <option value="all">Tous statuts</option>
               {Object.entries(STATUS_CONFIG).map(([key, val]) => (
@@ -917,20 +901,20 @@ export default function Inventory() {
           <div className="flex items-center gap-3 w-full lg:w-auto">
             <button
               onClick={() => fetchData(true)}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+              className="btn-secondary flex items-center gap-2"
             >
-              <RefreshCw size={18} />
+              <RefreshCw size={18} strokeWidth={1.75} />
               Actualiser
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
-              <Download size={18} />
+            <button className="btn-secondary flex items-center gap-2">
+              <Download size={18} strokeWidth={1.75} />
               Exporter
             </button>
             <button
               onClick={() => { setEditItem(null); setShowAddModal(true); }}
-              className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium"
+              className="btn-primary flex items-center gap-2"
             >
-              <Plus size={18} />
+              <Plus size={18} strokeWidth={1.75} />
               Ajouter
             </button>
           </div>
@@ -951,22 +935,22 @@ export default function Inventory() {
       </div>
 
       {filteredInventory.length === 0 && (
-        <div className="bg-white rounded-2xl p-12 text-center">
-          <Package className="mx-auto text-gray-300 mb-4" size={48} />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun équipement trouvé</h3>
+        <div className="bg-gray-50 rounded-2xl p-12 text-center">
+          <Package className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
+          <h3 className="text-lg font-medium text-gray-900 mb-2">Aucun equipement trouve</h3>
           <p className="text-gray-500 mb-4">
             {searchQuery || filterCategory !== 'all' || filterStatus !== 'all'
-              ? 'Aucun équipement ne correspond à vos critères de recherche.'
-              : 'Ajoutez votre premier équipement pour commencer.'
+              ? 'Aucun equipement ne correspond a vos criteres de recherche.'
+              : 'Ajoutez votre premier equipement pour commencer.'
             }
           </p>
           {!searchQuery && filterCategory === 'all' && filterStatus === 'all' && (
             <button
               onClick={() => { setEditItem(null); setShowAddModal(true); }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium"
+              className="btn-primary inline-flex items-center gap-2"
             >
-              <Plus size={18} />
-              Ajouter un équipement
+              <Plus size={18} strokeWidth={1.75} />
+              Ajouter un equipement
             </button>
           )}
         </div>

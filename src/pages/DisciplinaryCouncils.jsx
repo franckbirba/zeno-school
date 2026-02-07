@@ -28,37 +28,38 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import apiService from '../services/apiService';
+import { LoadingSpinner } from '../components/ui';
 
 const COUNCIL_STATUS = {
-  incident_reported: { label: 'Incident signalé', color: 'bg-red-100 text-red-700', step: 1 },
-  scheduled: { label: 'Planifié', color: 'bg-blue-100 text-blue-700', step: 2 },
-  convocations_sent: { label: 'Convocations envoyées', color: 'bg-purple-100 text-purple-700', step: 3 },
-  in_progress: { label: 'En cours', color: 'bg-amber-100 text-amber-700', step: 4 },
-  deliberation: { label: 'Délibération', color: 'bg-orange-100 text-orange-700', step: 5 },
-  decided: { label: 'Décision prise', color: 'bg-green-100 text-green-700', step: 6 },
-  appealed: { label: 'Appel en cours', color: 'bg-violet-100 text-violet-700', step: 7 },
-  closed: { label: 'Clôturé', color: 'bg-gray-100 text-gray-700', step: 8 },
+  incident_reported: { label: 'Incident signale', color: 'bg-red-500/10 text-red-600', step: 1 },
+  scheduled: { label: 'Planifie', color: 'bg-primary-500/10 text-primary-600', step: 2 },
+  convocations_sent: { label: 'Convocations envoyees', color: 'bg-purple-500/10 text-purple-600', step: 3 },
+  in_progress: { label: 'En cours', color: 'bg-amber-500/10 text-amber-600', step: 4 },
+  deliberation: { label: 'Deliberation', color: 'bg-orange-500/10 text-orange-600', step: 5 },
+  decided: { label: 'Decision prise', color: 'bg-green-500/10 text-green-600', step: 6 },
+  appealed: { label: 'Appel en cours', color: 'bg-violet-500/10 text-violet-600', step: 7 },
+  closed: { label: 'Cloture', color: 'bg-gray-500/10 text-gray-600', step: 8 },
 };
 
 const INCIDENT_CATEGORIES = [
   { id: 'violence', label: 'Violence', color: 'text-red-600' },
   { id: 'cheating', label: 'Fraude/Tricherie', color: 'text-orange-600' },
-  { id: 'harassment', label: 'Harcèlement', color: 'text-red-600' },
+  { id: 'harassment', label: 'Harcelement', color: 'text-red-600' },
   { id: 'theft', label: 'Vol', color: 'text-amber-600' },
   { id: 'insubordination', label: 'Insubordination', color: 'text-purple-600' },
-  { id: 'absence', label: 'Absences répétées', color: 'text-blue-600' },
+  { id: 'absence', label: 'Absences repetees', color: 'text-primary-600' },
   { id: 'misconduct', label: 'Mauvaise conduite', color: 'text-gray-600' },
   { id: 'other', label: 'Autre', color: 'text-gray-600' },
 ];
 
 const DECISION_TYPES = [
-  { id: 'no_action', label: 'Sans suite', color: 'bg-gray-100 text-gray-700' },
-  { id: 'warning', label: 'Avertissement', color: 'bg-amber-100 text-amber-700' },
-  { id: 'blame', label: 'Blâme', color: 'bg-orange-100 text-orange-700' },
-  { id: 'temporary_exclusion', label: 'Exclusion temporaire', color: 'bg-red-100 text-red-700' },
-  { id: 'definitive_exclusion', label: 'Exclusion définitive', color: 'bg-red-200 text-red-800' },
-  { id: 'tig', label: 'TIG', color: 'bg-blue-100 text-blue-700' },
-  { id: 'other', label: 'Autre sanction', color: 'bg-gray-100 text-gray-700' },
+  { id: 'no_action', label: 'Sans suite', color: 'bg-gray-500/10 text-gray-600' },
+  { id: 'warning', label: 'Avertissement', color: 'bg-amber-500/10 text-amber-600' },
+  { id: 'blame', label: 'Blame', color: 'bg-orange-500/10 text-orange-600' },
+  { id: 'temporary_exclusion', label: 'Exclusion temporaire', color: 'bg-red-500/10 text-red-600' },
+  { id: 'definitive_exclusion', label: 'Exclusion definitive', color: 'bg-red-500/20 text-red-700' },
+  { id: 'tig', label: 'TIG', color: 'bg-primary-500/10 text-primary-600' },
+  { id: 'other', label: 'Autre sanction', color: 'bg-gray-500/10 text-gray-600' },
 ];
 
 function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
@@ -128,7 +129,7 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
       <div className="bg-white rounded-2xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-xl font-bold text-gray-900">Signaler un incident</h3>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -136,16 +137,16 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Student Selection */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Étudiant concerné *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Etudiant concerne *</label>
             {selectedStudent ? (
-              <div className="flex items-center justify-between bg-red-50 rounded-xl p-3 border border-red-200">
+              <div className="flex items-center justify-between bg-red-500/10 rounded-xl p-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center">
                     <User size={18} className="text-red-600" />
                   </div>
                   <div>
                     <p className="font-medium text-gray-900">{selectedStudent.firstName} {selectedStudent.lastName}</p>
-                    <p className="text-xs text-gray-500">{selectedStudent.matricule} • {selectedStudent.promotionName}</p>
+                    <p className="text-xs text-gray-500">{selectedStudent.matricule} - {selectedStudent.promotionName}</p>
                   </div>
                 </div>
                 <button
@@ -164,13 +165,13 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
                     type="text"
                     value={studentSearch}
                     onChange={(e) => setStudentSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
-                    placeholder="Rechercher un étudiant..."
+                    className="input w-full pl-10"
+                    placeholder="Rechercher un etudiant..."
                   />
                 </div>
-                <div className="max-h-48 overflow-y-auto border border-gray-200 rounded-xl">
+                <div className="max-h-48 overflow-y-auto bg-gray-50 rounded-xl">
                   {filteredStudents.length === 0 ? (
-                    <p className="text-center text-gray-500 py-4">Aucun étudiant trouvé</p>
+                    <p className="text-center text-gray-500 py-4">Aucun etudiant trouve</p>
                   ) : (
                     filteredStudents.slice(0, 10).map(student => (
                       <button
@@ -180,9 +181,9 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
                           setFormData({ ...formData, studentId: student._id });
                           setStudentSearch('');
                         }}
-                        className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 border-b border-gray-100 last:border-b-0 text-left"
+                        className="w-full flex items-center gap-3 p-3 hover:bg-gray-100 transition-colors text-left"
                       >
-                        <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
                           <User size={16} className="text-gray-600" />
                         </div>
                         <div>
@@ -199,11 +200,11 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Categorie *</label>
               <select
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+                className="input w-full"
                 required
               >
                 {INCIDENT_CATEGORIES.map(cat => (
@@ -217,7 +218,7 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
                 type="date"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+                className="input w-full"
                 required
               />
             </div>
@@ -228,9 +229,9 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+              className="input w-full"
               rows="4"
-              placeholder="Décrivez les faits en détail..."
+              placeholder="Decrivez les faits en detail..."
               required
             />
           </div>
@@ -241,18 +242,18 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
               type="text"
               value={formData.location}
               onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+              className="input w-full"
               placeholder="Ex: Salle de cours B102"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Témoins (séparés par des virgules)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Temoins (separes par des virgules)</label>
             <input
               type="text"
               value={formData.witnesses}
               onChange={(e) => setFormData({ ...formData, witnesses: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+              className="input w-full"
               placeholder="Ex: Jean Dupont, Marie Martin"
             />
           </div>
@@ -261,16 +262,16 @@ function CreateIncidentModal({ isOpen, onClose, onCreate, students }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+              className="btn-secondary"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
+              className="btn-primary disabled:opacity-50"
             >
-              {submitting ? 'Création...' : 'Signaler l\'incident'}
+              {submitting ? 'Creation...' : 'Signaler l\'incident'}
             </button>
           </div>
         </form>
@@ -371,11 +372,11 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
   // Workflow steps
   const steps = [
     { id: 'incident_reported', label: 'Incident' },
-    { id: 'scheduled', label: 'Planifié' },
+    { id: 'scheduled', label: 'Planifie' },
     { id: 'convocations_sent', label: 'Convocations' },
     { id: 'in_progress', label: 'Session' },
-    { id: 'deliberation', label: 'Délibération' },
-    { id: 'decided', label: 'Décision' },
+    { id: 'deliberation', label: 'Deliberation' },
+    { id: 'decided', label: 'Decision' },
   ];
 
   const currentStepIndex = steps.findIndex(s => s.id === council.status);
@@ -384,11 +385,11 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
       <div className="bg-white rounded-2xl max-w-5xl w-full mx-4 max-h-[95vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b border-gray-200">
+        <div className="p-6 bg-gray-50">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-red-100 rounded-xl">
-                <Gavel size={28} className="text-red-600" />
+              <div className="p-3 bg-primary-500/10 rounded-xl">
+                <Gavel size={28} className="text-primary-600" />
               </div>
               <div>
                 <h3 className="text-xl font-bold text-gray-900">Conseil de Discipline</h3>
@@ -398,7 +399,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                 {status.label}
               </span>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
+            <button onClick={onClose} className="p-2 hover:bg-gray-200 rounded-xl transition-colors">
               <X size={20} />
             </button>
           </div>
@@ -411,9 +412,9 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
               return (
                 <React.Fragment key={step.id}>
                   <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium ${
-                    isCompleted ? 'bg-green-100 text-green-700' :
-                    isCurrent ? 'bg-amber-100 text-amber-700' :
-                    'bg-gray-100 text-gray-500'
+                    isCompleted ? 'bg-green-500/10 text-green-600' :
+                    isCurrent ? 'bg-amber-500/10 text-amber-600' :
+                    'bg-gray-200 text-gray-500'
                   }`}>
                     {isCompleted ? <CheckCircle size={14} /> : <Clock size={14} />}
                     {step.label}
@@ -428,20 +429,20 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-gray-200 px-6">
+        <div className="flex bg-gray-50 px-6">
           {['incident', 'student', 'deliberation', 'decision'].map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-4 py-3 font-medium border-b-2 transition-colors ${
+              className={`px-4 py-3 font-medium transition-colors rounded-t-xl ${
                 activeTab === tab
-                  ? 'border-red-500 text-red-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'bg-white text-primary-600'
+                  : 'text-gray-500 hover:text-gray-700'
               }`}
             >
               {tab === 'incident' ? 'Incident' :
-               tab === 'student' ? 'Étudiant' :
-               tab === 'deliberation' ? 'Délibération' : 'Décision'}
+               tab === 'student' ? 'Etudiant' :
+               tab === 'deliberation' ? 'Deliberation' : 'Decision'}
             </button>
           ))}
         </div>
@@ -451,7 +452,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
           {/* Incident Tab */}
           {activeTab === 'incident' && council.incident && (
             <div className="space-y-6">
-              <div className="bg-red-50 rounded-xl p-4 border border-red-200">
+              <div className="bg-red-500/10 rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <AlertOctagon size={20} className="text-red-600" />
                   <span className={`font-semibold ${category?.color || 'text-gray-600'}`}>
@@ -462,13 +463,13 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-gray-50 rounded-xl p-4">
+                <div className="bg-gray-50 rounded-2xl p-4">
                   <p className="text-sm text-gray-600 mb-1">Date de l'incident</p>
                   <p className="font-medium text-gray-900">
                     {new Date(council.incident.date).toLocaleDateString('fr-FR')}
                   </p>
                 </div>
-                <div className="bg-gray-50 rounded-xl p-4">
+                <div className="bg-gray-50 rounded-2xl p-4">
                   <p className="text-sm text-gray-600 mb-1">Lieu</p>
                   <p className="font-medium text-gray-900">{council.incident.location || '-'}</p>
                 </div>
@@ -476,7 +477,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
 
               {council.incident.witnesses && council.incident.witnesses.length > 0 && (
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Témoins</h4>
+                  <h4 className="font-semibold text-gray-900 mb-2">Temoins</h4>
                   <div className="flex flex-wrap gap-2">
                     {council.incident.witnesses.map((witness, i) => (
                       <span key={i} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
@@ -488,12 +489,12 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
               )}
 
               <div className="text-sm text-gray-500">
-                Signalé par {council.incident.reportedBy} le {new Date(council.createdAt).toLocaleDateString('fr-FR')}
+                Signale par {council.incident.reportedBy} le {new Date(council.createdAt).toLocaleDateString('fr-FR')}
               </div>
 
               {/* Schedule Form */}
               {council.status === 'incident_reported' && (
-                <div className="border-t border-gray-200 pt-6">
+                <div className="bg-gray-50 rounded-2xl p-6">
                   <h4 className="font-semibold text-gray-900 mb-4">Planifier le conseil</h4>
                   <div className="grid grid-cols-3 gap-4 mb-4">
                     <div>
@@ -502,7 +503,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                         type="date"
                         value={scheduleForm.scheduledDate}
                         onChange={(e) => setScheduleForm({ ...scheduleForm, scheduledDate: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500"
+                        className="input w-full"
                       />
                     </div>
                     <div>
@@ -511,7 +512,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                         type="time"
                         value={scheduleForm.startTime}
                         onChange={(e) => setScheduleForm({ ...scheduleForm, startTime: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500"
+                        className="input w-full"
                       />
                     </div>
                     <div>
@@ -520,7 +521,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                         type="text"
                         value={scheduleForm.location}
                         onChange={(e) => setScheduleForm({ ...scheduleForm, location: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500"
+                        className="input w-full"
                         placeholder="Salle du conseil"
                       />
                     </div>
@@ -528,7 +529,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                   <button
                     onClick={handleSchedule}
                     disabled={!scheduleForm.scheduledDate}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50"
+                    className="btn-primary disabled:opacity-50"
                   >
                     Planifier le conseil
                   </button>
@@ -541,8 +542,8 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
           {activeTab === 'student' && council.student && (
             <div className="space-y-6">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center">
-                  <User size={32} className="text-red-600" />
+                <div className="w-16 h-16 rounded-full bg-primary-500/10 flex items-center justify-center">
+                  <User size={32} className="text-primary-600" />
                 </div>
                 <div>
                   <h4 className="text-xl font-bold text-gray-900">{council.student.name}</h4>
@@ -551,23 +552,23 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-gray-50 rounded-xl p-4">
+                <div className="bg-gray-50 rounded-2xl p-4">
                   <p className="text-sm text-gray-600 mb-1">Programme</p>
                   <p className="font-medium text-gray-900">{council.student.program || '-'}</p>
                 </div>
-                <div className="bg-gray-50 rounded-xl p-4">
+                <div className="bg-gray-50 rounded-2xl p-4">
                   <p className="text-sm text-gray-600 mb-1">Promotion</p>
                   <p className="font-medium text-gray-900">{council.student.promotion || '-'}</p>
                 </div>
-                <div className="bg-gray-50 rounded-xl p-4">
+                <div className="bg-gray-50 rounded-2xl p-4">
                   <p className="text-sm text-gray-600 mb-1 flex items-center gap-1">
                     <Mail size={14} /> Email
                   </p>
                   <p className="font-medium text-gray-900">{council.student.email || '-'}</p>
                 </div>
-                <div className="bg-gray-50 rounded-xl p-4">
+                <div className="bg-gray-50 rounded-2xl p-4">
                   <p className="text-sm text-gray-600 mb-1 flex items-center gap-1">
-                    <Phone size={14} /> Téléphone
+                    <Phone size={14} /> Telephone
                   </p>
                   <p className="font-medium text-gray-900">{council.student.phone || '-'}</p>
                 </div>
@@ -579,22 +580,22 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                   <h4 className="font-semibold text-gray-900 mb-3">Convocations</h4>
                   <div className="space-y-2">
                     {council.convocations.map((conv, i) => (
-                      <div key={i} className="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                      <div key={i} className="flex items-center justify-between bg-gray-50 rounded-xl p-3">
                         <div>
                           <p className="font-medium text-gray-900">{conv.name}</p>
-                          <p className="text-xs text-gray-500">{conv.type} • {conv.email}</p>
+                          <p className="text-xs text-gray-500">{conv.type} - {conv.email}</p>
                         </div>
                         <div className="flex items-center gap-2">
                           {conv.attended !== undefined && (
                             <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                              conv.attended ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                              conv.attended ? 'bg-green-500/10 text-green-600' : 'bg-red-500/10 text-red-600'
                             }`}>
-                              {conv.attended ? 'Présent' : 'Absent'}
+                              {conv.attended ? 'Present' : 'Absent'}
                             </span>
                           )}
                           {conv.confirmed && (
-                            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                              Confirmé
+                            <span className="px-2 py-1 bg-primary-500/10 text-primary-600 rounded-full text-xs font-medium">
+                              Confirme
                             </span>
                           )}
                         </div>
@@ -610,33 +611,33 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
           {activeTab === 'deliberation' && (
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Déclaration de l'étudiant</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Declaration de l'etudiant</label>
                 <textarea
                   value={deliberationForm.studentStatement || council.deliberation?.studentStatement || ''}
                   onChange={(e) => setDeliberationForm({ ...deliberationForm, studentStatement: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+                  className="input w-full"
                   rows="3"
-                  placeholder="Ce que l'étudiant a déclaré..."
+                  placeholder="Ce que l'etudiant a declare..."
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Déclaration des parents (si présents)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Declaration des parents (si presents)</label>
                 <textarea
                   value={deliberationForm.parentStatement || council.deliberation?.parentStatement || ''}
                   onChange={(e) => setDeliberationForm({ ...deliberationForm, parentStatement: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+                  className="input w-full"
                   rows="3"
-                  placeholder="Ce que les parents ont déclaré..."
+                  placeholder="Ce que les parents ont declare..."
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Résumé des discussions</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Resume des discussions</label>
                 <textarea
                   value={deliberationForm.discussionSummary || council.deliberation?.discussionSummary || ''}
                   onChange={(e) => setDeliberationForm({ ...deliberationForm, discussionSummary: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+                  className="input w-full"
                   rows="4"
                   placeholder="Points principaux de la discussion..."
                 />
@@ -645,11 +646,11 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
               <div className="grid grid-cols-2 gap-6">
                 {/* Mitigating Factors */}
                 <div>
-                  <label className="block text-sm font-medium text-green-700 mb-2">Circonstances atténuantes</label>
+                  <label className="block text-sm font-medium text-green-600 mb-2">Circonstances attenuantes</label>
                   <div className="space-y-2 mb-2">
                     {(deliberationForm.mitigatingFactors.length > 0 ? deliberationForm.mitigatingFactors : council.deliberation?.mitigatingFactors || []).map((factor, i) => (
-                      <div key={i} className="flex items-center justify-between bg-green-50 rounded-lg p-2 text-sm">
-                        <span className="text-green-800">{factor}</span>
+                      <div key={i} className="flex items-center justify-between bg-green-500/10 rounded-xl p-2 text-sm">
+                        <span className="text-green-700">{factor}</span>
                         <button
                           onClick={() => setDeliberationForm({
                             ...deliberationForm,
@@ -666,11 +667,11 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
 
                 {/* Aggravating Factors */}
                 <div>
-                  <label className="block text-sm font-medium text-red-700 mb-2">Circonstances aggravantes</label>
+                  <label className="block text-sm font-medium text-red-600 mb-2">Circonstances aggravantes</label>
                   <div className="space-y-2 mb-2">
                     {(deliberationForm.aggravatingFactors.length > 0 ? deliberationForm.aggravatingFactors : council.deliberation?.aggravatingFactors || []).map((factor, i) => (
-                      <div key={i} className="flex items-center justify-between bg-red-50 rounded-lg p-2 text-sm">
-                        <span className="text-red-800">{factor}</span>
+                      <div key={i} className="flex items-center justify-between bg-red-500/10 rounded-xl p-2 text-sm">
+                        <span className="text-red-700">{factor}</span>
                         <button
                           onClick={() => setDeliberationForm({
                             ...deliberationForm,
@@ -691,22 +692,22 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                 <select
                   value={newFactor.type}
                   onChange={(e) => setNewFactor({ ...newFactor, type: e.target.value })}
-                  className="px-3 py-2 border border-gray-200 rounded-lg"
+                  className="input"
                 >
-                  <option value="mitigating">Atténuante</option>
+                  <option value="mitigating">Attenuante</option>
                   <option value="aggravating">Aggravante</option>
                 </select>
                 <input
                   type="text"
                   value={newFactor.value}
                   onChange={(e) => setNewFactor({ ...newFactor, value: e.target.value })}
-                  className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500"
+                  className="input flex-1"
                   placeholder="Ajouter une circonstance..."
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addFactor())}
                 />
                 <button
                   onClick={addFactor}
-                  className="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+                  className="btn-secondary px-3"
                 >
                   <Plus size={18} />
                 </button>
@@ -715,9 +716,9 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
               {(council.status === 'in_progress' || council.status === 'deliberation') && (
                 <button
                   onClick={handleSaveDeliberation}
-                  className="px-4 py-2 bg-orange-600 text-white rounded-xl hover:bg-orange-700 transition-colors"
+                  className="btn-primary"
                 >
-                  Enregistrer la délibération
+                  Enregistrer la deliberation
                 </button>
               )}
             </div>
@@ -728,26 +729,26 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
             <div className="space-y-6">
               {council.decision?.type ? (
                 // Show existing decision
-                <div className="bg-gray-50 rounded-xl p-6">
-                  <h4 className="font-semibold text-gray-900 mb-4">Décision rendue</h4>
+                <div className="bg-gray-50 rounded-2xl p-6">
+                  <h4 className="font-semibold text-gray-900 mb-4">Decision rendue</h4>
                   <div className="space-y-4">
                     <div>
                       <p className="text-sm text-gray-600 mb-1">Sanction</p>
                       <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                        DECISION_TYPES.find(d => d.id === council.decision.type)?.color || 'bg-gray-100 text-gray-700'
+                        DECISION_TYPES.find(d => d.id === council.decision.type)?.color || 'bg-gray-500/10 text-gray-600'
                       }`}>
                         {DECISION_TYPES.find(d => d.id === council.decision.type)?.label || council.decision.type}
                       </span>
                     </div>
                     {council.decision.details && (
                       <div>
-                        <p className="text-sm text-gray-600 mb-1">Détails</p>
+                        <p className="text-sm text-gray-600 mb-1">Details</p>
                         <p className="text-gray-900">{council.decision.details}</p>
                       </div>
                     )}
                     {council.decision.duration && (
                       <div>
-                        <p className="text-sm text-gray-600 mb-1">Durée</p>
+                        <p className="text-sm text-gray-600 mb-1">Duree</p>
                         <p className="text-gray-900">{council.decision.duration}</p>
                       </div>
                     )}
@@ -769,8 +770,8 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                     )}
                     {council.decision.votingResult && (
                       <div className="flex items-center gap-4 text-sm">
-                        <span className="text-green-700">Pour: {council.decision.votingResult.for}</span>
-                        <span className="text-red-700">Contre: {council.decision.votingResult.against}</span>
+                        <span className="text-green-600">Pour: {council.decision.votingResult.for}</span>
+                        <span className="text-red-600">Contre: {council.decision.votingResult.against}</span>
                         <span className="text-gray-500">Abstentions: {council.decision.votingResult.abstain}</span>
                       </div>
                     )}
@@ -780,21 +781,21 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                 // Decision form
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Type de décision *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Type de decision *</label>
                     <div className="grid grid-cols-3 gap-2">
                       {DECISION_TYPES.map(decision => (
                         <button
                           key={decision.id}
                           type="button"
                           onClick={() => setDecisionForm({ ...decisionForm, type: decision.id })}
-                          className={`p-3 rounded-xl border text-left transition-all ${
+                          className={`p-3 rounded-xl text-left transition-all ${
                             decisionForm.type === decision.id
-                              ? 'border-red-500 bg-red-50'
-                              : 'border-gray-200 hover:border-gray-300 bg-white'
+                              ? 'bg-primary-500/10 ring-2 ring-primary-500'
+                              : 'bg-gray-50 hover:bg-gray-100'
                           }`}
                         >
                           <span className={`text-sm font-medium ${
-                            decisionForm.type === decision.id ? 'text-red-700' : 'text-gray-700'
+                            decisionForm.type === decision.id ? 'text-primary-600' : 'text-gray-700'
                           }`}>
                             {decision.label}
                           </span>
@@ -804,24 +805,24 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Détails de la décision</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Details de la decision</label>
                     <textarea
                       value={decisionForm.details}
                       onChange={(e) => setDecisionForm({ ...decisionForm, details: e.target.value })}
-                      className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+                      className="input w-full"
                       rows="3"
-                      placeholder="Motivation de la décision..."
+                      placeholder="Motivation de la decision..."
                     />
                   </div>
 
                   {decisionForm.type === 'temporary_exclusion' && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Durée de l'exclusion</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Duree de l'exclusion</label>
                       <input
                         type="text"
                         value={decisionForm.duration}
                         onChange={(e) => setDecisionForm({ ...decisionForm, duration: e.target.value })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+                        className="input w-full"
                         placeholder="Ex: 3 jours, 1 semaine"
                       />
                     </div>
@@ -835,7 +836,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                         min="1"
                         value={decisionForm.tigHours}
                         onChange={(e) => setDecisionForm({ ...decisionForm, tigHours: e.target.value })}
-                        className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+                        className="input w-full"
                         placeholder="Nombre d'heures"
                       />
                     </div>
@@ -848,14 +849,14 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                         type="text"
                         value={newCondition}
                         onChange={(e) => setNewCondition(e.target.value)}
-                        className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500"
+                        className="input flex-1"
                         placeholder="Ajouter une condition..."
                         onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addCondition())}
                       />
                       <button
                         type="button"
                         onClick={addCondition}
-                        className="px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+                        className="btn-secondary px-3"
                       >
                         <Plus size={18} />
                       </button>
@@ -863,7 +864,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                     {decisionForm.conditions.length > 0 && (
                       <ul className="space-y-1">
                         {decisionForm.conditions.map((cond, i) => (
-                          <li key={i} className="flex items-center justify-between bg-gray-50 rounded-lg p-2 text-sm">
+                          <li key={i} className="flex items-center justify-between bg-gray-50 rounded-xl p-2 text-sm">
                             <span>{cond}</span>
                             <button
                               onClick={() => setDecisionForm({
@@ -886,7 +887,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                       type="date"
                       value={decisionForm.effectiveDate}
                       onChange={(e) => setDecisionForm({ ...decisionForm, effectiveDate: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+                      className="input w-full"
                     />
                   </div>
 
@@ -894,9 +895,9 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                     <button
                       onClick={handleRecordDecision}
                       disabled={!decisionForm.type}
-                      className="w-full px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
+                      className="btn-primary w-full disabled:opacity-50"
                     >
-                      Enregistrer la décision
+                      Enregistrer la decision
                     </button>
                   )}
                 </>
@@ -904,17 +905,17 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
 
               {/* Appeal section */}
               {council.appeal?.requested && (
-                <div className="border-t border-gray-200 pt-6">
+                <div className="bg-gray-50 rounded-2xl p-6">
                   <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
                     <History size={18} />
                     Appel
                   </h4>
-                  <div className="bg-violet-50 rounded-xl p-4 border border-violet-200">
+                  <div className="bg-violet-500/10 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-medium text-violet-800">
+                      <span className="font-medium text-violet-700">
                         Statut: {council.appeal.outcome === 'pending' ? 'En attente' :
                                 council.appeal.outcome === 'upheld' ? 'Maintenue' :
-                                council.appeal.outcome === 'modified' ? 'Modifiée' : 'Annulée'}
+                                council.appeal.outcome === 'modified' ? 'Modifiee' : 'Annulee'}
                       </span>
                       <span className="text-xs text-violet-600">
                         {new Date(council.appeal.requestDate).toLocaleDateString('fr-FR')}
@@ -931,7 +932,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
         </div>
 
         {/* Footer Actions */}
-        <div className="p-6 border-t border-gray-200 flex justify-between">
+        <div className="p-6 bg-gray-50 flex justify-between">
           <div>
             {(council.status === 'scheduled' || council.status === 'convocations_sent') && (
               <button
@@ -939,13 +940,13 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate }) {
                 className="px-4 py-2 bg-amber-500 text-white rounded-xl hover:bg-amber-600 transition-colors flex items-center gap-2"
               >
                 <Play size={18} />
-                Démarrer la session
+                Demarrer la session
               </button>
             )}
           </div>
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+            className="btn-secondary"
           >
             Fermer
           </button>
@@ -1012,7 +1013,7 @@ export default function DisciplinaryCouncils() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-red-500 border-t-transparent"></div>
+        <LoadingSpinner size="lg" />
       </div>
     );
   }
@@ -1031,19 +1032,19 @@ export default function DisciplinaryCouncils() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Conseils de Discipline</h1>
-          <p className="text-gray-500 mt-1">Gestion des incidents et procédures disciplinaires</p>
+          <p className="text-gray-500 mt-1">Gestion des incidents et procedures disciplinaires</p>
         </div>
         <div className="flex gap-3">
           <button
             onClick={fetchCouncils}
-            className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-xl transition-colors"
+            className="btn-secondary flex items-center gap-2"
           >
             <RefreshCw size={18} />
             Actualiser
           </button>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors"
+            className="btn-primary flex items-center gap-2"
           >
             <Plus size={18} />
             Signaler un incident
@@ -1053,35 +1054,35 @@ export default function DisciplinaryCouncils() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-5 gap-4">
-        <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-4 text-white">
+        <div className="bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl p-4 text-white">
           <div className="flex items-center gap-2 mb-2">
             <Gavel size={20} />
             <span className="text-sm font-medium opacity-90">Total Dossiers</span>
           </div>
           <p className="text-3xl font-bold">{stats.total}</p>
         </div>
-        <div className="bg-white rounded-2xl p-4 border border-gray-200">
+        <div className="bg-gray-50 rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <AlertOctagon size={18} className="text-orange-500" />
             <span className="text-sm font-medium text-gray-600">En attente</span>
           </div>
           <p className="text-3xl font-bold text-orange-600">{stats.pending}</p>
         </div>
-        <div className="bg-white rounded-2xl p-4 border border-gray-200">
+        <div className="bg-gray-50 rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <Play size={18} className="text-amber-500" />
             <span className="text-sm font-medium text-gray-600">En cours</span>
           </div>
           <p className="text-3xl font-bold text-amber-600">{stats.inProgress}</p>
         </div>
-        <div className="bg-white rounded-2xl p-4 border border-gray-200">
+        <div className="bg-gray-50 rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <CheckCircle size={18} className="text-green-500" />
-            <span className="text-sm font-medium text-gray-600">Décidés</span>
+            <span className="text-sm font-medium text-gray-600">Decides</span>
           </div>
           <p className="text-3xl font-bold text-green-600">{stats.decided}</p>
         </div>
-        <div className="bg-white rounded-2xl p-4 border border-gray-200">
+        <div className="bg-gray-50 rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <History size={18} className="text-violet-500" />
             <span className="text-sm font-medium text-gray-600">En appel</span>
@@ -1091,62 +1092,62 @@ export default function DisciplinaryCouncils() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4">
+      <div className="bg-gray-50 rounded-2xl p-4">
         <div className="flex items-center gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
             <input
               type="text"
-              placeholder="Rechercher par code ou étudiant..."
+              placeholder="Rechercher par code ou etudiant..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              className="input w-full pl-10"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500"
+            className="input"
           >
             <option value="all">Tous les statuts</option>
-            <option value="incident_reported">Incident signalé</option>
-            <option value="scheduled">Planifié</option>
-            <option value="convocations_sent">Convocations envoyées</option>
+            <option value="incident_reported">Incident signale</option>
+            <option value="scheduled">Planifie</option>
+            <option value="convocations_sent">Convocations envoyees</option>
             <option value="in_progress">En cours</option>
-            <option value="deliberation">Délibération</option>
-            <option value="decided">Décision prise</option>
+            <option value="deliberation">Deliberation</option>
+            <option value="decided">Decision prise</option>
             <option value="appealed">En appel</option>
-            <option value="closed">Clôturé</option>
+            <option value="closed">Cloture</option>
           </select>
         </div>
       </div>
 
       {/* Councils List */}
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+      <div className="bg-gray-50 rounded-2xl overflow-hidden">
         {filteredCouncils.length === 0 ? (
-          <div className="text-center py-12">
+          <div className="text-center py-12 bg-white rounded-2xl">
             <Gavel size={48} className="mx-auto mb-4 text-gray-300" />
             <p className="text-gray-500">Aucun conseil de discipline</p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="mt-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors"
+              className="btn-primary mt-4"
             >
               Signaler un incident
             </button>
           </div>
         ) : (
           <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-gray-100">
               <tr>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Dossier</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Étudiant</th>
+                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Etudiant</th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Incident</th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Date conseil</th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Statut</th>
                 <th className="px-6 py-4 text-right text-xs font-semibold text-gray-600 uppercase">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="bg-white divide-y divide-gray-100">
               {filteredCouncils.map((council, index) => {
                 const status = COUNCIL_STATUS[council.status] || COUNCIL_STATUS.incident_reported;
                 const category = INCIDENT_CATEGORIES.find(c => c.id === council.incident?.category);
@@ -1160,8 +1161,8 @@ export default function DisciplinaryCouncils() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center">
-                          <User size={16} className="text-red-600" />
+                        <div className="w-8 h-8 rounded-full bg-primary-500/10 flex items-center justify-center">
+                          <User size={16} className="text-primary-600" />
                         </div>
                         <div>
                           <p className="font-medium text-gray-900">{council.student?.name}</p>
@@ -1183,7 +1184,7 @@ export default function DisciplinaryCouncils() {
                           {new Date(council.scheduledDate).toLocaleDateString('fr-FR')}
                         </p>
                       ) : (
-                        <span className="text-gray-400 text-xs">Non planifié</span>
+                        <span className="text-gray-400 text-xs">Non planifie</span>
                       )}
                     </td>
                     <td className="px-6 py-4">
@@ -1194,10 +1195,10 @@ export default function DisciplinaryCouncils() {
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={() => setSelectedCouncil(council)}
-                        className="px-3 py-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 text-sm font-medium inline-flex items-center gap-1"
+                        className="px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl hover:bg-primary-500/20 text-sm font-medium inline-flex items-center gap-1 transition-colors"
                       >
                         <Eye size={14} />
-                        Gérer
+                        Gerer
                       </button>
                     </td>
                   </tr>

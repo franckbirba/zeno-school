@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Eye, EyeOff, UserPlus, AlertCircle, Loader2, CheckCircle, Mail } from 'lucide-react';
+import { Eye, EyeOff, UserPlus, AlertCircle, CheckCircle, Mail } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
+import { LoadingSpinner } from '../components/ui';
 
 export default function CandidateSignup() {
   const { registerCandidate, isLoading, error, clearError } = useAuthStore();
@@ -64,51 +65,45 @@ export default function CandidateSignup() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-primary-900 to-violet-900 flex items-center justify-center p-4">
-        <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/10 shadow-2xl max-w-md w-full text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl shadow-xl shadow-emerald-500/30 mb-4">
-            <CheckCircle size={32} className="text-white" />
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+        <div className="bg-gray-50 rounded-2xl p-8 shadow-sm max-w-md w-full text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-500/10 rounded-2xl mb-4">
+            <CheckCircle size={32} className="text-emerald-600" />
           </div>
-          <h2 className="text-2xl font-bold text-white mb-2">Compte créé avec succès !</h2>
-          <p className="text-slate-300 mb-4">
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Compte cree avec succes !</h2>
+          <p className="text-gray-500 mb-4">
             Redirection vers votre portail candidat...
           </p>
-          <Loader2 className="mx-auto text-white animate-spin" size={24} />
+          <LoadingSpinner size="md" className="mx-auto" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-primary-900 to-violet-900 flex items-center justify-center p-4">
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-1/2 -right-1/2 w-full h-full bg-gradient-to-br from-primary-500/20 to-transparent rounded-full blur-3xl" />
-        <div className="absolute -bottom-1/2 -left-1/2 w-full h-full bg-gradient-to-tr from-violet-500/20 to-transparent rounded-full blur-3xl" />
-      </div>
-
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
       <div className="relative w-full max-w-2xl">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary-500 to-violet-600 rounded-2xl shadow-xl shadow-primary-500/30 mb-4">
-            <UserPlus size={32} className="text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary-500/10 rounded-2xl mb-4">
+            <UserPlus size={32} className="text-primary-500" />
           </div>
-          <h1 className="text-3xl font-bold text-white">Bienvenue chez AEIG</h1>
-          <p className="text-slate-400 mt-2">Créez votre compte candidat pour commencer votre préinscription</p>
+          <h1 className="text-3xl font-bold text-gray-900">Bienvenue chez AEIG</h1>
+          <p className="text-gray-500 mt-2">Creez votre compte candidat pour commencer votre preinscription</p>
 
           {invitationEmail && (
-            <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary-500/20 border border-primary-500/30 rounded-xl text-primary-200 text-sm">
+            <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary-500/10 rounded-xl text-primary-600 text-sm">
               <Mail size={16} />
-              Invitation envoyée à : {invitationEmail}
+              Invitation envoyee a : {invitationEmail}
             </div>
           )}
         </div>
 
         {/* Signup form */}
-        <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/10 shadow-2xl">
+        <div className="bg-gray-50 rounded-2xl p-8 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="flex items-center gap-2 p-3 bg-red-500/20 border border-red-500/30 rounded-xl text-red-200 text-sm">
+              <div className="flex items-center gap-2 p-3 bg-red-500/10 rounded-xl text-red-600 text-sm">
                 <AlertCircle size={18} />
                 {error}
               </div>
@@ -116,22 +111,22 @@ export default function CandidateSignup() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Prénom *
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Prenom *
                 </label>
                 <input
                   type="text"
                   name="firstName"
                   value={formData.firstName}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                  className="input w-full"
                   placeholder="Jean"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Nom *
                 </label>
                 <input
@@ -139,7 +134,7 @@ export default function CandidateSignup() {
                   name="lastName"
                   value={formData.lastName}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                  className="input w-full"
                   placeholder="Kouassi"
                   required
                 />
@@ -147,7 +142,7 @@ export default function CandidateSignup() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
                 Email *
               </label>
               <input
@@ -155,7 +150,7 @@ export default function CandidateSignup() {
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                className="input w-full disabled:bg-gray-200 disabled:text-gray-500"
                 placeholder="jean.kouassi@email.com"
                 required
                 disabled={!!invitationEmail}
@@ -163,22 +158,22 @@ export default function CandidateSignup() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Téléphone *
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Telephone *
               </label>
               <input
                 type="tel"
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                className="input w-full"
                 placeholder="+225 XX XX XX XX XX"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
                 Mot de passe *
               </label>
               <div className="relative">
@@ -187,24 +182,24 @@ export default function CandidateSignup() {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all pr-12"
-                  placeholder="••••••••"
+                  className="input w-full pr-12"
+                  placeholder="Entrez votre mot de passe"
                   required
                   minLength={8}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                 >
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
-              <p className="text-xs text-slate-400 mt-1">Minimum 8 caractères</p>
+              <p className="text-xs text-gray-500 mt-1">Minimum 8 caracteres</p>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
                 Confirmer le mot de passe *
               </label>
               <div className="relative">
@@ -213,14 +208,14 @@ export default function CandidateSignup() {
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all pr-12"
-                  placeholder="••••••••"
+                  className="input w-full pr-12"
+                  placeholder="Confirmez votre mot de passe"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                 >
                   {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
@@ -231,28 +226,28 @@ export default function CandidateSignup() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-violet-700 transition-all shadow-lg shadow-primary-500/25 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="btn-primary w-full py-3 flex items-center justify-center gap-2"
               >
                 {isLoading ? (
                   <>
-                    <Loader2 size={20} className="animate-spin" />
-                    Création du compte...
+                    <LoadingSpinner size="sm" />
+                    Creation du compte...
                   </>
                 ) : (
                   <>
                     <UserPlus size={20} />
-                    Créer mon compte candidat
+                    Creer mon compte candidat
                   </>
                 )}
               </button>
             </div>
 
-            <div className="text-center text-sm text-slate-400">
-              Vous avez déjà un compte ?{' '}
+            <div className="text-center text-sm text-gray-500">
+              Vous avez deja un compte ?{' '}
               <button
                 type="button"
                 onClick={() => window.location.href = '/'}
-                className="text-primary-400 hover:text-primary-300 font-medium"
+                className="text-primary-500 hover:text-primary-600 font-medium transition-colors"
               >
                 Se connecter
               </button>
@@ -261,8 +256,8 @@ export default function CandidateSignup() {
         </div>
 
         {/* Footer */}
-        <p className="text-center text-slate-500 text-sm mt-8">
-          © 2026 AEIG - African Excellence & Innovation Group
+        <p className="text-center text-gray-400 text-sm mt-8">
+          2026 AEIG - African Excellence & Innovation Group
         </p>
       </div>
     </div>

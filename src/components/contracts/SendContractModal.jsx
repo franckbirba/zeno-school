@@ -5,6 +5,18 @@ import {
 } from 'lucide-react';
 import { apiService } from '../../services/apiService';
 import { prepareContactData } from '../../utils/templateUtils';
+import {
+  Modal,
+  Button,
+  IconButton,
+  Input,
+  FormField,
+  Checkbox,
+  Alert,
+  Badge,
+  Avatar,
+  LoadingSpinner,
+} from '../ui';
 
 /**
  * SendContractModal - Modal for sending multi-signer contracts
@@ -444,11 +456,11 @@ export default function SendContractModal({
   const validateForm = () => {
     for (const signer of signerMapping) {
       if (!signer.email) {
-        setError(`Email requis pour le rôle "${signer.role}"`);
+        setError(`Email requis pour le role "${signer.role}"`);
         return false;
       }
       if (!signer.email.includes('@')) {
-        setError(`Email invalide pour le rôle "${signer.role}"`);
+        setError(`Email invalide pour le role "${signer.role}"`);
         return false;
       }
     }
@@ -528,52 +540,52 @@ export default function SendContractModal({
 
   if (!isOpen) return null;
 
+  const roleColors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
+        <div className="flex items-center justify-between p-6">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Envoyer un contrat</h2>
+            <h2 className="text-xl font-semibold text-gray-900">Envoyer un contrat</h2>
             <p className="text-sm text-gray-500 mt-1">{template?.name}</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
-            <X className="h-5 w-5 text-gray-500" />
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+            <X size={20} strokeWidth={1.75} className="text-gray-500" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-6 pt-0 space-y-6">
           {/* Loading roles */}
           {loadingRoles && (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-8 w-8 text-indigo-600 animate-spin" />
-              <span className="ml-3 text-gray-600">Chargement des rôles...</span>
+              <LoadingSpinner size="lg" />
+              <span className="ml-3 text-gray-500">Chargement des roles...</span>
             </div>
           )}
 
           {/* Error */}
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
-              <p className="text-red-700">{error}</p>
-            </div>
+            <Alert variant="error" title="Erreur">
+              {error}
+            </Alert>
           )}
 
           {/* Success */}
           {success && (
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-center gap-3">
-              <CheckCircle className="h-5 w-5 text-green-600" />
-              <p className="text-green-700 font-medium">Contrat envoyé avec succès !</p>
-            </div>
+            <Alert variant="success" title="Succes">
+              Contrat envoye avec succes !
+            </Alert>
           )}
 
           {/* Signers mapping */}
           {!loadingRoles && !success && (
             <>
               <div>
-                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <Users className="h-5 w-5 text-indigo-600" />
+                <h3 className="font-medium text-gray-900 mb-4 flex items-center gap-2">
+                  <Users size={18} strokeWidth={1.75} className="text-primary-500" />
                   Signataires ({signerMapping.length})
                 </h3>
 
@@ -581,57 +593,56 @@ export default function SendContractModal({
                   {signerMapping.map((signer, index) => (
                     <div
                       key={index}
-                      className="bg-gray-50 rounded-xl p-4 border border-gray-200"
+                      className="bg-gray-50 rounded-2xl p-6"
                     >
-                      <div className="flex items-center gap-2 mb-3">
+                      <div className="flex items-center gap-2 mb-4">
                         <div
                           className="w-3 h-3 rounded-full"
-                          style={{ backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'][index % 5] }}
+                          style={{ backgroundColor: roleColors[index % 5] }}
                         />
                         <span className="font-medium text-gray-900">{signer.role}</span>
-                        <span className="text-xs text-gray-500">(#{index + 1})</span>
+                        <Badge variant="default" size="sm">#{index + 1}</Badge>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Email */}
                         <div className="relative">
-                          <label className="block text-xs font-medium text-gray-600 mb-1">
-                            Email *
-                          </label>
-                          <div className="flex gap-2">
-                            <div className="relative flex-1">
-                              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                              <input
-                                type="email"
-                                value={signer.email}
-                                onChange={(e) => {
-                                  updateSignerField(index, 'email', e.target.value);
-                                  searchContacts(e.target.value, index);
-                                }}
-                                placeholder="email@exemple.com"
-                                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
-                              />
+                          <FormField label="Email" required>
+                            <div className="flex gap-2">
+                              <div className="relative flex-1">
+                                <Mail size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <input
+                                  type="email"
+                                  value={signer.email}
+                                  onChange={(e) => {
+                                    updateSignerField(index, 'email', e.target.value);
+                                    searchContacts(e.target.value, index);
+                                  }}
+                                  placeholder="email@exemple.com"
+                                  className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-primary-500 text-sm"
+                                />
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => openContactPicker(index)}
+                                className="btn-secondary px-3 py-2 flex items-center gap-1"
+                                title="Rechercher un contact"
+                              >
+                                <Search size={16} strokeWidth={1.75} />
+                              </button>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => openContactPicker(index)}
-                              className="px-3 py-2 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-lg transition-colors flex items-center gap-1"
-                              title="Rechercher un contact"
-                            >
-                              <Search className="h-4 w-4" />
-                            </button>
-                          </div>
+                          </FormField>
 
                           {/* Search results dropdown */}
                           {searchingFor === index && searchResults.length > 0 && (
-                            <div className="absolute z-10 mt-1 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-48 overflow-y-auto">
+                            <div className="absolute z-10 mt-1 w-full bg-white rounded-xl shadow-lg max-h-48 overflow-y-auto">
                               {searchResults.map((result) => (
                                 <button
                                   key={result.id}
                                   onClick={() => selectSearchResult(result, index)}
-                                  className="w-full px-4 py-2 text-left hover:bg-gray-50 flex items-center gap-3"
+                                  className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center gap-3 transition-colors"
                                 >
-                                  <User className="h-4 w-4 text-gray-400" />
+                                  <User size={16} strokeWidth={1.75} className="text-gray-400" />
                                   <div>
                                     <p className="text-sm font-medium text-gray-900">{result.name}</p>
                                     <p className="text-xs text-gray-500">{result.email}</p>
@@ -643,37 +654,33 @@ export default function SendContractModal({
                         </div>
 
                         {/* Name */}
-                        <div>
-                          <label className="block text-xs font-medium text-gray-600 mb-1">
-                            Nom complet
-                          </label>
+                        <FormField label="Nom complet">
                           <div className="relative">
-                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                            <User size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                             <input
                               type="text"
                               value={signer.name}
                               onChange={(e) => updateSignerField(index, 'name', e.target.value)}
-                              placeholder="Prénom Nom"
-                              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
+                              placeholder="Prenom Nom"
+                              className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-primary-500 text-sm"
                             />
                           </div>
-                        </div>
+                        </FormField>
 
                         {/* Phone (optional) */}
                         <div className="md:col-span-2">
-                          <label className="block text-xs font-medium text-gray-600 mb-1">
-                            Téléphone (optionnel)
-                          </label>
-                          <div className="relative">
-                            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                            <input
-                              type="tel"
-                              value={signer.phone}
-                              onChange={(e) => updateSignerField(index, 'phone', e.target.value)}
-                              placeholder="+225 XX XX XX XX"
-                              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"
-                            />
-                          </div>
+                          <FormField label="Telephone (optionnel)">
+                            <div className="relative">
+                              <Phone size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                              <input
+                                type="tel"
+                                value={signer.phone}
+                                onChange={(e) => updateSignerField(index, 'phone', e.target.value)}
+                                placeholder="+225 XX XX XX XX"
+                                className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-primary-500 text-sm"
+                              />
+                            </div>
+                          </FormField>
                         </div>
                       </div>
                     </div>
@@ -682,85 +689,72 @@ export default function SendContractModal({
               </div>
 
               {/* Notification settings */}
-              <div className="border-t border-gray-200 pt-6">
-                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <Mail className="h-5 w-5 text-indigo-600" />
+              <div>
+                <h3 className="font-medium text-gray-900 mb-4 flex items-center gap-2">
+                  <Mail size={18} strokeWidth={1.75} className="text-primary-500" />
                   Notifications
                 </h3>
 
-                <div className="space-y-3">
-                  <label className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={notifications.notifyOnEachSignature}
-                      onChange={(e) => setNotifications({ ...notifications, notifyOnEachSignature: e.target.checked })}
-                      className="w-4 h-4 text-indigo-600 rounded"
-                    />
-                    <span className="text-sm text-gray-700">Me notifier à chaque signature</span>
-                  </label>
+                <div className="bg-gray-50 rounded-2xl p-6 space-y-4">
+                  <Checkbox
+                    label="Me notifier a chaque signature"
+                    checked={notifications.notifyOnEachSignature}
+                    onChange={(e) => setNotifications({ ...notifications, notifyOnEachSignature: e.target.checked })}
+                  />
 
-                  <label className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={notifications.notifyOnCompletion}
-                      onChange={(e) => setNotifications({ ...notifications, notifyOnCompletion: e.target.checked })}
-                      className="w-4 h-4 text-indigo-600 rounded"
-                    />
-                    <span className="text-sm text-gray-700">Me notifier quand tous ont signé</span>
-                  </label>
+                  <Checkbox
+                    label="Me notifier quand tous ont signe"
+                    checked={notifications.notifyOnCompletion}
+                    onChange={(e) => setNotifications({ ...notifications, notifyOnCompletion: e.target.checked })}
+                  />
 
-                  <label className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      label=""
                       checked={notifications.reminderEnabled}
                       onChange={(e) => setNotifications({ ...notifications, reminderEnabled: e.target.checked })}
-                      className="w-4 h-4 text-indigo-600 rounded"
                     />
-                    <span className="text-sm text-gray-700">
-                      Envoyer des rappels automatiques après{' '}
+                    <span className="text-sm text-gray-600">
+                      Envoyer des rappels automatiques apres{' '}
                       <input
                         type="number"
                         min="1"
                         max="30"
                         value={notifications.reminderDays}
                         onChange={(e) => setNotifications({ ...notifications, reminderDays: parseInt(e.target.value) })}
-                        className="w-12 px-2 py-0.5 border border-gray-300 rounded text-center mx-1"
+                        className="w-12 px-2 py-1 bg-white rounded-lg border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-primary-500 text-center mx-1 text-sm"
                       />
                       jours
                     </span>
-                  </label>
+                  </div>
 
                   {/* Additional notification emails */}
-                  <div className="mt-4">
-                    <label className="block text-xs font-medium text-gray-600 mb-2">
-                      Emails supplémentaires à notifier
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        type="email"
-                        value={additionalEmail}
-                        onChange={(e) => setAdditionalEmail(e.target.value)}
-                        placeholder="email@exemple.com"
-                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                        onKeyPress={(e) => e.key === 'Enter' && addNotificationEmail()}
-                      />
-                      <button
-                        onClick={addNotificationEmail}
-                        className="px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm"
-                      >
-                        Ajouter
-                      </button>
-                    </div>
+                  <div className="pt-4">
+                    <FormField label="Emails supplementaires a notifier">
+                      <div className="flex gap-2">
+                        <input
+                          type="email"
+                          value={additionalEmail}
+                          onChange={(e) => setAdditionalEmail(e.target.value)}
+                          placeholder="email@exemple.com"
+                          className="flex-1 px-4 py-2 bg-white rounded-xl border-0 ring-1 ring-gray-200 focus:ring-2 focus:ring-primary-500 text-sm"
+                          onKeyPress={(e) => e.key === 'Enter' && addNotificationEmail()}
+                        />
+                        <Button variant="secondary" onClick={addNotificationEmail}>
+                          Ajouter
+                        </Button>
+                      </div>
+                    </FormField>
                     {notifications.notifyEmails.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-2">
+                      <div className="flex flex-wrap gap-2 mt-3">
                         {notifications.notifyEmails.map((email) => (
                           <span
                             key={email}
-                            className="inline-flex items-center gap-1 px-2 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs"
+                            className="bg-primary-500/10 text-primary-600 rounded-full px-3 py-1 text-xs font-medium inline-flex items-center gap-1.5"
                           >
                             {email}
-                            <button onClick={() => removeNotificationEmail(email)}>
-                              <X className="h-3 w-3" />
+                            <button onClick={() => removeNotificationEmail(email)} className="hover:opacity-70">
+                              <X size={14} strokeWidth={1.75} />
                             </button>
                           </span>
                         ))}
@@ -771,126 +765,110 @@ export default function SendContractModal({
               </div>
 
               {/* Info */}
-              <div className="bg-blue-50 rounded-xl p-4 flex items-start gap-3">
-                <Info className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                <div className="text-sm text-blue-700">
-                  <p className="font-medium">Ordre de signature</p>
-                  <p className="mt-1">
-                    Les signataires recevront le document dans l'ordre affiché ci-dessus.
-                    Chacun ne pourra signer qu'après que le précédent ait complété sa signature.
-                  </p>
-                </div>
-              </div>
+              <Alert variant="info" title="Ordre de signature">
+                Les signataires recevront le document dans l'ordre affiche ci-dessus.
+                Chacun ne pourra signer qu'apres que le precedent ait complete sa signature.
+              </Alert>
             </>
           )}
         </div>
 
         {/* Footer */}
         {!success && (
-          <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50">
-            <button
-              onClick={onClose}
-              disabled={loading}
-              className="px-4 py-2 text-gray-700 hover:bg-gray-200 rounded-lg"
-            >
+          <div className="flex items-center justify-end gap-3 p-6 pt-0">
+            <Button variant="secondary" onClick={onClose} disabled={loading}>
               Annuler
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="primary"
               onClick={handleSubmit}
               disabled={loading || loadingRoles}
-              className="flex items-center gap-2 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+              icon={loading ? Loader2 : Send}
+              loading={loading}
             >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Envoi en cours...
-                </>
-              ) : (
-                <>
-                  <Send className="h-4 w-4" />
-                  Envoyer le contrat
-                </>
-              )}
-            </button>
+              {loading ? 'Envoi en cours...' : 'Envoyer le contrat'}
+            </Button>
           </div>
         )}
       </div>
 
       {/* Contact Picker Modal */}
       {showContactPicker && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
+          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6">
+            <div className="p-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                    <Users className="h-6 w-6" />
+                  <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
+                    <Users size={20} strokeWidth={1.75} className="text-primary-500" />
                   </div>
                   <div>
-                    <h2 className="text-xl font-bold">Sélectionner un contact</h2>
-                    <p className="text-indigo-100 text-sm">
-                      Pour le rôle: {contactPickerRoleIndex !== null && signerMapping[contactPickerRoleIndex]?.role}
+                    <h2 className="text-lg font-semibold text-gray-900">Selectionner un contact</h2>
+                    <p className="text-sm text-gray-500">
+                      Pour le role: {contactPickerRoleIndex !== null && signerMapping[contactPickerRoleIndex]?.role}
                     </p>
                   </div>
                 </div>
-                <button onClick={closeContactPicker} className="p-2 hover:bg-white/20 rounded-lg">
-                  <X className="h-5 w-5" />
+                <button onClick={closeContactPicker} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+                  <X size={20} strokeWidth={1.75} className="text-gray-500" />
                 </button>
               </div>
             </div>
 
             {/* Search */}
-            <div className="p-4 border-b">
+            <div className="px-6 pb-4">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search size={18} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Rechercher par nom ou email..."
                   value={contactPickerSearch}
                   onChange={(e) => searchContactsForPicker(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50 rounded-xl border-0 focus:ring-2 focus:ring-primary-500 text-sm"
                   autoFocus
                 />
               </div>
             </div>
 
             {/* Contacts List */}
-            <div className="p-4 overflow-y-auto max-h-[40vh]">
+            <div className="px-6 pb-6 overflow-y-auto max-h-[40vh]">
               {contactPickerLoading ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+                  <LoadingSpinner />
                 </div>
               ) : contactPickerResults.length === 0 ? (
                 <div className="text-center py-8 text-gray-500">
                   {contactPickerSearch.length < 2
-                    ? 'Tapez au moins 2 caractères pour rechercher'
-                    : 'Aucun contact trouvé'}
+                    ? 'Tapez au moins 2 caracteres pour rechercher'
+                    : 'Aucun contact trouve'}
                 </div>
               ) : (
                 <div className="space-y-2">
                   {contactPickerResults.map((contact) => {
-                    // Determine source label and color
-                    const sourceLabel = contact.source === 'students' ? 'Étudiant' :
+                    // Determine source label and variant
+                    const sourceLabel = contact.source === 'students' ? 'Etudiant' :
                                        contact.source === 'candidates' ? 'Candidat' :
-                                       contact.type === 'student' ? 'Étudiant' :
+                                       contact.type === 'student' ? 'Etudiant' :
                                        contact.type === 'candidate' ? 'Candidat' :
                                        'Contact';
-                    const sourceColor = contact.source === 'students' || contact.type === 'student'
-                                       ? 'bg-green-100 text-green-700' :
+                    const sourceVariant = contact.source === 'students' || contact.type === 'student'
+                                       ? 'success' :
                                        contact.source === 'candidates' || contact.type === 'candidate'
-                                       ? 'bg-blue-100 text-blue-700' :
-                                       'bg-gray-100 text-gray-700';
+                                       ? 'info' :
+                                       'default';
 
                     return (
                       <button
                         key={contact._id}
                         onClick={() => selectContactFromPicker(contact)}
-                        className="w-full p-3 border rounded-xl hover:border-indigo-500 hover:bg-indigo-50 transition-all text-left group flex items-center gap-3"
+                        className="w-full p-4 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors text-left group flex items-center gap-3"
                       >
-                        <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-semibold">
-                          {(contact.firstName?.[0] || '?').toUpperCase()}
-                        </div>
+                        <Avatar
+                          firstName={contact.firstName}
+                          lastName={contact.lastName}
+                          size="md"
+                        />
                         <div className="flex-1 min-w-0">
                           <div className="font-medium text-gray-900">
                             {contact.firstName} {contact.lastName}
@@ -900,15 +878,15 @@ export default function SendContractModal({
                             <div className="text-xs text-gray-400">{contact.phone}</div>
                           )}
                         </div>
-                        <span className={`text-xs px-2 py-1 rounded-full ${sourceColor}`}>
+                        <Badge variant={sourceVariant} size="sm">
                           {sourceLabel}
-                        </span>
+                        </Badge>
                         {contact.status && contact.status !== sourceLabel && (
-                          <span className="text-xs px-2 py-1 bg-gray-100 rounded-full text-gray-600">
+                          <Badge variant="default" size="sm">
                             {contact.status}
-                          </span>
+                          </Badge>
                         )}
-                        <ChevronRight className="h-4 w-4 text-gray-400 group-hover:text-indigo-600" />
+                        <ChevronRight size={16} strokeWidth={1.75} className="text-gray-400 group-hover:text-primary-500" />
                       </button>
                     );
                   })}
@@ -917,13 +895,10 @@ export default function SendContractModal({
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t bg-gray-50 flex justify-end">
-              <button
-                onClick={closeContactPicker}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
-              >
+            <div className="p-6 pt-0 flex justify-end">
+              <Button variant="secondary" onClick={closeContactPicker}>
                 Annuler
-              </button>
+              </Button>
             </div>
           </div>
         </div>

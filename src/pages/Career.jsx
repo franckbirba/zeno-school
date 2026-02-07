@@ -7,31 +7,25 @@ import {
   Clock,
   Building2,
   Users,
-  ExternalLink,
   X,
   Edit,
   Trash2,
   Eye,
-  Calendar,
   DollarSign,
-  GraduationCap,
-  Star,
-  Filter,
   FileText,
   Send,
-  CheckCircle,
-  AlertCircle,
   TrendingUp,
   Award
 } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
+import { StatCard } from '../components/ui';
 
 const JOB_TYPES = [
-  { id: 'internship', label: 'Stage', color: 'bg-blue-100 text-blue-700' },
-  { id: 'alternance', label: 'Alternance', color: 'bg-purple-100 text-purple-700' },
-  { id: 'cdi', label: 'CDI', color: 'bg-green-100 text-green-700' },
-  { id: 'cdd', label: 'CDD', color: 'bg-orange-100 text-orange-700' },
-  { id: 'freelance', label: 'Freelance', color: 'bg-pink-100 text-pink-700' },
+  { id: 'internship', label: 'Stage', color: 'bg-blue-500/10 text-blue-600' },
+  { id: 'alternance', label: 'Alternance', color: 'bg-purple-500/10 text-purple-600' },
+  { id: 'cdi', label: 'CDI', color: 'bg-green-500/10 text-green-600' },
+  { id: 'cdd', label: 'CDD', color: 'bg-orange-500/10 text-orange-600' },
+  { id: 'freelance', label: 'Freelance', color: 'bg-pink-500/10 text-pink-600' },
 ];
 
 const SECTORS = [
@@ -39,8 +33,8 @@ const SECTORS = [
   'Finance',
   'Conseil',
   'E-commerce',
-  'Santé',
-  'Éducation',
+  'Sante',
+  'Education',
   'Industrie',
   'Autre',
 ];
@@ -52,48 +46,31 @@ const initialOffers = [];
 const initialApplications = [];
 
 const APPLICATION_STATUS = {
-  pending: { label: 'En attente', color: 'bg-gray-100 text-gray-700' },
-  interview: { label: 'Entretien', color: 'bg-blue-100 text-blue-700' },
-  accepted: { label: 'Accepté', color: 'bg-green-100 text-green-700' },
-  rejected: { label: 'Refusé', color: 'bg-red-100 text-red-700' },
+  pending: { label: 'En attente', color: 'bg-gray-500/10 text-gray-600' },
+  interview: { label: 'Entretien', color: 'bg-blue-500/10 text-blue-600' },
+  accepted: { label: 'Accepte', color: 'bg-green-500/10 text-green-600' },
+  rejected: { label: 'Refuse', color: 'bg-red-500/10 text-red-600' },
 };
-
-function StatCard({ icon: Icon, label, value, subValue, color }) {
-  return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-          {subValue && <p className="text-xs text-gray-500 mt-1">{subValue}</p>}
-        </div>
-        <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center`}>
-          <Icon size={24} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function JobCard({ offer, onView, onEdit, onDelete }) {
   const type = JOB_TYPES.find(t => t.id === offer.type);
   const daysLeft = Math.ceil((new Date(offer.deadline) - new Date()) / (1000 * 60 * 60 * 24));
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-all group">
+    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-colors group">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center text-white font-bold">
+          <div className="w-12 h-12 bg-primary-500 rounded-2xl flex items-center justify-center text-white font-semibold">
             {offer.company.substring(0, 2).toUpperCase()}
           </div>
           <div>
-            <h4 className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
+            <h4 className="font-semibold text-gray-900 group-hover:text-primary-500 transition-colors">
               {offer.title}
             </h4>
             <p className="text-sm text-gray-500">{offer.company}</p>
           </div>
         </div>
-        <span className={`px-2 py-1 rounded-full text-xs font-medium ${type?.color}`}>
+        <span className={`px-2.5 py-1 rounded-xl text-xs font-medium ${type?.color}`}>
           {type?.label}
         </span>
       </div>
@@ -102,36 +79,36 @@ function JobCard({ offer, onView, onEdit, onDelete }) {
 
       <div className="space-y-2 text-sm text-gray-500 mb-4">
         <div className="flex items-center gap-2">
-          <MapPin size={14} className="text-gray-400" />
+          <MapPin size={16} strokeWidth={1.75} className="text-gray-400" />
           <span>{offer.location}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Clock size={14} className="text-gray-400" />
+          <Clock size={16} strokeWidth={1.75} className="text-gray-400" />
           <span>{offer.duration}</span>
         </div>
         <div className="flex items-center gap-2">
-          <DollarSign size={14} className="text-gray-400" />
+          <DollarSign size={16} strokeWidth={1.75} className="text-gray-400" />
           <span>{offer.salary}</span>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1 mb-4">
+      <div className="flex flex-wrap gap-1.5 mb-4">
         {offer.requirements.slice(0, 3).map((req, i) => (
-          <span key={i} className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-600">
+          <span key={i} className="px-2.5 py-1 bg-gray-200/60 rounded-xl text-xs text-gray-600">
             {req}
           </span>
         ))}
         {offer.requirements.length > 3 && (
-          <span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-500">
+          <span className="px-2.5 py-1 bg-gray-200/60 rounded-xl text-xs text-gray-500">
             +{offer.requirements.length - 3}
           </span>
         )}
       </div>
 
-      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+      <div className="flex items-center justify-between pt-4">
         <div className="flex items-center gap-4 text-sm">
-          <span className="text-gray-500">
-            <Users size={14} className="inline mr-1" />
+          <span className="text-gray-500 flex items-center gap-1.5">
+            <Users size={16} strokeWidth={1.75} />
             {offer.applications} candidatures
           </span>
           {daysLeft > 0 && (
@@ -143,21 +120,21 @@ function JobCard({ offer, onView, onEdit, onDelete }) {
         <div className="flex items-center gap-1">
           <button
             onClick={() => onView(offer)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
           >
-            <Eye size={16} className="text-gray-500" />
+            <Eye size={16} strokeWidth={1.75} className="text-gray-500" />
           </button>
           <button
             onClick={() => onEdit(offer)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
           >
-            <Edit size={16} className="text-gray-500" />
+            <Edit size={16} strokeWidth={1.75} className="text-gray-500" />
           </button>
           <button
             onClick={() => onDelete(offer.id)}
-            className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+            className="p-2 hover:bg-red-500/10 rounded-xl transition-colors"
           >
-            <Trash2 size={16} className="text-red-500" />
+            <Trash2 size={16} strokeWidth={1.75} className="text-red-500" />
           </button>
         </div>
       </div>
@@ -169,54 +146,54 @@ function JobDetailModal({ offer, onClose }) {
   const type = JOB_TYPES.find(t => t.id === offer.type);
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white">
+        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 bg-gradient-to-br from-primary-400 to-primary-600 rounded-2xl flex items-center justify-center text-white text-xl font-bold">
+              <div className="w-16 h-16 bg-primary-500 rounded-2xl flex items-center justify-center text-white text-xl font-semibold">
                 {offer.company.substring(0, 2).toUpperCase()}
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">{offer.title}</h2>
+                <h2 className="text-xl font-semibold text-gray-900">{offer.title}</h2>
                 <p className="text-gray-500">{offer.company}</p>
-                <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-medium ${type?.color}`}>
+                <span className={`inline-block mt-1 px-2.5 py-1 rounded-xl text-xs font-medium ${type?.color}`}>
                   {type?.label}
                 </span>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <X size={18} strokeWidth={1.75} className="text-gray-500" />
             </button>
           </div>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-6 pt-0 space-y-6">
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <MapPin size={14} />
+                <MapPin size={16} strokeWidth={1.75} />
                 Localisation
               </div>
               <p className="font-medium text-gray-900">{offer.location}</p>
             </div>
-            <div className="p-3 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <Clock size={14} />
-                Durée
+                <Clock size={16} strokeWidth={1.75} />
+                Duree
               </div>
               <p className="font-medium text-gray-900">{offer.duration}</p>
             </div>
-            <div className="p-3 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <DollarSign size={14} />
-                Rémunération
+                <DollarSign size={16} strokeWidth={1.75} />
+                Remuneration
               </div>
               <p className="font-medium text-gray-900">{offer.salary}</p>
             </div>
-            <div className="p-3 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <Building2 size={14} />
+                <Building2 size={16} strokeWidth={1.75} />
                 Secteur
               </div>
               <p className="font-medium text-gray-900">{offer.sector}</p>
@@ -229,39 +206,39 @@ function JobDetailModal({ offer, onClose }) {
           </div>
 
           <div>
-            <h4 className="font-semibold text-gray-900 mb-2">Compétences requises</h4>
+            <h4 className="font-semibold text-gray-900 mb-2">Competences requises</h4>
             <div className="flex flex-wrap gap-2">
               {offer.requirements.map((req, i) => (
-                <span key={i} className="px-3 py-1 bg-primary-50 text-primary-700 rounded-full text-sm font-medium">
+                <span key={i} className="px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium">
                   {req}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="p-4 bg-blue-50 rounded-xl">
+          <div className="p-4 bg-gray-50 rounded-2xl">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-gray-600">Date limite</span>
+              <span className="text-sm text-gray-500">Date limite</span>
               <span className="font-medium text-gray-900">
                 {new Date(offer.deadline).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Contact</span>
-              <a href={`mailto:${offer.contact}`} className="font-medium text-primary-600 hover:underline">
+              <span className="text-sm text-gray-500">Contact</span>
+              <a href={`mailto:${offer.contact}`} className="font-medium text-primary-500 hover:underline">
                 {offer.contact}
               </a>
             </div>
           </div>
 
           <div className="flex gap-3">
-            <button className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
-              <Send size={18} />
-              Diffuser aux étudiants
+            <button className="btn-primary flex-1 flex items-center justify-center gap-2">
+              <Send size={18} strokeWidth={1.75} />
+              Diffuser aux etudiants
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+              className="btn-secondary"
             >
               Fermer
             </button>
@@ -315,65 +292,65 @@ function AddJobModal({ onClose, onAdd, editJob }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white">
+        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="text-xl font-semibold text-gray-900">
               {editJob ? 'Modifier l\'offre' : 'Nouvelle offre'}
             </h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <X size={18} strokeWidth={1.75} className="text-gray-500" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Titre du poste *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Titre du poste *</label>
             <input
               type="text"
               required
               value={formData.title}
               onChange={(e) => setFormData({...formData, title: e.target.value})}
-              placeholder="Ex: Développeur Full Stack - Stage"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Ex: Developpeur Full Stack - Stage"
+              className="input w-full"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Entreprise *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Entreprise *</label>
               <input
                 type="text"
                 required
                 value={formData.company}
                 onChange={(e) => setFormData({...formData, company: e.target.value})}
                 placeholder="Nom de l'entreprise"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Localisation *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Localisation *</label>
               <input
                 type="text"
                 required
                 value={formData.location}
                 onChange={(e) => setFormData({...formData, location: e.target.value})}
                 placeholder="Ex: Abidjan, Plateau"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Type *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Type *</label>
               <select
                 required
                 value={formData.type}
                 onChange={(e) => setFormData({...formData, type: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               >
                 {JOB_TYPES.map(t => (
                   <option key={t.id} value={t.id}>{t.label}</option>
@@ -381,12 +358,12 @@ function AddJobModal({ onClose, onAdd, editJob }) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Secteur *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Secteur *</label>
               <select
                 required
                 value={formData.sector}
                 onChange={(e) => setFormData({...formData, sector: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               >
                 {SECTORS.map(s => (
                   <option key={s} value={s}>{s}</option>
@@ -396,19 +373,19 @@ function AddJobModal({ onClose, onAdd, editJob }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Description *</label>
             <textarea
               required
               value={formData.description}
               onChange={(e) => setFormData({...formData, description: e.target.value})}
               rows={3}
-              placeholder="Décrivez le poste et les missions..."
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              placeholder="Decrivez le poste et les missions..."
+              className="input w-full"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Compétences requises</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Competences requises</label>
             <div className="flex gap-2 mb-2">
               <input
                 type="text"
@@ -416,22 +393,22 @@ function AddJobModal({ onClose, onAdd, editJob }) {
                 onChange={(e) => setNewRequirement(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addRequirement())}
                 placeholder="Ex: React, Python..."
-                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input flex-1"
               />
               <button
                 type="button"
                 onClick={addRequirement}
-                className="px-3 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                className="px-3 py-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors"
               >
-                <Plus size={18} />
+                <Plus size={18} strokeWidth={1.75} />
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
               {formData.requirements.map((req, i) => (
-                <span key={i} className="flex items-center gap-1 px-2 py-1 bg-primary-50 text-primary-700 rounded-full text-sm">
+                <span key={i} className="flex items-center gap-1 px-2.5 py-1 bg-primary-500/10 text-primary-600 rounded-xl text-sm">
                   {req}
-                  <button type="button" onClick={() => removeRequirement(i)} className="hover:text-primary-900">
-                    <X size={14} />
+                  <button type="button" onClick={() => removeRequirement(i)} className="hover:text-primary-800">
+                    <X size={14} strokeWidth={1.75} />
                   </button>
                 </span>
               ))}
@@ -440,47 +417,47 @@ function AddJobModal({ onClose, onAdd, editJob }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Rémunération</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Remuneration</label>
               <input
                 type="text"
                 value={formData.salary}
                 onChange={(e) => setFormData({...formData, salary: e.target.value})}
                 placeholder="Ex: 200 000 FCFA"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Durée</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Duree</label>
               <input
                 type="text"
                 value={formData.duration}
                 onChange={(e) => setFormData({...formData, duration: e.target.value})}
                 placeholder="Ex: 6 mois"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Date limite *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Date limite *</label>
               <input
                 type="date"
                 required
                 value={formData.deadline}
                 onChange={(e) => setFormData({...formData, deadline: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email de contact *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Email de contact *</label>
               <input
                 type="email"
                 required
                 value={formData.contact}
                 onChange={(e) => setFormData({...formData, contact: e.target.value})}
                 placeholder="rh@entreprise.com"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
           </div>
@@ -488,14 +465,14 @@ function AddJobModal({ onClose, onAdd, editJob }) {
           <div className="flex gap-3 pt-2">
             <button
               type="submit"
-              className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors font-medium"
+              className="btn-primary flex-1"
             >
               {editJob ? 'Enregistrer' : 'Publier l\'offre'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="btn-secondary"
             >
               Annuler
             </button>
@@ -540,7 +517,7 @@ export default function Career() {
   };
 
   const handleDelete = (id) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cette offre ?')) {
+    if (confirm('Etes-vous sur de vouloir supprimer cette offre ?')) {
       deleteJobOffer(id);
     }
   };
@@ -562,38 +539,38 @@ export default function Career() {
           icon={Briefcase}
           label="Offres actives"
           value={stats.activeOffers}
-          color="bg-blue-100 text-blue-600"
+          color="blue"
         />
         <StatCard
           icon={FileText}
           label="Candidatures"
           value={stats.totalApplications}
-          color="bg-purple-100 text-purple-600"
+          color="purple"
         />
         <StatCard
           icon={Award}
-          label="Étudiants placés"
+          label="Etudiants places"
           value={stats.placedStudents}
-          color="bg-green-100 text-green-600"
+          color="green"
         />
         <StatCard
           icon={TrendingUp}
           label="Taux de placement"
           value={`${stats.placementRate}%`}
-          color="bg-orange-100 text-orange-600"
+          color="orange"
         />
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
-        <div className="border-b border-gray-100">
-          <div className="flex gap-1 p-2">
+      <div className="bg-gray-50 rounded-2xl p-6">
+        <div className="mb-6">
+          <div className="flex gap-1 p-1 bg-gray-100 rounded-xl inline-flex">
             <button
               onClick={() => setActiveTab('offers')}
               className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                 activeTab === 'offers'
-                  ? 'bg-primary-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               Offres d'emploi
@@ -602,8 +579,8 @@ export default function Career() {
               onClick={() => setActiveTab('applications')}
               className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                 activeTab === 'applications'
-                  ? 'bg-primary-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               Candidatures
@@ -612,8 +589,8 @@ export default function Career() {
               onClick={() => setActiveTab('partners')}
               className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                 activeTab === 'partners'
-                  ? 'bg-primary-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               Partenaires
@@ -621,25 +598,25 @@ export default function Career() {
           </div>
         </div>
 
-        <div className="p-4">
+        <div>
           {activeTab === 'offers' && (
             <div className="space-y-4">
               <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
                 <div className="flex items-center gap-3 w-full md:w-auto">
                   <div className="relative flex-1 md:w-72">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
                     <input
                       type="text"
                       placeholder="Rechercher une offre..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      className="input w-full pl-10"
                     />
                   </div>
                   <select
                     value={filterType}
                     onChange={(e) => setFilterType(e.target.value)}
-                    className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                   >
                     <option value="all">Tous les types</option>
                     {JOB_TYPES.map(t => (
@@ -649,9 +626,9 @@ export default function Career() {
                 </div>
                 <button
                   onClick={() => { setEditOffer(null); setShowAddModal(true); }}
-                  className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium w-full md:w-auto justify-center"
+                  className="btn-primary flex items-center gap-2 w-full md:w-auto justify-center"
                 >
-                  <Plus size={18} />
+                  <Plus size={18} strokeWidth={1.75} />
                   Nouvelle offre
                 </button>
               </div>
@@ -670,9 +647,9 @@ export default function Career() {
 
               {filteredOffers.length === 0 && (
                 <div className="text-center py-12">
-                  <Briefcase className="mx-auto text-gray-300 mb-4" size={48} />
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucune offre trouvée</h3>
-                  <p className="text-gray-500">Publiez votre première offre d'emploi.</p>
+                  <Briefcase className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucune offre trouvee</h3>
+                  <p className="text-gray-500">Publiez votre premiere offre d'emploi.</p>
                 </div>
               )}
             </div>
@@ -682,17 +659,17 @@ export default function Career() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-gray-100">
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Étudiant</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Offre</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Entreprise</th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Date</th>
-                    <th className="text-center py-3 px-4 text-sm font-semibold text-gray-600">Statut</th>
+                  <tr>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Etudiant</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Offre</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Entreprise</th>
+                    <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Date</th>
+                    <th className="text-center py-3 px-4 text-sm font-medium text-gray-500">Statut</th>
                   </tr>
                 </thead>
                 <tbody>
                   {applications.map(app => (
-                    <tr key={app.id} className="border-b border-gray-50 hover:bg-gray-50">
+                    <tr key={app.id} className="hover:bg-gray-100 transition-colors">
                       <td className="py-3 px-4">
                         <span className="font-medium text-gray-900">{app.studentName}</span>
                       </td>
@@ -702,7 +679,7 @@ export default function Career() {
                         {new Date(app.appliedAt).toLocaleDateString('fr-FR')}
                       </td>
                       <td className="py-3 px-4 text-center">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${APPLICATION_STATUS[app.status].color}`}>
+                        <span className={`px-2.5 py-1 rounded-xl text-xs font-medium ${APPLICATION_STATUS[app.status].color}`}>
                           {APPLICATION_STATUS[app.status].label}
                         </span>
                       </td>
@@ -715,11 +692,11 @@ export default function Career() {
 
           {activeTab === 'partners' && (
             <div className="text-center py-12">
-              <Building2 className="mx-auto text-gray-300 mb-4" size={48} />
+              <Building2 className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Partenaires entreprises</h3>
-              <p className="text-gray-500 mb-4">Gérez vos partenariats avec les entreprises locales et internationales.</p>
-              <button className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
-                <Plus size={18} />
+              <p className="text-gray-500 mb-4">Gerez vos partenariats avec les entreprises locales et internationales.</p>
+              <button className="btn-primary inline-flex items-center gap-2 mx-auto">
+                <Plus size={18} strokeWidth={1.75} />
                 Ajouter un partenaire
               </button>
             </div>

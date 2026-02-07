@@ -6,6 +6,7 @@ import { importCurriculumToAPI, exportCurriculumFromAPI, fetchAllCursus } from '
 import { exportAllData, importAllData, clearAllData } from '../utils/dataManager';
 import IntegrationsSettings from '../components/IntegrationsSettings';
 import MigrationPanel from '../components/MigrationPanel';
+import { LoadingSpinner } from '../components/ui';
 import { apiUrl } from '../config/api';
 import { apiService } from '../services/apiService';
 import {
@@ -38,7 +39,13 @@ import {
   FileJson,
   AlertCircle,
   CheckCircle,
-  Plug
+  Plug,
+  ClipboardCheck,
+  ToggleLeft,
+  ToggleRight,
+  ChevronDown,
+  ChevronRight,
+  Copy
 } from 'lucide-react';
 
 const ROLES = [
@@ -227,6 +234,7 @@ const TABS = [
   { id: 'users', label: 'Utilisateurs', icon: Users },
   { id: 'roles', label: 'Rôles & Permissions', icon: Shield },
   { id: 'admission', label: 'Admission', icon: User },
+  { id: 'inscriptions', label: 'Inscriptions', icon: ClipboardCheck },
   { id: 'integrations', label: 'Intégrations', icon: Plug },
   { id: 'migration', label: 'Migration MongoDB', icon: Database },
   { id: 'import-export', label: 'Import / Export', icon: FileJson },
@@ -484,7 +492,7 @@ function UsersTab() {
 
       {loading ? (
         <div className="text-center py-12">
-          <RefreshCw className="mx-auto text-gray-300 mb-4 animate-spin" size={48} />
+          <LoadingSpinner size="lg" className="mx-auto text-gray-300 mb-4" />
           <p className="text-gray-500">Chargement des utilisateurs...</p>
         </div>
       ) : (
@@ -648,7 +656,7 @@ function RolesTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <RefreshCw className="animate-spin text-gray-400 mr-3" size={24} />
+        <LoadingSpinner size="md" className="text-gray-400 mr-3" />
         <span className="text-gray-500">Chargement des permissions...</span>
       </div>
     );
@@ -703,7 +711,7 @@ function RolesTab() {
             disabled={saving}
             className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
           >
-            {saving ? <RefreshCw size={18} className="animate-spin" /> : <Save size={18} />}
+            {saving ? <LoadingSpinner size="sm" /> : <Save size={18} />}
             Sauvegarder
           </button>
         </div>
@@ -1367,7 +1375,7 @@ function ImportExportTab() {
             >
               {importing ? (
                 <>
-                  <RefreshCw size={20} className="animate-spin text-gray-400" />
+                  <LoadingSpinner size="sm" className="text-gray-400" />
                   <span className="text-gray-600 font-medium">Import en cours...</span>
                 </>
               ) : (
@@ -1775,7 +1783,7 @@ function AdmissionTab() {
             disabled={saving || !englishQuizId}
             className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {saving ? <RefreshCw size={18} className="animate-spin" /> : <Save size={18} />}
+            {saving ? <LoadingSpinner size="sm" /> : <Save size={18} />}
             Enregistrer le quiz d'anglais
           </button>
         </div>
@@ -1854,7 +1862,7 @@ function AdmissionTab() {
             disabled={saving || !submissionEmailTemplateId}
             className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {saving ? <RefreshCw size={18} className="animate-spin" /> : <Save size={18} />}
+            {saving ? <LoadingSpinner size="sm" /> : <Save size={18} />}
             Enregistrer la configuration email
           </button>
         </div>
@@ -2119,6 +2127,609 @@ function GeneralTab() {
   );
 }
 
+const ENROLLMENT_STEP_ORDER = [
+  'personal_info', 'documents', 'legal_guardian', 'financial_guardian',
+  'first_payment', 'contract', 'final_validation',
+];
+
+const STEP_LABELS = {
+  personal_info: 'Informations personnelles',
+  documents: 'Documents obligatoires',
+  legal_guardian: 'Responsable légal',
+  financial_guardian: 'Responsable financier',
+  first_payment: 'Premier versement',
+  contract: 'Signature du contrat',
+  final_validation: 'Validation finale',
+};
+
+const STEP_DESCRIPTIONS = {
+  personal_info: 'Compléter les informations personnelles du candidat',
+  documents: 'Collecter les documents administratifs',
+  legal_guardian: 'Informations du responsable légal (pédagogique)',
+  financial_guardian: 'Informations du responsable financier',
+  first_payment: 'Paiement de la première tranche',
+  contract: 'Signature du contrat de scolarité via DocuSeal',
+  final_validation: 'Validation administrative et création du dossier étudiant',
+};
+
+const REQUIRED_OPTIONS = [
+  { value: true, label: 'Obligatoire' },
+  { value: false, label: 'Désactivé' },
+  { value: 'if_minor', label: 'Si mineur' },
+];
+
+function InscriptionsTab() {
+  const { token } = useAuthStore();
+  const [cursusList, setCursusList] = useState([]);
+  const [selectedCursusId, setSelectedCursusId] = useState('');
+  const [config, setConfig] = useState(null);
+  const [isCustom, setIsCustom] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [showJson, setShowJson] = useState(false);
+  const [jsonInput, setJsonInput] = useState('');
+  const [jsonError, setJsonError] = useState('');
+  const [expandedSteps, setExpandedSteps] = useState([]);
+
+  useEffect(() => {
+    loadCursus();
+  }, []);
+
+  useEffect(() => {
+    if (selectedCursusId) {
+      loadConfig(selectedCursusId);
+    }
+  }, [selectedCursusId]);
+
+  const loadCursus = async () => {
+    try {
+      const res = await fetch(apiUrl('api/cursus'), {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await res.json();
+      setCursusList(data);
+      if (data.length > 0 && !selectedCursusId) {
+        setSelectedCursusId(data[0]._id);
+      }
+    } catch (err) {
+      console.error('Error loading cursus:', err);
+    }
+  };
+
+  const loadConfig = async (cursusId) => {
+    setLoading(true);
+    try {
+      const res = await fetch(apiUrl(`api/cursus/${cursusId}/enrollment-config`), {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const result = await res.json();
+      setConfig(result.data.config);
+      setIsCustom(result.data.isCustom);
+      setJsonInput(JSON.stringify(result.data.config, null, 2));
+    } catch (err) {
+      console.error('Error loading config:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const saveConfig = async () => {
+    setSaving(true);
+    setSaveSuccess(false);
+    try {
+      const res = await fetch(apiUrl(`api/cursus/${selectedCursusId}/enrollment-config`), {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ config }),
+      });
+      if (res.ok) {
+        setIsCustom(true);
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 3000);
+      }
+    } catch (err) {
+      console.error('Error saving config:', err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const importJson = () => {
+    setJsonError('');
+    try {
+      const parsed = JSON.parse(jsonInput);
+      if (!parsed.steps || !parsed.version) {
+        setJsonError('Le JSON doit contenir les clés "version" et "steps"');
+        return;
+      }
+      setConfig(parsed);
+      setShowJson(false);
+    } catch {
+      setJsonError('JSON invalide');
+    }
+  };
+
+  const exportJson = () => {
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const cursus = cursusList.find(c => c._id === selectedCursusId);
+    a.href = url;
+    a.download = `enrollment-config-${cursus?.name?.toLowerCase().replace(/\s+/g, '-') || 'config'}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const toggleStep = (stepKey) => {
+    setExpandedSteps(prev =>
+      prev.includes(stepKey) ? prev.filter(s => s !== stepKey) : [...prev, stepKey]
+    );
+  };
+
+  const updateStepRequired = (stepKey, value) => {
+    setConfig(prev => ({
+      ...prev,
+      steps: {
+        ...prev.steps,
+        [stepKey]: {
+          ...prev.steps[stepKey],
+          required: value,
+          ...(value === false ? { skipReason: prev.steps[stepKey]?.skipReason || '' } : {}),
+        },
+      },
+    }));
+  };
+
+  const updateStepField = (stepKey, field, value) => {
+    setConfig(prev => ({
+      ...prev,
+      steps: {
+        ...prev.steps,
+        [stepKey]: {
+          ...prev.steps[stepKey],
+          [field]: value,
+        },
+      },
+    }));
+  };
+
+  const updatePaymentField = (field, value) => {
+    setConfig(prev => ({
+      ...prev,
+      payment: {
+        ...(prev.payment || {}),
+        [field]: value,
+      },
+    }));
+  };
+
+  const updateAuthField = (field, value) => {
+    setConfig(prev => ({
+      ...prev,
+      auth: {
+        ...(prev.auth || {}),
+        [field]: value,
+      },
+    }));
+  };
+
+  const selectedCursus = cursusList.find(c => c._id === selectedCursusId);
+
+  return (
+    <div className="space-y-6">
+      {saveSuccess && (
+        <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+          <div className="flex items-center gap-2 text-green-800">
+            <CheckCircle size={20} />
+            <span className="font-medium">Configuration d'inscription enregistrée !</span>
+          </div>
+        </div>
+      )}
+
+      {/* Cursus Selector */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+            <ClipboardCheck size={20} className="text-emerald-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-bold text-gray-900">Pipeline d'inscription par cursus</h3>
+            <p className="text-sm text-gray-500">Configurer les étapes d'inscription pour chaque cursus</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <select
+            value={selectedCursusId}
+            onChange={(e) => setSelectedCursusId(e.target.value)}
+            className="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          >
+            {cursusList.map(c => (
+              <option key={c._id} value={c._id}>{c.name} ({c.level})</option>
+            ))}
+          </select>
+          {isCustom && (
+            <span className="px-3 py-1 bg-amber-50 text-amber-700 text-xs font-medium rounded-full">
+              Config personnalisée
+            </span>
+          )}
+          {!isCustom && config && (
+            <span className="px-3 py-1 bg-gray-50 text-gray-500 text-xs font-medium rounded-full">
+              Config par défaut
+            </span>
+          )}
+        </div>
+      </div>
+
+      {loading && (
+        <div className="flex items-center justify-center py-12">
+          <LoadingSpinner size="md" className="text-primary-600" />
+        </div>
+      )}
+
+      {config && !loading && (
+        <>
+          {/* Steps Configuration */}
+          <div className="bg-white rounded-xl border border-gray-100 p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Étapes du pipeline</h3>
+            <div className="space-y-3">
+              {ENROLLMENT_STEP_ORDER.map((stepKey, idx) => {
+                const stepConfig = config.steps?.[stepKey] || {};
+                const isExpanded = expandedSteps.includes(stepKey);
+                const reqValue = stepConfig.required;
+                const reqLabel = reqValue === 'if_minor' ? 'Si mineur' : reqValue === false ? 'Désactivé' : 'Obligatoire';
+                const reqColor = reqValue === false ? 'bg-gray-100 text-gray-500' : reqValue === 'if_minor' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700';
+
+                return (
+                  <div key={stepKey} className="border border-gray-200 rounded-xl overflow-hidden">
+                    <button
+                      onClick={() => toggleStep(stepKey)}
+                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
+                    >
+                      <span className="w-7 h-7 bg-primary-100 text-primary-700 rounded-lg flex items-center justify-center text-sm font-bold">
+                        {idx + 1}
+                      </span>
+                      <span className="flex-1 text-left font-medium text-gray-900">
+                        {STEP_LABELS[stepKey]}
+                      </span>
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${reqColor}`}>
+                        {reqLabel}
+                      </span>
+                      {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                    </button>
+
+                    {isExpanded && (
+                      <div className="px-4 pb-4 pt-2 border-t border-gray-100 space-y-4">
+                        <p className="text-sm text-gray-500">{STEP_DESCRIPTIONS[stepKey]}</p>
+
+                        {/* Required toggle */}
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">Condition</label>
+                          <div className="flex gap-2">
+                            {REQUIRED_OPTIONS.filter(opt => {
+                              if (stepKey === 'final_validation' || stepKey === 'personal_info') return opt.value === true;
+                              if (stepKey !== 'legal_guardian') return opt.value !== 'if_minor';
+                              return true;
+                            }).map(opt => (
+                              <button
+                                key={String(opt.value)}
+                                onClick={() => updateStepRequired(stepKey, opt.value)}
+                                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                                  String(reqValue) === String(opt.value)
+                                    ? 'bg-primary-600 text-white'
+                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Skip reason when disabled */}
+                        {reqValue === false && (
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">Raison du skip</label>
+                            <input
+                              type="text"
+                              value={stepConfig.skipReason || ''}
+                              onChange={(e) => updateStepField(stepKey, 'skipReason', e.target.value)}
+                              placeholder="Ex: Programme boursier - pas de frais"
+                              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                            />
+                          </div>
+                        )}
+
+                        {/* Documents config */}
+                        {stepKey === 'documents' && (
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Documents requis</label>
+                            <div className="flex flex-wrap gap-2">
+                              {['id_card', 'birth_certificate', 'photo', 'diploma', 'transcript', 'medical_certificate', 'motivation_letter', 'cv'].map(doc => {
+                                const isRequired = stepConfig.requiredDocs?.includes(doc);
+                                const isOptional = stepConfig.optionalDocs?.includes(doc);
+                                return (
+                                  <button
+                                    key={doc}
+                                    onClick={() => {
+                                      const reqDocs = [...(stepConfig.requiredDocs || [])];
+                                      const optDocs = [...(stepConfig.optionalDocs || [])];
+                                      if (isRequired) {
+                                        updateStepField(stepKey, 'requiredDocs', reqDocs.filter(d => d !== doc));
+                                        updateStepField(stepKey, 'optionalDocs', [...optDocs, doc]);
+                                      } else if (isOptional) {
+                                        updateStepField(stepKey, 'optionalDocs', optDocs.filter(d => d !== doc));
+                                      } else {
+                                        updateStepField(stepKey, 'requiredDocs', [...reqDocs, doc]);
+                                      }
+                                    }}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                                      isRequired ? 'bg-emerald-100 text-emerald-700' :
+                                      isOptional ? 'bg-amber-50 text-amber-600' :
+                                      'bg-gray-100 text-gray-400'
+                                    }`}
+                                  >
+                                    {doc.replace(/_/g, ' ')}
+                                    {isRequired && ' ✓'}
+                                    {isOptional && ' ~'}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <p className="text-xs text-gray-400 mt-1">Cliquer pour alterner : requis → optionnel → désactivé</p>
+                          </div>
+                        )}
+
+                        {/* Payment config */}
+                        {stepKey === 'first_payment' && reqValue !== false && (
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 mb-1">Montant (FCFA)</label>
+                              <input
+                                type="number"
+                                value={stepConfig.amount || ''}
+                                onChange={(e) => updateStepField(stepKey, 'amount', parseInt(e.target.value) || 0)}
+                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 mb-1">Délai (jours)</label>
+                              <input
+                                type="number"
+                                value={stepConfig.deadline_days || ''}
+                                onChange={(e) => updateStepField(stepKey, 'deadline_days', parseInt(e.target.value) || 0)}
+                                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Contract signers */}
+                        {stepKey === 'contract' && reqValue !== false && (
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Signataires</label>
+                            <div className="flex flex-wrap gap-2">
+                              {['student', 'legal_guardian', 'financial_guardian', 'director'].map(signer => {
+                                const isActive = stepConfig.signers?.includes(signer);
+                                return (
+                                  <button
+                                    key={signer}
+                                    onClick={() => {
+                                      const signers = [...(stepConfig.signers || [])];
+                                      if (isActive) {
+                                        updateStepField(stepKey, 'signers', signers.filter(s => s !== signer));
+                                      } else {
+                                        updateStepField(stepKey, 'signers', [...signers, signer]);
+                                      }
+                                    }}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                                      isActive ? 'bg-primary-100 text-primary-700' : 'bg-gray-100 text-gray-400'
+                                    }`}
+                                  >
+                                    {signer.replace(/_/g, ' ')}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Payment Schedule */}
+          <div className="bg-white rounded-xl border border-gray-100 p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Paiement & Scolarité</h3>
+            {config.payment ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Frais de scolarité total (FCFA)</label>
+                    <input
+                      type="number"
+                      value={config.payment.tuitionTotal || ''}
+                      onChange={(e) => updatePaymentField('tuitionTotal', parseInt(e.target.value) || 0)}
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Nombre de tranches</label>
+                    <input
+                      type="number"
+                      value={config.payment.schedule?.length || 0}
+                      readOnly
+                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-gray-50"
+                    />
+                  </div>
+                </div>
+                {config.payment.schedule && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Échéancier</label>
+                    <div className="space-y-2">
+                      {config.payment.schedule.map((installment, idx) => (
+                        <div key={idx} className="flex items-center gap-3 text-sm">
+                          <span className="w-6 h-6 bg-gray-100 rounded text-center leading-6 font-medium text-gray-600">{idx + 1}</span>
+                          <span className="flex-1 text-gray-700">{installment.label}</span>
+                          <span className="text-gray-500">{installment.percentage}%</span>
+                          <span className="text-gray-400">J+{installment.deadline_offset_days}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-6 text-gray-400">
+                <p className="font-medium">Pas de paiement configuré</p>
+                <p className="text-sm mt-1">Ce cursus est financé par un partenaire</p>
+                <button
+                  onClick={() => setConfig(prev => ({
+                    ...prev,
+                    payment: {
+                      tuitionTotal: 0,
+                      currency: 'FCFA',
+                      schedule: [
+                        { label: 'Inscription', percentage: 100, deadline_offset_days: 0 },
+                      ],
+                    },
+                  }))}
+                  className="mt-3 text-sm text-primary-600 hover:text-primary-700 font-medium"
+                >
+                  + Ajouter une config de paiement
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Auth Config */}
+          <div className="bg-white rounded-xl border border-gray-100 p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Authentification étudiants</h3>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Provider principal</label>
+                <div className="flex gap-3">
+                  {['microsoft', 'google'].map(provider => (
+                    <button
+                      key={provider}
+                      onClick={() => updateAuthField('primaryProvider', provider)}
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                        config.auth?.primaryProvider === provider
+                          ? 'bg-primary-600 text-white'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                    >
+                      {provider === 'microsoft' ? '🏢 Microsoft' : '📧 Google'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => updateAuthField('disableGoogleOnMicrosoftLink', !config.auth?.disableGoogleOnMicrosoftLink)}
+                  className="text-gray-400"
+                >
+                  {config.auth?.disableGoogleOnMicrosoftLink ?
+                    <ToggleRight size={28} className="text-primary-600" /> :
+                    <ToggleLeft size={28} />
+                  }
+                </button>
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Désactiver Gmail après liaison Microsoft</p>
+                  <p className="text-xs text-gray-400">Quand un compte Microsoft est lié, l'accès Gmail est coupé</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* JSON Import/Export */}
+          <div className="bg-white rounded-xl border border-gray-100 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-gray-900">Import / Export JSON</h3>
+              <div className="flex gap-2">
+                <button
+                  onClick={exportJson}
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  <Download size={14} />
+                  Exporter
+                </button>
+                <button
+                  onClick={() => setShowJson(!showJson)}
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  <Upload size={14} />
+                  {showJson ? 'Masquer' : 'Importer'}
+                </button>
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(JSON.stringify(config, null, 2));
+                  }}
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  <Copy size={14} />
+                  Copier
+                </button>
+              </div>
+            </div>
+
+            {showJson && (
+              <div className="space-y-3">
+                <textarea
+                  value={jsonInput}
+                  onChange={(e) => {
+                    setJsonInput(e.target.value);
+                    setJsonError('');
+                  }}
+                  rows={12}
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl font-mono text-xs leading-relaxed focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                />
+                {jsonError && (
+                  <p className="text-sm text-red-600 flex items-center gap-1">
+                    <AlertCircle size={14} /> {jsonError}
+                  </p>
+                )}
+                <button
+                  onClick={importJson}
+                  className="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
+                >
+                  Appliquer le JSON
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Save Button */}
+          <div className="flex justify-end gap-3">
+            <button
+              onClick={() => loadConfig(selectedCursusId)}
+              className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-medium hover:bg-gray-50 transition-colors"
+            >
+              <RefreshCw size={16} />
+              Réinitialiser
+            </button>
+            <button
+              onClick={saveConfig}
+              disabled={saving}
+              className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 transition-colors disabled:opacity-50"
+            >
+              <Save size={16} />
+              {saving ? 'Enregistrement...' : 'Enregistrer la configuration'}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Settings() {
   const [activeTab, setActiveTab] = useState('users');
 
@@ -2130,6 +2741,8 @@ export default function Settings() {
         return <RolesTab />;
       case 'admission':
         return <AdmissionTab />;
+      case 'inscriptions':
+        return <InscriptionsTab />;
       case 'integrations':
         return <IntegrationsSettings />;
       case 'migration':

@@ -1,17 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useAdmissionsStore } from '../store/admissionsStore';
+import { LoadingSpinner } from '../components/ui';
 import {
   Users,
   FileText,
   Calendar,
   Settings,
   Download,
-  Upload,
   RefreshCw,
   Send,
   CheckCircle,
-  Clock,
-  AlertCircle,
   FileCheck,
   Code,
   GraduationCap,
@@ -23,7 +21,7 @@ const TABS = [
   { id: 'tests', label: 'Tests en ligne', icon: Code },
   { id: 'interviews', label: 'Entretiens', icon: Calendar },
   { id: 'contracts', label: 'Contrats', icon: FileSignature },
-  { id: 'integrations', label: 'Intégrations', icon: Settings },
+  { id: 'integrations', label: 'Integrations', icon: Settings },
 ];
 
 export default function AdmissionsV2() {
@@ -54,7 +52,7 @@ export default function AdmissionsV2() {
     setSyncLoading(true);
     try {
       const count = await syncFromAirtable();
-      console.log(`${count} candidats synchronisés depuis Airtable`);
+      console.log(`${count} candidats synchronises depuis Airtable`);
     } catch (error) {
       console.log(`Erreur de synchronisation: ${error.message}`);
     } finally {
@@ -69,7 +67,7 @@ export default function AdmissionsV2() {
       if (!formId) return;
 
       const count = await syncFromFormio(formId);
-      console.log(`${count} nouvelles soumissions importées depuis Fillout`);
+      console.log(`${count} nouvelles soumissions importees depuis Fillout`);
     } catch (error) {
       console.log(`Erreur de synchronisation: ${error.message}`);
     } finally {
@@ -80,11 +78,11 @@ export default function AdmissionsV2() {
   return (
     <div className="h-full flex flex-col bg-gray-50">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-white px-6 py-6">
+        <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Gestion des Admissions</h1>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-sm text-gray-500 mt-1">
               Pipeline complet avec tests en ligne, entretiens et signature de contrats
             </p>
           </div>
@@ -93,15 +91,15 @@ export default function AdmissionsV2() {
             <button
               onClick={handleSyncAirtable}
               disabled={syncLoading}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+              className="btn-secondary flex items-center gap-2 disabled:opacity-50"
             >
-              <RefreshCw className={`w-4 h-4 ${syncLoading ? 'animate-spin' : ''}`} />
+              {syncLoading ? <LoadingSpinner size="sm" /> : <RefreshCw className="w-4 h-4" />}
               Sync Airtable
             </button>
             <button
               onClick={handleSyncFillout}
               disabled={syncLoading}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+              className="btn-secondary flex items-center gap-2 disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               Import Fillout
@@ -111,60 +109,60 @@ export default function AdmissionsV2() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-5 gap-4">
-          <div className="bg-blue-50 rounded-xl p-4">
+          <div className="bg-primary-500/10 rounded-2xl p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-blue-600 font-medium">Total</p>
-                <p className="text-2xl font-bold text-blue-900">{stats.total}</p>
+                <p className="text-sm text-primary-600 font-medium">Total</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
               </div>
-              <Users className="w-8 h-8 text-blue-600" />
+              <Users className="w-8 h-8 text-primary-600" />
             </div>
           </div>
 
-          <div className="bg-green-50 rounded-xl p-4">
+          <div className="bg-emerald-500/10 rounded-2xl p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-green-600 font-medium">Acceptés</p>
-                <p className="text-2xl font-bold text-green-900">{stats.byStatus.accepted}</p>
+                <p className="text-sm text-emerald-600 font-medium">Acceptes</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.byStatus.accepted}</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-green-600" />
+              <CheckCircle className="w-8 h-8 text-emerald-600" />
             </div>
           </div>
 
-          <div className="bg-purple-50 rounded-xl p-4">
+          <div className="bg-violet-500/10 rounded-2xl p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-purple-600 font-medium">Tests en cours</p>
-                <p className="text-2xl font-bold text-purple-900">{stats.byStatus.test_scheduled}</p>
+                <p className="text-sm text-violet-600 font-medium">Tests en cours</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.byStatus.test_scheduled}</p>
               </div>
-              <Code className="w-8 h-8 text-purple-600" />
+              <Code className="w-8 h-8 text-violet-600" />
             </div>
           </div>
 
-          <div className="bg-orange-50 rounded-xl p-4">
+          <div className="bg-amber-500/10 rounded-2xl p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-orange-600 font-medium">Entretiens</p>
-                <p className="text-2xl font-bold text-orange-900">{stats.upcomingInterviews}</p>
+                <p className="text-sm text-amber-600 font-medium">Entretiens</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.upcomingInterviews}</p>
               </div>
-              <Calendar className="w-8 h-8 text-orange-600" />
+              <Calendar className="w-8 h-8 text-amber-600" />
             </div>
           </div>
 
-          <div className="bg-indigo-50 rounded-xl p-4">
+          <div className="bg-primary-500/10 rounded-2xl p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-indigo-600 font-medium">Contrats en attente</p>
-                <p className="text-2xl font-bold text-indigo-900">{stats.pendingContracts}</p>
+                <p className="text-sm text-primary-600 font-medium">Contrats en attente</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.pendingContracts}</p>
               </div>
-              <FileCheck className="w-8 h-8 text-indigo-600" />
+              <FileCheck className="w-8 h-8 text-primary-600" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="bg-white border-b border-gray-200 px-6">
+      <div className="bg-white px-6">
         <div className="flex items-center gap-1">
           {TABS.map(tab => {
             const Icon = tab.icon;
@@ -174,8 +172,8 @@ export default function AdmissionsV2() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-indigo-600 text-indigo-600'
-                    : 'border-transparent text-gray-600 hover:text-gray-900'
+                    ? 'border-primary-500 text-primary-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-900'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -227,8 +225,8 @@ function PipelineView({ candidates }) {
   return (
     <div>
       <h2 className="text-lg font-bold text-gray-900 mb-4">Pipeline de candidatures</h2>
-      <p className="text-gray-600">Vue Kanban avec statuts Lead → Test → Entretien → Contrat → Accepté</p>
-      <div className="mt-4 bg-white rounded-xl p-8 text-center text-gray-500">
+      <p className="text-gray-500">Vue Kanban avec statuts Lead - Test - Entretien - Contrat - Accepte</p>
+      <div className="mt-4 bg-gray-50 rounded-2xl p-8 text-center text-gray-500">
         <p>Utilisez l'ancien module Admissions pour la vue Kanban</p>
         <p className="text-sm mt-2">{candidates.length} candidats au total</p>
       </div>
@@ -249,13 +247,13 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
         const quizId = prompt('ID du quiz Moodle:');
         if (courseId && quizId) {
           await onSendMoodleTest(selectedCandidate, courseId, quizId);
-          console.log('Test Moodle envoyé !');
+          console.log('Test Moodle envoye !');
         }
       } else if (platform === 'coderbyte') {
         const assessmentId = prompt('ID de l\'assessment Coderbyte:');
         if (assessmentId) {
           await onSendCoderbyte(selectedCandidate, assessmentId);
-          console.log('Challenge Coderbyte envoyé !');
+          console.log('Challenge Coderbyte envoye !');
         }
       }
     } catch (error) {
@@ -265,15 +263,15 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
 
   return (
     <div>
-      <div className="bg-white rounded-xl p-6 mb-6">
+      <div className="bg-gray-50 rounded-2xl p-6 mb-6">
         <h2 className="text-lg font-bold text-gray-900 mb-4">Envoyer un test en ligne</h2>
         <div className="grid grid-cols-3 gap-4">
           <select
             value={selectedCandidate}
             onChange={(e) => setSelectedCandidate(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="input"
           >
-            <option value="">Sélectionner un candidat</option>
+            <option value="">Selectionner un candidat</option>
             {candidates.map(c => (
               <option key={c.id} value={c.id}>
                 {c.firstName} {c.lastName}
@@ -284,7 +282,7 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
           <select
             value={platform}
             onChange={(e) => setPlatform(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="input"
           >
             <option value="moodle">Moodle</option>
             <option value="coderbyte">Coderbyte</option>
@@ -293,7 +291,7 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
           <button
             onClick={handleSendTest}
             disabled={!selectedCandidate}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+            className="btn-primary flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             Envoyer le test
@@ -301,22 +299,22 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
         </div>
       </div>
 
-      <div className="bg-white rounded-xl overflow-hidden">
+      <div className="bg-gray-50 rounded-2xl overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-gray-100">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Candidat</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Plateforme</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Statut</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Score</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Candidat</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Plateforme</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Statut</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Score</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody className="divide-y divide-gray-100">
             {tests.map(test => {
               const candidate = candidates.find(c => c.id === test.candidateId);
               return (
-                <tr key={test.id} className="hover:bg-gray-50">
+                <tr key={test.id} className="hover:bg-gray-100/50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="font-medium text-gray-900">
                       {candidate?.firstName} {candidate?.lastName}
@@ -324,15 +322,15 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
                     <div className="text-sm text-gray-500">{candidate?.email}</div>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-semibold">
+                    <span className="px-3 py-1 bg-violet-500/10 text-violet-600 rounded-xl text-xs font-semibold">
                       {test.platform}
                     </span>
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                      test.status === 'completed' ? 'bg-green-100 text-green-700' :
-                      test.status === 'in_progress' ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-gray-100 text-gray-700'
+                    <span className={`px-3 py-1 rounded-xl text-xs font-semibold ${
+                      test.status === 'completed' ? 'bg-emerald-500/10 text-emerald-600' :
+                      test.status === 'in_progress' ? 'bg-amber-500/10 text-amber-600' :
+                      'bg-gray-500/10 text-gray-600'
                     }`}>
                       {test.status}
                     </span>
@@ -347,9 +345,9 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
                   <td className="px-6 py-4">
                     <button
                       onClick={() => onSyncResults(test.id)}
-                      className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                      className="text-primary-600 hover:text-primary-700 text-sm font-medium transition-colors"
                     >
-                      Sync résultat
+                      Sync resultat
                     </button>
                   </td>
                 </tr>
@@ -361,7 +359,7 @@ function TestsView({ tests, candidates, onSendMoodleTest, onSendCoderbyte, onSyn
         {tests.length === 0 && (
           <div className="p-12 text-center text-gray-500">
             <Code className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-            <p>Aucun test envoyé</p>
+            <p>Aucun test envoye</p>
           </div>
         )}
       </div>
@@ -373,10 +371,10 @@ function InterviewsView({ interviews, candidates, onSchedule }) {
   return (
     <div>
       <h2 className="text-lg font-bold text-gray-900 mb-4">Entretiens physiques</h2>
-      <div className="bg-white rounded-xl p-8 text-center text-gray-500">
+      <div className="bg-gray-50 rounded-2xl p-8 text-center text-gray-500">
         <Calendar className="w-12 h-12 mx-auto mb-3 text-gray-400" />
         <p>Planification et suivi des entretiens</p>
-        <p className="text-sm mt-2">{interviews.length} entretiens planifiés</p>
+        <p className="text-sm mt-2">{interviews.length} entretiens planifies</p>
       </div>
     </div>
   );
@@ -397,7 +395,7 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
 
     try {
       await onSendContract(selectedCandidate, selectedTemplate);
-      console.log('Contrat envoyé via DocuSeal !');
+      console.log('Contrat envoye via DocuSeal !');
       setSelectedCandidate('');
     } catch (error) {
       console.log(`Erreur: ${error.message}`);
@@ -406,15 +404,15 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
 
   return (
     <div>
-      <div className="bg-white rounded-xl p-6 mb-6">
+      <div className="bg-gray-50 rounded-2xl p-6 mb-6">
         <h2 className="text-lg font-bold text-gray-900 mb-4">Envoyer un contrat (DocuSeal)</h2>
         <div className="grid grid-cols-3 gap-4">
           <select
             value={selectedCandidate}
             onChange={(e) => setSelectedCandidate(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="input"
           >
-            <option value="">Sélectionner un candidat</option>
+            <option value="">Selectionner un candidat</option>
             {candidates.filter(c => c.status === 'interview_completed').map(c => (
               <option key={c.id} value={c.id}>
                 {c.firstName} {c.lastName}
@@ -425,9 +423,9 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
           <select
             value={selectedTemplate}
             onChange={(e) => setSelectedTemplate(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="input"
           >
-            <option value="">Sélectionner un template</option>
+            <option value="">Selectionner un template</option>
             {templates.map(t => (
               <option key={t.id} value={t.id}>{t.name}</option>
             ))}
@@ -436,7 +434,7 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
           <button
             onClick={handleSendContract}
             disabled={!selectedCandidate || !selectedTemplate}
-            className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+            className="btn-primary flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <FileSignature className="w-4 h-4" />
             Envoyer pour signature
@@ -445,31 +443,31 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
 
         <button
           onClick={onLoadTemplates}
-          className="mt-4 text-sm text-indigo-600 hover:text-indigo-800"
+          className="mt-4 text-sm text-primary-600 hover:text-primary-700 transition-colors"
         >
           <RefreshCw className="w-3 h-3 inline mr-1" />
           Recharger les templates
         </button>
       </div>
 
-      <div className="bg-white rounded-xl overflow-hidden">
+      <div className="bg-gray-50 rounded-2xl overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-gray-100">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Candidat</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Template</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Statut</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Envoyé le</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Candidat</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Template</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Statut</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Envoye le</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody className="divide-y divide-gray-100">
             {contracts.map(contract => {
               const candidate = candidates.find(c => c.id === contract.candidateId);
               const template = templates.find(t => t.id === contract.templateId);
 
               return (
-                <tr key={contract.id} className="hover:bg-gray-50">
+                <tr key={contract.id} className="hover:bg-gray-100/50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="font-medium text-gray-900">
                       {candidate?.firstName} {candidate?.lastName}
@@ -478,21 +476,21 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-900">{template?.name || 'N/A'}</td>
                   <td className="px-6 py-4">
-                    <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                      contract.status === 'signed' || contract.status === 'completed' ? 'bg-green-100 text-green-700' :
-                      contract.status === 'viewed' ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-gray-100 text-gray-700'
+                    <span className={`px-3 py-1 rounded-xl text-xs font-semibold ${
+                      contract.status === 'signed' || contract.status === 'completed' ? 'bg-emerald-500/10 text-emerald-600' :
+                      contract.status === 'viewed' ? 'bg-amber-500/10 text-amber-600' :
+                      'bg-gray-500/10 text-gray-600'
                     }`}>
                       {contract.status}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-600">
+                  <td className="px-6 py-4 text-sm text-gray-500">
                     {new Date(contract.sentAt).toLocaleDateString('fr-FR')}
                   </td>
                   <td className="px-6 py-4">
                     <button
                       onClick={() => onSyncStatus(contract.id)}
-                      className="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
+                      className="text-primary-600 hover:text-primary-700 text-sm font-medium transition-colors"
                     >
                       Sync statut
                     </button>
@@ -506,7 +504,7 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
         {contracts.length === 0 && (
           <div className="p-12 text-center text-gray-500">
             <FileSignature className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-            <p>Aucun contrat envoyé</p>
+            <p>Aucun contrat envoye</p>
           </div>
         )}
       </div>
@@ -517,92 +515,92 @@ function ContractsView({ contracts, candidates, templates, onSendContract, onSyn
 function IntegrationsView() {
   return (
     <div className="max-w-4xl mx-auto">
-      <h2 className="text-lg font-bold text-gray-900 mb-6">Configuration des intégrations</h2>
+      <h2 className="text-lg font-bold text-gray-900 mb-6">Configuration des integrations</h2>
 
       <div className="space-y-6">
         {/* Airtable */}
-        <div className="bg-white rounded-xl p-6 border border-gray-200">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
-              <FileText className="w-6 h-6 text-orange-600" />
+            <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center">
+              <FileText className="w-6 h-6 text-amber-600" />
             </div>
             <div>
               <h3 className="font-bold text-gray-900">Airtable</h3>
-              <p className="text-sm text-gray-600">Synchronisation des données de candidatures</p>
+              <p className="text-sm text-gray-500">Synchronisation des donnees de candidatures</p>
             </div>
           </div>
           <div className="space-y-3">
-            <input type="text" placeholder="Base ID" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
-            <input type="text" placeholder="API Key" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+            <input type="text" placeholder="Base ID" className="input w-full" />
+            <input type="text" placeholder="API Key" className="input w-full" />
           </div>
         </div>
 
         {/* Fillout */}
-        <div className="bg-white rounded-xl p-6 border border-gray-200">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-              <FileCheck className="w-6 h-6 text-blue-600" />
+            <div className="w-12 h-12 bg-primary-500/10 rounded-xl flex items-center justify-center">
+              <FileCheck className="w-6 h-6 text-primary-600" />
             </div>
             <div>
               <h3 className="font-bold text-gray-900">Fillout</h3>
-              <p className="text-sm text-gray-600">Formulaires de candidature</p>
+              <p className="text-sm text-gray-500">Formulaires de candidature</p>
             </div>
           </div>
-          <input type="text" placeholder="API Key" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+          <input type="text" placeholder="API Key" className="input w-full" />
         </div>
 
         {/* Moodle */}
-        <div className="bg-white rounded-xl p-6 border border-gray-200">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-              <GraduationCap className="w-6 h-6 text-green-600" />
+            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+              <GraduationCap className="w-6 h-6 text-emerald-600" />
             </div>
             <div>
               <h3 className="font-bold text-gray-900">Moodle</h3>
-              <p className="text-sm text-gray-600">Tests pédagogiques en ligne</p>
+              <p className="text-sm text-gray-500">Tests pedagogiques en ligne</p>
             </div>
           </div>
           <div className="space-y-3">
-            <input type="text" placeholder="URL Moodle (ex: https://moodle.epitech.ci)" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
-            <input type="text" placeholder="Web Service Token" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+            <input type="text" placeholder="URL Moodle (ex: https://moodle.epitech.ci)" className="input w-full" />
+            <input type="text" placeholder="Web Service Token" className="input w-full" />
           </div>
         </div>
 
         {/* Coderbyte */}
-        <div className="bg-white rounded-xl p-6 border border-gray-200">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-              <Code className="w-6 h-6 text-purple-600" />
+            <div className="w-12 h-12 bg-violet-500/10 rounded-xl flex items-center justify-center">
+              <Code className="w-6 h-6 text-violet-600" />
             </div>
             <div>
               <h3 className="font-bold text-gray-900">Coderbyte</h3>
-              <p className="text-sm text-gray-600">Tests de programmation</p>
+              <p className="text-sm text-gray-500">Tests de programmation</p>
             </div>
           </div>
           <div className="space-y-3">
-            <input type="text" placeholder="API Key" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
-            <input type="text" placeholder="Organization ID" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+            <input type="text" placeholder="API Key" className="input w-full" />
+            <input type="text" placeholder="Organization ID" className="input w-full" />
           </div>
         </div>
 
         {/* DocuSeal */}
-        <div className="bg-white rounded-xl p-6 border border-gray-200">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
-              <FileSignature className="w-6 h-6 text-indigo-600" />
+            <div className="w-12 h-12 bg-primary-500/10 rounded-xl flex items-center justify-center">
+              <FileSignature className="w-6 h-6 text-primary-600" />
             </div>
             <div>
               <h3 className="font-bold text-gray-900">DocuSeal (Self-hosted)</h3>
-              <p className="text-sm text-gray-600">Signature électronique de contrats</p>
+              <p className="text-sm text-gray-500">Signature electronique de contrats</p>
             </div>
           </div>
           <div className="space-y-3">
-            <input type="text" placeholder="URL DocuSeal (ex: https://docuseal.epitech.ci)" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
-            <input type="text" placeholder="API Key" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
+            <input type="text" placeholder="URL DocuSeal (ex: https://docuseal.epitech.ci)" className="input w-full" />
+            <input type="text" placeholder="API Key" className="input w-full" />
           </div>
         </div>
 
-        <button className="w-full py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 font-semibold">
+        <button className="btn-primary w-full py-3 font-semibold">
           Enregistrer la configuration
         </button>
       </div>

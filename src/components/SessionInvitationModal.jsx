@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X, Send, Mail, User } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { getApiUrl } from '../config/api.js';
+import { Modal, Alert, Button, FormField, Select, Input, LoadingSpinner } from './ui';
 
 export default function SessionInvitationModal({ candidates, onClose, onSuccess }) {
   const { token } = useAuthStore();
@@ -45,10 +46,8 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
       if (response.ok) {
         const data = await response.json();
         if (data.success) {
-          // Filtrer les templates de type email
           const emailTemplates = data.templates.filter(t => t.type === 'email');
           setEmailTemplates(emailTemplates);
-          // Sélectionner le template par défaut pour invitation entretien
           const defaultTemplate = emailTemplates.find(t =>
             t.name.toLowerCase().includes('interview') ||
             t.name.toLowerCase().includes('entretien')
@@ -82,7 +81,7 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
     e.preventDefault();
 
     if (!selectedSessionId) {
-      alert('Veuillez sélectionner une session');
+      alert('Veuillez selectionner une session');
       return;
     }
 
@@ -111,11 +110,11 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
       const data = await response.json();
 
       if (data.success) {
-        console.log(`✅ ${data.results.success.length} candidat(s) invité(s) avec succès !`);
+        console.log(`${data.results.success.length} candidat(s) invite(s) avec succes !`);
         onSuccess && onSuccess();
         onClose();
       } else {
-        console.error(`❌ Erreur: ${data.error}`);
+        console.error(`Erreur: ${data.error}`);
       }
     } catch (error) {
       console.error('Error inviting candidates:', error);
@@ -125,90 +124,96 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
     }
   };
 
+  const subtitle = candidates.length === 1
+    ? `${candidates[0].firstName} ${candidates[0].lastName}`
+    : `${candidates.length} candidats selectionnes`;
+
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl w-full max-w-lg">
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-gray-900">Inviter à réserver un créneau</h3>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
-              <X size={18} />
-            </button>
-          </div>
-          <p className="text-sm text-gray-500 mt-1">
-            {candidates.length === 1
-              ? `${candidates[0].firstName} ${candidates[0].lastName}`
-              : `${candidates.length} candidats sélectionnés`
-            }
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Session d'entretien
-            </label>
-            {loading ? (
-              <div className="text-center py-4 text-gray-500">Chargement des sessions...</div>
-            ) : sessions.length === 0 ? (
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                <p className="text-sm text-amber-800">
-                  Aucune session disponible. Créez d'abord des créneaux d'entretien depuis le module "Créneaux d'entretien".
-                </p>
-              </div>
-            ) : (
-              <select
-                required
-                value={selectedSessionId}
-                onChange={(e) => setSelectedSessionId(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                <option value="">Sélectionner une session</option>
-                {sessions.map(session => (
-                  <option key={session._id} value={session._id}>
-                    {session.title} ({session.totalSlotsCreated} créneaux créés)
-                  </option>
-                ))}
-              </select>
-            )}
-            <p className="text-xs text-gray-500 mt-2">
-              Les candidats recevront un email les invitant à choisir un créneau disponible
-            </p>
-          </div>
-
-          {/* Template email selection */}
-          {emailTemplates.length > 0 && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Template d'email
-              </label>
-              <select
-                required
-                value={selectedEmailTemplate}
-                onChange={(e) => setSelectedEmailTemplate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                <option value="">Sélectionner un template</option>
-                {emailTemplates.map(template => (
-                  <option key={template._id} value={template._id}>
-                    {template.name}
-                  </option>
-                ))}
-              </select>
+    <Modal
+      isOpen={true}
+      onClose={onClose}
+      title="Inviter a reserver un creneau"
+      subtitle={subtitle}
+      size="md"
+      footer={
+        <>
+          <Button
+            variant="secondary"
+            onClick={onClose}
+            disabled={submitting}
+          >
+            Annuler
+          </Button>
+          <Button
+            variant="primary"
+            icon={Send}
+            onClick={handleSubmit}
+            loading={submitting}
+            disabled={loading || sessions.length === 0}
+          >
+            Envoyer l'invitation
+          </Button>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <FormField label="Session d'entretien" required>
+          {loading ? (
+            <div className="flex items-center justify-center py-6">
+              <LoadingSpinner size="sm" />
+              <span className="ml-3 text-sm text-gray-500">Chargement des sessions...</span>
             </div>
+          ) : sessions.length === 0 ? (
+            <Alert variant="warning">
+              Aucune session disponible. Creez d'abord des creneaux d'entretien depuis le module "Creneaux d'entretien".
+            </Alert>
+          ) : (
+            <Select
+              required
+              value={selectedSessionId}
+              onChange={(e) => setSelectedSessionId(e.target.value)}
+            >
+              <option value="">Selectionner une session</option>
+              {sessions.map(session => (
+                <option key={session._id} value={session._id}>
+                  {session.title} ({session.totalSlotsCreated} creneaux crees)
+                </option>
+              ))}
+            </Select>
           )}
+          <p className="text-xs text-gray-500 mt-2">
+            Les candidats recevront un email les invitant a choisir un creneau disponible
+          </p>
+        </FormField>
 
-          {/* Sender email and domain selection */}
-          {selectedEmailTemplate && resendDomains.length > 0 && (
+        {emailTemplates.length > 0 && (
+          <FormField label="Template d'email" required>
+            <Select
+              required
+              value={selectedEmailTemplate}
+              onChange={(e) => setSelectedEmailTemplate(e.target.value)}
+            >
+              <option value="">Selectionner un template</option>
+              {emailTemplates.map(template => (
+                <option key={template._id} value={template._id}>
+                  {template.name}
+                </option>
+              ))}
+            </Select>
+          </FormField>
+        )}
+
+        {selectedEmailTemplate && resendDomains.length > 0 && (
+          <div className="bg-gray-50 rounded-2xl p-6">
+            <h4 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+              <Mail size={16} strokeWidth={1.75} className="text-gray-500" />
+              Options d'envoi
+            </h4>
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Email d'envoi
-                </label>
-                <select
+              <FormField label="Email d'envoi">
+                <Select
                   value={selectedFromEmail}
                   onChange={(e) => setSelectedFromEmail(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                 >
                   {resendDomains.map(domain => (
                     <optgroup key={domain.name} label={domain.name}>
@@ -217,42 +222,24 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
                       <option value={`contact@${domain.name}`}>contact@{domain.name}</option>
                     </optgroup>
                   ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Nom de l'expéditeur
-                </label>
-                <input
-                  type="text"
-                  value={fromName}
-                  onChange={(e) => setFromName(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                  placeholder="Epitech Africa"
-                />
-              </div>
+                </Select>
+              </FormField>
+              <FormField label="Nom de l'expediteur">
+                <div className="relative">
+                  <User size={16} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Input
+                    type="text"
+                    value={fromName}
+                    onChange={(e) => setFromName(e.target.value)}
+                    placeholder="Epitech Africa"
+                    className="pl-10"
+                  />
+                </div>
+              </FormField>
             </div>
-          )}
-
-          <div className="flex gap-3 pt-4">
-            <button
-              type="submit"
-              disabled={loading || sessions.length === 0 || submitting}
-              className="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors font-medium disabled:bg-gray-300 disabled:cursor-not-allowed"
-            >
-              {submitting ? 'Envoi en cours...' : 'Envoyer l\'invitation'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
-            >
-              Annuler
-            </button>
           </div>
-        </form>
-      </div>
-    </div>
+        )}
+      </form>
+    </Modal>
   );
 }

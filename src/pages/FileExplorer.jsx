@@ -5,29 +5,30 @@ import {
   FolderOpen, Clock, HardDrive, AlertCircle, X, CheckCircle,
   FileSignature, GraduationCap, CreditCard, ClipboardList
 } from 'lucide-react';
+import { LoadingSpinner } from '../components/ui';
 import apiService from '../services/apiService';
 
 // Document type icons and colors
 const documentTypeConfig = {
-  contract: { icon: FileSignature, color: 'text-purple-600', bg: 'bg-purple-100', label: 'Contrat' },
-  template: { icon: FileText, color: 'text-blue-600', bg: 'bg-blue-100', label: 'Template' },
-  identity: { icon: User, color: 'text-green-600', bg: 'bg-green-100', label: 'Identité' },
-  diploma: { icon: GraduationCap, color: 'text-yellow-600', bg: 'bg-yellow-100', label: 'Diplôme' },
-  transcript: { icon: ClipboardList, color: 'text-indigo-600', bg: 'bg-indigo-100', label: 'Relevé' },
-  invoice: { icon: CreditCard, color: 'text-red-600', bg: 'bg-red-100', label: 'Facture' },
-  receipt: { icon: CreditCard, color: 'text-emerald-600', bg: 'bg-emerald-100', label: 'Reçu' },
-  attendance: { icon: Calendar, color: 'text-cyan-600', bg: 'bg-cyan-100', label: 'Présence' },
-  report: { icon: FileText, color: 'text-orange-600', bg: 'bg-orange-100', label: 'Rapport' },
-  other: { icon: File, color: 'text-gray-600', bg: 'bg-gray-100', label: 'Autre' },
+  contract: { icon: FileSignature, color: 'text-purple-600', bg: 'bg-purple-500/10', label: 'Contrat' },
+  template: { icon: FileText, color: 'text-primary-600', bg: 'bg-primary-500/10', label: 'Template' },
+  identity: { icon: User, color: 'text-green-600', bg: 'bg-green-500/10', label: 'Identité' },
+  diploma: { icon: GraduationCap, color: 'text-yellow-600', bg: 'bg-yellow-500/10', label: 'Diplôme' },
+  transcript: { icon: ClipboardList, color: 'text-indigo-600', bg: 'bg-indigo-500/10', label: 'Relevé' },
+  invoice: { icon: CreditCard, color: 'text-red-600', bg: 'bg-red-500/10', label: 'Facture' },
+  receipt: { icon: CreditCard, color: 'text-emerald-600', bg: 'bg-emerald-500/10', label: 'Reçu' },
+  attendance: { icon: Calendar, color: 'text-cyan-600', bg: 'bg-cyan-500/10', label: 'Présence' },
+  report: { icon: FileText, color: 'text-orange-600', bg: 'bg-orange-500/10', label: 'Rapport' },
+  other: { icon: File, color: 'text-gray-600', bg: 'bg-gray-500/10', label: 'Autre' },
 };
 
 // Status configuration
 const statusConfig = {
-  pending: { color: 'text-yellow-600', bg: 'bg-yellow-100', label: 'En attente' },
-  signed: { color: 'text-purple-600', bg: 'bg-purple-100', label: 'Signé' },
-  completed: { color: 'text-green-600', bg: 'bg-green-100', label: 'Complété' },
-  archived: { color: 'text-gray-600', bg: 'bg-gray-100', label: 'Archivé' },
-  deleted: { color: 'text-red-600', bg: 'bg-red-100', label: 'Supprimé' },
+  pending: { color: 'text-yellow-600', bg: 'bg-yellow-500/10', label: 'En attente' },
+  signed: { color: 'text-purple-600', bg: 'bg-purple-500/10', label: 'Signé' },
+  completed: { color: 'text-green-600', bg: 'bg-green-500/10', label: 'Complété' },
+  archived: { color: 'text-gray-600', bg: 'bg-gray-500/10', label: 'Archivé' },
+  deleted: { color: 'text-red-600', bg: 'bg-red-500/10', label: 'Supprimé' },
 };
 
 export default function FileExplorer() {
@@ -248,7 +249,7 @@ export default function FileExplorer() {
         <button
           onClick={() => setShowSyncConfirm(true)}
           disabled={syncing}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+          className="btn-primary flex items-center gap-2"
         >
           <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
           {syncing ? 'Synchronisation...' : 'Synchroniser'}
@@ -258,10 +259,10 @@ export default function FileExplorer() {
       {/* Stats Cards */}
       {stats && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="bg-white rounded-xl p-4 border border-gray-200">
+          <div className="bg-gray-50 rounded-2xl p-5">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-indigo-100 rounded-lg">
-                <FolderOpen className="h-5 w-5 text-indigo-600" />
+              <div className="p-2.5 bg-primary-500/10 rounded-xl">
+                <FolderOpen className="h-5 w-5 text-primary-600" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-900">{stats.totalDocuments}</p>
@@ -269,36 +270,36 @@ export default function FileExplorer() {
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-xl p-4 border border-gray-200">
+          <div className="bg-gray-50 rounded-2xl p-5">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-purple-100 rounded-lg">
+              <div className="p-2.5 bg-purple-500/10 rounded-xl">
                 <FileSignature className="h-5 w-5 text-purple-600" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-900">{stats.typeBreakdown?.contract || 0}</p>
-                <p className="text-sm text-gray-500">Contrats signés</p>
+                <p className="text-sm text-gray-500">Contrats signes</p>
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-xl p-4 border border-gray-200">
+          <div className="bg-gray-50 rounded-2xl p-5">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-green-100 rounded-lg">
+              <div className="p-2.5 bg-green-500/10 rounded-xl">
                 <CheckCircle className="h-5 w-5 text-green-600" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-900">{stats.statusBreakdown?.completed || 0}</p>
-                <p className="text-sm text-gray-500">Complétés</p>
+                <p className="text-sm text-gray-500">Completes</p>
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-xl p-4 border border-gray-200">
+          <div className="bg-gray-50 rounded-2xl p-5">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-100 rounded-lg">
+              <div className="p-2.5 bg-blue-500/10 rounded-xl">
                 <HardDrive className="h-5 w-5 text-blue-600" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-900">{formatFileSize(stats.totalSize)}</p>
-                <p className="text-sm text-gray-500">Stockage utilisé</p>
+                <p className="text-sm text-gray-500">Stockage utilise</p>
               </div>
             </div>
           </div>
@@ -306,35 +307,35 @@ export default function FileExplorer() {
       )}
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="bg-gray-50 rounded-2xl p-5">
         {/* Search Bar */}
         <div className="flex gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Rechercher par nom, étudiant, promotion..."
+              placeholder="Rechercher par nom, etudiant, promotion..."
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="input w-full pl-10 pr-4"
             />
           </div>
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className={`flex items-center gap-2 px-4 py-2 border rounded-lg transition-colors ${
-              showFilters ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'border-gray-300 hover:bg-gray-50'
+            className={`btn-secondary flex items-center gap-2 ${
+              showFilters ? 'bg-primary-500/10 text-primary-600' : ''
             }`}
           >
             <Filter className="h-4 w-4" />
             Filtres
             {hasActiveFilters && (
-              <span className="bg-indigo-600 text-white text-xs px-1.5 py-0.5 rounded-full">!</span>
+              <span className="bg-primary-500 text-white text-xs px-1.5 py-0.5 rounded-full">!</span>
             )}
           </button>
           {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="flex items-center gap-2 px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg"
+              className="btn-secondary flex items-center gap-2 text-red-600 hover:bg-red-500/10"
             >
               <X className="h-4 w-4" />
               Effacer
@@ -344,14 +345,14 @@ export default function FileExplorer() {
 
         {/* Filter Panel */}
         {showFilters && (
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="mt-5 pt-5 border-t border-gray-200/50 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {/* Document Type */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Type de document</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Type de document</label>
               <select
                 value={selectedType}
                 onChange={(e) => { setSelectedType(e.target.value); setPage(1); }}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500"
+                className="input w-full"
               >
                 <option value="">Tous les types</option>
                 {Object.entries(documentTypeConfig).map(([key, config]) => (
@@ -362,11 +363,11 @@ export default function FileExplorer() {
 
             {/* Promotion */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Promotion</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Promotion</label>
               <select
                 value={selectedPromotion}
                 onChange={(e) => { setSelectedPromotion(e.target.value); setPage(1); }}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500"
+                className="input w-full"
               >
                 <option value="">Toutes les promotions</option>
                 {filters?.promotions?.map((promo) => (
@@ -379,11 +380,11 @@ export default function FileExplorer() {
 
             {/* Status */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Statut</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Statut</label>
               <select
                 value={selectedStatus}
                 onChange={(e) => { setSelectedStatus(e.target.value); setPage(1); }}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500"
+                className="input w-full"
               >
                 <option value="">Tous les statuts</option>
                 {Object.entries(statusConfig).map(([key, config]) => (
@@ -394,23 +395,23 @@ export default function FileExplorer() {
 
             {/* Date From */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Date début</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Date debut</label>
               <input
                 type="date"
                 value={dateFrom}
                 onChange={(e) => { setDateFrom(e.target.value); setPage(1); }}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500"
+                className="input w-full"
               />
             </div>
 
             {/* Date To */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Date fin</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Date fin</label>
               <input
                 type="date"
                 value={dateTo}
                 onChange={(e) => { setDateTo(e.target.value); setPage(1); }}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500"
+                className="input w-full"
               />
             </div>
           </div>
@@ -420,27 +421,27 @@ export default function FileExplorer() {
         {hasActiveFilters && (
           <div className="mt-4 flex flex-wrap gap-2">
             {searchQuery && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm">
+              <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium">
                 Recherche: "{searchQuery}"
-                <button onClick={() => setSearchQuery('')}><X className="h-3 w-3" /></button>
+                <button onClick={() => setSearchQuery('')} className="hover:text-primary-800"><X className="h-3 w-3" /></button>
               </span>
             )}
             {selectedType && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-sm">
+              <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-purple-500/10 text-purple-600 rounded-xl text-sm font-medium">
                 Type: {documentTypeConfig[selectedType]?.label}
-                <button onClick={() => setSelectedType('')}><X className="h-3 w-3" /></button>
+                <button onClick={() => setSelectedType('')} className="hover:text-purple-800"><X className="h-3 w-3" /></button>
               </span>
             )}
             {selectedPromotion && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-full text-sm">
+              <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-green-500/10 text-green-600 rounded-xl text-sm font-medium">
                 Promotion: {filters?.promotions?.find(p => p._id === selectedPromotion)?.name}
-                <button onClick={() => setSelectedPromotion('')}><X className="h-3 w-3" /></button>
+                <button onClick={() => setSelectedPromotion('')} className="hover:text-green-800"><X className="h-3 w-3" /></button>
               </span>
             )}
             {selectedStatus && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm">
+              <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-yellow-500/10 text-yellow-600 rounded-xl text-sm font-medium">
                 Statut: {statusConfig[selectedStatus]?.label}
-                <button onClick={() => setSelectedStatus('')}><X className="h-3 w-3" /></button>
+                <button onClick={() => setSelectedStatus('')} className="hover:text-yellow-800"><X className="h-3 w-3" /></button>
               </span>
             )}
           </div>
@@ -449,23 +450,23 @@ export default function FileExplorer() {
 
       {/* Error Message */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3">
+        <div className="bg-red-500/10 rounded-2xl p-4 flex items-center gap-3">
           <AlertCircle className="h-5 w-5 text-red-600" />
-          <p className="text-red-700">{error}</p>
+          <p className="text-red-600 font-medium">{error}</p>
         </div>
       )}
 
       {/* Documents List */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-gray-50 rounded-2xl overflow-hidden">
         {loading ? (
           <div className="p-8 text-center">
-            <RefreshCw className="h-8 w-8 text-gray-400 animate-spin mx-auto mb-2" />
+            <LoadingSpinner size="md" className="mx-auto mb-2" />
             <p className="text-gray-500">Chargement des documents...</p>
           </div>
         ) : documents.length === 0 ? (
           <div className="p-8 text-center">
             <FolderOpen className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500 font-medium">Aucun document trouvé</p>
+            <p className="text-gray-500 font-medium">Aucun document trouve</p>
             <p className="text-gray-400 text-sm mt-1">
               {hasActiveFilters ? 'Essayez de modifier vos filtres' : 'Utilisez le bouton "Synchroniser" pour importer les documents existants'}
             </p>
@@ -473,7 +474,7 @@ export default function FileExplorer() {
         ) : (
           <>
             {/* Table Header */}
-            <div className="grid grid-cols-12 gap-4 px-4 py-3 bg-gray-50 border-b border-gray-200 text-sm font-medium text-gray-600">
+            <div className="grid grid-cols-12 gap-4 px-5 py-4 text-sm font-medium text-gray-500">
               <div className="col-span-4">Document</div>
               <div className="col-span-2">Type</div>
               <div className="col-span-2">Association</div>
@@ -490,11 +491,11 @@ export default function FileExplorer() {
               return (
                 <div
                   key={doc._id}
-                  className="grid grid-cols-12 gap-4 px-4 py-3 border-b border-gray-100 hover:bg-gray-50 items-center"
+                  className="grid grid-cols-12 gap-4 px-5 py-4 bg-white rounded-xl mx-2 mb-2 hover:shadow-sm transition-shadow items-center"
                 >
                   {/* Document Name */}
                   <div className="col-span-4 flex items-center gap-3">
-                    <div className={`p-2 rounded-lg ${typeConfig.bg}`}>
+                    <div className={`p-2.5 rounded-xl ${typeConfig.bg}`}>
                       {getDocumentIcon(doc)}
                     </div>
                     <div className="min-w-0">
@@ -504,11 +505,11 @@ export default function FileExplorer() {
                   </div>
 
                   {/* Type */}
-                  <div className="col-span-2">
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${typeConfig.bg} ${typeConfig.color}`}>
+                  <div className="col-span-2 flex flex-wrap gap-1">
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium ${typeConfig.bg} ${typeConfig.color}`}>
                       {typeConfig.label}
                     </span>
-                    <span className={`ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${status.bg} ${status.color}`}>
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium ${status.bg} ${status.color}`}>
                       {status.label}
                     </span>
                   </div>
@@ -552,18 +553,18 @@ export default function FileExplorer() {
                   </div>
 
                   {/* Actions */}
-                  <div className="col-span-1 flex items-center justify-end gap-2">
+                  <div className="col-span-1 flex items-center justify-end gap-1">
                     <button
                       onClick={() => handleViewDocument(doc)}
-                      className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg"
+                      className="p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-500/10 rounded-xl transition-colors"
                       title="Voir"
                     >
                       <Eye className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => handleDownloadDocument(doc)}
-                      className="p-1.5 text-gray-500 hover:text-green-600 hover:bg-green-50 rounded-lg"
-                      title="Télécharger"
+                      className="p-2 text-gray-500 hover:text-green-600 hover:bg-green-500/10 rounded-xl transition-colors"
+                      title="Telecharger"
                     >
                       <Download className="h-4 w-4" />
                     </button>
@@ -579,23 +580,23 @@ export default function FileExplorer() {
       {pagination && pagination.totalPages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-600">
-            {pagination.total} document{pagination.total > 1 ? 's' : ''} trouvé{pagination.total > 1 ? 's' : ''}
+            {pagination.total} document{pagination.total > 1 ? 's' : ''} trouve{pagination.total > 1 ? 's' : ''}
           </p>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setPage(Math.max(1, page - 1))}
               disabled={page === 1}
-              className="px-3 py-1 border border-gray-300 rounded-lg disabled:opacity-50 hover:bg-gray-50"
+              className="btn-secondary"
             >
-              Précédent
+              Precedent
             </button>
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-gray-600 px-3">
               Page {page} sur {pagination.totalPages}
             </span>
             <button
               onClick={() => setPage(Math.min(pagination.totalPages, page + 1))}
               disabled={!pagination.hasMore}
-              className="px-3 py-1 border border-gray-300 rounded-lg disabled:opacity-50 hover:bg-gray-50"
+              className="btn-secondary"
             >
               Suivant
             </button>
@@ -606,13 +607,13 @@ export default function FileExplorer() {
       {/* Document Viewer Modal */}
       {selectedDocument && viewUrl && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl max-w-5xl w-full max-h-[90vh] flex flex-col">
+          <div className="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <div className="flex items-center justify-between p-5 bg-gray-50">
               <div className="flex items-center gap-3">
                 {getDocumentIcon(selectedDocument)}
                 <div>
-                  <h3 className="font-medium text-gray-900">{selectedDocument.originalFilename}</h3>
+                  <h3 className="font-semibold text-gray-900">{selectedDocument.originalFilename}</h3>
                   <p className="text-sm text-gray-500">
                     {selectedDocument.associations?.studentName || selectedDocument.associations?.candidateName || 'Document'}
                   </p>
@@ -621,14 +622,14 @@ export default function FileExplorer() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleDownloadDocument(selectedDocument)}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                  className="btn-primary flex items-center gap-2"
                 >
                   <Download className="h-4 w-4" />
-                  Télécharger
+                  Telecharger
                 </button>
                 <button
                   onClick={() => { setSelectedDocument(null); setViewUrl(null); }}
-                  className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg"
+                  className="p-2 text-gray-500 hover:bg-gray-200 rounded-xl transition-colors"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -654,35 +655,35 @@ export default function FileExplorer() {
               ) : (
                 <div className="flex flex-col items-center justify-center h-full p-8 text-center">
                   <File className="h-16 w-16 text-gray-300 mb-4" />
-                  <p className="text-gray-600">Prévisualisation non disponible pour ce type de fichier</p>
+                  <p className="text-gray-600">Previsualisation non disponible pour ce type de fichier</p>
                   <button
                     onClick={() => handleDownloadDocument(selectedDocument)}
-                    className="mt-4 flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                    className="btn-primary mt-4 flex items-center gap-2"
                   >
                     <Download className="h-4 w-4" />
-                    Télécharger le fichier
+                    Telecharger le fichier
                   </button>
                 </div>
               )}
             </div>
 
             {/* Document Details Footer */}
-            <div className="p-4 border-t border-gray-200 bg-gray-50 grid grid-cols-4 gap-4 text-sm">
+            <div className="p-5 bg-gray-50 grid grid-cols-4 gap-4 text-sm">
               <div>
-                <p className="text-gray-500">Type</p>
-                <p className="font-medium">{documentTypeConfig[selectedDocument.documentType]?.label || 'Autre'}</p>
+                <p className="text-gray-500 mb-1">Type</p>
+                <p className="font-medium text-gray-900">{documentTypeConfig[selectedDocument.documentType]?.label || 'Autre'}</p>
               </div>
               <div>
-                <p className="text-gray-500">Statut</p>
-                <p className="font-medium">{statusConfig[selectedDocument.status]?.label || 'Complété'}</p>
+                <p className="text-gray-500 mb-1">Statut</p>
+                <p className="font-medium text-gray-900">{statusConfig[selectedDocument.status]?.label || 'Complete'}</p>
               </div>
               <div>
-                <p className="text-gray-500">Taille</p>
-                <p className="font-medium">{formatFileSize(selectedDocument.fileSize)}</p>
+                <p className="text-gray-500 mb-1">Taille</p>
+                <p className="font-medium text-gray-900">{formatFileSize(selectedDocument.fileSize)}</p>
               </div>
               <div>
-                <p className="text-gray-500">Date</p>
-                <p className="font-medium">{formatDate(selectedDocument.signedAt || selectedDocument.uploadedAt)}</p>
+                <p className="text-gray-500 mb-1">Date</p>
+                <p className="font-medium text-gray-900">{formatDate(selectedDocument.signedAt || selectedDocument.uploadedAt)}</p>
               </div>
             </div>
           </div>
@@ -692,27 +693,27 @@ export default function FileExplorer() {
       {/* Sync Confirmation Modal */}
       {showSyncConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-indigo-100 rounded-lg">
-                <RefreshCw className="h-5 w-5 text-indigo-600" />
+              <div className="p-2.5 bg-primary-500/10 rounded-xl">
+                <RefreshCw className="h-5 w-5 text-primary-600" />
               </div>
               <h3 className="text-lg font-semibold text-gray-900">Synchroniser les documents</h3>
             </div>
             <p className="text-gray-600 mb-6">
-              Cette opération va importer les documents existants des étudiants et candidats vers le catalogue centralisé.
+              Cette operation va importer les documents existants des etudiants et candidats vers le catalogue centralise.
               Cela peut prendre quelques minutes selon le nombre de documents.
             </p>
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setShowSyncConfirm(false)}
-                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                className="btn-secondary"
               >
                 Annuler
               </button>
               <button
                 onClick={handleSync}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                className="btn-primary"
               >
                 Synchroniser
               </button>

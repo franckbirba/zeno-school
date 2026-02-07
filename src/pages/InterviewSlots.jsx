@@ -3,6 +3,7 @@ import { useAuthStore } from '../store/authStore';
 import { Calendar, Clock, User, MapPin, Plus, Trash2, Edit, CheckCircle, XCircle, AlertCircle, Video, Download } from 'lucide-react';
 import InterviewSlotModal from '../components/InterviewSlotModal';
 import { getApiUrl } from '../config/api.js';
+import { LoadingSpinner } from '../components/ui';
 
 const API_BASE = getApiUrl();
 
@@ -19,7 +20,7 @@ export default function InterviewSlots() {
 
   // Form state for bulk creation
   const [formData, setFormData] = useState({
-    sessionId: '', // ID de la session sélectionnée (vide = nouvelle session)
+    sessionId: '', // ID de la session selectionnee (vide = nouvelle session)
     title: '',
     dates: [],
     startTime: '09:00',
@@ -30,15 +31,15 @@ export default function InterviewSlots() {
     meetingLink: '',
   });
 
-  // Liste des salles disponibles (à terme, cela sera récupéré depuis le module Campus)
+  // Liste des salles disponibles (a terme, cela sera recupere depuis le module Campus)
   const AVAILABLE_ROOMS = [
     'Salle A',
     'Salle B',
     'Salle C',
-    'Salle Conférence',
-    'Salle Réunion 1',
-    'Salle Réunion 2',
-    'Amphithéâtre',
+    'Salle Conference',
+    'Salle Reunion 1',
+    'Salle Reunion 2',
+    'Amphitheatre',
     'Espace Coworking',
     'Bureau Direction',
   ];
@@ -72,7 +73,7 @@ export default function InterviewSlots() {
 
   const handleSessionSelect = (sessionId) => {
     if (!sessionId) {
-      // Réinitialiser le formulaire si aucune session sélectionnée
+      // Reinitialiser le formulaire si aucune session selectionnee
       setFormData({
         sessionId: '',
         title: '',
@@ -87,7 +88,7 @@ export default function InterviewSlots() {
       return;
     }
 
-    // Remplir le formulaire avec les données de la session
+    // Remplir le formulaire avec les donnees de la session
     const session = sessions.find(s => s._id === sessionId);
     if (session) {
       setFormData({
@@ -126,11 +127,11 @@ export default function InterviewSlots() {
     e.preventDefault();
 
     if (formData.dates.length === 0) {
-      alert('Veuillez sélectionner au moins une date');
+      alert('Veuillez selectionner au moins une date');
       return;
     }
 
-    // Générer les créneaux horaires entre startTime et endTime
+    // Generer les creneaux horaires entre startTime et endTime
     const startTimes = [];
     const [startHour, startMin] = formData.startTime.split(':').map(Number);
     const [endHour, endMin] = formData.endTime.split(':').map(Number);
@@ -148,17 +149,17 @@ export default function InterviewSlots() {
     }
 
     if (startTimes.length === 0) {
-      alert('Aucun créneau ne peut être généré avec ces paramètres. Vérifiez les heures et la durée.');
+      alert('Aucun creneau ne peut etre genere avec ces parametres. Verifiez les heures et la duree.');
       return;
     }
 
-    // Préparer le payload pour le backend
+    // Preparer le payload pour le backend
     const payload = {
       sessionId: formData.sessionId || undefined,
       title: formData.title,
       dates: formData.dates,
       startTimes: startTimes,
-      startTime: formData.startTime, // Pour mémoriser la plage horaire dans la session
+      startTime: formData.startTime, // Pour memoriser la plage horaire dans la session
       endTime: formData.endTime,
       duration: formData.duration,
       location: formData.location,
@@ -179,7 +180,7 @@ export default function InterviewSlots() {
       const data = await response.json();
 
       if (data.success) {
-        alert(`✅ ${data.count} créneaux créés avec succès!`);
+        alert(`${data.count} creneaux crees avec succes!`);
         setShowCreateModal(false);
         setFormData({
           sessionId: '',
@@ -193,23 +194,23 @@ export default function InterviewSlots() {
           meetingLink: '',
         });
         fetchSlots();
-        fetchSessions(); // Recharger les sessions au cas où une nouvelle a été créée
+        fetchSessions(); // Recharger les sessions au cas ou une nouvelle a ete creee
       } else {
         alert(`Erreur: ${data.error}`);
       }
     } catch (error) {
       console.error('Error creating slots:', error);
-      alert('Erreur lors de la création des créneaux');
+      alert('Erreur lors de la creation des creneaux');
     }
   };
 
   const handleDeleteSlot = async (slotId, slot) => {
     if (slot.status === 'booked') {
-      alert('Impossible de supprimer un créneau réservé. Annulez la réservation d\'abord.');
+      alert('Impossible de supprimer un creneau reserve. Annulez la reservation d\'abord.');
       return;
     }
 
-    if (!confirm('Voulez-vous vraiment supprimer ce créneau ?')) {
+    if (!confirm('Voulez-vous vraiment supprimer ce creneau ?')) {
       return;
     }
 
@@ -222,7 +223,7 @@ export default function InterviewSlots() {
       const data = await response.json();
 
       if (data.success) {
-        alert('Créneau supprimé');
+        alert('Creneau supprime');
         fetchSlots();
       } else {
         alert(`Erreur: ${data.error}`);
@@ -234,7 +235,7 @@ export default function InterviewSlots() {
   };
 
   const handleCancelBooking = async (slotId) => {
-    if (!confirm('Voulez-vous vraiment annuler cette réservation ?')) {
+    if (!confirm('Voulez-vous vraiment annuler cette reservation ?')) {
       return;
     }
 
@@ -251,7 +252,7 @@ export default function InterviewSlots() {
       const data = await response.json();
 
       if (data.success) {
-        alert('Réservation annulée');
+        alert('Reservation annulee');
         fetchSlots();
       } else {
         alert(`Erreur: ${data.error}`);
@@ -310,81 +311,81 @@ export default function InterviewSlots() {
   return (
     <div className="p-6">
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Gestion des créneaux d'entretien</h1>
-        <p className="text-gray-600">Créez et gérez les créneaux disponibles pour les entretiens de motivation</p>
+      <div className="mb-8">
+        <h1 className="text-2xl font-semibold text-gray-900 mb-1">Gestion des creneaux d'entretien</h1>
+        <p className="text-gray-500">Creez et gerez les creneaux disponibles pour les entretiens de motivation</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-              <Calendar className="w-5 h-5 text-blue-600" />
+        <div className="bg-gray-50 rounded-2xl p-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-primary-500/10 rounded-xl flex items-center justify-center">
+              <Calendar size={20} strokeWidth={1.75} className="text-primary-600" />
             </div>
             <div>
-              <p className="text-sm text-gray-600">Total créneaux</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+              <p className="text-sm text-gray-500">Total creneaux</p>
+              <p className="text-2xl font-semibold text-gray-900">{stats.total}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-5 h-5 text-emerald-600" />
+        <div className="bg-gray-50 rounded-2xl p-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+              <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-600" />
             </div>
             <div>
-              <p className="text-sm text-gray-600">Disponibles</p>
-              <p className="text-2xl font-bold text-emerald-600">{stats.available}</p>
+              <p className="text-sm text-gray-500">Disponibles</p>
+              <p className="text-2xl font-semibold text-emerald-600">{stats.available}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-violet-100 rounded-lg flex items-center justify-center">
-              <User className="w-5 h-5 text-violet-600" />
+        <div className="bg-gray-50 rounded-2xl p-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-violet-500/10 rounded-xl flex items-center justify-center">
+              <User size={20} strokeWidth={1.75} className="text-violet-600" />
             </div>
             <div>
-              <p className="text-sm text-gray-600">Réservés</p>
-              <p className="text-2xl font-bold text-violet-600">{stats.booked}</p>
+              <p className="text-sm text-gray-500">Reserves</p>
+              <p className="text-2xl font-semibold text-violet-600">{stats.booked}</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-              <CheckCircle className="w-5 h-5 text-gray-600" />
+        <div className="bg-gray-50 rounded-2xl p-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-gray-500/10 rounded-xl flex items-center justify-center">
+              <CheckCircle size={20} strokeWidth={1.75} className="text-gray-600" />
             </div>
             <div>
-              <p className="text-sm text-gray-600">Complétés</p>
-              <p className="text-2xl font-bold text-gray-600">{stats.completed}</p>
+              <p className="text-sm text-gray-500">Completes</p>
+              <p className="text-2xl font-semibold text-gray-600">{stats.completed}</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Actions */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4 mb-6">
+      <div className="bg-gray-50 rounded-2xl p-6 mb-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
+              className="input"
             >
               <option value="all">Tous les statuts</option>
               <option value="available">Disponibles</option>
-              <option value="booked">Réservés</option>
-              <option value="completed">Complétés</option>
+              <option value="booked">Reserves</option>
+              <option value="completed">Completes</option>
             </select>
 
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-4 py-2 border border-gray-300 rounded-lg"
+              className="input"
             >
               <option value="all">Tous les types</option>
               <option value="motivation">Motivation</option>
@@ -395,44 +396,44 @@ export default function InterviewSlots() {
 
           <button
             onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center gap-2"
+            className="btn-primary flex items-center gap-2"
           >
-            <Plus size={20} />
-            Créer des créneaux
+            <Plus size={18} strokeWidth={1.75} />
+            Creer des creneaux
           </button>
         </div>
       </div>
 
       {/* Slots List */}
-      <div className="bg-white rounded-xl border border-gray-200">
+      <div className="bg-gray-50 rounded-2xl overflow-hidden">
         {loading ? (
           <div className="p-12 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto"></div>
+            <LoadingSpinner size="md" className="mx-auto" />
           </div>
         ) : filteredSlots.length === 0 ? (
           <div className="p-12 text-center">
-            <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600">Aucun créneau trouvé</p>
+            <Calendar size={48} strokeWidth={1.75} className="text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-500">Aucun creneau trouve</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead className="bg-gray-100/50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Horaire</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Session</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lieu</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Candidat</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Horaire</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Session</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lieu</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Candidat</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                  <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-gray-100">
                 {filteredSlots.map((slot) => (
                   <tr
                     key={slot._id}
-                    className="hover:bg-gray-50 cursor-pointer"
+                    className="hover:bg-gray-100/50 cursor-pointer transition-colors"
                     onClick={() => {
                       setSelectedSlot(slot);
                       setShowSlotModal(true);
@@ -440,7 +441,7 @@ export default function InterviewSlots() {
                   >
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-gray-400" />
+                        <Calendar size={16} strokeWidth={1.75} className="text-gray-400" />
                         <span className="text-sm text-gray-900">
                           {new Date(slot.date).toLocaleDateString('fr-FR', {
                             weekday: 'short',
@@ -453,7 +454,7 @@ export default function InterviewSlots() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-gray-400" />
+                        <Clock size={16} strokeWidth={1.75} className="text-gray-400" />
                         <span className="text-sm text-gray-900">
                           {slot.startTime} - {slot.endTime}
                         </span>
@@ -471,12 +472,12 @@ export default function InterviewSlots() {
                       <div className="flex items-center gap-2">
                         {slot.meetingLink ? (
                           <>
-                            <Video className="w-4 h-4 text-blue-500" />
-                            <span className="text-sm text-blue-600">Visio</span>
+                            <Video size={16} strokeWidth={1.75} className="text-primary-500" />
+                            <span className="text-sm text-primary-600">Visio</span>
                           </>
                         ) : (
                           <>
-                            <MapPin className="w-4 h-4 text-gray-400" />
+                            <MapPin size={16} strokeWidth={1.75} className="text-gray-400" />
                             <span className="text-sm text-gray-900">{slot.location}</span>
                           </>
                         )}
@@ -494,18 +495,18 @@ export default function InterviewSlots() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       {slot.status === 'available' && (
-                        <span className="px-2 py-1 text-xs font-medium rounded-full bg-emerald-100 text-emerald-700">
+                        <span className="px-3 py-1 text-xs font-medium rounded-full bg-emerald-500/10 text-emerald-600">
                           Disponible
                         </span>
                       )}
                       {slot.status === 'booked' && (
-                        <span className="px-2 py-1 text-xs font-medium rounded-full bg-violet-100 text-violet-700">
-                          Réservé
+                        <span className="px-3 py-1 text-xs font-medium rounded-full bg-violet-500/10 text-violet-600">
+                          Reserve
                         </span>
                       )}
                       {slot.status === 'completed' && (
-                        <span className="px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700">
-                          Complété
+                        <span className="px-3 py-1 text-xs font-medium rounded-full bg-gray-500/10 text-gray-600">
+                          Complete
                         </span>
                       )}
                     </td>
@@ -517,10 +518,10 @@ export default function InterviewSlots() {
                               e.stopPropagation();
                               handleCancelBooking(slot._id);
                             }}
-                            className="text-orange-600 hover:text-orange-700"
-                            title="Annuler la réservation"
+                            className="p-2 rounded-lg hover:bg-orange-500/10 text-orange-600 transition-colors"
+                            title="Annuler la reservation"
                           >
-                            <XCircle size={18} />
+                            <XCircle size={18} strokeWidth={1.75} />
                           </button>
                         )}
                         {slot.status === 'available' && (
@@ -529,10 +530,10 @@ export default function InterviewSlots() {
                               e.stopPropagation();
                               handleDeleteSlot(slot._id, slot);
                             }}
-                            className="text-red-600 hover:text-red-700"
+                            className="p-2 rounded-lg hover:bg-red-500/10 text-red-600 transition-colors"
                             title="Supprimer"
                           >
-                            <Trash2 size={18} />
+                            <Trash2 size={18} strokeWidth={1.75} />
                           </button>
                         )}
                       </div>
@@ -549,14 +550,14 @@ export default function InterviewSlots() {
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900">Créer des créneaux d'entretien</h2>
-              <p className="text-sm text-gray-600 mt-1">
-                Définissez les dates et plages horaires, le système générera automatiquement les créneaux
+            <div className="p-6">
+              <h2 className="text-xl font-semibold text-gray-900">Creer des creneaux d'entretien</h2>
+              <p className="text-sm text-gray-500 mt-1">
+                Definissez les dates et plages horaires, le systeme generera automatiquement les creneaux
               </p>
             </div>
 
-            <form onSubmit={handleCreateSlots} className="p-6 space-y-6">
+            <form onSubmit={handleCreateSlots} className="px-6 pb-6 space-y-6">
               {/* Session Selection */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -565,19 +566,19 @@ export default function InterviewSlots() {
                 <select
                   value={formData.sessionId}
                   onChange={(e) => handleSessionSelect(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="input w-full"
                 >
-                  <option value="">➕ Créer une nouvelle session</option>
+                  <option value="">Creer une nouvelle session</option>
                   {sessions.map(session => (
                     <option key={session._id} value={session._id}>
-                      {session.title} ({session.totalSlotsCreated} créneaux créés)
+                      {session.title} ({session.totalSlotsCreated} creneaux crees)
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-2">
                   {formData.sessionId
-                    ? "Ajouter de nouveaux créneaux à cette session existante"
-                    : "Les paramètres seront sauvegardés dans une nouvelle session"}
+                    ? "Ajouter de nouveaux creneaux a cette session existante"
+                    : "Les parametres seront sauvegardes dans une nouvelle session"}
                 </p>
               </div>
 
@@ -586,17 +587,17 @@ export default function InterviewSlots() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Dates des entretiens
                 </label>
-                <div className="flex gap-2 mb-2">
+                <div className="flex gap-2 mb-3">
                   <input
                     type="date"
                     id="date-picker"
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg"
+                    className="input flex-1"
                     min={new Date().toISOString().split('T')[0]}
                   />
                   <button
                     type="button"
                     onClick={handleAddDate}
-                    className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
+                    className="btn-primary"
                   >
                     Ajouter
                   </button>
@@ -605,7 +606,7 @@ export default function InterviewSlots() {
                   {formData.dates.map(date => (
                     <span
                       key={date}
-                      className="px-3 py-1 bg-primary-100 text-primary-700 rounded-lg text-sm flex items-center gap-2"
+                      className="px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm flex items-center gap-2"
                     >
                       {new Date(date).toLocaleDateString('fr-FR', {
                         weekday: 'short',
@@ -617,7 +618,7 @@ export default function InterviewSlots() {
                         onClick={() => handleRemoveDate(date)}
                         className="text-primary-600 hover:text-primary-800"
                       >
-                        ×
+                        <XCircle size={14} strokeWidth={1.75} />
                       </button>
                     </span>
                   ))}
@@ -628,13 +629,13 @@ export default function InterviewSlots() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Heure de début
+                    Heure de debut
                   </label>
                   <input
                     type="time"
                     value={formData.startTime}
                     onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="input w-full"
                     required
                   />
                 </div>
@@ -647,7 +648,7 @@ export default function InterviewSlots() {
                     type="time"
                     value={formData.endTime}
                     onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                    className="input w-full"
                     required
                   />
                 </div>
@@ -656,12 +657,12 @@ export default function InterviewSlots() {
               {/* Duration */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Durée de chaque entretien (minutes)
+                  Duree de chaque entretien (minutes)
                 </label>
                 <select
                   value={formData.duration}
                   onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="input w-full"
                   required
                 >
                   <option value={15}>15 minutes</option>
@@ -681,15 +682,15 @@ export default function InterviewSlots() {
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="input w-full"
                   placeholder="Ex: Entretien cohorte SN 5"
                   disabled={!!formData.sessionId}
                   required
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-2">
                   {formData.sessionId
                     ? "Titre de la session existante"
-                    : "Les intervenants pédagogiques s'inscriront sur les créneaux après leur création"}
+                    : "Les intervenants pedagogiques s'inscriront sur les creneaux apres leur creation"}
                 </p>
               </div>
 
@@ -701,10 +702,10 @@ export default function InterviewSlots() {
                 <select
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="input w-full"
                   required
                 >
-                  <option value="">Sélectionner une salle</option>
+                  <option value="">Selectionner une salle</option>
                   {AVAILABLE_ROOMS.map(room => (
                     <option key={room} value={room}>{room}</option>
                   ))}
@@ -713,12 +714,12 @@ export default function InterviewSlots() {
 
               {/* Preview */}
               {formData.dates.length > 0 && formData.startTime && formData.endTime && formData.duration && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <p className="text-sm font-medium text-blue-900 mb-1">
-                    Aperçu
+                <div className="bg-primary-500/10 rounded-xl p-4">
+                  <p className="text-sm font-medium text-primary-900 mb-1">
+                    Apercu
                   </p>
-                  <p className="text-sm text-blue-700">
-                    {generateTimeSlots()} créneaux par jour × {formData.dates.length} jour(s) = <strong>{generateTimeSlots() * formData.dates.length} créneaux</strong> au total
+                  <p className="text-sm text-primary-700">
+                    {generateTimeSlots()} creneaux par jour x {formData.dates.length} jour(s) = <strong>{generateTimeSlots() * formData.dates.length} creneaux</strong> au total
                   </p>
                 </div>
               )}
@@ -726,31 +727,31 @@ export default function InterviewSlots() {
               {/* Meeting Link (optional) */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Lien de visioconférence (optionnel)
+                  Lien de visioconference (optionnel)
                 </label>
                 <input
                   type="url"
                   value={formData.meetingLink}
                   onChange={(e) => setFormData({ ...formData, meetingLink: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg"
+                  className="input w-full"
                   placeholder="https://meet.google.com/..."
                 />
               </div>
 
               {/* Actions */}
-              <div className="flex gap-3 pt-4 border-t border-gray-200">
+              <div className="flex gap-3 pt-4">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                  className="btn-secondary flex-1"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
+                  className="btn-primary flex-1"
                 >
-                  Créer les créneaux
+                  Creer les creneaux
                 </button>
               </div>
             </form>
@@ -758,7 +759,7 @@ export default function InterviewSlots() {
         </div>
       )}
 
-      {/* Modal Détails du créneau */}
+      {/* Modal Details du creneau */}
       {showSlotModal && selectedSlot && (
         <InterviewSlotModal
           slot={selectedSlot}
@@ -777,4 +778,3 @@ export default function InterviewSlots() {
     </div>
   );
 }
-

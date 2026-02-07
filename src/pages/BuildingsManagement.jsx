@@ -16,6 +16,7 @@ import {
   ArrowDown,
 } from 'lucide-react';
 import apiService from '../services/apiService';
+import { LoadingSpinner } from '../components/ui';
 
 export default function BuildingsManagement() {
   const [buildings, setBuildings] = useState([]);
@@ -83,7 +84,7 @@ export default function BuildingsManagement() {
   };
 
   const handleDeleteBuilding = async (buildingId) => {
-    if (!confirm('Supprimer ce bâtiment et tous ses étages ?')) return;
+    if (!confirm('Supprimer ce batiment et tous ses etages ?')) return;
     const newBuildings = buildings.filter(b => b.id !== buildingId);
     await saveBuildings(newBuildings);
   };
@@ -117,7 +118,7 @@ export default function BuildingsManagement() {
   };
 
   const handleDeleteFloor = async (buildingId, floorId) => {
-    if (!confirm('Supprimer cet étage ?')) return;
+    if (!confirm('Supprimer cet etage ?')) return;
     const newBuildings = buildings.map(b =>
       b.id === buildingId
         ? { ...b, floors: (b.floors || []).filter(f => f.id !== floorId) }
@@ -157,54 +158,54 @@ export default function BuildingsManagement() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 rounded-2xl p-8 text-white">
+      <div className="bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl p-8 text-white">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Gestion des Bâtiments</h1>
-            <p className="text-indigo-100">
-              Configurez les bâtiments et leurs étages pour le campus
+            <h1 className="text-3xl font-bold mb-2">Gestion des Batiments</h1>
+            <p className="text-primary-100">
+              Configurez les batiments et leurs etages pour le campus
             </p>
           </div>
           <button
             onClick={() => { setEditBuilding(null); setShowBuildingModal(true); }}
-            className="px-6 py-3 bg-white text-indigo-600 rounded-xl hover:bg-indigo-50 transition-colors font-medium flex items-center gap-2 shadow-lg"
+            className="px-6 py-3 bg-white text-primary-600 rounded-xl hover:bg-primary-50 transition-colors font-medium flex items-center gap-2 shadow-lg"
           >
             <Plus size={20} />
-            Nouveau bâtiment
+            Nouveau batiment
           </button>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
-              <Building2 size={20} className="text-indigo-600" />
+        <div className="bg-gray-50 rounded-2xl p-5">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-primary-500/10 rounded-xl flex items-center justify-center">
+              <Building2 size={22} className="text-primary-600" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{buildings.length}</p>
-              <p className="text-sm text-gray-500">Bâtiments</p>
+              <p className="text-sm text-gray-500">Batiments</p>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
-              <Layers size={20} className="text-emerald-600" />
+        <div className="bg-gray-50 rounded-2xl p-5">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+              <Layers size={22} className="text-emerald-600" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">
                 {buildings.reduce((acc, b) => acc + (b.floors?.length || 0), 0)}
               </p>
-              <p className="text-sm text-gray-500">Étages au total</p>
+              <p className="text-sm text-gray-500">Etages au total</p>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-              <Check size={20} className="text-amber-600" />
+        <div className="bg-gray-50 rounded-2xl p-5">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center">
+              <Check size={22} className="text-amber-600" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">
@@ -217,12 +218,12 @@ export default function BuildingsManagement() {
       </div>
 
       {/* Buildings List */}
-      <div className="bg-white rounded-2xl border border-gray-200">
-        <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-gray-900">Liste des bâtiments</h2>
+      <div className="bg-gray-50 rounded-2xl">
+        <div className="p-5 flex items-center justify-between">
+          <h2 className="text-lg font-bold text-gray-900">Liste des batiments</h2>
           <button
             onClick={fetchBuildings}
-            className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 text-gray-500 hover:bg-gray-100 rounded-xl transition-colors"
           >
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -230,22 +231,22 @@ export default function BuildingsManagement() {
 
         {loading ? (
           <div className="p-12 text-center">
-            <RefreshCw size={24} className="animate-spin mx-auto mb-2 text-indigo-600" />
+            <LoadingSpinner size="lg" className="mx-auto mb-2" />
             <p className="text-gray-500">Chargement...</p>
           </div>
         ) : buildings.length === 0 ? (
           <div className="p-12 text-center">
             <Building2 size={48} className="mx-auto mb-4 text-gray-300" />
-            <p className="text-gray-500 mb-4">Aucun bâtiment configuré</p>
+            <p className="text-gray-500 mb-4">Aucun batiment configure</p>
             <button
               onClick={() => { setEditBuilding(null); setShowBuildingModal(true); }}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors"
+              className="btn-primary"
             >
-              Créer le premier bâtiment
+              Creer le premier batiment
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-gray-200">
+          <div className="space-y-px">
             {buildings.map(building => (
               <BuildingCard
                 key={building.id}
@@ -310,29 +311,29 @@ function BuildingCard({
   };
 
   return (
-    <div className="p-4">
+    <div className="p-5 bg-white first:rounded-t-xl last:rounded-b-xl">
       {/* Building Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <button
             onClick={onToggle}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
           >
             {expanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
           </button>
-          <div className="w-12 h-12 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-lg">
+          <div className="w-12 h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center text-white font-bold text-lg">
             {building.name?.charAt(0) || 'B'}
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-gray-900 text-lg">{building.name}</h3>
               {building.code && (
-                <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs font-mono">
+                <span className="px-2 py-0.5 bg-gray-500/10 text-gray-600 rounded-lg text-xs font-mono">
                   {building.code}
                 </span>
               )}
               {building.active === false && (
-                <span className="px-2 py-0.5 bg-red-100 text-red-600 rounded text-xs">
+                <span className="px-2 py-0.5 bg-red-500/10 text-red-600 rounded-lg text-xs">
                   Inactif
                 </span>
               )}
@@ -346,7 +347,7 @@ function BuildingCard({
               )}
               <span className="flex items-center gap-1">
                 <Layers size={14} />
-                {building.floors?.length || 0} étage(s)
+                {building.floors?.length || 0} etage(s)
               </span>
             </div>
           </div>
@@ -355,15 +356,15 @@ function BuildingCard({
         <div className="flex items-center gap-2">
           <button
             onClick={onEdit}
-            className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
-            title="Modifier le bâtiment"
+            className="p-2 text-gray-500 hover:bg-gray-100 rounded-xl transition-colors"
+            title="Modifier le batiment"
           >
             <Edit2 size={18} />
           </button>
           <button
             onClick={onDelete}
-            className="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-            title="Supprimer le bâtiment"
+            className="p-2 text-red-500 hover:bg-red-500/10 rounded-xl transition-colors"
+            title="Supprimer le batiment"
           >
             <Trash2 size={18} />
           </button>
@@ -374,19 +375,19 @@ function BuildingCard({
       {expanded && (
         <div className="mt-4 ml-16 space-y-2">
           {sortedFloors.length === 0 ? (
-            <p className="text-sm text-gray-400 italic py-2">Aucun étage configuré</p>
+            <p className="text-sm text-gray-400 italic py-2">Aucun etage configure</p>
           ) : (
             sortedFloors.map((floor, index) => (
               <div
                 key={floor.id}
-                className="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-2 group"
+                className="flex items-center justify-between bg-gray-50 rounded-xl px-4 py-3 group"
               >
                 {editingFloor === floor.id ? (
                   <div className="flex items-center gap-2 flex-1">
                     <input
                       type="text"
                       defaultValue={floor.name}
-                      className="px-2 py-1 border border-gray-300 rounded text-sm flex-1"
+                      className="input flex-1"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                           onUpdateFloor(floor.id, { name: e.target.value });
@@ -418,7 +419,7 @@ function BuildingCard({
                       <button
                         onClick={() => onMoveFloor(floor.id, 'up')}
                         disabled={index === 0}
-                        className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30"
+                        className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg disabled:opacity-30"
                         title="Monter"
                       >
                         <ArrowUp size={16} />
@@ -426,21 +427,21 @@ function BuildingCard({
                       <button
                         onClick={() => onMoveFloor(floor.id, 'down')}
                         disabled={index === sortedFloors.length - 1}
-                        className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30"
+                        className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg disabled:opacity-30"
                         title="Descendre"
                       >
                         <ArrowDown size={16} />
                       </button>
                       <button
                         onClick={() => setEditingFloor(floor.id)}
-                        className="p-1 text-gray-400 hover:text-indigo-600"
+                        className="p-1.5 text-gray-400 hover:text-primary-600 hover:bg-primary-500/10 rounded-lg"
                         title="Modifier"
                       >
                         <Edit2 size={16} />
                       </button>
                       <button
                         onClick={() => onDeleteFloor(floor.id)}
-                        className="p-1 text-gray-400 hover:text-red-600"
+                        className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-500/10 rounded-lg"
                         title="Supprimer"
                       >
                         <Trash2 size={16} />
@@ -454,13 +455,13 @@ function BuildingCard({
 
           {/* Add Floor Form */}
           {showAddFloor ? (
-            <div className="flex items-center gap-2 bg-indigo-50 rounded-lg px-4 py-2">
+            <div className="flex items-center gap-2 bg-primary-500/5 rounded-xl px-4 py-3">
               <input
                 type="text"
                 value={newFloorName}
                 onChange={(e) => setNewFloorName(e.target.value)}
-                placeholder="Nom de l'étage (ex: RDC, 1er étage)"
-                className="flex-1 px-3 py-1.5 border border-indigo-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                placeholder="Nom de l'etage (ex: RDC, 1er etage)"
+                className="input flex-1"
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleAddFloor();
@@ -472,18 +473,18 @@ function BuildingCard({
                 value={newFloorLevel}
                 onChange={(e) => setNewFloorLevel(parseInt(e.target.value) || 0)}
                 placeholder="Niveau"
-                className="w-20 px-3 py-1.5 border border-indigo-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                className="input w-20 text-center"
                 title="Niveau (-1 pour sous-sol, 0 pour RDC, etc.)"
               />
               <button
                 onClick={handleAddFloor}
-                className="p-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                className="p-2 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors"
               >
                 <Check size={16} />
               </button>
               <button
                 onClick={() => setShowAddFloor(false)}
-                className="p-2 text-gray-500 hover:bg-gray-200 rounded-lg"
+                className="p-2 text-gray-500 hover:bg-gray-100 rounded-xl transition-colors"
               >
                 <X size={16} />
               </button>
@@ -491,10 +492,10 @@ function BuildingCard({
           ) : (
             <button
               onClick={() => setShowAddFloor(true)}
-              className="flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-700 py-2"
+              className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700 py-2"
             >
               <Plus size={16} />
-              Ajouter un étage
+              Ajouter un etage
             </button>
           )}
         </div>
@@ -572,7 +573,7 @@ function BuildingModal({ building, onClose, onSave }) {
     for (let i = 0; i < count; i++) {
       floors.push({
         id: `floor-${Date.now()}-${i}`,
-        name: i === 0 ? 'RDC' : `${i}${i === 1 ? 'er' : 'ème'} étage`,
+        name: i === 0 ? 'RDC' : `${i}${i === 1 ? 'er' : 'eme'} etage`,
         level: i,
         order: i,
       });
@@ -583,26 +584,26 @@ function BuildingModal({ building, onClose, onSave }) {
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white border-b border-gray-100 p-6 rounded-t-2xl flex items-center justify-between z-10">
+        <div className="sticky top-0 bg-white p-6 rounded-t-2xl flex items-center justify-between z-10">
           <h2 className="text-xl font-bold text-gray-900">
-            {building ? 'Modifier le bâtiment' : 'Nouveau bâtiment'}
+            {building ? 'Modifier le batiment' : 'Nouveau batiment'}
           </h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
             <X size={20} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-5">
           {/* Informations de base */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Nom du bâtiment *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Nom du batiment *</label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500"
-                placeholder="Ex: Bâtiment Principal"
+                className="input w-full"
+                placeholder="Ex: Batiment Principal"
                 required
               />
             </div>
@@ -612,7 +613,7 @@ function BuildingModal({ building, onClose, onSave }) {
                 type="text"
                 value={formData.code}
                 onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 font-mono"
+                className="input w-full font-mono"
                 placeholder="Ex: BAT-A"
                 maxLength={10}
               />
@@ -625,7 +626,7 @@ function BuildingModal({ building, onClose, onSave }) {
               type="text"
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500"
+              className="input w-full"
               placeholder="Ex: 123 Rue Example, Abidjan"
             />
           </div>
@@ -635,62 +636,62 @@ function BuildingModal({ building, onClose, onSave }) {
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 min-h-[60px]"
+              className="input w-full min-h-[80px] resize-none"
               placeholder="Description optionnelle..."
             />
           </div>
 
-          {/* Section Étages */}
-          <div className="border-t border-gray-200 pt-4">
-            <div className="flex items-center justify-between mb-3">
+          {/* Section Etages */}
+          <div className="bg-gray-50 rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-4">
               <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                <Layers size={16} className="text-indigo-600" />
-                Étages ({formData.floors.length})
+                <Layers size={16} className="text-primary-600" />
+                Etages ({formData.floors.length})
               </label>
               {formData.floors.length === 0 && (
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => generateDefaultFloors(2)}
-                    className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200"
+                    className="text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors"
                   >
-                    2 étages
+                    2 etages
                   </button>
                   <button
                     type="button"
                     onClick={() => generateDefaultFloors(3)}
-                    className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200"
+                    className="text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors"
                   >
-                    3 étages
+                    3 etages
                   </button>
                   <button
                     type="button"
                     onClick={() => generateDefaultFloors(5)}
-                    className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200"
+                    className="text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors"
                   >
-                    5 étages
+                    5 etages
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Liste des étages existants */}
+            {/* Liste des etages existants */}
             {formData.floors.length > 0 && (
-              <div className="space-y-2 mb-3 max-h-48 overflow-y-auto">
+              <div className="space-y-2 mb-4 max-h-48 overflow-y-auto">
                 {formData.floors
                   .sort((a, b) => (a.level || 0) - (b.level || 0))
                   .map((floor) => (
                     <div
                       key={floor.id}
-                      className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2"
+                      className="flex items-center gap-2 bg-white rounded-xl px-4 py-3"
                     >
                       <Home size={14} className="text-gray-400 flex-shrink-0" />
                       <input
                         type="text"
                         value={floor.name}
                         onChange={(e) => updateFloorName(floor.id, e.target.value)}
-                        className="flex-1 px-2 py-1 border border-gray-200 rounded text-sm bg-white"
-                        placeholder="Nom de l'étage"
+                        className="input flex-1 py-1.5"
+                        placeholder="Nom de l'etage"
                       />
                       <div className="flex items-center gap-1">
                         <span className="text-xs text-gray-400">Niv.</span>
@@ -698,13 +699,13 @@ function BuildingModal({ building, onClose, onSave }) {
                           type="number"
                           value={floor.level || 0}
                           onChange={(e) => updateFloorLevel(floor.id, e.target.value)}
-                          className="w-14 px-2 py-1 border border-gray-200 rounded text-sm text-center bg-white"
+                          className="input w-16 py-1.5 text-center"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={() => removeFloor(floor.id)}
-                        className="p-1 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded"
+                        className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-500/10 rounded-lg transition-colors"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -713,15 +714,15 @@ function BuildingModal({ building, onClose, onSave }) {
               </div>
             )}
 
-            {/* Ajouter un étage */}
-            <div className="flex items-center gap-2 bg-indigo-50 rounded-lg px-3 py-2">
-              <Plus size={14} className="text-indigo-500 flex-shrink-0" />
+            {/* Ajouter un etage */}
+            <div className="flex items-center gap-2 bg-primary-500/5 rounded-xl px-4 py-3">
+              <Plus size={14} className="text-primary-500 flex-shrink-0" />
               <input
                 type="text"
                 value={newFloorName}
                 onChange={(e) => setNewFloorName(e.target.value)}
-                placeholder="Nom de l'étage (ex: RDC, 1er étage)"
-                className="flex-1 px-2 py-1 border border-indigo-200 rounded text-sm"
+                placeholder="Nom de l'etage (ex: RDC, 1er etage)"
+                className="input flex-1 py-1.5"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -730,55 +731,55 @@ function BuildingModal({ building, onClose, onSave }) {
                 }}
               />
               <div className="flex items-center gap-1">
-                <span className="text-xs text-indigo-400">Niv.</span>
+                <span className="text-xs text-primary-500">Niv.</span>
                 <input
                   type="number"
                   value={newFloorLevel}
                   onChange={(e) => setNewFloorLevel(parseInt(e.target.value) || 0)}
-                  className="w-14 px-2 py-1 border border-indigo-200 rounded text-sm text-center"
+                  className="input w-16 py-1.5 text-center"
                 />
               </div>
               <button
                 type="button"
                 onClick={addFloor}
                 disabled={!newFloorName.trim()}
-                className="px-3 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700 disabled:opacity-50"
+                className="px-4 py-1.5 bg-primary-500 text-white rounded-xl text-sm hover:bg-primary-600 disabled:opacity-50 transition-colors"
               >
                 Ajouter
               </button>
             </div>
-            <p className="text-xs text-gray-400 mt-1">
-              Niveau : -1 pour sous-sol, 0 pour RDC, 1 pour 1er étage, etc.
+            <p className="text-xs text-gray-400 mt-2">
+              Niveau : -1 pour sous-sol, 0 pour RDC, 1 pour 1er etage, etc.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 pt-2">
+          <div className="flex items-center gap-3">
             <input
               type="checkbox"
               id="active"
               checked={formData.active}
               onChange={(e) => setFormData({ ...formData, active: e.target.checked })}
-              className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+              className="w-4 h-4 text-primary-600 bg-gray-100 rounded focus:ring-primary-500"
             />
             <label htmlFor="active" className="text-sm text-gray-700">
-              Bâtiment actif (visible dans les sélections)
+              Batiment actif (visible dans les selections)
             </label>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-gray-200">
+          <div className="flex gap-3 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors font-medium"
+              className="btn-secondary flex-1"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={submitting || !formData.name.trim()}
-              className="flex-1 px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors font-medium disabled:opacity-50"
+              className="btn-primary flex-1 disabled:opacity-50"
             >
-              {submitting ? 'Enregistrement...' : building ? 'Mettre à jour' : 'Créer'}
+              {submitting ? 'Enregistrement...' : building ? 'Mettre a jour' : 'Creer'}
             </button>
           </div>
         </form>

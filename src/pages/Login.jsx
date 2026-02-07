@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Eye, EyeOff, Zap, AlertCircle, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
+import { LoadingSpinner } from '../components/ui';
 
-// Google logo SVG
 const GoogleLogo = () => (
   <svg viewBox="0 0 24 24" width="20" height="20">
     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -13,7 +13,6 @@ const GoogleLogo = () => (
   </svg>
 );
 
-// Microsoft logo SVG
 const MicrosoftLogo = () => (
   <svg viewBox="0 0 21 21" width="20" height="20">
     <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
@@ -30,10 +29,8 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const { login, loginWithMicrosoft, loginWithGoogle, isLoading, error, clearError } = useAuthStore();
 
-  // Handle OAuth error from location state
   useEffect(() => {
     if (location.state?.error) {
-      // Show error temporarily
       setTimeout(() => clearError(), 5000);
     }
   }, [location.state, clearError]);
@@ -45,76 +42,99 @@ export default function Login() {
   };
 
   const demoAccounts = [
-    { email: 'directeur@epitech.ci', role: 'Directeur Campus', password: 'demo123' },
-    { email: 'pedagogy@epitech.ci', role: 'Responsable Pédagogique', password: 'demo123' },
-    { email: 'daf@epitech.ci', role: 'Directeur Financier', password: 'demo123' },
+    { email: 'directeur@epitech.ci', role: 'Directeur', password: 'demo123' },
+    { email: 'pedagogy@epitech.ci', role: 'Pédagogie', password: 'demo123' },
+    { email: 'daf@epitech.ci', role: 'Finance', password: 'demo123' },
     { email: 'fatou.diallo@epitech.ci', role: 'Étudiant', password: 'demo123' },
   ];
 
-  const handleDemoLogin = (account) => {
-    setEmail(account.email);
-    setPassword(account.password);
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-primary-900 to-violet-900 flex items-center justify-center p-4">
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-1/2 -right-1/2 w-full h-full bg-gradient-to-br from-primary-500/20 to-transparent rounded-full blur-3xl" />
-        <div className="absolute -bottom-1/2 -left-1/2 w-full h-full bg-gradient-to-tr from-violet-500/20 to-transparent rounded-full blur-3xl" />
-      </div>
-
-      <div className="relative w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary-500 to-violet-600 rounded-2xl shadow-xl shadow-primary-500/30 mb-4">
-            <Zap size={32} className="text-white" />
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Left - Branding */}
+      <div className="hidden lg:flex lg:w-1/2 bg-primary-500 p-12 flex-col justify-between">
+        <div>
+          <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mb-8">
+            <span className="text-primary-500 font-bold text-xl">Z</span>
           </div>
-          <h1 className="text-3xl font-bold text-white">Epitech Campus</h1>
-          <p className="text-slate-400 mt-2">Plateforme de gestion scolaire</p>
+          <h1 className="text-4xl font-bold text-white mb-4">Zeno</h1>
+          <p className="text-xl text-white/80">Plateforme de gestion scolaire pour Epitech Africa</p>
         </div>
 
-        {/* Login form */}
-        <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/10 shadow-2xl">
+        <div className="space-y-6">
+          <div className="flex items-center gap-4 text-white/90">
+            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+              <span className="text-lg">1</span>
+            </div>
+            <p>Gestion des admissions et inscriptions</p>
+          </div>
+          <div className="flex items-center gap-4 text-white/90">
+            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+              <span className="text-lg">2</span>
+            </div>
+            <p>Suivi pédagogique et notation</p>
+          </div>
+          <div className="flex items-center gap-4 text-white/90">
+            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+              <span className="text-lg">3</span>
+            </div>
+            <p>Finance et reporting</p>
+          </div>
+        </div>
+
+        <p className="text-white/60 text-sm">© 2026 Epitech Africa · Campus Abidjan</p>
+      </div>
+
+      {/* Right - Login Form */}
+      <div className="flex-1 flex items-center justify-center p-8">
+        <div className="w-full max-w-md">
+          {/* Mobile Logo */}
+          <div className="lg:hidden text-center mb-8">
+            <div className="w-12 h-12 bg-primary-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <span className="text-white font-bold text-xl">Z</span>
+            </div>
+            <h1 className="text-2xl font-bold text-gray-900">Zeno</h1>
+          </div>
+
+          <div className="mb-8">
+            <h2 className="text-2xl font-semibold text-gray-900">Connexion</h2>
+            <p className="text-gray-500 mt-1">Accédez à votre espace</p>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="flex items-center gap-2 p-3 bg-red-500/20 border border-red-500/30 rounded-xl text-red-200 text-sm">
+              <div className="flex items-center gap-2 p-3 bg-red-50 rounded-xl text-red-600 text-sm">
                 <AlertCircle size={18} />
                 {error}
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Email
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                className="input"
                 placeholder="votre@email.com"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Mot de passe
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Mot de passe</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all pr-12"
+                  className="input pr-12"
                   placeholder="••••••••"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 >
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
@@ -122,14 +142,11 @@ export default function Login() {
             </div>
 
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm text-slate-300">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 rounded border-white/20 bg-white/5 text-primary-500 focus:ring-primary-500"
-                />
-                Se souvenir de moi
+              <label className="flex items-center gap-2 text-sm text-gray-600">
+                <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500" />
+                Se souvenir
               </label>
-              <button type="button" className="text-sm text-primary-400 hover:text-primary-300">
+              <button type="button" className="text-sm text-primary-500 hover:text-primary-600">
                 Mot de passe oublié ?
               </button>
             </div>
@@ -137,87 +154,66 @@ export default function Login() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-gradient-to-r from-primary-500 to-violet-600 text-white rounded-xl font-semibold hover:from-primary-600 hover:to-violet-700 transition-all shadow-lg shadow-primary-500/25 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="btn-primary w-full py-3 disabled:opacity-50"
             >
               {isLoading ? (
-                <>
-                  <Loader2 size={20} className="animate-spin" />
-                  Connexion...
-                </>
+                <span className="flex items-center justify-center gap-2">
+                  <LoadingSpinner size="sm" className="text-white" /> Connexion...
+                </span>
               ) : (
                 'Se connecter'
               )}
             </button>
 
             {/* Divider */}
-            <div className="relative">
+            <div className="relative py-4">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-white/10"></div>
+                <div className="w-full border-t border-gray-200" />
               </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-4 bg-transparent text-slate-400">
-                  ou
-                </span>
+              <div className="relative flex justify-center">
+                <span className="px-4 bg-gray-50 text-sm text-gray-400">ou</span>
               </div>
             </div>
 
-            {/* Google OAuth Button */}
+            {/* OAuth Buttons */}
             <button
               type="button"
               onClick={loginWithGoogle}
               disabled={isLoading}
-              className="w-full py-3 bg-white/10 border border-white/20 text-white rounded-xl font-semibold hover:bg-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+              className="w-full py-3 bg-white border border-gray-200 rounded-xl font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-3"
             >
               <GoogleLogo />
               Continuer avec Google
             </button>
 
-            <p className="text-xs text-slate-400 text-center">
-              Pour les candidats et parents
-            </p>
-
-            {/* Microsoft OAuth Button */}
             <button
               type="button"
               onClick={loginWithMicrosoft}
               disabled={isLoading}
-              className="w-full py-3 bg-white/10 border border-white/20 text-white rounded-xl font-semibold hover:bg-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+              className="w-full py-3 bg-white border border-gray-200 rounded-xl font-medium text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-3"
             >
               <MicrosoftLogo />
               Continuer avec Microsoft 365
             </button>
-
-            <p className="text-xs text-slate-400 text-center">
-              Pour les étudiants et le personnel Epitech
-            </p>
           </form>
 
           {/* Demo accounts */}
-          <div className="mt-6 pt-6 border-t border-white/10">
-            <p className="text-sm text-slate-400 text-center mb-4">
-              Comptes de démonstration
-            </p>
+          <div className="mt-8 pt-8 border-t border-gray-200">
+            <p className="text-sm text-gray-500 text-center mb-4">Comptes démo</p>
             <div className="grid grid-cols-2 gap-2">
               {demoAccounts.map((account, i) => (
                 <button
                   key={i}
-                  onClick={() => handleDemoLogin(account)}
-                  className="p-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-left transition-all group"
+                  onClick={() => { setEmail(account.email); setPassword(account.password); }}
+                  className="p-3 bg-gray-100 hover:bg-gray-200 rounded-xl text-left transition-colors"
                 >
-                  <p className="text-xs text-white font-medium truncate">{account.role}</p>
-                  <p className="text-[10px] text-slate-400 truncate group-hover:text-slate-300">
-                    {account.email}
-                  </p>
+                  <p className="text-sm font-medium text-gray-900">{account.role}</p>
+                  <p className="text-xs text-gray-500 truncate">{account.email}</p>
                 </button>
               ))}
             </div>
           </div>
         </div>
-
-        {/* Footer */}
-        <p className="text-center text-slate-500 text-sm mt-8">
-          © 2026 Epitech Africa - Campus Abidjan
-        </p>
       </div>
     </div>
   );

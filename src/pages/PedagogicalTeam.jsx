@@ -1,33 +1,18 @@
 import React, { useState } from 'react';
 import { useAppStore } from '../store/appStore';
+import { StatCard } from '../components/ui';
 import {
   Users, Plus, Search, Mail, Phone, BookOpen, Edit2, Trash2, X,
-  GraduationCap, Award, Clock, MapPin, Calendar, UserCheck, AlertCircle
+  GraduationCap, Award, UserCheck
 } from 'lucide-react';
 
 const ROLES = [
-  { id: 'coordinator', label: 'Coordinateur', color: 'bg-purple-100 text-purple-700' },
-  { id: 'teacher', label: 'Enseignant', color: 'bg-blue-100 text-blue-700' },
-  { id: 'tutor', label: 'Tuteur', color: 'bg-green-100 text-green-700' },
-  { id: 'supervisor', label: 'Superviseur', color: 'bg-orange-100 text-orange-700' },
-  { id: 'counselor', label: 'Conseiller pédagogique', color: 'bg-pink-100 text-pink-700' },
+  { id: 'coordinator', label: 'Coordinateur', color: 'bg-purple-500/10 text-purple-600' },
+  { id: 'teacher', label: 'Enseignant', color: 'bg-blue-500/10 text-blue-600' },
+  { id: 'tutor', label: 'Tuteur', color: 'bg-green-500/10 text-green-600' },
+  { id: 'supervisor', label: 'Superviseur', color: 'bg-orange-500/10 text-orange-600' },
+  { id: 'counselor', label: 'Conseiller pedagogique', color: 'bg-pink-500/10 text-pink-600' },
 ];
-
-function StatCard({ icon: Icon, label, value, color }) {
-  return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-        </div>
-        <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center`}>
-          <Icon size={24} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function PedagoCard({ pedago, modules, onEdit, onDelete }) {
   const role = ROLES.find(r => r.id === pedago.role);
@@ -36,7 +21,7 @@ function PedagoCard({ pedago, modules, onEdit, onDelete }) {
   );
 
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all">
+    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-colors">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl flex items-center justify-center text-white font-bold text-lg">
@@ -44,7 +29,7 @@ function PedagoCard({ pedago, modules, onEdit, onDelete }) {
           </div>
           <div>
             <h3 className="font-semibold text-gray-900">{pedago.firstName} {pedago.lastName}</h3>
-            <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${role?.color || 'bg-gray-100 text-gray-700'} mt-1`}>
+            <span className={`inline-block px-2.5 py-1 rounded-xl text-xs font-medium ${role?.color || 'bg-gray-500/10 text-gray-600'} mt-1`}>
               {role?.label || pedago.role}
             </span>
           </div>
@@ -52,52 +37,52 @@ function PedagoCard({ pedago, modules, onEdit, onDelete }) {
         <div className="flex gap-1">
           <button
             onClick={() => onEdit(pedago)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-white rounded-xl transition-colors"
           >
-            <Edit2 size={16} className="text-gray-500" />
+            <Edit2 size={16} strokeWidth={1.75} className="text-gray-500" />
           </button>
           <button
             onClick={() => onDelete(pedago.id)}
-            className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+            className="p-2 hover:bg-red-500/10 rounded-xl transition-colors"
           >
-            <Trash2 size={16} className="text-red-500" />
+            <Trash2 size={16} strokeWidth={1.75} className="text-red-500" />
           </button>
         </div>
       </div>
 
       <div className="space-y-2 mb-4">
         <div className="flex items-center gap-2 text-sm text-gray-600">
-          <Mail size={14} />
+          <Mail size={16} strokeWidth={1.75} />
           <span>{pedago.email}</span>
         </div>
         {pedago.phone && (
           <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Phone size={14} />
+            <Phone size={16} strokeWidth={1.75} />
             <span>{pedago.phone}</span>
           </div>
         )}
         {pedago.specialization && (
           <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Award size={14} />
+            <Award size={16} strokeWidth={1.75} />
             <span>{pedago.specialization}</span>
           </div>
         )}
       </div>
 
       {pedagogoModules.length > 0 && (
-        <div className="pt-4 border-t border-gray-100">
+        <div className="pt-4">
           <div className="flex items-center gap-2 mb-2">
-            <BookOpen size={14} className="text-gray-500" />
-            <span className="text-xs font-medium text-gray-500">Modules assignés ({pedagogoModules.length})</span>
+            <BookOpen size={16} strokeWidth={1.75} className="text-gray-500" />
+            <span className="text-xs font-medium text-gray-500">Modules assignes ({pedagogoModules.length})</span>
           </div>
           <div className="flex flex-wrap gap-1">
             {pedagogoModules.slice(0, 3).map(module => (
-              <span key={module.id} className="px-2 py-0.5 bg-primary-50 text-primary-700 rounded text-xs">
+              <span key={module.id} className="px-2.5 py-1 bg-primary-500/10 text-primary-600 rounded-xl text-xs font-medium">
                 {module.code}
               </span>
             ))}
             {pedagogoModules.length > 3 && (
-              <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
+              <span className="px-2.5 py-1 bg-gray-500/10 text-gray-600 rounded-xl text-xs font-medium">
                 +{pedagogoModules.length - 3}
               </span>
             )}
@@ -137,27 +122,27 @@ function AddEditPedagoModal({ pedago, modules, onClose, onSave }) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white">
+        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-gray-900">
               {pedago ? 'Modifier le membre' : 'Nouveau membre'}
             </h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <X size={18} strokeWidth={1.75} />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Prénom *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Prenom *</label>
               <input
                 type="text"
                 required
                 value={formData.firstName}
                 onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
             <div>
@@ -167,7 +152,7 @@ function AddEditPedagoModal({ pedago, modules, onClose, onSave }) {
                 required
                 value={formData.lastName}
                 onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
           </div>
@@ -180,28 +165,28 @@ function AddEditPedagoModal({ pedago, modules, onClose, onSave }) {
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({...formData, email: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Telephone</label>
               <input
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Rôle *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Role *</label>
               <select
                 required
                 value={formData.role}
                 onChange={(e) => setFormData({...formData, role: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               >
                 {ROLES.map(role => (
                   <option key={role.id} value={role.id}>{role.label}</option>
@@ -209,31 +194,31 @@ function AddEditPedagoModal({ pedago, modules, onClose, onSave }) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Spécialisation</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Specialisation</label>
               <input
                 type="text"
                 value={formData.specialization}
                 onChange={(e) => setFormData({...formData, specialization: e.target.value})}
-                placeholder="Ex: Mathématiques, Informatique..."
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                placeholder="Ex: Mathematiques, Informatique..."
+                className="input w-full"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Modules assignés</label>
-            <div className="border border-gray-200 rounded-lg p-3 max-h-48 overflow-y-auto">
+            <label className="block text-sm font-medium text-gray-700 mb-2">Modules assignes</label>
+            <div className="bg-gray-100 rounded-xl p-3 max-h-48 overflow-y-auto">
               {modules.length === 0 ? (
                 <p className="text-sm text-gray-500 text-center py-2">Aucun module disponible</p>
               ) : (
                 <div className="space-y-2">
                   {modules.map(module => (
-                    <label key={module.id} className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer">
+                    <label key={module.id} className="flex items-center gap-2 p-2 hover:bg-white rounded-xl cursor-pointer transition-colors">
                       <input
                         type="checkbox"
                         checked={formData.moduleIds.includes(module.id)}
                         onChange={() => toggleModule(module.id)}
-                        className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                        className="rounded-lg bg-gray-100 border-0 text-primary-500 focus:ring-primary-500"
                       />
                       <span className="text-sm text-gray-700">{module.code} - {module.name}</span>
                     </label>
@@ -241,7 +226,7 @@ function AddEditPedagoModal({ pedago, modules, onClose, onSave }) {
                 </div>
               )}
             </div>
-            <p className="text-xs text-gray-500 mt-1">{formData.moduleIds.length} module(s) sélectionné(s)</p>
+            <p className="text-xs text-gray-500 mt-1">{formData.moduleIds.length} module(s) selectionne(s)</p>
           </div>
 
           <div>
@@ -249,24 +234,24 @@ function AddEditPedagoModal({ pedago, modules, onClose, onSave }) {
             <select
               value={formData.status}
               onChange={(e) => setFormData({...formData, status: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input w-full"
             >
               <option value="active">Actif</option>
               <option value="inactive">Inactif</option>
             </select>
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-gray-100">
+          <div className="flex gap-3 pt-4">
             <button
               type="submit"
-              className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors font-medium"
+              className="btn-primary flex-1"
             >
               {pedago ? 'Enregistrer' : 'Ajouter'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="btn-secondary px-6"
             >
               Annuler
             </button>
@@ -307,7 +292,7 @@ export default function PedagogicalTeam() {
   };
 
   const handleDelete = (id) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce membre de l\'équipe pédagogique ?')) {
+    if (confirm('Etes-vous sur de vouloir supprimer ce membre de l\'equipe pedagogique ?')) {
       deletePedago(id);
     }
   };
@@ -324,45 +309,45 @@ export default function PedagogicalTeam() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Équipe Pédagogique</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Equipe Pedagogique</h1>
           <p className="text-gray-500">{stats.total} membre(s) actif(s)</p>
         </div>
         <button
           onClick={() => { setEditingPedago(null); setShowAddModal(true); }}
-          className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium shadow-lg shadow-primary-500/25"
+          className="btn-primary flex items-center gap-2"
         >
-          <Plus size={18} />
+          <Plus size={18} strokeWidth={1.75} />
           Ajouter un membre
         </button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <StatCard icon={Users} label="Total" value={stats.total} color="bg-blue-100 text-blue-600" />
-        <StatCard icon={GraduationCap} label="Enseignants" value={stats.teachers} color="bg-green-100 text-green-600" />
-        <StatCard icon={Award} label="Coordinateurs" value={stats.coordinators} color="bg-purple-100 text-purple-600" />
-        <StatCard icon={UserCheck} label="Tuteurs" value={stats.tutors} color="bg-orange-100 text-orange-600" />
+        <StatCard icon={Users} label="Total" value={stats.total} color="blue" />
+        <StatCard icon={GraduationCap} label="Enseignants" value={stats.teachers} color="green" />
+        <StatCard icon={Award} label="Coordinateurs" value={stats.coordinators} color="purple" />
+        <StatCard icon={UserCheck} label="Tuteurs" value={stats.tutors} color="orange" />
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4">
+      <div className="bg-gray-50 rounded-2xl p-6">
         <div className="flex items-center gap-4 flex-wrap">
           <div className="flex-1 min-w-[250px] relative">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={18} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               placeholder="Rechercher par nom, email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input w-full pl-10"
             />
           </div>
           <select
             value={filterRole}
             onChange={(e) => setFilterRole(e.target.value)}
-            className="px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="input"
           >
-            <option value="all">Tous les rôles</option>
+            <option value="all">Tous les roles</option>
             {ROLES.map(role => (
               <option key={role.id} value={role.id}>{role.label}</option>
             ))}
@@ -384,15 +369,15 @@ export default function PedagogicalTeam() {
       </div>
 
       {filteredTeam.length === 0 && (
-        <div className="bg-white rounded-2xl p-12 text-center">
-          <Users className="mx-auto text-gray-300 mb-4" size={48} />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun membre trouvé</h3>
-          <p className="text-gray-500 mb-4">Commencez par ajouter des membres à votre équipe pédagogique.</p>
+        <div className="bg-gray-50 rounded-2xl p-12 text-center">
+          <Users className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun membre trouve</h3>
+          <p className="text-gray-500 mb-4">Commencez par ajouter des membres a votre equipe pedagogique.</p>
           <button
             onClick={() => { setEditingPedago(null); setShowAddModal(true); }}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium"
+            className="btn-primary inline-flex items-center gap-2"
           >
-            <Plus size={18} />
+            <Plus size={18} strokeWidth={1.75} />
             Ajouter un membre
           </button>
         </div>

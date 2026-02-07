@@ -117,7 +117,7 @@ export default function QuizManagement() {
       });
 
       if (response.ok) {
-        setSuccess(editingQuiz ? 'Quiz mis à jour' : 'Quiz créé');
+        setSuccess(editingQuiz ? 'Quiz mis a jour' : 'Quiz cree');
         resetQuizForm();
         loadQuizzes();
       } else {
@@ -138,7 +138,7 @@ export default function QuizManagement() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
-      setSuccess('Quiz supprimé');
+      setSuccess('Quiz supprime');
       loadQuizzes();
     } catch (err) {
       setError('Erreur lors de la suppression');
@@ -162,7 +162,7 @@ export default function QuizManagement() {
       });
 
       if (response.ok) {
-        setSuccess(editingQuestion ? 'Question mise à jour' : 'Question créée');
+        setSuccess(editingQuestion ? 'Question mise a jour' : 'Question creee');
         resetQuestionForm();
         loadQuestions();
       } else {
@@ -183,7 +183,7 @@ export default function QuizManagement() {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
-      setSuccess('Question supprimée');
+      setSuccess('Question supprimee');
       loadQuestions();
     } catch (err) {
       setError('Erreur lors de la suppression');
@@ -230,12 +230,12 @@ export default function QuizManagement() {
 
       const result = await response.json();
       if (response.ok && result.imported !== undefined) {
-        setSuccess(`${result.imported} questions importées`);
+        setSuccess(`${result.imported} questions importees`);
         setCsvContent('');
         setImportPreview(null);
         loadQuestions();
       } else {
-        setError(result.error || `Erreur: ${result.errors?.length || 0} erreurs détectées`);
+        setError(result.error || `Erreur: ${result.errors?.length || 0} erreurs detectees`);
       }
     } catch (err) {
       setError('Erreur lors de l\'importation');
@@ -257,7 +257,7 @@ export default function QuizManagement() {
       a.href = url;
       a.download = `questions-${Date.now()}.csv`;
       a.click();
-      setSuccess('Export réussi');
+      setSuccess('Export reussi');
     } catch (err) {
       setError('Erreur lors de l\'export');
     }
@@ -325,18 +325,18 @@ export default function QuizManagement() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Gestion des QCM</h1>
-          <p className="text-gray-600 mt-1">
+          <p className="text-gray-500 mt-1">
             Administration des quiz et questions pour les tests d'admission
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           {activeTab === 'quizzes' && (
             <button
               onClick={() => setShowQuizForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700"
+              className="btn-primary flex items-center gap-2"
             >
-              <Plus size={20} />
+              <Plus size={18} strokeWidth={1.75} />
               Nouveau Quiz
             </button>
           )}
@@ -344,16 +344,16 @@ export default function QuizManagement() {
             <>
               <button
                 onClick={() => setActiveTab('import')}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50"
+                className="btn-secondary flex items-center gap-2"
               >
-                <Upload size={20} />
+                <Upload size={18} strokeWidth={1.75} />
                 Importer CSV
               </button>
               <button
                 onClick={() => setShowQuestionForm(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700"
+                className="btn-primary flex items-center gap-2"
               >
-                <Plus size={20} />
+                <Plus size={18} strokeWidth={1.75} />
                 Nouvelle Question
               </button>
             </>
@@ -363,76 +363,76 @@ export default function QuizManagement() {
 
       {/* Alerts */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-          <AlertCircle className="text-red-600 flex-shrink-0" size={20} />
+        <div className="bg-red-500/10 rounded-2xl p-4 flex items-start gap-3">
+          <AlertCircle className="text-red-600 flex-shrink-0" size={20} strokeWidth={1.75} />
           <div className="flex-1">
             <p className="text-red-900 font-medium">Erreur</p>
             <p className="text-red-700 text-sm">{error}</p>
           </div>
           <button onClick={() => setError(null)} className="text-red-600 hover:text-red-800">
-            <X size={20} />
+            <X size={20} strokeWidth={1.75} />
           </button>
         </div>
       )}
 
       {success && (
-        <div className="bg-green-50 border border-green-200 rounded-xl p-4 flex items-start gap-3">
-          <CheckCircle className="text-green-600 flex-shrink-0" size={20} />
+        <div className="bg-emerald-500/10 rounded-2xl p-4 flex items-start gap-3">
+          <CheckCircle className="text-emerald-600 flex-shrink-0" size={20} strokeWidth={1.75} />
           <div className="flex-1">
-            <p className="text-green-900 font-medium">Succès</p>
-            <p className="text-green-700 text-sm">{success}</p>
+            <p className="text-emerald-900 font-medium">Succes</p>
+            <p className="text-emerald-700 text-sm">{success}</p>
           </div>
-          <button onClick={() => setSuccess(null)} className="text-green-600 hover:text-green-800">
-            <X size={20} />
+          <button onClick={() => setSuccess(null)} className="text-emerald-600 hover:text-emerald-800">
+            <X size={20} strokeWidth={1.75} />
           </button>
         </div>
       )}
 
       {/* Tabs */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200">
-        <div className="flex border-b border-gray-200">
+      <div className="bg-gray-50 rounded-2xl">
+        <div className="flex gap-1 p-1">
           <button
             onClick={() => setActiveTab('quizzes')}
-            className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors ${
+            className={`flex items-center gap-2 px-5 py-3 font-medium rounded-xl transition-colors ${
               activeTab === 'quizzes'
-                ? 'border-b-2 border-indigo-600 text-indigo-600'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-white text-primary-600'
+                : 'text-gray-500 hover:text-gray-900'
             }`}
           >
-            <ClipboardList size={20} />
+            <ClipboardList size={18} strokeWidth={1.75} />
             Quiz ({quizzes.length})
           </button>
           <button
             onClick={() => setActiveTab('questions')}
-            className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors ${
+            className={`flex items-center gap-2 px-5 py-3 font-medium rounded-xl transition-colors ${
               activeTab === 'questions'
-                ? 'border-b-2 border-indigo-600 text-indigo-600'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-white text-primary-600'
+                : 'text-gray-500 hover:text-gray-900'
             }`}
           >
-            <BookOpen size={20} />
+            <BookOpen size={18} strokeWidth={1.75} />
             Banque de Questions ({questions.length})
           </button>
           <button
             onClick={() => setActiveTab('import')}
-            className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors ${
+            className={`flex items-center gap-2 px-5 py-3 font-medium rounded-xl transition-colors ${
               activeTab === 'import'
-                ? 'border-b-2 border-indigo-600 text-indigo-600'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-white text-primary-600'
+                : 'text-gray-500 hover:text-gray-900'
             }`}
           >
-            <Upload size={20} />
+            <Upload size={18} strokeWidth={1.75} />
             Import/Export CSV
           </button>
           <button
             onClick={() => setActiveTab('stats')}
-            className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors ${
+            className={`flex items-center gap-2 px-5 py-3 font-medium rounded-xl transition-colors ${
               activeTab === 'stats'
-                ? 'border-b-2 border-indigo-600 text-indigo-600'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-white text-primary-600'
+                : 'text-gray-500 hover:text-gray-900'
             }`}
           >
-            <BarChart3 size={20} />
+            <BarChart3 size={18} strokeWidth={1.75} />
             Statistiques
           </button>
         </div>
@@ -555,7 +555,7 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
             type="text"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
             placeholder="Test d'admission 2024"
           />
         </div>
@@ -567,7 +567,7 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
           <select
             value={form.type}
             onChange={(e) => setForm({ ...form, type: e.target.value })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
           >
             <option value="admission">Test d'admission</option>
             <option value="technical">Test technique</option>
@@ -578,16 +578,16 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Spécialité
+            Specialite
           </label>
           <select
             value={form.specialty}
             onChange={(e) => setForm({ ...form, specialty: e.target.value })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
           >
-            <option value="">Aucune (commun à tous)</option>
+            <option value="">Aucune (commun a tous)</option>
             <option value="coding">Coding & Innovation</option>
-            <option value="cybersecurity">Cybersécurité</option>
+            <option value="cybersecurity">Cybersecurite</option>
             <option value="data">Data Science & IA</option>
             <option value="cloud">Cloud Computing</option>
           </select>
@@ -595,13 +595,13 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Durée (minutes) *
+            Duree (minutes) *
           </label>
           <input
             type="number"
             value={form.duration / 60}
             onChange={(e) => setForm({ ...form, duration: parseInt(e.target.value) * 60 })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
             min="1"
           />
         </div>
@@ -614,7 +614,7 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
             type="number"
             value={form.passingScore}
             onChange={(e) => setForm({ ...form, passingScore: parseInt(e.target.value) })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
             min="0"
             max="100"
           />
@@ -628,7 +628,7 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
             type="number"
             value={form.maxAttempts}
             onChange={(e) => setForm({ ...form, maxAttempts: parseInt(e.target.value) })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
             min="1"
           />
         </div>
@@ -640,7 +640,7 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
           <textarea
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
             rows="3"
             placeholder="Description du quiz..."
           />
@@ -655,9 +655,9 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
             type="checkbox"
             checked={form.randomizeQuestions}
             onChange={(e) => setForm({ ...form, randomizeQuestions: e.target.checked })}
-            className="rounded"
+            className="rounded-lg text-primary-500 focus:ring-primary-500"
           />
-          <span className="text-sm text-gray-700">Mélanger les questions</span>
+          <span className="text-sm text-gray-700">Melanger les questions</span>
         </label>
 
         <label className="flex items-center gap-2">
@@ -665,9 +665,9 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
             type="checkbox"
             checked={form.randomizeChoices}
             onChange={(e) => setForm({ ...form, randomizeChoices: e.target.checked })}
-            className="rounded"
+            className="rounded-lg text-primary-500 focus:ring-primary-500"
           />
-          <span className="text-sm text-gray-700">Mélanger les choix de réponse</span>
+          <span className="text-sm text-gray-700">Melanger les choix de reponse</span>
         </label>
 
         <label className="flex items-center gap-2">
@@ -675,9 +675,9 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
             type="checkbox"
             checked={form.showCorrectAnswers}
             onChange={(e) => setForm({ ...form, showCorrectAnswers: e.target.checked })}
-            className="rounded"
+            className="rounded-lg text-primary-500 focus:ring-primary-500"
           />
-          <span className="text-sm text-gray-700">Afficher les bonnes réponses après le test</span>
+          <span className="text-sm text-gray-700">Afficher les bonnes reponses apres le test</span>
         </label>
       </div>
 
@@ -688,34 +688,34 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
         <select
           value={form.status}
           onChange={(e) => setForm({ ...form, status: e.target.value })}
-          className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+          className="input w-full"
         >
           <option value="draft">Brouillon</option>
-          <option value="published">Publié</option>
-          <option value="archived">Archivé</option>
+          <option value="published">Publie</option>
+          <option value="archived">Archive</option>
         </select>
       </div>
 
       <div>
         <h3 className="font-medium text-gray-900 mb-3">
-          Questions sélectionnées ({selectedQuestions.length})
+          Questions selectionnees ({selectedQuestions.length})
         </h3>
-        <div className="max-h-64 overflow-y-auto border border-gray-200 rounded-xl p-4 space-y-2">
+        <div className="max-h-64 overflow-y-auto bg-white rounded-2xl p-4 space-y-2">
           {questions.map(q => (
-            <label key={q._id} className="flex items-start gap-3 p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
+            <label key={q._id} className="flex items-start gap-3 p-3 hover:bg-gray-50 rounded-xl cursor-pointer transition-colors">
               <input
                 type="checkbox"
                 checked={selectedQuestions.includes(q._id)}
                 onChange={() => toggleQuestion(q._id)}
-                className="mt-1"
+                className="mt-1 rounded-lg text-primary-500 focus:ring-primary-500"
               />
               <div className="flex-1">
                 <p className="text-sm text-gray-900">{q.text}</p>
                 <div className="flex gap-2 mt-1">
-                  <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded">
-                    {q.category || 'Sans catégorie'}
+                  <span className="text-xs px-2 py-0.5 bg-gray-500/10 text-gray-600 rounded-lg">
+                    {q.category || 'Sans categorie'}
                   </span>
-                  <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-600 rounded">
+                  <span className="text-xs px-2 py-0.5 bg-primary-500/10 text-primary-600 rounded-lg">
                     {q.difficulty}
                   </span>
                 </div>
@@ -728,16 +728,16 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
       <div className="flex gap-3 justify-end">
         <button
           onClick={onCancel}
-          className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50"
+          className="btn-secondary"
         >
           Annuler
         </button>
         <button
           onClick={handleSave}
           disabled={loading || !form.name}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 disabled:opacity-50"
+          className="btn-primary flex items-center gap-2 disabled:opacity-50"
         >
-          <Save size={20} />
+          <Save size={18} strokeWidth={1.75} />
           {loading ? 'Enregistrement...' : 'Enregistrer'}
         </button>
       </div>
@@ -747,20 +747,20 @@ function QuizForm({ form, setForm, onSave, onCancel, loading, questions }) {
 
 // Quiz List Component
 function QuizList({ quizzes, onEdit, onDelete }) {
-  const getStatusColor = (status) => {
+  const getStatusStyle = (status) => {
     switch (status) {
-      case 'published': return 'bg-green-100 text-green-700';
-      case 'draft': return 'bg-gray-100 text-gray-700';
-      case 'archived': return 'bg-red-100 text-red-700';
-      default: return 'bg-gray-100 text-gray-700';
+      case 'published': return 'bg-emerald-500/10 text-emerald-600';
+      case 'draft': return 'bg-gray-500/10 text-gray-600';
+      case 'archived': return 'bg-red-500/10 text-red-600';
+      default: return 'bg-gray-500/10 text-gray-600';
     }
   };
 
   const getStatusLabel = (status) => {
     switch (status) {
-      case 'published': return 'Publié';
+      case 'published': return 'Publie';
       case 'draft': return 'Brouillon';
-      case 'archived': return 'Archivé';
+      case 'archived': return 'Archive';
       default: return status;
     }
   };
@@ -768,8 +768,8 @@ function QuizList({ quizzes, onEdit, onDelete }) {
   if (quizzes.length === 0) {
     return (
       <div className="text-center py-12">
-        <ClipboardList className="mx-auto text-gray-400" size={48} />
-        <p className="text-gray-600 mt-4">Aucun quiz créé</p>
+        <ClipboardList className="mx-auto text-gray-400" size={48} strokeWidth={1.75} />
+        <p className="text-gray-500 mt-4">Aucun quiz cree</p>
       </div>
     );
   }
@@ -777,55 +777,55 @@ function QuizList({ quizzes, onEdit, onDelete }) {
   return (
     <div className="space-y-3">
       {quizzes.map(quiz => (
-        <div key={quiz._id} className="border border-gray-200 rounded-xl p-4 hover:border-indigo-300 transition-colors">
+        <div key={quiz._id} className="bg-white rounded-2xl p-5 hover:bg-gray-50/50 transition-colors">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
                 <h3 className="font-semibold text-gray-900">{quiz.name}</h3>
-                <span className={`text-xs px-2 py-1 rounded-full ${getStatusColor(quiz.status)}`}>
+                <span className={`text-xs px-2.5 py-1 rounded-lg font-medium ${getStatusStyle(quiz.status)}`}>
                   {getStatusLabel(quiz.status)}
                 </span>
               </div>
 
               {quiz.description && (
-                <p className="text-sm text-gray-600 mb-3">{quiz.description}</p>
+                <p className="text-sm text-gray-500 mb-3">{quiz.description}</p>
               )}
 
-              <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-                <div className="flex items-center gap-1">
-                  <Clock size={16} />
+              <div className="flex flex-wrap gap-4 text-sm text-gray-500">
+                <div className="flex items-center gap-1.5">
+                  <Clock size={16} strokeWidth={1.75} />
                   <span>{quiz.duration / 60} min</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  <Target size={16} />
+                <div className="flex items-center gap-1.5">
+                  <Target size={16} strokeWidth={1.75} />
                   <span>{quiz.passingScore}% requis</span>
                 </div>
-                <div className="flex items-center gap-1">
-                  <BookOpen size={16} />
+                <div className="flex items-center gap-1.5">
+                  <BookOpen size={16} strokeWidth={1.75} />
                   <span>{quiz.questions?.length || 0} questions</span>
                 </div>
                 {quiz.specialty && (
-                  <span className="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs">
+                  <span className="px-2.5 py-1 bg-primary-500/10 text-primary-600 rounded-lg text-xs font-medium">
                     {quiz.specialty}
                   </span>
                 )}
               </div>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-1">
               <button
                 onClick={() => onEdit(quiz)}
-                className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg"
+                className="p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-500/10 rounded-xl transition-colors"
                 title="Modifier"
               >
-                <Edit2 size={18} />
+                <Edit2 size={18} strokeWidth={1.75} />
               </button>
               <button
                 onClick={() => onDelete(quiz._id)}
-                className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-500/10 rounded-xl transition-colors"
                 title="Supprimer"
               >
-                <Trash2 size={18} />
+                <Trash2 size={18} strokeWidth={1.75} />
               </button>
             </div>
           </div>
@@ -846,7 +846,7 @@ function QuestionForm({ form, setForm, onSave, onCancel, loading, updateChoice, 
         <textarea
           value={form.text}
           onChange={(e) => setForm({ ...form, text: e.target.value })}
-          className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+          className="input w-full"
           rows="3"
           placeholder="Quelle est la question ?"
         />
@@ -860,7 +860,7 @@ function QuestionForm({ form, setForm, onSave, onCancel, loading, updateChoice, 
           <select
             value={form.type}
             onChange={(e) => setForm({ ...form, type: e.target.value })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
           >
             <option value="single-choice">Choix unique</option>
             <option value="multiple-choice">Choix multiples</option>
@@ -870,25 +870,25 @@ function QuestionForm({ form, setForm, onSave, onCancel, loading, updateChoice, 
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Catégorie
+            Categorie
           </label>
           <input
             type="text"
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
-            placeholder="Ex: Mathématiques"
+            className="input w-full"
+            placeholder="Ex: Mathematiques"
           />
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Difficulté *
+            Difficulte *
           </label>
           <select
             value={form.difficulty}
             onChange={(e) => setForm({ ...form, difficulty: e.target.value })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
           >
             <option value="easy">Facile</option>
             <option value="medium">Moyen</option>
@@ -900,11 +900,11 @@ function QuestionForm({ form, setForm, onSave, onCancel, loading, updateChoice, 
       <div>
         <div className="flex items-center justify-between mb-3">
           <label className="block text-sm font-medium text-gray-700">
-            Choix de réponses *
+            Choix de reponses *
           </label>
           <button
             onClick={addChoice}
-            className="text-sm text-indigo-600 hover:text-indigo-700 font-medium"
+            className="text-sm text-primary-600 hover:text-primary-700 font-medium"
           >
             + Ajouter un choix
           </button>
@@ -917,29 +917,29 @@ function QuestionForm({ form, setForm, onSave, onCancel, loading, updateChoice, 
                 type="checkbox"
                 checked={choice.isCorrect}
                 onChange={(e) => updateChoice(index, 'isCorrect', e.target.checked)}
-                className="rounded"
-                title="Marquer comme réponse correcte"
+                className="rounded-lg text-primary-500 focus:ring-primary-500"
+                title="Marquer comme reponse correcte"
               />
               <input
                 type="text"
                 value={choice.text}
                 onChange={(e) => updateChoice(index, 'text', e.target.value)}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+                className="input flex-1"
                 placeholder={`Choix ${String.fromCharCode(65 + index)}`}
               />
               {form.choices.length > 2 && (
                 <button
                   onClick={() => removeChoice(index)}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                  className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-500/10 rounded-xl transition-colors"
                 >
-                  <Trash2 size={18} />
+                  <Trash2 size={18} strokeWidth={1.75} />
                 </button>
               )}
             </div>
           ))}
         </div>
         <p className="text-xs text-gray-500 mt-2">
-          Cochez les bonnes réponses. Pour les choix multiples, plusieurs réponses peuvent être correctes.
+          Cochez les bonnes reponses. Pour les choix multiples, plusieurs reponses peuvent etre correctes.
         </p>
       </div>
 
@@ -950,25 +950,25 @@ function QuestionForm({ form, setForm, onSave, onCancel, loading, updateChoice, 
         <textarea
           value={form.explanation}
           onChange={(e) => setForm({ ...form, explanation: e.target.value })}
-          className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+          className="input w-full"
           rows="2"
-          placeholder="Explication de la réponse correcte..."
+          placeholder="Explication de la reponse correcte..."
         />
       </div>
 
       <div className="flex gap-3 justify-end">
         <button
           onClick={onCancel}
-          className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50"
+          className="btn-secondary"
         >
           Annuler
         </button>
         <button
           onClick={onSave}
           disabled={loading || !form.text || form.choices.filter(c => c.text).length < 2}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 disabled:opacity-50"
+          className="btn-primary flex items-center gap-2 disabled:opacity-50"
         >
-          <Save size={20} />
+          <Save size={18} strokeWidth={1.75} />
           {loading ? 'Enregistrement...' : 'Enregistrer'}
         </button>
       </div>
@@ -979,19 +979,19 @@ function QuestionForm({ form, setForm, onSave, onCancel, loading, updateChoice, 
 // Question Filters Component
 function QuestionFilters({ filters, setFilters, onApply, onExport }) {
   return (
-    <div className="bg-gray-50 rounded-xl p-4 space-y-4">
+    <div className="bg-white rounded-2xl p-5 space-y-4">
       <div className="grid grid-cols-4 gap-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Recherche
           </label>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
             <input
               type="text"
               value={filters.search}
               onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+              className="input w-full pl-10"
               placeholder="Rechercher..."
             />
           </div>
@@ -999,25 +999,25 @@ function QuestionFilters({ filters, setFilters, onApply, onExport }) {
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Catégorie
+            Categorie
           </label>
           <input
             type="text"
             value={filters.category}
             onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
             placeholder="Toutes"
           />
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Difficulté
+            Difficulte
           </label>
           <select
             value={filters.difficulty}
             onChange={(e) => setFilters({ ...filters, difficulty: e.target.value })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
           >
             <option value="">Toutes</option>
             <option value="easy">Facile</option>
@@ -1033,7 +1033,7 @@ function QuestionFilters({ filters, setFilters, onApply, onExport }) {
           <select
             value={filters.type}
             onChange={(e) => setFilters({ ...filters, type: e.target.value })}
-            className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-600 focus:border-transparent"
+            className="input w-full"
           >
             <option value="">Tous</option>
             <option value="single-choice">Choix unique</option>
@@ -1043,19 +1043,19 @@ function QuestionFilters({ filters, setFilters, onApply, onExport }) {
         </div>
       </div>
 
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-3">
         <button
           onClick={onExport}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50"
+          className="btn-secondary flex items-center gap-2"
         >
-          <Download size={18} />
+          <Download size={18} strokeWidth={1.75} />
           Exporter CSV
         </button>
         <button
           onClick={onApply}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700"
+          className="btn-primary flex items-center gap-2"
         >
-          <Filter size={18} />
+          <Filter size={18} strokeWidth={1.75} />
           Appliquer
         </button>
       </div>
@@ -1065,20 +1065,20 @@ function QuestionFilters({ filters, setFilters, onApply, onExport }) {
 
 // Question List Component
 function QuestionList({ questions, onEdit, onDelete }) {
-  const getDifficultyColor = (difficulty) => {
+  const getDifficultyStyle = (difficulty) => {
     switch (difficulty) {
-      case 'easy': return 'bg-green-100 text-green-700';
-      case 'medium': return 'bg-yellow-100 text-yellow-700';
-      case 'hard': return 'bg-red-100 text-red-700';
-      default: return 'bg-gray-100 text-gray-700';
+      case 'easy': return 'bg-emerald-500/10 text-emerald-600';
+      case 'medium': return 'bg-amber-500/10 text-amber-600';
+      case 'hard': return 'bg-red-500/10 text-red-600';
+      default: return 'bg-gray-500/10 text-gray-600';
     }
   };
 
   if (questions.length === 0) {
     return (
       <div className="text-center py-12">
-        <BookOpen className="mx-auto text-gray-400" size={48} />
-        <p className="text-gray-600 mt-4">Aucune question trouvée</p>
+        <BookOpen className="mx-auto text-gray-400" size={48} strokeWidth={1.75} />
+        <p className="text-gray-500 mt-4">Aucune question trouvee</p>
       </div>
     );
   }
@@ -1086,7 +1086,7 @@ function QuestionList({ questions, onEdit, onDelete }) {
   return (
     <div className="space-y-3">
       {questions.map(question => (
-        <div key={question._id} className="border border-gray-200 rounded-xl p-4 hover:border-indigo-300 transition-colors">
+        <div key={question._id} className="bg-white rounded-2xl p-5 hover:bg-gray-50/50 transition-colors">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <p className="text-gray-900 mb-3">{question.text}</p>
@@ -1095,9 +1095,9 @@ function QuestionList({ questions, onEdit, onDelete }) {
                 {question.choices?.map((choice, idx) => (
                   <div
                     key={idx}
-                    className={`text-sm px-3 py-1 rounded-lg ${
+                    className={`text-sm px-3 py-1.5 rounded-xl ${
                       choice.isCorrect
-                        ? 'bg-green-100 text-green-700 font-medium'
+                        ? 'bg-emerald-500/10 text-emerald-600 font-medium'
                         : 'bg-gray-100 text-gray-600'
                     }`}
                   >
@@ -1108,33 +1108,33 @@ function QuestionList({ questions, onEdit, onDelete }) {
 
               <div className="flex gap-2">
                 {question.category && (
-                  <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded">
+                  <span className="text-xs px-2.5 py-1 bg-primary-500/10 text-primary-600 rounded-lg font-medium">
                     {question.category}
                   </span>
                 )}
-                <span className={`text-xs px-2 py-1 rounded ${getDifficultyColor(question.difficulty)}`}>
+                <span className={`text-xs px-2.5 py-1 rounded-lg font-medium ${getDifficultyStyle(question.difficulty)}`}>
                   {question.difficulty}
                 </span>
-                <span className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded">
+                <span className="text-xs px-2.5 py-1 bg-gray-500/10 text-gray-600 rounded-lg font-medium">
                   {question.type}
                 </span>
               </div>
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-1">
               <button
                 onClick={() => onEdit(question)}
-                className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg"
+                className="p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-500/10 rounded-xl transition-colors"
                 title="Modifier"
               >
-                <Edit2 size={18} />
+                <Edit2 size={18} strokeWidth={1.75} />
               </button>
               <button
                 onClick={() => onDelete(question._id)}
-                className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-500/10 rounded-xl transition-colors"
                 title="Supprimer"
               >
-                <Trash2 size={18} />
+                <Trash2 size={18} strokeWidth={1.75} />
               </button>
             </div>
           </div>
@@ -1148,26 +1148,26 @@ function QuestionList({ questions, onEdit, onDelete }) {
 function CSVImportExport({ csvContent, setCsvContent, importPreview, onUpload, onImport, onExport, loading }) {
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-        <h3 className="font-medium text-blue-900 mb-2">Format CSV</h3>
-        <p className="text-sm text-blue-700 mb-3">
-          Le fichier CSV doit suivre le format suivant (avec en-têtes) :
+      <div className="bg-primary-500/10 rounded-2xl p-5">
+        <h3 className="font-medium text-primary-900 mb-2">Format CSV</h3>
+        <p className="text-sm text-primary-700 mb-3">
+          Le fichier CSV doit suivre le format suivant (avec en-tetes) :
         </p>
-        <code className="block text-xs bg-white p-3 rounded border border-blue-200 text-gray-800 overflow-x-auto">
+        <code className="block text-xs bg-white p-4 rounded-xl text-gray-800 overflow-x-auto font-mono">
           Question,ChoiceA,ChoiceB,ChoiceC,ChoiceD,Correct,Category,Difficulty,Explanation
         </code>
-        <ul className="text-xs text-blue-700 mt-3 space-y-1 ml-4 list-disc">
-          <li><strong>Correct</strong> : Lettre(s) de(s) bonne(s) réponse(s) (ex: "A", "AB", "BCD")</li>
+        <ul className="text-xs text-primary-700 mt-3 space-y-1 ml-4 list-disc">
+          <li><strong>Correct</strong> : Lettre(s) de(s) bonne(s) reponse(s) (ex: "A", "AB", "BCD")</li>
           <li><strong>Difficulty</strong> : easy, medium ou hard</li>
-          <li>Les valeurs contenant des virgules doivent être entre guillemets</li>
+          <li>Les valeurs contenant des virgules doivent etre entre guillemets</li>
         </ul>
       </div>
 
       {/* Upload Section */}
       <div>
         <h3 className="font-medium text-gray-900 mb-3">Importer des questions</h3>
-        <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center">
-          <Upload className="mx-auto text-gray-400 mb-4" size={48} />
+        <div className="bg-white rounded-2xl p-8 text-center">
+          <Upload className="mx-auto text-gray-400 mb-4" size={48} strokeWidth={1.75} />
           <input
             type="file"
             accept=".csv"
@@ -1177,37 +1177,37 @@ function CSVImportExport({ csvContent, setCsvContent, importPreview, onUpload, o
           />
           <label
             htmlFor="csv-upload"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 cursor-pointer"
+            className="btn-primary inline-flex items-center gap-2 cursor-pointer"
           >
-            <Upload size={20} />
-            Sélectionner un fichier CSV
+            <Upload size={18} strokeWidth={1.75} />
+            Selectionner un fichier CSV
           </label>
-          <p className="text-sm text-gray-500 mt-2">ou glissez-déposez un fichier ici</p>
+          <p className="text-sm text-gray-500 mt-3">ou glissez-deposez un fichier ici</p>
         </div>
       </div>
 
       {/* Preview */}
       {importPreview && (
         <div>
-          <h3 className="font-medium text-gray-900 mb-3">Aperçu (5 premières lignes)</h3>
-          <div className="border border-gray-200 rounded-xl overflow-hidden">
+          <h3 className="font-medium text-gray-900 mb-3">Apercu (5 premieres lignes)</h3>
+          <div className="bg-white rounded-2xl overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-4 py-2 text-left font-medium text-gray-700">Question</th>
-                  <th className="px-4 py-2 text-left font-medium text-gray-700">Choix A</th>
-                  <th className="px-4 py-2 text-left font-medium text-gray-700">Choix B</th>
-                  <th className="px-4 py-2 text-left font-medium text-gray-700">Correct</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-700">Question</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-700">Choix A</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-700">Choix B</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-700">Correct</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-gray-100">
                 {importPreview.slice(1).map((row, idx) => (
                   <tr key={idx}>
-                    <td className="px-4 py-2 text-gray-900">{row.question}</td>
-                    <td className="px-4 py-2 text-gray-600">{row.choiceA}</td>
-                    <td className="px-4 py-2 text-gray-600">{row.choiceB}</td>
-                    <td className="px-4 py-2">
-                      <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs">
+                    <td className="px-4 py-3 text-gray-900">{row.question}</td>
+                    <td className="px-4 py-3 text-gray-600">{row.choiceA}</td>
+                    <td className="px-4 py-3 text-gray-600">{row.choiceB}</td>
+                    <td className="px-4 py-3">
+                      <span className="px-2.5 py-1 bg-emerald-500/10 text-emerald-600 rounded-lg text-xs font-medium">
                         {row.correct}
                       </span>
                     </td>
@@ -1222,16 +1222,16 @@ function CSVImportExport({ csvContent, setCsvContent, importPreview, onUpload, o
               onClick={() => {
                 setCsvContent('');
               }}
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50"
+              className="btn-secondary"
             >
               Annuler
             </button>
             <button
               onClick={onImport}
               disabled={loading}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 disabled:opacity-50"
+              className="btn-primary flex items-center gap-2 disabled:opacity-50"
             >
-              <Upload size={20} />
+              <Upload size={18} strokeWidth={1.75} />
               {loading ? 'Import en cours...' : 'Importer'}
             </button>
           </div>
@@ -1241,15 +1241,15 @@ function CSVImportExport({ csvContent, setCsvContent, importPreview, onUpload, o
       {/* Export Section */}
       <div>
         <h3 className="font-medium text-gray-900 mb-3">Exporter des questions</h3>
-        <p className="text-sm text-gray-600 mb-4">
+        <p className="text-sm text-gray-500 mb-4">
           Exportez vos questions au format CSV pour les modifier ou les partager.
         </p>
         <button
           onClick={onExport}
-          className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50"
+          className="btn-secondary flex items-center gap-2"
         >
-          <Download size={20} />
-          Télécharger toutes les questions (CSV)
+          <Download size={18} strokeWidth={1.75} />
+          Telecharger toutes les questions (CSV)
         </button>
       </div>
     </div>
@@ -1261,51 +1261,51 @@ function StatsView({ quizzes }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-3 gap-6">
-        <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-2xl p-6 text-white">
+        <div className="bg-primary-500/10 rounded-2xl p-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-indigo-100">Total Quiz</span>
-            <ClipboardList size={24} className="text-indigo-200" />
+            <span className="text-primary-600 font-medium">Total Quiz</span>
+            <ClipboardList size={20} strokeWidth={1.75} className="text-primary-500" />
           </div>
-          <p className="text-3xl font-bold">{quizzes.length}</p>
+          <p className="text-3xl font-bold text-gray-900">{quizzes.length}</p>
         </div>
 
-        <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-6 text-white">
+        <div className="bg-emerald-500/10 rounded-2xl p-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-green-100">Publiés</span>
-            <CheckCircle size={24} className="text-green-200" />
+            <span className="text-emerald-600 font-medium">Publies</span>
+            <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-500" />
           </div>
-          <p className="text-3xl font-bold">
+          <p className="text-3xl font-bold text-gray-900">
             {quizzes.filter(q => q.status === 'published').length}
           </p>
         </div>
 
-        <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-6 text-white">
+        <div className="bg-amber-500/10 rounded-2xl p-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-amber-100">Brouillons</span>
-            <FileText size={24} className="text-amber-200" />
+            <span className="text-amber-600 font-medium">Brouillons</span>
+            <FileText size={20} strokeWidth={1.75} className="text-amber-500" />
           </div>
-          <p className="text-3xl font-bold">
+          <p className="text-3xl font-bold text-gray-900">
             {quizzes.filter(q => q.status === 'draft').length}
           </p>
         </div>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-2xl p-6">
+      <div className="bg-white rounded-2xl p-6">
         <h3 className="font-semibold text-gray-900 mb-4">Quiz par type</h3>
-        <div className="space-y-3">
+        <div className="space-y-4">
           {['admission', 'technical', 'language', 'other'].map(type => {
             const count = quizzes.filter(q => q.type === type).length;
             const percentage = quizzes.length > 0 ? (count / quizzes.length) * 100 : 0;
 
             return (
               <div key={type}>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-gray-700 capitalize">{type}</span>
-                  <span className="text-sm text-gray-600">{count}</span>
+                  <span className="text-sm text-gray-500">{count}</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-gray-100 rounded-full h-2">
                   <div
-                    className="bg-indigo-600 h-2 rounded-full transition-all"
+                    className="bg-primary-500 h-2 rounded-full transition-all"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
@@ -1315,14 +1315,14 @@ function StatsView({ quizzes }) {
         </div>
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+      <div className="bg-primary-500/10 rounded-2xl p-5">
         <div className="flex items-start gap-3">
-          <BarChart3 className="text-blue-600 flex-shrink-0" size={20} />
-          <div className="text-sm text-blue-900">
-            <p className="font-medium mb-1">Statistiques détaillées</p>
-            <p className="text-blue-700">
-              Les statistiques de résultats (tentatives, scores moyens, taux de réussite) seront affichées
-              une fois que des candidats auront passé les tests.
+          <BarChart3 className="text-primary-600 flex-shrink-0" size={20} strokeWidth={1.75} />
+          <div className="text-sm text-primary-900">
+            <p className="font-medium mb-1">Statistiques detaillees</p>
+            <p className="text-primary-700">
+              Les statistiques de resultats (tentatives, scores moyens, taux de reussite) seront affichees
+              une fois que des candidats auront passe les tests.
             </p>
           </div>
         </div>

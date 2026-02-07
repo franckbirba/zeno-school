@@ -40,10 +40,10 @@ import {
   AlertTriangle,
   CheckCircle2,
   XCircle,
-  Loader2,
   ExternalLink,
   Info,
 } from 'lucide-react';
+import { LoadingSpinner } from '../components/ui';
 // Room reservations are now fetched from API (Planning + Events modules)
 import apiService from '../services/apiService';
 import useNavigationStore from '../store/navigationStore';
@@ -431,58 +431,54 @@ export default function Rooms() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 rounded-2xl p-8 text-white">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">Gestion des Salles</h1>
-            <p className="text-emerald-100">
-              Visualisez la disponibilité des salles et organisez des événements campus
-            </p>
-          </div>
-          <div className="flex gap-3">
-            <button
-              onClick={() => setShowRoomManagement(!showRoomManagement)}
-              className={`px-4 py-3 rounded-xl transition-colors font-medium flex items-center gap-2 ${
-                showRoomManagement
-                  ? 'bg-emerald-800 text-white'
-                  : 'bg-white/20 text-white hover:bg-white/30'
-              }`}
-            >
-              <Settings size={18} />
-              Gérer les salles
-            </button>
-            <button
-              onClick={() => { setEditEvent(null); setShowEventModal(true); }}
-              className="px-6 py-3 bg-white text-emerald-600 rounded-xl hover:bg-emerald-50 transition-colors font-medium flex items-center gap-2 shadow-lg"
-            >
-              <Plus size={20} />
-              Nouvel événement campus
-            </button>
-          </div>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="heading-1 text-gray-900">Gestion des Salles</h1>
+          <p className="text-gray-500 mt-1">
+            Visualisez la disponibilite des salles et organisez des evenements campus
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <button
+            onClick={() => setShowRoomManagement(!showRoomManagement)}
+            className={`btn-secondary flex items-center gap-2 ${
+              showRoomManagement ? 'bg-gray-200' : ''
+            }`}
+          >
+            <Settings size={18} strokeWidth={1.75} />
+            Gerer les salles
+          </button>
+          <button
+            onClick={() => { setEditEvent(null); setShowEventModal(true); }}
+            className="btn-primary flex items-center gap-2"
+          >
+            <Plus size={20} strokeWidth={1.75} />
+            Nouvel evenement
+          </button>
         </div>
       </div>
 
       {/* Room Management Panel */}
       {showRoomManagement && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">Configuration des salles</h2>
-              <p className="text-sm text-gray-500 mt-1">Gérez les salles du campus</p>
+              <h2 className="heading-2 text-gray-900">Configuration des salles</h2>
+              <p className="text-sm text-gray-500 mt-1">Gerez les salles du campus</p>
             </div>
             <div className="flex gap-3">
               <button
                 onClick={fetchRooms}
-                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-xl transition-colors flex items-center gap-2"
+                className="btn-secondary flex items-center gap-2"
               >
-                <RefreshCw size={16} className={loadingRooms ? 'animate-spin' : ''} />
+                <RefreshCw size={16} strokeWidth={1.75} className={loadingRooms ? 'animate-spin' : ''} />
                 Actualiser
               </button>
               <button
                 onClick={() => { setEditRoom(null); setShowRoomModal(true); }}
-                className="px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors flex items-center gap-2"
+                className="btn-primary flex items-center gap-2"
               >
-                <Plus size={18} />
+                <Plus size={18} strokeWidth={1.75} />
                 Nouvelle salle
               </button>
             </div>
@@ -491,37 +487,37 @@ export default function Rooms() {
           {/* Building filter */}
           {buildings.length > 0 && rooms.length > 0 && (
             <div className="mb-4 flex items-center gap-3">
-              <label className="text-sm font-medium text-gray-700">Filtrer par bâtiment :</label>
+              <label className="text-sm font-medium text-gray-700">Filtrer par batiment :</label>
               <select
                 value={selectedBuildingFilter}
                 onChange={(e) => setSelectedBuildingFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 text-sm"
+                className="input text-sm"
               >
-                <option value="all">Tous les bâtiments</option>
+                <option value="all">Tous les batiments</option>
                 {buildings.filter(b => b.active !== false).map(building => (
                   <option key={building.id} value={building.name}>
                     {building.name} {building.code ? `(${building.code})` : ''}
                   </option>
                 ))}
-                <option value="other">Autres / Non assigné</option>
+                <option value="other">Autres / Non assigne</option>
               </select>
             </div>
           )}
 
           {loadingRooms ? (
             <div className="text-center py-8">
-              <RefreshCw size={24} className="animate-spin mx-auto mb-2 text-emerald-600" />
+              <LoadingSpinner size="md" className="mx-auto mb-2" />
               <p className="text-gray-500">Chargement des salles...</p>
             </div>
           ) : rooms.length === 0 ? (
-            <div className="text-center py-12 bg-gray-50 rounded-xl">
-              <Building2 size={48} className="mx-auto mb-4 text-gray-300" />
-              <p className="text-gray-500 mb-4">Aucune salle configurée</p>
+            <div className="text-center py-12 bg-white rounded-2xl">
+              <Building2 size={48} strokeWidth={1.75} className="mx-auto mb-4 text-gray-300" />
+              <p className="text-gray-500 mb-4">Aucune salle configuree</p>
               <button
                 onClick={() => { setEditRoom(null); setShowRoomModal(true); }}
-                className="px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors"
+                className="btn-primary"
               >
-                Créer la première salle
+                Creer la premiere salle
               </button>
             </div>
           ) : (
@@ -583,12 +579,12 @@ export default function Rooms() {
                   });
 
                   return (
-                    <div key={buildingName} className="border border-gray-200 rounded-xl overflow-hidden">
+                    <div key={buildingName} className="bg-white rounded-2xl overflow-hidden">
                       {/* Building header */}
-                      <div className="bg-gray-50 px-4 py-3 flex items-center justify-between">
+                      <div className="bg-gray-100 px-4 py-3 flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
-                            <Building2 size={20} className="text-emerald-600" />
+                          <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
+                            <Building2 size={20} strokeWidth={1.75} className="text-primary-500" />
                           </div>
                           <div>
                             <h3 className="font-semibold text-gray-900">{buildingName}</h3>
@@ -607,7 +603,7 @@ export default function Rooms() {
                         {sortedFloors.map(floorName => (
                           <div key={floorName}>
                             <div className="flex items-center gap-2 mb-2">
-                              <Layers size={14} className="text-gray-400" />
+                              <Layers size={14} strokeWidth={1.75} className="text-gray-400" />
                               <span className="text-sm font-medium text-gray-600">{floorName}</span>
                               <span className="text-xs text-gray-400">({roomsByFloor[floorName].length})</span>
                             </div>
@@ -615,13 +611,13 @@ export default function Rooms() {
                               {roomsByFloor[floorName].map(room => (
                                 <div
                                   key={room.id}
-                                  className="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-all bg-white"
+                                  className="bg-gray-50 rounded-2xl p-4 hover:bg-gray-100 transition-all"
                                 >
                                   <div className="flex items-start justify-between mb-3">
                                     <div className="flex items-center gap-3">
                                       <div
-                                        className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
-                                        style={{ backgroundColor: room.color || '#10B981' }}
+                                        className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold"
+                                        style={{ backgroundColor: room.color || '#013AFB' }}
                                       >
                                         {room.name?.charAt(0) || 'S'}
                                       </div>
@@ -631,9 +627,9 @@ export default function Rooms() {
                                       </div>
                                     </div>
                                     <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                      room.status === 'available' ? 'bg-green-100 text-green-700' :
-                                      room.status === 'maintenance' ? 'bg-amber-100 text-amber-700' :
-                                      'bg-gray-100 text-gray-700'
+                                      room.status === 'available' ? 'bg-emerald-500/10 text-emerald-600' :
+                                      room.status === 'maintenance' ? 'bg-amber-500/10 text-amber-600' :
+                                      'bg-gray-500/10 text-gray-600'
                                     }`}>
                                       {room.status === 'available' ? 'Disponible' :
                                        room.status === 'maintenance' ? 'Maintenance' : 'Indisponible'}
@@ -642,16 +638,16 @@ export default function Rooms() {
 
                                   <div className="space-y-2 text-sm text-gray-600 mb-4">
                                     <div className="flex items-center gap-2">
-                                      <Users size={14} />
+                                      <Users size={14} strokeWidth={1.75} />
                                       <span>{room.capacity} places</span>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                      <Building2 size={14} />
+                                      <Building2 size={14} strokeWidth={1.75} />
                                       <span className="capitalize">{ROOM_TYPE_LABELS[room.type] || room.type}</span>
                                     </div>
                                   </div>
 
-                                  {/* Équipements depuis l'inventaire */}
+                                  {/* Equipements depuis l'inventaire */}
                                   {room.inventoryEquipment && room.inventoryEquipment.length > 0 && (
                                     <div className="flex flex-wrap gap-1 mb-3">
                                       {room.inventoryEquipment.slice(0, 3).map(eq => {
@@ -661,9 +657,9 @@ export default function Rooms() {
                                         return (
                                           <span
                                             key={eq.inventoryId}
-                                            className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-${categoryConfig.color}-50 text-${categoryConfig.color}-700`}
+                                            className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-${categoryConfig.color}-500/10 text-${categoryConfig.color}-600`}
                                           >
-                                            <CategoryIcon size={10} />
+                                            <CategoryIcon size={10} strokeWidth={1.75} />
                                             {eq.name}
                                             {eq.status !== 'operational' && eq.status !== 'in_use' && (
                                               <span className={`w-1.5 h-1.5 rounded-full bg-${statusConfig.color}-500`} />
@@ -672,42 +668,42 @@ export default function Rooms() {
                                         );
                                       })}
                                       {room.inventoryEquipment.length > 3 && (
-                                        <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
-                                          +{room.inventoryEquipment.length - 3} équip.
+                                        <span className="text-xs px-2 py-0.5 bg-gray-500/10 text-gray-600 rounded-full">
+                                          +{room.inventoryEquipment.length - 3} equip.
                                         </span>
                                       )}
                                     </div>
                                   )}
 
-                                  {/* Équipements hérités (ancien système) */}
+                                  {/* Equipements herites (ancien systeme) */}
                                   {room.equipment && room.equipment.length > 0 && (!room.inventoryEquipment || room.inventoryEquipment.length === 0) && (
                                     <div className="flex flex-wrap gap-1 mb-3">
                                       {room.equipment.slice(0, 3).map(eq => (
-                                        <span key={eq} className="text-xs px-2 py-0.5 bg-gray-50 text-gray-600 rounded-full">
+                                        <span key={eq} className="text-xs px-2 py-0.5 bg-gray-500/10 text-gray-600 rounded-full">
                                           {EQUIPMENT_LABELS[eq] || eq}
                                         </span>
                                       ))}
                                       {room.equipment.length > 3 && (
-                                        <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
+                                        <span className="text-xs px-2 py-0.5 bg-gray-500/10 text-gray-600 rounded-full">
                                           +{room.equipment.length - 3}
                                         </span>
                                       )}
                                     </div>
                                   )}
 
-                                  <div className="flex gap-2 pt-3 border-t border-gray-100">
+                                  <div className="flex gap-2 pt-3">
                                     <button
                                       onClick={() => { setEditRoom(room); setShowRoomModal(true); }}
-                                      className="flex-1 px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center justify-center gap-1"
+                                      className="flex-1 px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors flex items-center justify-center gap-1"
                                     >
-                                      <Edit2 size={14} />
+                                      <Edit2 size={14} strokeWidth={1.75} />
                                       Modifier
                                     </button>
                                     <button
                                       onClick={() => handleDeleteRoom(room._id || room.id)}
-                                      className="px-3 py-2 text-sm bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+                                      className="px-3 py-2 text-sm bg-red-500/10 text-red-600 rounded-xl hover:bg-red-500/20 transition-colors"
                                     >
-                                      <Trash2 size={14} />
+                                      <Trash2 size={14} strokeWidth={1.75} />
                                     </button>
                                   </div>
                                 </div>
@@ -726,31 +722,31 @@ export default function Rooms() {
       )}
 
       {/* Filters & Navigation */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4">
+      <div className="bg-gray-50 rounded-2xl p-4">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-3">
             {/* View Mode Selector */}
-            <div className="flex bg-gray-100 rounded-lg p-1">
+            <div className="flex bg-gray-100 rounded-xl p-1">
               <button
                 onClick={() => setViewMode('week')}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === 'week' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  viewMode === 'week' ? 'bg-white text-gray-900' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 Semaine
               </button>
               <button
                 onClick={() => setViewMode('day')}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === 'day' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  viewMode === 'day' ? 'bg-white text-gray-900' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 Jour
               </button>
               <button
                 onClick={() => setViewMode('month')}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === 'month' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  viewMode === 'month' ? 'bg-white text-gray-900' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 Mois
@@ -761,21 +757,21 @@ export default function Rooms() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => viewMode === 'month' ? navigateMonth('prev') : navigateWeek('prev')}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={20} strokeWidth={1.75} />
             </button>
             <button
               onClick={goToToday}
-              className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
+              className="btn-secondary"
             >
               Aujourd'hui
             </button>
             <button
               onClick={() => viewMode === 'month' ? navigateMonth('next') : navigateWeek('next')}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={20} strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -783,9 +779,9 @@ export default function Rooms() {
 
       {/* Week View - Google Calendar Style */}
       {viewMode === 'week' && (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="bg-gray-50 rounded-2xl overflow-hidden">
           {/* Header with days */}
-          <div className="grid grid-cols-[60px_repeat(7,1fr)] border-b-2 border-gray-200 sticky top-0 bg-white z-20">
+          <div className="grid grid-cols-[60px_repeat(7,1fr)] bg-white sticky top-0 z-20">
             <div className="p-2 text-[10px] text-gray-400"></div>
             {weekDates.map((date, idx) => {
               const isToday = date.toISOString().split('T')[0] === new Date().toISOString().split('T')[0];
@@ -794,15 +790,15 @@ export default function Rooms() {
               return (
                 <div
                   key={idx}
-                  className={`border-r border-gray-200 last:border-r-0 p-2 ${
-                    isToday ? 'bg-emerald-50' : ''
+                  className={`p-2 ${
+                    isToday ? 'bg-primary-500/5' : ''
                   }`}
                 >
                   <div className="text-center">
-                    <p className={`text-xs font-semibold ${isToday ? 'text-emerald-600' : 'text-gray-500'}`}>
+                    <p className={`text-xs font-semibold ${isToday ? 'text-primary-500' : 'text-gray-500'}`}>
                       {dayName}
                     </p>
-                    <p className={`text-2xl font-bold ${isToday ? 'text-emerald-600' : 'text-gray-900'}`}>
+                    <p className={`text-2xl font-bold ${isToday ? 'text-primary-500' : 'text-gray-900'}`}>
                       {date.getDate()}
                     </p>
                     <p className="text-[10px] text-gray-400">
@@ -815,12 +811,12 @@ export default function Rooms() {
           </div>
 
           {/* Timeline */}
-          <div className="relative">
+          <div className="relative bg-white">
             <div className="grid grid-cols-[60px_repeat(7,1fr)]">
               {/* Time labels column */}
-              <div className="border-r border-gray-200">
+              <div className="bg-gray-50">
                 {TIME_SLOTS.map(time => (
-                  <div key={time} className="h-14 border-b border-gray-100 p-1 text-[10px] text-gray-400 text-right pr-2">
+                  <div key={time} className="h-14 p-1 text-[10px] text-gray-400 text-right pr-2">
                     {time}
                   </div>
                 ))}
@@ -884,13 +880,13 @@ export default function Rooms() {
                 return (
                   <div
                     key={dayIdx}
-                    className={`border-r border-gray-200 last:border-r-0 relative ${isToday ? 'bg-emerald-50 bg-opacity-30' : ''}`}
+                    className={`relative ${isToday ? 'bg-primary-500/5' : ''}`}
                   >
                     {/* Hour grid */}
                     {TIME_SLOTS.map((time, idx) => (
                       <div
                         key={time}
-                        className="h-14 border-b border-gray-100"
+                        className="h-14 border-b border-gray-50"
                       ></div>
                     ))}
 
@@ -911,7 +907,7 @@ export default function Rooms() {
                       return (
                         <div
                           key={event.id}
-                          className={`absolute ${eventType.color} bg-opacity-85 hover:bg-opacity-100 rounded-md p-1.5 cursor-pointer hover:shadow-lg transition-all overflow-hidden border-l-4 border-white z-10`}
+                          className={`absolute ${eventType.color} rounded-xl p-1.5 cursor-pointer hover:opacity-90 transition-all overflow-hidden z-10`}
                           style={{
                             top: `${topOffset}px`,
                             height: `${Math.max(height, 28)}px`,
@@ -939,20 +935,20 @@ export default function Rooms() {
 
       {/* Day View - Compact Matrix */}
       {viewMode === 'day' && (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="bg-gray-50 rounded-2xl overflow-hidden">
           {/* Day header */}
-          <div className="p-4 border-b-2 border-gray-200 flex items-center justify-between">
+          <div className="p-4 bg-white flex items-center justify-between">
             <button
               onClick={() => {
                 const date = new Date(selectedDay);
                 date.setDate(date.getDate() - 1);
                 setSelectedDay(date.toISOString().split('T')[0]);
               }}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              <ChevronLeft size={20} />
+              <ChevronLeft size={20} strokeWidth={1.75} />
             </button>
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="heading-2 text-gray-900">
               {new Date(selectedDay).toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
             </h2>
             <button
@@ -961,22 +957,22 @@ export default function Rooms() {
                 date.setDate(date.getDate() + 1);
                 setSelectedDay(date.toISOString().split('T')[0]);
               }}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              <ChevronRight size={20} />
+              <ChevronRight size={20} strokeWidth={1.75} />
             </button>
           </div>
 
           {/* Compact timeline table */}
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto bg-white">
             <table className="w-full border-collapse">
               <thead className="sticky top-0 bg-gray-50 z-10">
                 <tr>
-                  <th className="border-r-2 border-gray-300 p-2 text-left text-sm font-bold text-gray-700 min-w-[140px]">
+                  <th className="p-2 text-left text-sm font-bold text-gray-700 min-w-[140px]">
                     Salle
                   </th>
                   {TIME_SLOTS.map(time => (
-                    <th key={time} className="border-r border-gray-200 p-1 text-[10px] font-semibold text-gray-500 min-w-[45px]">
+                    <th key={time} className="p-1 text-[10px] font-semibold text-gray-500 min-w-[45px]">
                       {time.split(':')[0]}h
                     </th>
                   ))}
@@ -987,10 +983,10 @@ export default function Rooms() {
                   const events = getEventsByRoomAndDate(selectedDay)[room.id] || [];
 
                   return (
-                    <tr key={room.id} className="border-b border-gray-100 hover:bg-gray-50">
-                      <td className="border-r-2 border-gray-300 p-2 bg-gray-50">
+                    <tr key={room.id} className="hover:bg-gray-50">
+                      <td className="p-2 bg-gray-50">
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-lg flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                          <div className="w-8 h-8 bg-primary-500 rounded-xl flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
                             {room.name.charAt(0)}
                           </div>
                           <div className="min-w-0">
@@ -1015,7 +1011,7 @@ export default function Rooms() {
                         return (
                           <td
                             key={time}
-                            className={`border-r border-gray-200 p-0 h-14 relative group ${
+                            className={`p-0 h-14 relative group ${
                               occupyingEvent ? 'cursor-pointer' : ''
                             }`}
                             onClick={() => {
@@ -1027,14 +1023,14 @@ export default function Rooms() {
                             title={occupyingEvent ? `${occupyingEvent.title}\n${occupyingEvent.startTime} - ${occupyingEvent.endTime}` : ''}
                           >
                             {occupyingEvent ? (
-                              <div className={`h-full ${eventType.color} bg-opacity-70 hover:bg-opacity-90 transition-all flex items-center justify-center`}>
+                              <div className={`h-full ${eventType.color} hover:opacity-90 transition-all flex items-center justify-center rounded-lg m-0.5`}>
                                 <span className="text-white text-[9px] font-bold transform -rotate-45 whitespace-nowrap">
                                   {occupyingEvent.title.substring(0, 10)}
                                 </span>
                               </div>
                             ) : (
-                              <div className="h-full bg-green-50 hover:bg-green-100 transition-colors flex items-center justify-center">
-                                <span className="text-green-400 text-xs opacity-0 group-hover:opacity-100">✓</span>
+                              <div className="h-full bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors flex items-center justify-center rounded-lg m-0.5">
+                                <Check size={12} strokeWidth={1.75} className="text-emerald-400 opacity-0 group-hover:opacity-100" />
                               </div>
                             )}
                           </td>
@@ -2115,7 +2111,7 @@ function RoomModal({ room, onClose, onSave, buildings = [] }) {
             <div className="border border-gray-200 rounded-xl max-h-64 overflow-y-auto">
               {loadingInventory ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 size={24} className="animate-spin text-emerald-600" />
+                  <LoadingSpinner size="md" className="text-emerald-600" />
                   <span className="ml-2 text-gray-600">Chargement de l'inventaire...</span>
                 </div>
               ) : filteredInventory.length === 0 ? (

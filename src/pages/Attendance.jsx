@@ -4,14 +4,15 @@ import {
   AlertTriangle, CheckCircle, Download, Search, Filter,
   BarChart3, FileText, Save
 } from 'lucide-react';
+import { StatCard, LoadingSpinner } from '../components/ui';
 import { useApiStore } from '../store/apiStore';
 import { useAppStore } from '../store/appStore';
 
 const STATUS_CONFIG = {
-  P: { label: 'Présent', color: 'bg-emerald-500', bgLight: 'bg-emerald-100', text: 'text-emerald-700', icon: Check },
-  A: { label: 'Absent', color: 'bg-red-500', bgLight: 'bg-red-100', text: 'text-red-700', icon: X },
-  R: { label: 'Retard', color: 'bg-amber-500', bgLight: 'bg-amber-100', text: 'text-amber-700', icon: Clock },
-  J: { label: 'Justifié', color: 'bg-blue-500', bgLight: 'bg-blue-100', text: 'text-blue-700', icon: FileText },
+  P: { label: 'Present', color: 'bg-emerald-500', bgLight: 'bg-emerald-500/10', text: 'text-emerald-600', icon: Check },
+  A: { label: 'Absent', color: 'bg-red-500', bgLight: 'bg-red-500/10', text: 'text-red-600', icon: X },
+  R: { label: 'Retard', color: 'bg-amber-500', bgLight: 'bg-amber-500/10', text: 'text-amber-600', icon: Clock },
+  J: { label: 'Justifie', color: 'bg-blue-500', bgLight: 'bg-blue-500/10', text: 'text-blue-600', icon: FileText },
 };
 
 function StatusButton({ status, active, onClick, size = 'normal' }) {
@@ -22,9 +23,9 @@ function StatusButton({ status, active, onClick, size = 'normal' }) {
   return (
     <button
       onClick={onClick}
-      className={`${sizeClasses} rounded-xl font-bold transition-all flex items-center justify-center ${
+      className={`${sizeClasses} rounded-xl font-semibold transition-all flex items-center justify-center ${
         active
-          ? `${config.color} text-white shadow-lg scale-105`
+          ? `${config.color} text-white`
           : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
       }`}
     >
@@ -38,27 +39,10 @@ function StatusBadge({ status }) {
   if (!config) return null;
 
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${config.bgLight} ${config.text}`}>
-      <span className={`w-2 h-2 rounded-full ${config.color}`} />
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium ${config.bgLight} ${config.text}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${config.color}`} />
       {config.label}
     </span>
-  );
-}
-
-function StatCard({ icon: Icon, label, value, subValue, color, alert }) {
-  return (
-    <div className={`rounded-2xl p-4 ${alert ? 'bg-red-50 border-2 border-red-200' : 'bg-white border border-gray-100'}`}>
-      <div className="flex items-center gap-3">
-        <div className={`p-2 rounded-xl ${color}`}>
-          <Icon size={20} className="text-white" />
-        </div>
-        <div>
-          <p className={`text-2xl font-bold ${alert ? 'text-red-600' : 'text-gray-900'}`}>{value}</p>
-          <p className="text-xs text-gray-500">{label}</p>
-          {subValue && <p className="text-xs text-gray-400">{subValue}</p>}
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -74,30 +58,30 @@ function StudentAttendanceRow({ student, date, currentStatus, onStatusChange }) 
   }, [student.attendanceRecords]);
 
   return (
-    <div className={`flex items-center gap-4 p-4 rounded-xl border transition-all ${
-      currentStatus === 'A' ? 'bg-red-50 border-red-200' :
-      currentStatus === 'R' ? 'bg-amber-50 border-amber-200' :
-      'bg-white border-gray-100 hover:border-gray-200'
+    <div className={`flex items-center gap-4 p-4 rounded-2xl transition-all ${
+      currentStatus === 'A' ? 'bg-red-500/10' :
+      currentStatus === 'R' ? 'bg-amber-500/10' :
+      'bg-gray-50 hover:bg-gray-100'
     }`}>
       {/* Student info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white font-bold text-sm">
+          <div className="w-10 h-10 rounded-xl bg-[#013AFB] flex items-center justify-center text-white font-semibold text-sm">
             {student.firstName[0]}{student.lastName[0]}
           </div>
           <div>
-            <p className="font-semibold text-gray-900">{student.firstName} {student.lastName}</p>
-            <p className="text-xs text-gray-500">{student.matricule}</p>
+            <p className="font-medium text-gray-900">{student.firstName} {student.lastName}</p>
+            <p className="text-sm text-gray-500">{student.matricule}</p>
           </div>
         </div>
       </div>
 
       {/* Attendance rate */}
       <div className="hidden md:block text-center px-4">
-        <p className={`text-lg font-bold ${stats.rate >= 80 ? 'text-emerald-600' : stats.rate >= 60 ? 'text-amber-600' : 'text-red-600'}`}>
+        <p className={`text-lg font-semibold ${stats.rate >= 80 ? 'text-emerald-600' : stats.rate >= 60 ? 'text-amber-600' : 'text-red-600'}`}>
           {stats.rate}%
         </p>
-        <p className="text-xs text-gray-400">présence</p>
+        <p className="text-xs text-gray-400">presence</p>
       </div>
 
       {/* Status buttons */}
@@ -120,7 +104,7 @@ function CalendarCell({ status, day, isToday, isWeekend, onClick }) {
 
   if (isWeekend) {
     return (
-      <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-xs text-gray-400">
+      <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-xs text-gray-400">
         -
       </div>
     );
@@ -129,9 +113,9 @@ function CalendarCell({ status, day, isToday, isWeekend, onClick }) {
   return (
     <button
       onClick={onClick}
-      className={`w-8 h-8 rounded font-bold text-xs transition-all hover:scale-110 ${
-        isToday ? 'ring-2 ring-primary-500 ring-offset-1' : ''
-      } ${!status || status === '-' ? 'bg-gray-50 text-gray-300' : `${config?.color || 'bg-gray-200'} text-white`}`}
+      className={`w-8 h-8 rounded-lg font-semibold text-xs transition-all hover:opacity-80 ${
+        isToday ? 'ring-2 ring-[#013AFB] ring-offset-1' : ''
+      } ${!status || status === '-' ? 'bg-gray-100 text-gray-300' : `${config?.color || 'bg-gray-200'} text-white`}`}
     >
       {!status || status === '-' ? day : status}
     </button>
@@ -225,7 +209,7 @@ export default function Attendance() {
       }
     } catch (error) {
       console.error('Error updating attendance:', error);
-      alert(`Erreur lors de la mise à jour: ${error.message}`);
+      alert(`Erreur lors de la mise a jour: ${error.message}`);
     }
   };
 
@@ -238,7 +222,7 @@ export default function Attendance() {
     return new Date(year, month + 1, 0).getDate();
   };
 
-  const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  const monthNames = ['Janvier', 'Fevrier', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Aout', 'Septembre', 'Octobre', 'Novembre', 'Decembre'];
 
   const views = [
     { id: 'call', label: 'Appel', icon: CheckCircle },
@@ -251,8 +235,8 @@ export default function Attendance() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-500">Chargement des données de présence...</p>
+          <LoadingSpinner size="lg" className="mx-auto mb-4" />
+          <p className="text-gray-500">Chargement des donnees de presence...</p>
         </div>
       </div>
     );
@@ -263,7 +247,7 @@ export default function Attendance() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <AlertTriangle size={40} strokeWidth={1.75} className="text-red-500 mx-auto mb-4" />
           <p className="text-gray-900 font-medium mb-2">Erreur de chargement</p>
           <p className="text-gray-500 text-sm mb-4">
             {errors.students || errors.attendance || errors.promotions}
@@ -274,9 +258,9 @@ export default function Attendance() {
               fetchAttendance();
               fetchPromotions();
             }}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+            className="btn-primary"
           >
-            Réessayer
+            Reessayer
           </button>
         </div>
       </div>
@@ -288,8 +272,8 @@ export default function Attendance() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Gestion des Absences</h1>
-          <p className="text-gray-500">Suivi de l'assiduité des étudiants</p>
+          <h1 className="heading-1">Gestion des Absences</h1>
+          <p className="text-gray-500 mt-1">Suivi de l'assiduite des etudiants</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex bg-gray-100 p-1 rounded-xl">
@@ -297,19 +281,19 @@ export default function Attendance() {
               <button
                 key={view.id}
                 onClick={() => setActiveView(view.id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-all ${
                   activeView === view.id
-                    ? 'bg-white text-primary-600 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-white text-[#013AFB]'
+                    : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
-                <view.icon size={18} />
+                <view.icon size={18} strokeWidth={1.75} />
                 <span className="hidden md:inline">{view.label}</span>
               </button>
             ))}
           </div>
-          <button className="px-4 py-2 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 transition-colors flex items-center gap-2">
-            <Download size={18} />
+          <button className="btn-primary flex items-center gap-2">
+            <Download size={18} strokeWidth={1.75} />
             Exporter
           </button>
         </div>
@@ -319,11 +303,11 @@ export default function Attendance() {
       {activeView === 'call' && (
         <div className="space-y-4">
           {/* Today's header */}
-          <div className="bg-gradient-to-r from-primary-600 to-violet-600 rounded-2xl p-6 text-white">
-            <div className="flex items-center justify-between mb-4">
+          <div className="bg-[#013AFB] rounded-2xl p-6 text-white">
+            <div className="flex items-center justify-between mb-6">
               <div>
-                <p className="text-primary-200 text-sm">Appel du jour</p>
-                <h2 className="text-2xl font-bold">
+                <p className="text-white/60 text-sm">Appel du jour</p>
+                <h2 className="text-2xl font-semibold mt-1">
                   {new Date(selectedDate).toLocaleDateString('fr-FR', {
                     weekday: 'long',
                     day: 'numeric',
@@ -333,25 +317,25 @@ export default function Attendance() {
                 </h2>
               </div>
               <div className="text-right">
-                <p className="text-4xl font-bold">{todayStats.total}/{filteredStudents.length}</p>
-                <p className="text-primary-200">pointés</p>
+                <p className="text-4xl font-semibold">{todayStats.total}/{filteredStudents.length}</p>
+                <p className="text-white/60">pointes</p>
               </div>
             </div>
 
             {/* Quick stats */}
             <div className="grid grid-cols-4 gap-3">
               {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                <div key={key} className="bg-white/20 rounded-xl p-3 text-center">
-                  <p className="text-2xl font-bold">{todayStats[key]}</p>
-                  <p className="text-xs text-primary-200">{config.label}s</p>
+                <div key={key} className="bg-white/10 rounded-xl p-4 text-center">
+                  <p className="text-2xl font-semibold">{todayStats[key]}</p>
+                  <p className="text-sm text-white/60">{config.label}s</p>
                 </div>
               ))}
             </div>
 
             {todayStats.total === filteredStudents.length && (
-              <div className="mt-4 flex items-center gap-2 bg-emerald-500/20 rounded-xl p-3">
-                <CheckCircle size={20} />
-                <span>Appel complet !</span>
+              <div className="mt-4 flex items-center gap-2 bg-emerald-500/20 rounded-xl p-4">
+                <CheckCircle size={20} strokeWidth={1.75} />
+                <span>Appel complet</span>
               </div>
             )}
           </div>
@@ -367,7 +351,7 @@ export default function Attendance() {
                 }}
                 className="p-2 hover:bg-white rounded-lg transition-colors"
               >
-                <ChevronLeft size={18} />
+                <ChevronLeft size={18} strokeWidth={1.75} />
               </button>
               <input
                 type="date"
@@ -383,25 +367,25 @@ export default function Attendance() {
                 }}
                 className="p-2 hover:bg-white rounded-lg transition-colors"
               >
-                <ChevronRight size={18} />
+                <ChevronRight size={18} strokeWidth={1.75} />
               </button>
             </div>
 
             <div className="flex-1 relative">
-              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search size={18} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
-                placeholder="Rechercher un étudiant..."
+                placeholder="Rechercher un etudiant..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full pl-10"
               />
             </div>
 
             <select
               value={selectedPromo}
               onChange={(e) => setSelectedPromo(e.target.value)}
-              className="px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input"
             >
               <option value="all">Toutes les promotions</option>
               {promotions.map(p => (
@@ -424,7 +408,7 @@ export default function Attendance() {
           </div>
 
           {/* Quick actions */}
-          <div className="flex gap-3 pt-4 border-t border-gray-200">
+          <div className="flex gap-3 pt-4">
             <button
               onClick={() => {
                 filteredStudents.forEach(s => {
@@ -435,11 +419,11 @@ export default function Attendance() {
               }}
               className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-emerald-500 text-white rounded-xl font-medium hover:bg-emerald-600 transition-colors"
             >
-              <Check size={20} />
-              Tous présents
+              <Check size={20} strokeWidth={1.75} />
+              Tous presents
             </button>
-            <button className="flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 transition-colors">
-              <Save size={20} />
+            <button className="btn-primary flex items-center justify-center gap-2 px-6 py-3">
+              <Save size={20} strokeWidth={1.75} />
               Enregistrer
             </button>
           </div>
@@ -448,9 +432,9 @@ export default function Attendance() {
 
       {/* Calendar View */}
       {activeView === 'calendar' && (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="bg-gray-50 rounded-2xl overflow-hidden">
           {/* Header */}
-          <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+          <div className="p-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => {
@@ -461,11 +445,11 @@ export default function Attendance() {
                     setSelectedMonth(m => m - 1);
                   }
                 }}
-                className="p-2 hover:bg-gray-200 rounded-lg"
+                className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
               >
-                <ChevronLeft size={20} />
+                <ChevronLeft size={20} strokeWidth={1.75} />
               </button>
-              <h2 className="text-lg font-bold text-gray-900">
+              <h2 className="heading-3">
                 {monthNames[selectedMonth]} {selectedYear}
               </h2>
               <button
@@ -477,46 +461,46 @@ export default function Attendance() {
                     setSelectedMonth(m => m + 1);
                   }
                 }}
-                className="p-2 hover:bg-gray-200 rounded-lg"
+                className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
               >
-                <ChevronRight size={20} />
+                <ChevronRight size={20} strokeWidth={1.75} />
               </button>
             </div>
             <div className="flex items-center gap-2">
               <select
                 value={selectedPromo}
                 onChange={(e) => setSelectedPromo(e.target.value)}
-                className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm"
+                className="input text-sm"
               >
                 <option value="all">Toutes les promotions</option>
                 {promotions.map(p => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
               </select>
-              <button className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-sm hover:bg-gray-50">
-                <Download size={16} />
+              <button className="btn-secondary flex items-center gap-2 text-sm">
+                <Download size={16} strokeWidth={1.75} />
                 Exporter
               </button>
             </div>
           </div>
 
           {/* Legend */}
-          <div className="px-4 py-2 border-b border-gray-100 flex items-center gap-4 text-xs">
+          <div className="px-4 py-3 flex items-center gap-4 text-xs bg-white/50">
             {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-              <span key={key} className="flex items-center gap-1">
-                <span className={`w-4 h-4 rounded ${config.color} text-white text-[10px] flex items-center justify-center font-bold`}>{key}</span>
+              <span key={key} className="flex items-center gap-1.5">
+                <span className={`w-5 h-5 rounded-lg ${config.color} text-white text-[10px] flex items-center justify-center font-semibold`}>{key}</span>
                 <span className="text-gray-600">{config.label}</span>
               </span>
             ))}
           </div>
 
           {/* Calendar table */}
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto bg-white">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-50">
-                  <th className="sticky left-0 bg-gray-50 px-4 py-3 text-left font-medium text-gray-700 min-w-[200px]">
-                    Étudiant
+                <tr>
+                  <th className="sticky left-0 bg-white px-4 py-3 text-left font-medium text-gray-700 min-w-[200px]">
+                    Etudiant
                   </th>
                   {Array.from({ length: getDaysInMonth(selectedYear, selectedMonth) }, (_, i) => i + 1).map(day => {
                     const isWknd = isWeekend(selectedYear, selectedMonth, day);
@@ -527,29 +511,29 @@ export default function Attendance() {
                       <th
                         key={day}
                         className={`px-1 py-3 text-center font-medium w-8 ${
-                          isToday ? 'bg-primary-100 text-primary-700' :
-                          isWknd ? 'bg-gray-100 text-gray-400' : 'text-gray-500'
+                          isToday ? 'bg-[#013AFB]/10 text-[#013AFB]' :
+                          isWknd ? 'bg-gray-50 text-gray-400' : 'text-gray-500'
                         }`}
                       >
                         {day}
                       </th>
                     );
                   })}
-                  <th className="px-2 py-3 text-center font-medium text-emerald-700 bg-emerald-50">P</th>
-                  <th className="px-2 py-3 text-center font-medium text-red-700 bg-red-50">A</th>
-                  <th className="px-2 py-3 text-center font-medium text-emerald-700 bg-emerald-50">%</th>
+                  <th className="px-2 py-3 text-center font-medium text-emerald-600 bg-emerald-500/10">P</th>
+                  <th className="px-2 py-3 text-center font-medium text-red-600 bg-red-500/10">A</th>
+                  <th className="px-2 py-3 text-center font-medium text-emerald-600 bg-emerald-500/10">%</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {filteredStudents.map(student => {
                   const stats = { P: 0, A: 0, J: 0, R: 0 };
                   const daysInMonth = getDaysInMonth(selectedYear, selectedMonth);
 
                   return (
-                    <tr key={student.id} className="hover:bg-gray-50">
+                    <tr key={student.id} className="hover:bg-gray-50 transition-colors">
                       <td className="sticky left-0 bg-white px-4 py-2 font-medium text-gray-900">
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white text-xs font-bold">
+                          <div className="w-8 h-8 rounded-xl bg-[#013AFB] flex items-center justify-center text-white text-xs font-semibold">
                             {student.firstName[0]}{student.lastName[0]}
                           </div>
                           <span>{student.firstName} {student.lastName}</span>
@@ -578,11 +562,11 @@ export default function Attendance() {
                           </td>
                         );
                       })}
-                      <td className="px-2 py-2 text-center font-bold text-emerald-700 bg-emerald-50">{stats.P}</td>
-                      <td className="px-2 py-2 text-center font-bold text-red-700 bg-red-50">{stats.A}</td>
-                      <td className={`px-2 py-2 text-center font-bold bg-emerald-50 ${
+                      <td className="px-2 py-2 text-center font-semibold text-emerald-600 bg-emerald-500/10">{stats.P}</td>
+                      <td className="px-2 py-2 text-center font-semibold text-red-600 bg-red-500/10">{stats.A}</td>
+                      <td className={`px-2 py-2 text-center font-semibold bg-emerald-500/10 ${
                         (stats.P + stats.A) > 0
-                          ? stats.P / (stats.P + stats.A) >= 0.8 ? 'text-emerald-700' : stats.P / (stats.P + stats.A) >= 0.6 ? 'text-amber-600' : 'text-red-600'
+                          ? stats.P / (stats.P + stats.A) >= 0.8 ? 'text-emerald-600' : stats.P / (stats.P + stats.A) >= 0.6 ? 'text-amber-600' : 'text-red-600'
                           : 'text-gray-400'
                       }`}>
                         {(stats.P + stats.A) > 0 ? Math.round(stats.P / (stats.P + stats.A) * 100) : 0}%
@@ -603,57 +587,57 @@ export default function Attendance() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <StatCard
               icon={CheckCircle}
-              label="Taux de présence global"
+              label="Taux de presence global"
               value={`${Math.round((todayStats.P / Math.max(todayStats.total, 1)) * 100)}%`}
-              color="bg-emerald-500"
+              color="green"
             />
             <StatCard
               icon={X}
               label="Absences ce mois"
               value={todayStats.A}
-              subValue="non justifiées"
-              color="bg-red-500"
-              alert={todayStats.A > 10}
+              subValue="non justifiees"
+              color="red"
+              className={todayStats.A > 10 ? 'bg-red-500/10' : ''}
             />
             <StatCard
               icon={FileText}
-              label="Justifiés"
+              label="Justifies"
               value={todayStats.J}
-              color="bg-blue-500"
+              color="blue"
             />
             <StatCard
               icon={Clock}
               label="Retards"
               value={todayStats.R}
-              color="bg-amber-500"
+              color="orange"
             />
           </div>
 
           {/* Alerts */}
           {filteredStudents.filter(s => s.attendanceRate < 70).length > 0 && (
-            <div className="bg-red-50 border border-red-200 rounded-2xl p-5">
-              <h3 className="font-bold text-red-800 mb-4 flex items-center gap-2">
-                <AlertTriangle size={20} />
-                Alertes Assiduité ({filteredStudents.filter(s => s.attendanceRate < 70).length} étudiants)
+            <div className="bg-red-500/10 rounded-2xl p-6">
+              <h3 className="heading-3 text-red-800 mb-4 flex items-center gap-2">
+                <AlertTriangle size={20} strokeWidth={1.75} />
+                Alertes Assiduite ({filteredStudents.filter(s => s.attendanceRate < 70).length} etudiants)
               </h3>
               <div className="space-y-3">
                 {filteredStudents.filter(s => s.attendanceRate < 70).map(student => (
-                  <div key={student.id} className="flex items-center justify-between bg-white rounded-xl p-4">
+                  <div key={student.id} className="flex items-center justify-between bg-white rounded-2xl p-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center text-red-600 font-bold">
+                      <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center text-red-600 font-semibold">
                         {student.firstName[0]}{student.lastName[0]}
                       </div>
                       <div>
-                        <p className="font-semibold text-gray-900">{student.firstName} {student.lastName}</p>
+                        <p className="font-medium text-gray-900">{student.firstName} {student.lastName}</p>
                         <p className="text-sm text-gray-500">{student.matricule}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-center">
-                        <p className="text-lg font-bold text-red-600">{student.attendanceRate}%</p>
-                        <p className="text-xs text-gray-500">présence</p>
+                        <p className="text-lg font-semibold text-red-600">{student.attendanceRate}%</p>
+                        <p className="text-xs text-gray-500">presence</p>
                       </div>
-                      <button className="px-3 py-1.5 bg-primary-100 text-primary-700 rounded-lg text-sm font-medium hover:bg-primary-200">
+                      <button className="btn-secondary text-sm">
                         Contacter
                       </button>
                     </div>
@@ -664,10 +648,10 @@ export default function Attendance() {
           )}
 
           {/* Daily chart placeholder */}
-          <div className="bg-white rounded-2xl border border-gray-100 p-5">
-            <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-              <BarChart3 size={20} className="text-primary-500" />
-              Présence quotidienne - {monthNames[selectedMonth]} {selectedYear}
+          <div className="bg-gray-50 rounded-2xl p-6">
+            <h3 className="heading-3 mb-4 flex items-center gap-2">
+              <BarChart3 size={20} strokeWidth={1.75} className="text-[#013AFB]" />
+              Presence quotidienne - {monthNames[selectedMonth]} {selectedYear}
             </h3>
             <div className="flex items-end gap-1 h-40">
               {Array.from({ length: Math.min(getDaysInMonth(selectedYear, selectedMonth), 15) }, (_, i) => {
@@ -679,7 +663,7 @@ export default function Attendance() {
                 return (
                   <div key={day} className="flex-1 flex flex-col items-center gap-1">
                     <div
-                      className={`w-full rounded-t transition-all ${rate >= 80 ? 'bg-emerald-500' : rate >= 60 ? 'bg-amber-500' : 'bg-red-500'}`}
+                      className={`w-full rounded-t-lg transition-all ${rate >= 80 ? 'bg-emerald-500' : rate >= 60 ? 'bg-amber-500' : 'bg-red-500'}`}
                       style={{ height: `${rate}%` }}
                     />
                     <span className="text-xs text-gray-500">{day}</span>
@@ -687,7 +671,7 @@ export default function Attendance() {
                 );
               }).filter(Boolean)}
             </div>
-            <p className="text-xs text-gray-400 mt-2 text-center">Taux de présence par jour</p>
+            <p className="text-xs text-gray-400 mt-3 text-center">Taux de presence par jour</p>
           </div>
         </div>
       )}

@@ -7,25 +7,20 @@ import {
   Briefcase,
   Building2,
   GraduationCap,
-  Calendar,
   Mail,
   Phone,
   Linkedin,
   Globe,
   X,
-  Edit,
-  Eye,
-  Filter,
   Star,
   Award,
   TrendingUp,
-  MessageSquare,
   UserPlus,
   ExternalLink,
-  Send,
-  Heart
+  Send
 } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
+import { StatCard } from '../components/ui';
 
 const GRADUATION_YEARS = [2024, 2023, 2022, 2021, 2020, 2019, 2018];
 
@@ -34,61 +29,43 @@ const SECTORS = [
   'Finance / Banque',
   'Conseil',
   'E-commerce',
-  'Télécommunications',
+  'Telecommunications',
   'Industrie',
-  'Santé',
-  'Éducation',
+  'Sante',
+  'Education',
   'Freelance',
   'Entrepreneuriat',
 ];
 
 const COUNTRIES = [
-  { code: 'CI', name: 'Côte d\'Ivoire', flag: '🇨🇮' },
-  { code: 'FR', name: 'France', flag: '🇫🇷' },
-  { code: 'SN', name: 'Sénégal', flag: '🇸🇳' },
-  { code: 'MA', name: 'Maroc', flag: '🇲🇦' },
-  { code: 'US', name: 'États-Unis', flag: '🇺🇸' },
-  { code: 'CA', name: 'Canada', flag: '🇨🇦' },
-  { code: 'GB', name: 'Royaume-Uni', flag: '🇬🇧' },
-  { code: 'AE', name: 'Émirats Arabes Unis', flag: '🇦🇪' },
+  { code: 'CI', name: 'Cote d\'Ivoire', abbr: 'CI' },
+  { code: 'FR', name: 'France', abbr: 'FR' },
+  { code: 'SN', name: 'Senegal', abbr: 'SN' },
+  { code: 'MA', name: 'Maroc', abbr: 'MA' },
+  { code: 'US', name: 'Etats-Unis', abbr: 'US' },
+  { code: 'CA', name: 'Canada', abbr: 'CA' },
+  { code: 'GB', name: 'Royaume-Uni', abbr: 'GB' },
+  { code: 'AE', name: 'Emirats Arabes Unis', abbr: 'AE' },
 ];
-
-// No mock data - will be loaded from API
-
-function StatCard({ icon: Icon, label, value, color }) {
-  return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-        </div>
-        <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center`}>
-          <Icon size={24} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function AlumniCard({ alumni, onView, onContact }) {
   const country = COUNTRIES.find(c => c.code === alumni.country);
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-all group">
+    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-colors group">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-lg font-bold">
+          <div className="w-12 h-12 rounded-xl bg-primary-500 flex items-center justify-center text-white text-sm font-semibold">
             {alumni.firstName[0]}{alumni.lastName[0]}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
+              <h4 className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
                 {alumni.firstName} {alumni.lastName}
               </h4>
               {alumni.isMentor && (
-                <span className="px-1.5 py-0.5 bg-yellow-100 text-yellow-700 rounded text-xs font-medium flex items-center gap-0.5">
-                  <Star size={10} fill="currentColor" />
+                <span className="px-2 py-0.5 bg-amber-500/10 text-amber-600 rounded-lg text-xs font-medium flex items-center gap-1">
+                  <Star size={10} strokeWidth={1.75} fill="currentColor" />
                   Mentor
                 </span>
               )}
@@ -96,65 +73,67 @@ function AlumniCard({ alumni, onView, onContact }) {
             <p className="text-sm text-gray-500">{alumni.promotion}</p>
           </div>
         </div>
-        <span className="text-2xl" title={country?.name}>{country?.flag}</span>
+        <span className="px-2 py-1 bg-gray-200 text-gray-600 rounded-lg text-xs font-medium" title={country?.name}>
+          {country?.abbr}
+        </span>
       </div>
 
       <div className="space-y-2 mb-4">
         <div className="flex items-center gap-2 text-sm">
-          <Briefcase size={14} className="text-gray-400" />
+          <Briefcase size={14} strokeWidth={1.75} className="text-gray-400" />
           <span className="text-gray-900 font-medium">{alumni.currentPosition}</span>
         </div>
         <div className="flex items-center gap-2 text-sm text-gray-600">
-          <Building2 size={14} className="text-gray-400" />
+          <Building2 size={14} strokeWidth={1.75} className="text-gray-400" />
           <span>{alumni.company}</span>
         </div>
         <div className="flex items-center gap-2 text-sm text-gray-500">
-          <MapPin size={14} className="text-gray-400" />
+          <MapPin size={14} strokeWidth={1.75} className="text-gray-400" />
           <span>{alumni.location}, {country?.name}</span>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1 mb-4">
+      <div className="flex flex-wrap gap-1.5 mb-4">
         {alumni.skills.slice(0, 3).map((skill, i) => (
-          <span key={i} className="px-2 py-0.5 bg-primary-50 text-primary-700 rounded text-xs font-medium">
+          <span key={i} className="px-2 py-0.5 bg-primary-500/10 text-primary-600 rounded-lg text-xs font-medium">
             {skill}
           </span>
         ))}
         {alumni.skills.length > 3 && (
-          <span className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded text-xs">
+          <span className="px-2 py-0.5 bg-gray-200 text-gray-500 rounded-lg text-xs">
             +{alumni.skills.length - 3}
           </span>
         )}
       </div>
 
       {alumni.achievements.length > 0 && (
-        <div className="mb-4 p-2 bg-yellow-50 rounded-lg">
-          <div className="flex items-center gap-1 text-xs text-yellow-700">
-            <Award size={12} />
+        <div className="mb-4 p-3 bg-amber-500/10 rounded-xl">
+          <div className="flex items-center gap-1.5 text-xs text-amber-600">
+            <Award size={12} strokeWidth={1.75} />
             <span className="font-medium">{alumni.achievements[0]}</span>
           </div>
         </div>
       )}
 
-      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between pt-4">
+        <div className="flex items-center gap-1">
           {alumni.linkedin && (
             <a
               href={`https://${alumni.linkedin}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 hover:bg-blue-50 rounded-lg transition-colors"
+              className="p-2 hover:bg-blue-500/10 rounded-xl transition-colors"
               title="LinkedIn"
             >
-              <Linkedin size={16} className="text-blue-600" />
+              <Linkedin size={16} strokeWidth={1.75} className="text-blue-600" />
             </a>
           )}
           <button
             onClick={() => onContact(alumni)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
             title="Contacter"
           >
-            <Mail size={16} className="text-gray-500" />
+            <Mail size={16} strokeWidth={1.75} className="text-gray-500" />
           </button>
         </div>
         <button
@@ -162,7 +141,7 @@ function AlumniCard({ alumni, onView, onContact }) {
           className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1"
         >
           Voir profil
-          <ExternalLink size={14} />
+          <ExternalLink size={14} strokeWidth={1.75} />
         </button>
       </div>
     </div>
@@ -173,18 +152,18 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
   const country = COUNTRIES.find(c => c.code === alumni.country);
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="relative">
-          <div className="h-32 bg-gradient-to-r from-primary-500 to-primary-700"></div>
+          <div className="h-32 bg-primary-500 rounded-t-2xl"></div>
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors"
+            className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-xl transition-colors"
           >
-            <X size={18} className="text-white" />
+            <X size={18} strokeWidth={1.75} className="text-white" />
           </button>
           <div className="absolute -bottom-12 left-6">
-            <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-2xl font-bold border-4 border-white shadow-lg">
+            <div className="w-24 h-24 rounded-2xl bg-primary-500 flex items-center justify-center text-white text-2xl font-semibold">
               {alumni.firstName[0]}{alumni.lastName[0]}
             </div>
           </div>
@@ -194,66 +173,68 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
           <div className="flex items-start justify-between mb-4">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-bold text-gray-900">
+                <h2 className="heading-2 text-gray-900">
                   {alumni.firstName} {alumni.lastName}
                 </h2>
                 {alumni.isMentor && (
-                  <span className="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium flex items-center gap-1">
-                    <Star size={12} fill="currentColor" />
+                  <span className="px-2 py-1 bg-amber-500/10 text-amber-600 rounded-xl text-xs font-medium flex items-center gap-1">
+                    <Star size={12} strokeWidth={1.75} fill="currentColor" />
                     Mentor disponible
                   </span>
                 )}
               </div>
               <p className="text-gray-500 mt-1">{alumni.promotion}</p>
             </div>
-            <span className="text-3xl">{country?.flag}</span>
+            <span className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-xl text-sm font-medium">
+              {country?.abbr}
+            </span>
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-6">
-            <div className="p-4 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <Briefcase size={14} />
+                <Briefcase size={14} strokeWidth={1.75} />
                 Poste actuel
               </div>
-              <p className="font-semibold text-gray-900">{alumni.currentPosition}</p>
+              <p className="font-medium text-gray-900">{alumni.currentPosition}</p>
               <p className="text-sm text-gray-600">{alumni.company}</p>
             </div>
-            <div className="p-4 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <MapPin size={14} />
+                <MapPin size={14} strokeWidth={1.75} />
                 Localisation
               </div>
-              <p className="font-semibold text-gray-900">{alumni.location}</p>
+              <p className="font-medium text-gray-900">{alumni.location}</p>
               <p className="text-sm text-gray-600">{country?.name}</p>
             </div>
-            <div className="p-4 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <Building2 size={14} />
+                <Building2 size={14} strokeWidth={1.75} />
                 Secteur
               </div>
-              <p className="font-semibold text-gray-900">{alumni.sector}</p>
+              <p className="font-medium text-gray-900">{alumni.sector}</p>
             </div>
-            <div className="p-4 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <div className="flex items-center gap-2 text-gray-500 text-sm mb-1">
-                <GraduationCap size={14} />
-                Diplômé(e) en
+                <GraduationCap size={14} strokeWidth={1.75} />
+                Diplome(e) en
               </div>
-              <p className="font-semibold text-gray-900">{alumni.graduationYear}</p>
+              <p className="font-medium text-gray-900">{alumni.graduationYear}</p>
             </div>
           </div>
 
           {alumni.bio && (
             <div className="mb-6">
-              <h4 className="font-semibold text-gray-900 mb-2">À propos</h4>
+              <h4 className="heading-3 text-gray-900 mb-2">A propos</h4>
               <p className="text-gray-600">{alumni.bio}</p>
             </div>
           )}
 
           <div className="mb-6">
-            <h4 className="font-semibold text-gray-900 mb-2">Compétences</h4>
+            <h4 className="heading-3 text-gray-900 mb-2">Competences</h4>
             <div className="flex flex-wrap gap-2">
               {alumni.skills.map((skill, i) => (
-                <span key={i} className="px-3 py-1 bg-primary-50 text-primary-700 rounded-full text-sm font-medium">
+                <span key={i} className="px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium">
                   {skill}
                 </span>
               ))}
@@ -262,34 +243,34 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
 
           {alumni.achievements.length > 0 && (
             <div className="mb-6">
-              <h4 className="font-semibold text-gray-900 mb-2">Distinctions</h4>
+              <h4 className="heading-3 text-gray-900 mb-2">Distinctions</h4>
               <div className="space-y-2">
                 {alumni.achievements.map((achievement, i) => (
-                  <div key={i} className="flex items-center gap-2 p-2 bg-yellow-50 rounded-lg">
-                    <Award size={16} className="text-yellow-600" />
-                    <span className="text-sm font-medium text-yellow-800">{achievement}</span>
+                  <div key={i} className="flex items-center gap-2 p-3 bg-amber-500/10 rounded-xl">
+                    <Award size={16} strokeWidth={1.75} className="text-amber-600" />
+                    <span className="text-sm font-medium text-amber-700">{achievement}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="p-4 bg-gray-50 rounded-xl mb-6">
-            <h4 className="font-semibold text-gray-900 mb-3">Contact</h4>
+          <div className="p-4 bg-gray-50 rounded-2xl mb-6">
+            <h4 className="heading-3 text-gray-900 mb-3">Contact</h4>
             <div className="space-y-2">
-              <a href={`mailto:${alumni.email}`} className="flex items-center gap-2 text-gray-600 hover:text-primary-600">
-                <Mail size={16} />
+              <a href={`mailto:${alumni.email}`} className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors">
+                <Mail size={16} strokeWidth={1.75} />
                 <span>{alumni.email}</span>
               </a>
               {alumni.phone && (
-                <a href={`tel:${alumni.phone}`} className="flex items-center gap-2 text-gray-600 hover:text-primary-600">
-                  <Phone size={16} />
+                <a href={`tel:${alumni.phone}`} className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors">
+                  <Phone size={16} strokeWidth={1.75} />
                   <span>{alumni.phone}</span>
                 </a>
               )}
               {alumni.linkedin && (
-                <a href={`https://${alumni.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-600 hover:text-primary-600">
-                  <Linkedin size={16} />
+                <a href={`https://${alumni.linkedin}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-gray-600 hover:text-primary-600 transition-colors">
+                  <Linkedin size={16} strokeWidth={1.75} />
                   <span>{alumni.linkedin}</span>
                 </a>
               )}
@@ -299,20 +280,20 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
           <div className="flex gap-3">
             <button
               onClick={() => onContact(alumni)}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium"
+              className="btn-primary flex-1 flex items-center justify-center gap-2"
             >
-              <Send size={18} />
+              <Send size={18} strokeWidth={1.75} />
               Contacter
             </button>
             {alumni.isMentor && (
-              <button className="flex items-center justify-center gap-2 px-4 py-2.5 border border-yellow-400 text-yellow-700 rounded-xl hover:bg-yellow-50 transition-colors font-medium">
-                <UserPlus size={18} />
+              <button className="btn-secondary flex items-center justify-center gap-2 px-4">
+                <UserPlus size={18} strokeWidth={1.75} />
                 Demander mentorat
               </button>
             )}
             <button
               onClick={onClose}
-              className="px-4 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+              className="btn-secondary px-4"
             >
               Fermer
             </button>
@@ -368,60 +349,60 @@ function AddAlumniModal({ onClose, onAdd }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white">
+        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">Ajouter un alumni</h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <h2 className="heading-2 text-gray-900">Ajouter un alumni</h2>
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <X size={18} strokeWidth={1.75} className="text-gray-500" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Prénom *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Prenom *</label>
               <input
                 type="text"
                 required
                 value={formData.firstName}
                 onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Nom *</label>
               <input
                 type="text"
                 required
                 value={formData.lastName}
                 onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Email *</label>
             <input
               type="email"
               required
               value={formData.email}
               onChange={(e) => setFormData({...formData, email: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input w-full"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Année de diplôme *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Annee de diplome *</label>
               <select
                 required
                 value={formData.graduationYear}
                 onChange={(e) => setFormData({...formData, graduationYear: parseInt(e.target.value)})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               >
                 {GRADUATION_YEARS.map(year => (
                   <option key={year} value={year}>{year}</option>
@@ -429,49 +410,49 @@ function AddAlumniModal({ onClose, onAdd }) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Promotion *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Promotion *</label>
               <input
                 type="text"
                 required
                 value={formData.promotion}
                 onChange={(e) => setFormData({...formData, promotion: e.target.value})}
                 placeholder="Ex: Tek3 2024"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Poste actuel *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Poste actuel *</label>
               <input
                 type="text"
                 required
                 value={formData.currentPosition}
                 onChange={(e) => setFormData({...formData, currentPosition: e.target.value})}
                 placeholder="Ex: Software Engineer"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Entreprise *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Entreprise *</label>
               <input
                 type="text"
                 required
                 value={formData.company}
                 onChange={(e) => setFormData({...formData, company: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Secteur *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Secteur *</label>
             <select
               required
               value={formData.sector}
               onChange={(e) => setFormData({...formData, sector: e.target.value})}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input w-full"
             >
               {SECTORS.map(s => (
                 <option key={s} value={s}>{s}</option>
@@ -481,67 +462,67 @@ function AddAlumniModal({ onClose, onAdd }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Ville *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Ville *</label>
               <input
                 type="text"
                 required
                 value={formData.location}
                 onChange={(e) => setFormData({...formData, location: e.target.value})}
                 placeholder="Ex: Abidjan"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Pays *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">Pays *</label>
               <select
                 required
                 value={formData.country}
                 onChange={(e) => setFormData({...formData, country: e.target.value})}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full"
               >
                 {COUNTRIES.map(c => (
-                  <option key={c.code} value={c.code}>{c.flag} {c.name}</option>
+                  <option key={c.code} value={c.code}>{c.name}</option>
                 ))}
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">LinkedIn</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">LinkedIn</label>
             <input
               type="text"
               value={formData.linkedin}
               onChange={(e) => setFormData({...formData, linkedin: e.target.value})}
               placeholder="linkedin.com/in/username"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input w-full"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Compétences</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Competences</label>
             <div className="flex gap-2 mb-2">
               <input
                 type="text"
                 value={newSkill}
                 onChange={(e) => setNewSkill(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
-                placeholder="Ajouter une compétence..."
-                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                placeholder="Ajouter une competence..."
+                className="input flex-1"
               />
               <button
                 type="button"
                 onClick={addSkill}
-                className="px-3 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                className="p-3 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors"
               >
-                <Plus size={18} />
+                <Plus size={18} strokeWidth={1.75} />
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
               {formData.skills.map((skill, i) => (
-                <span key={i} className="flex items-center gap-1 px-2 py-1 bg-primary-50 text-primary-700 rounded-full text-sm">
+                <span key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium">
                   {skill}
-                  <button type="button" onClick={() => removeSkill(i)} className="hover:text-primary-900">
-                    <X size={14} />
+                  <button type="button" onClick={() => removeSkill(i)} className="hover:text-primary-800">
+                    <X size={14} strokeWidth={1.75} />
                   </button>
                 </span>
               ))}
@@ -554,22 +535,22 @@ function AddAlumniModal({ onClose, onAdd }) {
               id="isMentor"
               checked={formData.isMentor}
               onChange={(e) => setFormData({...formData, isMentor: e.target.checked})}
-              className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+              className="w-4 h-4 text-primary-600 bg-gray-100 rounded focus:ring-primary-500"
             />
             <label htmlFor="isMentor" className="text-sm text-gray-700">Disponible comme mentor</label>
           </div>
 
-          <div className="flex gap-3 pt-2">
+          <div className="flex gap-3 pt-4">
             <button
               type="submit"
-              className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors font-medium"
+              className="btn-primary flex-1"
             >
               Ajouter l'alumni
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="btn-secondary px-6"
             >
               Annuler
             </button>
@@ -588,9 +569,6 @@ export default function Alumni() {
   const [filterYear, setFilterYear] = useState('all');
   const [filterCountry, setFilterCountry] = useState('all');
   const [filterMentor, setFilterMentor] = useState(false);
-
-  // TODO: Load alumni from API
-  // No mock data initialization
 
   const filteredAlumni = alumni.filter(a => {
     const matchesSearch = searchQuery === '' ||
@@ -622,46 +600,46 @@ export default function Alumni() {
           icon={Users}
           label="Total alumni"
           value={stats.total}
-          color="bg-blue-100 text-blue-600"
+          color="blue"
         />
         <StatCard
           icon={Star}
           label="Mentors disponibles"
           value={stats.mentors}
-          color="bg-yellow-100 text-yellow-600"
+          color="orange"
         />
         <StatCard
           icon={Globe}
-          label="Pays représentés"
+          label="Pays representes"
           value={stats.countries}
-          color="bg-green-100 text-green-600"
+          color="green"
         />
         <StatCard
           icon={TrendingUp}
-          label="À l'international"
+          label="A l'international"
           value={stats.international}
-          color="bg-purple-100 text-purple-600"
+          color="purple"
         />
       </div>
 
       {/* Toolbar */}
-      <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+      <div className="bg-gray-50 rounded-2xl p-6">
         <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
           <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
             <div className="relative flex-1 lg:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
               <input
                 type="text"
                 placeholder="Rechercher un alumni..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full pl-10"
               />
             </div>
             <select
               value={filterYear}
               onChange={(e) => setFilterYear(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input"
             >
               <option value="all">Toutes promotions</option>
               {GRADUATION_YEARS.map(year => (
@@ -671,30 +649,30 @@ export default function Alumni() {
             <select
               value={filterCountry}
               onChange={(e) => setFilterCountry(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input"
             >
               <option value="all">Tous pays</option>
               {COUNTRIES.map(c => (
-                <option key={c.code} value={c.code}>{c.flag} {c.name}</option>
+                <option key={c.code} value={c.code}>{c.name}</option>
               ))}
             </select>
             <button
               onClick={() => setFilterMentor(!filterMentor)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-colors font-medium ${
                 filterMentor
-                  ? 'bg-yellow-100 text-yellow-700 border border-yellow-300'
-                  : 'border border-gray-200 hover:bg-gray-50'
+                  ? 'bg-amber-500/10 text-amber-600'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              <Star size={16} fill={filterMentor ? 'currentColor' : 'none'} />
+              <Star size={16} strokeWidth={1.75} fill={filterMentor ? 'currentColor' : 'none'} />
               Mentors
             </button>
           </div>
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium w-full lg:w-auto justify-center"
+            className="btn-primary flex items-center gap-2 w-full lg:w-auto justify-center"
           >
-            <Plus size={18} />
+            <Plus size={18} strokeWidth={1.75} />
             Ajouter un alumni
           </button>
         </div>
@@ -713,15 +691,15 @@ export default function Alumni() {
       </div>
 
       {filteredAlumni.length === 0 && (
-        <div className="bg-white rounded-2xl p-12 text-center">
-          <Users className="mx-auto text-gray-300 mb-4" size={48} />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun alumni trouvé</h3>
-          <p className="text-gray-500 mb-4">Ajoutez des alumni pour développer votre réseau.</p>
+        <div className="bg-gray-50 rounded-2xl p-12 text-center">
+          <Users className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
+          <h3 className="heading-3 text-gray-900 mb-2">Aucun alumni trouve</h3>
+          <p className="text-gray-500 mb-4">Ajoutez des alumni pour developper votre reseau.</p>
           <button
             onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium"
+            className="btn-primary inline-flex items-center gap-2"
           >
-            <Plus size={18} />
+            <Plus size={18} strokeWidth={1.75} />
             Ajouter un alumni
           </button>
         </div>
@@ -740,7 +718,7 @@ export default function Alumni() {
         <AddAlumniModal
           onClose={() => setShowAddModal(false)}
           onAdd={(newAlumni) => {
-            setAlumni([...alumni, newAlumni]);
+            addAlumni(newAlumni);
             setShowAddModal(false);
           }}
         />

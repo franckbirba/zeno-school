@@ -10,8 +10,8 @@ import { useAppStore } from '../store/appStore';
 // Badge Components
 function StatusBadge({ status }) {
   const styles = {
-    active: 'bg-emerald-100 text-emerald-700',
-    inactive: 'bg-gray-100 text-gray-700',
+    active: 'bg-emerald-500/10 text-emerald-600',
+    inactive: 'bg-gray-500/10 text-gray-600',
   };
 
   const labels = {
@@ -28,14 +28,14 @@ function StatusBadge({ status }) {
 
 function AvailabilityBadge({ availability }) {
   const styles = {
-    available: 'bg-emerald-100 text-emerald-700',
-    busy: 'bg-amber-100 text-amber-700',
-    unavailable: 'bg-red-100 text-red-700',
+    available: 'bg-emerald-500/10 text-emerald-600',
+    busy: 'bg-amber-500/10 text-amber-600',
+    unavailable: 'bg-red-500/10 text-red-600',
   };
 
   const labels = {
     available: 'Disponible',
-    busy: 'Occupé',
+    busy: 'Occupe',
     unavailable: 'Indisponible',
   };
 
@@ -48,10 +48,10 @@ function AvailabilityBadge({ availability }) {
 
 function ContractTypeBadge({ type }) {
   const styles = {
-    vacation: 'bg-blue-100 text-blue-700',
-    cdi: 'bg-purple-100 text-purple-700',
-    cdd: 'bg-indigo-100 text-indigo-700',
-    freelance: 'bg-violet-100 text-violet-700',
+    vacation: 'bg-blue-500/10 text-blue-600',
+    cdi: 'bg-purple-500/10 text-purple-600',
+    cdd: 'bg-indigo-500/10 text-indigo-600',
+    freelance: 'bg-violet-500/10 text-violet-600',
   };
 
   const labels = {
@@ -77,10 +77,10 @@ function TeacherCard({ teacher, onClick }) {
   return (
     <div
       onClick={() => onClick(teacher)}
-      className="bg-white rounded-2xl border border-gray-100 p-5 hover:shadow-lg hover:shadow-gray-100/50 hover:border-primary-200 transition-all cursor-pointer"
+      className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-all cursor-pointer"
     >
       <div className="flex items-start gap-4 mb-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-violet-500/25">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg">
           {teacher.firstName[0]}{teacher.lastName[0]}
         </div>
         <div className="flex-1 min-w-0">
@@ -99,29 +99,29 @@ function TeacherCard({ teacher, onClick }) {
       <div className="mb-4">
         <div className="flex flex-wrap gap-1">
           {teacher.specialties.slice(0, 3).map((spec, index) => (
-            <span key={index} className="px-2 py-1 bg-primary-50 text-primary-600 rounded-lg text-xs font-medium">
+            <span key={index} className="px-2 py-1 bg-primary-500/10 text-primary-600 rounded-lg text-xs font-medium">
               {spec}
             </span>
           ))}
           {teacher.specialties.length > 3 && (
-            <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded-lg text-xs font-medium">
+            <span className="px-2 py-1 bg-gray-500/10 text-gray-600 rounded-lg text-xs font-medium">
               +{teacher.specialties.length - 3}
             </span>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 pt-4 border-t border-gray-100">
+      <div className="grid grid-cols-3 gap-3 pt-4">
         <div className="text-center">
           <div className="flex items-center justify-center gap-1 mb-1">
-            <Star size={14} className="text-amber-500" />
+            <Star size={14} strokeWidth={1.75} className="text-amber-500" />
             <p className="text-lg font-bold text-amber-600">{teacher.averageRating.toFixed(1)}</p>
           </div>
           <p className="text-xs text-gray-500">Note</p>
         </div>
         <div className="text-center">
           <p className="text-lg font-bold text-primary-600">{teacher.totalHoursCompleted}h</p>
-          <p className="text-xs text-gray-500">Réalisées</p>
+          <p className="text-xs text-gray-500">Realisees</p>
         </div>
         <div className="text-center">
           <p className="text-lg font-bold text-gray-900">{formatCurrency(teacher.hourlyRate)}/h</p>
@@ -145,16 +145,16 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
 
   const tabs = [
     { id: 'info', label: 'Informations', icon: Users },
-    { id: 'specialties', label: 'Spécialités', icon: BookOpen },
+    { id: 'specialties', label: 'Specialites', icon: BookOpen },
     { id: 'interventions', label: 'Interventions', icon: Calendar },
-    { id: 'payments', label: 'Rémunération', icon: DollarSign },
-    { id: 'evaluations', label: 'Évaluations', icon: Star },
+    { id: 'payments', label: 'Remuneration', icon: DollarSign },
+    { id: 'evaluations', label: 'Evaluations', icon: Star },
     { id: 'documents', label: 'Documents', icon: FileText },
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="relative">
           <div className="h-32 bg-gradient-to-r from-violet-600 to-purple-600" />
@@ -162,10 +162,10 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
             onClick={onClose}
             className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 rounded-xl text-white transition-colors"
           >
-            <X size={20} />
+            <X size={20} strokeWidth={1.75} />
           </button>
           <div className="absolute -bottom-12 left-6 flex items-end gap-4">
-            <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-3xl font-bold border-4 border-white shadow-xl">
+            <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-3xl font-bold border-4 border-white">
               {teacher.firstName[0]}{teacher.lastName[0]}
             </div>
           </div>
@@ -175,7 +175,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
         <div className="p-6 pt-16">
           <div className="flex items-start justify-between mb-6">
             <div>
-              <h2 className="text-2xl font-bold text-gray-900">{teacher.firstName} {teacher.lastName}</h2>
+              <h2 className="heading-2 text-gray-900">{teacher.firstName} {teacher.lastName}</h2>
               <p className="text-gray-500">{teacher.email}</p>
             </div>
             <div className="flex gap-2">
@@ -187,45 +187,45 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
 
           {/* Stats */}
           <div className="grid grid-cols-5 gap-4 mb-6">
-            <div className="p-4 bg-amber-50 rounded-2xl text-center">
+            <div className="p-4 bg-amber-500/10 rounded-2xl text-center">
               <div className="flex items-center justify-center gap-1 mb-1">
-                <Star size={18} className="text-amber-500" />
+                <Star size={18} strokeWidth={1.75} className="text-amber-500" />
                 <p className="text-2xl font-bold text-amber-600">{teacher.averageRating.toFixed(2)}</p>
               </div>
               <p className="text-sm text-amber-700">Note moyenne</p>
             </div>
-            <div className="p-4 bg-primary-50 rounded-2xl text-center">
+            <div className="p-4 bg-primary-500/10 rounded-2xl text-center">
               <p className="text-2xl font-bold text-primary-600">{teacher.totalHoursPlanned}h</p>
-              <p className="text-sm text-primary-700">Heures planifiées</p>
+              <p className="text-sm text-primary-700">Heures planifiees</p>
             </div>
-            <div className="p-4 bg-emerald-50 rounded-2xl text-center">
+            <div className="p-4 bg-emerald-500/10 rounded-2xl text-center">
               <p className="text-2xl font-bold text-emerald-600">{teacher.totalHoursCompleted}h</p>
-              <p className="text-sm text-emerald-700">Heures réalisées</p>
+              <p className="text-sm text-emerald-700">Heures realisees</p>
             </div>
-            <div className="p-4 bg-violet-50 rounded-2xl text-center">
+            <div className="p-4 bg-violet-500/10 rounded-2xl text-center">
               <p className="text-2xl font-bold text-violet-600">{teacher.interventions?.length || 0}</p>
               <p className="text-sm text-violet-700">Interventions</p>
             </div>
             <div className="p-4 bg-gray-50 rounded-2xl text-center">
               <p className="text-2xl font-bold text-gray-900">{teacher.evaluations?.length || 0}</p>
-              <p className="text-sm text-gray-700">Évaluations</p>
+              <p className="text-sm text-gray-700">Evaluations</p>
             </div>
           </div>
 
           {/* Tabs */}
-          <div className="border-b border-gray-200 mb-6">
-            <div className="flex gap-1 overflow-x-auto">
+          <div className="mb-6">
+            <div className="flex gap-1 overflow-x-auto bg-gray-100 p-1 rounded-xl">
               {tabs.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-3 text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap border-b-2 ${
+                  className={`px-4 py-2.5 text-sm font-medium transition-all flex items-center gap-2 whitespace-nowrap rounded-lg ${
                     activeTab === tab.id
-                      ? 'text-primary-600 border-primary-600'
-                      : 'text-gray-500 border-transparent hover:text-gray-700'
+                      ? 'bg-white text-gray-900'
+                      : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
-                  <tab.icon size={16} />
+                  <tab.icon size={16} strokeWidth={1.75} />
                   {tab.label}
                 </button>
               ))}
@@ -238,28 +238,28 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
           {activeTab === 'info' && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-6">
-                <div className="p-5 bg-gray-50 rounded-2xl">
-                  <h3 className="font-semibold text-gray-900 mb-4">Informations de contact</h3>
+                <div className="p-6 bg-gray-50 rounded-2xl">
+                  <h3 className="heading-3 text-gray-900 mb-4">Informations de contact</h3>
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
-                      <Mail size={18} className="text-gray-400" />
+                      <Mail size={18} strokeWidth={1.75} className="text-gray-400" />
                       <span className="text-gray-600">{teacher.email}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Phone size={18} className="text-gray-400" />
+                      <Phone size={18} strokeWidth={1.75} className="text-gray-400" />
                       <span className="text-gray-600">{teacher.phone}</span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Calendar size={18} className="text-gray-400" />
+                      <Calendar size={18} strokeWidth={1.75} className="text-gray-400" />
                       <span className="text-gray-600">
-                        Embauché le {new Date(teacher.hireDate).toLocaleDateString('fr-FR')}
+                        Embauche le {new Date(teacher.hireDate).toLocaleDateString('fr-FR')}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-5 bg-gray-50 rounded-2xl">
-                  <h3 className="font-semibold text-gray-900 mb-4">Informations contractuelles</h3>
+                <div className="p-6 bg-gray-50 rounded-2xl">
+                  <h3 className="heading-3 text-gray-900 mb-4">Informations contractuelles</h3>
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-gray-500">Type de contrat</span>
@@ -270,7 +270,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                       <span className="font-medium text-gray-900">{formatCurrency(teacher.hourlyRate)}/h</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Disponibilité</span>
+                      <span className="text-gray-500">Disponibilite</span>
                       <AvailabilityBadge availability={teacher.availability} />
                     </div>
                   </div>
@@ -278,8 +278,8 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
               </div>
 
               {teacher.bio && (
-                <div className="p-5 bg-gradient-to-r from-primary-50 to-violet-50 rounded-2xl">
-                  <h3 className="font-semibold text-gray-900 mb-2">Biographie</h3>
+                <div className="p-6 bg-gray-50 rounded-2xl">
+                  <h3 className="heading-3 text-gray-900 mb-2">Biographie</h3>
                   <p className="text-gray-600 leading-relaxed">{teacher.bio}</p>
                 </div>
               )}
@@ -292,7 +292,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                 {teacher.specialties.map((spec, index) => (
                   <div
                     key={index}
-                    className="px-4 py-2.5 bg-gradient-to-br from-primary-50 to-violet-50 border border-primary-200 rounded-xl text-primary-700 font-medium text-sm"
+                    className="px-4 py-2.5 bg-primary-500/10 rounded-xl text-primary-600 font-medium text-sm"
                   >
                     {spec}
                   </div>
@@ -307,7 +307,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                 teacher.interventions.map(intervention => (
                   <div
                     key={intervention.id}
-                    className="p-4 bg-white border border-gray-200 rounded-xl hover:border-primary-200 transition-colors"
+                    className="p-4 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -315,19 +315,19 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                           <h4 className="font-semibold text-gray-900">{intervention.moduleName}</h4>
                           <span className={`px-2 py-1 rounded-lg text-xs font-medium ${
                             intervention.status === 'completed'
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-blue-100 text-blue-700'
+                              ? 'bg-emerald-500/10 text-emerald-600'
+                              : 'bg-blue-500/10 text-blue-600'
                           }`}>
-                            {intervention.status === 'completed' ? 'Réalisée' : 'Planifiée'}
+                            {intervention.status === 'completed' ? 'Realisee' : 'Planifiee'}
                           </span>
                         </div>
                         <div className="flex items-center gap-4 text-sm text-gray-500">
                           <span className="flex items-center gap-1">
-                            <Calendar size={14} />
+                            <Calendar size={14} strokeWidth={1.75} />
                             {new Date(intervention.date).toLocaleDateString('fr-FR')}
                           </span>
                           <span className="flex items-center gap-1">
-                            <Clock size={14} />
+                            <Clock size={14} strokeWidth={1.75} />
                             {intervention.hours}h
                           </span>
                         </div>
@@ -337,8 +337,8 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                 ))
               ) : (
                 <div className="text-center py-12 text-gray-500">
-                  <Calendar size={48} className="mx-auto mb-3 text-gray-300" />
-                  <p>Aucune intervention enregistrée</p>
+                  <Calendar size={48} strokeWidth={1.75} className="mx-auto mb-3 text-gray-300" />
+                  <p>Aucune intervention enregistree</p>
                 </div>
               )}
             </div>
@@ -347,34 +347,34 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
           {activeTab === 'payments' && (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4">
-                <div className="p-5 bg-primary-50 rounded-2xl">
-                  <p className="text-sm text-primary-700 mb-1">Heures réalisées (total)</p>
+                <div className="p-6 bg-primary-500/10 rounded-2xl">
+                  <p className="text-sm text-primary-700 mb-1">Heures realisees (total)</p>
                   <p className="text-3xl font-bold text-primary-600">{teacher.totalHoursCompleted}h</p>
                 </div>
-                <div className="p-5 bg-emerald-50 rounded-2xl">
-                  <p className="text-sm text-emerald-700 mb-1">Montant total estimé</p>
+                <div className="p-6 bg-emerald-500/10 rounded-2xl">
+                  <p className="text-sm text-emerald-700 mb-1">Montant total estime</p>
                   <p className="text-3xl font-bold text-emerald-600">
                     {formatCurrency(teacher.totalHoursCompleted * teacher.hourlyRate)}
                   </p>
                 </div>
               </div>
 
-              <div className="p-5 bg-gray-50 rounded-2xl">
-                <h3 className="font-semibold text-gray-900 mb-4">Détail des heures</h3>
-                <div className="space-y-2">
+              <div className="p-6 bg-gray-50 rounded-2xl">
+                <h3 className="heading-3 text-gray-900 mb-4">Detail des heures</h3>
+                <div className="space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">Taux horaire</span>
                     <span className="font-medium text-gray-900">{formatCurrency(teacher.hourlyRate)}/h</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">Heures planifiées</span>
+                    <span className="text-gray-500">Heures planifiees</span>
                     <span className="font-medium text-gray-900">{teacher.totalHoursPlanned}h</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-500">Heures réalisées</span>
+                    <span className="text-gray-500">Heures realisees</span>
                     <span className="font-medium text-emerald-600">{teacher.totalHoursCompleted}h</span>
                   </div>
-                  <div className="flex justify-between text-sm pt-3 border-t border-gray-200">
+                  <div className="flex justify-between text-sm pt-3">
                     <span className="text-gray-500">Heures restantes</span>
                     <span className="font-medium text-gray-900">
                       {teacher.totalHoursPlanned - teacher.totalHoursCompleted}h
@@ -393,7 +393,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                   return (
                     <div
                       key={evaluation.id}
-                      className="p-5 bg-white border border-gray-200 rounded-xl"
+                      className="p-6 bg-gray-50 rounded-2xl"
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-3">
@@ -402,7 +402,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                           </div>
                           <div>
                             <p className="font-medium text-gray-900">
-                              {student ? `${student.firstName} ${student.lastName}` : 'Étudiant anonyme'}
+                              {student ? `${student.firstName} ${student.lastName}` : 'Etudiant anonyme'}
                             </p>
                             <p className="text-sm text-gray-500">
                               {new Date(evaluation.date).toLocaleDateString('fr-FR')}
@@ -410,14 +410,14 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
-                          <Star size={18} className="text-amber-500 fill-amber-500" />
+                          <Star size={18} strokeWidth={1.75} className="text-amber-500 fill-amber-500" />
                           <span className="text-lg font-bold text-amber-600">{evaluation.rating.toFixed(1)}</span>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-4 gap-3 mb-3">
                         {Object.entries(evaluation.criteria).map(([key, value]) => (
-                          <div key={key} className="text-center p-2 bg-gray-50 rounded-lg">
+                          <div key={key} className="text-center p-2 bg-white rounded-xl">
                             <p className="text-xs text-gray-500 capitalize">{key}</p>
                             <p className="text-sm font-semibold text-gray-900">{value}/5</p>
                           </div>
@@ -425,7 +425,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                       </div>
 
                       {evaluation.comment && (
-                        <div className="p-3 bg-gray-50 rounded-lg">
+                        <div className="p-3 bg-white rounded-xl">
                           <p className="text-sm text-gray-600 italic">"{evaluation.comment}"</p>
                         </div>
                       )}
@@ -434,8 +434,8 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                 })
               ) : (
                 <div className="text-center py-12 text-gray-500">
-                  <Star size={48} className="mx-auto mb-3 text-gray-300" />
-                  <p>Aucune évaluation disponible</p>
+                  <Star size={48} strokeWidth={1.75} className="mx-auto mb-3 text-gray-300" />
+                  <p>Aucune evaluation disponible</p>
                 </div>
               )}
             </div>
@@ -447,32 +447,32 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                 teacher.documents.map(doc => (
                   <div
                     key={doc.id}
-                    className="p-4 bg-white border border-gray-200 rounded-xl hover:border-primary-200 transition-colors flex items-center justify-between"
+                    className="p-4 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors flex items-center justify-between"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center">
-                        <FileText size={20} className="text-primary-600" />
+                      <div className="w-10 h-10 rounded-xl bg-primary-500/10 flex items-center justify-center">
+                        <FileText size={20} strokeWidth={1.75} className="text-primary-600" />
                       </div>
                       <div>
                         <p className="font-medium text-gray-900">{doc.name}</p>
                         <p className="text-sm text-gray-500">
-                          Ajouté le {new Date(doc.uploadedAt).toLocaleDateString('fr-FR')}
+                          Ajoute le {new Date(doc.uploadedAt).toLocaleDateString('fr-FR')}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                        <Eye size={18} className="text-gray-500" />
+                      <button className="p-2 hover:bg-gray-200 rounded-xl transition-colors">
+                        <Eye size={18} strokeWidth={1.75} className="text-gray-500" />
                       </button>
-                      <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                        <Download size={18} className="text-gray-500" />
+                      <button className="p-2 hover:bg-gray-200 rounded-xl transition-colors">
+                        <Download size={18} strokeWidth={1.75} className="text-gray-500" />
                       </button>
                     </div>
                   </div>
                 ))
               ) : (
                 <div className="text-center py-12 text-gray-500">
-                  <FileText size={48} className="mx-auto mb-3 text-gray-300" />
+                  <FileText size={48} strokeWidth={1.75} className="mx-auto mb-3 text-gray-300" />
                   <p>Aucun document disponible</p>
                 </div>
               )}
@@ -481,17 +481,17 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-gray-100 flex items-center justify-between">
+        <div className="p-6 flex items-center justify-between">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-colors"
+            className="btn-secondary"
           >
             Fermer
           </button>
           <div className="flex gap-2">
             <button
               onClick={onEdit}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+              className="btn-primary"
             >
               Modifier
             </button>
@@ -546,38 +546,38 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900">
+        <div className="p-6 flex items-center justify-between">
+          <h2 className="heading-2 text-gray-900">
             {teacher ? 'Modifier l\'enseignant' : 'Nouvel enseignant'}
           </h2>
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
           >
-            <X size={20} />
+            <X size={20} strokeWidth={1.75} />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 pt-0">
           <div className="space-y-6">
             {/* Personal Information */}
             <div>
-              <h3 className="font-semibold text-gray-900 mb-4">Informations personnelles</h3>
+              <h3 className="heading-3 text-gray-900 mb-4">Informations personnelles</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Prénom <span className="text-red-500">*</span>
+                    Prenom <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.firstName}
                     onChange={(e) => handleChange('firstName', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input w-full"
                     placeholder="Jean"
                   />
                 </div>
@@ -590,7 +590,7 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
                     required
                     value={formData.lastName}
                     onChange={(e) => handleChange('lastName', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input w-full"
                     placeholder="Kouassi"
                   />
                 </div>
@@ -603,20 +603,20 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
                     required
                     value={formData.email}
                     onChange={(e) => handleChange('email', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input w-full"
                     placeholder="jean.kouassi@epitech.ci"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Téléphone <span className="text-red-500">*</span>
+                    Telephone <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="tel"
                     required
                     value={formData.phone}
                     onChange={(e) => handleChange('phone', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input w-full"
                     placeholder="+225 07 12 34 56 78"
                   />
                 </div>
@@ -625,7 +625,7 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
 
             {/* Contract Information */}
             <div>
-              <h3 className="font-semibold text-gray-900 mb-4">Informations contractuelles</h3>
+              <h3 className="heading-3 text-gray-900 mb-4">Informations contractuelles</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -634,7 +634,7 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
                   <select
                     value={formData.contractType}
                     onChange={(e) => handleChange('contractType', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input w-full"
                   >
                     <option value="vacation">Vacation</option>
                     <option value="cdi">CDI</option>
@@ -650,21 +650,21 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
                     type="number"
                     value={formData.hourlyRate}
                     onChange={(e) => handleChange('hourlyRate', parseInt(e.target.value))}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input w-full"
                     placeholder="15000"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Disponibilité
+                    Disponibilite
                   </label>
                   <select
                     value={formData.availability}
                     onChange={(e) => handleChange('availability', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input w-full"
                   >
                     <option value="available">Disponible</option>
-                    <option value="busy">Occupé</option>
+                    <option value="busy">Occupe</option>
                     <option value="unavailable">Indisponible</option>
                   </select>
                 </div>
@@ -675,7 +675,7 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
                   <select
                     value={formData.status}
                     onChange={(e) => handleChange('status', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input w-full"
                   >
                     <option value="active">Actif</option>
                     <option value="inactive">Inactif</option>
@@ -686,29 +686,29 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
 
             {/* Specialties */}
             <div>
-              <h3 className="font-semibold text-gray-900 mb-4">Spécialités</h3>
+              <h3 className="heading-3 text-gray-900 mb-4">Specialites</h3>
               <div className="flex gap-2 mb-3">
                 <input
                   type="text"
                   value={newSpecialty}
                   onChange={(e) => setNewSpecialty(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSpecialty())}
-                  className="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input flex-1"
                   placeholder="Ex: JavaScript, React, Python..."
                 />
                 <button
                   type="button"
                   onClick={addSpecialty}
-                  className="px-4 py-2.5 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 transition-colors"
+                  className="btn-primary px-4"
                 >
-                  <Plus size={18} />
+                  <Plus size={18} strokeWidth={1.75} />
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {(formData.specialties || []).map((spec, index) => (
                   <div
                     key={index}
-                    className="px-3 py-2 bg-primary-50 text-primary-700 rounded-xl text-sm font-medium flex items-center gap-2"
+                    className="px-3 py-2 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium flex items-center gap-2"
                   >
                     {spec}
                     <button
@@ -716,7 +716,7 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
                       onClick={() => removeSpecialty(index)}
                       className="hover:text-red-600 transition-colors"
                     >
-                      <X size={14} />
+                      <X size={14} strokeWidth={1.75} />
                     </button>
                   </div>
                 ))}
@@ -732,27 +732,27 @@ function AddEditTeacherModal({ teacher, onClose, onSave }) {
                 value={formData.bio}
                 onChange={(e) => handleChange('bio', e.target.value)}
                 rows={4}
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
-                placeholder="Décrivez le parcours et l'expertise de l'enseignant..."
+                className="input w-full resize-none"
+                placeholder="Decrivez le parcours et l'expertise de l'enseignant..."
               />
             </div>
           </div>
         </form>
 
         {/* Footer */}
-        <div className="p-6 border-t border-gray-100 flex items-center justify-end gap-3">
+        <div className="p-6 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2.5 text-gray-600 hover:bg-gray-100 rounded-xl font-medium transition-colors"
+            className="btn-secondary"
           >
             Annuler
           </button>
           <button
             onClick={handleSubmit}
-            className="px-6 py-2.5 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 transition-colors shadow-lg shadow-primary-500/25"
+            className="btn-primary"
           >
-            {teacher ? 'Enregistrer' : 'Créer l\'enseignant'}
+            {teacher ? 'Enregistrer' : 'Creer l\'enseignant'}
           </button>
         </div>
       </div>
@@ -815,24 +815,24 @@ export default function Teachers() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Gestion des Enseignants</h1>
+          <h1 className="heading-1 text-gray-900">Gestion des Enseignants</h1>
           <p className="text-gray-500">{teachers.length} enseignants au total</p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-4 py-2 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 transition-colors flex items-center gap-2 shadow-lg shadow-primary-500/25"
+          className="btn-primary flex items-center gap-2"
         >
-          <Plus size={18} />
+          <Plus size={18} strokeWidth={1.75} />
           Ajouter
         </button>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-5 gap-4">
-        <div className="p-5 bg-white rounded-2xl border border-gray-100">
+        <div className="p-6 bg-gray-50 rounded-2xl">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center">
-              <Users size={20} className="text-primary-600" />
+            <div className="w-10 h-10 rounded-xl bg-primary-500/10 flex items-center justify-center">
+              <Users size={20} strokeWidth={1.75} className="text-primary-600" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
@@ -841,10 +841,10 @@ export default function Teachers() {
           </div>
         </div>
 
-        <div className="p-5 bg-white rounded-2xl border border-gray-100">
+        <div className="p-6 bg-gray-50 rounded-2xl">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
-              <CheckCircle size={20} className="text-emerald-600" />
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+              <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-600" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.active}</p>
@@ -853,10 +853,10 @@ export default function Teachers() {
           </div>
         </div>
 
-        <div className="p-5 bg-white rounded-2xl border border-gray-100">
+        <div className="p-6 bg-gray-50 rounded-2xl">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-              <Calendar size={20} className="text-blue-600" />
+            <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+              <Calendar size={20} strokeWidth={1.75} className="text-blue-600" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.available}</p>
@@ -865,10 +865,10 @@ export default function Teachers() {
           </div>
         </div>
 
-        <div className="p-5 bg-white rounded-2xl border border-gray-100">
+        <div className="p-6 bg-gray-50 rounded-2xl">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
-              <Star size={20} className="text-amber-600" />
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
+              <Star size={20} strokeWidth={1.75} className="text-amber-600" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.avgRating}</p>
@@ -877,10 +877,10 @@ export default function Teachers() {
           </div>
         </div>
 
-        <div className="p-5 bg-white rounded-2xl border border-gray-100">
+        <div className="p-6 bg-gray-50 rounded-2xl">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center">
-              <Clock size={20} className="text-violet-600" />
+            <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
+              <Clock size={20} strokeWidth={1.75} className="text-violet-600" />
             </div>
             <div>
               <p className="text-2xl font-bold text-gray-900">{stats.totalHours}h</p>
@@ -891,22 +891,22 @@ export default function Teachers() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4">
+      <div className="bg-gray-50 rounded-2xl p-4">
         <div className="flex items-center gap-4 flex-wrap">
           <div className="flex-1 min-w-[250px] relative">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={18} strokeWidth={1.75} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
-              placeholder="Rechercher par nom, email, spécialité..."
+              placeholder="Rechercher par nom, email, specialite..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+              className="input w-full pl-10"
             />
           </div>
           <select
             value={filterContract}
             onChange={(e) => setFilterContract(e.target.value)}
-            className="px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="input"
           >
             <option value="all">Tous les contrats</option>
             <option value="vacation">Vacation</option>
@@ -917,28 +917,28 @@ export default function Teachers() {
           <select
             value={filterAvailability}
             onChange={(e) => setFilterAvailability(e.target.value)}
-            className="px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="input"
           >
-            <option value="all">Toutes disponibilités</option>
+            <option value="all">Toutes disponibilites</option>
             <option value="available">Disponible</option>
-            <option value="busy">Occupé</option>
+            <option value="busy">Occupe</option>
             <option value="unavailable">Indisponible</option>
           </select>
           <select
             value={filterSpecialty}
             onChange={(e) => setFilterSpecialty(e.target.value)}
-            className="px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="input"
           >
-            <option value="all">Toutes les spécialités</option>
+            <option value="all">Toutes les specialites</option>
             {allSpecialties.map(spec => (
               <option key={spec} value={spec}>{spec}</option>
             ))}
           </select>
-          <div className="flex bg-gray-100 rounded-xl p-1">
+          <div className="flex bg-gray-200 rounded-xl p-1">
             <button
               onClick={() => setViewMode('grid')}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                viewMode === 'grid' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+                viewMode === 'grid' ? 'bg-white text-gray-900' : 'text-gray-500'
               }`}
             >
               Grille
@@ -946,7 +946,7 @@ export default function Teachers() {
             <button
               onClick={() => setViewMode('list')}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                viewMode === 'list' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+                viewMode === 'list' ? 'bg-white text-gray-900' : 'text-gray-500'
               }`}
             >
               Liste
@@ -957,7 +957,7 @@ export default function Teachers() {
 
       {/* Results count */}
       <div className="text-sm text-gray-500">
-        {filteredTeachers.length} résultat(s) trouvé(s)
+        {filteredTeachers.length} resultat(s) trouve(s)
       </div>
 
       {/* Teachers Grid/List */}
@@ -972,32 +972,32 @@ export default function Teachers() {
           ))}
           {filteredTeachers.length === 0 && (
             <div className="col-span-full p-12 text-center text-gray-500">
-              <Users size={48} className="mx-auto mb-3 text-gray-300" />
-              <p>Aucun enseignant trouvé</p>
+              <Users size={48} strokeWidth={1.75} className="mx-auto mb-3 text-gray-300" />
+              <p>Aucun enseignant trouve</p>
             </div>
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="bg-gray-50 rounded-2xl overflow-hidden">
           <table className="w-full">
-            <thead className="bg-gray-50">
-              <tr>
+            <thead>
+              <tr className="bg-gray-100">
                 <th className="px-4 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Enseignant</th>
-                <th className="px-4 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Spécialités</th>
+                <th className="px-4 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Specialites</th>
                 <th className="px-4 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Contrat</th>
                 <th className="px-4 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Note</th>
                 <th className="px-4 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Heures</th>
                 <th className="px-4 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Taux/h</th>
-                <th className="px-4 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Disponibilité</th>
+                <th className="px-4 py-4 text-center text-xs font-semibold text-gray-500 uppercase">Disponibilite</th>
                 <th className="px-4 py-4 text-right text-xs font-semibold text-gray-500 uppercase">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody>
               {filteredTeachers.map(teacher => (
                 <tr
                   key={teacher.id}
                   onClick={() => setSelectedTeacher(teacher)}
-                  className="hover:bg-gray-50 cursor-pointer transition-colors"
+                  className="hover:bg-gray-100 cursor-pointer transition-colors bg-white"
                 >
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
@@ -1013,12 +1013,12 @@ export default function Teachers() {
                   <td className="px-4 py-4">
                     <div className="flex flex-wrap gap-1">
                       {teacher.specialties.slice(0, 2).map((spec, i) => (
-                        <span key={i} className="px-2 py-1 bg-primary-50 text-primary-600 rounded text-xs">
+                        <span key={i} className="px-2 py-1 bg-primary-500/10 text-primary-600 rounded-lg text-xs">
                           {spec}
                         </span>
                       ))}
                       {teacher.specialties.length > 2 && (
-                        <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs">
+                        <span className="px-2 py-1 bg-gray-500/10 text-gray-600 rounded-lg text-xs">
                           +{teacher.specialties.length - 2}
                         </span>
                       )}
@@ -1029,7 +1029,7 @@ export default function Teachers() {
                   </td>
                   <td className="px-4 py-4 text-center">
                     <div className="flex items-center justify-center gap-1">
-                      <Star size={14} className="text-amber-500 fill-amber-500" />
+                      <Star size={14} strokeWidth={1.75} className="text-amber-500 fill-amber-500" />
                       <span className="font-semibold text-amber-600">{teacher.averageRating.toFixed(1)}</span>
                     </div>
                   </td>
@@ -1049,18 +1049,18 @@ export default function Teachers() {
                           e.stopPropagation();
                           setSelectedTeacher(teacher);
                         }}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
                       >
-                        <Eye size={16} className="text-gray-500" />
+                        <Eye size={16} strokeWidth={1.75} className="text-gray-500" />
                       </button>
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           handleEdit(teacher);
                         }}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
                       >
-                        <Edit2 size={16} className="text-gray-500" />
+                        <Edit2 size={16} strokeWidth={1.75} className="text-gray-500" />
                       </button>
                     </div>
                   </td>
@@ -1069,9 +1069,9 @@ export default function Teachers() {
             </tbody>
           </table>
           {filteredTeachers.length === 0 && (
-            <div className="p-12 text-center text-gray-500">
-              <Users size={48} className="mx-auto mb-3 text-gray-300" />
-              <p>Aucun enseignant trouvé</p>
+            <div className="p-12 text-center text-gray-500 bg-white">
+              <Users size={48} strokeWidth={1.75} className="mx-auto mb-3 text-gray-300" />
+              <p>Aucun enseignant trouve</p>
             </div>
           )}
         </div>

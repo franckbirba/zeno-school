@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Database, RefreshCw, CheckCircle, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
+import { Database, RefreshCw, CheckCircle, AlertCircle, ArrowRight } from 'lucide-react';
 import { migrationManager } from '../utils/migrationManager';
+import { Card, CardHeader, CardTitle, CardContent } from './ui';
+import { Button } from './ui';
+import { Badge } from './ui';
+import { Alert } from './ui';
+import { LoadingState, LoadingSpinner } from './ui';
 
 export default function MigrationPanel() {
   const [migrationStatus, setMigrationStatus] = useState(null);
@@ -8,7 +13,6 @@ export default function MigrationPanel() {
   const [migrationResults, setMigrationResults] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Charger le statut au montage
   useEffect(() => {
     loadStatus();
   }, []);
@@ -26,7 +30,7 @@ export default function MigrationPanel() {
   };
 
   const handleMigrate = async () => {
-    if (!confirm('⚠️ Voulez-vous lancer la migration des données vers MongoDB?\n\nCela copiera toutes les données de localStorage vers la base de données.\nLes données localStorage ne seront PAS supprimées.')) {
+    if (!confirm('Voulez-vous lancer la migration des donnees vers MongoDB?\n\nCela copiera toutes les donnees de localStorage vers la base de donnees.\nLes donnees localStorage ne seront PAS supprimees.')) {
       return;
     }
 
@@ -36,229 +40,233 @@ export default function MigrationPanel() {
     try {
       const results = await migrationManager.migrateAll();
       setMigrationResults(results);
-      await loadStatus(); // Recharger le statut
-      alert('✅ Migration terminée avec succès !');
+      await loadStatus();
+      alert('Migration terminee avec succes !');
     } catch (error) {
       console.error('Erreur migration:', error);
-      alert(`❌ Erreur pendant la migration: ${error.message}`);
+      alert(`Erreur pendant la migration: ${error.message}`);
     } finally {
       setMigrationInProgress(false);
     }
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="text-primary-600 animate-spin" size={32} />
-      </div>
-    );
+    return <LoadingState message="Chargement du statut de migration..." />;
   }
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-primary-500 to-violet-600 rounded-2xl p-6 text-white">
+      <Card className="bg-gradient-to-r from-primary-500 to-violet-600 text-white">
         <div className="flex items-start gap-4">
           <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center flex-shrink-0">
-            <Database size={28} />
+            <Database size={28} strokeWidth={1.75} />
           </div>
           <div className="flex-1">
-            <h2 className="text-2xl font-bold mb-2">Migration vers MongoDB</h2>
+            <h2 className="text-2xl font-bold text-white mb-2">Migration vers MongoDB</h2>
             <p className="text-white/90">
-              Copiez vos données depuis le localStorage du navigateur vers la base de données MongoDB.
-              Les données localStorage seront conservées pour permettre un rollback si nécessaire.
+              Copiez vos donnees depuis le localStorage du navigateur vers la base de donnees MongoDB.
+              Les donnees localStorage seront conservees pour permettre un rollback si necessaire.
             </p>
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* Statut de la migration */}
       {migrationStatus && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <Database className="text-primary-600" size={20} />
-            État des données
-          </h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Candidats */}
-            <div className="space-y-3">
-              <h4 className="font-medium text-gray-900 flex items-center gap-2">
-                Candidats
-              </h4>
-              <div className="flex items-center justify-between p-4 bg-blue-50 rounded-xl">
-                <div>
-                  <div className="text-xs text-gray-600 mb-1">localStorage</div>
-                  <div className="text-2xl font-bold text-blue-600">{migrationStatus.localStorage.candidates}</div>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Database size={20} strokeWidth={1.75} className="text-primary-600" />
+              Etat des donnees
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* Candidats */}
+              <div className="space-y-3">
+                <h4 className="font-medium text-gray-900">Candidats</h4>
+                <div className="flex items-center justify-between p-4 bg-primary-500/10 rounded-xl">
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">localStorage</div>
+                    <div className="text-2xl font-bold text-primary-600">{migrationStatus.localStorage.candidates}</div>
+                  </div>
+                  <ArrowRight size={20} strokeWidth={1.75} className="text-gray-400" />
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">MongoDB</div>
+                    <div className="text-2xl font-bold text-emerald-600">{migrationStatus.mongodb.candidates}</div>
+                  </div>
                 </div>
-                <ArrowRight className="text-gray-400" size={20} />
-                <div>
-                  <div className="text-xs text-gray-600 mb-1">MongoDB</div>
-                  <div className="text-2xl font-bold text-green-600">{migrationStatus.mongodb.candidates}</div>
+              </div>
+
+              {/* Formulaires */}
+              <div className="space-y-3">
+                <h4 className="font-medium text-gray-900">Formulaires</h4>
+                <div className="flex items-center justify-between p-4 bg-violet-500/10 rounded-xl">
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">localStorage</div>
+                    <div className="text-2xl font-bold text-violet-600">{migrationStatus.localStorage.forms}</div>
+                  </div>
+                  <ArrowRight size={20} strokeWidth={1.75} className="text-gray-400" />
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">MongoDB</div>
+                    <div className="text-2xl font-bold text-emerald-600">{migrationStatus.mongodb.forms}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Integrations */}
+              <div className="space-y-3">
+                <h4 className="font-medium text-gray-900">Integrations</h4>
+                <div className="flex items-center justify-between p-4 bg-amber-500/10 rounded-xl">
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">localStorage</div>
+                    <div className="text-2xl font-bold text-amber-600">{migrationStatus.localStorage.integrations}</div>
+                  </div>
+                  <ArrowRight size={20} strokeWidth={1.75} className="text-gray-400" />
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">MongoDB</div>
+                    <div className="text-2xl font-bold text-emerald-600">{migrationStatus.mongodb.integrations}</div>
+                  </div>
                 </div>
               </div>
             </div>
-
-            {/* Formulaires */}
-            <div className="space-y-3">
-              <h4 className="font-medium text-gray-900 flex items-center gap-2">
-                Formulaires
-              </h4>
-              <div className="flex items-center justify-between p-4 bg-purple-50 rounded-xl">
-                <div>
-                  <div className="text-xs text-gray-600 mb-1">localStorage</div>
-                  <div className="text-2xl font-bold text-purple-600">{migrationStatus.localStorage.forms}</div>
-                </div>
-                <ArrowRight className="text-gray-400" size={20} />
-                <div>
-                  <div className="text-xs text-gray-600 mb-1">MongoDB</div>
-                  <div className="text-2xl font-bold text-green-600">{migrationStatus.mongodb.forms}</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Intégrations */}
-            <div className="space-y-3">
-              <h4 className="font-medium text-gray-900 flex items-center gap-2">
-                Intégrations
-              </h4>
-              <div className="flex items-center justify-between p-4 bg-orange-50 rounded-xl">
-                <div>
-                  <div className="text-xs text-gray-600 mb-1">localStorage</div>
-                  <div className="text-2xl font-bold text-orange-600">{migrationStatus.localStorage.integrations}</div>
-                </div>
-                <ArrowRight className="text-gray-400" size={20} />
-                <div>
-                  <div className="text-xs text-gray-600 mb-1">MongoDB</div>
-                  <div className="text-2xl font-bold text-green-600">{migrationStatus.mongodb.integrations}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Actions */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold mb-4">Actions</h3>
+      <Card>
+        <CardHeader>
+          <CardTitle>Actions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-4">
+            <Button
+              onClick={handleMigrate}
+              disabled={migrationInProgress}
+              loading={migrationInProgress}
+              icon={Database}
+              size="lg"
+            >
+              {migrationInProgress ? 'Migration en cours...' : 'Lancer la migration'}
+            </Button>
 
-        <div className="flex items-center gap-4">
-          <button
-            onClick={handleMigrate}
-            disabled={migrationInProgress}
-            className="flex items-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 text-white rounded-xl font-medium transition-colors"
-          >
-            {migrationInProgress ? (
-              <>
-                <Loader2 className="animate-spin" size={20} />
-                Migration en cours...
-              </>
-            ) : (
-              <>
-                <Database size={20} />
-                Lancer la migration
-              </>
-            )}
-          </button>
-
-          <button
-            onClick={loadStatus}
-            disabled={migrationInProgress}
-            className="flex items-center gap-2 px-6 py-3 border border-gray-300 hover:bg-gray-50 disabled:bg-gray-100 text-gray-700 rounded-xl font-medium transition-colors"
-          >
-            <RefreshCw size={20} />
-            Actualiser le statut
-          </button>
-        </div>
-      </div>
-
-      {/* Résultats de la migration */}
-      {migrationResults && (
-        <div className="bg-white rounded-2xl border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <CheckCircle className="text-green-600" size={20} />
-            Résultats de la migration
-          </h3>
-
-          <div className="space-y-4">
-            {/* Candidats */}
-            <div className="p-4 bg-gray-50 rounded-xl">
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="font-medium">Candidats</h4>
-                <div className="flex items-center gap-4 text-sm">
-                  <span className="text-green-600">✓ {migrationResults.candidates.success} réussis</span>
-                  {migrationResults.candidates.errors > 0 && (
-                    <span className="text-red-600">✗ {migrationResults.candidates.errors} erreurs</span>
-                  )}
-                </div>
-              </div>
-              {migrationResults.candidates.details.length > 0 && (
-                <details className="text-sm text-gray-600 mt-2">
-                  <summary className="cursor-pointer hover:text-gray-900">
-                    Voir les détails ({migrationResults.candidates.details.length})
-                  </summary>
-                  <div className="mt-2 max-h-48 overflow-y-auto space-y-1">
-                    {migrationResults.candidates.details.map((detail, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-xs">
-                        {detail.status === 'success' ? (
-                          <CheckCircle className="text-green-600" size={14} />
-                        ) : detail.status === 'skipped' ? (
-                          <AlertCircle className="text-yellow-600" size={14} />
-                        ) : (
-                          <AlertCircle className="text-red-600" size={14} />
-                        )}
-                        <span>{detail.email} - {detail.status} {detail.reason && `(${detail.reason})`}</span>
-                      </div>
-                    ))}
-                  </div>
-                </details>
-              )}
-            </div>
-
-            {/* Formulaires */}
-            <div className="p-4 bg-gray-50 rounded-xl">
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="font-medium">Formulaires</h4>
-                <div className="flex items-center gap-4 text-sm">
-                  <span className="text-green-600">✓ {migrationResults.forms.success} réussis</span>
-                  {migrationResults.forms.errors > 0 && (
-                    <span className="text-red-600">✗ {migrationResults.forms.errors} erreurs</span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Intégrations */}
-            <div className="p-4 bg-gray-50 rounded-xl">
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="font-medium">Intégrations</h4>
-                <div className="flex items-center gap-4 text-sm">
-                  <span className="text-green-600">✓ {migrationResults.integrations.success} réussis</span>
-                  {migrationResults.integrations.errors > 0 && (
-                    <span className="text-red-600">✗ {migrationResults.integrations.errors} erreurs</span>
-                  )}
-                </div>
-              </div>
-            </div>
+            <Button
+              onClick={loadStatus}
+              disabled={migrationInProgress}
+              variant="secondary"
+              icon={RefreshCw}
+              size="lg"
+            >
+              Actualiser le statut
+            </Button>
           </div>
-        </div>
+        </CardContent>
+      </Card>
+
+      {/* Resultats de la migration */}
+      {migrationResults && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-600" />
+              Resultats de la migration
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {/* Candidats */}
+              <div className="p-4 bg-gray-50 rounded-xl">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-medium text-gray-900">Candidats</h4>
+                  <div className="flex items-center gap-4 text-sm">
+                    <Badge variant="success" size="lg">
+                      <CheckCircle size={14} strokeWidth={1.75} className="mr-1" />
+                      {migrationResults.candidates.success} reussis
+                    </Badge>
+                    {migrationResults.candidates.errors > 0 && (
+                      <Badge variant="error" size="lg">
+                        <AlertCircle size={14} strokeWidth={1.75} className="mr-1" />
+                        {migrationResults.candidates.errors} erreurs
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+                {migrationResults.candidates.details.length > 0 && (
+                  <details className="text-sm text-gray-500 mt-2">
+                    <summary className="cursor-pointer hover:text-gray-900">
+                      Voir les details ({migrationResults.candidates.details.length})
+                    </summary>
+                    <div className="mt-2 max-h-48 overflow-y-auto space-y-1">
+                      {migrationResults.candidates.details.map((detail, idx) => (
+                        <div key={idx} className="flex items-center gap-2 text-xs">
+                          {detail.status === 'success' ? (
+                            <CheckCircle size={14} strokeWidth={1.75} className="text-emerald-600" />
+                          ) : detail.status === 'skipped' ? (
+                            <AlertCircle size={14} strokeWidth={1.75} className="text-amber-600" />
+                          ) : (
+                            <AlertCircle size={14} strokeWidth={1.75} className="text-red-600" />
+                          )}
+                          <span className="text-gray-500">{detail.email} - {detail.status} {detail.reason && `(${detail.reason})`}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                )}
+              </div>
+
+              {/* Formulaires */}
+              <div className="p-4 bg-gray-50 rounded-xl">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-medium text-gray-900">Formulaires</h4>
+                  <div className="flex items-center gap-4 text-sm">
+                    <Badge variant="success" size="lg">
+                      <CheckCircle size={14} strokeWidth={1.75} className="mr-1" />
+                      {migrationResults.forms.success} reussis
+                    </Badge>
+                    {migrationResults.forms.errors > 0 && (
+                      <Badge variant="error" size="lg">
+                        <AlertCircle size={14} strokeWidth={1.75} className="mr-1" />
+                        {migrationResults.forms.errors} erreurs
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Integrations */}
+              <div className="p-4 bg-gray-50 rounded-xl">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-medium text-gray-900">Integrations</h4>
+                  <div className="flex items-center gap-4 text-sm">
+                    <Badge variant="success" size="lg">
+                      <CheckCircle size={14} strokeWidth={1.75} className="mr-1" />
+                      {migrationResults.integrations.success} reussis
+                    </Badge>
+                    {migrationResults.integrations.errors > 0 && (
+                      <Badge variant="error" size="lg">
+                        <AlertCircle size={14} strokeWidth={1.75} className="mr-1" />
+                        {migrationResults.integrations.errors} erreurs
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Avertissement */}
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-        <div className="flex items-start gap-3">
-          <AlertCircle className="text-amber-600 flex-shrink-0 mt-0.5" size={20} />
-          <div className="text-sm text-amber-800">
-            <p className="font-medium mb-1">Important</p>
-            <ul className="list-disc list-inside space-y-1 text-amber-700">
-              <li>Les données localStorage ne sont PAS supprimées après la migration</li>
-              <li>Vous pouvez relancer la migration en cas de problème</li>
-              <li>Les doublons sont automatiquement détectés et ignorés</li>
-              <li>Après une migration réussie, l'application utilisera MongoDB par défaut</li>
-            </ul>
-          </div>
-        </div>
-      </div>
+      <Alert variant="warning" title="Important">
+        <ul className="list-disc list-inside space-y-1">
+          <li>Les donnees localStorage ne sont PAS supprimees apres la migration</li>
+          <li>Vous pouvez relancer la migration en cas de probleme</li>
+          <li>Les doublons sont automatiquement detectes et ignores</li>
+          <li>Apres une migration reussie, l'application utilisera MongoDB par defaut</li>
+        </ul>
+      </Alert>
     </div>
   );
 }

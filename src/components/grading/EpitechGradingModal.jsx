@@ -1,54 +1,51 @@
 import React, { useState, useMemo } from 'react';
 import {
-  X, Check, AlertCircle, Award, Target, Cpu, Code2,
+  X, Check, Award, Target, Cpu,
   ChevronDown, ChevronUp, Info
 } from 'lucide-react';
+import { Button, Badge, Textarea, Checkbox } from '../ui';
 
 /**
- * Badge de note Epitech (A, B, C, D, Échec)
+ * Badge de note Epitech (A, B, C, D, Echec)
  */
 function EpitechGradeBadge({ grade }) {
   const gradeColors = {
-    'A': 'bg-emerald-100 text-emerald-700 border-emerald-300',
-    'B': 'bg-blue-100 text-blue-700 border-blue-300',
-    'C': 'bg-amber-100 text-amber-700 border-amber-300',
-    'D': 'bg-orange-100 text-orange-700 border-orange-300',
-    'Échec': 'bg-red-100 text-red-700 border-red-300',
+    'A': 'bg-emerald-500/10 text-emerald-600',
+    'B': 'bg-primary-500/10 text-primary-600',
+    'C': 'bg-amber-500/10 text-amber-600',
+    'D': 'bg-orange-500/10 text-orange-600',
+    'Echec': 'bg-red-500/10 text-red-600',
   };
 
   return (
-    <span className={`px-3 py-1.5 rounded-lg text-sm font-bold border-2 ${gradeColors[grade] || 'bg-gray-100 text-gray-700 border-gray-300'}`}>
+    <span className={`px-3 py-1 rounded-full text-sm font-bold ${gradeColors[grade] || 'bg-gray-500/10 text-gray-600'}`}>
       {grade}
     </span>
   );
 }
 
 /**
- * Badge de catégorie de critère
+ * Badge de categorie de critere
  */
 function CategoryBadge({ category }) {
   const categoryInfo = {
-    'basic': { label: 'Basique', color: 'bg-blue-50 text-blue-700' },
-    'intermediate': { label: 'Intermédiaire', color: 'bg-indigo-50 text-indigo-700' },
-    'advanced': { label: 'Avancé', color: 'bg-purple-50 text-purple-700' },
-    'bonus': { label: 'Bonus', color: 'bg-yellow-50 text-yellow-700' },
-    'defense': { label: 'Soutenance', color: 'bg-pink-50 text-pink-700' },
-    'code_quality': { label: 'Qualité', color: 'bg-teal-50 text-teal-700' },
-    'robustness': { label: 'Robustesse', color: 'bg-cyan-50 text-cyan-700' },
-    'functional': { label: 'Fonctionnel', color: 'bg-emerald-50 text-emerald-700' },
+    'basic': { label: 'Basique', variant: 'info' },
+    'intermediate': { label: 'Intermediaire', variant: 'purple' },
+    'advanced': { label: 'Avance', variant: 'purple' },
+    'bonus': { label: 'Bonus', variant: 'warning' },
+    'defense': { label: 'Soutenance', variant: 'error' },
+    'code_quality': { label: 'Qualite', variant: 'success' },
+    'robustness': { label: 'Robustesse', variant: 'info' },
+    'functional': { label: 'Fonctionnel', variant: 'success' },
   };
 
-  const info = categoryInfo[category] || { label: category, color: 'bg-gray-50 text-gray-700' };
+  const info = categoryInfo[category] || { label: category, variant: 'default' };
 
-  return (
-    <span className={`px-2 py-0.5 rounded text-xs font-medium ${info.color}`}>
-      {info.label}
-    </span>
-  );
+  return <Badge variant={info.variant} size="sm">{info.label}</Badge>;
 }
 
 /**
- * Modal de notation Epitech pour un étudiant
+ * Modal de notation Epitech pour un etudiant
  */
 export function EpitechGradingModal({ activity, student, gradingSchema, onClose, onSave, existingGrade }) {
   const [expandedSections, setExpandedSections] = useState({
@@ -57,7 +54,7 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
     moulinette: true,
   });
 
-  // État des critères
+  // Etat des criteres
   const [criteriaScores, setCriteriaScores] = useState(() => {
     const initial = {};
     gradingSchema.criteria.forEach(criterion => {
@@ -69,7 +66,7 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
     return initial;
   });
 
-  // État des compétences (auto-calculées mais affichables)
+  // Etat des competences (auto-calculees mais affichables)
   const [skillsScores, setSkillsScores] = useState(() => {
     const initial = {};
     gradingSchema.skills.forEach(skill => {
@@ -81,7 +78,7 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
   const [finalLetterGrade, setFinalLetterGrade] = useState(existingGrade?.letterGrade || '');
   const [comments, setComments] = useState(existingGrade?.comments || '');
 
-  // Grouper les critères par catégorie
+  // Grouper les criteres par categorie
   const groupedCriteria = useMemo(() => {
     const groups = {};
     gradingSchema.criteria.forEach(criterion => {
@@ -94,7 +91,7 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
     return groups;
   }, [gradingSchema.criteria]);
 
-  // Identifier les critères moulinette
+  // Identifier les criteres moulinette
   const moulinetteCriteria = useMemo(() => {
     if (!gradingSchema.gradingSystem?.hasMoulinette) return [];
     const moulinetteNames = gradingSchema.gradingSystem.moulinetteCriteria || [];
@@ -156,80 +153,84 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
   const isFormValid = finalLetterGrade !== '';
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl">
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b border-gray-100 bg-gradient-to-r from-primary-50 to-violet-50">
+        <div className="p-6 bg-gray-50">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white font-bold text-lg">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-violet-500 flex items-center justify-center text-white font-bold text-base">
                 {student.firstName[0]}{student.lastName[0]}
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900">
+                <h2 className="text-lg font-semibold text-gray-900">
                   {student.firstName} {student.lastName}
                 </h2>
-                <p className="text-gray-600 flex items-center gap-2">
+                <p className="text-sm text-gray-500 flex items-center gap-2">
                   {activity.name}
                   {gradingSchema.gradingSystem?.hasMoulinette && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium">
-                      <Cpu size={12} />
+                    <Badge variant="purple" size="sm">
+                      <Cpu size={12} strokeWidth={1.75} className="mr-1" />
                       Moulinette
-                    </span>
+                    </Badge>
                   )}
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-white/50 rounded-xl transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              <X size={24} className="text-gray-400" />
+              <X size={20} strokeWidth={1.75} className="text-gray-500" />
             </button>
           </div>
 
           {/* Stats rapides */}
           <div className="grid grid-cols-4 gap-3">
-            <div className="bg-white/60 backdrop-blur rounded-xl p-3 text-center">
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-              <p className="text-xs text-gray-600">Critères</p>
+            <div className="bg-white rounded-xl p-3 text-center">
+              <p className="text-xl font-bold text-gray-900">{stats.total}</p>
+              <p className="text-xs text-gray-500">Criteres</p>
             </div>
-            <div className="bg-white/60 backdrop-blur rounded-xl p-3 text-center">
-              <p className="text-2xl font-bold text-emerald-600">{stats.validated}</p>
-              <p className="text-xs text-gray-600">Validés</p>
+            <div className="bg-white rounded-xl p-3 text-center">
+              <p className="text-xl font-bold text-emerald-600">{stats.validated}</p>
+              <p className="text-xs text-gray-500">Valides</p>
             </div>
-            <div className="bg-white/60 backdrop-blur rounded-xl p-3 text-center">
-              <p className="text-2xl font-bold text-blue-600">{stats.validationRate}%</p>
-              <p className="text-xs text-gray-600">Taux</p>
+            <div className="bg-white rounded-xl p-3 text-center">
+              <p className="text-xl font-bold text-primary-600">{stats.validationRate}%</p>
+              <p className="text-xs text-gray-500">Taux</p>
             </div>
-            <div className="bg-white/60 backdrop-blur rounded-xl p-3 text-center">
-              <p className="text-2xl font-bold text-primary-600">{gradingSchema.skills.length}</p>
-              <p className="text-xs text-gray-600">Compétences</p>
+            <div className="bg-white rounded-xl p-3 text-center">
+              <p className="text-xl font-bold text-violet-600">{gradingSchema.skills.length}</p>
+              <p className="text-xs text-gray-500">Competences</p>
             </div>
           </div>
         </div>
 
         {/* Contenu scrollable */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* Critères moulinette (si applicable) */}
+          {/* Criteres moulinette (si applicable) */}
           {moulinetteCriteria.length > 0 && (
-            <div className="bg-purple-50 border-2 border-purple-200 rounded-2xl overflow-hidden">
+            <div className="bg-violet-500/5 rounded-2xl overflow-hidden">
               <button
                 onClick={() => toggleSection('moulinette')}
-                className="w-full p-4 flex items-center justify-between hover:bg-purple-100 transition-colors"
+                className="w-full p-4 flex items-center justify-between hover:bg-violet-500/10 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <Cpu size={20} className="text-purple-600" />
+                  <Cpu size={18} strokeWidth={1.75} className="text-violet-600" />
                   <div className="text-left">
-                    <h3 className="font-bold text-purple-900">Moulinette (Notation automatique)</h3>
-                    <p className="text-sm text-purple-700">{moulinetteCriteria.length} critères vérifiés automatiquement</p>
+                    <h3 className="font-semibold text-gray-900">Moulinette (Notation automatique)</h3>
+                    <p className="text-sm text-gray-500">{moulinetteCriteria.length} criteres verifies automatiquement</p>
                   </div>
                 </div>
-                {expandedSections.moulinette ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                {expandedSections.moulinette ? (
+                  <ChevronUp size={18} strokeWidth={1.75} className="text-gray-500" />
+                ) : (
+                  <ChevronDown size={18} strokeWidth={1.75} className="text-gray-500" />
+                )}
               </button>
 
               {expandedSections.moulinette && (
-                <div className="p-4 space-y-2 bg-white/50">
+                <div className="p-4 pt-0 space-y-2">
                   {moulinetteCriteria.map((criterion, idx) => (
                     <CriterionInput
                       key={idx}
@@ -244,23 +245,27 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
             </div>
           )}
 
-          {/* Critères par catégorie */}
+          {/* Criteres par categorie */}
           <div>
             <button
               onClick={() => toggleSection('criteria')}
               className="w-full p-4 bg-gray-50 rounded-xl flex items-center justify-between hover:bg-gray-100 transition-colors mb-4"
             >
               <div className="flex items-center gap-3">
-                <Target size={20} className="text-primary-600" />
-                <h3 className="font-bold text-gray-900">Critères d'évaluation</h3>
+                <Target size={18} strokeWidth={1.75} className="text-primary-600" />
+                <h3 className="font-semibold text-gray-900">Criteres d'evaluation</h3>
               </div>
-              {expandedSections.criteria ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+              {expandedSections.criteria ? (
+                <ChevronUp size={18} strokeWidth={1.75} className="text-gray-500" />
+              ) : (
+                <ChevronDown size={18} strokeWidth={1.75} className="text-gray-500" />
+              )}
             </button>
 
             {expandedSections.criteria && (
               <div className="space-y-4">
                 {Object.entries(groupedCriteria).map(([category, criteria]) => {
-                  // Exclure les critères déjà dans moulinette
+                  // Exclure les criteres deja dans moulinette
                   const filteredCriteria = criteria.filter(c =>
                     !moulinetteCriteria.some(mc => mc.name === c.name)
                   );
@@ -268,12 +273,12 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
                   if (filteredCriteria.length === 0) return null;
 
                   return (
-                    <div key={category} className="border border-gray-200 rounded-xl overflow-hidden">
-                      <div className="p-3 bg-gray-50 border-b border-gray-200 flex items-center gap-2">
+                    <div key={category} className="bg-gray-50 rounded-2xl overflow-hidden">
+                      <div className="p-4 flex items-center gap-2">
                         <CategoryBadge category={category} />
-                        <span className="text-sm text-gray-600">({filteredCriteria.length} critères)</span>
+                        <span className="text-sm text-gray-500">({filteredCriteria.length} criteres)</span>
                       </div>
-                      <div className="p-4 space-y-2">
+                      <div className="px-4 pb-4 space-y-2">
                         {filteredCriteria.map((criterion, idx) => (
                           <CriterionInput
                             key={idx}
@@ -290,31 +295,35 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
             )}
           </div>
 
-          {/* Compétences */}
+          {/* Competences */}
           {gradingSchema.skills.length > 0 && (
-            <div className="bg-blue-50 border-2 border-blue-200 rounded-2xl overflow-hidden">
+            <div className="bg-primary-500/5 rounded-2xl overflow-hidden">
               <button
                 onClick={() => toggleSection('skills')}
-                className="w-full p-4 flex items-center justify-between hover:bg-blue-100 transition-colors"
+                className="w-full p-4 flex items-center justify-between hover:bg-primary-500/10 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <Award size={20} className="text-blue-600" />
+                  <Award size={18} strokeWidth={1.75} className="text-primary-600" />
                   <div className="text-left">
-                    <h3 className="font-bold text-blue-900">Compétences acquises</h3>
-                    <p className="text-sm text-blue-700">Calculées automatiquement d'après les critères</p>
+                    <h3 className="font-semibold text-gray-900">Competences acquises</h3>
+                    <p className="text-sm text-gray-500">Calculees automatiquement d'apres les criteres</p>
                   </div>
                 </div>
-                {expandedSections.skills ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                {expandedSections.skills ? (
+                  <ChevronUp size={18} strokeWidth={1.75} className="text-gray-500" />
+                ) : (
+                  <ChevronDown size={18} strokeWidth={1.75} className="text-gray-500" />
+                )}
               </button>
 
               {expandedSections.skills && (
-                <div className="p-4 bg-white/50">
+                <div className="p-4 pt-0">
                   <div className="grid grid-cols-2 gap-3">
                     {gradingSchema.skills.map((skill, idx) => (
-                      <div key={idx} className="p-3 bg-white rounded-lg border border-blue-100">
+                      <div key={idx} className="p-3 bg-white rounded-xl">
                         <div className="flex items-center justify-between">
                           <span className="font-medium text-gray-900">{skill.name}</span>
-                          <span className="text-sm font-bold text-blue-600">
+                          <span className="text-sm font-bold text-primary-600">
                             {skillsScores[skill.name] || 0}
                           </span>
                         </div>
@@ -328,67 +337,63 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
 
           {/* Commentaires */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-900 mb-2">
               Commentaires et retours
             </label>
-            <textarea
+            <Textarea
               value={comments}
               onChange={(e) => setComments(e.target.value)}
               rows={4}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
               placeholder="Ajoutez vos observations et recommandations..."
+              className="resize-none"
             />
           </div>
         </div>
 
         {/* Footer avec note finale */}
-        <div className="p-6 border-t border-gray-100 bg-gray-50 space-y-4">
+        <div className="p-6 bg-gray-50 space-y-4">
           {/* Note finale */}
-          <div className="bg-white rounded-xl p-4 border-2 border-primary-200">
-            <label className="block text-sm font-medium text-gray-700 mb-3">
+          <div className="bg-white rounded-2xl p-4">
+            <label className="block text-sm font-medium text-gray-900 mb-3">
               Note finale Epitech *
             </label>
             <div className="flex gap-3">
-              {['A', 'B', 'C', 'D', 'Échec'].map(grade => (
+              {['A', 'B', 'C', 'D', 'Echec'].map(grade => (
                 <button
                   key={grade}
                   onClick={() => setFinalLetterGrade(grade)}
                   className={`flex-1 py-3 rounded-xl font-bold transition-all ${
                     finalLetterGrade === grade
-                      ? 'bg-primary-600 text-white shadow-lg scale-105'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-primary-500 text-white'
+                      : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   {grade}
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-xs text-gray-500 flex items-center gap-1">
-              <Info size={12} />
-              La note finale doit être déterminée selon le barème Epitech
+            <p className="mt-3 text-xs text-gray-500 flex items-center gap-1.5">
+              <Info size={14} strokeWidth={1.75} />
+              La note finale doit etre determinee selon le bareme Epitech
             </p>
           </div>
 
           {/* Actions */}
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="ghost"
               onClick={onClose}
-              className="px-6 py-2.5 text-gray-600 hover:bg-gray-200 rounded-xl font-medium transition-colors"
             >
               Annuler
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="primary"
+              icon={Check}
               onClick={handleSave}
               disabled={!isFormValid}
-              className={`px-8 py-2.5 rounded-xl font-medium transition-all flex items-center gap-2 ${
-                isFormValid
-                  ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-lg'
-                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-              }`}
             >
-              <Check size={18} />
               Enregistrer la note
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -397,33 +402,31 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
 }
 
 /**
- * Input pour un critère individuel
+ * Input pour un critere individuel
  */
 function CriterionInput({ criterion, score, onChange, isMoulinette = false }) {
   return (
-    <div className={`p-3 rounded-lg border ${
+    <div className={`p-3 rounded-xl ${
       isMoulinette
-        ? 'bg-purple-50 border-purple-200'
-        : 'bg-gray-50 border-gray-200'
+        ? 'bg-violet-500/5'
+        : 'bg-white'
     }`}>
       <div className="flex items-start gap-3">
         {/* Checkbox de validation (si requiresValidation) */}
         {criterion.requiresValidation && (
-          <div className="flex items-center pt-1">
-            <input
-              type="checkbox"
+          <div className="flex items-center pt-0.5">
+            <Checkbox
               checked={score.validated}
               onChange={(e) => onChange('validated', e.target.checked)}
-              className="w-5 h-5 text-primary-600 rounded border-gray-300 focus:ring-primary-500"
             />
           </div>
         )}
 
-        {/* Nom du critère */}
+        {/* Nom du critere */}
         <div className="flex-1 min-w-0">
           <p className="font-medium text-gray-900">{criterion.name}</p>
           {isMoulinette && (
-            <p className="text-xs text-purple-600 mt-0.5">Vérifié automatiquement par la moulinette</p>
+            <p className="text-xs text-gray-500 mt-0.5">Verifie automatiquement par la moulinette</p>
           )}
         </div>
 
@@ -437,14 +440,14 @@ function CriterionInput({ criterion, score, onChange, isMoulinette = false }) {
               step="0.1"
               value={score.value}
               onChange={(e) => onChange('value', e.target.value)}
-              className="w-20 px-3 py-1.5 border border-gray-300 rounded-lg text-center font-medium focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-20 px-3 py-1.5 bg-gray-50 rounded-xl border-0 text-center font-medium focus:ring-2 focus:ring-primary-500"
               placeholder="0.0"
             />
             <span className="text-sm text-gray-500">/1</span>
           </div>
         )}
 
-        {/* Badge de catégorie */}
+        {/* Badge de categorie */}
         <div className="flex-shrink-0">
           <CategoryBadge category={criterion.category} />
         </div>

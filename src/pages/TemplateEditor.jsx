@@ -11,6 +11,9 @@ import {
   ChevronDown,
   ChevronRight,
   GripVertical,
+  User,
+  Calendar,
+  Clock,
 } from 'lucide-react';
 
 export default function TemplateEditor() {
@@ -27,7 +30,7 @@ export default function TemplateEditor() {
       name: 'Nouveau Template',
       description: 'Description du template',
       duration: '1 mois',
-      color: '#6366f1',
+      color: '#013AFB',
       categories: [],
     };
     setEditForm(newTemplate);
@@ -42,7 +45,7 @@ export default function TemplateEditor() {
   };
 
   const handleDeleteTemplate = (templateId) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce template ?')) {
+    if (confirm('Etes-vous sur de vouloir supprimer ce template ?')) {
       const updated = templates.filter(t => t.id !== templateId);
       setTemplates(updated);
       if (selectedTemplate === templateId) {
@@ -86,8 +89,8 @@ export default function TemplateEditor() {
   const addCategory = () => {
     if (!editForm) return;
     const newCategory = {
-      name: 'Nouvelle Catégorie',
-      color: '#6366f1',
+      name: 'Nouvelle Categorie',
+      color: '#013AFB',
       tasks: [],
     };
     setEditForm({
@@ -112,7 +115,7 @@ export default function TemplateEditor() {
   const addTask = (categoryIndex) => {
     if (!editForm) return;
     const newTask = {
-      title: 'Nouvelle Tâche',
+      title: 'Nouvelle Tache',
       description: '',
       lead: LEAD_OPTIONS[0],
       startOffset: 'S-1',
@@ -154,22 +157,35 @@ export default function TemplateEditor() {
 
   const currentTemplate = isEditing ? editForm : templates.find(t => t.id === selectedTemplate);
 
+  const getPriorityBadgeClasses = (priority) => {
+    switch (priority) {
+      case 'high':
+        return 'bg-red-500/10 text-red-600';
+      case 'medium':
+        return 'bg-amber-500/10 text-amber-600';
+      case 'low':
+        return 'bg-emerald-500/10 text-emerald-600';
+      default:
+        return 'bg-gray-500/10 text-gray-600';
+    }
+  };
+
   return (
-    <div className="h-full flex bg-gray-50">
+    <div className="h-full flex bg-white">
       {/* Template List Sidebar */}
-      <div className="w-80 bg-white border-r border-gray-200 flex flex-col">
-        <div className="p-4 border-b border-gray-200">
-          <h2 className="text-lg font-bold text-gray-900 mb-3">Templates de Rétro Planning</h2>
+      <div className="w-80 bg-gray-50 flex flex-col">
+        <div className="p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Templates de Retro Planning</h2>
           <button
             onClick={handleCreateTemplate}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors font-medium"
           >
             <Plus className="w-4 h-4" />
             Nouveau Template
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-2">
+        <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-3">
           {templates.map(template => (
             <div
               key={template.id}
@@ -177,10 +193,10 @@ export default function TemplateEditor() {
                 setSelectedTemplate(template.id);
                 setIsEditing(false);
               }}
-              className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+              className={`p-4 rounded-2xl cursor-pointer transition-all ${
                 selectedTemplate === template.id && !isEditing
-                  ? 'border-indigo-500 bg-indigo-50'
-                  : 'border-gray-200 hover:border-gray-300'
+                  ? 'bg-primary-500/10 ring-2 ring-primary-500/20'
+                  : 'bg-white hover:bg-gray-100'
               }`}
             >
               <div className="flex items-start justify-between mb-2">
@@ -190,11 +206,10 @@ export default function TemplateEditor() {
                   style={{ backgroundColor: template.color }}
                 />
               </div>
-              <p className="text-sm text-gray-600 mb-2 line-clamp-2">{template.description}</p>
-              <div className="flex items-center gap-2 text-xs text-gray-500">
-                <span>{template.categories.length} catégories</span>
-                <span>•</span>
-                <span>{template.duration}</span>
+              <p className="text-sm text-gray-500 mb-3 line-clamp-2">{template.description}</p>
+              <div className="flex items-center gap-2 text-xs text-gray-400">
+                <span className="bg-gray-100 px-2 py-1 rounded-lg">{template.categories.length} categories</span>
+                <span className="bg-gray-100 px-2 py-1 rounded-lg">{template.duration}</span>
               </div>
               <div className="flex items-center gap-2 mt-3">
                 <button
@@ -202,7 +217,7 @@ export default function TemplateEditor() {
                     e.stopPropagation();
                     handleEditTemplate(template);
                   }}
-                  className="flex items-center gap-1 px-2 py-1 text-xs text-indigo-600 hover:bg-indigo-100 rounded"
+                  className="flex items-center gap-1 px-3 py-1.5 text-xs text-primary-600 bg-primary-500/10 hover:bg-primary-500/20 rounded-lg font-medium transition-colors"
                 >
                   <Edit className="w-3 h-3" />
                   Modifier
@@ -212,7 +227,7 @@ export default function TemplateEditor() {
                     e.stopPropagation();
                     handleDuplicateTemplate(template);
                   }}
-                  className="flex items-center gap-1 px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 rounded"
+                  className="flex items-center gap-1 px-3 py-1.5 text-xs text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium transition-colors"
                 >
                   <Copy className="w-3 h-3" />
                   Dupliquer
@@ -222,10 +237,9 @@ export default function TemplateEditor() {
                     e.stopPropagation();
                     handleDeleteTemplate(template.id);
                   }}
-                  className="flex items-center gap-1 px-2 py-1 text-xs text-red-600 hover:bg-red-100 rounded"
+                  className="flex items-center gap-1 px-3 py-1.5 text-xs text-red-600 bg-red-500/10 hover:bg-red-500/20 rounded-lg font-medium transition-colors"
                 >
                   <Trash2 className="w-3 h-3" />
-                  Supprimer
                 </button>
               </div>
             </div>
@@ -234,18 +248,18 @@ export default function TemplateEditor() {
       </div>
 
       {/* Template Editor / Viewer */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden bg-white">
         {!currentTemplate ? (
-          <div className="flex-1 flex items-center justify-center text-gray-500">
+          <div className="flex-1 flex items-center justify-center text-gray-400">
             <div className="text-center">
-              <p className="text-lg font-semibold mb-2">Aucun template sélectionné</p>
-              <p className="text-sm">Créez ou sélectionnez un template pour commencer</p>
+              <p className="text-lg font-medium mb-2">Aucun template selectionne</p>
+              <p className="text-sm">Creez ou selectionnez un template pour commencer</p>
             </div>
           </div>
         ) : (
           <>
             {/* Header */}
-            <div className="bg-white border-b border-gray-200 px-6 py-4">
+            <div className="bg-gray-50 px-8 py-6">
               <div className="flex items-center justify-between">
                 <div className="flex-1">
                   {isEditing ? (
@@ -253,35 +267,35 @@ export default function TemplateEditor() {
                       type="text"
                       value={editForm.name}
                       onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                      className="text-2xl font-bold text-gray-900 border-b-2 border-indigo-500 focus:outline-none px-2 py-1"
+                      className="text-2xl font-semibold text-gray-900 bg-gray-100 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                       placeholder="Nom du template"
                     />
                   ) : (
-                    <h1 className="text-2xl font-bold text-gray-900">{currentTemplate.name}</h1>
+                    <h1 className="text-2xl font-semibold text-gray-900">{currentTemplate.name}</h1>
                   )}
                   {isEditing ? (
                     <textarea
                       value={editForm.description}
                       onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
-                      className="mt-2 w-full px-2 py-1 text-sm text-gray-600 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="mt-3 w-full px-4 py-3 text-sm text-gray-600 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 resize-none"
                       rows={2}
                       placeholder="Description du template"
                     />
                   ) : (
-                    <p className="text-sm text-gray-600 mt-1">{currentTemplate.description}</p>
+                    <p className="text-sm text-gray-500 mt-2">{currentTemplate.description}</p>
                   )}
                 </div>
                 {isEditing && (
                   <div className="flex items-center gap-3 ml-6">
                     <button
                       onClick={handleCancelEdit}
-                      className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                      className="px-5 py-2.5 text-gray-600 bg-white hover:bg-gray-100 rounded-xl transition-colors font-medium"
                     >
                       Annuler
                     </button>
                     <button
                       onClick={handleSaveTemplate}
-                      className="flex items-center gap-2 px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+                      className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors font-medium"
                     >
                       <Save className="w-4 h-4" />
                       Enregistrer
@@ -291,28 +305,28 @@ export default function TemplateEditor() {
               </div>
 
               {isEditing && (
-                <div className="grid grid-cols-2 gap-4 mt-4">
+                <div className="grid grid-cols-2 gap-4 mt-6">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Durée typique
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Duree typique
                     </label>
                     <input
                       type="text"
                       value={editForm.duration}
                       onChange={(e) => setEditForm({ ...editForm, duration: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                       placeholder="Ex: 6 mois, 3 semaines..."
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
                       Couleur
                     </label>
                     <input
                       type="color"
                       value={editForm.color}
                       onChange={(e) => setEditForm({ ...editForm, color: e.target.value })}
-                      className="w-full h-10 border border-gray-300 rounded-lg cursor-pointer"
+                      className="w-full h-12 bg-gray-100 rounded-xl cursor-pointer"
                     />
                   </div>
                 </div>
@@ -320,10 +334,10 @@ export default function TemplateEditor() {
             </div>
 
             {/* Categories & Tasks */}
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto p-8">
               <div className="max-w-5xl mx-auto space-y-4">
                 {currentTemplate.categories.map((category, catIndex) => (
-                  <div key={catIndex} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                  <div key={catIndex} className="bg-gray-50 rounded-2xl overflow-hidden">
                     <div
                       className="px-6 py-4 flex items-center justify-between cursor-pointer"
                       style={{ backgroundColor: isEditing ? '#f3f4f6' : category.color }}
@@ -335,18 +349,18 @@ export default function TemplateEditor() {
                             type="text"
                             value={category.name}
                             onChange={(e) => updateCategory(catIndex, 'name', e.target.value)}
-                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            placeholder="Nom de la catégorie"
+                            className="flex-1 px-4 py-2.5 bg-white rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20"
+                            placeholder="Nom de la categorie"
                           />
                           <input
                             type="color"
                             value={category.color}
                             onChange={(e) => updateCategory(catIndex, 'color', e.target.value)}
-                            className="w-12 h-10 border border-gray-300 rounded-lg cursor-pointer"
+                            className="w-12 h-11 bg-white rounded-xl cursor-pointer"
                           />
                           <button
                             onClick={() => deleteCategory(catIndex)}
-                            className="p-2 text-red-600 hover:bg-red-100 rounded-lg"
+                            className="p-2.5 text-red-600 bg-red-500/10 hover:bg-red-500/20 rounded-xl transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -368,20 +382,20 @@ export default function TemplateEditor() {
                     {(expandedCategories.includes(category.name) || isEditing) && (
                       <div className="p-6 space-y-3">
                         {category.tasks.map((task, taskIndex) => (
-                          <div key={taskIndex} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                          <div key={taskIndex} className="p-5 bg-white rounded-2xl">
                             {isEditing ? (
-                              <div className="space-y-3">
+                              <div className="space-y-4">
                                 <input
                                   type="text"
                                   value={task.title}
                                   onChange={(e) => updateTask(catIndex, taskIndex, 'title', e.target.value)}
-                                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold"
-                                  placeholder="Titre de la tâche"
+                                  className="w-full px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 font-medium"
+                                  placeholder="Titre de la tache"
                                 />
                                 <textarea
                                   value={task.description}
                                   onChange={(e) => updateTask(catIndex, taskIndex, 'description', e.target.value)}
-                                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                  className="w-full px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm resize-none"
                                   rows={2}
                                   placeholder="Description"
                                 />
@@ -389,7 +403,7 @@ export default function TemplateEditor() {
                                   <select
                                     value={task.lead}
                                     onChange={(e) => updateTask(catIndex, taskIndex, 'lead', e.target.value)}
-                                    className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                    className="px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm"
                                   >
                                     {LEAD_OPTIONS.map(lead => (
                                       <option key={lead} value={lead}>{lead}</option>
@@ -399,20 +413,20 @@ export default function TemplateEditor() {
                                     type="text"
                                     value={task.startOffset}
                                     onChange={(e) => updateTask(catIndex, taskIndex, 'startOffset', e.target.value)}
-                                    className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
-                                    placeholder="Début (S-24)"
+                                    className="px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm"
+                                    placeholder="Debut (S-24)"
                                   />
                                   <input
                                     type="text"
                                     value={task.endOffset}
                                     onChange={(e) => updateTask(catIndex, taskIndex, 'endOffset', e.target.value)}
-                                    className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                    className="px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm"
                                     placeholder="Fin (S-20)"
                                   />
                                   <select
                                     value={task.priority}
                                     onChange={(e) => updateTask(catIndex, taskIndex, 'priority', e.target.value)}
-                                    className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                    className="px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm"
                                   >
                                     {PRIORITY_OPTIONS.map(priority => (
                                       <option key={priority.value} value={priority.value}>
@@ -424,17 +438,17 @@ export default function TemplateEditor() {
                                     type="number"
                                     value={task.estimatedHours}
                                     onChange={(e) => updateTask(catIndex, taskIndex, 'estimatedHours', parseInt(e.target.value) || 0)}
-                                    className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                                    className="px-4 py-3 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 text-sm"
                                     placeholder="Heures"
                                   />
                                 </div>
                                 <div className="flex justify-end">
                                   <button
                                     onClick={() => deleteTask(catIndex, taskIndex)}
-                                    className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-100 rounded-lg"
+                                    className="flex items-center gap-2 px-4 py-2 text-sm text-red-600 bg-red-500/10 hover:bg-red-500/20 rounded-xl font-medium transition-colors"
                                   >
-                                    <Trash2 className="w-3 h-3" />
-                                    Supprimer la tâche
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    Supprimer la tache
                                   </button>
                                 </div>
                               </div>
@@ -442,13 +456,22 @@ export default function TemplateEditor() {
                               <div>
                                 <h4 className="font-semibold text-gray-900 mb-1">{task.title}</h4>
                                 {task.description && (
-                                  <p className="text-sm text-gray-600 mb-2">{task.description}</p>
+                                  <p className="text-sm text-gray-500 mb-3">{task.description}</p>
                                 )}
-                                <div className="flex items-center gap-4 text-xs text-gray-500">
-                                  <span>👤 {task.lead}</span>
-                                  <span>📅 {task.startOffset} → {task.endOffset}</span>
-                                  <span>⏱️ {task.estimatedHours}h</span>
-                                  <span className="px-2 py-0.5 bg-gray-200 rounded">
+                                <div className="flex items-center gap-3 text-xs text-gray-500">
+                                  <span className="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1.5 rounded-lg">
+                                    <User className="w-3 h-3" />
+                                    {task.lead}
+                                  </span>
+                                  <span className="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1.5 rounded-lg">
+                                    <Calendar className="w-3 h-3" />
+                                    {task.startOffset} - {task.endOffset}
+                                  </span>
+                                  <span className="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1.5 rounded-lg">
+                                    <Clock className="w-3 h-3" />
+                                    {task.estimatedHours}h
+                                  </span>
+                                  <span className={`px-2.5 py-1.5 rounded-lg font-medium ${getPriorityBadgeClasses(task.priority)}`}>
                                     {PRIORITY_OPTIONS.find(p => p.value === task.priority)?.label}
                                   </span>
                                 </div>
@@ -460,10 +483,10 @@ export default function TemplateEditor() {
                         {isEditing && (
                           <button
                             onClick={() => addTask(catIndex)}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-indigo-500 hover:text-indigo-600 transition-colors"
+                            className="w-full flex items-center justify-center gap-2 px-4 py-4 bg-white rounded-2xl text-gray-500 hover:text-primary-600 hover:bg-primary-500/5 transition-colors font-medium"
                           >
                             <Plus className="w-4 h-4" />
-                            Ajouter une tâche
+                            Ajouter une tache
                           </button>
                         )}
                       </div>
@@ -474,10 +497,10 @@ export default function TemplateEditor() {
                 {isEditing && (
                   <button
                     onClick={addCategory}
-                    className="w-full flex items-center justify-center gap-2 px-6 py-4 border-2 border-dashed border-gray-300 rounded-xl text-gray-600 hover:border-indigo-500 hover:text-indigo-600 transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-6 py-5 bg-gray-50 rounded-2xl text-gray-500 hover:text-primary-600 hover:bg-primary-500/5 transition-colors font-medium"
                   >
                     <Plus className="w-5 h-5" />
-                    Ajouter une catégorie
+                    Ajouter une categorie
                   </button>
                 )}
               </div>

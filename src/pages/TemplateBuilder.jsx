@@ -2,11 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Upload, Plus, Trash2, Check, FileText, Save, ZoomIn, ZoomOut,
   ChevronLeft, ChevronRight, X, Search, AlertCircle, CheckCircle,
-  Layers, Move, MousePointer, Grid, Eye, Download, RefreshCw,
+  Layers, Move, MousePointer, Grid, Eye, Download,
   Edit, Copy, ExternalLink, List
 } from 'lucide-react';
 import { apiService } from '../services/apiService';
 import useNavigationStore from '../store/navigationStore';
+import { LoadingSpinner } from '../components/ui';
 
 /**
  * TemplateBuilder - PDF Template Editor for DocuSeal Integration
@@ -41,9 +42,9 @@ export default function TemplateBuilder() {
 
   // Signataires State
   const [signers, setSigners] = useState([
-    { id: 1, name: 'Étudiant', color: '#3b82f6', emailField: 'email' },
-    { id: 2, name: 'Représentant Légal', color: '#10b981', emailField: 'legalGuardian.email' },
-    { id: 3, name: 'Représentant Financier', color: '#f59e0b', emailField: 'financialGuardian.email' },
+    { id: 1, name: 'Etudiant', color: '#3b82f6', emailField: 'email' },
+    { id: 2, name: 'Representant Legal', color: '#10b981', emailField: 'legalGuardian.email' },
+    { id: 3, name: 'Representant Financier', color: '#f59e0b', emailField: 'financialGuardian.email' },
     { id: 4, name: 'Directeur', color: '#8b5cf6', emailField: 'director.email' },
     { id: 5, name: 'Partenaire', color: '#ec4899', emailField: 'partner.email' },
   ]);
@@ -225,14 +226,14 @@ export default function TemplateBuilder() {
             setPdfDoc(doc);
             setNumPages(doc.numPages);
             setCurrentStep(2);
-            setSuccess(`Template "${fullTemplate.name}" chargé avec son PDF et ${fullTemplate.fields?.length || 0} champs. Modifiez les champs puis sauvegardez.`);
+            setSuccess(`Template "${fullTemplate.name}" charge avec son PDF et ${fullTemplate.fields?.length || 0} champs. Modifiez les champs puis sauvegardez.`);
           }
         }
       } else {
         // No stored PDF, user needs to re-upload
         setShowTemplateList(false);
         setCurrentStep(1);
-        setSuccess(`Template "${fullTemplate.name}" chargé. Ce template n'a pas de PDF stocké - uploadez le PDF original pour modifier les champs.`);
+        setSuccess(`Template "${fullTemplate.name}" charge. Ce template n'a pas de PDF stocke - uploadez le PDF original pour modifier les champs.`);
       }
 
       setShowTemplateList(false);
@@ -249,11 +250,11 @@ export default function TemplateBuilder() {
    * Delete a template
    */
   const handleDeleteTemplate = async (template) => {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer le template "${template.name}" ?`)) return;
+    if (!confirm(`Etes-vous sur de vouloir supprimer le template "${template.name}" ?`)) return;
 
     try {
       await apiService.delete(`/docuseal/templates/${template.id}`);
-      setSuccess(`Template "${template.name}" supprimé`);
+      setSuccess(`Template "${template.name}" supprime`);
     } catch (err) {
       console.error('Error deleting template:', err);
       setError(`Erreur lors de la suppression: ${err.message}`);
@@ -311,9 +312,9 @@ export default function TemplateBuilder() {
         // Add template-specific signature fields (managed by PDF builder, not CRM)
         // Each signature field has a defaultSignerId for auto-mapping to the correct signer
         const signatureFields = [
-          { id: 'signature_student', name: 'Signature Étudiant', category: 'signatures', type: 'signature', required: false, defaultSignerId: 1 },
-          { id: 'signature_legal_guardian', name: 'Signature Représentant Légal', category: 'signatures', type: 'signature', required: false, defaultSignerId: 2 },
-          { id: 'signature_financial_guardian', name: 'Signature Représentant Financier', category: 'signatures', type: 'signature', required: false, defaultSignerId: 3 },
+          { id: 'signature_student', name: 'Signature Etudiant', category: 'signatures', type: 'signature', required: false, defaultSignerId: 1 },
+          { id: 'signature_legal_guardian', name: 'Signature Representant Legal', category: 'signatures', type: 'signature', required: false, defaultSignerId: 2 },
+          { id: 'signature_financial_guardian', name: 'Signature Representant Financier', category: 'signatures', type: 'signature', required: false, defaultSignerId: 3 },
           { id: 'signature_director', name: 'Signature Directeur', category: 'signatures', type: 'signature', required: false, defaultSignerId: 4 },
           { id: 'signature_partner', name: 'Signature Partenaire', category: 'signatures', type: 'signature', required: false, defaultSignerId: 5 },
           { id: 'date_signature', name: 'Date de Signature', category: 'signatures', type: 'date', required: false },
@@ -321,7 +322,7 @@ export default function TemplateBuilder() {
 
         const allFields = [...transformedFields, ...signatureFields];
         setCrmFields(allFields);
-        console.log(`✅ Loaded ${transformedFields.length} CRM fields + ${signatureFields.length} signature fields`);
+        console.log(`Loaded ${transformedFields.length} CRM fields + ${signatureFields.length} signature fields`);
       } else {
         throw new Error('Invalid response format from API');
       }
@@ -331,10 +332,10 @@ export default function TemplateBuilder() {
 
       // Fallback to minimal fields if API fails
       const fallbackFields = [
-        { id: 'firstName', name: 'Prénom', category: 'base', type: 'text', required: true },
+        { id: 'firstName', name: 'Prenom', category: 'base', type: 'text', required: true },
         { id: 'lastName', name: 'Nom', category: 'base', type: 'text', required: true },
         { id: 'email', name: 'Email', category: 'base', type: 'text', required: true },
-        { id: 'phone', name: 'Téléphone', category: 'base', type: 'text', required: false },
+        { id: 'phone', name: 'Telephone', category: 'base', type: 'text', required: false },
       ];
       setCrmFields(fallbackFields);
     } finally {
@@ -555,7 +556,7 @@ export default function TemplateBuilder() {
         // Draw signer name below field label (smaller)
         ctx.font = `${Math.max(8, 10 * zoom)}px Inter, sans-serif`;
         ctx.fillStyle = '#666';
-        ctx.fillText(`→ ${signer?.name || 'Non assigné'}`, x + 5, y + 28);
+        ctx.fillText(`-> ${signer?.name || 'Non assigne'}`, x + 5, y + 28);
 
         // Draw resize handles for selected field
         if (isSelected && !isDragging) {
@@ -585,15 +586,15 @@ export default function TemplateBuilder() {
       const w = Math.abs(drawEnd.x - drawStart.x);
       const h = Math.abs(drawEnd.y - drawStart.y);
 
-      ctx.strokeStyle = '#3b82f6';
+      ctx.strokeStyle = '#013AFB';
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 5]);
       ctx.strokeRect(x, y, w, h);
-      ctx.fillStyle = 'rgba(59, 130, 246, 0.1)';
+      ctx.fillStyle = 'rgba(1, 58, 251, 0.1)';
       ctx.fillRect(x, y, w, h);
 
       // Show dimensions
-      ctx.fillStyle = '#1e40af';
+      ctx.fillStyle = '#013AFB';
       ctx.font = `${Math.max(10, 11 * zoom)}px Inter, sans-serif`;
       ctx.fillText(`${Math.round(w)}x${Math.round(h)}`, x + 5, y - 5);
     }
@@ -885,17 +886,17 @@ export default function TemplateBuilder() {
       if (editingTemplateId) {
         try {
           await apiService.delete(`/docuseal/templates/${editingTemplateId}`);
-          console.log(`✅ Ancien template ${editingTemplateId} supprimé`);
+          console.log(`Ancien template ${editingTemplateId} supprime`);
         } catch (deleteErr) {
           console.warn('Impossible de supprimer l\'ancien template:', deleteErr);
           // Continue anyway - we'll create a new one
         }
       }
 
-      // Déterminer quels signataires ont effectivement des champs assignés
+      // Determiner quels signataires ont effectivement des champs assignes
       const usedSignerIds = new Set(placedFields.map(f => f.signerId).filter(Boolean));
 
-      // Ne garder que les signataires utilisés
+      // Ne garder que les signataires utilises
       const activeSigners = signers
         .filter(signer => usedSignerIds.has(signer.id))
         .map(signer => ({
@@ -904,7 +905,7 @@ export default function TemplateBuilder() {
           emailField: signer.emailField,
         }));
 
-      // Si aucun signataire n'est assigné, utiliser le premier par défaut
+      // Si aucun signataire n'est assigne, utiliser le premier par defaut
       const finalSigners = activeSigners.length > 0 ? activeSigners : [{
         id: signers[0].id,
         name: signers[0].name,
@@ -919,7 +920,7 @@ export default function TemplateBuilder() {
         fields: placedFields.map(field => ({
           name: field.crmFieldId,
           type: field.type === 'signature' ? 'signature' : 'text',
-          signerId: field.signerId || finalSigners[0].id, // Assigner au premier signataire si non défini
+          signerId: field.signerId || finalSigners[0].id, // Assigner au premier signataire si non defini
           page: field.page - 1, // DocuSeal uses 0-indexed pages
           x: field.x,
           y: field.y,
@@ -938,8 +939,8 @@ export default function TemplateBuilder() {
       });
 
       setSuccess(editingTemplateId
-        ? `Template "${templateName}" mis à jour avec succès!`
-        : `Template "${templateName}" créé avec succès!`
+        ? `Template "${templateName}" mis a jour avec succes!`
+        : `Template "${templateName}" cree avec succes!`
       );
       setCurrentStep(4);
 
@@ -949,7 +950,7 @@ export default function TemplateBuilder() {
       }, 2000);
     } catch (err) {
       console.error('Error creating template:', err);
-      setError(err.message || 'Échec de la création du template');
+      setError(err.message || 'Echec de la creation du template');
     } finally {
       setLoading(false);
     }
@@ -972,9 +973,9 @@ export default function TemplateBuilder() {
     setShowTemplateList(true);
     // Reset signers to default
     setSigners([
-      { id: 1, name: 'Étudiant', color: '#3b82f6', emailField: 'email' },
-      { id: 2, name: 'Représentant Légal', color: '#10b981', emailField: 'legalGuardian.email' },
-      { id: 3, name: 'Représentant Financier', color: '#f59e0b', emailField: 'financialGuardian.email' },
+      { id: 1, name: 'Etudiant', color: '#3b82f6', emailField: 'email' },
+      { id: 2, name: 'Representant Legal', color: '#10b981', emailField: 'legalGuardian.email' },
+      { id: 3, name: 'Representant Financier', color: '#f59e0b', emailField: 'financialGuardian.email' },
       { id: 4, name: 'Directeur', color: '#8b5cf6', emailField: 'director.email' },
       { id: 5, name: 'Partenaire', color: '#ec4899', emailField: 'partner.email' },
     ]);
@@ -1005,12 +1006,12 @@ export default function TemplateBuilder() {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-50">
+    <div className="flex flex-col h-screen bg-gray-100">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4">
+      <div className="bg-white px-6 py-5">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">PDF Template Builder</h1>
+            <h1 className="text-2xl font-semibold text-gray-900">PDF Template Builder</h1>
             <p className="text-sm text-gray-500 mt-1">
               Create DocuSeal templates by mapping CRM fields to PDF positions
             </p>
@@ -1023,16 +1024,16 @@ export default function TemplateBuilder() {
                 <div
                   className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
                     currentStep >= step
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-200 text-gray-600'
+                      ? 'bg-primary-500 text-white'
+                      : 'bg-gray-100 text-gray-500'
                   }`}
                 >
                   {step}
                 </div>
                 {step < 3 && (
                   <div
-                    className={`w-12 h-1 mx-1 ${
-                      currentStep > step ? 'bg-blue-600' : 'bg-gray-200'
+                    className={`w-12 h-1 mx-1 rounded-full ${
+                      currentStep > step ? 'bg-primary-500' : 'bg-gray-100'
                     }`}
                   />
                 )}
@@ -1042,14 +1043,14 @@ export default function TemplateBuilder() {
         </div>
 
         {/* Progress Labels */}
-        <div className="flex items-center justify-end gap-12 mt-2 text-xs text-gray-600">
-          <span className={currentStep >= 1 ? 'font-medium text-blue-600' : ''}>
+        <div className="flex items-center justify-end gap-12 mt-2 text-xs text-gray-500">
+          <span className={currentStep >= 1 ? 'font-medium text-primary-600' : ''}>
             Upload PDF
           </span>
-          <span className={currentStep >= 2 ? 'font-medium text-blue-600' : ''}>
+          <span className={currentStep >= 2 ? 'font-medium text-primary-600' : ''}>
             Add Fields
           </span>
-          <span className={currentStep >= 3 ? 'font-medium text-blue-600' : ''}>
+          <span className={currentStep >= 3 ? 'font-medium text-primary-600' : ''}>
             Save Template
           </span>
         </div>
@@ -1057,7 +1058,7 @@ export default function TemplateBuilder() {
 
       {/* Alert Messages */}
       {error && (
-        <div className="mx-6 mt-4 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
+        <div className="mx-6 mt-4 p-4 bg-red-500/10 rounded-2xl flex items-start gap-3">
           <AlertCircle size={20} className="text-red-600 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="text-sm font-medium text-red-900">Error</p>
@@ -1065,7 +1066,7 @@ export default function TemplateBuilder() {
           </div>
           <button
             onClick={() => setError(null)}
-            className="text-red-600 hover:text-red-800"
+            className="text-red-600 hover:text-red-800 p-1 rounded-lg hover:bg-red-500/10 transition-colors"
           >
             <X size={18} />
           </button>
@@ -1073,11 +1074,11 @@ export default function TemplateBuilder() {
       )}
 
       {success && (
-        <div className="mx-6 mt-4 p-4 bg-green-50 border border-green-200 rounded-xl flex items-start gap-3">
-          <CheckCircle size={20} className="text-green-600 flex-shrink-0 mt-0.5" />
+        <div className="mx-6 mt-4 p-4 bg-emerald-500/10 rounded-2xl flex items-start gap-3">
+          <CheckCircle size={20} className="text-emerald-600 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="text-sm font-medium text-green-900">Success</p>
-            <p className="text-sm text-green-700 mt-1">{success}</p>
+            <p className="text-sm font-medium text-emerald-900">Success</p>
+            <p className="text-sm text-emerald-700 mt-1">{success}</p>
           </div>
         </div>
       )}
@@ -1085,8 +1086,8 @@ export default function TemplateBuilder() {
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar - CRM Fields */}
-        <div className="w-80 bg-white border-r border-gray-200 flex flex-col">
-          <div className="p-4 border-b border-gray-200">
+        <div className="w-80 bg-white flex flex-col">
+          <div className="p-4">
             <h2 className="text-lg font-semibold text-gray-900 mb-3">CRM Fields</h2>
 
             {/* Search */}
@@ -1097,23 +1098,23 @@ export default function TemplateBuilder() {
                 placeholder="Search fields..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
 
             {selectedCrmField && (
-              <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-xs font-medium text-blue-900 mb-1">Selected Field:</p>
-                <p className="text-sm font-semibold text-blue-700">{selectedCrmField.name}</p>
+              <div className="mt-3 p-3 bg-primary-500/10 rounded-xl">
+                <p className="text-xs font-medium text-primary-900 mb-1">Selected Field:</p>
+                <p className="text-sm font-semibold text-primary-700">{selectedCrmField.name}</p>
 
                 {/* Signer selector for non-signature fields */}
                 {!selectedCrmField.defaultSignerId && (
                   <div className="mt-2">
-                    <label className="text-xs text-blue-800 block mb-1">Assigner à:</label>
+                    <label className="text-xs text-primary-800 block mb-1">Assigner a:</label>
                     <select
                       value={selectedSigner}
                       onChange={(e) => setSelectedSigner(parseInt(e.target.value))}
-                      className="w-full text-xs px-2 py-1.5 border border-blue-300 rounded bg-white focus:ring-2 focus:ring-blue-500"
+                      className="w-full text-xs px-2 py-1.5 bg-white rounded-lg focus:ring-2 focus:ring-primary-500"
                     >
                       {signers.map(s => (
                         <option key={s.id} value={s.id}>{s.name}</option>
@@ -1129,18 +1130,18 @@ export default function TemplateBuilder() {
                       className="w-3 h-3 rounded-full"
                       style={{ backgroundColor: getSignerById(selectedCrmField.defaultSignerId)?.color }}
                     />
-                    <span className="text-xs text-blue-700">
-                      Auto → {getSignerById(selectedCrmField.defaultSignerId)?.name}
+                    <span className="text-xs text-primary-700">
+                      Auto: {getSignerById(selectedCrmField.defaultSignerId)?.name}
                     </span>
                   </div>
                 )}
 
-                <p className="text-xs text-blue-600 mt-2">
+                <p className="text-xs text-primary-600 mt-2">
                   Click and drag on the PDF to place this field
                 </p>
                 <button
                   onClick={() => setSelectedCrmField(null)}
-                  className="mt-2 text-xs text-blue-600 hover:text-blue-800 font-medium"
+                  className="mt-2 text-xs text-primary-600 hover:text-primary-800 font-medium"
                 >
                   Cancel
                 </button>
@@ -1149,7 +1150,7 @@ export default function TemplateBuilder() {
 
             {/* Signers Legend */}
             {pdfFile && (
-              <div className="mt-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+              <div className="mt-4 p-3 bg-gray-50 rounded-xl">
                 <p className="text-xs font-semibold text-gray-700 mb-2 uppercase">Signataires</p>
                 <div className="space-y-1.5">
                   {signers.map(signer => (
@@ -1163,14 +1164,14 @@ export default function TemplateBuilder() {
                   ))}
                 </div>
                 <p className="text-xs text-gray-500 mt-2 italic">
-                  Les champs signature sont auto-assignés au signataire correspondant.
+                  Les champs signature sont auto-assignes au signataire correspondant.
                 </p>
               </div>
             )}
           </div>
 
           {/* Fields List */}
-          <div className="flex-1 overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto p-4 pt-0">
             {Object.entries(groupedFields).map(([category, fields]) => (
               <div key={category} className="mb-6">
                 <h3 className="text-xs font-semibold text-gray-500 uppercase mb-2">
@@ -1186,17 +1187,17 @@ export default function TemplateBuilder() {
                         key={field.id}
                         onClick={() => setSelectedCrmField(field)}
                         disabled={!pdfFile}
-                        className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                        className={`w-full text-left px-3 py-2.5 rounded-xl text-sm transition-colors ${
                           isSelected
-                            ? 'bg-blue-100 border-2 border-blue-500 text-blue-900'
+                            ? 'bg-primary-500/10 text-primary-900'
                             : isPlaced
-                            ? 'bg-green-50 border border-green-300 text-green-900'
-                            : 'bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100'
+                            ? 'bg-emerald-500/10 text-emerald-900'
+                            : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
                         } ${!pdfFile ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-medium">{field.name}</span>
-                          {isPlaced && <Check size={16} className="text-green-600" />}
+                          {isPlaced && <Check size={16} className="text-emerald-600" />}
                         </div>
                         <span className="text-xs text-gray-500">
                           {field.type} {field.required && '(required)'}
@@ -1217,21 +1218,21 @@ export default function TemplateBuilder() {
             <div className="flex-1 overflow-y-auto p-8">
               <div className="max-w-4xl mx-auto space-y-8">
                 {/* Upload New Template Section */}
-                <div className="bg-white rounded-2xl p-8 border border-gray-200 text-center">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-2xl flex items-center justify-center">
-                    <Upload size={32} className="text-blue-600" />
+                <div className="bg-gray-50 rounded-2xl p-8 text-center">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-primary-500/10 rounded-2xl flex items-center justify-center">
+                    <Upload size={32} className="text-primary-500" />
                   </div>
-                  <h2 className="text-xl font-bold text-gray-900 mb-2">
-                    {editingTemplateId ? 'Charger le PDF pour modifier' : 'Créer un nouveau template'}
+                  <h2 className="text-xl font-semibold text-gray-900 mb-2">
+                    {editingTemplateId ? 'Charger le PDF pour modifier' : 'Creer un nouveau template'}
                   </h2>
                   <p className="text-gray-600 mb-4">
                     {editingTemplateId
                       ? `Uploadez le PDF original de "${templateName}" pour modifier les champs`
-                      : 'Uploadez un fichier PDF pour commencer à créer votre template'
+                      : 'Uploadez un fichier PDF pour commencer a creer votre template'
                     }
                   </p>
                   <div className="flex items-center justify-center gap-3">
-                    <label className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors cursor-pointer">
+                    <label className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 cursor-pointer">
                       <Upload size={18} />
                       Choisir un PDF
                       <input
@@ -1252,7 +1253,7 @@ export default function TemplateBuilder() {
                           setPlacedFields([]);
                           setSuccess(null);
                         }}
-                        className="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors"
+                        className="btn-secondary px-5 py-2.5"
                       >
                         Annuler
                       </button>
@@ -1262,17 +1263,17 @@ export default function TemplateBuilder() {
 
                 {/* Info about editing existing templates */}
                 {!editingTemplateId && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                  <div className="bg-primary-500/10 rounded-2xl p-4">
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <List size={20} className="text-blue-600" />
+                      <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <List size={20} className="text-primary-600" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-blue-900 mb-1">Modifier un template existant ?</h3>
-                        <p className="text-sm text-blue-700">
+                        <h3 className="font-semibold text-primary-900 mb-1">Modifier un template existant ?</h3>
+                        <p className="text-sm text-primary-700">
                           Pour modifier un template existant, rendez-vous dans le module{' '}
-                          <strong>Documents & Templates</strong> et cliquez sur l'icône de modification
-                          à côté du template souhaité.
+                          <strong>Documents & Templates</strong> et cliquez sur l'icone de modification
+                          a cote du template souhaite.
                         </p>
                       </div>
                     </div>
@@ -1283,7 +1284,7 @@ export default function TemplateBuilder() {
           ) : (
             <>
               {/* PDF Toolbar */}
-              <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+              <div className="bg-white px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <span className="text-sm font-medium text-gray-700">
                     {pdfFile.name}
@@ -1303,7 +1304,7 @@ export default function TemplateBuilder() {
                       <button
                         onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                         disabled={currentPage === 1}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-2 hover:bg-gray-100 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Previous Page"
                       >
                         <ChevronLeft size={18} />
@@ -1314,7 +1315,7 @@ export default function TemplateBuilder() {
                       <button
                         onClick={() => setCurrentPage(Math.min(numPages, currentPage + 1))}
                         disabled={currentPage === numPages}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-2 hover:bg-gray-100 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Next Page"
                       >
                         <ChevronRight size={18} />
@@ -1326,7 +1327,7 @@ export default function TemplateBuilder() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}
-                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                      className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
                       title="Zoom Out"
                     >
                       <ZoomOut size={18} />
@@ -1336,7 +1337,7 @@ export default function TemplateBuilder() {
                     </span>
                     <button
                       onClick={() => setZoom(Math.min(2, zoom + 0.1))}
-                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                      className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
                       title="Zoom In"
                     >
                       <ZoomIn size={18} />
@@ -1350,7 +1351,7 @@ export default function TemplateBuilder() {
                 ref={containerRef}
                 className="flex-1 overflow-auto p-8 flex items-start justify-center"
               >
-                <div className="bg-white shadow-lg relative" style={{ display: 'inline-block' }}>
+                <div className="bg-white shadow-lg rounded-lg relative" style={{ display: 'inline-block' }}>
                   {/* PDF Layer (Static) */}
                   <canvas
                     ref={pdfCanvasRef}
@@ -1377,15 +1378,15 @@ export default function TemplateBuilder() {
         </div>
 
         {/* Right Sidebar - Placed Fields */}
-        <div className="w-80 bg-white border-l border-gray-200 flex flex-col">
-          <div className="p-4 border-b border-gray-200">
+        <div className="w-80 bg-white flex flex-col">
+          <div className="p-4">
             <h2 className="text-lg font-semibold text-gray-900">
               Placed Fields ({placedFields.length})
             </h2>
           </div>
 
           {/* Placed Fields List */}
-          <div className="flex-1 overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto p-4 pt-0">
             {placedFields.length === 0 ? (
               <div className="text-center py-8">
                 <Layers size={40} className="mx-auto text-gray-300 mb-3" />
@@ -1429,30 +1430,29 @@ export default function TemplateBuilder() {
                             }}
                             onMouseEnter={() => setHoveredField(field.id)}
                             onMouseLeave={() => setHoveredField(null)}
-                            className={`p-3 rounded-lg border-2 transition-all cursor-pointer ${
+                            className={`p-3 rounded-xl transition-all cursor-pointer ${
                               isSelected
-                                ? 'border-orange-500 bg-orange-50 shadow-sm'
+                                ? 'bg-amber-500/10 shadow-sm'
                                 : isHovered
                                 ? 'bg-gray-50'
                                 : isOnCurrentPage
-                                ? 'bg-gray-50 hover:border-gray-300'
-                                : 'bg-white hover:border-gray-300 opacity-60'
+                                ? 'bg-gray-50 hover:bg-gray-100'
+                                : 'bg-white hover:bg-gray-50 opacity-60'
                             }`}
                             style={{
-                              borderColor: isSelected ? undefined : fieldSigner?.color || '#e5e7eb',
-                              borderLeftWidth: '4px',
+                              borderLeft: `4px solid ${isSelected ? '#f59e0b' : fieldSigner?.color || '#e5e7eb'}`,
                             }}
                           >
                             <div className="flex items-start justify-between">
                               <div className="flex-1">
                                 <div className="flex items-center gap-2">
-                                  <p className={`text-sm font-medium ${isSelected ? 'text-orange-900' : 'text-gray-900'}`}>
+                                  <p className={`text-sm font-medium ${isSelected ? 'text-amber-900' : 'text-gray-900'}`}>
                                     {getFieldDisplayLabel(field)}
                                   </p>
                                 </div>
                                 <p className="text-xs text-gray-500 mt-1">
                                   {field.type}
-                                  {!isOnCurrentPage && ' • Click to view'}
+                                  {!isOnCurrentPage && ' - Click to view'}
                                 </p>
 
                                 {/* Signer Assignment */}
@@ -1468,8 +1468,8 @@ export default function TemplateBuilder() {
                                         f.id === field.id ? { ...f, signerId: newSignerId } : f
                                       ));
                                     }}
-                                    className="w-full text-xs px-2 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                    style={{ borderLeftColor: fieldSigner?.color, borderLeftWidth: '3px' }}
+                                    className="w-full text-xs px-2 py-1.5 bg-gray-100 rounded-lg focus:ring-2 focus:ring-primary-500 focus:outline-none"
+                                    style={{ borderLeft: `3px solid ${fieldSigner?.color}` }}
                                   >
                                     {signers.map(s => (
                                       <option key={s.id} value={s.id}>
@@ -1484,16 +1484,16 @@ export default function TemplateBuilder() {
                                   e.stopPropagation();
                                   deleteField(field.id);
                                 }}
-                                className="p-1.5 text-red-600 hover:bg-red-100 rounded transition-colors flex-shrink-0"
+                                className="p-1.5 text-red-600 hover:bg-red-500/10 rounded-lg transition-colors flex-shrink-0"
                                 title="Delete field"
                               >
                                 <Trash2 size={16} />
                               </button>
                             </div>
                             {isSelected && (
-                              <div className="mt-2 pt-2 border-t border-orange-200">
-                                <p className="text-xs text-orange-700 font-medium">
-                                  ✓ Selected - Drag to move, resize with handles
+                              <div className="mt-2 pt-2 border-t border-amber-200">
+                                <p className="text-xs text-amber-700 font-medium">
+                                  Selected - Drag to move, resize with handles
                                 </p>
                               </div>
                             )}
@@ -1509,7 +1509,7 @@ export default function TemplateBuilder() {
 
           {/* Save Template */}
           {pdfFile && (
-            <div className="p-4 border-t border-gray-200 bg-gray-50">
+            <div className="p-4 bg-gray-50">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Nom du Template
               </label>
@@ -1517,41 +1517,43 @@ export default function TemplateBuilder() {
                 type="text"
                 value={templateName}
                 onChange={(e) => setTemplateName(e.target.value)}
-                placeholder="ex: Contrat d'inscription étudiant"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"
+                placeholder="ex: Contrat d'inscription etudiant"
+                className="w-full px-3 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 mb-3"
               />
 
               <button
                 onClick={handleSubmitTemplate}
                 disabled={loading || !templateName.trim() || placedFields.length === 0}
-                className={`w-full flex items-center justify-center gap-2 px-4 py-3 ${
-                  editingTemplateId ? 'bg-orange-600 hover:bg-orange-700' : 'bg-blue-600 hover:bg-blue-700'
-                } text-white rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium`}
+                className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium ${
+                  editingTemplateId
+                    ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                    : 'btn-primary'
+                }`}
               >
                 {loading ? (
                   <>
-                    <RefreshCw size={18} className="animate-spin" />
-                    {editingTemplateId ? 'Mise à jour...' : 'Création...'}
+                    <LoadingSpinner size="sm" />
+                    {editingTemplateId ? 'Mise a jour...' : 'Creation...'}
                   </>
                 ) : (
                   <>
                     <Save size={18} />
-                    {editingTemplateId ? 'Mettre à jour le template' : 'Créer le template'}
+                    {editingTemplateId ? 'Mettre a jour le template' : 'Creer le template'}
                   </>
                 )}
               </button>
 
               <p className="text-xs text-gray-500 text-center mt-2">
                 {editingTemplateId
-                  ? 'Un nouveau template sera créé (l\'ancien sera remplacé)'
-                  : 'Ceci créera un nouveau template dans DocuSeal'
+                  ? 'Un nouveau template sera cree (l\'ancien sera remplace)'
+                  : 'Ceci creera un nouveau template dans DocuSeal'
                 }
               </p>
 
               {editingTemplateId && (
                 <button
                   onClick={resetForm}
-                  className="w-full mt-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="w-full mt-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-xl transition-colors"
                 >
                   Annuler la modification
                 </button>

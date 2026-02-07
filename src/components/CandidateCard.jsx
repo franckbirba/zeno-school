@@ -5,21 +5,44 @@ import {
   FileSignature,
   Eye,
   GraduationCap,
+  Globe,
+  Users,
+  CalendarDays,
+  Smartphone,
+  Handshake,
+  FileText,
+  Database,
 } from 'lucide-react';
 import { ADMISSION_STATUS } from '../constants/admissionStatus';
 import { PROGRAMS, SOURCES } from '../constants/admissionsConstants';
+import { Badge, Avatar, IconButton, Button } from './ui';
+
+// Map source IDs to Lucide icons (replacing emojis)
+const SOURCE_ICONS = {
+  website: Globe,
+  referral: Users,
+  event: CalendarDays,
+  social: Smartphone,
+  partner: Handshake,
+  fillout: FileText,
+  airtable: Database,
+};
 
 export default function CandidateCard({ candidate, onClick, onDragStart, onSendTest, onScheduleInterview, onSendContract, onSendEmail, pipelineStages }) {
   const candidateStage = candidate.stage || candidate.status;
   const stage = pipelineStages.find(s => s.id === candidateStage);
-  const getSourceIcon = (source) => SOURCES.find(s => s.id === source)?.icon || '📋';
 
-  // Détermine si on peut envoyer un contrat
+  const getSourceIcon = (source) => {
+    const IconComponent = SOURCE_ICONS[source] || FileText;
+    return <IconComponent size={16} strokeWidth={1.75} className="text-gray-400" />;
+  };
+
+  // Determine if contract can be sent
   const canSendContract = () => {
     return candidateStage === ADMISSION_STATUS.ADMITTED && !candidate.contractSent;
   };
 
-  // Calculer le score total d'entretien si disponible
+  // Calculate total interview score if available
   const getInterviewScore = () => {
     if (candidate.interviewNotes) {
       const motivation = candidate.interviewNotes.motivation?.score || 0;
@@ -32,17 +55,15 @@ export default function CandidateCard({ candidate, onClick, onDragStart, onSendT
     return null;
   };
 
-  // Récupérer le score de test depuis les tests du candidat
+  // Get test score from candidate tests
   const getTestScore = () => {
     if (candidate.tests && candidate.tests.length > 0) {
-      // Prendre le dernier test complété
       const completedTests = candidate.tests.filter(t => t.status === 'completed' && t.score != null);
       if (completedTests.length > 0) {
         const lastTest = completedTests[completedTests.length - 1];
         return lastTest.score;
       }
     }
-    // Fallback sur testScore s'il existe
     return candidate.testScore;
   };
 
@@ -54,14 +75,16 @@ export default function CandidateCard({ candidate, onClick, onDragStart, onSendT
       draggable
       onDragStart={(e) => onDragStart(e, candidate)}
       onClick={() => onClick(candidate)}
-      className="bg-white rounded-lg p-3 shadow-sm border border-gray-200 cursor-pointer hover:shadow-md hover:border-indigo-300 transition-all group"
+      className="bg-gray-50 rounded-2xl p-4 cursor-pointer hover:bg-gray-100 transition-colors group"
     >
       {/* Header */}
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-xs flex-shrink-0">
-            {candidate.firstName?.[0]}{candidate.lastName?.[0]}
-          </div>
+      <div className="flex items-start justify-between mb-3">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <Avatar
+            firstName={candidate.firstName}
+            lastName={candidate.lastName}
+            size="sm"
+          />
           <div className="min-w-0 flex-1">
             <h4 className="font-semibold text-sm text-gray-900 truncate">
               {candidate.firstName} {candidate.lastName}
@@ -69,64 +92,64 @@ export default function CandidateCard({ candidate, onClick, onDragStart, onSendT
             <p className="text-xs text-gray-500 truncate">{candidate.email}</p>
           </div>
         </div>
-        <span className="text-base flex-shrink-0" title={SOURCES.find(s => s.id === candidate.source)?.label}>
+        <span title={SOURCES.find(s => s.id === candidate.source)?.label}>
           {getSourceIcon(candidate.source)}
         </span>
       </div>
 
-      {/* Scores - Tests et Entretiens */}
+      {/* Scores - Tests and Interviews */}
       {(testScore != null || interviewScore) && (
-        <div className="flex flex-wrap gap-1.5 mb-2">
+        <div className="flex flex-wrap gap-2 mb-3">
           {testScore != null && (
-            <div className="flex items-center gap-1 text-xs font-medium text-violet-700 bg-violet-100 px-2 py-1 rounded-md">
-              <Code size={12} />
-              <span>Tests: {testScore}%</span>
-            </div>
+            <Badge variant="purple" size="lg">
+              <Code size={14} strokeWidth={1.75} className="mr-1" />
+              Tests: {testScore}%
+            </Badge>
           )}
           {interviewScore && (
-            <div className="flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-100 px-2 py-1 rounded-md">
-              <Calendar size={12} />
-              <span>Entretien: {interviewScore.total}/{interviewScore.max}</span>
-            </div>
+            <Badge variant="warning" size="lg">
+              <Calendar size={14} strokeWidth={1.75} className="mr-1" />
+              Entretien: {interviewScore.total}/{interviewScore.max}
+            </Badge>
           )}
         </div>
       )}
 
-      {/* Programme */}
-      <div className="flex items-center gap-1 text-xs text-gray-600 mb-2">
-        <GraduationCap size={12} />
+      {/* Program */}
+      <div className="flex items-center gap-2 text-xs text-gray-500 mb-3">
+        <GraduationCap size={14} strokeWidth={1.75} />
         <span className="truncate">{PROGRAMS.find(p => p.id === candidate.program)?.label || candidate.program}</span>
       </div>
 
-      {/* Actions contextuelles - apparaissent sur hover */}
-      <div className="flex gap-1 mt-2 pt-2 border-t border-gray-100 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Contextual actions - appear on hover */}
+      <div className="flex gap-2 pt-3 opacity-0 group-hover:opacity-100 transition-opacity">
         {canSendContract() && onSendContract && (
           <button
             onClick={(e) => { e.stopPropagation(); onSendContract(candidate); }}
-            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 bg-emerald-600 text-white text-xs rounded-md hover:bg-emerald-700 transition-colors"
+            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-500 text-white text-xs font-medium rounded-xl hover:bg-emerald-600 transition-colors"
             title="Envoyer contrat"
           >
-            <FileSignature size={12} />
+            <FileSignature size={14} strokeWidth={1.75} />
             Contrat
           </button>
         )}
-        {/* Bouton email - toujours visible */}
+        {/* Email button - always visible */}
         {onSendEmail && candidate.email && (
           <button
             onClick={(e) => { e.stopPropagation(); onSendEmail(candidate); }}
-            className="flex items-center justify-center gap-1 px-2 py-1.5 bg-blue-600 text-white text-xs rounded-md hover:bg-blue-700 transition-colors"
+            className="flex items-center justify-center gap-1.5 px-3 py-2 bg-primary-500 text-white text-xs font-medium rounded-xl hover:bg-primary-600 transition-colors"
             title="Envoyer un email"
           >
-            <Send size={12} />
+            <Send size={14} strokeWidth={1.75} />
           </button>
         )}
-        {/* Bouton détails toujours visible */}
+        {/* Details button - always visible */}
         <button
           onClick={(e) => { e.stopPropagation(); onClick(candidate); }}
-          className="flex items-center justify-center gap-1 px-2 py-1.5 border border-gray-300 text-gray-700 text-xs rounded-md hover:bg-gray-50 transition-colors"
-          title="Voir détails"
+          className="flex items-center justify-center gap-1.5 px-3 py-2 bg-gray-200 text-gray-700 text-xs font-medium rounded-xl hover:bg-gray-300 transition-colors"
+          title="Voir details"
         >
-          <Eye size={12} />
+          <Eye size={14} strokeWidth={1.75} />
         </button>
       </div>
     </div>

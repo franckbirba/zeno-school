@@ -1,8 +1,9 @@
 import { useState, useMemo } from 'react';
-import { X, Send, Check, AlertCircle, Loader, Mail, Clock, FileText, GraduationCap } from 'lucide-react';
+import { X, Send, Clock, FileText, GraduationCap, Copy, Code, Target, Users, Globe, Package } from 'lucide-react';
 import { MoodleService } from '../services/moodleService';
 import { useMoodleStore } from '../store/moodleStore';
 import { useAppStore } from '../store/appStore';
+import { Button, Alert } from './ui';
 
 const SendTestModal = ({ candidate, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
@@ -12,13 +13,11 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
   const [testLinks, setTestLinks] = useState(null);
 
   const { getConfig, isConfigured } = useMoodleStore();
-  const config = getConfig(); // Récupère la config depuis integrationsStore
+  const config = getConfig();
   const moodleService = new MoodleService();
 
-  // Récupérer les modules depuis le store
   const { modules } = useAppStore();
 
-  // Filtrer les modules disponibles comme tests d'admission
   const availableTestModules = useMemo(() => {
     return modules.filter(module =>
       module.isAdmissionTest &&
@@ -27,12 +26,10 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
     );
   }, [modules]);
 
-  // Initialiser selectedModuleIds avec tous les modules disponibles sélectionnés par défaut
   const [selectedModuleIds, setSelectedModuleIds] = useState(() =>
     availableTestModules.map(m => m.id)
   );
 
-  // Regrouper les modules par type de test
   const modulesByType = useMemo(() => {
     const grouped = {};
     availableTestModules.forEach(module => {
@@ -55,12 +52,12 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
 
   const handleSendTests = async () => {
     if (!isConfigured()) {
-      setError('Moodle n\'est pas configuré. Allez dans Paramètres > Intégrations > Moodle.');
+      setError('Moodle n\'est pas configure. Allez dans Parametres > Integrations > Moodle.');
       return;
     }
 
     if (selectedModuleIds.length === 0) {
-      setError('Veuillez sélectionner au moins un test à envoyer.');
+      setError('Veuillez selectionner au moins un test a envoyer.');
       return;
     }
 
@@ -68,10 +65,8 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
     setError(null);
 
     try {
-      // 1. Créer un utilisateur Moodle pour le candidat (si pas déjà fait)
       const moodleUser = await moodleService.createUser(candidate);
 
-      // 2. Générer les liens de test pour chaque module sélectionné
       const links = {};
       const selectedModules = modules.filter(m => selectedModuleIds.includes(m.id));
 
@@ -86,14 +81,12 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
 
       setTestLinks(links);
 
-      // 3. Envoyer l'email si demandé
       if (sendEmail) {
         await moodleService.sendTestInvitation(candidate, links, selectedModules);
       }
 
       setSuccess(true);
 
-      // Notifier le parent
       if (onSuccess) {
         onSuccess({
           candidateId: candidate.id,
@@ -104,7 +97,6 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
         });
       }
 
-      // Auto-fermer après 2 secondes
       setTimeout(() => {
         onClose();
       }, 2000);
@@ -119,118 +111,114 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
 
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
-    alert('Lien copié dans le presse-papier !');
   };
 
-  // Icônes et labels pour les types de tests
+  // Icons and labels for test types (no emojis)
   const testTypeConfig = {
-    'technical': { icon: '💻', label: 'Techniques' },
-    'diagnostic': { icon: '🎯', label: 'Diagnostics' },
-    'soft-skills': { icon: '🤝', label: 'Soft Skills' },
-    'language': { icon: '🇬🇧', label: 'Langues' },
-    'project': { icon: '📦', label: 'Projets' },
+    'technical': { icon: Code, label: 'Techniques' },
+    'diagnostic': { icon: Target, label: 'Diagnostics' },
+    'soft-skills': { icon: Users, label: 'Soft Skills' },
+    'language': { icon: Globe, label: 'Langues' },
+    'project': { icon: Package, label: 'Projets' },
+  };
+
+  const getTypeIcon = (type) => {
+    const config = testTypeConfig[type];
+    if (config) {
+      const IconComponent = config.icon;
+      return <IconComponent size={16} strokeWidth={1.75} className="text-gray-500" />;
+    }
+    return <FileText size={16} strokeWidth={1.75} className="text-gray-500" />;
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <GraduationCap size={24} />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold">Envoyer les Tests Moodle</h2>
-                <p className="text-indigo-100 text-sm mt-1">
-                  {candidate.firstName} {candidate.lastName}
-                </p>
-              </div>
+        <div className="p-6 flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
+              <GraduationCap size={20} strokeWidth={1.75} className="text-primary-600" />
             </div>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-            >
-              <X size={20} />
-            </button>
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900">Envoyer les Tests Moodle</h2>
+              <p className="text-sm text-gray-500">
+                {candidate.firstName} {candidate.lastName}
+              </p>
+            </div>
           </div>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+          >
+            <X size={20} strokeWidth={1.75} className="text-gray-500" />
+          </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-180px)]">
-          {/* Info Candidat */}
-          <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+        <div className="flex-1 overflow-y-auto p-6 pt-0 space-y-6">
+          {/* Candidate Info Card */}
+          <div className="bg-gray-50 rounded-2xl p-6">
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-gray-600 mb-1">Email</p>
+                <p className="text-gray-500 mb-1">Email</p>
                 <p className="font-medium text-gray-900">{candidate.email}</p>
               </div>
               <div>
-                <p className="text-gray-600 mb-1">Programme</p>
-                <p className="font-medium text-gray-900">{candidate.program || 'Non spécifié'}</p>
+                <p className="text-gray-500 mb-1">Programme</p>
+                <p className="font-medium text-gray-900">{candidate.program || 'Non specifie'}</p>
               </div>
             </div>
           </div>
 
-          {/* Configuration Moodle */}
+          {/* Moodle Configuration Warning */}
           {!isConfigured() && (
-            <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 flex items-start gap-3">
-              <AlertCircle className="text-amber-600 flex-shrink-0 mt-0.5" size={20} />
-              <div className="flex-1">
-                <p className="font-medium text-amber-900">Configuration Moodle requise</p>
-                <p className="text-sm text-amber-700 mt-1">
-                  Veuillez configurer l'intégration Moodle dans Paramètres &gt; Intégrations avant d'envoyer des tests.
-                </p>
-              </div>
-            </div>
+            <Alert variant="warning" title="Configuration Moodle requise">
+              Veuillez configurer l'integration Moodle dans Parametres &gt; Integrations avant d'envoyer des tests.
+            </Alert>
           )}
 
-          {/* Avertissement si aucun module disponible */}
+          {/* No Test Modules Warning */}
           {availableTestModules.length === 0 && (
-            <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 flex items-start gap-3">
-              <AlertCircle className="text-amber-600 flex-shrink-0 mt-0.5" size={20} />
-              <div className="flex-1">
-                <p className="font-medium text-amber-900">Aucun test d'admission configuré</p>
-                <p className="text-sm text-amber-700 mt-1">
-                  Aucun module n'est configuré comme test d'admission. Allez dans Modules &gt; Modifier un module &gt; Intégration Moodle pour configurer des tests.
-                </p>
-              </div>
-            </div>
+            <Alert variant="warning" title="Aucun test d'admission configure">
+              Aucun module n'est configure comme test d'admission. Allez dans Modules &gt; Modifier un module &gt; Integration Moodle pour configurer des tests.
+            </Alert>
           )}
 
-          {/* Sélection des tests - Groupés par type */}
+          {/* Test Selection - Grouped by type */}
           {availableTestModules.length > 0 && (
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                <FileText size={18} className="text-indigo-600" />
-                Tests à envoyer
+              <h3 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                <FileText size={18} strokeWidth={1.75} className="text-primary-600" />
+                Tests a envoyer
               </h3>
               <div className="space-y-4">
                 {Object.entries(modulesByType).map(([type, typeModules]) => (
                   <div key={type}>
-                    <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                      <span>{testTypeConfig[type]?.icon || '📝'}</span>
+                    <h4 className="text-sm font-medium text-gray-500 mb-2 flex items-center gap-2">
+                      {getTypeIcon(type)}
                       <span>{testTypeConfig[type]?.label || type}</span>
                     </h4>
                     <div className="space-y-2">
                       {typeModules.map(module => (
                         <label
                           key={module.id}
-                          className="flex items-center gap-3 p-3 bg-white border-2 border-gray-200 rounded-lg hover:border-indigo-300 transition-colors cursor-pointer"
+                          className={`flex items-center gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer transition-colors ${
+                            selectedModuleIds.includes(module.id) ? 'ring-2 ring-primary-500' : ''
+                          }`}
                         >
                           <input
                             type="checkbox"
                             checked={selectedModuleIds.includes(module.id)}
                             onChange={() => toggleModule(module.id)}
-                            className="w-5 h-5 text-indigo-600 rounded focus:ring-2 focus:ring-indigo-500"
+                            className="w-4 h-4 rounded text-primary-500 focus:ring-2 focus:ring-primary-500 border-0 bg-white"
                           />
                           <div className="flex-1">
                             <div className="font-medium text-gray-900">
                               {module.name}
                             </div>
-                            <p className="text-xs text-gray-600 mt-0.5">
-                              {module.code} • Quiz ID: {module.moodleQuizId}
+                            <p className="text-xs text-gray-500 mt-0.5">
+                              {module.code} - Quiz ID: {module.moodleQuizId}
                             </p>
                           </div>
                         </label>
@@ -242,121 +230,103 @@ const SendTestModal = ({ candidate, onClose, onSuccess }) => {
             </div>
           )}
 
-          {/* Options d'envoi */}
+          {/* Send Options */}
           <div>
-            <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <Mail size={18} className="text-indigo-600" />
+            <h3 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+              <Send size={18} strokeWidth={1.75} className="text-primary-600" />
               Options d'envoi
             </h3>
-            <label className="flex items-center gap-3 p-4 bg-white border-2 border-gray-200 rounded-xl hover:border-indigo-300 transition-colors cursor-pointer">
+            <label className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer">
               <input
                 type="checkbox"
                 checked={sendEmail}
                 onChange={(e) => setSendEmail(e.target.checked)}
-                className="w-5 h-5 text-indigo-600 rounded focus:ring-2 focus:ring-indigo-500"
+                className="w-4 h-4 rounded text-primary-500 focus:ring-2 focus:ring-primary-500 border-0 bg-white"
               />
               <div className="flex-1">
                 <p className="font-medium text-gray-900">Envoyer l'email d'invitation</p>
-                <p className="text-sm text-gray-600 mt-1">
-                  Le candidat recevra un email avec les liens d'accès aux tests
+                <p className="text-sm text-gray-500 mt-1">
+                  Le candidat recevra un email avec les liens d'acces aux tests
                 </p>
               </div>
             </label>
           </div>
 
-          {/* Liens générés (après envoi) */}
+          {/* Generated Links (after sending) */}
           {testLinks && (
-            <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 space-y-3">
-              <div className="flex items-center gap-2 text-emerald-900 font-semibold mb-2">
-                <Check className="text-emerald-600" size={20} />
-                Liens de test générés
-              </div>
-              {Object.entries(testLinks).map(([moduleId, link]) => {
-                const module = modules.find(m => m.id === parseInt(moduleId));
-                if (!module) return null;
+            <Alert variant="success" title="Liens de test generes">
+              <div className="space-y-3 mt-3">
+                {Object.entries(testLinks).map(([moduleId, link]) => {
+                  const module = modules.find(m => m.id === parseInt(moduleId));
+                  if (!module) return null;
 
-                return (
-                  <div key={moduleId} className="bg-white rounded-lg p-3 border border-emerald-200">
-                    <p className="text-sm font-medium text-gray-900 mb-2">
-                      {testTypeConfig[module.testType]?.icon || '📝'} {module.name}
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={link.url}
-                        readOnly
-                        className="flex-1 text-xs px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg"
-                      />
-                      <button
-                        onClick={() => copyToClipboard(link.url)}
-                        className="px-3 py-2 bg-indigo-600 text-white text-xs rounded-lg hover:bg-indigo-700 transition-colors"
-                      >
-                        Copier
-                      </button>
+                  const TypeIcon = testTypeConfig[module.testType]?.icon || FileText;
+
+                  return (
+                    <div key={moduleId} className="bg-white rounded-xl p-4">
+                      <p className="text-sm font-medium text-gray-900 mb-2 flex items-center gap-2">
+                        <TypeIcon size={16} strokeWidth={1.75} className="text-gray-500" />
+                        {module.name}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={link.url}
+                          readOnly
+                          className="flex-1 text-xs px-3 py-2 bg-gray-50 rounded-xl border-0 focus:ring-2 focus:ring-primary-500"
+                        />
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          icon={Copy}
+                          onClick={() => copyToClipboard(link.url)}
+                        >
+                          Copier
+                        </Button>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                        <Clock size={12} strokeWidth={1.75} />
+                        Expire le: {new Date(link.expiresAt).toLocaleDateString('fr-FR')}
+                      </p>
                     </div>
-                    <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
-                      <Clock size={12} />
-                      Expire le: {new Date(link.expiresAt).toLocaleDateString('fr-FR')}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            </Alert>
           )}
 
-          {/* Message d'erreur */}
+          {/* Error Message */}
           {error && (
-            <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4 flex items-start gap-3">
-              <AlertCircle className="text-red-600 flex-shrink-0 mt-0.5" size={20} />
-              <div className="flex-1">
-                <p className="font-medium text-red-900">Erreur</p>
-                <p className="text-sm text-red-700 mt-1">{error}</p>
-              </div>
-            </div>
+            <Alert variant="error" title="Erreur">
+              {error}
+            </Alert>
           )}
 
-          {/* Message de succès */}
-          {success && (
-            <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 flex items-start gap-3">
-              <Check className="text-emerald-600 flex-shrink-0 mt-0.5" size={20} />
-              <div className="flex-1">
-                <p className="font-medium text-emerald-900">Tests envoyés avec succès !</p>
-                <p className="text-sm text-emerald-700 mt-1">
-                  {sendEmail
-                    ? `Un email a été envoyé à ${candidate.email} avec les liens d'accès.`
-                    : 'Les liens ont été générés. Vous pouvez les copier ci-dessus.'}
-                </p>
-              </div>
-            </div>
+          {/* Success Message */}
+          {success && !testLinks && (
+            <Alert variant="success" title="Tests envoyes avec succes !">
+              {sendEmail
+                ? `Un email a ete envoye a ${candidate.email} avec les liens d'acces.`
+                : 'Les liens ont ete generes. Vous pouvez les copier ci-dessus.'}
+            </Alert>
           )}
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-200 p-6 bg-gray-50 flex items-center justify-between">
-          <button
-            onClick={onClose}
-            className="px-6 py-2.5 text-gray-700 hover:bg-gray-200 rounded-xl transition-colors font-medium"
-          >
+        <div className="p-6 pt-0 flex items-center justify-end gap-3">
+          <Button variant="secondary" onClick={onClose}>
             {success ? 'Fermer' : 'Annuler'}
-          </button>
+          </Button>
           {!success && (
-            <button
+            <Button
+              variant="primary"
+              icon={Send}
+              loading={loading}
+              disabled={!isConfigured() || selectedModuleIds.length === 0}
               onClick={handleSendTests}
-              disabled={loading || !isConfigured() || selectedModuleIds.length === 0}
-              className="px-6 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              {loading ? (
-                <>
-                  <Loader className="animate-spin" size={18} />
-                  Envoi en cours...
-                </>
-              ) : (
-                <>
-                  <Send size={18} />
-                  Envoyer les tests
-                </>
-              )}
-            </button>
+              Envoyer les tests
+            </Button>
           )}
         </div>
       </div>

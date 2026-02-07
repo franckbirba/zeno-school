@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
-import { X, Send, Check, AlertCircle, Loader, FileSignature, FileText, Calendar } from 'lucide-react';
+import { X, Send, Check, AlertCircle, FileSignature, FileText, Calendar, Copy, Loader2 } from 'lucide-react';
 import { useAdmissionsStore } from '../store/admissionsStore';
+import { Button, IconButton } from './ui/Button';
+import { Alert } from './ui/Alert';
+import { FormField, Input, Textarea } from './ui/Form';
 
 const SendContractModal = ({ candidate, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
@@ -16,14 +19,14 @@ const SendContractModal = ({ candidate, onClose, onSuccess }) => {
     if (contractTemplates.length === 0) {
       loadDocuSealTemplates().catch((err) => {
         console.error('Error loading templates:', err);
-        setError('Impossible de charger les templates. Vérifiez la configuration DocuSeal.');
+        setError('Impossible de charger les templates. Verifiez la configuration DocuSeal.');
       });
     }
   }, []);
 
   const handleSendContract = async () => {
     if (!selectedTemplate) {
-      setError('Veuillez sélectionner un template de contrat.');
+      setError('Veuillez selectionner un template de contrat.');
       return;
     }
 
@@ -36,7 +39,6 @@ const SendContractModal = ({ candidate, onClose, onSuccess }) => {
       setContractUrl(result.viewUrl);
       setSuccess(true);
 
-      // Notifier le parent
       if (onSuccess) {
         onSuccess({
           candidateId: candidate.id,
@@ -46,7 +48,6 @@ const SendContractModal = ({ candidate, onClose, onSuccess }) => {
         });
       }
 
-      // Auto-fermer après 3 secondes
       setTimeout(() => {
         onClose();
       }, 3000);
@@ -61,75 +62,66 @@ const SendContractModal = ({ candidate, onClose, onSuccess }) => {
 
   const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text);
-    alert('Lien copié dans le presse-papier !');
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white p-6">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
-                <FileSignature size={24} />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold">Envoyer un Contrat</h2>
-                <p className="text-teal-100 text-sm mt-1">
-                  {candidate.firstName} {candidate.lastName}
-                </p>
-              </div>
+        <div className="p-6 flex items-start justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-primary-500/10 rounded-xl flex items-center justify-center">
+              <FileSignature size={24} strokeWidth={1.75} className="text-primary-600" />
             </div>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-            >
-              <X size={20} />
-            </button>
+            <div>
+              <h2 className="heading-2 text-gray-900">Envoyer un Contrat</h2>
+              <p className="text-sm text-gray-500 mt-0.5">
+                {candidate.firstName} {candidate.lastName}
+              </p>
+            </div>
           </div>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
+          >
+            <X size={20} strokeWidth={1.75} className="text-gray-500" />
+          </button>
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-220px)]">
-          {/* Info Candidat */}
-          <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+        <div className="flex-1 overflow-y-auto p-6 pt-0 space-y-6">
+          {/* Candidate Info Card */}
+          <div className="bg-gray-50 rounded-2xl p-6">
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-gray-600 mb-1">Email</p>
+                <p className="text-gray-500 mb-1">Email</p>
                 <p className="font-medium text-gray-900">{candidate.email}</p>
               </div>
               <div>
-                <p className="text-gray-600 mb-1">Programme</p>
-                <p className="font-medium text-gray-900">{candidate.program || 'Non spécifié'}</p>
+                <p className="text-gray-500 mb-1">Programme</p>
+                <p className="font-medium text-gray-900">{candidate.program || 'Non specifie'}</p>
               </div>
             </div>
           </div>
 
-          {/* Sélection du template */}
+          {/* Template Selection */}
           <div>
             <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-              <FileText size={18} className="text-teal-600" />
+              <FileText size={18} strokeWidth={1.75} className="text-primary-600" />
               Template de contrat
             </h3>
 
             {contractTemplates.length === 0 ? (
-              <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4 flex items-start gap-3">
-                <AlertCircle className="text-amber-600 flex-shrink-0 mt-0.5" size={20} />
-                <div className="flex-1">
-                  <p className="font-medium text-amber-900">Aucun template disponible</p>
-                  <p className="text-sm text-amber-700 mt-1">
-                    Veuillez configurer DocuSeal et créer des templates dans Paramètres &gt; Intégrations.
-                  </p>
-                </div>
-              </div>
+              <Alert variant="warning" title="Aucun template disponible">
+                Veuillez configurer DocuSeal et creer des templates dans Parametres &gt; Integrations.
+              </Alert>
             ) : (
               <div className="space-y-3">
                 {contractTemplates.map((template) => (
                   <label
                     key={template.id}
-                    className={`flex items-center gap-3 p-4 bg-white border-2 rounded-xl hover:border-teal-300 transition-colors cursor-pointer ${
-                      selectedTemplate?.id === template.id ? 'border-teal-500 bg-teal-50' : 'border-gray-200'
+                    className={`flex items-center gap-3 p-4 bg-gray-50 rounded-2xl hover:bg-gray-100 transition-colors cursor-pointer ${
+                      selectedTemplate?.id === template.id ? 'ring-2 ring-primary-500 bg-primary-500/5' : ''
                     }`}
                   >
                     <input
@@ -137,24 +129,22 @@ const SendContractModal = ({ candidate, onClose, onSuccess }) => {
                       name="template"
                       checked={selectedTemplate?.id === template.id}
                       onChange={() => setSelectedTemplate(template)}
-                      className="w-5 h-5 text-teal-600 focus:ring-2 focus:ring-teal-500"
+                      className="w-5 h-5 text-primary-600 focus:ring-2 focus:ring-primary-500 border-gray-300"
                     />
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-2xl">📄</span>
+                        <FileText size={18} strokeWidth={1.75} className="text-gray-400" />
                         <span className="font-medium text-gray-900">{template.name}</span>
                       </div>
                       {template.description && (
-                        <p className="text-sm text-gray-600 mt-1">{template.description}</p>
+                        <p className="text-sm text-gray-500 mt-1">{template.description}</p>
                       )}
-                      <div className="flex items-center gap-3 mt-2 text-xs text-gray-500">
-                        {template.created_at && (
-                          <span className="flex items-center gap-1">
-                            <Calendar size={12} />
-                            Créé le {new Date(template.created_at).toLocaleDateString('fr-FR')}
-                          </span>
-                        )}
-                      </div>
+                      {template.created_at && (
+                        <div className="flex items-center gap-1 mt-2 text-xs text-gray-500">
+                          <Calendar size={12} strokeWidth={1.75} />
+                          Cree le {new Date(template.created_at).toLocaleDateString('fr-FR')}
+                        </div>
+                      )}
                     </div>
                   </label>
                 ))}
@@ -162,116 +152,91 @@ const SendContractModal = ({ candidate, onClose, onSuccess }) => {
             )}
           </div>
 
-          {/* Champs personnalisés (optionnel) */}
+          {/* Custom Fields */}
           {selectedTemplate && (
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3">Informations complémentaires (optionnel)</h3>
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Date de début
-                  </label>
-                  <input
+              <h3 className="font-semibold text-gray-900 mb-3">Informations complementaires (optionnel)</h3>
+              <div className="space-y-4">
+                <FormField label="Date de debut">
+                  <Input
                     type="date"
                     value={customFields.startDate || ''}
                     onChange={(e) => setCustomFields({ ...customFields, startDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                   />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Notes additionnelles
-                  </label>
-                  <textarea
+                </FormField>
+                <FormField label="Notes additionnelles">
+                  <Textarea
                     value={customFields.notes || ''}
                     onChange={(e) => setCustomFields({ ...customFields, notes: e.target.value })}
                     rows={3}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="Notes ou instructions spéciales..."
+                    placeholder="Notes ou instructions speciales..."
                   />
-                </div>
+                </FormField>
               </div>
             </div>
           )}
 
-          {/* Lien généré (après envoi) */}
+          {/* Contract URL (after success) */}
           {contractUrl && (
-            <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 space-y-3">
-              <div className="flex items-center gap-2 text-emerald-900 font-semibold mb-2">
-                <Check className="text-emerald-600" size={20} />
-                Contrat envoyé avec succès
+            <div className="bg-gray-50 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                  <Check size={18} strokeWidth={1.75} className="text-emerald-600" />
+                </div>
+                <span className="font-semibold text-gray-900">Contrat envoye avec succes</span>
               </div>
-              <div className="bg-white rounded-lg p-3 border border-emerald-200">
+              <div>
                 <p className="text-sm font-medium text-gray-900 mb-2">Lien de signature</p>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={contractUrl}
                     readOnly
-                    className="flex-1 text-xs px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg"
+                    className="flex-1 text-xs px-4 py-2.5 bg-white rounded-xl border-0 text-gray-600"
                   />
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={Copy}
                     onClick={() => copyToClipboard(contractUrl)}
-                    className="px-3 py-2 bg-teal-600 text-white text-xs rounded-lg hover:bg-teal-700 transition-colors"
                   >
                     Copier
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Message d'erreur */}
+          {/* Error Message */}
           {error && (
-            <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4 flex items-start gap-3">
-              <AlertCircle className="text-red-600 flex-shrink-0 mt-0.5" size={20} />
-              <div className="flex-1">
-                <p className="font-medium text-red-900">Erreur</p>
-                <p className="text-sm text-red-700 mt-1">{error}</p>
-              </div>
-            </div>
+            <Alert variant="error" title="Erreur">
+              {error}
+            </Alert>
           )}
 
-          {/* Message de succès */}
-          {success && (
-            <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 flex items-start gap-3">
-              <Check className="text-emerald-600 flex-shrink-0 mt-0.5" size={20} />
-              <div className="flex-1">
-                <p className="font-medium text-emerald-900">Contrat envoyé !</p>
-                <p className="text-sm text-emerald-700 mt-1">
-                  Un email a été envoyé à {candidate.email} avec le lien de signature.
-                </p>
-              </div>
-            </div>
+          {/* Success Message */}
+          {success && !contractUrl && (
+            <Alert variant="success" title="Contrat envoye">
+              Un email a ete envoye a {candidate.email} avec le lien de signature.
+            </Alert>
           )}
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-200 p-6 bg-gray-50 flex items-center justify-between">
-          <button
-            onClick={onClose}
-            className="px-6 py-2.5 text-gray-700 hover:bg-gray-200 rounded-xl transition-colors font-medium"
-          >
+        <div className="p-6 pt-0 flex items-center justify-end gap-3">
+          <Button variant="secondary" onClick={onClose}>
             {success ? 'Fermer' : 'Annuler'}
-          </button>
+          </Button>
           {!success && (
-            <button
+            <Button
+              variant="primary"
               onClick={handleSendContract}
               disabled={loading || !selectedTemplate}
-              className="px-6 py-2.5 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-xl hover:from-teal-700 hover:to-cyan-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              icon={loading ? Loader2 : Send}
+              loading={loading}
             >
-              {loading ? (
-                <>
-                  <Loader className="animate-spin" size={18} />
-                  Envoi en cours...
-                </>
-              ) : (
-                <>
-                  <Send size={18} />
-                  Envoyer le contrat
-                </>
-              )}
-            </button>
+              {loading ? 'Envoi en cours...' : 'Envoyer le contrat'}
+            </Button>
           )}
         </div>
       </div>

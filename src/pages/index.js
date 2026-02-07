@@ -8,6 +8,7 @@ export { default as Finance } from './Finance';
 export { default as StudentPortal } from './StudentPortal';
 export { default as ParentPortal } from './ParentPortal';
 export { default as Admissions } from './Admissions';
+export { default as Enrollments } from './Enrollments';
 export { default as Promotions } from './Promotions';
 export { default as Events } from './Events';
 export { default as Rooms } from './Rooms';

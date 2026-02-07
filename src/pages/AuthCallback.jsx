@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
-import { Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { CheckCircle, XCircle } from 'lucide-react';
+import { LoadingSpinner } from '../components/ui';
 
 export default function AuthCallback() {
   const [searchParams] = useSearchParams();
@@ -56,7 +57,7 @@ export default function AuthCallback() {
         {status === 'processing' && (
           <>
             <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Loader2 className="text-primary-600 animate-spin" size={32} />
+              <LoadingSpinner size="lg" className="text-primary-600" />
             </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
               Authentification en cours...

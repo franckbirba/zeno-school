@@ -43,7 +43,6 @@ import {
   Speaker,
   Armchair,
   Package,
-  Loader2,
   XCircle,
   Wrench,
   Info,
@@ -64,37 +63,38 @@ import {
   Download,
 } from 'lucide-react';
 import { AudienceSelector, InvitationManager, CONTACT_TYPES } from '../components/AudienceSelector';
+import { LoadingSpinner } from '../components/ui';
 
 // RSVP status config
 const RSVP_STATUS_CONFIG = {
-  invited: { label: 'Invité', color: 'amber', icon: Mail },
+  invited: { label: 'Invite', color: 'amber', icon: Mail },
   registered: { label: 'Inscrit', color: 'blue', icon: UserPlus },
-  confirmed: { label: 'Confirmé', color: 'emerald', icon: UserCheck },
-  declined: { label: 'Décliné', color: 'red', icon: UserX },
+  confirmed: { label: 'Confirme', color: 'emerald', icon: UserCheck },
+  declined: { label: 'Decline', color: 'red', icon: UserX },
   waitlist: { label: 'Liste d\'attente', color: 'purple', icon: Clock4 },
-  cancelled: { label: 'Annulé', color: 'gray', icon: XCircle },
+  cancelled: { label: 'Annule', color: 'gray', icon: XCircle },
 };
 
 // Action types for history
 const ACTION_LABELS = {
-  event_created: 'Événement créé',
-  event_updated: 'Événement modifié',
-  event_published: 'Événement publié',
-  event_cancelled: 'Événement annulé',
-  invitation_sent: 'Invitation envoyée',
-  invitation_batch_sent: 'Invitations envoyées',
-  reminder_sent: 'Rappels envoyés',
-  communication_sent: 'Communication envoyée',
-  registration_added: 'Inscription ajoutée',
-  registration_confirmed: 'Inscription confirmée',
-  registration_cancelled: 'Inscription annulée',
-  attendance_marked: 'Présence marquée',
+  event_created: 'Evenement cree',
+  event_updated: 'Evenement modifie',
+  event_published: 'Evenement publie',
+  event_cancelled: 'Evenement annule',
+  invitation_sent: 'Invitation envoyee',
+  invitation_batch_sent: 'Invitations envoyees',
+  reminder_sent: 'Rappels envoyes',
+  communication_sent: 'Communication envoyee',
+  registration_added: 'Inscription ajoutee',
+  registration_confirmed: 'Inscription confirmee',
+  registration_cancelled: 'Inscription annulee',
+  attendance_marked: 'Presence marquee',
 };
 
 // Communication types labels
 const COMMUNICATION_TYPES = {
   info: { label: 'Information', icon: Info, color: 'blue' },
-  update: { label: 'Mise à jour', icon: RefreshCw, color: 'amber' },
+  update: { label: 'Mise a jour', icon: RefreshCw, color: 'amber' },
   postpone: { label: 'Report', icon: Clock, color: 'orange' },
   cancel: { label: 'Annulation', icon: XCircle, color: 'red' },
   custom: { label: 'Communication', icon: Mail, color: 'gray' },
@@ -105,36 +105,36 @@ const INVENTORY_CATEGORY_CONFIG = {
   computer: { label: 'Ordinateur', icon: Monitor, color: 'blue' },
   laptop: { label: 'Portable', icon: Laptop, color: 'indigo' },
   printer: { label: 'Imprimante', icon: Printer, color: 'gray' },
-  projector: { label: 'Vidéoprojecteur', icon: Monitor, color: 'purple' },
-  screen: { label: 'Écran', icon: Tv, color: 'cyan' },
-  network: { label: 'Réseau', icon: Wifi, color: 'green' },
+  projector: { label: 'Videoprojecteur', icon: Monitor, color: 'purple' },
+  screen: { label: 'Ecran', icon: Tv, color: 'cyan' },
+  network: { label: 'Reseau', icon: Wifi, color: 'green' },
   server: { label: 'Serveur', icon: Server, color: 'slate' },
   audiovisual: { label: 'Audiovisuel', icon: Speaker, color: 'pink' },
   climate: { label: 'Climatisation', icon: Monitor, color: 'sky' },
   furniture: { label: 'Mobilier', icon: Armchair, color: 'amber' },
   whiteboard: { label: 'Tableau', icon: Monitor, color: 'emerald' },
-  security: { label: 'Sécurité', icon: Monitor, color: 'red' },
+  security: { label: 'Securite', icon: Monitor, color: 'red' },
   other: { label: 'Autre', icon: Package, color: 'gray' },
 };
 
 const INVENTORY_STATUS_CONFIG = {
-  operational: { label: 'Opérationnel', color: 'emerald', icon: CheckCircle },
+  operational: { label: 'Operationnel', color: 'emerald', icon: CheckCircle },
   in_use: { label: 'En utilisation', color: 'blue', icon: CheckCircle },
   maintenance: { label: 'Maintenance', color: 'amber', icon: Wrench },
-  repair: { label: 'En réparation', color: 'orange', icon: Wrench },
+  repair: { label: 'En reparation', color: 'orange', icon: Wrench },
   broken: { label: 'Hors service', color: 'red', icon: XCircle },
 };
 
 const EVENT_TYPES = [
-  { id: 'conference', label: 'Conférence', color: 'bg-blue-500', lightColor: 'bg-blue-100', textColor: 'text-blue-700', emoji: '🎤' },
-  { id: 'workshop', label: 'Workshop', color: 'bg-purple-500', lightColor: 'bg-purple-100', textColor: 'text-purple-700', emoji: '🛠️' },
-  { id: 'hackathon', label: 'Hackathon', color: 'bg-orange-500', lightColor: 'bg-orange-100', textColor: 'text-orange-700', emoji: '💻' },
-  { id: 'career', label: 'Career Fair', color: 'bg-green-500', lightColor: 'bg-green-100', textColor: 'text-green-700', emoji: '💼' },
-  { id: 'social', label: 'Social', color: 'bg-pink-500', lightColor: 'bg-pink-100', textColor: 'text-pink-700', emoji: '🎉' },
-  { id: 'meeting', label: 'Réunion', color: 'bg-gray-500', lightColor: 'bg-gray-100', textColor: 'text-gray-700', emoji: '📋' },
+  { id: 'conference', label: 'Conference', color: 'bg-blue-500', lightColor: 'bg-blue-500/10', textColor: 'text-blue-600' },
+  { id: 'workshop', label: 'Workshop', color: 'bg-purple-500', lightColor: 'bg-purple-500/10', textColor: 'text-purple-600' },
+  { id: 'hackathon', label: 'Hackathon', color: 'bg-orange-500', lightColor: 'bg-orange-500/10', textColor: 'text-orange-600' },
+  { id: 'career', label: 'Career Fair', color: 'bg-green-500', lightColor: 'bg-green-500/10', textColor: 'text-green-600' },
+  { id: 'social', label: 'Social', color: 'bg-pink-500', lightColor: 'bg-pink-500/10', textColor: 'text-pink-600' },
+  { id: 'meeting', label: 'Reunion', color: 'bg-gray-500', lightColor: 'bg-gray-500/10', textColor: 'text-gray-600' },
 ];
 
-const MONTHS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const MONTHS = ['Janvier', 'Fevrier', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Aout', 'Septembre', 'Octobre', 'Novembre', 'Decembre'];
 const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
 function EventCard({ event, onClick }) {
@@ -142,26 +142,27 @@ function EventCard({ event, onClick }) {
   const eventDate = new Date(event.startDate || event.date);
   const isUpcoming = eventDate >= new Date();
   const isPast = eventDate < new Date();
+  const TypeIcon = Calendar;
 
   return (
     <div
       onClick={() => onClick(event)}
-      className={`bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition-all group ${
+      className={`bg-gray-50 rounded-2xl overflow-hidden cursor-pointer hover:bg-gray-100 transition-all ${
         isPast ? 'opacity-75' : ''
       }`}
     >
-      <div className={`h-2 ${eventType.color}`}></div>
-      <div className="p-5">
+      <div className={`h-1 ${eventType.color}`}></div>
+      <div className="p-6">
         <div className="flex items-start justify-between mb-3">
           <div className="flex items-center gap-3">
-            <div className={`w-12 h-12 ${eventType.lightColor} rounded-xl flex items-center justify-center text-2xl`}>
-              {eventType.emoji}
+            <div className={`w-12 h-12 ${eventType.lightColor} rounded-xl flex items-center justify-center`}>
+              <TypeIcon size={20} strokeWidth={1.75} className={eventType.textColor} />
             </div>
             <div>
               <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${eventType.lightColor} ${eventType.textColor}`}>
                 {eventType.label}
               </span>
-              <h3 className="font-semibold text-gray-900 mt-1 group-hover:text-primary-600 transition-colors">
+              <h3 className="font-semibold text-gray-900 mt-1 hover:text-primary-600 transition-colors">
                 {event.name || event.title}
               </h3>
             </div>
@@ -172,46 +173,46 @@ function EventCard({ event, onClick }) {
 
         <div className="space-y-2 text-sm text-gray-500">
           <div className="flex items-center gap-2">
-            <Calendar size={16} className="text-gray-400" />
+            <Calendar size={16} strokeWidth={1.75} className="text-gray-400" />
             <span>
               {eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Clock size={16} className="text-gray-400" />
+            <Clock size={16} strokeWidth={1.75} className="text-gray-400" />
             <span>{event.startTime} - {event.endTime}</span>
           </div>
           {event.roomId ? (
             <div className="flex items-center gap-2">
-              <Building2 size={16} className="text-primary-500" />
+              <Building2 size={16} strokeWidth={1.75} className="text-primary-500" />
               <span className="text-primary-600 font-medium">
                 {event.roomName || event.location}
-                {event.roomBuilding && <span className="text-gray-400 font-normal"> • {event.roomBuilding}</span>}
+                {event.roomBuilding && <span className="text-gray-400 font-normal"> - {event.roomBuilding}</span>}
               </span>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <MapPin size={16} className="text-gray-400" />
+              <MapPin size={16} strokeWidth={1.75} className="text-gray-400" />
               <span>{event.location || event.venue}</span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+        <div className="flex items-center justify-between mt-4 pt-4">
           <div className="flex items-center gap-2">
-            <Users size={16} className="text-gray-400" />
+            <Users size={16} strokeWidth={1.75} className="text-gray-400" />
             <span className="text-sm text-gray-600">
               {event.attendees || 0} participants
             </span>
           </div>
           {isUpcoming && (
-            <span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-              À venir
+            <span className="px-2 py-1 bg-emerald-500/10 text-emerald-600 rounded-full text-xs font-medium">
+              A venir
             </span>
           )}
           {isPast && (
-            <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">
-              Terminé
+            <span className="px-2 py-1 bg-gray-500/10 text-gray-600 rounded-full text-xs font-medium">
+              Termine
             </span>
           )}
         </div>
@@ -259,22 +260,22 @@ function CalendarView({ events, currentDate, onDateChange, onEventClick }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+    <div className="bg-gray-50 rounded-2xl overflow-hidden">
+      <div className="p-4 flex items-center justify-between">
         <button
           onClick={() => onDateChange(new Date(year, month - 1, 1))}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
         >
-          <ChevronLeft size={20} className="text-gray-600" />
+          <ChevronLeft size={20} strokeWidth={1.75} className="text-gray-600" />
         </button>
         <h3 className="text-lg font-semibold text-gray-900">
           {MONTHS[month]} {year}
         </h3>
         <button
           onClick={() => onDateChange(new Date(year, month + 1, 1))}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
         >
-          <ChevronRight size={20} className="text-gray-600" />
+          <ChevronRight size={20} strokeWidth={1.75} className="text-gray-600" />
         </button>
       </div>
 
@@ -293,9 +294,9 @@ function CalendarView({ events, currentDate, onDateChange, onEventClick }) {
             return (
               <div
                 key={index}
-                className={`min-h-[100px] p-1 rounded-lg border ${
-                  day ? 'border-gray-100 hover:border-primary-200 hover:bg-primary-50/30' : 'border-transparent'
-                } ${isToday(day) ? 'bg-primary-50 border-primary-200' : ''}`}
+                className={`min-h-[100px] p-1 rounded-xl ${
+                  day ? 'bg-white hover:bg-primary-50' : ''
+                } ${isToday(day) ? 'bg-primary-50 ring-1 ring-primary-200' : ''}`}
               >
                 {day && (
                   <>
@@ -363,7 +364,7 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
     }
   };
 
-  // Ouvrir le manager avec un mode spécifique
+  // Ouvrir le manager avec un mode specifique
   const openSendModal = (mode) => {
     setInvitationMode(mode);
     setShowInvitationManager(true);
@@ -377,22 +378,22 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
   };
 
   const tabs = [
-    { id: 'details', label: 'Détails', icon: Info },
+    { id: 'details', label: 'Details', icon: Info },
     { id: 'registrations', label: 'Inscriptions', icon: Users, count: event?.registrations?.length || 0 },
     { id: 'history', label: 'Historique', icon: History },
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className={`h-3 ${eventType.color} flex-shrink-0`}></div>
+        <div className={`h-1 ${eventType.color} flex-shrink-0`}></div>
 
         {/* Header */}
-        <div className="p-6 border-b border-gray-100 flex-shrink-0">
+        <div className="p-6 flex-shrink-0">
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className={`w-14 h-14 ${eventType.lightColor} rounded-xl flex items-center justify-center text-3xl`}>
-                {eventType.emoji}
+              <div className={`w-14 h-14 ${eventType.lightColor} rounded-xl flex items-center justify-center`}>
+                <Calendar size={24} strokeWidth={1.75} className={eventType.textColor} />
               </div>
               <div>
                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${eventType.lightColor} ${eventType.textColor}`}>
@@ -404,26 +405,26 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onEdit(event)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
                 title="Modifier"
               >
-                <Edit size={18} className="text-gray-500" />
+                <Edit size={18} strokeWidth={1.75} className="text-gray-500" />
               </button>
               <button
                 onClick={() => { onDelete(event._id || event.id); onClose(); }}
-                className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+                className="p-2 hover:bg-red-50 rounded-xl transition-colors"
                 title="Supprimer"
               >
-                <Trash2 size={18} className="text-red-500" />
+                <Trash2 size={18} strokeWidth={1.75} className="text-red-500" />
               </button>
-              <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                <X size={18} className="text-gray-500" />
+              <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+                <X size={18} strokeWidth={1.75} className="text-gray-500" />
               </button>
             </div>
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 bg-gray-100 p-1 rounded-lg">
+          <div className="flex gap-1 bg-gray-100 p-1 rounded-xl">
             {tabs.map(tab => {
               const TabIcon = tab.icon;
               return (
@@ -433,17 +434,17 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
                     setShowInvitationManager(false);
                     setActiveTab(tab.id);
                   }}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-sm font-medium transition-colors ${
+                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-sm font-medium transition-colors ${
                     activeTab === tab.id && !showInvitationManager
-                      ? 'bg-white shadow-sm text-primary-600'
+                      ? 'bg-white text-primary-600'
                       : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
-                  <TabIcon size={16} />
+                  <TabIcon size={16} strokeWidth={1.75} />
                   {tab.label}
                   {tab.count !== undefined && tab.count > 0 && (
                     <span className={`px-1.5 py-0.5 rounded-full text-xs ${
-                      activeTab === tab.id ? 'bg-primary-100 text-primary-700' : 'bg-gray-200 text-gray-600'
+                      activeTab === tab.id ? 'bg-primary-500/10 text-primary-600' : 'bg-gray-200 text-gray-600'
                     }`}>
                       {tab.count}
                     </span>
@@ -455,7 +456,7 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-6 pt-0">
           {showInvitationManager ? (
             <InvitationManager
               event={event}
@@ -468,8 +469,8 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
               <p className="text-gray-600">{event.description}</p>
 
               <div className="space-y-3">
-                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                  <Calendar className="text-gray-400" size={20} />
+                <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
+                  <Calendar className="text-gray-400" size={20} strokeWidth={1.75} />
                   <div>
                     <p className="text-sm text-gray-500">Date</p>
                     <p className="font-medium text-gray-900">
@@ -477,34 +478,34 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                  <Clock className="text-gray-400" size={20} />
+                <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
+                  <Clock className="text-gray-400" size={20} strokeWidth={1.75} />
                   <div>
                     <p className="text-sm text-gray-500">Horaires</p>
                     <p className="font-medium text-gray-900">{event.startTime} - {event.endTime}</p>
                   </div>
                 </div>
                 {event.roomId ? (
-                  <div className="p-3 bg-primary-50 rounded-xl">
+                  <div className="p-4 bg-primary-500/10 rounded-xl">
                     <div className="flex items-center gap-3">
-                      <Building2 className="text-primary-500" size={20} />
+                      <Building2 className="text-primary-500" size={20} strokeWidth={1.75} />
                       <div className="flex-1">
-                        <p className="text-sm text-primary-600">Salle réservée</p>
+                        <p className="text-sm text-primary-600">Salle reservee</p>
                         <p className="font-medium text-primary-900">
                           {event.roomName || event.location}
                         </p>
                         {event.roomBuilding && (
                           <p className="text-sm text-primary-600">
-                            {event.roomBuilding} {event.roomFloor && `• ${event.roomFloor}`}
+                            {event.roomBuilding} {event.roomFloor && `- ${event.roomFloor}`}
                           </p>
                         )}
                       </div>
-                      <CheckCircle size={20} className="text-primary-500" />
+                      <CheckCircle size={20} strokeWidth={1.75} className="text-primary-500" />
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                    <MapPin className="text-gray-400" size={20} />
+                  <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
+                    <MapPin className="text-gray-400" size={20} strokeWidth={1.75} />
                     <div>
                       <p className="text-sm text-gray-500">Lieu</p>
                       <p className="font-medium text-gray-900">{event.location || event.venue}</p>
@@ -514,15 +515,15 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
 
                 {/* Audience info */}
                 {event.audience && event.audience.type !== 'everyone' && (
-                  <div className="p-3 bg-indigo-50 rounded-xl">
+                  <div className="p-4 bg-indigo-500/10 rounded-xl">
                     <div className="flex items-center gap-3">
-                      <Target className="text-indigo-500" size={20} />
+                      <Target className="text-indigo-500" size={20} strokeWidth={1.75} />
                       <div>
-                        <p className="text-sm text-indigo-600">Audience ciblée</p>
+                        <p className="text-sm text-indigo-600">Audience ciblee</p>
                         <p className="font-medium text-indigo-900">
                           {event.audience.type === 'specific_types' && event.audience.contactTypes?.join(', ')}
                           {event.audience.type === 'specific_promotions' && event.audience.promotionNames?.join(', ')}
-                          {event.audience.type === 'custom' && 'Personnalisée'}
+                          {event.audience.type === 'custom' && 'Personnalisee'}
                         </p>
                       </div>
                     </div>
@@ -531,9 +532,9 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
               </div>
 
               {/* CRM Actions */}
-              <div className="pt-4 border-t border-gray-100 space-y-3">
+              <div className="pt-4 space-y-3">
                 <h4 className="font-medium text-gray-900 flex items-center gap-2">
-                  <Mail size={16} className="text-primary-600" />
+                  <Mail size={16} strokeWidth={1.75} className="text-primary-600" />
                   Actions CRM
                 </h4>
 
@@ -541,16 +542,16 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => openSendModal('invitation')}
-                    className="flex items-center justify-center gap-2 p-3 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium"
+                    className="btn-primary flex items-center justify-center gap-2 p-3"
                   >
-                    <Send size={16} />
+                    <Send size={16} strokeWidth={1.75} />
                     Envoyer invitations
                   </button>
                   <button
                     onClick={() => setActiveTab('registrations')}
-                    className="flex items-center justify-center gap-2 p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors font-medium"
+                    className="btn-secondary flex items-center justify-center gap-2 p-3"
                   >
-                    <Users size={16} />
+                    <Users size={16} strokeWidth={1.75} />
                     Voir inscriptions ({registrationStats.total})
                   </button>
                 </div>
@@ -560,30 +561,30 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
                   {registrationStats.total > 0 ? (
                     <button
                       onClick={() => openSendModal('reminder')}
-                      className="flex items-center justify-center gap-2 p-2.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-xl hover:bg-amber-100 transition-colors text-sm font-medium"
+                      className="flex items-center justify-center gap-2 p-2.5 bg-amber-500/10 text-amber-600 rounded-xl hover:bg-amber-500/20 transition-colors text-sm font-medium"
                     >
-                      <RefreshCw size={14} />
+                      <RefreshCw size={14} strokeWidth={1.75} />
                       Envoyer rappels
                     </button>
                   ) : (
-                    <div className="flex items-center justify-center gap-2 p-2.5 bg-gray-50 text-gray-400 border border-gray-200 rounded-xl text-sm font-medium cursor-not-allowed">
-                      <RefreshCw size={14} />
+                    <div className="flex items-center justify-center gap-2 p-2.5 bg-gray-100 text-gray-400 rounded-xl text-sm font-medium cursor-not-allowed">
+                      <RefreshCw size={14} strokeWidth={1.75} />
                       Envoyer rappels
                     </div>
                   )}
                   <button
                     onClick={() => openSendModal('communication')}
-                    className="flex items-center justify-center gap-2 p-2.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-xl hover:bg-blue-100 transition-colors text-sm font-medium"
+                    className="flex items-center justify-center gap-2 p-2.5 bg-blue-500/10 text-blue-600 rounded-xl hover:bg-blue-500/20 transition-colors text-sm font-medium"
                   >
-                    <Mail size={14} />
+                    <Mail size={14} strokeWidth={1.75} />
                     Communication
                   </button>
                 </div>
 
                 {/* Aide contextuelle pour les rappels */}
                 {registrationStats.total === 0 && (
-                  <p className="text-xs text-gray-500 bg-gray-50 p-2 rounded-lg">
-                    Les rappels seront disponibles une fois les premières invitations envoyées.
+                  <p className="text-xs text-gray-500 bg-gray-50 p-3 rounded-xl">
+                    Les rappels seront disponibles une fois les premieres invitations envoyees.
                   </p>
                 )}
               </div>
@@ -595,12 +596,12 @@ function EventDetailModal({ event, onClose, onEdit, onDelete, onRefresh }) {
           ) : null}
         </div>
 
-        {/* Footer - masqué quand InvitationManager est affiché */}
+        {/* Footer - masque quand InvitationManager est affiche */}
         {!showInvitationManager && (
-          <div className="p-4 border-t border-gray-100 flex-shrink-0">
+          <div className="p-4 flex-shrink-0">
             <button
               onClick={onClose}
-              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+              className="btn-secondary w-full"
             >
               Fermer
             </button>
@@ -671,40 +672,40 @@ function RegistrationList({ event, onRefresh }) {
     <div className="space-y-4">
       {/* Stats */}
       <div className="grid grid-cols-4 gap-3">
-        <div className="p-3 bg-amber-50 rounded-lg text-center">
-          <p className="text-lg font-bold text-amber-700">{stats.invited}</p>
-          <p className="text-xs text-amber-600">Invités</p>
+        <div className="p-3 bg-amber-500/10 rounded-xl text-center">
+          <p className="text-lg font-bold text-amber-600">{stats.invited}</p>
+          <p className="text-xs text-amber-600">Invites</p>
         </div>
-        <div className="p-3 bg-blue-50 rounded-lg text-center">
-          <p className="text-lg font-bold text-blue-700">{stats.registered}</p>
+        <div className="p-3 bg-blue-500/10 rounded-xl text-center">
+          <p className="text-lg font-bold text-blue-600">{stats.registered}</p>
           <p className="text-xs text-blue-600">Inscrits</p>
         </div>
-        <div className="p-3 bg-emerald-50 rounded-lg text-center">
-          <p className="text-lg font-bold text-emerald-700">{stats.confirmed}</p>
-          <p className="text-xs text-emerald-600">Confirmés</p>
+        <div className="p-3 bg-emerald-500/10 rounded-xl text-center">
+          <p className="text-lg font-bold text-emerald-600">{stats.confirmed}</p>
+          <p className="text-xs text-emerald-600">Confirmes</p>
         </div>
-        <div className="p-3 bg-purple-50 rounded-lg text-center">
-          <p className="text-lg font-bold text-purple-700">{stats.attended}</p>
-          <p className="text-xs text-purple-600">Présents</p>
+        <div className="p-3 bg-purple-500/10 rounded-xl text-center">
+          <p className="text-lg font-bold text-purple-600">{stats.attended}</p>
+          <p className="text-xs text-purple-600">Presents</p>
         </div>
       </div>
 
       {/* Filters */}
       <div className="flex items-center gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} strokeWidth={1.75} />
           <input
             type="text"
             placeholder="Rechercher..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm"
+            className="input w-full pl-9 pr-3 py-2"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 border border-gray-200 rounded-lg text-sm"
+          className="input px-3 py-2"
         >
           <option value="all">Tous les statuts</option>
           {Object.entries(RSVP_STATUS_CONFIG).map(([key, config]) => (
@@ -715,26 +716,26 @@ function RegistrationList({ event, onRefresh }) {
           <button
             onClick={handleMarkAttendance}
             disabled={marking}
-            className="flex items-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-lg text-sm hover:bg-emerald-700"
+            className="btn-primary flex items-center gap-2 px-3 py-2 text-sm"
           >
-            {marking ? <Loader2 size={14} className="animate-spin" /> : <UserCheck size={14} />}
-            Marquer présent ({selectedIds.length})
+            {marking ? <LoadingSpinner size="sm" /> : <UserCheck size={14} strokeWidth={1.75} />}
+            Marquer present ({selectedIds.length})
           </button>
         )}
       </div>
 
       {/* List */}
       {filteredRegistrations.length === 0 ? (
-        <div className="p-8 text-center text-gray-500">
-          <Users size={32} className="mx-auto mb-2 text-gray-300" />
-          <p>Aucune inscription trouvée</p>
+        <div className="p-8 text-center text-gray-500 bg-gray-50 rounded-2xl">
+          <Users size={32} strokeWidth={1.75} className="mx-auto mb-2 text-gray-300" />
+          <p>Aucune inscription trouvee</p>
         </div>
       ) : (
-        <div className="border border-gray-200 rounded-lg overflow-hidden">
+        <div className="bg-gray-50 rounded-2xl overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50">
+            <thead className="bg-gray-100">
               <tr>
-                <th className="w-10 py-2 px-3">
+                <th className="w-10 py-3 px-4">
                   <input
                     type="checkbox"
                     checked={selectedIds.length === filteredRegistrations.length}
@@ -742,10 +743,10 @@ function RegistrationList({ event, onRefresh }) {
                     className="rounded"
                   />
                 </th>
-                <th className="text-left py-2 px-3 font-medium text-gray-600">Nom</th>
-                <th className="text-left py-2 px-3 font-medium text-gray-600">Email</th>
-                <th className="text-left py-2 px-3 font-medium text-gray-600">Statut</th>
-                <th className="text-center py-2 px-3 font-medium text-gray-600">Présent</th>
+                <th className="text-left py-3 px-4 font-medium text-gray-600">Nom</th>
+                <th className="text-left py-3 px-4 font-medium text-gray-600">Email</th>
+                <th className="text-left py-3 px-4 font-medium text-gray-600">Statut</th>
+                <th className="text-center py-3 px-4 font-medium text-gray-600">Present</th>
               </tr>
             </thead>
             <tbody>
@@ -753,8 +754,8 @@ function RegistrationList({ event, onRefresh }) {
                 const statusConfig = RSVP_STATUS_CONFIG[reg.rsvpStatus] || RSVP_STATUS_CONFIG.registered;
                 const StatusIcon = statusConfig.icon;
                 return (
-                  <tr key={reg.email || idx} className="border-t border-gray-100 hover:bg-gray-50">
-                    <td className="py-2 px-3">
+                  <tr key={reg.email || idx} className="hover:bg-gray-100">
+                    <td className="py-3 px-4">
                       <input
                         type="checkbox"
                         checked={selectedIds.includes(reg.email)}
@@ -762,21 +763,21 @@ function RegistrationList({ event, onRefresh }) {
                         className="rounded"
                       />
                     </td>
-                    <td className="py-2 px-3 font-medium text-gray-900">
+                    <td className="py-3 px-4 font-medium text-gray-900">
                       {reg.firstName} {reg.lastName}
                     </td>
-                    <td className="py-2 px-3 text-gray-600">{reg.email}</td>
-                    <td className="py-2 px-3">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-${statusConfig.color}-100 text-${statusConfig.color}-700`}>
-                        <StatusIcon size={12} />
+                    <td className="py-3 px-4 text-gray-600">{reg.email}</td>
+                    <td className="py-3 px-4">
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-${statusConfig.color}-500/10 text-${statusConfig.color}-600`}>
+                        <StatusIcon size={12} strokeWidth={1.75} />
                         {statusConfig.label}
                       </span>
                     </td>
-                    <td className="py-2 px-3 text-center">
+                    <td className="py-3 px-4 text-center">
                       {reg.attended ? (
-                        <CheckCircle size={18} className="text-emerald-500 mx-auto" />
+                        <CheckCircle size={18} strokeWidth={1.75} className="text-emerald-500 mx-auto" />
                       ) : (
-                        <span className="text-gray-300">—</span>
+                        <span className="text-gray-300">-</span>
                       )}
                     </td>
                   </tr>
@@ -798,27 +799,27 @@ function EventActionHistory({ event }) {
     new Date(b.performedAt) - new Date(a.performedAt)
   );
 
-  // Fonction pour obtenir l'icône selon le type d'action
+  // Fonction pour obtenir l'icone selon le type d'action
   const getActionIcon = (action) => {
     switch (action.action) {
       case 'invitation_batch_sent':
       case 'invitation_sent':
-        return { icon: Send, color: 'primary', bg: 'bg-primary-100' };
+        return { icon: Send, color: 'primary', bg: 'bg-primary-500/10' };
       case 'reminder_sent':
-        return { icon: RefreshCw, color: 'amber', bg: 'bg-amber-100' };
+        return { icon: RefreshCw, color: 'amber', bg: 'bg-amber-500/10' };
       case 'communication_sent':
         const commType = COMMUNICATION_TYPES[action.details?.communicationType] || COMMUNICATION_TYPES.custom;
-        return { icon: commType.icon, color: commType.color, bg: `bg-${commType.color}-100` };
+        return { icon: commType.icon, color: commType.color, bg: `bg-${commType.color}-500/10` };
       case 'registration_added':
-        return { icon: UserPlus, color: 'blue', bg: 'bg-blue-100' };
+        return { icon: UserPlus, color: 'blue', bg: 'bg-blue-500/10' };
       case 'registration_confirmed':
-        return { icon: UserCheck, color: 'emerald', bg: 'bg-emerald-100' };
+        return { icon: UserCheck, color: 'emerald', bg: 'bg-emerald-500/10' };
       case 'registration_cancelled':
-        return { icon: UserX, color: 'red', bg: 'bg-red-100' };
+        return { icon: UserX, color: 'red', bg: 'bg-red-500/10' };
       case 'attendance_marked':
-        return { icon: CheckCircle, color: 'emerald', bg: 'bg-emerald-100' };
+        return { icon: CheckCircle, color: 'emerald', bg: 'bg-emerald-500/10' };
       default:
-        return { icon: History, color: 'gray', bg: 'bg-gray-100' };
+        return { icon: History, color: 'gray', bg: 'bg-gray-500/10' };
     }
   };
 
@@ -826,17 +827,17 @@ function EventActionHistory({ event }) {
   const getActionLabel = (action) => {
     if (action.action === 'communication_sent') {
       const commType = COMMUNICATION_TYPES[action.details?.communicationType] || COMMUNICATION_TYPES.custom;
-      return `${commType.label} envoyée`;
+      return `${commType.label} envoyee`;
     }
     return ACTION_LABELS[action.action] || action.action;
   };
 
   if (sortedHistory.length === 0) {
     return (
-      <div className="p-8 text-center text-gray-500">
-        <History size={32} className="mx-auto mb-2 text-gray-300" />
-        <p>Aucune action enregistrée</p>
-        <p className="text-xs mt-1">Les envois d'emails et autres actions apparaîtront ici</p>
+      <div className="p-8 text-center text-gray-500 bg-gray-50 rounded-2xl">
+        <History size={32} strokeWidth={1.75} className="mx-auto mb-2 text-gray-300" />
+        <p>Aucune action enregistree</p>
+        <p className="text-xs mt-1">Les envois d'emails et autres actions apparaitront ici</p>
       </div>
     );
   }
@@ -851,8 +852,8 @@ function EventActionHistory({ event }) {
         return (
           <div
             key={idx}
-            className={`rounded-lg border transition-colors ${
-              isExpanded ? 'border-primary-200 bg-primary-50/50' : 'border-gray-100 bg-gray-50 hover:bg-gray-100'
+            className={`rounded-xl transition-colors ${
+              isExpanded ? 'bg-primary-500/10' : 'bg-gray-50 hover:bg-gray-100'
             }`}
           >
             <div
@@ -860,7 +861,7 @@ function EventActionHistory({ event }) {
               onClick={() => setExpandedIdx(isExpanded ? null : idx)}
             >
               <div className={`w-8 h-8 ${bg} rounded-full flex items-center justify-center flex-shrink-0`}>
-                <ActionIcon size={14} className={`text-${color}-600`} />
+                <ActionIcon size={14} strokeWidth={1.75} className={`text-${color}-600`} />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
@@ -879,13 +880,13 @@ function EventActionHistory({ event }) {
                 {action.recipientCount !== undefined && (
                   <div className="flex items-center gap-2 mt-1">
                     <span className={`text-xs px-1.5 py-0.5 rounded ${
-                      action.failedCount > 0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
+                      action.failedCount > 0 ? 'bg-amber-500/10 text-amber-600' : 'bg-emerald-500/10 text-emerald-600'
                     }`}>
-                      {action.successCount || 0}/{action.recipientCount} envoyé(s)
+                      {action.successCount || 0}/{action.recipientCount} envoye(s)
                     </span>
                     {action.failedCount > 0 && (
-                      <span className="text-xs px-1.5 py-0.5 bg-red-100 text-red-700 rounded">
-                        {action.failedCount} échec(s)
+                      <span className="text-xs px-1.5 py-0.5 bg-red-500/10 text-red-600 rounded">
+                        {action.failedCount} echec(s)
                       </span>
                     )}
                   </div>
@@ -901,14 +902,14 @@ function EventActionHistory({ event }) {
                   })}
                 </p>
                 {isEmailAction && (
-                  <ChevronDown size={14} className={`text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={14} strokeWidth={1.75} className={`text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                 )}
               </div>
             </div>
 
-            {/* Détails expandables pour les actions email */}
+            {/* Details expandables pour les actions email */}
             {isExpanded && isEmailAction && action.details && (
-              <div className="px-3 pb-3 pt-0 border-t border-gray-100 mt-1">
+              <div className="px-3 pb-3 pt-0 mt-1">
                 <div className="pl-11 space-y-2 text-xs">
                   {action.details.subject && (
                     <div>
@@ -931,8 +932,8 @@ function EventActionHistory({ event }) {
                       <span className="text-gray-700">
                         {action.details.targetGroup === 'all' && 'Tous'}
                         {action.details.targetGroup === 'registered' && 'Inscrits'}
-                        {action.details.targetGroup === 'confirmed' && 'Confirmés'}
-                        {action.details.targetGroup === 'invited' && 'Invités'}
+                        {action.details.targetGroup === 'confirmed' && 'Confirmes'}
+                        {action.details.targetGroup === 'invited' && 'Invites'}
                       </span>
                     </div>
                   )}
@@ -1035,7 +1036,7 @@ function AddEventModal({ onClose, onAdd, event }) {
         setAvailabilityStatus(result);
       } catch (error) {
         console.error('Error checking availability:', error);
-        setAvailabilityStatus({ available: false, reason: 'Erreur de vérification' });
+        setAvailabilityStatus({ available: false, reason: 'Erreur de verification' });
       } finally {
         setCheckingAvailability(false);
       }
@@ -1063,7 +1064,7 @@ function AddEventModal({ onClose, onAdd, event }) {
 
     // Validate availability if room is selected
     if (formData.roomId && (!availabilityStatus || !availabilityStatus.available)) {
-      alert('La salle sélectionnée n\'est pas disponible pour ce créneau');
+      alert('La salle selectionnee n\'est pas disponible pour ce creneau');
       return;
     }
 
@@ -1094,7 +1095,7 @@ function AddEventModal({ onClose, onAdd, event }) {
       onClose();
     } catch (error) {
       console.error('Error creating event:', error);
-      alert(error.message || 'Erreur lors de la création de l\'événement');
+      alert(error.message || 'Erreur lors de la creation de l\'evenement');
     } finally {
       setSubmitting(false);
     }
@@ -1112,25 +1113,25 @@ function AddEventModal({ onClose, onAdd, event }) {
   }, [rooms]);
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl z-10">
+        <div className="p-6 sticky top-0 bg-white rounded-t-2xl z-10">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-gray-900">
-              {isEditing ? 'Modifier l\'événement' : 'Nouvel événement'}
+              {isEditing ? 'Modifier l\'evenement' : 'Nouvel evenement'}
             </h2>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <X size={18} strokeWidth={1.75} className="text-gray-500" />
             </button>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-6 pt-0 space-y-6">
           {/* Informations de base */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-              <Info size={16} className="text-primary-600" />
-              Informations générales
+              <Info size={16} strokeWidth={1.75} className="text-primary-600" />
+              Informations generales
             </h3>
 
             <div>
@@ -1140,8 +1141,8 @@ function AddEventModal({ onClose, onAdd, event }) {
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Nom de l'événement"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                placeholder="Nom de l'evenement"
+                className="input w-full"
               />
             </div>
 
@@ -1152,22 +1153,22 @@ function AddEventModal({ onClose, onAdd, event }) {
                   required
                   value={formData.type}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 >
                   {EVENT_TYPES.map(t => (
-                    <option key={t.id} value={t.id}>{t.emoji} {t.label}</option>
+                    <option key={t.id} value={t.id}>{t.label}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Capacité attendue</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Capacite attendue</label>
                 <input
                   type="number"
                   min="0"
                   value={formData.capacity}
                   onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) || 0 })}
                   placeholder="Nombre de participants"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
             </div>
@@ -1178,8 +1179,8 @@ function AddEventModal({ onClose, onAdd, event }) {
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 rows={2}
-                placeholder="Description de l'événement..."
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                placeholder="Description de l'evenement..."
+                className="input w-full"
               />
             </div>
           </div>
@@ -1187,7 +1188,7 @@ function AddEventModal({ onClose, onAdd, event }) {
           {/* Date et horaires */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-              <Clock size={16} className="text-primary-600" />
+              <Clock size={16} strokeWidth={1.75} className="text-primary-600" />
               Date et horaires
             </h3>
 
@@ -1199,17 +1200,17 @@ function AddEventModal({ onClose, onAdd, event }) {
                   required
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Début *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Debut *</label>
                 <input
                   type="time"
                   required
                   value={formData.startTime}
                   onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
               <div>
@@ -1219,18 +1220,18 @@ function AddEventModal({ onClose, onAdd, event }) {
                   required
                   value={formData.endTime}
                   onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
               </div>
             </div>
           </div>
 
-          {/* Réservation de salle */}
+          {/* Reservation de salle */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-                <Building2 size={16} className="text-primary-600" />
-                Lieu de l'événement
+                <Building2 size={16} strokeWidth={1.75} className="text-primary-600" />
+                Lieu de l'evenement
               </h3>
               <button
                 type="button"
@@ -1241,32 +1242,32 @@ function AddEventModal({ onClose, onAdd, event }) {
                     setSelectedRoom(null);
                   }
                 }}
-                className="text-xs text-primary-600 hover:text-primary-700"
+                className="text-xs text-primary-600 hover:text-primary-700 font-medium"
               >
-                {useManualLocation ? 'Sélectionner une salle' : 'Saisir manuellement'}
+                {useManualLocation ? 'Selectionner une salle' : 'Saisir manuellement'}
               </button>
             </div>
 
             {!useManualLocation ? (
               <>
-                {/* Sélection de salle */}
+                {/* Selection de salle */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Salle {!formData.roomId && '*'}
                   </label>
                   {loadingRooms ? (
-                    <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
-                      <Loader2 size={16} className="animate-spin text-primary-600" />
+                    <div className="flex items-center gap-2 p-4 bg-gray-50 rounded-xl">
+                      <LoadingSpinner size="sm" />
                       <span className="text-sm text-gray-600">Chargement des salles...</span>
                     </div>
                   ) : rooms.length === 0 ? (
-                    <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                    <div className="p-4 bg-amber-500/10 rounded-xl">
                       <div className="flex items-start gap-3">
-                        <AlertCircle size={20} className="text-amber-600 flex-shrink-0 mt-0.5" />
+                        <AlertCircle size={20} strokeWidth={1.75} className="text-amber-600 flex-shrink-0 mt-0.5" />
                         <div>
                           <p className="text-sm font-medium text-amber-800">Aucune salle disponible</p>
                           <p className="text-xs text-amber-700 mt-1">
-                            Créez des salles dans le module "Réservation Salles" ou utilisez la saisie manuelle ci-dessus.
+                            Creez des salles dans le module "Reservation Salles" ou utilisez la saisie manuelle ci-dessus.
                           </p>
                           <button
                             type="button"
@@ -1285,10 +1286,10 @@ function AddEventModal({ onClose, onAdd, event }) {
                     <select
                       value={formData.roomId}
                       onChange={(e) => setFormData({ ...formData, roomId: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      className="input w-full"
                       required={!useManualLocation}
                     >
-                      <option value="">Sélectionner une salle</option>
+                      <option value="">Selectionner une salle</option>
                       {Object.entries(roomsByBuilding).map(([building, buildingRooms]) => (
                         <optgroup key={building} label={building}>
                           {buildingRooms.map(room => (
@@ -1302,27 +1303,27 @@ function AddEventModal({ onClose, onAdd, event }) {
                   )}
                 </div>
 
-                {/* Statut de disponibilité */}
+                {/* Statut de disponibilite */}
                 {formData.roomId && formData.date && formData.startTime && formData.endTime && (
-                  <div className={`p-3 rounded-lg ${
+                  <div className={`p-4 rounded-xl ${
                     checkingAvailability ? 'bg-gray-50' :
-                    availabilityStatus?.available ? 'bg-emerald-50' : 'bg-red-50'
+                    availabilityStatus?.available ? 'bg-emerald-500/10' : 'bg-red-500/10'
                   }`}>
                     {checkingAvailability ? (
                       <div className="flex items-center gap-2">
-                        <Loader2 size={16} className="animate-spin text-gray-600" />
-                        <span className="text-sm text-gray-600">Vérification de la disponibilité...</span>
+                        <LoadingSpinner size="sm" className="text-gray-600" />
+                        <span className="text-sm text-gray-600">Verification de la disponibilite...</span>
                       </div>
                     ) : availabilityStatus?.available ? (
                       <div className="flex items-center gap-2">
-                        <CheckCircle size={16} className="text-emerald-600" />
-                        <span className="text-sm text-emerald-700 font-medium">Salle disponible pour ce créneau</span>
+                        <CheckCircle size={16} strokeWidth={1.75} className="text-emerald-600" />
+                        <span className="text-sm text-emerald-600 font-medium">Salle disponible pour ce creneau</span>
                       </div>
                     ) : (
                       <div>
                         <div className="flex items-center gap-2">
-                          <XCircle size={16} className="text-red-600" />
-                          <span className="text-sm text-red-700 font-medium">Salle non disponible</span>
+                          <XCircle size={16} strokeWidth={1.75} className="text-red-600" />
+                          <span className="text-sm text-red-600 font-medium">Salle non disponible</span>
                         </div>
                         {availabilityStatus?.reason && (
                           <p className="text-xs text-red-600 mt-1">{availabilityStatus.reason}</p>
@@ -1332,7 +1333,7 @@ function AddEventModal({ onClose, onAdd, event }) {
                             <p className="text-xs text-red-600 font-medium">Conflits :</p>
                             {availabilityStatus.conflicts.map((c, idx) => (
                               <p key={idx} className="text-xs text-red-600">
-                                • {c.title} ({c.startTime} - {c.endTime})
+                                - {c.title} ({c.startTime} - {c.endTime})
                               </p>
                             ))}
                           </div>
@@ -1342,27 +1343,27 @@ function AddEventModal({ onClose, onAdd, event }) {
                   </div>
                 )}
 
-                {/* Détails de la salle sélectionnée */}
+                {/* Details de la salle selectionnee */}
                 {selectedRoom && (
-                  <div className="p-4 bg-gray-50 rounded-xl space-y-3">
+                  <div className="p-4 bg-gray-50 rounded-2xl space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center">
-                          <Home size={20} className="text-primary-600" />
+                        <div className="w-10 h-10 bg-primary-500/10 rounded-xl flex items-center justify-center">
+                          <Home size={20} strokeWidth={1.75} className="text-primary-600" />
                         </div>
                         <div>
                           <p className="font-medium text-gray-900">{selectedRoom.name}</p>
                           <p className="text-sm text-gray-500">
-                            {selectedRoom.building} • {selectedRoom.floor || 'RDC'} • {selectedRoom.capacity} places
+                            {selectedRoom.building} - {selectedRoom.floor || 'RDC'} - {selectedRoom.capacity} places
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    {/* Équipements de la salle */}
+                    {/* Equipements de la salle */}
                     {selectedRoom.inventoryEquipment && selectedRoom.inventoryEquipment.length > 0 && (
                       <div>
-                        <p className="text-xs font-medium text-gray-500 mb-2">Équipements disponibles :</p>
+                        <p className="text-xs font-medium text-gray-500 mb-2">Equipements disponibles :</p>
                         <div className="flex flex-wrap gap-2">
                           {selectedRoom.inventoryEquipment.map((eq, idx) => {
                             const categoryConfig = INVENTORY_CATEGORY_CONFIG[eq.category] || INVENTORY_CATEGORY_CONFIG.other;
@@ -1373,16 +1374,16 @@ function AddEventModal({ onClose, onAdd, event }) {
                             return (
                               <div
                                 key={eq.inventoryId || idx}
-                                className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs ${
+                                className={`flex items-center gap-1.5 px-2 py-1 rounded-xl text-xs ${
                                   isOperational
-                                    ? `bg-${categoryConfig.color}-50 text-${categoryConfig.color}-700`
-                                    : 'bg-amber-50 text-amber-700'
+                                    ? `bg-${categoryConfig.color}-500/10 text-${categoryConfig.color}-600`
+                                    : 'bg-amber-500/10 text-amber-600'
                                 }`}
                               >
-                                <CategoryIcon size={12} />
+                                <CategoryIcon size={12} strokeWidth={1.75} />
                                 <span>{eq.name}</span>
                                 {!isOperational && (
-                                  <span className="text-[10px] px-1 py-0.5 bg-amber-100 rounded">
+                                  <span className="text-[10px] px-1 py-0.5 bg-amber-500/20 rounded">
                                     {statusConfig.label}
                                   </span>
                                 )}
@@ -1393,14 +1394,14 @@ function AddEventModal({ onClose, onAdd, event }) {
                       </div>
                     )}
 
-                    {/* Équipements legacy */}
+                    {/* Equipements legacy */}
                     {(!selectedRoom.inventoryEquipment || selectedRoom.inventoryEquipment.length === 0) &&
                       selectedRoom.equipment && selectedRoom.equipment.length > 0 && (
                       <div>
-                        <p className="text-xs font-medium text-gray-500 mb-2">Équipements :</p>
+                        <p className="text-xs font-medium text-gray-500 mb-2">Equipements :</p>
                         <div className="flex flex-wrap gap-1">
                           {selectedRoom.equipment.map((eq, idx) => (
-                            <span key={idx} className="px-2 py-0.5 bg-gray-200 text-gray-600 rounded text-xs">
+                            <span key={idx} className="px-2 py-0.5 bg-gray-200 text-gray-600 rounded-xl text-xs">
                               {eq}
                             </span>
                           ))}
@@ -1420,20 +1421,20 @@ function AddEventModal({ onClose, onAdd, event }) {
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                   placeholder="Ex: Auditorium externe, Salle partenaire..."
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input w-full"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Pour un lieu externe au campus, aucune réservation de salle ne sera créée.
+                  Pour un lieu externe au campus, aucune reservation de salle ne sera creee.
                 </p>
               </div>
             )}
           </div>
 
-          {/* Audience ciblée */}
+          {/* Audience ciblee */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-              <Target size={16} className="text-primary-600" />
-              Audience ciblée
+              <Target size={16} strokeWidth={1.75} className="text-primary-600" />
+              Audience ciblee
             </h3>
             <AudienceSelector
               audience={formData.audience}
@@ -1442,15 +1443,15 @@ function AddEventModal({ onClose, onAdd, event }) {
             />
           </div>
 
-          {/* Paramètres d'inscription */}
+          {/* Parametres d'inscription */}
           <div className="space-y-4">
             <h3 className="font-semibold text-gray-900 text-sm flex items-center gap-2">
-              <UserPlus size={16} className="text-primary-600" />
-              Paramètres d'inscription
+              <UserPlus size={16} strokeWidth={1.75} className="text-primary-600" />
+              Parametres d'inscription
             </h3>
 
             {/* Toggle inscription requise */}
-            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
               <div>
                 <p className="font-medium text-gray-900 text-sm">Inscription requise</p>
                 <p className="text-xs text-gray-500">Les participants doivent s'inscrire pour participer</p>
@@ -1476,7 +1477,7 @@ function AddEventModal({ onClose, onAdd, event }) {
               </button>
             </div>
 
-            {/* Options supplémentaires si inscription requise */}
+            {/* Options supplementaires si inscription requise */}
             {formData.registrationSettings.registrationRequired && (
               <div className="space-y-3 pl-4 border-l-2 border-gray-200">
                 {/* Nombre max d'inscriptions */}
@@ -1496,8 +1497,8 @@ function AddEventModal({ onClose, onAdd, event }) {
                           maxRegistrations: parseInt(e.target.value) || 0,
                         },
                       })}
-                      placeholder="0 = illimité"
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
+                      placeholder="0 = illimite"
+                      className="input w-full text-sm"
                     />
                   </div>
                   <div>
@@ -1514,7 +1515,7 @@ function AddEventModal({ onClose, onAdd, event }) {
                           registrationDeadline: e.target.value,
                         },
                       })}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
+                      className="input w-full text-sm"
                     />
                   </div>
                 </div>
@@ -1536,7 +1537,7 @@ function AddEventModal({ onClose, onAdd, event }) {
                     />
                     <div>
                       <span className="text-sm font-medium text-gray-700">Approbation requise</span>
-                      <p className="text-xs text-gray-500">Les inscriptions doivent être validées par un admin</p>
+                      <p className="text-xs text-gray-500">Les inscriptions doivent etre validees par un admin</p>
                     </div>
                   </label>
 
@@ -1555,7 +1556,7 @@ function AddEventModal({ onClose, onAdd, event }) {
                     />
                     <div>
                       <span className="text-sm font-medium text-gray-700">Confirmation requise</span>
-                      <p className="text-xs text-gray-500">Les inscrits doivent confirmer leur présence</p>
+                      <p className="text-xs text-gray-500">Les inscrits doivent confirmer leur presence</p>
                     </div>
                   </label>
 
@@ -1583,19 +1584,19 @@ function AddEventModal({ onClose, onAdd, event }) {
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-2 border-t border-gray-100">
+          <div className="flex gap-3 pt-2">
             <button
               type="submit"
               disabled={submitting || (formData.roomId && !availabilityStatus?.available)}
-              className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="btn-primary flex-1 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {submitting && <Loader2 size={18} className="animate-spin" />}
-              {isEditing ? 'Enregistrer les modifications' : 'Créer l\'événement'}
+              {submitting && <LoadingSpinner size="sm" />}
+              {isEditing ? 'Enregistrer les modifications' : 'Creer l\'evenement'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              className="btn-secondary px-6"
             >
               Annuler
             </button>
@@ -1678,8 +1679,8 @@ export default function Events() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-500">Chargement des événements...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+          <p className="text-gray-500">Chargement des evenements...</p>
         </div>
       </div>
     );
@@ -1690,14 +1691,14 @@ export default function Events() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" strokeWidth={1.75} />
           <p className="text-gray-900 font-medium mb-2">Erreur de chargement</p>
           <p className="text-gray-500 text-sm mb-4">{errors.events}</p>
           <button
             onClick={() => fetchEvents()}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+            className="btn-primary"
           >
-            Réessayer
+            Reessayer
           </button>
         </div>
       </div>
@@ -1708,59 +1709,59 @@ export default function Events() {
     <div className="space-y-6">
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">Total événements</p>
+              <p className="text-sm text-gray-500">Total evenements</p>
               <p className="text-2xl font-bold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-              <CalendarDays className="text-blue-600" size={24} />
+            <div className="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center">
+              <CalendarDays className="text-blue-600" size={24} strokeWidth={1.75} />
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">À venir</p>
-              <p className="text-2xl font-bold text-green-600 mt-1">{stats.upcoming}</p>
+              <p className="text-sm text-gray-500">A venir</p>
+              <p className="text-2xl font-bold text-emerald-600 mt-1">{stats.upcoming}</p>
             </div>
-            <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
-              <Clock className="text-green-600" size={24} />
+            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+              <Clock className="text-emerald-600" size={24} strokeWidth={1.75} />
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Ce mois-ci</p>
               <p className="text-2xl font-bold text-purple-600 mt-1">{stats.thisMonth}</p>
             </div>
-            <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
-              <Calendar className="text-purple-600" size={24} />
+            <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center">
+              <Calendar className="text-purple-600" size={24} strokeWidth={1.75} />
             </div>
           </div>
         </div>
       </div>
 
       {/* Toolbar */}
-      <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+      <div className="bg-gray-50 rounded-2xl p-4">
         <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
           <div className="flex items-center gap-3 w-full md:w-auto">
             <div className="relative flex-1 md:w-72">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} strokeWidth={1.75} />
               <input
                 type="text"
-                placeholder="Rechercher un événement..."
+                placeholder="Rechercher un evenement..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input w-full pl-10 pr-4 py-2"
               />
             </div>
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input px-4 py-2"
             >
               <option value="all">Tous les types</option>
               {EVENT_TYPES.map(t => (
@@ -1770,32 +1771,32 @@ export default function Events() {
           </div>
 
           <div className="flex items-center gap-3 w-full md:w-auto">
-            <div className="flex items-center bg-gray-100 rounded-lg p-1">
+            <div className="flex items-center bg-white rounded-xl p-1">
               <button
                 onClick={() => setView('grid')}
-                className={`p-2 rounded-lg transition-colors ${view === 'grid' ? 'bg-white shadow-sm' : 'hover:bg-gray-200'}`}
+                className={`p-2 rounded-xl transition-colors ${view === 'grid' ? 'bg-gray-100' : 'hover:bg-gray-50'}`}
               >
-                <Grid3X3 size={18} className={view === 'grid' ? 'text-primary-600' : 'text-gray-500'} />
+                <Grid3X3 size={18} strokeWidth={1.75} className={view === 'grid' ? 'text-primary-600' : 'text-gray-500'} />
               </button>
               <button
                 onClick={() => setView('calendar')}
-                className={`p-2 rounded-lg transition-colors ${view === 'calendar' ? 'bg-white shadow-sm' : 'hover:bg-gray-200'}`}
+                className={`p-2 rounded-xl transition-colors ${view === 'calendar' ? 'bg-gray-100' : 'hover:bg-gray-50'}`}
               >
-                <CalendarDays size={18} className={view === 'calendar' ? 'text-primary-600' : 'text-gray-500'} />
+                <CalendarDays size={18} strokeWidth={1.75} className={view === 'calendar' ? 'text-primary-600' : 'text-gray-500'} />
               </button>
               <button
                 onClick={() => setView('list')}
-                className={`p-2 rounded-lg transition-colors ${view === 'list' ? 'bg-white shadow-sm' : 'hover:bg-gray-200'}`}
+                className={`p-2 rounded-xl transition-colors ${view === 'list' ? 'bg-gray-100' : 'hover:bg-gray-50'}`}
               >
-                <List size={18} className={view === 'list' ? 'text-primary-600' : 'text-gray-500'} />
+                <List size={18} strokeWidth={1.75} className={view === 'list' ? 'text-primary-600' : 'text-gray-500'} />
               </button>
             </div>
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium"
+              className="btn-primary flex items-center gap-2"
             >
-              <Plus size={18} />
-              Nouvel événement
+              <Plus size={18} strokeWidth={1.75} />
+              Nouvel evenement
             </button>
           </div>
         </div>
@@ -1813,7 +1814,7 @@ export default function Events() {
         <div className="space-y-6">
           {upcomingEvents.length > 0 && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">À venir</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">A venir</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {upcomingEvents.map(event => (
                   <EventCard key={event.id} event={event} onClick={setSelectedEvent} />
@@ -1823,7 +1824,7 @@ export default function Events() {
           )}
           {pastEvents.length > 0 && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-500 mb-4">Passés</h3>
+              <h3 className="text-lg font-semibold text-gray-500 mb-4">Passes</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {pastEvents.map(event => (
                   <EventCard key={event.id} event={event} onClick={setSelectedEvent} />
@@ -1833,11 +1834,11 @@ export default function Events() {
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-gray-50 rounded-2xl overflow-hidden">
           <table className="w-full">
-            <thead className="bg-gray-50">
+            <thead className="bg-gray-100">
               <tr>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Événement</th>
+                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Evenement</th>
                 <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Type</th>
                 <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Date</th>
                 <th className="text-left py-3 px-4 text-sm font-semibold text-gray-600">Lieu</th>
@@ -1849,7 +1850,7 @@ export default function Events() {
               {filteredEvents.map(event => {
                 const type = EVENT_TYPES.find(t => t.id === event.type);
                 return (
-                  <tr key={event._id || event.id} className="border-b border-gray-50 hover:bg-gray-50">
+                  <tr key={event._id || event.id} className="hover:bg-gray-100">
                     <td className="py-3 px-4">
                       <span className="font-medium text-gray-900">{event.name || event.title}</span>
                     </td>
@@ -1866,9 +1867,9 @@ export default function Events() {
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={() => setSelectedEvent(event)}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
                       >
-                        <Eye size={18} className="text-gray-500" />
+                        <Eye size={18} strokeWidth={1.75} className="text-gray-500" />
                       </button>
                     </td>
                   </tr>
@@ -1880,16 +1881,16 @@ export default function Events() {
       )}
 
       {filteredEvents.length === 0 && (
-        <div className="bg-white rounded-2xl p-12 text-center">
-          <Calendar className="mx-auto text-gray-300 mb-4" size={48} />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun événement trouvé</h3>
-          <p className="text-gray-500 mb-4">Créez votre premier événement pour animer votre campus.</p>
+        <div className="bg-gray-50 rounded-2xl p-12 text-center">
+          <Calendar className="mx-auto text-gray-300 mb-4" size={48} strokeWidth={1.75} />
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun evenement trouve</h3>
+          <p className="text-gray-500 mb-4">Creez votre premier evenement pour animer votre campus.</p>
           <button
             onClick={() => setShowAddModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium"
+            className="btn-primary inline-flex items-center gap-2"
           >
-            <Plus size={18} />
-            Nouvel événement
+            <Plus size={18} strokeWidth={1.75} />
+            Nouvel evenement
           </button>
         </div>
       )}
@@ -1909,7 +1910,7 @@ export default function Events() {
           }}
           onRefresh={async () => {
             await fetchEvents();
-            // Récupérer l'événement mis à jour directement depuis l'API
+            // Recuperer l'evenement mis a jour directement depuis l'API
             try {
               const eventId = selectedEvent._id || selectedEvent.id;
               const updatedEvent = await apiService.get(`/events/${eventId}`);

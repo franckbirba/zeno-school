@@ -6,6 +6,7 @@ import { useMoodleStore } from '../store/moodleStore';
 import { MoodleService } from '../services/moodleService';
 import { getApiUrl } from '../config/api';
 import apiService from '../services/apiService';
+import { StatCard } from '../components/ui';
 import {
   BookOpen,
   Plus,
@@ -47,13 +48,13 @@ import {
 } from 'lucide-react';
 
 const MODULE_CATEGORIES = [
-  { id: 'programming', label: 'Programmation', icon: Code, color: 'bg-blue-100 text-blue-600' },
-  { id: 'web', label: 'Web Development', icon: Globe, color: 'bg-green-100 text-green-600' },
-  { id: 'data', label: 'Data & IA', icon: Database, color: 'bg-purple-100 text-purple-600' },
-  { id: 'systems', label: 'Systèmes & Réseaux', icon: Cpu, color: 'bg-orange-100 text-orange-600' },
-  { id: 'design', label: 'Design & UX', icon: Palette, color: 'bg-pink-100 text-pink-600' },
-  { id: 'soft_skills', label: 'Soft Skills', icon: Users, color: 'bg-yellow-100 text-yellow-600' },
-  { id: 'project', label: 'Projet', icon: Target, color: 'bg-red-100 text-red-600' },
+  { id: 'programming', label: 'Programmation', icon: Code, color: 'bg-blue-500/10 text-blue-600' },
+  { id: 'web', label: 'Web Development', icon: Globe, color: 'bg-green-500/10 text-green-600' },
+  { id: 'data', label: 'Data & IA', icon: Database, color: 'bg-purple-500/10 text-purple-600' },
+  { id: 'systems', label: 'Systemes & Reseaux', icon: Cpu, color: 'bg-orange-500/10 text-orange-600' },
+  { id: 'design', label: 'Design & UX', icon: Palette, color: 'bg-pink-500/10 text-pink-600' },
+  { id: 'soft_skills', label: 'Soft Skills', icon: Users, color: 'bg-amber-500/10 text-amber-600' },
+  { id: 'project', label: 'Projet', icon: Target, color: 'bg-red-500/10 text-red-600' },
 ];
 
 const SEMESTERS = [
@@ -257,21 +258,6 @@ const initialModules = [
   },
 ];
 
-function StatCard({ icon: Icon, label, value, color }) {
-  return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-        </div>
-        <div className={`w-12 h-12 ${color} rounded-xl flex items-center justify-center`}>
-          <Icon size={24} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function ModuleCard({ module, onView, onEdit, onDelete }) {
   // Handle both old and new module format
@@ -285,18 +271,18 @@ function ModuleCard({ module, onView, onEdit, onDelete }) {
   const CategoryIcon = category?.icon || BookOpen;
 
   const statusConfig = {
-    active: { label: 'En cours', color: 'bg-green-100 text-green-700' },
-    upcoming: { label: 'À venir', color: 'bg-blue-100 text-blue-700' },
-    completed: { label: 'Terminé', color: 'bg-gray-100 text-gray-700' },
+    active: { label: 'En cours', color: 'bg-green-500/10 text-green-600' },
+    upcoming: { label: 'A venir', color: 'bg-blue-500/10 text-blue-600' },
+    completed: { label: 'Termine', color: 'bg-gray-500/10 text-gray-600' },
   };
   const status = statusConfig[module.status] || statusConfig.upcoming;
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 p-5 hover:shadow-md transition-all group">
+    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100/80 transition-all group">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className={`w-12 h-12 ${category?.color || 'bg-gray-100 text-gray-600'} rounded-xl flex items-center justify-center`}>
-            <CategoryIcon size={24} />
+          <div className={`w-12 h-12 ${category?.color || 'bg-gray-500/10 text-gray-600'} rounded-xl flex items-center justify-center`}>
+            <CategoryIcon size={20} strokeWidth={1.75} />
           </div>
           <div>
             <p className="text-xs font-mono text-gray-500">{module.code}</p>
@@ -313,17 +299,17 @@ function ModuleCard({ module, onView, onEdit, onDelete }) {
       <p className="text-sm text-gray-600 mb-4 line-clamp-2">{module.description}</p>
 
       <div className="grid grid-cols-3 gap-2 mb-4">
-        <div className="text-center p-2 bg-gray-50 rounded-lg">
+        <div className="text-center p-2 bg-white rounded-xl">
           <p className="text-lg font-bold text-primary-600">{module.credits || 0}</p>
-          <p className="text-xs text-gray-500">Crédits</p>
+          <p className="text-xs text-gray-500">Credits</p>
         </div>
-        <div className="text-center p-2 bg-gray-50 rounded-lg">
+        <div className="text-center p-2 bg-white rounded-xl">
           <p className="text-lg font-bold text-gray-900">{calculateModuleHours(module)}h</p>
           <p className="text-xs text-gray-500">Heures</p>
         </div>
-        <div className="text-center p-2 bg-gray-50 rounded-lg">
+        <div className="text-center p-2 bg-white rounded-xl">
           <p className="text-lg font-bold text-gray-900">{module.enrolledStudents || 0}</p>
-          <p className="text-xs text-gray-500">Étudiants</p>
+          <p className="text-xs text-gray-500">Etudiants</p>
         </div>
       </div>
 
@@ -333,32 +319,32 @@ function ModuleCard({ module, onView, onEdit, onDelete }) {
       </div>
 
       {module.averageGrade && (
-        <div className="mb-3 p-2 bg-primary-50 rounded-lg flex items-center justify-between">
-          <span className="text-sm text-primary-700">Moyenne classe</span>
-          <span className="font-bold text-primary-700">{module.averageGrade}/20</span>
+        <div className="mb-3 p-2 bg-primary-500/10 rounded-xl flex items-center justify-between">
+          <span className="text-sm text-primary-600">Moyenne classe</span>
+          <span className="font-bold text-primary-600">{module.averageGrade}/20</span>
         </div>
       )}
 
-      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+      <div className="flex items-center justify-between pt-3">
         <span className="text-xs text-gray-500">{module.instructor || 'N/A'}</span>
         <div className="flex items-center gap-1">
           <button
             onClick={() => onView(module)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-white rounded-xl transition-colors"
           >
-            <Eye size={16} className="text-gray-500" />
+            <Eye size={16} strokeWidth={1.75} className="text-gray-500" />
           </button>
           <button
             onClick={() => onEdit(module)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-white rounded-xl transition-colors"
           >
-            <Edit size={16} className="text-gray-500" />
+            <Edit size={16} strokeWidth={1.75} className="text-gray-500" />
           </button>
           <button
             onClick={() => onDelete(module._id || module.id)}
-            className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+            className="p-2 hover:bg-red-500/10 rounded-xl transition-colors"
           >
-            <Trash2 size={16} className="text-red-500" />
+            <Trash2 size={16} strokeWidth={1.75} className="text-red-500" />
           </button>
         </div>
       </div>
@@ -373,45 +359,45 @@ function ModuleDetailModal({ module, onClose }) {
   const CategoryIcon = category?.icon || BookOpen;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white">
+        <div className="p-6 sticky top-0 bg-white rounded-t-2xl">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
-              <div className={`w-16 h-16 ${category?.color || 'bg-gray-100 text-gray-600'} rounded-2xl flex items-center justify-center`}>
-                <CategoryIcon size={32} />
+              <div className={`w-16 h-16 ${category?.color || 'bg-gray-500/10 text-gray-600'} rounded-2xl flex items-center justify-center`}>
+                <CategoryIcon size={28} strokeWidth={1.75} />
               </div>
               <div>
                 <p className="text-sm font-mono text-gray-500">{module.code}</p>
                 <h2 className="text-xl font-bold text-gray-900">{module.name}</h2>
-                <p className="text-gray-500">{category?.label || 'N/A'} • {SEMESTERS.find(s => s.id === module.semester)?.label || module.semester}</p>
+                <p className="text-gray-500">{category?.label || 'N/A'} - {SEMESTERS.find(s => s.id === module.semester)?.label || module.semester}</p>
               </div>
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <X size={18} strokeWidth={1.75} className="text-gray-500" />
             </button>
           </div>
         </div>
 
         <div className="p-6 space-y-6">
           <div className="grid grid-cols-4 gap-4">
-            <div className="text-center p-4 bg-primary-50 rounded-xl">
-              <Award className="mx-auto text-primary-600 mb-2" size={24} />
+            <div className="text-center p-4 bg-primary-500/10 rounded-2xl">
+              <Award className="mx-auto text-primary-600 mb-2" size={20} strokeWidth={1.75} />
               <p className="text-2xl font-bold text-primary-600">{module.credits || 0}</p>
-              <p className="text-xs text-gray-500">Crédits ECTS</p>
+              <p className="text-xs text-gray-500">Credits ECTS</p>
             </div>
-            <div className="text-center p-4 bg-blue-50 rounded-xl">
-              <Clock className="mx-auto text-blue-600 mb-2" size={24} />
+            <div className="text-center p-4 bg-blue-500/10 rounded-2xl">
+              <Clock className="mx-auto text-blue-600 mb-2" size={20} strokeWidth={1.75} />
               <p className="text-2xl font-bold text-blue-600">{calculateModuleHours(module)}h</p>
               <p className="text-xs text-gray-500">Volume horaire</p>
             </div>
-            <div className="text-center p-4 bg-green-50 rounded-xl">
-              <Users className="mx-auto text-green-600 mb-2" size={24} />
+            <div className="text-center p-4 bg-green-500/10 rounded-2xl">
+              <Users className="mx-auto text-green-600 mb-2" size={20} strokeWidth={1.75} />
               <p className="text-2xl font-bold text-green-600">{module.enrolledStudents || 0}</p>
               <p className="text-xs text-gray-500">Inscrits</p>
             </div>
-            <div className="text-center p-4 bg-orange-50 rounded-xl">
-              <BarChart3 className="mx-auto text-orange-600 mb-2" size={24} />
+            <div className="text-center p-4 bg-orange-500/10 rounded-2xl">
+              <BarChart3 className="mx-auto text-orange-600 mb-2" size={20} strokeWidth={1.75} />
               <p className="text-2xl font-bold text-orange-600">{module.averageGrade || '-'}</p>
               <p className="text-xs text-gray-500">Moyenne</p>
             </div>
@@ -424,11 +410,11 @@ function ModuleDetailModal({ module, onClose }) {
 
           {module.objectives && module.objectives.length > 0 && (
             <div>
-              <h4 className="font-semibold text-gray-900 mb-2">Objectifs pédagogiques</h4>
+              <h4 className="font-semibold text-gray-900 mb-2">Objectifs pedagogiques</h4>
               <ul className="space-y-2">
                 {module.objectives.map((obj, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <CheckCircle size={18} className="text-green-500 mt-0.5 flex-shrink-0" />
+                    <CheckCircle size={16} strokeWidth={1.75} className="text-green-500 mt-0.5 flex-shrink-0" />
                     <span className="text-gray-600">{obj}</span>
                   </li>
                 ))}
@@ -437,16 +423,16 @@ function ModuleDetailModal({ module, onClose }) {
           )}
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <p className="text-sm text-gray-500 mb-1">Responsable</p>
               <p className="font-medium text-gray-900">{module.instructor || 'N/A'}</p>
             </div>
-            <div className="p-4 bg-gray-50 rounded-xl">
+            <div className="p-4 bg-gray-50 rounded-2xl">
               <p className="text-sm text-gray-500 mb-1">Promotions</p>
               <div className="flex flex-wrap gap-1">
                 {module.promotions && module.promotions.length > 0 ? (
                   module.promotions.map((p, i) => (
-                    <span key={i} className="px-2 py-0.5 bg-primary-100 text-primary-700 rounded text-xs font-medium">
+                    <span key={i} className="px-2 py-0.5 bg-primary-500/10 text-primary-600 rounded-lg text-xs font-medium">
                       {p}
                     </span>
                   ))
@@ -458,13 +444,13 @@ function ModuleDetailModal({ module, onClose }) {
           </div>
 
           <div className="flex gap-3">
-            <button className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors font-medium">
-              <FileText size={18} />
+            <button className="btn-primary flex-1 flex items-center justify-center gap-2">
+              <FileText size={18} strokeWidth={1.75} />
               Voir les notes
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+              className="btn-secondary"
             >
               Fermer
             </button>
@@ -894,9 +880,9 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
   ];
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
+        <div className="p-6 sticky top-0 bg-white z-10 rounded-t-2xl">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-xl font-bold text-gray-900">
@@ -908,8 +894,8 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                 </p>
               )}
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X size={18} className="text-gray-500" />
+            <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+              <X size={18} strokeWidth={1.75} className="text-gray-500" />
             </button>
           </div>
 
@@ -922,13 +908,13 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-primary-100 text-primary-700'
+                      ? 'bg-primary-500/10 text-primary-600'
                       : 'text-gray-600 hover:bg-gray-100'
                   }`}
                 >
-                  <Icon size={18} />
+                  <Icon size={18} strokeWidth={1.75} />
                   {tab.label}
                 </button>
               );
@@ -937,7 +923,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6">
-          {/* Onglet Général */}
+          {/* Onglet General */}
           {activeTab === 'general' && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
@@ -949,7 +935,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     value={formData.code}
                     onChange={(e) => setFormData({...formData, code: e.target.value})}
                     placeholder="Ex: B-CPE-100"
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent font-mono"
+                    className="input font-mono"
                   />
                 </div>
                 <div>
@@ -958,7 +944,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     required
                     value={formData.semester}
                     onChange={(e) => setFormData({...formData, semester: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                   >
                     {SEMESTERS.map(s => (
                       <option key={s.id} value={s.id}>{s.label}</option>
@@ -972,9 +958,9 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                 <select
                   value={formData.cursusId || ''}
                   onChange={(e) => setFormData({...formData, cursusId: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input"
                 >
-                  <option value="">Aucun (à définir plus tard)</option>
+                  <option value="">Aucun (a definir plus tard)</option>
                   {cursus.map(c => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
@@ -989,7 +975,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
                   placeholder="Ex: Programmation C"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input"
                 />
               </div>
 
@@ -1001,7 +987,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   value={formData.title}
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
                   placeholder="Ex: G1 - Unix System Programming"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input"
                 />
                 <p className="text-xs text-gray-500 mt-1">Titre complet incluant le code et la description</p>
               </div>
@@ -1012,7 +998,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   <select
                     value={formData.section}
                     onChange={(e) => setFormData({...formData, section: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                   >
                     <option value="bachelor">Bachelor</option>
                     <option value="master">Master</option>
@@ -1022,16 +1008,16 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Template de notation</label>
                   {loadingTemplates ? (
-                    <div className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-500">
+                    <div className="input text-sm text-gray-500">
                       Chargement...
                     </div>
                   ) : (
                     <select
                       value={formData.defaultGradingTemplate}
                       onChange={(e) => setFormData({...formData, defaultGradingTemplate: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
+                      className="input text-sm"
                     >
-                      <option value="">Aucun (défaut)</option>
+                      <option value="">Aucun (defaut)</option>
                       {gradingTemplates.map(template => (
                         <option key={template.name} value={template.name}>
                           {template.name} ({template.sourceModule || 'N/A'})
@@ -1040,19 +1026,19 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     </select>
                   )}
                   <p className="text-xs text-gray-500 mt-1">
-                    Template de critères et compétences Epitech
+                    Template de criteres et competences Epitech
                   </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Catégorie *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Categorie *</label>
                   <select
                     required
                     value={formData.category}
                     onChange={(e) => setFormData({...formData, category: e.target.value})}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                   >
                     {MODULE_CATEGORIES.map(c => (
                       <option key={c.id} value={c.id}>{c.label}</option>
@@ -1060,7 +1046,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Crédits ECTS *</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Credits ECTS *</label>
                   <input
                     type="number"
                     required
@@ -1068,7 +1054,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     max="30"
                     value={formData.credits}
                     onChange={(e) => setFormData({...formData, credits: parseInt(e.target.value)})}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input"
                   />
                 </div>
               </div>
@@ -1081,12 +1067,12 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
                   rows={3}
                   placeholder="Description du contenu du module..."
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Objectifs pédagogiques</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Objectifs pedagogiques</label>
                 <div className="flex gap-2 mb-2">
                   <input
                     type="text"
@@ -1094,23 +1080,23 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     onChange={(e) => setNewObjective(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addObjective())}
                     placeholder="Ajouter un objectif..."
-                    className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className="input flex-1"
                   />
                   <button
                     type="button"
                     onClick={addObjective}
-                    className="px-3 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                    className="px-3 py-2 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors"
                   >
-                    <Plus size={18} />
+                    <Plus size={18} strokeWidth={1.75} />
                   </button>
                 </div>
                 {formData.objectives.length > 0 && (
                   <ul className="space-y-1">
                     {formData.objectives.map((obj, i) => (
-                      <li key={i} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm">
+                      <li key={i} className="flex items-center justify-between p-2 bg-gray-50 rounded-xl text-sm">
                         <span className="text-gray-700">{obj}</span>
                         <button type="button" onClick={() => removeObjective(i)} className="text-gray-400 hover:text-red-500">
-                          <X size={14} />
+                          <X size={14} strokeWidth={1.75} />
                         </button>
                       </li>
                     ))}
@@ -1132,16 +1118,16 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                       return (
                         <div
                           key={pedagoId}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-100 text-primary-700 rounded-full text-sm font-medium"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-500/10 text-primary-600 rounded-xl text-sm font-medium"
                         >
-                          <Users size={14} />
+                          <Users size={14} strokeWidth={1.75} />
                           <span>{pedago.firstName} {pedago.lastName}</span>
                           <button
                             type="button"
                             onClick={() => removePedago(pedagoId)}
-                            className="hover:bg-primary-200 rounded-full p-0.5 transition-colors"
+                            className="hover:bg-primary-500/20 rounded-full p-0.5 transition-colors"
                           >
-                            <XCircle size={14} />
+                            <XCircle size={14} strokeWidth={1.75} />
                           </button>
                         </div>
                       );
@@ -1154,7 +1140,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   <select
                     value={selectedPedagoToAdd}
                     onChange={(e) => setSelectedPedagoToAdd(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                    className="input flex-1"
                   >
                     <option value="">Ajouter un intervenant...</option>
                     {pedagogicalTeam
@@ -1169,9 +1155,9 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     type="button"
                     onClick={() => addPedago(selectedPedagoToAdd)}
                     disabled={!selectedPedagoToAdd}
-                    className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Plus size={18} />
+                    <Plus size={18} strokeWidth={1.75} />
                   </button>
                 </div>
               </div>
@@ -1181,36 +1167,36 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                 <select
                   value={formData.status}
                   onChange={(e) => setFormData({...formData, status: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="input"
                 >
-                  <option value="upcoming">À venir</option>
+                  <option value="upcoming">A venir</option>
                   <option value="active">En cours</option>
-                  <option value="completed">Terminé</option>
+                  <option value="completed">Termine</option>
                 </select>
               </div>
 
               {/* Moodle Integration Section */}
-              <div className="mt-6 pt-6 border-t border-gray-200">
+              <div className="mt-6 pt-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <GraduationCap size={20} className="text-indigo-600" />
-                  Intégration Moodle
+                  <GraduationCap size={20} strokeWidth={1.75} className="text-primary-600" />
+                  Integration Moodle
                 </h3>
 
                 <div className="space-y-4">
-                  {/* Avertissement si Moodle non configuré */}
+                  {/* Avertissement si Moodle non configure */}
                   {!isConfigured() && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
-                      <p className="text-sm text-amber-800">
-                        ⚠️ Moodle n'est pas configuré. Configurez Moodle dans Paramètres &gt; Intégrations pour récupérer automatiquement la liste des quiz.
+                    <div className="bg-amber-500/10 rounded-2xl p-4 mb-4">
+                      <p className="text-sm text-amber-700">
+                        Moodle n'est pas configure. Configurez Moodle dans Parametres - Integrations pour recuperer automatiquement la liste des quiz.
                       </p>
                     </div>
                   )}
 
-                  {/* Afficher une erreur si le chargement a échoué */}
+                  {/* Afficher une erreur si le chargement a echoue */}
                   {quizzesError && (
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
-                      <p className="text-sm text-red-800">
-                        ❌ Erreur lors du chargement des quiz : {quizzesError}
+                    <div className="bg-red-500/10 rounded-2xl p-4 mb-4">
+                      <p className="text-sm text-red-700">
+                        Erreur lors du chargement des quiz : {quizzesError}
                       </p>
                     </div>
                   )}
@@ -1227,9 +1213,9 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                         value={formData.moodleQuizId}
                         onChange={(e) => setFormData({...formData, moodleQuizId: e.target.value})}
                         disabled={loadingQuizzes || !isConfigured()}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="input disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        <option value="">-- Sélectionner un quiz --</option>
+                        <option value="">-- Selectionner un quiz --</option>
                         {availableQuizzes.map(quiz => (
                           <option key={quiz.id} value={quiz.id}>
                             {quiz.name} ({quiz.course}) - ID: {quiz.id}
@@ -1250,7 +1236,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                       <select
                         value={formData.testType}
                         onChange={(e) => setFormData({...formData, testType: e.target.value})}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                        className="input"
                       >
                         <option value="technical">Technique</option>
                         <option value="diagnostic">Diagnostic</option>
@@ -1267,14 +1253,14 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                         type="checkbox"
                         checked={formData.isAdmissionTest}
                         onChange={(e) => setFormData({...formData, isAdmissionTest: e.target.checked})}
-                        className="w-4 h-4 text-indigo-600 rounded focus:ring-2 focus:ring-indigo-500"
+                        className="w-4 h-4 text-primary-600 rounded-lg focus:ring-2 focus:ring-primary-500"
                       />
                       <span className="text-sm font-medium text-gray-700">
                         Utiliser comme test d'admission
                       </span>
                     </label>
                     <p className="text-xs text-gray-500 mt-1 ml-6">
-                      Si activé, ce module pourra être proposé aux candidats dans le pipeline d'admission
+                      Si active, ce module pourra etre propose aux candidats dans le pipeline d'admission
                     </p>
                   </div>
                 </div>
@@ -1285,13 +1271,13 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
           {/* Onglet Phases & Planning */}
           {activeTab === 'phases' && (
             <div className="space-y-6">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
-                <p className="text-sm text-blue-800">
-                  <strong>Nouveau:</strong> Configurez les phases du module avec récurrence. Les phases seront automatiquement planifiées lors de l'affectation à une promotion.
+              <div className="bg-blue-500/10 rounded-2xl p-4 space-y-2">
+                <p className="text-sm text-blue-700">
+                  <strong>Nouveau:</strong> Configurez les phases du module avec recurrence. Les phases seront automatiquement planifiees lors de l'affectation a une promotion.
                 </p>
-                <p className="text-sm text-blue-700 flex items-center gap-1.5">
-                  <GripVertical size={14} />
-                  <strong>Astuce:</strong> L'ordre des phases détermine l'ordre chronologique dans le planning. Utilisez le glisser-déposer pour réorganiser.
+                <p className="text-sm text-blue-600 flex items-center gap-1.5">
+                  <GripVertical size={14} strokeWidth={1.75} />
+                  <strong>Astuce:</strong> L'ordre des phases determine l'ordre chronologique dans le planning. Utilisez le glisser-deposer pour reorganiser.
                 </p>
               </div>
 
@@ -1300,15 +1286,15 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                 <button
                   type="button"
                   onClick={() => setShowAddPhaseForm(true)}
-                  className="w-full p-4 border-2 border-dashed border-gray-300 rounded-xl hover:border-primary-400 hover:bg-primary-50 transition-all group"
+                  className="w-full p-4 border-2 border-dashed border-gray-300 rounded-2xl hover:border-primary-400 hover:bg-primary-500/5 transition-all group"
                 >
                   <div className="flex items-center justify-center gap-2 text-gray-600 group-hover:text-primary-600">
-                    <Plus size={20} />
+                    <Plus size={20} strokeWidth={1.75} />
                     <span className="font-medium">Ajouter une phase</span>
                   </div>
                 </button>
               ) : (
-                <div className={`p-4 border-2 ${editingPhaseIndex !== null ? 'border-primary-300 bg-primary-50' : 'border-primary-300 bg-white'} rounded-xl`}>
+                <div className={`p-4 ${editingPhaseIndex !== null ? 'bg-primary-500/10' : 'bg-gray-50'} rounded-2xl`}>
                   <div className="flex items-center justify-between mb-4">
                     <h4 className="font-semibold text-gray-900">
                       {editingPhaseIndex !== null ? 'Modifier la phase' : 'Ajouter une phase'}
@@ -2408,31 +2394,31 @@ export default function Modules() {
           icon={FolderTree}
           label="Cursus"
           value={stats.cursus}
-          color="bg-indigo-100 text-indigo-600"
+          color="blue"
         />
         <StatCard
           icon={BookOpen}
           label="Total modules"
           value={stats.total}
-          color="bg-blue-100 text-blue-600"
+          color="blue"
         />
         <StatCard
           icon={CheckCircle}
           label="Modules actifs"
           value={stats.active}
-          color="bg-green-100 text-green-600"
+          color="green"
         />
         <StatCard
           icon={Award}
           label="Crédits totaux"
           value={stats.totalCredits}
-          color="bg-purple-100 text-purple-600"
+          color="purple"
         />
         <StatCard
           icon={Clock}
           label="Volume horaire"
           value={`${stats.totalHours}h`}
-          color="bg-orange-100 text-orange-600"
+          color="orange"
         />
       </div>
 

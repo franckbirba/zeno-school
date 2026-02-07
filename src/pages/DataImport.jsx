@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Upload, Download, Database, Users, GraduationCap, Calendar,
   DollarSign, CheckCircle, AlertCircle, FileText, BookOpen,
-  Briefcase, Award, Building, UserPlus, X, Loader, Info, XCircle
+  Briefcase, Award, Building, UserPlus, X, Info, XCircle,
+  ClipboardCheck
 } from 'lucide-react';
+import { LoadingSpinner } from '../components/ui';
 import { useAppStore } from '../store/appStore';
 import apiService from '../services/apiService';
 import { getApiUrl } from '../config/api';
+import { parseFilloutInscriptionCSV, mergePersonData, getNestedValue } from '../utils/csvUnifiedParser';
 
 /**
  * DataImport - Comprehensive bulk import/export hub for all entities
@@ -17,6 +20,28 @@ export default function DataImport() {
   const [activeTab, setActiveTab] = useState('students');
   const [importing, setImporting] = useState(false);
   const [result, setResult] = useState(null);
+  const [promotions, setPromotions] = useState([]);
+  const [selectedPromotionId, setSelectedPromotionId] = useState('');
+  const [previewData, setPreviewData] = useState(null);
+  const [createNewPromo, setCreateNewPromo] = useState(false);
+  const [newPromoData, setNewPromoData] = useState({ name: '', cursusId: '', year: new Date().getFullYear(), city: 'Abidjan' });
+  const [cursuses, setCursuses] = useState([]);
+
+  // Fetch promotions and cursuses for inscription tab
+  useEffect(() => {
+    if (activeTab === 'inscription') {
+      apiService.getPromotions().then(res => {
+        const promos = Array.isArray(res) ? res : (res?.data || res?.promotions || []);
+        setPromotions(promos);
+      }).catch(() => setPromotions([]));
+
+      // Fetch cursuses from database
+      apiService.get('/cursus').then(res => {
+        const list = Array.isArray(res) ? res : (res?.data || res?.cursuses || []);
+        setCursuses(list);
+      }).catch(() => setCursuses([]));
+    }
+  }, [activeTab]);
 
   // Define importable entities with their CSV formats
   const ENTITIES = {
@@ -134,6 +159,23 @@ export default function DataImport() {
       ],
       parser: parseEvents,
     },
+    inscription: {
+      icon: ClipboardCheck,
+      label: 'Inscriptions (Fillout)',
+      color: 'violet',
+      description: 'Import depuis les formulaires Fillout d\'inscription. Crée ou met à jour les fiches étudiants avec données complètes (bac, responsables, santé...).',
+      fields: [
+        { key: 'Email', label: 'Email personnel', required: true },
+        { key: 'Nom', label: 'Nom de famille', required: true },
+        { key: 'Prénoms', label: 'Prénoms', required: true },
+        { key: 'Date de naissance', label: 'Date de naissance', required: false },
+        { key: 'Bac + Études sup', label: 'Données éducatives (10 colonnes)', required: false },
+        { key: 'Responsables', label: 'Réf. financier + pédagogique (12 colonnes)', required: false },
+        { key: 'Santé', label: 'Allergies, préférence sportive', required: false },
+        { key: 'Fillout metadata', label: 'Submission ID, URL, Network ID', required: false },
+      ],
+      parser: null, // Uses custom handleInscriptionImport
+    },
   };
 
   const currentEntity = ENTITIES[activeTab];
@@ -186,6 +228,24 @@ export default function DataImport() {
       return;
     }
 
+    // For inscription tab: parse and show preview first
+    if (activeTab === 'inscription') {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = e.target.result;
+          const parsed = parseFilloutInscriptionCSV(text);
+          setPreviewData({ ...parsed, rawText: text });
+          setResult(null);
+        } catch (error) {
+          setResult({ success: false, message: error.message, errors: [error.message] });
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+      return;
+    }
+
     setImporting(true);
     setResult(null);
 
@@ -228,38 +288,192 @@ export default function DataImport() {
     reader.readAsText(file);
   };
 
+  // Execute inscription import after preview validation
+  const executeInscriptionImport = async () => {
+    // Validation: either existing promotion selected OR new promotion data filled
+    const canImport = createNewPromo
+      ? (newPromoData.name && newPromoData.cursusId && newPromoData.year)
+      : selectedPromotionId;
+
+    if (!previewData || !canImport) return;
+
+    setImporting(true);
+    setResult(null);
+
+    try {
+      const imported = [];
+      const errors = [];
+      const skipped = [];
+
+      let targetPromoId = selectedPromotionId;
+      let targetPromoName = '';
+
+      // Create new promotion if needed
+      if (createNewPromo) {
+        try {
+          const selectedCursus = cursuses.find(c => c._id === newPromoData.cursusId);
+          const cursusCode = selectedCursus?.code || 'CURSUS';
+          const promoCode = `${cursusCode}_${(newPromoData.city || 'ABJ').substring(0, 3).toUpperCase()}_${newPromoData.year}`;
+          const startDate = new Date(newPromoData.year, 0, 15); // January 15
+          // Duration based on cursus (default 3 years for Bachelor)
+          const durationYears = selectedCursus?.duration || 3;
+          const endDate = new Date(newPromoData.year + durationYears, 11, 15);
+
+          const newPromo = await apiService.createPromotion({
+            code: promoCode,
+            name: newPromoData.name,
+            cursusId: newPromoData.cursusId,
+            program: selectedCursus?.name || cursusCode,
+            year: newPromoData.year,
+            city: newPromoData.city,
+            startDate: startDate.toISOString().split('T')[0],
+            endDate: endDate.toISOString().split('T')[0],
+            status: 'active',
+            capacity: 50,
+          });
+          targetPromoId = newPromo._id || newPromo.id;
+          targetPromoName = newPromoData.name;
+
+          // Add to local list
+          setPromotions(prev => [...prev, newPromo]);
+        } catch (promoErr) {
+          setResult({ success: false, message: `Erreur création promotion: ${promoErr.message}`, errors: [promoErr.message] });
+          setImporting(false);
+          return;
+        }
+      } else {
+        const selectedPromo = promotions.find(p => p._id === selectedPromotionId);
+        targetPromoName = selectedPromo?.name || '';
+      }
+
+      // Fetch existing students and candidates for deduplication
+      let existingStudents = [];
+      let existingCandidates = [];
+      try {
+        const studRes = await apiService.getStudents();
+        existingStudents = Array.isArray(studRes) ? studRes : (studRes?.data || studRes?.students || []);
+      } catch (e) { /* no students yet */ }
+      try {
+        const candRes = await apiService.getCandidates();
+        existingCandidates = Array.isArray(candRes) ? candRes : (candRes?.data || candRes?.candidates || []);
+      } catch (e) { /* no candidates yet */ }
+
+      const studentsByEmail = new Map();
+      existingStudents.forEach(s => { if (s.email) studentsByEmail.set(s.email.toLowerCase(), s); });
+      const candidatesByEmail = new Map();
+      existingCandidates.forEach(c => { if (c.email) candidatesByEmail.set(c.email.toLowerCase(), c); });
+
+      for (let i = 0; i < previewData.persons.length; i++) {
+        const person = previewData.persons[i];
+        try {
+          const emailKey = person.email?.toLowerCase();
+          const existingStudent = emailKey ? studentsByEmail.get(emailKey) : null;
+          const existingCandidate = emailKey ? candidatesByEmail.get(emailKey) : null;
+
+          if (existingStudent) {
+            // Update existing student with new data (non-destructive merge)
+            const updates = mergePersonData(existingStudent, person);
+            if (Object.keys(updates).length > 0) {
+              await apiService.updateStudent(existingStudent._id, updates);
+              skipped.push({
+                student: `${person.firstName} ${person.lastName}`,
+                reason: `Étudiant existant mis à jour (${Object.keys(updates).length} champ(s))`,
+              });
+            } else {
+              skipped.push({
+                student: `${person.firstName} ${person.lastName}`,
+                reason: 'Étudiant existant, aucun champ à mettre à jour',
+              });
+            }
+          } else if (existingCandidate) {
+            // Update candidate with enriched data
+            const updates = mergePersonData(existingCandidate, person);
+            if (Object.keys(updates).length > 0) {
+              await apiService.updateCandidate(existingCandidate._id, updates);
+            }
+            // Also create student from candidate
+            const studentData = {
+              ...person,
+              promotionId: targetPromoId,
+              promoName: targetPromoName,
+              status: 'active',
+              candidateId: existingCandidate._id,
+            };
+            delete studentData.fillout;
+            delete studentData._consent;
+            const created = await apiService.createStudent(studentData);
+            imported.push(created);
+          } else {
+            // Create new student
+            const studentData = {
+              ...person,
+              promotionId: targetPromoId,
+              promoName: targetPromoName,
+              status: 'active',
+            };
+            delete studentData.fillout;
+            delete studentData._consent;
+            const created = await apiService.createStudent(studentData);
+            imported.push(created);
+          }
+        } catch (err) {
+          errors.push(`${person.firstName} ${person.lastName} (${person.email}): ${err.message}`);
+        }
+      }
+
+      const hasErrors = errors.length > 0;
+      const hasSkipped = skipped.length > 0;
+
+      setResult({
+        success: imported.length > 0 || hasSkipped,
+        message: hasErrors
+          ? `Import partiel : ${imported.length} créé(s), ${skipped.length} mis à jour, ${errors.length} erreur(s)`
+          : `Import terminé : ${imported.length} créé(s), ${skipped.length} mis à jour`,
+        imported: imported.length,
+        errors,
+        skipped,
+        rejected: previewData.rejected || [],
+      });
+      setPreviewData(null);
+    } catch (error) {
+      setResult({ success: false, message: error.message, errors: [error.message] });
+    } finally {
+      setImporting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <Database size={32} className="text-primary-600" />
+          <Database size={32} className="text-primary-500" />
           <h1 className="text-3xl font-bold text-gray-900">
-            Import / Export de Données
+            Import / Export de Donnees
           </h1>
         </div>
         <p className="text-gray-600">
-          Importez des données en masse depuis vos anciens systèmes ou exportez vos données actuelles
+          Importez des donnees en masse depuis vos anciens systemes ou exportez vos donnees actuelles
         </p>
       </div>
 
       {/* Info Banner */}
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 flex gap-3">
-        <Info className="text-blue-600 flex-shrink-0" size={20} />
-        <div className="text-sm text-blue-900">
+      <div className="bg-primary-500/10 rounded-2xl p-4 mb-6 flex gap-3">
+        <Info className="text-primary-500 flex-shrink-0" size={20} />
+        <div className="text-sm text-gray-900">
           <p className="font-medium mb-1">Format CSV requis</p>
-          <p className="text-blue-700">
-            Téléchargez d'abord le template CSV pour voir le format exact attendu.
-            Assurez-vous que vos données respectent les colonnes requises.
+          <p className="text-gray-600">
+            Telechargez d'abord le template CSV pour voir le format exact attendu.
+            Assurez-vous que vos donnees respectent les colonnes requises.
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Sidebar - Entity Selection */}
-        <div className="bg-white rounded-xl shadow-sm p-4 h-fit">
+        <div className="bg-gray-50 rounded-2xl p-4 h-fit">
           <h2 className="text-sm font-semibold text-gray-500 uppercase mb-3">
-            Type de données
+            Type de donnees
           </h2>
           <div className="space-y-1">
             {Object.entries(ENTITIES).map(([key, entity]) => {
@@ -272,11 +486,12 @@ export default function DataImport() {
                   onClick={() => {
                     setActiveTab(key);
                     setResult(null);
+                    setPreviewData(null);
                   }}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
                     isActive
-                      ? `bg-${entity.color}-50 text-${entity.color}-700 border border-${entity.color}-200`
-                      : 'text-gray-700 hover:bg-gray-50'
+                      ? 'bg-primary-500 text-white'
+                      : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
                   <Icon size={18} />
@@ -290,21 +505,21 @@ export default function DataImport() {
         {/* Main Content */}
         <div className="lg:col-span-3 space-y-6">
           {/* Actions Card */}
-          <div className="bg-white rounded-xl shadow-sm p-6">
+          <div className="bg-gray-50 rounded-2xl p-6">
             <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-              {React.createElement(currentEntity.icon, { size: 24 })}
+              {React.createElement(currentEntity.icon, { size: 24, className: 'text-primary-500' })}
               {currentEntity.label}
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Import */}
-              <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-primary-500 hover:bg-primary-50/50 transition-all">
+              <div className="bg-white rounded-2xl p-6 text-center hover:bg-primary-500/5 transition-all">
                 <Upload size={40} className="mx-auto text-gray-400 mb-3" />
-                <h3 className="font-semibold text-gray-900 mb-2">Importer des données</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">Importer des donnees</h3>
                 <p className="text-sm text-gray-600 mb-4">
-                  Importez un fichier CSV avec vos données
+                  Importez un fichier CSV avec vos donnees
                 </p>
-                <label className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 cursor-pointer transition-colors">
+                <label className="btn-primary inline-flex items-center gap-2 px-4 py-2 cursor-pointer">
                   <Upload size={18} />
                   Choisir un fichier
                   <input
@@ -318,15 +533,15 @@ export default function DataImport() {
               </div>
 
               {/* Export */}
-              <div className="border border-gray-200 rounded-xl p-6 text-center">
+              <div className="bg-white rounded-2xl p-6 text-center">
                 <Download size={40} className="mx-auto text-gray-400 mb-3" />
-                <h3 className="font-semibold text-gray-900 mb-2">Exporter les données</h3>
+                <h3 className="font-semibold text-gray-900 mb-2">Exporter les donnees</h3>
                 <p className="text-sm text-gray-600 mb-4">
-                  Exportez les données actuelles en CSV
+                  Exportez les donnees actuelles en CSV
                 </p>
                 <button
                   onClick={exportData}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                  className="btn-secondary inline-flex items-center gap-2 px-4 py-2"
                 >
                   <Download size={18} />
                   Exporter
@@ -338,56 +553,56 @@ export default function DataImport() {
             <div className="mt-4 text-center">
               <button
                 onClick={downloadTemplate}
-                className="text-sm text-primary-600 hover:text-primary-700 font-medium inline-flex items-center gap-2"
+                className="text-sm text-primary-500 hover:text-primary-600 font-medium inline-flex items-center gap-2"
               >
                 <FileText size={16} />
-                Télécharger le template CSV
+                Telecharger le template CSV
               </button>
             </div>
           </div>
 
           {/* Import Result */}
           {importing && (
-            <div className="bg-white rounded-xl shadow-sm p-6 flex items-center justify-center gap-3">
-              <Loader className="animate-spin text-primary-600" size={24} />
+            <div className="bg-gray-50 rounded-2xl p-6 flex items-center justify-center gap-3">
+              <LoadingSpinner size="md" />
               <span className="text-gray-700">Import en cours...</span>
             </div>
           )}
 
           {result && (
-            <div className={`rounded-xl shadow-sm p-6 ${
-              result.success ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
+            <div className={`rounded-2xl p-6 ${
+              result.success ? 'bg-emerald-500/10' : 'bg-red-500/10'
             }`}>
               <div className="flex items-start gap-3">
                 {result.success ? (
-                  <CheckCircle className="text-green-600 flex-shrink-0" size={24} />
+                  <CheckCircle className="text-emerald-600 flex-shrink-0" size={24} />
                 ) : (
                   <AlertCircle className="text-red-600 flex-shrink-0" size={24} />
                 )}
                 <div className="flex-1">
                   <h3 className={`font-semibold mb-2 ${
-                    result.success ? 'text-green-900' : 'text-red-900'
+                    result.success ? 'text-emerald-900' : 'text-red-900'
                   }`}>
                     {result.message}
                   </h3>
 
                   {result.imported > 0 && (
                     <p className="text-sm mt-2 text-gray-700 flex items-center gap-2">
-                      <CheckCircle size={16} className="text-green-600" />
-                      {result.imported} enregistrement(s) importé(s) avec succès
+                      <CheckCircle size={16} className="text-emerald-600" />
+                      {result.imported} enregistrement(s) importe(s) avec succes
                     </p>
                   )}
 
                   {result.skipped && result.skipped.length > 0 && (
                     <div className="mt-4">
-                      <p className="text-sm font-medium text-yellow-900 mb-2 flex items-center gap-2">
+                      <p className="text-sm font-medium text-amber-900 mb-2 flex items-center gap-2">
                         <Info size={16} />
-                        {result.skipped.length} doublon(s) ignoré(s)
+                        {result.skipped.length} doublon(s) ignore(s)
                       </p>
-                      <div className="bg-yellow-50 rounded-lg border border-yellow-200 p-3 max-h-40 overflow-y-auto">
-                        <ul className="text-sm text-yellow-800 space-y-1">
+                      <div className="bg-amber-500/10 rounded-xl p-3 max-h-40 overflow-y-auto">
+                        <ul className="text-sm text-amber-800 space-y-1">
                           {result.skipped.map((skip, i) => (
-                            <li key={i}>• {skip.student} - {skip.reason}</li>
+                            <li key={i}>- {skip.student} - {skip.reason}</li>
                           ))}
                         </ul>
                       </div>
@@ -398,27 +613,27 @@ export default function DataImport() {
                     <div className="mt-4">
                       <p className="text-sm font-medium text-red-900 mb-2 flex items-center gap-2">
                         <XCircle size={16} />
-                        {result.rejected.length} ligne(s) rejetée(s)
+                        {result.rejected.length} ligne(s) rejetee(s)
                       </p>
-                      <div className="bg-white rounded-lg border border-red-200 overflow-hidden mt-2">
+                      <div className="bg-white rounded-xl overflow-hidden mt-2">
                         <div className="overflow-x-auto max-h-80 overflow-y-auto">
-                          <table className="min-w-full divide-y divide-red-200">
-                            <thead className="bg-red-100 sticky top-0">
+                          <table className="min-w-full">
+                            <thead className="bg-red-500/10 sticky top-0">
                               <tr>
                                 <th className="px-3 py-2 text-left text-xs font-semibold text-red-900">
                                   Ligne
                                 </th>
                                 <th className="px-3 py-2 text-left text-xs font-semibold text-red-900">
-                                  Données
+                                  Donnees
                                 </th>
                                 <th className="px-3 py-2 text-left text-xs font-semibold text-red-900">
                                   Motif(s) du rejet
                                 </th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-red-100">
+                            <tbody className="divide-y divide-gray-100">
                               {result.rejected.map((rejected, i) => (
-                                <tr key={i} className="hover:bg-red-50">
+                                <tr key={i} className="hover:bg-gray-50">
                                   <td className="px-3 py-2 text-sm font-medium text-red-900 whitespace-nowrap">
                                     {rejected.line}
                                   </td>
@@ -448,7 +663,7 @@ export default function DataImport() {
                 </div>
                 <button
                   onClick={() => setResult(null)}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-gray-400 hover:text-gray-600"
                 >
                   <X size={20} />
                 </button>
@@ -458,13 +673,235 @@ export default function DataImport() {
 
           {/* Special note for grades with Epitech Tesseract support */}
           {activeTab === 'grades' && currentEntity.description && (
-            <div className="bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-xl p-4 flex gap-3">
+            <div className="bg-emerald-500/10 rounded-2xl p-4 flex gap-3">
               <Info className="text-emerald-600 flex-shrink-0" size={20} />
               <div className="text-sm">
-                <p className="font-medium text-emerald-900 mb-1">Import Simplifié</p>
+                <p className="font-medium text-emerald-900 mb-1">Import Simplifie</p>
                 <p className="text-emerald-700">{currentEntity.description}</p>
               </div>
             </div>
+          )}
+
+          {/* Inscription-specific: description + promotion selector + preview */}
+          {activeTab === 'inscription' && (
+            <>
+              <div className="bg-violet-500/10 rounded-2xl p-4 flex gap-3">
+                <ClipboardCheck className="text-violet-600 flex-shrink-0" size={20} />
+                <div className="text-sm">
+                  <p className="font-medium text-violet-900 mb-1">Import Inscription Fillout</p>
+                  <p className="text-violet-700">
+                    {currentEntity.description} Detecte automatiquement les colonnes Fillout et mappe vers le modele etudiant.
+                    Les noms des responsables combines sont automatiquement separes en nom/prenom.
+                  </p>
+                </div>
+              </div>
+
+              {/* Promotion selector */}
+              <div className="bg-gray-50 rounded-2xl p-6">
+                <h3 className="font-semibold text-gray-900 mb-3">Configuration de l'import</h3>
+
+                {/* Toggle: existing vs new promotion */}
+                <div className="flex items-center gap-4 mb-4">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      checked={!createNewPromo}
+                      onChange={() => setCreateNewPromo(false)}
+                      className="text-primary-500 focus:ring-primary-500"
+                    />
+                    <span className="text-sm text-gray-700">Promotion existante</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      checked={createNewPromo}
+                      onChange={() => setCreateNewPromo(true)}
+                      className="text-primary-500 focus:ring-primary-500"
+                    />
+                    <span className="text-sm text-gray-700">Creer une nouvelle promotion</span>
+                  </label>
+                </div>
+
+                {!createNewPromo ? (
+                  /* Existing promotion selector */
+                  <div className="max-w-md">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Promotion de destination <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={selectedPromotionId}
+                      onChange={e => setSelectedPromotionId(e.target.value)}
+                      className="input w-full"
+                    >
+                      <option value="">Selectionner une promotion...</option>
+                      {promotions.map(p => (
+                        <option key={p._id} value={p._id}>
+                          {p.name || p.code} {p.year ? `(${p.year})` : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Les nouveaux etudiants seront assignes a cette promotion
+                    </p>
+                  </div>
+                ) : (
+                  /* New promotion form */
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-violet-500/10 rounded-xl">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Nom <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={newPromoData.name}
+                        onChange={e => setNewPromoData(prev => ({ ...prev, name: e.target.value }))}
+                        placeholder="ex: PGE Abidjan 2026"
+                        className="input w-full"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Cursus <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        value={newPromoData.cursusId}
+                        onChange={e => setNewPromoData(prev => ({ ...prev, cursusId: e.target.value }))}
+                        className="input w-full"
+                      >
+                        <option value="">Selectionner...</option>
+                        {cursuses.map(c => (
+                          <option key={c._id} value={c._id}>
+                            {c.name} {c.code ? `(${c.code})` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Annee <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        value={newPromoData.year}
+                        onChange={e => setNewPromoData(prev => ({ ...prev, year: parseInt(e.target.value) || new Date().getFullYear() }))}
+                        min="2020"
+                        max="2030"
+                        className="input w-full"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Ville
+                      </label>
+                      <select
+                        value={newPromoData.city}
+                        onChange={e => setNewPromoData(prev => ({ ...prev, city: e.target.value }))}
+                        className="input w-full"
+                      >
+                        <option value="Abidjan">Abidjan</option>
+                        <option value="Cotonou">Cotonou</option>
+                      </select>
+                    </div>
+                    <div className="md:col-span-2 lg:col-span-4">
+                      <p className="text-xs text-violet-700">
+                        La promotion sera creee automatiquement lors de l'import.
+                        {newPromoData.cursusId && (
+                          <> Code genere : <span className="font-mono font-medium">
+                            {cursuses.find(c => c._id === newPromoData.cursusId)?.code || 'CURSUS'}_{newPromoData.city?.substring(0,3).toUpperCase()}_{newPromoData.year}
+                          </span></>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Preview table */}
+              {previewData && (
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold text-gray-900">
+                      Aperçu : {previewData.persons.length} personne(s) détectée(s)
+                      {previewData.rejected.length > 0 && (
+                        <span className="text-red-600 font-normal ml-2">
+                          ({previewData.rejected.length} rejetée(s))
+                        </span>
+                      )}
+                    </h3>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setPreviewData(null)}
+                        className="px-3 py-1.5 text-sm text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200"
+                      >
+                        Annuler
+                      </button>
+                      <button
+                        onClick={executeInscriptionImport}
+                        disabled={importing || (createNewPromo ? !(newPromoData.name && newPromoData.cursusId) : !selectedPromotionId)}
+                        className="px-4 py-1.5 text-sm text-white bg-violet-600 rounded-lg hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                      >
+                        {importing ? <LoadingSpinner size="sm" /> : <Upload size={14} />}
+                        Importer {previewData.persons.length} personne(s)
+                      </button>
+                    </div>
+                  </div>
+
+                  {!createNewPromo && !selectedPromotionId && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-sm text-amber-800">
+                      Veuillez sélectionner une promotion avant d'importer.
+                    </div>
+                  )}
+                  {createNewPromo && !(newPromoData.name && newPromoData.cursusId) && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-sm text-amber-800">
+                      Veuillez renseigner le nom et le cursus de la nouvelle promotion.
+                    </div>
+                  )}
+
+                  {previewData.warnings.length > 0 && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-sm text-amber-800">
+                      {previewData.warnings.map((w, i) => <p key={i}>{w}</p>)}
+                    </div>
+                  )}
+
+                  <div className="overflow-x-auto max-h-96 overflow-y-auto border rounded-lg">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead className="bg-gray-50 sticky top-0">
+                        <tr>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">#</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Nom</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Prénom</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Email</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Naissance</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Bac</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Réf. Financier</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">Réf. Pédagogique</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {previewData.persons.map((p, i) => (
+                          <tr key={i} className="hover:bg-gray-50">
+                            <td className="px-3 py-2 text-xs text-gray-500">{i + 1}</td>
+                            <td className="px-3 py-2 text-sm font-medium text-gray-900">{p.lastName}</td>
+                            <td className="px-3 py-2 text-sm text-gray-700">{p.firstName}</td>
+                            <td className="px-3 py-2 text-sm text-gray-600">{p.email}</td>
+                            <td className="px-3 py-2 text-xs text-gray-600">{p.birthDate || '-'}</td>
+                            <td className="px-3 py-2 text-xs text-gray-600">
+                              {p.bac ? `${p.bac.type || ''} ${p.bac.series || ''}`.trim() || '-' : '-'}
+                            </td>
+                            <td className="px-3 py-2 text-xs text-gray-600">
+                              {p.financialGuardian?.name || '-'}
+                            </td>
+                            <td className="px-3 py-2 text-xs text-gray-600">
+                              {p.legalGuardian?.name || '-'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {/* Field Reference */}

@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import { useAuthStore } from '../store/authStore';
 import TemplateManager from '../components/TemplateManager';
 import { getApiUrl } from '../config/api';
+import { LoadingSpinner } from '../components/ui';
 
 export default function Templates() {
   const { token } = useAuthStore();
   const [messageTemplates, setMessageTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   // Load templates from API
   useEffect(() => {
@@ -16,6 +18,7 @@ export default function Templates() {
   const loadTemplates = async () => {
     try {
       setLoading(true);
+      setError(null);
       const response = await fetch(`${getApiUrl()}/message-templates`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -23,9 +26,11 @@ export default function Templates() {
         const data = await response.json();
         setMessageTemplates(data.templates || []);
       } else {
+        setError('Failed to load templates');
         console.error('Failed to load templates');
       }
     } catch (error) {
+      setError('Error loading templates');
       console.error('Error loading templates:', error);
     } finally {
       setLoading(false);
@@ -100,8 +105,33 @@ export default function Templates() {
 
   if (loading) {
     return (
-      <div className="h-full flex items-center justify-center">
-        <div className="text-gray-500">Chargement des templates...</div>
+      <div className="h-full flex items-center justify-center bg-white">
+        <div className="flex flex-col items-center gap-4">
+          <div className="bg-gray-50 rounded-2xl p-6">
+            <LoadingSpinner />
+          </div>
+          <p className="text-gray-500 text-sm font-medium">Chargement des templates...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="h-full flex items-center justify-center bg-white">
+        <div className="bg-gray-50 rounded-2xl p-8 text-center max-w-md">
+          <div className="bg-red-500/10 rounded-2xl p-4 inline-block mb-4">
+            <span className="text-red-600 text-2xl font-semibold">!</span>
+          </div>
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Erreur de chargement</h3>
+          <p className="text-gray-500 text-sm mb-6">{error}</p>
+          <button
+            onClick={loadTemplates}
+            className="btn-primary px-6 py-2.5 rounded-xl text-sm font-medium"
+          >
+            Reessayer
+          </button>
+        </div>
       </div>
     );
   }

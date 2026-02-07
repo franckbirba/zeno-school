@@ -20,34 +20,35 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { apiUrl } from '../config/api';
+import { LoadingSpinner } from '../components/ui';
 
 const STATUS_CONFIG = {
   pending: {
     label: 'En attente',
-    color: 'bg-amber-100 text-amber-700 border-amber-200',
+    color: 'bg-amber-500/10 text-amber-600',
     icon: Clock,
   },
   approved: {
-    label: 'Approuvé',
-    color: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+    label: 'Approuve',
+    color: 'bg-emerald-500/10 text-emerald-600',
     icon: CheckCircle,
   },
   rejected: {
-    label: 'Rejeté',
-    color: 'bg-red-100 text-red-700 border-red-200',
+    label: 'Rejete',
+    color: 'bg-red-500/10 text-red-600',
     icon: XCircle,
   },
 };
 
 const DOCUMENT_TYPES = {
-  id_card: 'Carte d\'identité',
+  id_card: 'Carte d\'identite',
   birth_certificate: 'Acte de naissance',
-  photo: 'Photo d\'identité',
-  diploma: 'Diplôme',
-  transcript: 'Relevé de notes',
+  photo: 'Photo d\'identite',
+  diploma: 'Diplome',
+  transcript: 'Releve de notes',
   motivation_letter: 'Lettre de motivation',
   cv: 'CV',
-  medical: 'Certificat médical',
+  medical: 'Certificat medical',
   other: 'Autre document',
 };
 
@@ -86,7 +87,7 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
 
   if (!candidate) return null;
 
-  // Déterminer les champs pertinents selon le type de document
+  // Determiner les champs pertinents selon le type de document
   const getRelevantFields = () => {
     if (!document) {
       return null;
@@ -95,67 +96,67 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
     switch (document.type) {
       case 'id_card':
         return {
-          title: 'Vérification Pièce d\'identité',
+          title: 'Verification Piece d\'identite',
           fields: [
             { label: 'Nom de famille', value: candidate.lastName },
-            { label: 'Prénom(s)', value: candidate.firstName },
-            { label: 'Prénom préféré', value: candidate.preferredName },
+            { label: 'Prenom(s)', value: candidate.firstName },
+            { label: 'Prenom prefere', value: candidate.preferredName },
             { label: 'Date de naissance', value: candidate.dateOfBirth ? new Date(candidate.dateOfBirth).toLocaleDateString('fr-FR') : null },
             { label: 'Lieu de naissance', value: candidate.birthPlace },
-            { label: 'Nationalité', value: candidate.nationality },
+            { label: 'Nationalite', value: candidate.nationality },
             { label: 'Genre', value: candidate.gender },
-            { label: 'Adresse complète', value: candidate.address },
+            { label: 'Adresse complete', value: candidate.address },
             { label: 'Code postal', value: candidate.postalCode },
             { label: 'Ville', value: candidate.city },
-            { label: 'Pays de résidence', value: candidate.country },
-            { label: 'Âge', value: candidate.age },
+            { label: 'Pays de residence', value: candidate.country },
+            { label: 'Age', value: candidate.age },
           ]
         };
 
       case 'diploma':
         return {
-          title: 'Vérification Diplôme',
+          title: 'Verification Diplome',
           fields: [
             { label: 'Nom du titulaire', value: `${candidate.firstName} ${candidate.lastName}` },
             { label: 'Date de naissance', value: candidate.dateOfBirth ? new Date(candidate.dateOfBirth).toLocaleDateString('fr-FR') : null },
-            { label: 'Type de diplôme', value: candidate.bac?.bacType },
-            { label: 'Série', value: candidate.bac?.series },
-            { label: 'Spécialité', value: candidate.bac?.specialty },
-            { label: 'Numéro du diplôme', value: candidate.bac?.number },
-            { label: 'Année d\'obtention', value: candidate.bac?.year },
-            { label: 'Nationalité du diplôme', value: candidate.bac?.nationality },
-            { label: 'Établissement', value: candidate.bac?.highSchool?.name },
-            { label: 'Ville de l\'établissement', value: candidate.bac?.highSchool?.city },
-            { label: 'Pays de l\'établissement', value: candidate.bac?.highSchool?.country },
-            { label: 'Études supérieures antérieures', value: candidate.higherEducation?.hasStudies ? 'Oui' : 'Non' },
-            { label: 'Programme supérieur', value: candidate.higherEducation?.program },
-            { label: 'Diplôme supérieur obtenu', value: candidate.higherEducation?.diploma },
-            { label: 'Université', value: candidate.higherEducation?.university?.name },
+            { label: 'Type de diplome', value: candidate.bac?.bacType },
+            { label: 'Serie', value: candidate.bac?.series },
+            { label: 'Specialite', value: candidate.bac?.specialty },
+            { label: 'Numero du diplome', value: candidate.bac?.number },
+            { label: 'Annee d\'obtention', value: candidate.bac?.year },
+            { label: 'Nationalite du diplome', value: candidate.bac?.nationality },
+            { label: 'Etablissement', value: candidate.bac?.highSchool?.name },
+            { label: 'Ville de l\'etablissement', value: candidate.bac?.highSchool?.city },
+            { label: 'Pays de l\'etablissement', value: candidate.bac?.highSchool?.country },
+            { label: 'Etudes superieures anterieures', value: candidate.higherEducation?.hasStudies ? 'Oui' : 'Non' },
+            { label: 'Programme superieur', value: candidate.higherEducation?.program },
+            { label: 'Diplome superieur obtenu', value: candidate.higherEducation?.diploma },
+            { label: 'Universite', value: candidate.higherEducation?.university?.name },
           ]
         };
 
       default:
         return {
-          title: 'Informations complètes du candidat',
+          title: 'Informations completes du candidat',
           sections: [
             {
-              title: 'Identité',
+              title: 'Identite',
               fields: [
                 { label: 'Nom de famille', value: candidate.lastName },
-                { label: 'Prénom(s)', value: candidate.firstName },
-                { label: 'Prénom préféré', value: candidate.preferredName },
+                { label: 'Prenom(s)', value: candidate.firstName },
+                { label: 'Prenom prefere', value: candidate.preferredName },
                 { label: 'Genre', value: candidate.gender },
                 { label: 'Date de naissance', value: candidate.dateOfBirth ? new Date(candidate.dateOfBirth).toLocaleDateString('fr-FR') : null },
                 { label: 'Lieu de naissance', value: candidate.birthPlace },
-                { label: 'Nationalité', value: candidate.nationality },
-                { label: 'Âge', value: candidate.age },
+                { label: 'Nationalite', value: candidate.nationality },
+                { label: 'Age', value: candidate.age },
               ]
             },
             {
               title: 'Contact et Adresse',
               fields: [
                 { label: 'Email', value: candidate.email },
-                { label: 'Téléphone', value: candidate.phone },
+                { label: 'Telephone', value: candidate.phone },
                 { label: 'Adresse', value: candidate.address },
                 { label: 'Code postal', value: candidate.postalCode },
                 { label: 'Ville', value: candidate.city },
@@ -165,30 +166,30 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
             {
               title: 'Parcours scolaire',
               fields: [
-                { label: 'Type de diplôme', value: candidate.bac?.bacType },
-                { label: 'Série', value: candidate.bac?.series },
-                { label: 'Année d\'obtention', value: candidate.bac?.year },
-                { label: 'Lycée', value: candidate.bac?.highSchool?.name },
+                { label: 'Type de diplome', value: candidate.bac?.bacType },
+                { label: 'Serie', value: candidate.bac?.series },
+                { label: 'Annee d\'obtention', value: candidate.bac?.year },
+                { label: 'Lycee', value: candidate.bac?.highSchool?.name },
               ]
             },
             {
-              title: 'Référent légal',
+              title: 'Referent legal',
               fields: [
                 { label: 'Nom complet', value: candidate.legalGuardian?.name || `${candidate.legalGuardian?.firstName} ${candidate.legalGuardian?.lastName}` },
-                { label: 'Lien de parenté', value: candidate.legalGuardian?.relation || candidate.legalGuardian?.relationship },
+                { label: 'Lien de parente', value: candidate.legalGuardian?.relation || candidate.legalGuardian?.relationship },
                 { label: 'Profession', value: candidate.legalGuardian?.occupation || candidate.legalGuardian?.job },
                 { label: 'Email', value: candidate.legalGuardian?.email },
-                { label: 'Téléphone', value: candidate.legalGuardian?.phone },
+                { label: 'Telephone', value: candidate.legalGuardian?.phone },
               ]
             },
             {
-              title: 'Référent financier',
+              title: 'Referent financier',
               fields: [
                 { label: 'Nom complet', value: candidate.financialGuardian?.name || `${candidate.financialGuardian?.firstName} ${candidate.financialGuardian?.lastName}` },
-                { label: 'Lien de parenté', value: candidate.financialGuardian?.relation || candidate.financialGuardian?.relationship },
+                { label: 'Lien de parente', value: candidate.financialGuardian?.relation || candidate.financialGuardian?.relationship },
                 { label: 'Profession', value: candidate.financialGuardian?.occupation || candidate.financialGuardian?.job },
                 { label: 'Email', value: candidate.financialGuardian?.email },
-                { label: 'Téléphone', value: candidate.financialGuardian?.phone },
+                { label: 'Telephone', value: candidate.financialGuardian?.phone },
               ]
             }
           ]
@@ -202,7 +203,7 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl max-w-7xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0">
+        <div className="bg-gray-50 px-6 py-4 flex items-center justify-between flex-shrink-0">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">
               {candidate.firstName} {candidate.lastName}
@@ -213,9 +214,9 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-200 rounded-xl transition-colors"
           >
-            <X size={20} />
+            <X size={20} strokeWidth={1.75} />
           </button>
         </div>
 
@@ -235,7 +236,7 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
                   <div className="space-y-3">
                     {relevantFields.fields.map((field, index) => (
                       field.value && (
-                        <div key={index} className="bg-gray-50 rounded-lg p-3">
+                        <div key={index} className="bg-gray-50 rounded-xl p-3">
                           <span className="text-xs text-gray-500 block mb-1">{field.label}</span>
                           <p className="font-medium text-gray-900">{field.value}</p>
                         </div>
@@ -255,7 +256,7 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
                           <div className="space-y-3">
                             {section.fields.map((field, fieldIndex) => (
                               field.value && (
-                                <div key={fieldIndex} className="bg-gray-50 rounded-lg p-3">
+                                <div key={fieldIndex} className="bg-gray-50 rounded-xl p-3">
                                   <span className="text-xs text-gray-500 block mb-1">{field.label}</span>
                                   <p className="font-medium text-gray-900">{field.value}</p>
                                 </div>
@@ -268,19 +269,19 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
                   </div>
                 ) : null}
 
-                {/* Informations complémentaires pour id_card et diploma */}
+                {/* Informations complementaires pour id_card et diploma */}
                 {(document.type === 'id_card' || document.type === 'diploma') && (
                   <>
-                    <div className="mt-6 pt-6 border-t border-gray-200">
+                    <div className="mt-6 pt-6 border-t border-gray-100">
                       <h4 className="font-semibold text-gray-900 mb-3">Contact</h4>
                       <div className="space-y-2 text-sm">
                         <div className="flex items-center gap-2">
-                          <Mail size={14} className="text-gray-400" />
+                          <Mail size={14} strokeWidth={1.75} className="text-gray-400" />
                           <span className="text-gray-900">{candidate.email}</span>
                         </div>
                         {candidate.phone && (
                           <div className="flex items-center gap-2">
-                            <Phone size={14} className="text-gray-400" />
+                            <Phone size={14} strokeWidth={1.75} className="text-gray-400" />
                             <span className="text-gray-900">{candidate.phone}</span>
                           </div>
                         )}
@@ -292,7 +293,7 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
                         <h4 className="font-semibold text-gray-900 mb-2">Programme</h4>
                         <p className="text-gray-900">{candidate.program}</p>
                         {candidate.intake && (
-                          <p className="text-sm text-gray-600 mt-1">Rentrée: {candidate.intake}</p>
+                          <p className="text-sm text-gray-600 mt-1">Rentree: {candidate.intake}</p>
                         )}
                       </div>
                     )}
@@ -303,10 +304,10 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
           </div>
 
           {/* Right column - Document preview */}
-          <div className="overflow-hidden bg-gray-100 rounded-xl flex items-center justify-center">
+          <div className="overflow-hidden bg-gray-50 rounded-2xl flex items-center justify-center">
             {loadingUrl ? (
               <div className="text-center py-12">
-                <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-500 border-t-transparent mx-auto mb-4"></div>
+                <LoadingSpinner size="lg" className="mx-auto mb-4" />
                 <p className="text-gray-500">Chargement du document...</p>
               </div>
             ) : documentUrl ? (
@@ -317,39 +318,39 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
               />
             ) : document ? (
               <div className="text-center py-12">
-                <FileText size={48} className="text-gray-400 mx-auto mb-4" />
+                <FileText size={48} strokeWidth={1.75} className="text-gray-400 mx-auto mb-4" />
                 <p className="text-gray-500">Impossible de charger le document</p>
                 <button
                   onClick={() => window.open(documentUrl, '_blank')}
-                  className="mt-4 px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600"
+                  className="btn-primary mt-4"
                 >
                   Ouvrir dans un nouvel onglet
                 </button>
               </div>
             ) : (
               <div className="text-center py-12">
-                <FileText size={48} className="text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">Aucun document sélectionné</p>
+                <FileText size={48} strokeWidth={1.75} className="text-gray-400 mx-auto mb-4" />
+                <p className="text-gray-500">Aucun document selectionne</p>
               </div>
             )}
           </div>
         </div>
 
         {/* Footer */}
-        <div className="flex-shrink-0 bg-gray-50 border-t border-gray-200 px-6 py-4 flex justify-between items-center">
+        <div className="flex-shrink-0 bg-gray-50 px-6 py-4 flex justify-between items-center">
           <button
             onClick={onClose}
-            className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+            className="btn-secondary"
           >
             Fermer
           </button>
           {document && documentUrl && (
             <button
               onClick={() => window.open(documentUrl, '_blank')}
-              className="px-6 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors flex items-center gap-2"
+              className="btn-primary flex items-center gap-2"
             >
-              <Eye size={16} />
-              Ouvrir en plein écran
+              <Eye size={16} strokeWidth={1.75} />
+              Ouvrir en plein ecran
             </button>
           )}
         </div>
@@ -388,7 +389,7 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
       });
 
       if (!response.ok) {
-        throw new Error('Erreur lors de la récupération de l\'URL du document');
+        throw new Error('Erreur lors de la recuperation de l\'URL du document');
       }
 
       const data = await response.json();
@@ -400,32 +401,32 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-shadow">
+    <div className="bg-gray-50 rounded-2xl p-6 hover:bg-gray-100 transition-colors">
       <div className="flex items-start justify-between mb-3">
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <FileText size={20} className="text-gray-400 flex-shrink-0" />
+          <FileText size={20} strokeWidth={1.75} className="text-gray-400 flex-shrink-0" />
           <div className="min-w-0 flex-1">
             <h4 className="font-medium text-gray-900">{DOCUMENT_TYPES[document.type] || document.type}</h4>
             <p className="text-sm text-gray-500 truncate">{document.name}</p>
           </div>
         </div>
-        <span className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border ${STATUS_CONFIG[document.status].color}`}>
-          <StatusIcon size={12} />
+        <span className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${STATUS_CONFIG[document.status].color}`}>
+          <StatusIcon size={12} strokeWidth={1.75} />
           {STATUS_CONFIG[document.status].label}
         </span>
       </div>
 
       {/* Entity info */}
-      <div className="mb-3 p-3 bg-gray-50 rounded-lg">
+      <div className="mb-3 p-3 bg-white rounded-xl">
         <div className="flex items-center gap-2 text-sm">
-          <User size={14} className="text-gray-500" />
+          <User size={14} strokeWidth={1.75} className="text-gray-500" />
           <button
             onClick={() => entityType === 'candidate' && onViewCandidate(entity, document)}
             className={`font-medium ${entityType === 'candidate' ? 'text-primary-600 hover:text-primary-700 hover:underline cursor-pointer' : 'text-gray-900'}`}
           >
             {entity.firstName} {entity.lastName}
           </button>
-          <span className="text-gray-500">•</span>
+          <span className="text-gray-400">-</span>
           <span className="text-gray-600">{entity.email}</span>
         </div>
         {entity.matricule && (
@@ -437,17 +438,17 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
 
       <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
         <div className="flex items-center gap-1">
-          <Calendar size={12} />
+          <Calendar size={12} strokeWidth={1.75} />
           {new Date(document.uploadedAt).toLocaleDateString('fr-FR')}
         </div>
-        <span className="px-2 py-0.5 bg-gray-100 rounded text-gray-700">
-          {entityType === 'candidate' ? 'Candidat' : 'Étudiant'}
+        <span className="px-2 py-0.5 bg-gray-200/50 rounded-full text-gray-600">
+          {entityType === 'candidate' ? 'Candidat' : 'Etudiant'}
         </span>
       </div>
 
       {document.status === 'rejected' && document.rejectionReason && (
-        <div className="mb-3 p-2 bg-red-50 border border-red-100 rounded-lg">
-          <p className="text-xs text-red-900">
+        <div className="mb-3 p-3 bg-red-500/10 rounded-xl">
+          <p className="text-xs text-red-600">
             <strong>Raison du rejet:</strong> {document.rejectionReason}
           </p>
         </div>
@@ -457,30 +458,30 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
         <div className="flex gap-2">
           <button
             onClick={() => setShowValidation(true)}
-            className="flex-1 py-2 bg-primary-50 text-primary-700 rounded-lg hover:bg-primary-100 transition-colors font-medium text-sm"
+            className="flex-1 py-2.5 bg-primary-500/10 text-primary-600 rounded-xl hover:bg-primary-500/20 transition-colors font-medium text-sm"
           >
             Examiner
           </button>
           <button
             onClick={handleViewDocument}
-            className="p-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+            className="p-2.5 bg-gray-200/50 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors"
           >
-            <Eye size={16} />
+            <Eye size={16} strokeWidth={1.75} />
           </button>
         </div>
       )}
 
       {showValidation && (
         <div className="space-y-3">
-          <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-            <p className="text-xs text-blue-900 mb-2">
+          <div className="p-3 bg-primary-500/10 rounded-xl">
+            <p className="text-xs text-primary-700 mb-2">
               <strong>Action requise:</strong> Validez ou rejetez ce document
             </p>
             <button
               onClick={handleViewDocument}
-              className="text-xs text-blue-700 hover:text-blue-800 underline flex items-center gap-1"
+              className="text-xs text-primary-600 hover:text-primary-700 underline flex items-center gap-1"
             >
-              <Eye size={12} /> Ouvrir le document
+              <Eye size={12} strokeWidth={1.75} /> Ouvrir le document
             </button>
           </div>
 
@@ -488,23 +489,23 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
             placeholder="Raison du rejet (obligatoire pour rejeter)"
             value={rejectionReason}
             onChange={(e) => setRejectionReason(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+            className="input w-full text-sm"
             rows="2"
           />
 
           <div className="flex gap-2">
             <button
               onClick={handleValidate}
-              className="flex-1 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition-colors font-medium text-sm flex items-center justify-center gap-1"
+              className="flex-1 py-2.5 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-colors font-medium text-sm flex items-center justify-center gap-1"
             >
-              <CheckCircle size={16} />
+              <CheckCircle size={16} strokeWidth={1.75} />
               Approuver
             </button>
             <button
               onClick={handleReject}
-              className="flex-1 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium text-sm flex items-center justify-center gap-1"
+              className="flex-1 py-2.5 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors font-medium text-sm flex items-center justify-center gap-1"
             >
-              <XCircle size={16} />
+              <XCircle size={16} strokeWidth={1.75} />
               Rejeter
             </button>
             <button
@@ -512,7 +513,7 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
                 setShowValidation(false);
                 setRejectionReason('');
               }}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium text-sm"
+              className="px-4 py-2.5 bg-gray-200/50 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors font-medium text-sm"
             >
               Annuler
             </button>
@@ -667,55 +668,61 @@ export default function DocumentValidation() {
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Validation des documents</h1>
           <p className="text-gray-600">
-            Examinez et validez les documents administratifs soumis par les candidats et étudiants
+            Examinez et validez les documents administratifs soumis par les candidats et etudiants
           </p>
         </div>
         <button
           onClick={fetchPendingDocuments}
-          className="px-4 py-2 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors flex items-center gap-2"
+          className="btn-primary flex items-center gap-2"
         >
-          <AlertCircle size={18} />
+          <AlertCircle size={18} strokeWidth={1.75} />
           Actualiser
         </button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-amber-600 mb-1">En attente</p>
-              <p className="text-3xl font-bold text-amber-700">{stats.pending}</p>
+              <p className="text-sm text-gray-500 mb-1">En attente</p>
+              <p className="text-3xl font-bold text-amber-600">{stats.pending}</p>
             </div>
-            <Clock size={32} className="text-amber-500" />
+            <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center">
+              <Clock size={24} strokeWidth={1.75} className="text-amber-600" />
+            </div>
           </div>
         </div>
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-emerald-600 mb-1">Approuvés</p>
-              <p className="text-3xl font-bold text-emerald-700">{stats.approved}</p>
+              <p className="text-sm text-gray-500 mb-1">Approuves</p>
+              <p className="text-3xl font-bold text-emerald-600">{stats.approved}</p>
             </div>
-            <CheckCircle size={32} className="text-emerald-500" />
+            <div className="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+              <CheckCircle size={24} strokeWidth={1.75} className="text-emerald-600" />
+            </div>
           </div>
         </div>
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-6">
+        <div className="bg-gray-50 rounded-2xl p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-red-600 mb-1">Rejetés</p>
-              <p className="text-3xl font-bold text-red-700">{stats.rejected}</p>
+              <p className="text-sm text-gray-500 mb-1">Rejetes</p>
+              <p className="text-3xl font-bold text-red-600">{stats.rejected}</p>
             </div>
-            <XCircle size={32} className="text-red-500" />
+            <div className="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center">
+              <XCircle size={24} strokeWidth={1.75} className="text-red-600" />
+            </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-6">
+      <div className="bg-gray-50 rounded-2xl p-6">
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              <Search size={14} className="inline mr-1" />
+              <Search size={14} strokeWidth={1.75} className="inline mr-1" />
               Rechercher
             </label>
             <input
@@ -723,58 +730,58 @@ export default function DocumentValidation() {
               placeholder="Nom, email, matricule..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input w-full"
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              <Filter size={14} className="inline mr-1" />
+              <Filter size={14} strokeWidth={1.75} className="inline mr-1" />
               Statut
             </label>
             <select
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input"
             >
               <option value="all">Tous</option>
               <option value="pending">En attente</option>
-              <option value="approved">Approuvés</option>
-              <option value="rejected">Rejetés</option>
+              <option value="approved">Approuves</option>
+              <option value="rejected">Rejetes</option>
             </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              <Filter size={14} className="inline mr-1" />
+              <Filter size={14} strokeWidth={1.75} className="inline mr-1" />
               Type
             </label>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="px-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input"
             >
               <option value="all">Tous</option>
               <option value="candidate">Candidats</option>
-              <option value="student">Étudiants</option>
+              <option value="student">Etudiants</option>
             </select>
           </div>
         </div>
       </div>
 
       {/* Documents list */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-6">
+      <div className="bg-gray-50 rounded-2xl p-6">
         <h3 className="font-bold text-gray-900 mb-4">
           Documents ({filteredDocuments.length})
         </h3>
 
         {loading ? (
           <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-500 border-t-transparent mx-auto"></div>
+            <LoadingSpinner size="lg" className="mx-auto" />
             <p className="text-gray-500 mt-4">Chargement...</p>
           </div>
         ) : filteredDocuments.length === 0 ? (
           <div className="text-center py-12">
-            <FileText size={48} className="text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">Aucun document à afficher</p>
+            <FileText size={48} strokeWidth={1.75} className="text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-500">Aucun document a afficher</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
