@@ -83,45 +83,45 @@ export default function Login() {
           </div>
 
           {/* Terminal Content */}
-          <div className="flex-1 p-6 font-mono text-sm overflow-auto">
+          <div className="flex-1 p-8 font-mono text-base overflow-auto flex flex-col justify-center">
             {/* Command 1 */}
-            <div className="mb-6">
-              <p className="text-gray-400 mb-1">
-                <span className="text-emerald-400">$</span> zeno --version
+            <div className="mb-8">
+              <p className="text-gray-500 mb-2">
+                <span className="text-emerald-400 font-bold">$</span> zeno --version
               </p>
-              <p className="text-white">Zeno v2.0.0 - School Management Platform</p>
+              <p className="text-white text-lg font-medium">Zeno v2.0.0 - School Management Platform</p>
             </div>
 
             {/* Command 2 */}
-            <div className="mb-6">
-              <p className="text-gray-400 mb-1">
-                <span className="text-emerald-400">$</span> zeno --info
+            <div className="mb-8">
+              <p className="text-gray-500 mb-2">
+                <span className="text-emerald-400 font-bold">$</span> zeno --info
               </p>
-              <div className="text-gray-300 space-y-1">
-                <p><span className="text-amber-400">Campus:</span> Epitech Africa - Abidjan</p>
-                <p><span className="text-amber-400">Status:</span> <span className="text-emerald-400">● Online</span></p>
-                <p><span className="text-amber-400">Uptime:</span> 99.9%</p>
+              <div className="text-gray-200 space-y-2 ml-4">
+                <p><span className="text-amber-400 font-medium">Campus:</span> Epitech Africa - Abidjan</p>
+                <p><span className="text-amber-400 font-medium">Status:</span> <span className="text-emerald-400 font-medium">● Online</span></p>
+                <p><span className="text-amber-400 font-medium">Uptime:</span> 99.9%</p>
               </div>
             </div>
 
             {/* Command 3 */}
-            <div className="mb-6">
-              <p className="text-gray-400 mb-1">
-                <span className="text-emerald-400">$</span> zeno --features
+            <div className="mb-8">
+              <p className="text-gray-500 mb-2">
+                <span className="text-emerald-400 font-bold">$</span> zeno --features
               </p>
-              <div className="text-gray-300 space-y-1 ml-2">
-                <p><span className="text-emerald-400">✓</span> Gestion des admissions et inscriptions</p>
-                <p><span className="text-emerald-400">✓</span> Suivi pedagogique et notation</p>
-                <p><span className="text-emerald-400">✓</span> Finance et reporting</p>
-                <p><span className="text-emerald-400">✓</span> Planning et ressources</p>
-                <p><span className="text-emerald-400">✓</span> Portails etudiants et parents</p>
+              <div className="text-gray-200 space-y-2 ml-4">
+                <p><span className="text-emerald-400 mr-2">✓</span> Gestion des admissions et inscriptions</p>
+                <p><span className="text-emerald-400 mr-2">✓</span> Suivi pedagogique et notation</p>
+                <p><span className="text-emerald-400 mr-2">✓</span> Finance et reporting</p>
+                <p><span className="text-emerald-400 mr-2">✓</span> Planning et ressources</p>
+                <p><span className="text-emerald-400 mr-2">✓</span> Portails etudiants et parents</p>
               </div>
             </div>
 
             {/* Command 4 - Blinking cursor */}
             <div>
-              <p className="text-gray-400">
-                <span className="text-emerald-400">$</span> <span className="animate-pulse">_</span>
+              <p className="text-gray-500">
+                <span className="text-emerald-400 font-bold">$</span> <span className="animate-pulse text-white">_</span>
               </p>
             </div>
           </div>
