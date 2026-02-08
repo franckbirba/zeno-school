@@ -361,14 +361,15 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
               return (
                 <div
                   key={type.id}
+                  onClick={doc ? () => handleViewDocument(doc) : undefined}
                   className={`
                     flex items-center gap-3 p-3 rounded-lg border transition-colors
                     ${doc
                       ? status === 'approved'
-                        ? 'bg-emerald-50/50 border-emerald-200'
+                        ? 'bg-emerald-50/50 border-emerald-200 hover:bg-emerald-100/50 cursor-pointer'
                         : status === 'rejected'
-                          ? 'bg-red-50/50 border-red-200'
-                          : 'bg-gray-50 border-gray-200'
+                          ? 'bg-red-50/50 border-red-200 hover:bg-red-100/50 cursor-pointer'
+                          : 'bg-gray-50 border-gray-200 hover:bg-gray-100 cursor-pointer'
                       : type.required
                         ? 'bg-amber-50/30 border-amber-200 border-dashed'
                         : 'bg-gray-50/50 border-gray-100 border-dashed'
@@ -425,12 +426,7 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
                   </Stack>
 
                   {doc && (
-                    <IconButton
-                      icon={Eye}
-                      size="sm"
-                      onClick={() => handleViewDocument(doc)}
-                      title="Voir"
-                    />
+                    <Eye size={16} strokeWidth={1.5} className="text-gray-400 flex-shrink-0" />
                   )}
                 </div>
               );
@@ -460,7 +456,8 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
                     key={doc._id || doc.id}
                     align="center"
                     gap={3}
-                    className="p-2 rounded-lg bg-gray-50"
+                    className="p-2 rounded-lg bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors"
+                    onClick={() => handleViewDocument(doc)}
                   >
                     <FileText size={14} strokeWidth={1.5} className="text-gray-400" />
                     <span className="text-sm text-gray-700 flex-1 truncate">{doc.name}</span>
@@ -471,11 +468,7 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
                       } />
                       <span className="text-xs text-gray-500">{STATUS_CONFIG[status]?.label}</span>
                     </Inline>
-                    <IconButton
-                      icon={Eye}
-                      size="sm"
-                      onClick={() => handleViewDocument(doc)}
-                    />
+                    <Eye size={14} strokeWidth={1.5} className="text-gray-400 flex-shrink-0" />
                   </Flex>
                 );
               })}
