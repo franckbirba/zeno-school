@@ -40,7 +40,8 @@ export function Flex({
   justify = 'start',
   gap = 3,
   wrap = false,
-  className = ''
+  className = '',
+  ...props
 }) {
   const dirMap = {
     row: 'flex-row',
@@ -76,7 +77,10 @@ export function Flex({
   };
 
   return (
-    <div className={`flex ${dirMap[direction]} ${alignMap[align]} ${justifyMap[justify]} ${gapMap[gap]} ${wrap ? 'flex-wrap' : ''} ${className}`}>
+    <div
+      className={`flex ${dirMap[direction]} ${alignMap[align]} ${justifyMap[justify]} ${gapMap[gap]} ${wrap ? 'flex-wrap' : ''} ${className}`}
+      {...props}
+    >
       {children}
     </div>
   );
