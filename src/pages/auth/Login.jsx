@@ -5,16 +5,13 @@ import { Eye, EyeOff } from 'lucide-react';
 const iconProps = { size: 14, strokeWidth: 1.5 };
 import { useAuthStore } from '../../store/authStore';
 import {
-  LoadingSpinner,
   Heading,
-  Label,
   Text,
   Caption,
   Strong,
   Stack,
   Flex,
   Inline,
-  Grid,
   Center,
   Alert,
   Input,
@@ -58,13 +55,6 @@ export default function Login() {
     clearError();
     await login(email, password);
   };
-
-  const demoAccounts = [
-    { email: 'directeur@epitech.ci', role: 'Directeur', password: 'demo123' },
-    { email: 'pedagogy@epitech.ci', role: 'Pédagogie', password: 'demo123' },
-    { email: 'daf@epitech.ci', role: 'Finance', password: 'demo123' },
-    { email: 'fatou.diallo@epitech.ci', role: 'Étudiant', password: 'demo123' },
-  ];
 
   return (
     <Flex className="min-h-screen bg-gray-50">
@@ -239,25 +229,6 @@ export default function Login() {
               </Button>
             </Stack>
           </form>
-
-          {/* Demo accounts */}
-          <Stack gap={4} className="mt-8 pt-8 border-t border-gray-200">
-            <Center>
-              <Text variant="body" muted>Comptes demo</Text>
-            </Center>
-            <Grid columns={2} gap={2}>
-              {demoAccounts.map((account, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setEmail(account.email); setPassword(account.password); }}
-                  className="p-3 border border-gray-100 hover:bg-gray-50 rounded-lg text-left transition-colors"
-                >
-                  <Text variant="value">{account.role}</Text>
-                  <Caption className="block truncate">{account.email}</Caption>
-                </button>
-              ))}
-            </Grid>
-          </Stack>
         </Stack>
       </Center>
     </Flex>
