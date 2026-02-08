@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Save, CheckCircle, User, MapPin, GraduationCap, School, Heart, Target, CreditCard, BookOpen } from 'lucide-react';
+import React, { useState, useEffect, useImperativeHandle, forwardRef } from 'react';
+import { Save, CheckCircle, User, MapPin, GraduationCap, School, Heart, Target, CreditCard, BookOpen, ChevronLeft, ChevronRight, Users } from 'lucide-react';
 import { apiUrl } from '../../../../config/api';
 import {
   Card,
@@ -18,8 +18,17 @@ import {
   Grid,
   Center,
   Checkbox,
-  Muted
+  Muted,
+  Stepper
 } from '../../../../components/ui';
+
+// Step configuration for the wizard
+const FORM_STEPS = [
+  { label: 'Identite', description: 'Informations personnelles' },
+  { label: 'Scolarite', description: 'Parcours academique' },
+  { label: 'Projet', description: 'Programme souhaite' },
+  { label: 'Referents', description: 'Contacts responsables' },
+];
 
 const WEST_AFRICAN_COUNTRIES = [
   'Benin', 'Burkina Faso', 'Cap-Vert', 'Cote d\'Ivoire', 'Gambie', 'Ghana',
@@ -68,7 +77,7 @@ function RadioGroup({ label, value, onChange, options }) {
   );
 }
 
-export default function AdmissionForm({ userId, userEmail, initialData, onComplete }) {
+const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, initialData, onComplete, onStepChange }, ref) {
   const [formData, setFormData] = useState({
     // Identite (email pre-rempli depuis Google)
     lastName: '',
@@ -135,6 +144,33 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [isMajor, setIsMajor] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [completedSteps, setCompletedSteps] = useState({});
+
+  // Expose navigation methods to parent via ref
+  useImperativeHandle(ref, () => ({
+    goNext: () => handleNextStep(),
+    goPrev: () => handlePrevStep(),
+    submit: () => handleSubmit(),
+    getCurrentStep: () => currentStep,
+    getTotalSteps: () => FORM_STEPS.length,
+    isLastStep: () => currentStep === FORM_STEPS.length - 1,
+    isFirstStep: () => currentStep === 0,
+    isSubmitting: () => submitting,
+  }));
+
+  // Notify parent of step changes
+  useEffect(() => {
+    if (onStepChange) {
+      onStepChange({
+        currentStep,
+        totalSteps: FORM_STEPS.length,
+        isFirstStep: currentStep === 0,
+        isLastStep: currentStep === FORM_STEPS.length - 1,
+        submitting,
+      });
+    }
+  }, [currentStep, submitting, onStepChange]);
 
   // Charger les cursus disponibles
   useEffect(() => {
@@ -154,10 +190,59 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
     fetchCursus();
   }, []);
 
+  // Verifier si une etape est complete (sans afficher d'erreurs)
+  const isStepDataComplete = (step, data, isAdult) => {
+    if (step === 0) {
+      // Step 1: Identite + Contact
+      return !!(
+        data.lastName?.trim() &&
+        data.firstName?.trim() &&
+        data.dateOfBirth &&
+        data.birthPlace?.trim() &&
+        data.nationality &&
+        data.gender &&
+        data.address?.trim() &&
+        data.city?.trim() &&
+        data.phone?.trim()
+      );
+    }
+
+    if (step === 1) {
+      // Step 2: Scolarite (Bac)
+      return !!(
+        data.bacSeries &&
+        data.bacYear &&
+        data.bacNationality &&
+        data.bacHighSchoolName?.trim() &&
+        data.bacHighSchoolCity?.trim() &&
+        data.bacHighSchoolCountry?.trim()
+      );
+    }
+
+    if (step === 2) {
+      // Step 3: Projet (Program)
+      return !!data.desiredProgram;
+    }
+
+    if (step === 3) {
+      // Step 4: Referents - majeur = toujours valide, mineur = referent obligatoire
+      if (isAdult) return true;
+      return !!(
+        data.legalGuardianFirstName?.trim() &&
+        data.legalGuardianLastName?.trim() &&
+        data.legalGuardianRelationship?.trim() &&
+        data.legalGuardianPhone?.trim() &&
+        data.legalGuardianEmail?.trim()
+      );
+    }
+
+    return false;
+  };
+
   // Pre-remplir le formulaire avec les donnees existantes
   useEffect(() => {
     if (initialData) {
-      setFormData({
+      const newFormData = {
         lastName: initialData.lastName || '',
         firstName: initialData.firstName || '',
         preferredName: initialData.preferredName || '',
@@ -205,13 +290,26 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
         legalGuardianOccupation: initialData.legalGuardian?.occupation || '',
         legalGuardianPhone: initialData.legalGuardian?.phone || '',
         legalGuardianEmail: initialData.legalGuardian?.email || '',
-      });
+      };
+
+      setFormData(newFormData);
 
       // Calculer si majeur lors du chargement des donnees initiales
+      let isAdult = false;
       if (initialData.dateOfBirth) {
         const age = calculateAge(initialData.dateOfBirth);
         setIsMajor(age >= 18);
+        isAdult = age >= 18;
       }
+
+      // Marquer les etapes completees selon les donnees initiales
+      const newCompletedSteps = {};
+      for (let step = 0; step < FORM_STEPS.length; step++) {
+        if (isStepDataComplete(step, newFormData, isAdult)) {
+          newCompletedSteps[step] = true;
+        }
+      }
+      setCompletedSteps(newCompletedSteps);
     }
   }, [initialData]);
 
@@ -321,8 +419,98 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
     return Object.keys(newErrors).length === 0;
   };
 
+  // Step-specific validation
+  const validateStep = (step) => {
+    const newErrors = {};
+
+    if (step === 0) {
+      // Step 1: Identite + Contact
+      if (!formData.lastName.trim()) newErrors.lastName = 'Nom requis';
+      if (!formData.firstName.trim()) newErrors.firstName = 'Prenom requis';
+      if (!formData.dateOfBirth) newErrors.dateOfBirth = 'Date de naissance requise';
+      if (!formData.birthPlace.trim()) newErrors.birthPlace = 'Lieu de naissance requis';
+      if (!formData.nationality) newErrors.nationality = 'Nationalite requise';
+      if (!formData.gender) newErrors.gender = 'Genre requis';
+      if (!formData.address.trim()) newErrors.address = 'Adresse requise';
+      if (!formData.city.trim()) newErrors.city = 'Ville requise';
+      if (!formData.phone.trim()) {
+        newErrors.phone = 'Telephone requis';
+      } else if (!validatePhone(formData.phone)) {
+        newErrors.phone = 'Format de telephone invalide';
+      }
+    }
+
+    if (step === 1) {
+      // Step 2: Scolarite (Bac + Higher education)
+      if (!formData.bacSeries) newErrors.bacSeries = 'Serie du bac requise';
+      if (!formData.bacYear) newErrors.bacYear = 'Annee du bac requise';
+      if (!formData.bacNationality) newErrors.bacNationality = 'Nationalite du bac requise';
+      if (!formData.bacHighSchoolName.trim()) newErrors.bacHighSchoolName = 'Nom du lycee requis';
+      if (!formData.bacHighSchoolCity.trim()) newErrors.bacHighSchoolCity = 'Ville du lycee requise';
+      if (!formData.bacHighSchoolCountry.trim()) newErrors.bacHighSchoolCountry = 'Pays du lycee requis';
+    }
+
+    if (step === 2) {
+      // Step 3: Projet (Program)
+      if (!formData.desiredProgram) newErrors.desiredProgram = 'Programme requis';
+    }
+
+    if (step === 3) {
+      // Step 4: Referents
+      if (!isMajor) {
+        if (!formData.legalGuardianFirstName.trim()) newErrors.legalGuardianFirstName = 'Prenom requis';
+        if (!formData.legalGuardianLastName.trim()) newErrors.legalGuardianLastName = 'Nom requis';
+        if (!formData.legalGuardianRelationship.trim()) newErrors.legalGuardianRelationship = 'Relation requise';
+        if (!formData.legalGuardianPhone.trim()) {
+          newErrors.legalGuardianPhone = 'Telephone requis';
+        } else if (!validatePhone(formData.legalGuardianPhone)) {
+          newErrors.legalGuardianPhone = 'Format invalide';
+        }
+        if (!formData.legalGuardianEmail.trim()) {
+          newErrors.legalGuardianEmail = 'Email requis';
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.legalGuardianEmail)) {
+          newErrors.legalGuardianEmail = 'Email invalide';
+        }
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleNextStep = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+
+    if (validateStep(currentStep)) {
+      setCompletedSteps(prev => ({ ...prev, [currentStep]: true }));
+      setCurrentStep(prev => Math.min(prev + 1, FORM_STEPS.length - 1));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handlePrevStep = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+
+    setCurrentStep(prev => Math.max(prev - 1, 0));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Prevent form submission on Enter key unless on last step
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && currentStep < FORM_STEPS.length - 1) {
+      e.preventDefault();
+    }
+  };
+
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e?.preventDefault();
+
+    // Only allow submission on the last step
+    if (currentStep !== FORM_STEPS.length - 1) {
+      return;
+    }
 
     if (!validateForm()) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -457,17 +645,36 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <Stack gap={6}>
-        {errors.submit && (
-          <Alert variant="error">
-            {errors.submit}
-          </Alert>
-        )}
+    <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="flex flex-col h-full">
+      {/* Stepper - cliquable pour naviguer entre les étapes complétées */}
+      <div className="flex-shrink-0 mb-4">
+        <Stepper
+          steps={FORM_STEPS}
+          currentStep={currentStep}
+          completedSteps={completedSteps}
+          onStepClick={(stepIndex) => {
+            // Permettre de naviguer vers les étapes complétées ou précédentes
+            if (completedSteps[stepIndex] || stepIndex < currentStep) {
+              setCurrentStep(stepIndex);
+            }
+          }}
+        />
+      </div>
 
-        {/* 1. IDENTITE */}
-        <Card bordered>
-          <SectionHeader icon={User} title="Identite" />
+      {errors.submit && (
+        <Alert variant="error" className="flex-shrink-0 mb-4">
+          {errors.submit}
+        </Alert>
+      )}
+
+      {/* Step content container - scrollable area */}
+      <div className="flex-1 overflow-y-auto min-h-0">
+          {/* STEP 0: IDENTITE + CONTACT */}
+          {currentStep === 0 && (
+            <Stack gap={4}>
+              {/* 1. IDENTITE */}
+              <Card bordered={false}>
+              <SectionHeader icon={User} title="Identite" />
           <CardContent>
             <Grid columns={2} gap={4}>
               <FormField label="Nom" required error={errors.lastName}>
@@ -550,7 +757,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
         </Card>
 
         {/* 2. ADRESSE ET CONTACT */}
-        <Card bordered>
+        <Card bordered={false}>
           <SectionHeader icon={MapPin} title="Adresse et contact" />
           <CardContent>
             <Grid columns={2} gap={4}>
@@ -597,11 +804,16 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
                 <Muted className="mt-1 text-xs">Email de connexion Google</Muted>
               </FormField>
             </Grid>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+            </Stack>
+          )}
 
-        {/* 3. BACCALAUREAT */}
-        <Card bordered>
+          {/* STEP 1: SCOLARITE (BAC + HIGHER EDUCATION) */}
+          {currentStep === 1 && (
+            <Stack gap={4}>
+          {/* 3. BACCALAUREAT */}
+          <Card bordered={false}>
           <SectionHeader icon={GraduationCap} title="Baccalaureat ou equivalent" />
           <CardContent>
             <Grid columns={2} gap={4}>
@@ -685,7 +897,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
         </Card>
 
         {/* 4. ETUDES SUPERIEURES */}
-        <Card bordered>
+        <Card bordered={false}>
           <SectionHeader icon={School} title="Etudes superieures" />
           <CardContent>
             <Stack gap={4}>
@@ -742,12 +954,17 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
                   </FormField>
                 </Grid>
               )}
+              </Stack>
+            </CardContent>
+          </Card>
             </Stack>
-          </CardContent>
-        </Card>
+          )}
 
-        {/* 5. SANTE ET PREFERENCES */}
-        <Card bordered>
+          {/* STEP 2: PROJET (SANTE + PROGRAMME) */}
+          {currentStep === 2 && (
+            <Stack gap={4}>
+          {/* 5. SANTE ET PREFERENCES */}
+          <Card bordered={false}>
           <SectionHeader icon={Heart} title="Sante et preferences" />
           <CardContent>
             <Grid columns={2} gap={4}>
@@ -777,7 +994,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
         </Card>
 
         {/* 6. PROGRAMME DESIRE */}
-        <Card bordered>
+        <Card bordered={false}>
           <SectionHeader icon={Target} title="Programme desire" />
           <CardContent>
             <FormField label="Programme" required error={errors.desiredProgram}>
@@ -795,11 +1012,16 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
                 ))}
               </Select>
             </FormField>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+            </Stack>
+          )}
 
-        {/* 7. REFERENT FINANCIER */}
-        <Card bordered>
+          {/* STEP 3: REFERENTS */}
+          {currentStep === 3 && (
+            <Stack gap={4}>
+          {/* 7. REFERENT FINANCIER */}
+          <Card bordered={false}>
           <SectionHeader
             icon={CreditCard}
             title="Referent financier"
@@ -862,7 +1084,7 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
 
         {/* 8. REFERENT PEDAGOGIQUE (seulement si mineur) */}
         {!isMajor && (
-          <Card bordered>
+          <Card bordered={false}>
             <SectionHeader
               icon={BookOpen}
               title="Referent pedagogique"
@@ -924,24 +1146,16 @@ export default function AdmissionForm({ userId, userEmail, initialData, onComple
           </Card>
         )}
 
-        {isMajor && (
-          <Alert variant="info">
-            Vous etes majeur(e), aucun referent pedagogique n'est requis.
-          </Alert>
-        )}
-
-        {/* SUBMIT */}
-        <Flex justify="end" className="pt-4">
-          <Button
-            type="submit"
-            icon={Save}
-            loading={submitting}
-            size="lg"
-          >
-            {submitting ? 'Enregistrement...' : 'Enregistrer et continuer'}
-          </Button>
-        </Flex>
-      </Stack>
+          {isMajor && (
+            <Alert variant="info">
+              Vous etes majeur(e), aucun referent pedagogique n'est requis.
+            </Alert>
+          )}
+            </Stack>
+          )}
+      </div>
     </form>
   );
-}
+});
+
+export default AdmissionForm;

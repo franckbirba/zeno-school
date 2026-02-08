@@ -297,35 +297,19 @@ export default function CandidateQuizTaker({ quizId, quizType, onComplete }) {
   if (submitted && result) {
     return (
       <div className="space-y-6">
-        <Card className="text-center">
-          <div className="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center bg-primary-500">
-            <CheckCircle className="text-white" size={40} strokeWidth={1.75} />
+        <div className="flex-1 flex flex-col items-center justify-center text-center py-8">
+          <div className="w-20 h-20 mb-4 rounded-full flex items-center justify-center bg-emerald-100">
+            <CheckCircle className="text-emerald-600" size={40} strokeWidth={1.5} />
           </div>
 
-          <h3 className="text-2xl font-bold mb-2 text-gray-900">
+          <h3 className="text-lg font-semibold mb-2 text-gray-900">
             Test complete
           </h3>
 
-          <p className="text-gray-500 mb-6">
-            Merci d'avoir passe ce test. Votre candidature est en cours d'analyse.
+          <p className="text-sm text-gray-500 max-w-md">
+            Merci d'avoir passe ce test. Vous pouvez continuer vers l'etape suivante.
           </p>
-
-          <div className="mt-6 space-y-4">
-            <Alert variant="success">
-              Vous pouvez maintenant passer a l'etape suivante. Vous serez notifie par email du resultat de votre candidature.
-            </Alert>
-            {onComplete && (
-              <Button
-                onClick={() => onComplete({ quizType })}
-                icon={ArrowRight}
-                iconPosition="right"
-                size="lg"
-              >
-                Etape suivante
-              </Button>
-            )}
-          </div>
-        </Card>
+        </div>
 
         {quiz.showCorrectAnswers && result.detailedResults && (
           <Card>

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Upload, FileText, CheckCircle, XCircle, Clock, Eye } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Upload, FileText, CheckCircle, XCircle, Clock, Eye, X, Image, File } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { getApiUrl } from '../../config/api';
 import {
@@ -12,9 +12,11 @@ import {
   Badge,
   Alert,
   Modal,
-  FormField,
   Select,
-  Input,
+  Stack,
+  Flex,
+  Inline,
+  Center,
   EmptyState
 } from '../../components/ui';
 
@@ -61,13 +63,15 @@ const STATUS_CONFIG = {
   },
 };
 
-export default function DocumentUpload({ entityId, entityType, documents = [], onUpload, onRefresh, requiredDiploma }) {
+export default function DocumentUpload({ entityId, entityType, documents = [], onUpload, onRefresh, requiredDiploma, readOnly = false }) {
   const { token } = useAuthStore();
   const [selectedType, setSelectedType] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [previewDoc, setPreviewDoc] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef(null);
 
   // Adapter les types de documents selon le diplome requis
   const baseDocumentTypes = DOCUMENT_TYPES[entityType] || [];
@@ -85,23 +89,51 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
     return true;
   });
 
-  const handleFileSelect = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  const validateFile = (file) => {
+    if (!file) return null;
 
     if (file.size > 10 * 1024 * 1024) {
-      setError('Fichier trop volumineux (10MB maximum)');
-      return;
+      return 'Fichier trop volumineux (10MB maximum)';
     }
 
     const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
     if (!allowedTypes.includes(file.type)) {
-      setError('Format non autorise. Utilisez JPG, PNG ou PDF.');
-      return;
+      return 'Format non autorise. Utilisez JPG, PNG ou PDF.';
     }
 
+    return null;
+  };
+
+  const handleFileSelect = (file) => {
+    const validationError = validateFile(file);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setSelectedFile(file);
     setError('');
+  };
+
+  const handleInputChange = (e) => {
+    const file = e.target.files[0];
+    if (file) handleFileSelect(file);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files[0];
+    if (file) handleFileSelect(file);
   };
 
   const handleUpload = async () => {
@@ -135,7 +167,7 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
 
       setSelectedType('');
       setSelectedFile(null);
-      document.getElementById('file-input').value = '';
+      if (fileInputRef.current) fileInputRef.current.value = '';
 
       if (onUpload) onUpload(data.document);
       if (onRefresh) onRefresh();
@@ -186,150 +218,235 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
     }
   };
 
+  const isImage = (file) => file?.type?.startsWith('image/');
+  const isPdf = (file) => file?.type === 'application/pdf';
+
+  // Count uploaded and required documents
+  const requiredCount = documentTypes.filter(t => t.required).length;
+  const uploadedRequiredCount = documentTypes.filter(t => t.required && getDocumentInfo(t.id)).length;
+
   return (
-    <div className="space-y-6">
-      {/* Formulaire d'upload */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Upload size={20} strokeWidth={1.75} />
-            Televerser un document
-          </CardTitle>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          {/* Selection du type */}
-          <FormField label="Type de document" required>
-            <Select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
+    <Stack gap={4}>
+      {/* Upload Section - Compact horizontal layout */}
+      {!readOnly && (
+        <div className="bg-gray-50 rounded-xl p-4">
+          <Flex gap={4} align="start">
+            {/* Left: Drop zone */}
+            <div
+              className={`
+                flex-1 border-2 border-dashed rounded-xl p-4 transition-all cursor-pointer
+                ${isDragging
+                  ? 'border-primary-500 bg-primary-50'
+                  : selectedFile
+                    ? 'border-emerald-300 bg-emerald-50/50'
+                    : 'border-gray-200 hover:border-gray-300 hover:bg-gray-100/50'
+                }
+              `}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
             >
-              <option value="">Selectionner un type</option>
-              {documentTypes.map(type => {
-                const status = getDocumentStatus(type.id);
-                return (
-                  <option key={type.id} value={type.id}>
-                    {type.label} {type.required ? '(Requis)' : '(Optionnel)'}
-                    {status ? ` - ${STATUS_CONFIG[status].label}` : ''}
-                  </option>
-                );
-              })}
-            </Select>
-          </FormField>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/jpg,application/pdf"
+                onChange={handleInputChange}
+                className="hidden"
+              />
 
-          {/* Selection du fichier */}
-          <FormField label="Fichier" required>
-            <Input
-              id="file-input"
-              type="file"
-              accept="image/jpeg,image/png,image/jpg,application/pdf"
-              onChange={handleFileSelect}
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              Formats acceptes : JPG, PNG, PDF (10MB maximum)
-            </p>
-          </FormField>
+              {selectedFile ? (
+                <Flex gap={3} align="center">
+                  <Center className={`w-10 h-10 rounded-lg flex-shrink-0 ${isImage(selectedFile) ? 'bg-blue-100' : 'bg-orange-100'}`}>
+                    {isImage(selectedFile) ? (
+                      <Image size={18} strokeWidth={1.5} className="text-blue-600" />
+                    ) : (
+                      <File size={18} strokeWidth={1.5} className="text-orange-600" />
+                    )}
+                  </Center>
+                  <Stack gap={0} className="flex-1 min-w-0">
+                    <span className="text-sm font-medium text-gray-900 truncate">{selectedFile.name}</span>
+                    <span className="text-xs text-gray-500">{(selectedFile.size / 1024).toFixed(0)} KB</span>
+                  </Stack>
+                  <IconButton
+                    icon={X}
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedFile(null);
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                    }}
+                  />
+                </Flex>
+              ) : (
+                <Flex gap={3} align="center" justify="center" className="py-2">
+                  <Center className="w-10 h-10 rounded-lg bg-gray-100">
+                    <Upload size={18} strokeWidth={1.5} className="text-gray-400" />
+                  </Center>
+                  <Stack gap={0}>
+                    <span className="text-sm text-gray-600">
+                      <span className="text-primary-600 font-medium">Cliquez</span> ou glissez-deposez
+                    </span>
+                    <span className="text-xs text-gray-400">JPG, PNG ou PDF (max. 10MB)</span>
+                  </Stack>
+                </Flex>
+              )}
+            </div>
 
-          {/* Message d'erreur */}
+            {/* Right: Type selector + Upload button */}
+            <Stack gap={2} className="w-48 flex-shrink-0">
+              <Select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                fullWidth
+              >
+                <option value="">Type de document</option>
+                {documentTypes.map(type => {
+                  const status = getDocumentStatus(type.id);
+                  return (
+                    <option key={type.id} value={type.id}>
+                      {type.label} {type.required ? '*' : ''}
+                      {status ? ` (${STATUS_CONFIG[status].label})` : ''}
+                    </option>
+                  );
+                })}
+              </Select>
+              <Button
+                onClick={handleUpload}
+                disabled={!selectedType || !selectedFile}
+                loading={uploading}
+                icon={Upload}
+                size="sm"
+                className="w-full"
+              >
+                {uploading ? 'Envoi...' : 'Envoyer'}
+              </Button>
+            </Stack>
+          </Flex>
+
+          {/* Error message */}
           {error && (
-            <Alert variant="error">
+            <Alert variant="error" className="mt-3">
               {error}
             </Alert>
           )}
+        </div>
+      )}
 
-          {/* Bouton d'upload */}
-          <Button
-            onClick={handleUpload}
-            disabled={!selectedType || !selectedFile}
-            loading={uploading}
-            icon={Upload}
-            className="w-full"
-          >
-            {uploading ? 'Televersement en cours...' : 'Televerser le document'}
-          </Button>
-        </CardContent>
-      </Card>
+      {/* Documents List - Compact cards */}
+      <div>
+        <Flex justify="between" align="center" className="mb-3">
+          <span className="text-sm font-medium text-gray-700">Documents</span>
+          {requiredCount > 0 && (
+            <Badge variant={uploadedRequiredCount === requiredCount ? 'success' : 'warning'}>
+              {uploadedRequiredCount}/{requiredCount} requis
+            </Badge>
+          )}
+        </Flex>
 
-      {/* Liste des documents televerses */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Documents televerses</CardTitle>
-        </CardHeader>
+        {documents.length === 0 && documentTypes.filter(t => t.required).length === 0 ? (
+          <EmptyState
+            icon={FileText}
+            title="Aucun document"
+            description="Aucun document n'a ete televerse"
+            className="py-6"
+          />
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {documentTypes.map(type => {
+              const doc = getDocumentInfo(type.id);
+              const status = doc ? (doc.status || 'pending') : null;
+              const StatusIcon = status ? STATUS_CONFIG[status]?.icon : null;
 
-        <CardContent>
-          {documents.length === 0 ? (
-            <EmptyState
-              icon={FileText}
-              title="Aucun document"
-              description="Aucun document televerse"
-              className="py-8"
-            />
-          ) : (
-            <div className="space-y-3">
-              {/* Debug: show raw document count */}
-              {console.log('DocumentUpload - documents received:', documents)}
-              {documentTypes.map(type => {
-                const doc = getDocumentInfo(type.id);
-                const status = getDocumentStatus(type.id);
+              return (
+                <div
+                  key={type.id}
+                  className={`
+                    flex items-center gap-3 p-3 rounded-lg border transition-colors
+                    ${doc
+                      ? status === 'approved'
+                        ? 'bg-emerald-50/50 border-emerald-200'
+                        : status === 'rejected'
+                          ? 'bg-red-50/50 border-red-200'
+                          : 'bg-gray-50 border-gray-200'
+                      : type.required
+                        ? 'bg-amber-50/30 border-amber-200 border-dashed'
+                        : 'bg-gray-50/50 border-gray-100 border-dashed'
+                    }
+                  `}
+                >
+                  <Center className={`w-9 h-9 rounded-lg flex-shrink-0 ${
+                    doc
+                      ? status === 'approved'
+                        ? 'bg-emerald-100'
+                        : status === 'rejected'
+                          ? 'bg-red-100'
+                          : 'bg-gray-100'
+                      : type.required
+                        ? 'bg-amber-100'
+                        : 'bg-gray-100'
+                  }`}>
+                    <FileText size={16} strokeWidth={1.5} className={
+                      doc
+                        ? status === 'approved'
+                          ? 'text-emerald-600'
+                          : status === 'rejected'
+                            ? 'text-red-600'
+                            : 'text-gray-500'
+                        : type.required
+                          ? 'text-amber-600'
+                          : 'text-gray-400'
+                    } />
+                  </Center>
 
-                if (!doc) {
-                  return (
-                    <div
-                      key={type.id}
-                      className="flex items-center justify-between p-3 bg-white rounded-xl"
-                    >
-                      <div className="flex items-center gap-3">
-                        <FileText size={20} strokeWidth={1.75} className="text-gray-400" />
-                        <div>
-                          <p className="font-medium text-gray-900">{type.label}</p>
-                          {type.required && (
-                            <p className="text-xs text-red-600">Document requis</p>
-                          )}
-                        </div>
-                      </div>
-                      <span className="text-xs text-gray-500">Non fourni</span>
-                    </div>
-                  );
-                }
+                  <Stack gap={0} className="flex-1 min-w-0">
+                    <span className="text-sm font-medium text-gray-900 truncate">
+                      {type.label}
+                      {type.required && !doc && <span className="text-red-500 ml-0.5">*</span>}
+                    </span>
+                    {doc ? (
+                      <Inline gap={1} align="center">
+                        {StatusIcon && <StatusIcon size={11} strokeWidth={1.5} className={
+                          status === 'approved' ? 'text-emerald-500' :
+                          status === 'rejected' ? 'text-red-500' : 'text-amber-500'
+                        } />}
+                        <span className={`text-xs ${
+                          status === 'approved' ? 'text-emerald-600' :
+                          status === 'rejected' ? 'text-red-600' : 'text-amber-600'
+                        }`}>
+                          {STATUS_CONFIG[status]?.label}
+                        </span>
+                      </Inline>
+                    ) : (
+                      <span className="text-xs text-gray-400">
+                        {type.required ? 'A fournir' : 'Optionnel'}
+                      </span>
+                    )}
+                  </Stack>
 
-                const StatusIcon = STATUS_CONFIG[status].icon;
+                  {doc && (
+                    <IconButton
+                      icon={Eye}
+                      size="sm"
+                      onClick={() => handleViewDocument(doc)}
+                      title="Voir"
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
 
-                return (
-                  <div
-                    key={doc._id || doc.id}
-                    className="flex items-center justify-between p-3 bg-white rounded-xl hover:bg-gray-100/50 transition-colors"
-                  >
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <FileText size={20} strokeWidth={1.75} className="text-gray-600 flex-shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-gray-900 truncate">{type.label}</p>
-                        <p className="text-xs text-gray-500 truncate">{doc.name}</p>
-                        <p className="text-xs text-gray-500">
-                          {new Date(doc.uploadedAt).toLocaleDateString('fr-FR')}
-                        </p>
-                        {doc.status === 'rejected' && doc.rejectionReason && (
-                          <p className="text-xs text-red-600 mt-1">
-                            Raison : {doc.rejectionReason}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <IconButton
-                        icon={Eye}
-                        onClick={() => handleViewDocument(doc)}
-                        title="Voir le document"
-                      />
-                      <Badge variant={STATUS_CONFIG[status].variant} className="flex items-center gap-1">
-                        <StatusIcon size={12} strokeWidth={1.75} />
-                        {STATUS_CONFIG[status].label}
-                      </Badge>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Show any documents with unrecognized types */}
+        {/* Documents with unrecognized types */}
+        {documents.filter(doc => {
+          const allTypeIds = documentTypes.map(t => t.id);
+          const allAliases = documentTypes.flatMap(t => t.aliases || []);
+          return !allTypeIds.includes(doc.type) && !allAliases.includes(doc.type);
+        }).length > 0 && (
+          <div className="mt-3 pt-3 border-t border-gray-100">
+            <span className="text-xs text-gray-500 mb-2 block">Autres documents</span>
+            <div className="space-y-2">
               {documents.filter(doc => {
                 const allTypeIds = documentTypes.map(t => t.id);
                 const allAliases = documentTypes.flatMap(t => t.aliases || []);
@@ -339,40 +456,35 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
                 const StatusIcon = STATUS_CONFIG[status]?.icon || Clock;
 
                 return (
-                  <div
+                  <Flex
                     key={doc._id || doc.id}
-                    className="flex items-center justify-between p-3 bg-white rounded-xl hover:bg-gray-100/50 transition-colors"
+                    align="center"
+                    gap={3}
+                    className="p-2 rounded-lg bg-gray-50"
                   >
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <FileText size={20} strokeWidth={1.75} className="text-gray-600 flex-shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-gray-900 truncate">{doc.type || 'Document'}</p>
-                        <p className="text-xs text-gray-500 truncate">{doc.name}</p>
-                        <p className="text-xs text-gray-500">
-                          {new Date(doc.uploadedAt).toLocaleDateString('fr-FR')}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <IconButton
-                        icon={Eye}
-                        onClick={() => handleViewDocument(doc)}
-                        title="Voir le document"
-                      />
-                      <Badge variant={STATUS_CONFIG[status]?.variant || 'default'} className="flex items-center gap-1">
-                        <StatusIcon size={12} strokeWidth={1.75} />
-                        {STATUS_CONFIG[status]?.label || status}
-                      </Badge>
-                    </div>
-                  </div>
+                    <FileText size={14} strokeWidth={1.5} className="text-gray-400" />
+                    <span className="text-sm text-gray-700 flex-1 truncate">{doc.name}</span>
+                    <Inline gap={1} align="center">
+                      <StatusIcon size={12} strokeWidth={1.5} className={
+                        status === 'approved' ? 'text-emerald-500' :
+                        status === 'rejected' ? 'text-red-500' : 'text-amber-500'
+                      } />
+                      <span className="text-xs text-gray-500">{STATUS_CONFIG[status]?.label}</span>
+                    </Inline>
+                    <IconButton
+                      icon={Eye}
+                      size="sm"
+                      onClick={() => handleViewDocument(doc)}
+                    />
+                  </Flex>
                 );
               })}
             </div>
-          )}
-        </CardContent>
-      </Card>
+          </div>
+        )}
+      </div>
 
-      {/* Modal de previsualisation */}
+      {/* Preview Modal */}
       <Modal
         isOpen={!!previewDoc}
         onClose={() => setPreviewDoc(null)}
@@ -425,6 +537,6 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
           </div>
         )}
       </Modal>
-    </div>
+    </Stack>
   );
 }

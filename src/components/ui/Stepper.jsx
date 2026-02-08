@@ -3,21 +3,47 @@ import React from 'react';
 /**
  * Stepper - Terminal-style multi-step progress indicator (matches Pencil stepper)
  * Uses ✓ text for completed steps for authentic terminal aesthetic
+ * Supports click navigation when onStepClick is provided
+ * completedSteps: array of step indices or object { stepIndex: true } to mark steps as completed
  */
 export function Stepper({
   steps = [],
   currentStep = 0,
+  completedSteps = [],
+  onStepClick,
   className = ''
 }) {
+  // Helper to check if a step is completed
+  const isStepCompleted = (index) => {
+    if (Array.isArray(completedSteps)) {
+      return completedSteps.includes(index) || index < currentStep;
+    }
+    return completedSteps[index] === true || index < currentStep;
+  };
+
+  const handleStepClick = (index) => {
+    if (!onStepClick) return;
+    // Allow clicking on completed steps or current step
+    const isCompleted = isStepCompleted(index);
+    if (isCompleted || index <= currentStep) {
+      onStepClick(index);
+    }
+  };
+
   return (
     <div className={`flex w-full ${className}`}>
       {steps.map((step, index) => {
-        const isCompleted = index < currentStep;
+        const isCompleted = isStepCompleted(index);
         const isActive = index === currentStep;
         const isLast = index === steps.length - 1;
+        const isClickable = onStepClick && (isCompleted || index <= currentStep);
 
         return (
-          <div key={index} className="flex-1 flex flex-col items-center gap-2">
+          <div
+            key={index}
+            className={`flex-1 flex flex-col items-center gap-2 ${isClickable ? 'cursor-pointer' : ''}`}
+            onClick={() => handleStepClick(index)}
+          >
             {/* Step row with lines and circle */}
             <div className="flex items-center w-full">
               {/* Left line */}
@@ -31,22 +57,23 @@ export function Stepper({
                 }`}
               />
 
-              {/* Circle - matches Pencil step_completed/step_active/step_pending */}
+              {/* Circle - completed=light green, active=full green, pending=gray border */}
               <div
                 className={`
-                  w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-colors
-                  ${isCompleted
-                    ? 'bg-[var(--accent-primary)]'
+                  w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-all
+                  ${isCompleted && !isActive
+                    ? 'bg-emerald-100'
                     : isActive
-                      ? 'border-2 border-[var(--accent-primary)]'
+                      ? 'bg-[var(--accent-primary)] ring-4 ring-[var(--accent-primary)]/20'
                       : 'border border-[var(--border-default)]'
                   }
+                  ${isClickable ? 'hover:scale-110' : ''}
                 `}
               >
-                {isCompleted ? (
-                  <span className="text-xs font-mono text-white font-bold">✓</span>
+                {isCompleted && !isActive ? (
+                  <span className="text-xs font-mono text-emerald-600 font-bold">✓</span>
                 ) : isActive ? (
-                  <span className="text-xs font-mono text-[var(--accent-primary)] font-semibold">{index + 1}</span>
+                  <span className="text-xs font-mono text-white font-bold">{index + 1}</span>
                 ) : (
                   <span className="text-xs font-mono text-[var(--text-muted)]">{index + 1}</span>
                 )}
@@ -64,13 +91,13 @@ export function Stepper({
               />
             </div>
 
-            {/* Label - matches Pencil step_label */}
+            {/* Label - completed=muted green, active=bold accent, pending=gray */}
             <span
               className={`text-[11px] font-mono text-center ${
-                isCompleted
-                  ? 'text-[var(--accent-primary)] font-medium'
+                isCompleted && !isActive
+                  ? 'text-emerald-600 font-medium'
                   : isActive
-                    ? 'text-[var(--text-primary)] font-semibold'
+                    ? 'text-[var(--accent-primary)] font-bold'
                     : 'text-[var(--text-muted)]'
               }`}
             >

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { LogOut, CheckCircle, Clock, FileText, GraduationCap, Send, Calendar, CalendarDays, MapPin, UserPlus, X, Mail, UserCheck } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { LogOut, CheckCircle, Clock, FileText, GraduationCap, Send, Calendar, CalendarDays, MapPin, UserPlus, X, Mail, UserCheck, ArrowRight, ChevronLeft, ChevronRight, Save } from 'lucide-react';
 
 // UI Components
 import {
@@ -94,6 +94,16 @@ export default function CandidatePortal() {
   const [interviewBooking, setInterviewBooking] = useState(null);
   const [candidateEvents, setCandidateEvents] = useState([]);
   const [eventLoading, setEventLoading] = useState(null);
+
+  // Form ref and state for controlling AdmissionForm from portal footer
+  const formRef = useRef(null);
+  const [formState, setFormState] = useState({
+    currentStep: 0,
+    totalSteps: 4,
+    isFirstStep: true,
+    isLastStep: false,
+    submitting: false,
+  });
 
   useEffect(() => {
     fetchSettings();
@@ -318,21 +328,24 @@ export default function CandidatePortal() {
     const baseSteps = [
       {
         id: 1,
-        title: 'Formulaire de preinscription',
+        title: 'Formulaire',
+        fullTitle: 'Formulaire de preinscription',
         description: 'Completez votre dossier de candidature',
         icon: FileText,
         component: 'form',
       },
       {
         id: 2,
-        title: 'Test d\'anglais',
+        title: 'Anglais',
+        fullTitle: 'Test d\'anglais',
         description: 'Evaluez votre niveau d\'anglais',
         icon: GraduationCap,
         component: 'english-quiz',
       },
       {
         id: 3,
-        title: 'Test technique',
+        title: 'Technique',
+        fullTitle: 'Test technique',
         description: 'Evaluez vos competences techniques',
         icon: GraduationCap,
         component: 'technical-quiz',
@@ -340,6 +353,7 @@ export default function CandidatePortal() {
       {
         id: 4,
         title: 'Documents',
+        fullTitle: 'Documents',
         description: 'Televersez vos pieces justificatives',
         icon: FileText,
         component: 'documents',
@@ -347,6 +361,7 @@ export default function CandidatePortal() {
       {
         id: 5,
         title: 'Validation',
+        fullTitle: 'Validation',
         description: 'Soumettez votre candidature',
         icon: Send,
         component: 'validation',
@@ -359,6 +374,7 @@ export default function CandidatePortal() {
       baseSteps.push({
         id: 6,
         title: 'Entretien',
+        fullTitle: 'Entretien',
         description: hasInterview ? 'Statut de votre entretien' : 'Reservez votre creneau d\'entretien',
         icon: Calendar,
         component: 'interview',
@@ -472,84 +488,106 @@ export default function CandidatePortal() {
 
   return (
     <Page className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <Card bordered className="bg-white mx-6 mt-6">
-        <CardContent>
-          <Flex justify="between" align="center">
-            <Inline gap={3}>
-              <Center className="w-10 h-10 bg-primary-500 rounded-lg">
-                <GraduationCap className="text-white" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-              </Center>
-              <Stack gap={0}>
-                <Heading level={3}>AEIG</Heading>
-                <Small muted>African Excellence & Innovation Group</Small>
-              </Stack>
-            </Inline>
+      {/* Unified Header - Logo, Welcome, Steps, User Info */}
+      <div className="bg-white shadow-sm mx-6 mt-3 rounded-xl px-6 py-3">
+        <Flex justify="between" align="center" gap={6}>
+          {/* Left: Logo + Welcome */}
+          <Inline gap={3} align="center" className="flex-shrink-0">
+            <Center className="w-9 h-9 bg-primary-500 rounded-lg flex-shrink-0">
+              <GraduationCap className="text-white" size={16} strokeWidth={ICON_STROKE} />
+            </Center>
+            <Stack gap={0}>
+              <Heading level={5} className="whitespace-nowrap">Espace Candidat</Heading>
+              <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
+                <Mail size={11} strokeWidth={ICON_STROKE} className="text-gray-400" />
+                {user?.email}
+              </span>
+            </Stack>
+          </Inline>
 
-            <Inline gap={4}>
-              <Stack gap={0} className="text-right">
-                <Text variant="value">{user?.firstName} {user?.lastName}</Text>
-                <Small muted>Candidat</Small>
-              </Stack>
-              <Button
-                variant="ghost"
-                icon={LogOut}
-                onClick={logout}
-              >
-                Deconnexion
-              </Button>
-            </Inline>
-          </Flex>
-        </CardContent>
-      </Card>
+          {/* Center: Steps Progress - Inline + Progress circle */}
+          <div className="flex-1 flex items-center justify-center gap-1.5 px-6">
+            {steps.map((step, index) => {
+              const status = getStepStatus(step.id);
+              const isActive = currentStep === step.id;
+              const Icon = step.icon;
 
-      <PageContent className="max-w-7xl mx-auto px-6 py-8">
-        {/* Hero Section */}
-        <Card bordered className="p-8 mb-8">
-          <CardContent>
-            <Flex justify="between" align="start">
-              <Stack gap={4}>
-                <Stack gap={2}>
-                  <Heading level={2}>
-                    Bienvenue dans votre espace candidat
-                  </Heading>
-                  <Description>
-                    Completez votre dossier de preinscription pour rejoindre AEIG
-                  </Description>
-                </Stack>
-                <Inline gap={3}>
-                  <Card bordered className="py-1.5 px-3">
-                    <Inline gap={2}>
-                      <Mail size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-gray-400" />
-                      <Caption>{user?.email}</Caption>
-                    </Inline>
-                  </Card>
-                  <Card bordered className="py-1.5 px-3">
-                    <Caption>{user?.phone || 'Non renseigne'}</Caption>
-                  </Card>
-                </Inline>
-              </Stack>
+              return (
+                <React.Fragment key={step.id}>
+                  <div
+                    onClick={() => canAccessStep(step.id) && setCurrentStep(step.id)}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all ${
+                      isActive
+                        ? 'bg-primary-50 ring-1 ring-primary-500'
+                        : status === 'completed'
+                        ? 'hover:bg-gray-50'
+                        : 'opacity-40'
+                    } ${canAccessStep(step.id) ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+                  >
+                    <Center
+                      className={`w-6 h-6 rounded flex-shrink-0 ${
+                        status === 'completed'
+                          ? 'bg-emerald-100 text-emerald-600'
+                          : isActive
+                          ? 'bg-primary-100 text-primary-600'
+                          : 'bg-gray-100 text-gray-400'
+                      }`}
+                    >
+                      {status === 'completed' ? (
+                        <CheckCircle size={12} strokeWidth={ICON_STROKE} />
+                      ) : (
+                        <Icon size={12} strokeWidth={ICON_STROKE} />
+                      )}
+                    </Center>
+                    <span
+                      className={`text-xs font-medium whitespace-nowrap ${
+                        isActive || status === 'completed'
+                          ? 'text-gray-900'
+                          : 'text-gray-500'
+                      }`}
+                    >
+                      {step.title}
+                    </span>
+                  </div>
 
-              {/* Progress circle */}
-              <Stack gap={2} className="text-center">
-                <CircularProgress
-                  value={completedCount}
-                  max={steps.length}
-                  size={80}
-                  strokeWidth={4}
-                  color="primary"
-                  showValue
-                />
-                <Small muted>Progression</Small>
-              </Stack>
-            </Flex>
-          </CardContent>
-        </Card>
+                  {index < steps.length - 1 && (
+                    <div className={`w-4 h-0.5 rounded-full flex-shrink-0 ${completedSteps[step.id] ? 'bg-emerald-400' : 'bg-gray-200'}`} />
+                  )}
+                </React.Fragment>
+              );
+            })}
+
+            {/* Progress circle - right after steps */}
+            <div className="ml-3">
+              <CircularProgress
+                value={completedCount}
+                max={steps.length}
+                size={40}
+                strokeWidth={3}
+                color="primary"
+                showValue
+              />
+            </div>
+          </div>
+
+          {/* Right: User + Logout */}
+          <Inline gap={2} align="center" className="flex-shrink-0">
+            <Text variant="value" className="text-sm hidden sm:block">{user?.firstName}</Text>
+            <Button
+              variant="ghost"
+              icon={LogOut}
+              size="sm"
+              onClick={logout}
+            />
+          </Inline>
+        </Flex>
+      </div>
+
+      <PageContent className="max-w-7xl mx-auto px-6 py-2">
 
         {/* Events Section - Show if there are upcoming events for candidates */}
         {candidateEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length > 0 && (
-          <Card bordered className="p-6 mb-8">
-            <CardContent>
+          <div className="bg-white rounded-xl p-4 mb-4">
               <SectionHeader
                 title={
                   <Inline gap={2}>
@@ -563,7 +601,7 @@ export default function CandidatePortal() {
                   </Small>
                 }
               />
-              <Grid columns={3} gap={4} className="mt-4">
+              <Grid columns={3} gap={3} className="mt-3">
                 {candidateEvents
                   .filter(e => new Date(e.startDate || e.date) >= new Date())
                   .slice(0, 3)
@@ -574,9 +612,9 @@ export default function CandidatePortal() {
                     const isRegistered = event.myRegistration && ['registered', 'confirmed'].includes(event.myRegistration.status);
 
                     return (
-                      <Card key={event._id} bordered className="p-4">
+                      <Card key={event._id} bordered className="p-3">
                         <CardContent>
-                          <Stack gap={3}>
+                          <Stack gap={2}>
                             <Flex justify="between" align="start">
                               <Text variant="value">{event.name}</Text>
                               {regStatus && (
@@ -629,183 +667,92 @@ export default function CandidatePortal() {
                     );
                   })}
               </Grid>
-            </CardContent>
-          </Card>
+          </div>
         )}
 
-        {/* Steps Progress */}
-        <Card bordered className="p-6 mb-8">
-          <CardContent>
-            <Heading level={3} className="mb-4">Etapes de candidature</Heading>
-            <Flex justify="between" align="stretch">
-              {steps.map((step, index) => {
-                const status = getStepStatus(step.id);
-                const Icon = step.icon;
+        {/* Content Area - Fixed height with internal scroll */}
+        <div className="bg-white rounded-xl flex flex-col h-[calc(100vh-140px)]">
+          {/* Application Already Submitted - Status banner (sticky top) */}
+          {candidateData?.stage === 'preregistered' && (
+            <div className="flex-shrink-0 p-4 border-b border-[var(--border-subtle)]">
+              <Flex gap={3} align="center">
+                <Center className="w-8 h-8 bg-blue-50 rounded-lg flex-shrink-0">
+                  <Clock size={14} strokeWidth={ICON_STROKE} className="text-blue-600" />
+                </Center>
+                <Stack gap={0} className="flex-1">
+                  <Text variant="label">Dossier en cours d'examen</Text>
+                  <Small muted>
+                    {candidateData.submittedAt
+                      ? `Soumis le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`
+                      : 'Candidature soumise'}
+                  </Small>
+                </Stack>
+              </Flex>
+            </div>
+          )}
 
-                return (
-                  <React.Fragment key={step.id}>
-                    <Card
-                      bordered
-                      hover={canAccessStep(step.id)}
-                      onClick={() => canAccessStep(step.id) && setCurrentStep(step.id)}
-                      className={`flex-1 p-4 text-center cursor-pointer transition-all ${
-                        status === 'current'
-                          ? 'border-primary-200'
-                          : status === 'completed'
-                          ? 'border-emerald-200'
-                          : 'opacity-60'
-                      } ${!canAccessStep(step.id) ? 'cursor-not-allowed' : ''}`}
-                    >
-                      <CardContent>
-                        <Stack gap={3} className="items-center">
-                          <Center
-                            className={`w-10 h-10 rounded-lg ${
-                              status === 'completed'
-                                ? 'bg-emerald-50 text-emerald-600'
-                                : status === 'current'
-                                ? 'bg-primary-50 text-primary-600'
-                                : 'bg-gray-50 text-gray-400'
-                            }`}
-                          >
-                            {status === 'completed' ? (
-                              <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                            ) : (
-                              <Icon size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                            )}
-                          </Center>
-
-                          <Stack gap={1} className="text-center">
-                            <Text
-                              variant="value"
-                              className={
-                                status === 'current' || status === 'completed'
-                                  ? 'text-gray-900'
-                                  : 'text-gray-500'
-                              }
-                            >
-                              {step.title}
-                            </Text>
-                            <Small muted>{step.description}</Small>
-                          </Stack>
-
-                          {status === 'completed' && (
-                            <Badge variant="success">
-                              <Inline gap={1}>
-                                <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                                <span>Complete</span>
-                              </Inline>
-                            </Badge>
-                          )}
-                          {status === 'current' && (
-                            <Badge variant="info">
-                              <Inline gap={1}>
-                                <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                                <span>En cours</span>
-                              </Inline>
-                            </Badge>
-                          )}
-                        </Stack>
-                      </CardContent>
-                    </Card>
-
-                    {index < steps.length - 1 && (
-                      <Center className="w-16 mx-2">
-                        <Card className={`h-1.5 w-full rounded-full ${completedSteps[step.id] ? 'bg-emerald-500' : 'bg-gray-100'}`} />
-                      </Center>
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </Flex>
-          </CardContent>
-        </Card>
-
-        {/* Content Area */}
-        <Card bordered className="p-8">
-          <CardContent>
-            {/* Application Already Submitted - Show status banner */}
-            {candidateData?.stage === 'preregistered' && (
-              <PageSection bordered className="mb-6">
-                <Flex gap={4} align="start">
-                  <Center className="w-10 h-10 bg-blue-50 rounded-lg flex-shrink-0">
-                    <Clock size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-blue-600" />
-                  </Center>
-                  <Stack gap={1} className="flex-1">
-                    <Text variant="value">Dossier en cours d'examen</Text>
-                    <Text variant="body" muted className="mb-3">
-                      {candidateData.submittedAt
-                        ? `Candidature soumise le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
-                        : 'Candidature soumise'}
-                    </Text>
-                    <Text variant="body" muted>
-                      Votre dossier est actuellement examine par notre equipe d'admission. Vous pouvez consulter vos informations ci-dessous.
-                    </Text>
-                  </Stack>
-                </Flex>
-              </PageSection>
-            )}
-
+          {/* Scrollable Content Area */}
+          <div className="flex-1 overflow-y-auto p-5">
             {/* Step 1: Admission Form */}
             {currentStep === 1 && (
-              <Stack gap={6}>
-                <Stack gap={2}>
-                  <Heading level={2}>
+              <div className="flex flex-col h-full">
+                <div className="flex-shrink-0 mb-4">
+                  <Heading level={3}>
                     Formulaire de preinscription
                   </Heading>
-                  <Description>
+                  <Small muted>
                     Remplissez le formulaire ci-dessous avec vos informations academiques et professionnelles.
-                  </Description>
-                </Stack>
+                  </Small>
+                </div>
 
-                <AdmissionForm
-                  userId={user?.id}
-                  userEmail={user?.email}
-                  initialData={candidateData}
-                  onComplete={handleFormComplete}
-                />
-              </Stack>
+                <div className="flex-1 min-h-0">
+                  <AdmissionForm
+                    ref={formRef}
+                    userId={user?.id}
+                    userEmail={user?.email}
+                    initialData={candidateData}
+                    onComplete={handleFormComplete}
+                    onStepChange={setFormState}
+                  />
+                </div>
+              </div>
             )}
 
             {/* Step 2: English Quiz */}
             {currentStep === 2 && (
-              <Stack gap={6}>
-                <Stack gap={2}>
-                  <Heading level={2}>
-                    Test d'anglais
-                  </Heading>
-                  {candidateData?.stage === 'preregistered' ? (
-                    <PageSection bordered>
-                      <Flex gap={3} align="start">
-                        <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600 flex-shrink-0 mt-1" />
-                        <Stack gap={2}>
-                          <Text variant="value">Test complete</Text>
-                          {candidateData.quizResults?.find(qr => qr.quizId === englishQuizId) && (
-                            <Stack gap={1}>
-                              <Text variant="body" muted>
-                                <Strong>Date :</Strong>{' '}
-                                {new Date(candidateData.quizResults.find(qr => qr.quizId === englishQuizId).completedAt).toLocaleDateString('fr-FR', {
-                                  day: 'numeric',
-                                  month: 'long',
-                                  year: 'numeric',
-                                  hour: '2-digit',
-                                  minute: '2-digit'
-                                })}
-                              </Text>
-                              <Text variant="body" muted>
-                                <Strong>Temps passe :</Strong> {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === englishQuizId)))}
-                              </Text>
-                              <Text variant="body" muted>
-                                <Strong>Resultat :</Strong>{' '}
-                                <Badge variant="success">
-                                  {candidateData.quizResults.find(qr => qr.quizId === englishQuizId).passed ? 'Reussi' : 'Complete'}
-                                </Badge>
-                              </Text>
-                            </Stack>
-                          )}
-                        </Stack>
-                      </Flex>
-                    </PageSection>
-                  ) : (
+              <div className="h-full flex flex-col">
+                {candidateData?.stage === 'preregistered' ? (
+                  <div className="flex-1 flex items-center justify-center">
+                    <Stack gap={4} className="items-center text-center max-w-md">
+                      <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                        <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                      </Center>
+                      <Stack gap={2} className="items-center">
+                        <Heading level={2}>Test d'anglais complete</Heading>
+                        {candidateData.quizResults?.find(qr => qr.quizId === englishQuizId) && (
+                          <Stack gap={2} className="items-center">
+                            <Text variant="body" muted>
+                              {new Date(candidateData.quizResults.find(qr => qr.quizId === englishQuizId).completedAt).toLocaleDateString('fr-FR', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                              {' '}&bull;{' '}
+                              {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === englishQuizId)))}
+                            </Text>
+                            <Badge variant="success" className="text-sm px-3 py-1">
+                              {candidateData.quizResults.find(qr => qr.quizId === englishQuizId).passed ? 'Reussi' : 'Complete'}
+                            </Badge>
+                          </Stack>
+                        )}
+                      </Stack>
+                    </Stack>
+                  </div>
+                ) : (
+                  <Stack gap={4}>
+                    <Heading level={3}>Test d'anglais</Heading>
                     <Stack gap={4}>
                       <Description>
                         Passez le test d'anglais pour evaluer votre niveau. Ce test est obligatoire pour tous les candidats.
@@ -843,122 +790,93 @@ export default function CandidatePortal() {
                         </PageSection>
                       )}
                     </Stack>
-                  )}
-                </Stack>
-              </Stack>
+                  </Stack>
+                )}
+              </div>
             )}
 
             {/* Step 3: Technical Quiz */}
             {currentStep === 3 && (
-              <Stack gap={6}>
-                <Stack gap={2}>
-                  <Heading level={2}>
-                    Test technique
-                  </Heading>
-                  {candidateData?.stage === 'preregistered' ? (
-                    <PageSection bordered>
-                      <Flex gap={3} align="start">
-                        <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600 flex-shrink-0 mt-1" />
-                        <Stack gap={2}>
-                          <Text variant="value">Test complete</Text>
-                          {(() => {
-                            console.log('Looking for technical quiz:', technicalQuizId);
-                            console.log('Quiz results:', candidateData.quizResults);
-                            const result = candidateData.quizResults?.find(qr => qr.quizId === technicalQuizId);
-                            console.log('Found result:', result);
-                            return result;
-                          })() && (
-                            <Stack gap={1}>
-                              <Text variant="body" muted>
-                                <Strong>Programme :</Strong> {candidateData.program}
-                              </Text>
-                              <Text variant="body" muted>
-                                <Strong>Date :</Strong>{' '}
-                                {new Date(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).completedAt).toLocaleDateString('fr-FR', {
-                                  day: 'numeric',
-                                  month: 'long',
-                                  year: 'numeric',
-                                  hour: '2-digit',
-                                  minute: '2-digit'
-                                })}
-                              </Text>
-                              <Text variant="body" muted>
-                                <Strong>Temps passe :</Strong> {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId)))}
-                              </Text>
-                              <Text variant="body" muted>
-                                <Strong>Resultat :</Strong>{' '}
-                                <Badge variant="success">
-                                  {candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).passed ? 'Reussi' : 'Complete'}
-                                </Badge>
-                              </Text>
-                            </Stack>
-                          )}
-                        </Stack>
-                      </Flex>
-                    </PageSection>
-                  ) : (
-                    <Stack gap={4}>
-                      <Description>
-                        Passez le test technique correspondant a la specialite choisie : {candidateData?.program || 'Non defini'}.
-                      </Description>
-                      <Inline gap={4}>
-                        <InfoRow icon={Clock}>
-                          Duree : selon le test
-                        </InfoRow>
-                        <InfoRow icon={FileText}>
-                          Questions techniques
-                        </InfoRow>
-                      </Inline>
-
-                      {technicalQuizId ? (
-                        <CandidateQuizTaker
-                          quizId={technicalQuizId}
-                          quizType="technical"
-                          onComplete={handleQuizComplete}
-                        />
-                      ) : (
-                        <PageSection bordered>
-                          <Flex gap={3} align="start">
-                            <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600 flex-shrink-0 mt-1" />
-                            <Stack gap={2}>
-                              <Text variant="value">
-                                Aucun test technique requis
-                              </Text>
-                              <Text variant="body" muted>
-                                Votre specialite ({candidateData?.program}) ne necessite pas de test technique.
-                                Vous pouvez passer directement a l'etape suivante.
-                              </Text>
-                              <Button
-                                variant="primary"
-                                onClick={() => {
-                                  setCompletedSteps(prev => ({ ...prev, 3: true }));
-                                  setCurrentStep(4);
-                                }}
-                              >
-                                Continuer vers les documents
-                              </Button>
-                            </Stack>
-                          </Flex>
-                        </PageSection>
-                      )}
+              <div className="h-full flex flex-col">
+                {candidateData?.stage === 'preregistered' ? (
+                  <div className="flex-1 flex items-center justify-center">
+                    <Stack gap={4} className="items-center text-center max-w-md">
+                      <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                        <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                      </Center>
+                      <Stack gap={2} className="items-center">
+                        <Heading level={2}>Test technique complete</Heading>
+                        {(() => {
+                          const result = candidateData.quizResults?.find(qr => qr.quizId === technicalQuizId);
+                          return result;
+                        })() && (
+                          <Stack gap={2} className="items-center">
+                            <Text variant="body" muted>{candidateData.program}</Text>
+                            <Text variant="body" muted>
+                              {new Date(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).completedAt).toLocaleDateString('fr-FR', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                              {' '}&bull;{' '}
+                              {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId)))}
+                            </Text>
+                            <Badge variant="success" className="text-sm px-3 py-1">
+                              {candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).passed ? 'Reussi' : 'Complete'}
+                            </Badge>
+                          </Stack>
+                        )}
+                      </Stack>
                     </Stack>
-                  )}
-                </Stack>
-              </Stack>
+                  </div>
+                ) : technicalQuizId ? (
+                  <Stack gap={4}>
+                    <Heading level={3}>Test technique</Heading>
+                    <Description>
+                      Passez le test technique correspondant a la specialite choisie : {candidateData?.program || 'Non defini'}.
+                    </Description>
+                    <Inline gap={4}>
+                      <InfoRow icon={Clock}>Duree : selon le test</InfoRow>
+                      <InfoRow icon={FileText}>Questions techniques</InfoRow>
+                    </Inline>
+                    <CandidateQuizTaker
+                      quizId={technicalQuizId}
+                      quizType="technical"
+                      onComplete={handleQuizComplete}
+                    />
+                  </Stack>
+                ) : (
+                  <div className="flex-1 flex items-center justify-center">
+                    <Stack gap={4} className="items-center text-center max-w-md">
+                      <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                        <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                      </Center>
+                      <Stack gap={2} className="items-center">
+                        <Heading level={2}>Aucun test technique requis</Heading>
+                        <Text variant="body" muted className="text-center">
+                          Votre specialite ({candidateData?.program}) ne necessite pas de test technique.
+                        </Text>
+                      </Stack>
+                    </Stack>
+                  </div>
+                )}
+              </div>
             )}
 
             {/* Step 4: Documents */}
             {currentStep === 4 && (
-              <Stack gap={6}>
-                <Stack gap={2}>
-                  <Heading level={2}>
+              <Stack gap={4}>
+                <Stack gap={1}>
+                  <Heading level={3}>
                     Documents administratifs
                   </Heading>
-                  <Description>
+                  <Small muted>
                     {candidateData?.program && cursus.find(c => c.name === candidateData.program)?.requiredDiploma
                       ? `Documents requis : carte d'identite et justificatif de diplome.`
                       : 'Document requis : carte d\'identite uniquement.'}
-                  </Description>
+                  </Small>
                 </Stack>
 
                 {candidateData && (
@@ -969,40 +887,31 @@ export default function CandidatePortal() {
                     onUpload={() => fetchCandidateData()}
                     onRefresh={fetchCandidateData}
                     requiredDiploma={cursus.find(c => c.name === candidateData.program)?.requiredDiploma}
-                    readOnly={candidateData.stage === 'preregistered'}
+                    readOnly={['preregistered', 'interview', 'interviewed', 'accepted', 'enrolled'].includes(candidateData.stage)}
                   />
-                )}
-
-                {candidateData?.stage !== 'preregistered' && (
-                  <Flex justify="end" className="mt-6">
-                    <Button
-                      variant="primary"
-                      onClick={handleDocumentsComplete}
-                    >
-                      Continuer vers la validation
-                    </Button>
-                  </Flex>
                 )}
               </Stack>
             )}
 
             {/* Step 5: Final Submission */}
             {currentStep === 5 && (
-              <Center className="py-12">
-                {candidateData?.stage === 'preregistered' ? (
-                  <Stack gap={6} className="text-center items-center">
-                    <Center className="w-16 h-16 bg-emerald-50 rounded-lg">
-                      <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
-                    </Center>
-                    <Heading level={2}>
-                      Candidature deja soumise
-                    </Heading>
-                    <Text variant="body" muted className="max-w-2xl">
-                      {candidateData.submittedAt
-                        ? `Votre dossier a ete soumis le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Notre equipe l'examine actuellement.`
-                        : 'Votre dossier a ete soumis. Notre equipe l\'examine actuellement.'}
-                    </Text>
-                  </Stack>
+              <div className="h-full flex flex-col">
+                {candidateData && ['preregistered', 'interview', 'interviewed', 'accepted', 'enrolled'].includes(candidateData.stage) ? (
+                  <div className="flex-1 flex items-center justify-center">
+                    <Stack gap={4} className="items-center text-center max-w-md">
+                      <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                        <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                      </Center>
+                      <Stack gap={2} className="items-center">
+                        <Heading level={2}>Candidature deja soumise</Heading>
+                        <Text variant="body" muted className="text-center">
+                          {candidateData.submittedAt
+                            ? `Votre dossier a ete soumis le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Notre equipe l'examine actuellement.`
+                            : 'Votre dossier a ete soumis. Notre equipe l\'examine actuellement.'}
+                        </Text>
+                      </Stack>
+                    </Stack>
+                  </div>
                 ) : !submitSuccess ? (
                   <Stack gap={6} className="text-center items-center max-w-2xl">
                     <Center className="w-16 h-16 bg-primary-50 rounded-lg">
@@ -1016,49 +925,32 @@ export default function CandidatePortal() {
                       toutes les informations fournies sont exactes et completes.
                     </Text>
 
-                    <Card bordered className="p-6 w-full">
-                      <CardContent>
-                        <Heading level={3} className="mb-3">Recapitulatif</Heading>
-                        <Stack gap={0}>
-                          <LabelValue
-                            horizontal
-                            label="Formulaire de preinscription"
-                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                          />
-                          <LabelValue
-                            horizontal
-                            label="Test d'anglais"
-                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                          />
-                          <LabelValue
-                            horizontal
-                            label="Test technique"
-                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                          />
-                          <LabelValue
-                            horizontal
-                            label="Documents administratifs"
-                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                          />
-                          <LabelValue
-                            horizontal
-                            label="Email de confirmation"
-                            value={<Clock className="text-amber-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                            className="border-b-0"
-                          />
-                        </Stack>
-                      </CardContent>
-                    </Card>
-
-                    <Button
-                      variant="primary"
-                      icon={Send}
-                      loading={submitting}
-                      disabled={submitting}
-                      onClick={handleFinalSubmit}
-                    >
-                      {submitting ? 'Envoi en cours...' : 'Soumettre ma candidature'}
-                    </Button>
+                    <div className="bg-gray-50 rounded-xl p-6 w-full">
+                      <Heading level={3} className="mb-3">Recapitulatif</Heading>
+                      <Stack gap={0}>
+                        <LabelValue
+                          horizontal
+                          label="Formulaire de preinscription"
+                          value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                        />
+                        <LabelValue
+                          horizontal
+                          label="Test d'anglais"
+                          value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                        />
+                        <LabelValue
+                          horizontal
+                          label="Test technique"
+                          value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                        />
+                        <LabelValue
+                          horizontal
+                          label="Documents administratifs"
+                          value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                          className="border-b-0"
+                        />
+                      </Stack>
+                    </div>
                   </Stack>
                 ) : (
                   <Stack gap={6} className="text-center items-center max-w-2xl">
@@ -1108,46 +1000,38 @@ export default function CandidatePortal() {
                         </Stack>
                       </CardContent>
                     </Card>
-
-                    {candidateData?.interviewSlotsAvailable && (
-                      <Button
-                        variant="primary"
-                        icon={Calendar}
-                        onClick={() => setCurrentStep(6)}
-                      >
-                        Reserver mon creneau d'entretien
-                      </Button>
-                    )}
                   </Stack>
                 )}
-              </Center>
+              </div>
             )}
 
             {/* Step 6: Interview Slot Booking */}
             {currentStep === 6 && (
-              <Stack gap={6}>
+              <div className="h-full flex flex-col">
                 {/* Si l'entretien existe deja, afficher le statut */}
                 {candidateData?.interviews?.some(interview => interview.type === 'motivation') ? (
-                  <Center className="py-12">
+                  <div className="flex-1 flex items-center justify-center">
                     {(() => {
                       const motivationInterview = candidateData.interviews.find(interview => interview.type === 'motivation');
                       const isCompleted = motivationInterview?.status === 'completed' || motivationInterview?.status === 'attended';
 
                       return (
-                        <Stack gap={6} className="text-center items-center max-w-2xl">
-                          <Center className={`w-16 h-16 rounded-lg ${
-                            isCompleted ? 'bg-emerald-50' : 'bg-blue-50'
+                        <Stack gap={4} className="items-center text-center max-w-md">
+                          <Center className={`w-20 h-20 rounded-full ${
+                            isCompleted ? 'bg-emerald-100' : 'bg-blue-100'
                           }`}>
                             {isCompleted ? (
-                              <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600" />
+                              <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
                             ) : (
-                              <Calendar size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-blue-600" />
+                              <Calendar size={40} strokeWidth={1.5} className="text-blue-600" />
                             )}
                           </Center>
 
-                          <Heading level={2}>
-                            {isCompleted ? 'Entretien realise' : 'Entretien planifie'}
-                          </Heading>
+                          <Stack gap={2} className="items-center">
+                            <Heading level={2}>
+                              {isCompleted ? 'Entretien realise' : 'Entretien planifie'}
+                            </Heading>
+                          </Stack>
 
                           <Card bordered className="p-6 w-full">
                             <CardContent>
@@ -1236,20 +1120,20 @@ export default function CandidatePortal() {
                         </Stack>
                       );
                     })()}
-                  </Center>
+                  </div>
                 ) : (
                   // Pas d'entretien reserve -> afficher le formulaire de reservation
-                  <Stack gap={6}>
-                    <Stack gap={2}>
-                      <Heading level={2}>
+                  <Stack gap={4} className="flex-1">
+                    <Stack gap={1}>
+                      <Heading level={3}>
                         {interviewBooking ? 'Votre creneau d\'entretien' : 'Reservez votre creneau d\'entretien'}
                       </Heading>
-                      <Description>
+                      <Small muted>
                         {interviewBooking
-                          ? 'Votre creneau d\'entretien de motivation a bien ete reserve. Vous recevrez une confirmation par email avec tous les details.'
-                          : 'Felicitations ! Votre dossier a ete soumis avec succes. Veuillez maintenant reserver un creneau pour votre entretien de motivation.'
+                          ? 'Votre creneau d\'entretien de motivation a bien ete reserve.'
+                          : 'Veuillez reserver un creneau pour votre entretien de motivation.'
                         }
-                      </Description>
+                      </Small>
                     </Stack>
 
                     {candidateData && (
@@ -1262,26 +1146,125 @@ export default function CandidatePortal() {
                     )}
                   </Stack>
                 )}
-              </Stack>
+              </div>
             )}
-          </CardContent>
-        </Card>
-      </PageContent>
+          </div>
 
-      {/* Footer */}
-      <PageSection bordered className="mt-12 py-6">
-        <Center>
-          <Stack gap={1} className="text-center">
-            <Caption>2026 AEIG - African Excellence & Innovation Group</Caption>
-            <Caption>
-              Besoin d'aide ?{' '}
-              <a href="mailto:support@aeig.ci" className="text-primary-600 hover:text-primary-700">
-                support@aeig.ci
-              </a>
-            </Caption>
-          </Stack>
-        </Center>
-      </PageSection>
+          {/* Fixed Action Footer */}
+          <div className="flex-shrink-0 border-t border-[var(--border-subtle)] px-5 py-3">
+            <Flex justify="between" align="center">
+              {/* Left side - Previous button or copyright */}
+              <div>
+                {currentStep === 1 && !formState.isFirstStep ? (
+                  <Button
+                    variant="ghost"
+                    icon={ChevronLeft}
+                    onClick={() => formRef.current?.goPrev()}
+                  >
+                    Precedent
+                  </Button>
+                ) : (
+                  <Caption className="hidden sm:block">
+                    © 2026 AEIG · <a href="mailto:support@aeig.ci" className="text-primary-600 hover:underline">support@aeig.ci</a>
+                  </Caption>
+                )}
+              </div>
+
+              {/* Right side - Action buttons */}
+              <div>
+                {/* Step 1: Form navigation - Next/Submit button */}
+                {currentStep === 1 && (
+                  formState.isLastStep ? (
+                    <Button
+                      variant="primary"
+                      icon={Save}
+                      loading={formState.submitting}
+                      disabled={formState.submitting}
+                      onClick={() => formRef.current?.submit()}
+                    >
+                      {formState.submitting ? 'Enregistrement...' : 'Enregistrer et continuer'}
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      icon={ChevronRight}
+                      iconPosition="right"
+                      onClick={() => formRef.current?.goNext()}
+                    >
+                      Suivant
+                    </Button>
+                  )
+                )}
+
+                {/* Step 2: English Quiz - Next button when test complete */}
+                {currentStep === 2 && (completedSteps[2] || candidateData?.stage === 'preregistered') && (
+                  <Button
+                    variant="primary"
+                    icon={ArrowRight}
+                    iconPosition="right"
+                    onClick={() => setCurrentStep(3)}
+                  >
+                    Continuer
+                  </Button>
+                )}
+
+                {/* Step 3: Technical Quiz - Next button when complete or not required */}
+                {currentStep === 3 && (completedSteps[3] || candidateData?.stage === 'preregistered' || !technicalQuizId) && (
+                  <Button
+                    variant="primary"
+                    icon={ArrowRight}
+                    iconPosition="right"
+                    onClick={() => {
+                      if (!technicalQuizId) {
+                        setCompletedSteps(prev => ({ ...prev, 3: true }));
+                      }
+                      setCurrentStep(4);
+                    }}
+                  >
+                    Continuer
+                  </Button>
+                )}
+
+                {/* Step 4: Documents - Next button */}
+                {currentStep === 4 && candidateData?.stage !== 'preregistered' && (
+                  <Button
+                    variant="primary"
+                    icon={ArrowRight}
+                    iconPosition="right"
+                    onClick={handleDocumentsComplete}
+                  >
+                    Continuer
+                  </Button>
+                )}
+
+                {/* Step 5: Validation - Submit button (only if not already submitted) */}
+                {currentStep === 5 && candidateData && !['preregistered', 'interview', 'interviewed', 'accepted', 'enrolled'].includes(candidateData.stage) && !submitSuccess && (
+                  <Button
+                    variant="primary"
+                    icon={Send}
+                    loading={submitting}
+                    disabled={submitting}
+                    onClick={handleFinalSubmit}
+                  >
+                    {submitting ? 'Envoi...' : 'Soumettre ma candidature'}
+                  </Button>
+                )}
+
+                {/* Step 5: After submit - Go to interview if available */}
+                {currentStep === 5 && submitSuccess && candidateData?.interviewSlotsAvailable && (
+                  <Button
+                    variant="primary"
+                    icon={Calendar}
+                    onClick={() => setCurrentStep(6)}
+                  >
+                    Reserver mon entretien
+                  </Button>
+                )}
+              </div>
+            </Flex>
+          </div>
+        </div>
+      </PageContent>
     </Page>
   );
 }
