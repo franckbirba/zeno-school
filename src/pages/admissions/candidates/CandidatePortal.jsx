@@ -159,11 +159,18 @@ export default function CandidatePortal() {
     }
 
     // Etape 3: Test technique complete
+    // Si aucun quiz technique n'est configure pour le cursus, l'etape est consideree complete
     const selectedCursus = cursus.find(c => c.name === candidateData.program);
     const technicalQuizId = selectedCursus?.admissionQuizId?._id || selectedCursus?.admissionQuizId;
-    const technicalQuizCompleted = candidateData.quizResults?.some(qr => qr.quizId === technicalQuizId);
-    if (technicalQuizCompleted) {
+    if (!technicalQuizId) {
+      // Pas de quiz configure pour ce cursus -> etape automatiquement complete
       newCompletedSteps[3] = true;
+      console.log('No technical quiz configured for cursus, marking step 3 as complete');
+    } else {
+      const technicalQuizCompleted = candidateData.quizResults?.some(qr => qr.quizId === technicalQuizId);
+      if (technicalQuizCompleted) {
+        newCompletedSteps[3] = true;
+      }
     }
 
     // Etape 4 et 5: Si le dossier est preinscrit OU en phase d'entretien, marquer documents et validation comme completes
@@ -225,6 +232,8 @@ export default function CandidatePortal() {
           const data = candidates[0];
           setCandidateData(data);
           console.log('Candidate data loaded:', data.email);
+          console.log('Candidate documents:', data.documents);
+          console.log('Candidate stage:', data.stage);
         }
       }
     } catch (error) {
@@ -909,21 +918,27 @@ export default function CandidatePortal() {
                         />
                       ) : (
                         <PageSection bordered>
-                          <Stack gap={3}>
-                            <Text variant="value">
-                              Aucun test technique disponible
-                            </Text>
-                            <Text variant="body" muted>
-                              Aucun test technique n'est configure pour votre specialite ({candidateData?.program}).
-                              Veuillez contacter l'administration.
-                            </Text>
-                            <Button
-                              variant="primary"
-                              onClick={() => setCurrentStep(4)}
-                            >
-                              Passer aux documents
-                            </Button>
-                          </Stack>
+                          <Flex gap={3} align="start">
+                            <CheckCircle size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-emerald-600 flex-shrink-0 mt-1" />
+                            <Stack gap={2}>
+                              <Text variant="value">
+                                Aucun test technique requis
+                              </Text>
+                              <Text variant="body" muted>
+                                Votre specialite ({candidateData?.program}) ne necessite pas de test technique.
+                                Vous pouvez passer directement a l'etape suivante.
+                              </Text>
+                              <Button
+                                variant="primary"
+                                onClick={() => {
+                                  setCompletedSteps(prev => ({ ...prev, 3: true }));
+                                  setCurrentStep(4);
+                                }}
+                              >
+                                Continuer vers les documents
+                              </Button>
+                            </Stack>
+                          </Flex>
                         </PageSection>
                       )}
                     </Stack>

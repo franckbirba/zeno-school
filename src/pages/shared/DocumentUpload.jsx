@@ -29,8 +29,8 @@ const getDiplomaLabel = (type) => {
 
 const DOCUMENT_TYPES = {
   candidate: [
-    { id: 'id_card', label: 'Carte d\'identite', required: true },
-    { id: 'diploma', label: 'Diplome', required: false },
+    { id: 'id_card', label: 'Carte d\'identite', required: true, aliases: ['identity_card', 'identity', 'cni'] },
+    { id: 'diploma', label: 'Diplome', required: false, aliases: ['diplome', 'certificate'] },
   ],
   student: [
     { id: 'id_card', label: 'Carte d\'identite', required: true },
@@ -148,13 +148,17 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
   };
 
   const getDocumentStatus = (type) => {
-    const doc = documents.find(d => d.type === type);
+    const docType = documentTypes.find(dt => dt.id === type);
+    const aliases = docType?.aliases || [];
+    const doc = documents.find(d => d.type === type || aliases.includes(d.type));
     if (!doc) return null;
     return doc.status;
   };
 
   const getDocumentInfo = (type) => {
-    return documents.find(d => d.type === type);
+    const docType = documentTypes.find(dt => dt.id === type);
+    const aliases = docType?.aliases || [];
+    return documents.find(d => d.type === type || aliases.includes(d.type));
   };
 
   const handleViewDocument = async (doc) => {
@@ -262,6 +266,8 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
             />
           ) : (
             <div className="space-y-3">
+              {/* Debug: show raw document count */}
+              {console.log('DocumentUpload - documents received:', documents)}
               {documentTypes.map(type => {
                 const doc = getDocumentInfo(type.id);
                 const status = getDocumentStatus(type.id);
@@ -317,6 +323,45 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
                       <Badge variant={STATUS_CONFIG[status].variant} className="flex items-center gap-1">
                         <StatusIcon size={12} strokeWidth={1.75} />
                         {STATUS_CONFIG[status].label}
+                      </Badge>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Show any documents with unrecognized types */}
+              {documents.filter(doc => {
+                const allTypeIds = documentTypes.map(t => t.id);
+                const allAliases = documentTypes.flatMap(t => t.aliases || []);
+                return !allTypeIds.includes(doc.type) && !allAliases.includes(doc.type);
+              }).map(doc => {
+                const status = doc.status || 'pending';
+                const StatusIcon = STATUS_CONFIG[status]?.icon || Clock;
+
+                return (
+                  <div
+                    key={doc._id || doc.id}
+                    className="flex items-center justify-between p-3 bg-white rounded-xl hover:bg-gray-100/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <FileText size={20} strokeWidth={1.75} className="text-gray-600 flex-shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-gray-900 truncate">{doc.type || 'Document'}</p>
+                        <p className="text-xs text-gray-500 truncate">{doc.name}</p>
+                        <p className="text-xs text-gray-500">
+                          {new Date(doc.uploadedAt).toLocaleDateString('fr-FR')}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <IconButton
+                        icon={Eye}
+                        onClick={() => handleViewDocument(doc)}
+                        title="Voir le document"
+                      />
+                      <Badge variant={STATUS_CONFIG[status]?.variant || 'default'} className="flex items-center gap-1">
+                        <StatusIcon size={12} strokeWidth={1.75} />
+                        {STATUS_CONFIG[status]?.label || status}
                       </Badge>
                     </div>
                   </div>
