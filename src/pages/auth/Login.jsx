@@ -68,39 +68,70 @@ export default function Login() {
 
   return (
     <Flex className="min-h-screen bg-gray-50">
-      {/* Left - Branding */}
-      <Flex direction="column" justify="between" className="hidden lg:flex lg:w-1/2 bg-primary-500 p-12">
-        <Stack gap={0}>
-          <Center className="w-12 h-12 bg-white rounded-2xl mb-8">
-            <Strong className="text-primary-500 text-xl">Z</Strong>
-          </Center>
-          <h1 className="text-4xl font-bold text-white mb-4">Zeno</h1>
-          <p className="text-xl text-white/80">Plateforme de gestion scolaire pour Epitech Africa</p>
-        </Stack>
+      {/* Left - Terminal Branding */}
+      <div className="hidden lg:flex lg:w-1/2 bg-gray-900 p-8 flex-col">
+        {/* Terminal Window */}
+        <div className="flex-1 flex flex-col bg-gray-950 rounded-xl border border-gray-700 shadow-2xl overflow-hidden">
+          {/* Terminal Header */}
+          <div className="flex items-center gap-2 px-4 py-3 bg-gray-800 border-b border-gray-700">
+            <div className="flex gap-2">
+              <div className="w-3 h-3 rounded-full bg-red-500" />
+              <div className="w-3 h-3 rounded-full bg-yellow-500" />
+              <div className="w-3 h-3 rounded-full bg-green-500" />
+            </div>
+            <span className="text-gray-400 text-xs font-mono ml-3">zeno@epitech-africa ~ </span>
+          </div>
 
-        <Stack gap={6}>
-          <Inline gap={4} className="text-white/90">
-            <Center className="w-10 h-10 rounded-xl bg-white/20">
-              <span className="text-lg">1</span>
-            </Center>
-            <p>Gestion des admissions et inscriptions</p>
-          </Inline>
-          <Inline gap={4} className="text-white/90">
-            <Center className="w-10 h-10 rounded-xl bg-white/20">
-              <span className="text-lg">2</span>
-            </Center>
-            <p>Suivi pédagogique et notation</p>
-          </Inline>
-          <Inline gap={4} className="text-white/90">
-            <Center className="w-10 h-10 rounded-xl bg-white/20">
-              <span className="text-lg">3</span>
-            </Center>
-            <p>Finance et reporting</p>
-          </Inline>
-        </Stack>
+          {/* Terminal Content */}
+          <div className="flex-1 p-6 font-mono text-sm overflow-auto">
+            {/* Command 1 */}
+            <div className="mb-6">
+              <p className="text-gray-400 mb-1">
+                <span className="text-emerald-400">$</span> zeno --version
+              </p>
+              <p className="text-white">Zeno v2.0.0 - School Management Platform</p>
+            </div>
 
-        <Caption className="text-white/60">(C) 2026 Epitech Africa - Campus Abidjan</Caption>
-      </Flex>
+            {/* Command 2 */}
+            <div className="mb-6">
+              <p className="text-gray-400 mb-1">
+                <span className="text-emerald-400">$</span> zeno --info
+              </p>
+              <div className="text-gray-300 space-y-1">
+                <p><span className="text-amber-400">Campus:</span> Epitech Africa - Abidjan</p>
+                <p><span className="text-amber-400">Status:</span> <span className="text-emerald-400">● Online</span></p>
+                <p><span className="text-amber-400">Uptime:</span> 99.9%</p>
+              </div>
+            </div>
+
+            {/* Command 3 */}
+            <div className="mb-6">
+              <p className="text-gray-400 mb-1">
+                <span className="text-emerald-400">$</span> zeno --features
+              </p>
+              <div className="text-gray-300 space-y-1 ml-2">
+                <p><span className="text-emerald-400">✓</span> Gestion des admissions et inscriptions</p>
+                <p><span className="text-emerald-400">✓</span> Suivi pedagogique et notation</p>
+                <p><span className="text-emerald-400">✓</span> Finance et reporting</p>
+                <p><span className="text-emerald-400">✓</span> Planning et ressources</p>
+                <p><span className="text-emerald-400">✓</span> Portails etudiants et parents</p>
+              </div>
+            </div>
+
+            {/* Command 4 - Blinking cursor */}
+            <div>
+              <p className="text-gray-400">
+                <span className="text-emerald-400">$</span> <span className="animate-pulse">_</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Terminal Footer */}
+          <div className="px-4 py-2 bg-gray-800 border-t border-gray-700 text-xs text-gray-500 font-mono">
+            (C) 2026 AEIG - Epitech Africa
+          </div>
+        </div>
+      </div>
 
       {/* Right - Login Form */}
       <Center className="flex-1 p-8">
