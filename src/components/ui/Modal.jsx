@@ -24,8 +24,14 @@ export function Modal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className={`bg-[var(--bg-surface)] rounded border border-[var(--border-subtle)] shadow-lg w-full ${sizeClasses[size]} max-h-[90vh] overflow-hidden flex flex-col`}>
+    <div
+      className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      onClick={onClose}
+    >
+      <div
+        className={`bg-[var(--bg-surface)] rounded border border-[var(--border-subtle)] shadow-lg w-full ${sizeClasses[size]} max-h-[90vh] overflow-hidden flex flex-col`}
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header - matches Pencil modal_header */}
         <div className="px-5 py-4 flex items-center justify-between border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-3">
