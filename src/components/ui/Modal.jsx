@@ -1,8 +1,10 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 
 /**
  * Modal - Terminal-style modal dialog (matches Pencil modal_dialog)
  * Uses [x] text close button for authentic terminal aesthetic
+ * Rendered via Portal to ensure proper viewport coverage
  */
 export function Modal({
   isOpen,
@@ -16,16 +18,16 @@ export function Modal({
   if (!isOpen) return null;
 
   const sizeClasses = {
-    sm: 'max-w-md',
-    md: 'max-w-lg',
-    lg: 'max-w-2xl',
-    xl: 'max-w-4xl',
-    full: 'max-w-6xl',
+    sm: 'max-w-lg',
+    md: 'max-w-2xl',
+    lg: 'max-w-4xl',
+    xl: 'max-w-6xl',
+    full: 'max-w-[80vw] h-[85vh]',
   };
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 w-screen h-screen bg-black/40 backdrop-blur-sm flex items-center justify-center z-[100]"
       onClick={onClose}
     >
       <div
@@ -65,6 +67,8 @@ export function Modal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }
 
 export function ModalFooter({ children, className = '' }) {

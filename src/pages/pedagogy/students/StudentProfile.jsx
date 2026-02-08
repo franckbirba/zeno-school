@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
   Mail, Phone, MapPin, Calendar, AlertTriangle,
   GraduationCap, TrendingUp, Award, Target, BookOpen, Eye,
   CheckCircle, DollarSign, Edit2, FileText, Users, Clock,
-  ExternalLink
+  ExternalLink, ArrowLeft
 } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
 import { useAppStore } from '../../../store/appStore';
@@ -48,12 +49,17 @@ const TABS = [
   { id: 'documents', label: 'Documents', icon: FileText },
 ];
 
-export default function StudentProfile({ studentId, onBack }) {
+export default function StudentProfile() {
+  const { studentId } = useParams();
+  const navigate = useNavigate();
   const { students, promotions, fetchStudents, fetchPromotions } = useApiStore();
   const { getProjectsByStudent } = useAppStore();
   const [activeTab, setActiveTab] = useState('overview');
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Navigate back to students list
+  const handleBack = () => navigate('/students');
 
   useEffect(() => {
     if (students.length === 0) {
@@ -147,7 +153,7 @@ export default function StudentProfile({ studentId, onBack }) {
       <PageHeader
         title="Profil Etudiant"
         subtitle="Gestion complete de l'etudiant"
-        backAction={onBack}
+        backAction={handleBack}
       />
 
       {/* Student Header Card */}

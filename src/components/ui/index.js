@@ -53,6 +53,7 @@ export { LoadingState, LoadingSpinner, Skeleton } from './LoadingState';
 export { Tabs, Tab, TabPanel, TabList, TabItem } from './Tabs';
 export { Pagination, SimplePagination, FullPagination } from './Pagination';
 export { Dropdown, DropdownItem, DropdownDivider, ActionsDropdown, SelectDropdown } from './Dropdown';
+export { Breadcrumb, PageBreadcrumb } from './Breadcrumb';
 
 // Forms - Basic
 export { Button, IconButton } from './Button';

@@ -75,7 +75,7 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
     <Modal
       isOpen={true}
       onClose={onClose}
-      size="xl"
+      size="full"
       title={
         <Flex gap={3} align="center">
           <Avatar firstName={candidate.firstName} lastName={candidate.lastName} size="md" shape="square" />

@@ -1,15 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Plus, Download, Eye, Edit2, MoreVertical,
-  GraduationCap, Mail, Phone, MapPin, Calendar,
-  AlertTriangle, CheckCircle, X, Target,
-  BookOpen, ExternalLink, Users
+  GraduationCap, Users
 } from 'lucide-react';
 import {
-  // Page Structure
   Page,
   PageHeader,
-  // Layout
   Grid,
   Flex,
   Stack,
@@ -17,48 +14,30 @@ import {
   ContentGrid,
   LabelValue,
   ActionBar,
-  InfoRow,
   Title,
   Muted,
-  // Cards
   Card,
   CardHeader,
   CardContent,
-  CardFooter,
-  // Stats
-  StatsGrid,
-  StatCard,
-  // Data Display
   DataTable,
-  DataList,
   Badge,
   Avatar,
-  ProgressBar,
-  // Feedback
   Modal,
   EmptyState,
   LoadingState,
-  // Navigation
-  Tabs,
-  Tab,
-  TabPanel,
   TabList,
   TabItem,
-  // Forms
   Button,
   IconButton,
   FormField,
   Input,
   Select,
-  // Filters
   FilterBar,
   FilterSelect,
   ResultsCount,
 } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
-import { useAppStore } from '../../../store/appStore';
 import { exportStudentsToExcel } from '../../../utils/exportUtils';
-import PedagogicalRecord from '../analytics/PedagogicalRecord';
 
 // Status badge helper
 function StudentStatusBadge({ status }) {
@@ -273,163 +252,22 @@ function AddEditStudentModal({ student, onClose, onSave }) {
   );
 }
 
-// Student Detail Modal
-function StudentDetailModal({ student, onClose, onEdit, onViewProfile }) {
-  const { getProjectsByStudent } = useAppStore();
-  const [activeTab, setActiveTab] = React.useState('overview');
-  if (!student) return null;
-
-  const formatCurrency = (amount) => new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA';
-  const studentProjects = getProjectsByStudent(student.id);
-  const attendanceColor = student.attendanceRate >= 90 ? 'green' : student.attendanceRate >= 70 ? 'amber' : 'red';
-
-  return (
-    <Modal
-      isOpen={true}
-      onClose={onClose}
-      title={
-        <Flex gap={4}>
-          <Avatar firstName={student.firstName} lastName={student.lastName} size="lg" shape="square" />
-          <Stack gap={1}>
-            <Flex gap={2}>
-              <span>{student.firstName} {student.lastName}</span>
-            </Flex>
-            <Muted>{student.matricule} - {student.promoName}</Muted>
-          </Stack>
-        </Flex>
-      }
-      subtitle={
-        <Flex gap={2} className="mt-2">
-          <StudentStatusBadge status={student.status} />
-          <TuitionBadge status={student.tuitionStatus} />
-        </Flex>
-      }
-      size="xl"
-      footer={
-        <ActionBar align="between" className="w-full">
-          <Button variant="secondary" onClick={onClose}>Fermer</Button>
-          <Flex gap={2}>
-            {student.candidateId && (
-              <Button variant="secondary" icon={ExternalLink}>CRM</Button>
-            )}
-            <Button variant="secondary" onClick={onEdit}>Modifier</Button>
-            <Button variant="primary-solid" onClick={() => { onViewProfile?.(student._id || student.id); onClose(); }}>
-              Profil complet
-            </Button>
-          </Flex>
-        </ActionBar>
-      }
-    >
-      <Stack gap={4}>
-        <Tabs value={activeTab} onChange={setActiveTab}>
-          <Tab value="overview" icon={Eye}>Apercu</Tab>
-          <Tab value="projects" icon={Target} count={studentProjects.length}>Projets</Tab>
-          <Tab value="pedagogical" icon={BookOpen}>Pedagogique</Tab>
-        </Tabs>
-
-        <TabPanel value="overview" activeValue={activeTab}>
-          <Stack gap={6}>
-            {/* Stats */}
-            <StatsGrid columns={4}>
-              <StatCard label="GPA" value={student.gpa.toFixed(2)} />
-              <StatCard label="Presence" value={`${student.attendanceRate}%`} color={attendanceColor} />
-              <StatCard label="Credits" value={student.credits} />
-              <StatCard label="Progression" value={`${Math.round((student.credits / student.totalCredits) * 100)}%`} />
-            </StatsGrid>
-
-            {/* Info Sections */}
-            <ContentGrid columns={2}>
-              <Stack gap={3}>
-                <Title className="text-xs text-gray-400 uppercase tracking-wide">Contact</Title>
-                <Stack gap={2}>
-                  <InfoRow icon={Mail}>{student.email}</InfoRow>
-                  <InfoRow icon={Phone}>{student.phone}</InfoRow>
-                  <InfoRow icon={MapPin}>{student.address}</InfoRow>
-                  <InfoRow icon={Calendar}>Ne(e) le {new Date(student.birthDate).toLocaleDateString('fr-FR')}</InfoRow>
-                </Stack>
-              </Stack>
-
-              <Stack gap={3}>
-                <Title className="text-xs text-gray-400 uppercase tracking-wide">Finance</Title>
-                <Stack gap={0}>
-                  <LabelValue label="Scolarite" value={formatCurrency(student.tuitionTotal)} horizontal />
-                  <LabelValue label="Paye" value={<span className="text-emerald-600">{formatCurrency(student.tuitionPaid)}</span>} horizontal />
-                  <LabelValue
-                    label="Reste"
-                    value={<span className={student.tuitionTotal - student.tuitionPaid > 0 ? 'text-red-500' : 'text-emerald-600'}>{formatCurrency(student.tuitionTotal - student.tuitionPaid)}</span>}
-                    horizontal
-                  />
-                </Stack>
-                <ProgressBar
-                  value={student.tuitionPaid}
-                  max={student.tuitionTotal}
-                  size="sm"
-                  color="primary"
-                />
-              </Stack>
-            </ContentGrid>
-
-            {/* Emergency Contact */}
-            <Divider />
-            <Flex gap={2} align="start">
-              <AlertTriangle size={14} strokeWidth={1.5} className="text-amber-500 mt-0.5" />
-              <Stack gap={1}>
-                <Muted className="uppercase tracking-wide">Contact d'urgence</Muted>
-                <span className="text-sm text-gray-600">{student.emergencyContact}</span>
-              </Stack>
-            </Flex>
-          </Stack>
-        </TabPanel>
-
-        <TabPanel value="projects" activeValue={activeTab}>
-          {studentProjects.length > 0 ? (
-            <DataList
-              data={studentProjects}
-              pageSize={10}
-              emptyMessage="Aucun projet"
-              emptyIcon={Target}
-              renderItem={(project) => (
-                <Card key={project.id} className="p-4">
-                  <Flex justify="between" align="start">
-                    <Stack gap={1}>
-                      <Title>{project.name}</Title>
-                      <Muted>{project.description}</Muted>
-                    </Stack>
-                    {project.status === 'completed' && (
-                      <Badge variant="success">
-                        <Flex gap={1}>
-                          <CheckCircle size={12} strokeWidth={1.5} /> Termine
-                        </Flex>
-                      </Badge>
-                    )}
-                  </Flex>
-                </Card>
-              )}
-            />
-          ) : (
-            <EmptyState icon={Target} title="Aucun projet" />
-          )}
-        </TabPanel>
-
-        <TabPanel value="pedagogical" activeValue={activeTab}>
-          <PedagogicalRecord studentId={student._id || student.id} studentName={`${student.firstName} ${student.lastName}`} />
-        </TabPanel>
-      </Stack>
-    </Modal>
-  );
-}
-
-export default function Students({ onViewProfile }) {
+export default function Students() {
+  const navigate = useNavigate();
   const { students, promotions, loading, errors, fetchStudents, fetchPromotions, addStudent, updateStudent } = useApiStore();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterPromo, setFilterPromo] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [viewMode, setViewMode] = useState('table');
-  const [selectedStudent, setSelectedStudent] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
 
   useEffect(() => { fetchStudents(); fetchPromotions(); }, [fetchStudents, fetchPromotions]);
+
+  // Navigate to student profile
+  const handleViewStudent = (student) => {
+    navigate(`/students/${student._id || student.id}`);
+  };
 
   const handleSaveStudent = async (formData) => {
     try {
@@ -446,7 +284,11 @@ export default function Students({ onViewProfile }) {
     }
   };
 
-  const handleEdit = (student) => { setEditingStudent(student); setShowAddModal(true); setSelectedStudent(null); };
+  const handleEdit = (student, e) => {
+    if (e) e.stopPropagation();
+    setEditingStudent(student);
+    setShowAddModal(true);
+  };
 
   const filteredStudents = students.filter(s => {
     const matchSearch = `${s.firstName} ${s.lastName} ${s.matricule} ${s.email}`.toLowerCase().includes(searchTerm.toLowerCase());
@@ -455,13 +297,11 @@ export default function Students({ onViewProfile }) {
     return matchSearch && matchPromo && matchStatus;
   });
 
-  // Prepare promotion filter options
   const promotionOptions = [
     { value: '', label: 'Toutes les promotions' },
     ...promotions.map(p => ({ value: p._id || p.id, label: p.name }))
   ];
 
-  // Prepare status filter options
   const statusOptions = [
     { value: '', label: 'Tous les statuts' },
     { value: 'active', label: 'Actif' },
@@ -469,7 +309,6 @@ export default function Students({ onViewProfile }) {
     { value: 'suspended', label: 'Suspendu' },
   ];
 
-  // DataTable columns
   const columns = [
     {
       key: 'student',
@@ -531,8 +370,8 @@ export default function Students({ onViewProfile }) {
       align: 'right',
       render: (_, student) => (
         <Flex gap={0} justify="end">
-          <IconButton icon={Eye} size="sm" onClick={(e) => { e.stopPropagation(); setSelectedStudent(student); }} />
-          <IconButton icon={Edit2} size="sm" onClick={(e) => { e.stopPropagation(); handleEdit(student); }} />
+          <IconButton icon={Eye} size="sm" onClick={(e) => { e.stopPropagation(); handleViewStudent(student); }} title="Voir le profil" />
+          <IconButton icon={Edit2} size="sm" onClick={(e) => handleEdit(student, e)} title="Modifier" />
           <IconButton icon={MoreVertical} size="sm" />
         </Flex>
       )
@@ -610,7 +449,7 @@ export default function Students({ onViewProfile }) {
           columns={columns}
           data={filteredStudents}
           pageSize={20}
-          onRowClick={setSelectedStudent}
+          onRowClick={handleViewStudent}
           emptyMessage="Aucun etudiant"
           emptyIcon={Users}
         />
@@ -618,7 +457,7 @@ export default function Students({ onViewProfile }) {
         filteredStudents.length > 0 ? (
           <Grid columns={3} gap={4}>
             {filteredStudents.map(student => (
-              <StudentGridCard key={student._id || student.id} student={student} onClick={setSelectedStudent} />
+              <StudentGridCard key={student._id || student.id} student={student} onClick={handleViewStudent} />
             ))}
           </Grid>
         ) : (
@@ -631,15 +470,6 @@ export default function Students({ onViewProfile }) {
           student={editingStudent}
           onClose={() => { setShowAddModal(false); setEditingStudent(null); }}
           onSave={handleSaveStudent}
-        />
-      )}
-
-      {selectedStudent && (
-        <StudentDetailModal
-          student={selectedStudent}
-          onClose={() => setSelectedStudent(null)}
-          onEdit={() => handleEdit(selectedStudent)}
-          onViewProfile={onViewProfile}
         />
       )}
     </Page>

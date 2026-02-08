@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import { useAppStore } from './store/appStore';
 import { initializeIntegrationsStore } from './store/integrationsStore';
-import useNavigationStore from './store/navigationStore';
 import { Sidebar, Header } from './components/Layout';
 import { initSecurityProgram } from './utils/initSecurityProgram';
 import { configureIntegrations } from './services/integrations';
-import './utils/migrateLocalStorage'; // Load migration utilities
+import { getModuleFromPath } from './config/routes';
+import './utils/migrateLocalStorage';
 import {
   Login,
   AuthCallback,
@@ -58,70 +58,15 @@ import {
   FileExplorer
 } from './pages';
 
-const MODULE_LABELS = {
-  dashboard: 'Tableau de bord',
-  students: 'Gestion des Étudiants',
-  promotions: 'Promotions',
-  modules: 'Modules & Cursus',
-  projects: 'Projets Étudiants',
-  grades: 'Notation',
-  'epitech-grading': 'Notation Epitech',
-  attendance: 'Assiduité',
-  'pedagogical-team': 'Équipe Pédagogique',
-  teachers: 'Gestion des Enseignants',
-  planning: 'Planning & Planification',
-  'retro-planning': 'Rétro Planning',
-  'team-dashboard': 'Dashboard Équipe',
-  'template-editor': 'Templates de Rétro Planning',
-  admissions: 'Admissions',
-  enrollments: 'Inscriptions',
-  'interview-slots': 'Créneaux d\'entretien',
-  templates: 'Templates Messages',
-  crm: 'Contacts',
-  documents: 'Documents & Templates',
-  'file-explorer': 'Explorateur de Fichiers',
-  'template-builder': 'PDF Template Builder',
-  events: 'Événements',
-  rooms: 'Gestion des Salles',
-  buildings: 'Gestion des Bâtiments',
-  inventory: 'Inventaire',
-  'career-center': 'Career Center',
-  alumni: 'Réseau Alumni',
-  achievements: 'Achievements & Gamification',
-  finance: 'Finance',
-  reports: 'Rapports',
-  settings: 'Paramètres',
-  'integrations-settings': 'Intégrations',
-  'data-import': 'Import/Export de Données',
-  'forms-manager': 'Gestion des Formulaires',
-  'document-validation': 'Validation Documents',
-  'pedagogical-analytics': 'Analytics Pédagogiques',
-  'quiz-management': 'Gestion des QCM',
-  'tig-management': 'Gestion des TIG',
-  'class-councils': 'Conseils de Classe',
-  'disciplinary-councils': 'Conseils de Discipline',
-  'student-profile': 'Profil Étudiant',
-};
-
 function MainApp() {
   const { user } = useAuthStore();
   const store = useAppStore();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [activeModule, setActiveModule] = useState('dashboard');
   const [expandedSections, setExpandedSections] = useState(['academic', 'admissions-section']);
-  const [selectedStudentId, setSelectedStudentId] = useState(null);
 
-  // Navigation function to view student profile
-  const handleViewStudentProfile = (studentId) => {
-    setSelectedStudentId(studentId);
-    setActiveModule('student-profile');
-  };
-
-  // Navigation back from student profile
-  const handleBackFromStudentProfile = () => {
-    setSelectedStudentId(null);
-    setActiveModule('students');
-  };
+  // Get active module from current URL path
+  const activeModule = getModuleFromPath(location.pathname);
 
   // Initialize security program data on first load
   useEffect(() => {
@@ -151,11 +96,6 @@ function MainApp() {
     initializeIntegrationsStore();
   }, []);
 
-  // Initialize navigation store with setActiveModule callback
-  useEffect(() => {
-    useNavigationStore.getState().initialize(setActiveModule);
-  }, []);
-
   const toggleSection = (sectionId) => {
     setExpandedSections(prev =>
       prev.includes(sectionId)
@@ -174,114 +114,11 @@ function MainApp() {
     return <ParentPortal />;
   }
 
-  // Render the active module content
-  const renderContent = () => {
-    switch (activeModule) {
-      case 'dashboard':
-        return <Dashboard />;
-      case 'students':
-        return <Students onViewProfile={handleViewStudentProfile} />;
-      case 'student-profile':
-        return <StudentProfile studentId={selectedStudentId} onBack={handleBackFromStudentProfile} />;
-      case 'attendance':
-        return <Attendance />;
-      case 'grades':
-        return <Grades />;
-      case 'epitech-grading':
-        return <EpitechActivitiesGrading />;
-      case 'finance':
-        return <Finance />;
-      case 'admissions':
-        return <Admissions />;
-      case 'enrollments':
-        return <Enrollments />;
-      case 'interview-slots':
-        return <InterviewSlots />;
-      case 'templates':
-        return <Templates />;
-      case 'crm':
-        return <CRM />;
-      case 'documents':
-        return <Documents />;
-      case 'file-explorer':
-        return <FileExplorer />;
-      case 'template-builder':
-        return <TemplateBuilder />;
-      case 'promotions':
-        return <Promotions />;
-      case 'projects':
-        return <Projects />;
-      case 'pedagogical-team':
-        return <PedagogicalTeam />;
-      case 'teachers':
-        return <Teachers />;
-      case 'planning':
-        return <Planning />;
-      case 'retro-planning':
-        return <RetroPlanning />;
-      case 'team-dashboard':
-        return <TeamDashboard />;
-      case 'template-editor':
-        return <TemplateEditor />;
-      case 'events':
-        return <Events />;
-      case 'rooms':
-        return <Rooms />;
-      case 'buildings':
-        return <BuildingsManagement />;
-      case 'settings':
-        return <Settings />;
-      case 'integrations-settings':
-        return <Settings />;
-      case 'reports':
-        return <Reports />;
-      case 'inventory':
-        return <Inventory />;
-      case 'career-center':
-        return <Career />;
-      case 'modules':
-        return <Modules />;
-      case 'alumni':
-        return <Alumni />;
-      case 'achievements':
-        return <Achievements />;
-      case 'data-import':
-        return <DataImport />;
-      case 'forms-manager':
-        return <FormsManager />;
-      case 'document-validation':
-        return <DocumentValidation />;
-      case 'pedagogical-analytics':
-        return <PedagogicalAnalytics />;
-      case 'quiz-management':
-        return <QuizManagement />;
-      case 'tig-management':
-        return <TIGManagement />;
-      case 'class-councils':
-        return <ClassCouncils />;
-      case 'disciplinary-councils':
-        return <DisciplinaryCouncils />;
-      default:
-        return (
-          <div className="flex items-center justify-center h-96">
-            <div className="text-center">
-              <div className="w-12 h-12 mx-auto mb-4 bg-gray-100 rounded-xl flex items-center justify-center">
-                <span className="text-2xl text-gray-400">?</span>
-              </div>
-              <h2 className="heading-3 mb-2">Module en développement</h2>
-              <p className="text-gray-500">Cette section sera bientôt disponible.</p>
-            </div>
-          </div>
-        );
-    }
-  };
-
   return (
     <div className="min-h-screen bg-white">
       <Sidebar
         isOpen={sidebarOpen}
         activeModule={activeModule}
-        setActiveModule={setActiveModule}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
       />
@@ -289,10 +126,69 @@ function MainApp() {
         <Header
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
-          activeModuleLabel={MODULE_LABELS[activeModule] || activeModule}
         />
         <main className="p-6">
-          {renderContent()}
+          <Routes>
+            {/* Dashboard */}
+            <Route index element={<Dashboard />} />
+
+            {/* Pedagogy */}
+            <Route path="students" element={<Students />} />
+            <Route path="students/:studentId" element={<StudentProfile />} />
+            <Route path="promotions" element={<Promotions />} />
+            <Route path="modules" element={<Modules />} />
+            <Route path="projects" element={<Projects />} />
+            <Route path="grades" element={<Grades />} />
+            <Route path="epitech-grading" element={<EpitechActivitiesGrading />} />
+            <Route path="attendance" element={<Attendance />} />
+            <Route path="pedagogical-team" element={<PedagogicalTeam />} />
+            <Route path="teachers" element={<Teachers />} />
+            <Route path="planning" element={<Planning />} />
+            <Route path="retro-planning" element={<RetroPlanning />} />
+            <Route path="team-dashboard" element={<TeamDashboard />} />
+            <Route path="template-editor" element={<TemplateEditor />} />
+            <Route path="tig-management" element={<TIGManagement />} />
+            <Route path="class-councils" element={<ClassCouncils />} />
+            <Route path="disciplinary-councils" element={<DisciplinaryCouncils />} />
+
+            {/* Admissions */}
+            <Route path="admissions" element={<Admissions />} />
+            <Route path="enrollments" element={<Enrollments />} />
+            <Route path="interview-slots" element={<InterviewSlots />} />
+            <Route path="quiz-management" element={<QuizManagement />} />
+            <Route path="templates" element={<Templates />} />
+
+            {/* CRM */}
+            <Route path="crm" element={<CRM />} />
+            <Route path="documents" element={<Documents />} />
+            <Route path="file-explorer" element={<FileExplorer />} />
+            <Route path="template-builder" element={<TemplateBuilder />} />
+            <Route path="document-validation" element={<DocumentValidation />} />
+
+            {/* Campus */}
+            <Route path="events" element={<Events />} />
+            <Route path="rooms" element={<Rooms />} />
+            <Route path="buildings" element={<BuildingsManagement />} />
+            <Route path="inventory" element={<Inventory />} />
+
+            {/* Career */}
+            <Route path="career" element={<Career />} />
+            <Route path="alumni" element={<Alumni />} />
+            <Route path="achievements" element={<Achievements />} />
+
+            {/* Finance & Reports */}
+            <Route path="finance" element={<Finance />} />
+            <Route path="reports" element={<Reports />} />
+            <Route path="pedagogical-analytics" element={<PedagogicalAnalytics />} />
+
+            {/* Settings */}
+            <Route path="data-import" element={<DataImport />} />
+            <Route path="forms-manager" element={<FormsManager />} />
+            <Route path="settings" element={<Settings />} />
+
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </main>
       </div>
     </div>

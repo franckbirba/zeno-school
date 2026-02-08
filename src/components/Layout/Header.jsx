@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { Menu, Search, Bell, Settings, User, HelpCircle, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useAppStore } from '../../store/appStore';
+import { Breadcrumb } from '../ui';
 
-export default function Header({ sidebarOpen, setSidebarOpen, activeModuleLabel }) {
+export default function Header({ sidebarOpen, setSidebarOpen }) {
+  const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const { notifications, markNotificationRead, getUnreadNotificationsCount } = useAppStore();
   const [showNotifications, setShowNotifications] = useState(false);
@@ -22,8 +25,9 @@ export default function Header({ sidebarOpen, setSidebarOpen, activeModuleLabel 
           <Menu size={18} strokeWidth={1.5} className="text-[var(--text-secondary)]" />
         </button>
 
+        {/* Breadcrumb navigation */}
         <div className="hidden md:block">
-          <h2 className="text-sm font-medium text-[var(--text-primary)]">{activeModuleLabel}</h2>
+          <Breadcrumb />
         </div>
       </div>
 
@@ -139,7 +143,13 @@ export default function Header({ sidebarOpen, setSidebarOpen, activeModuleLabel 
                     <User size={16} strokeWidth={1.5} className="text-[var(--text-muted)]" />
                     Mon profil
                   </button>
-                  <button className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] rounded transition-colors">
+                  <button
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      navigate('/settings');
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] rounded transition-colors"
+                  >
                     <Settings size={16} strokeWidth={1.5} className="text-[var(--text-muted)]" />
                     Paramètres
                   </button>
