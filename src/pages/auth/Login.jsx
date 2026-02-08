@@ -1,21 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
-
-const iconProps = { size: 14, strokeWidth: 1.5 };
 import { useAuthStore } from '../../store/authStore';
 import {
   Heading,
   Text,
-  Caption,
   Strong,
   Stack,
   Flex,
   Inline,
   Center,
   Alert,
-  Input,
-  Checkbox,
   Button
 } from '../../components/ui';
 
@@ -39,22 +33,13 @@ const MicrosoftLogo = () => (
 
 export default function Login() {
   const location = useLocation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const { login, loginWithMicrosoft, loginWithGoogle, isLoading, error, clearError } = useAuthStore();
+  const { loginWithMicrosoft, loginWithGoogle, isLoading, error, clearError } = useAuthStore();
 
   useEffect(() => {
     if (location.state?.error) {
       setTimeout(() => clearError(), 5000);
     }
   }, [location.state, clearError]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    clearError();
-    await login(email, password);
-  };
 
   return (
     <Flex className="min-h-screen bg-gray-50">
@@ -139,96 +124,37 @@ export default function Login() {
             <Text variant="body" muted>Accedez a votre espace</Text>
           </Stack>
 
-          <form onSubmit={handleSubmit}>
-            <Stack gap={5}>
-              {error && (
-                <Alert variant="error" className="p-3 border border-red-200 rounded-lg">
-                  {error}
-                </Alert>
-              )}
+          <Stack gap={4}>
+            {error && (
+              <Alert variant="error" className="p-3 border border-red-200 rounded-lg">
+                {error}
+              </Alert>
+            )}
 
-              <Input
-                label="Email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="votre@email.com"
-                required
-              />
+            <Button
+              variant="secondary"
+              onClick={loginWithGoogle}
+              disabled={isLoading}
+              className="w-full"
+            >
+              <Inline gap={3} justify="center">
+                <GoogleLogo />
+                <span>Continuer avec Google</span>
+              </Inline>
+            </Button>
 
-              <Input
-                label="Mot de passe"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="********"
-                required
-                suffix={
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
-                  >
-                    {showPassword ? <EyeOff {...iconProps} /> : <Eye {...iconProps} />}
-                  </button>
-                }
-              />
-
-              <Flex justify="between" align="center">
-                <Checkbox label="Se souvenir" />
-                <Button variant="ghost" size="sm" type="button">
-                  Mot de passe oublie ?
-                </Button>
-              </Flex>
-
-              <Button
-                type="submit"
-                variant="primary-solid"
-                disabled={isLoading}
-                loading={isLoading}
-                className="w-full"
-              >
-                {isLoading ? 'Connexion...' : 'Se connecter'}
-              </Button>
-
-              {/* Divider */}
-              <div className="relative py-4">
-                <Center className="absolute inset-0">
-                  <div className="w-full border-t border-gray-200" />
-                </Center>
-                <Center className="relative">
-                  <Caption className="px-4 bg-gray-50">ou</Caption>
-                </Center>
-              </div>
-
-              {/* OAuth Buttons */}
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={loginWithGoogle}
-                disabled={isLoading}
-                className="w-full"
-              >
-                <Inline gap={3} justify="center">
-                  <GoogleLogo />
-                  <span>Continuer avec Google</span>
-                </Inline>
-              </Button>
-
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={loginWithMicrosoft}
-                disabled={isLoading}
-                className="w-full"
-              >
-                <Inline gap={3} justify="center">
-                  <MicrosoftLogo />
-                  <span>Continuer avec Microsoft 365</span>
-                </Inline>
-              </Button>
-            </Stack>
-          </form>
+            <Button
+              variant="secondary"
+              onClick={loginWithMicrosoft}
+              disabled={isLoading}
+              className="w-full"
+            >
+              <Inline gap={3} justify="center">
+                <MicrosoftLogo />
+                <span>Continuer avec Microsoft 365</span>
+              </Inline>
+            </Button>
+          </Stack>
         </Stack>
       </Center>
     </Flex>
