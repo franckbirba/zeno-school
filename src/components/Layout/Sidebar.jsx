@@ -1,15 +1,15 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   Home, Users, GraduationCap, BookOpen, ClipboardCheck,
   Calendar, Building2, Briefcase, DollarSign, Settings,
   ChevronDown, UserCircle, Heart, Package,
-  Users2, Network, BarChart3, LogOut, UserCheck, CalendarClock,
+  Users2, Network, BarChart3, UserCheck, CalendarClock,
   GanttChartSquare, Target, FileEdit, FileText, MessageSquare,
   Trophy, UserCog, Database, CheckCircle, Cpu, ClipboardList,
-  Gavel, Scale, Layers, FolderOpen
+  Gavel, Scale, Layers, FolderOpen, Wallet, Upload, TrendingUp, Receipt
 } from 'lucide-react';
-import { useAuthStore } from '../../store/authStore';
+import { ZenoLogo } from '../ui/ZenoLogo';
 
 // Module configuration with paths for URL-based routing
 const MODULES = [
@@ -88,10 +88,15 @@ const MODULES = [
     ]
   },
   {
-    id: 'finance',
+    id: 'finance-section',
     label: 'Finance',
     icon: DollarSign,
-    path: '/finance',
+    children: [
+      { id: 'finance-dashboard', label: 'Dashboard Finance', icon: TrendingUp, path: '/finance/analytics' },
+      { id: 'finance-payments', label: 'Paiements', icon: Wallet, path: '/finance' },
+      { id: 'finance-schedule', label: 'Echeancier', icon: Receipt, path: '/finance/schedule' },
+      { id: 'finance-import', label: 'Import Donnees', icon: Upload, path: '/finance/import' },
+    ]
   },
   {
     id: 'reports',
@@ -125,141 +130,234 @@ const MODULES = [
   },
 ];
 
-export default function Sidebar({ isOpen, activeModule, expandedSections, toggleSection }) {
-  const { user, logout } = useAuthStore();
+export default function Sidebar({ isOpen, expandedSections, toggleSection, onClose }) {
+  const location = useLocation();
+  const [popupMenu, setPopupMenu] = useState(null); // { moduleId, top }
+  const popupRef = useRef(null);
 
-  // Check if a module or any of its children is active
+  // Close popup when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (popupRef.current && !popupRef.current.contains(e.target)) {
+        setPopupMenu(null);
+      }
+    };
+    if (popupMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [popupMenu]);
+
+  // Compute effective popup menu (auto-close when sidebar is open)
+  const effectivePopupMenu = isOpen ? null : popupMenu;
+
+  // Handle collapsed menu click - show popup
+  const handleCollapsedMenuClick = (e, module) => {
+    if (!isOpen && module.children) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      setPopupMenu({
+        moduleId: module.id,
+        module,
+        top: rect.top,
+      });
+    }
+  };
+
+  // Check if a child menu item should be active (exact match or starts with path)
+  const isChildActive = (childPath) => {
+    const currentPath = location.pathname;
+    // Exact match
+    if (currentPath === childPath) return true;
+
+    // Special case: /finance should only match /finance exactly or /finance/payments/*
+    // Not /finance/import, /finance/schedule, /finance/analytics
+    if (childPath === '/finance') {
+      return currentPath === '/finance' || currentPath.startsWith('/finance/payments');
+    }
+
+    // For other paths, check if current path starts with childPath + '/'
+    // This handles sub-routes like /finance/import/schedule matching /finance/import
+    if (currentPath.startsWith(childPath + '/')) return true;
+
+    return false;
+  };
+
+  // Check if a module or any of its children is active based on current URL
   const isModuleActive = (module) => {
-    if (module.id === activeModule) return true;
+    // For modules with a direct path, check if it matches
+    if (module.path) {
+      if (module.path === '/') {
+        return location.pathname === '/';
+      }
+      return isChildActive(module.path);
+    }
+    // For modules with children, check if any child path is active
     if (module.children) {
-      return module.children.some(child => child.id === activeModule);
+      return module.children.some(child => isChildActive(child.path));
     }
     return false;
   };
 
   return (
-    <aside className={`fixed left-0 top-0 h-full bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] z-40 transition-all duration-200 flex flex-col ${isOpen ? 'w-64' : 'w-20'}`}>
+    <>
+      {/* Sidebar - hidden on mobile, shown on desktop */}
+      <aside className={`
+        hidden lg:flex
+        flex-shrink-0 h-full bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] flex-col
+        transition-[width] duration-300 ease-in-out
+        overflow-hidden
+        relative z-40
+        ${isOpen ? 'w-64' : 'w-20'}
+      `}>
       {/* Logo */}
-      <div className={`h-16 flex items-center ${isOpen ? 'px-5' : 'justify-center'}`}>
-        {isOpen ? (
-          <NavLink to="/" className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded bg-[var(--accent-primary)] flex items-center justify-center">
-              <span className="text-[var(--text-on-accent)] font-bold text-lg">Z</span>
-            </div>
-            <div>
-              <h1 className="font-semibold text-[var(--text-primary)]">Zeno</h1>
-              <p className="text-xs text-[var(--text-muted)]">Epitech Africa</p>
-            </div>
-          </NavLink>
-        ) : (
-          <NavLink to="/" className="w-10 h-10 rounded bg-[var(--accent-primary)] flex items-center justify-center">
-            <span className="text-[var(--text-on-accent)] font-bold text-lg">Z</span>
-          </NavLink>
-        )}
+      <div className={`h-16 flex items-center transition-[padding] duration-300 ${isOpen ? 'px-4' : 'justify-center'}`}>
+        <NavLink to="/" className={`flex items-center whitespace-nowrap ${isOpen ? 'gap-3' : ''}`}>
+          <ZenoLogo size={isOpen ? 48 : 36} className="flex-shrink-0 transition-all duration-300" />
+          {isOpen && (
+            <h1 className="font-semibold text-lg text-[var(--text-primary)]">Zeno</h1>
+          )}
+        </NavLink>
       </div>
 
       {/* Navigation */}
-      <nav className={`flex-1 py-2 space-y-0.5 overflow-y-auto scrollbar-minimal ${isOpen ? 'px-3' : 'px-2'}`}>
-        {MODULES.map(module => (
-          <div key={module.id}>
-            {module.children ? (
-              <>
-                <button
-                  onClick={() => toggleSection(module.id)}
-                  className={`w-full flex items-center rounded text-sm transition-colors duration-150 ${
-                    isOpen ? 'gap-3 px-3 py-2.5' : 'justify-center p-3'
-                  } ${
-                    expandedSections.includes(module.id) || isModuleActive(module)
-                      ? 'text-[var(--text-primary)] bg-[var(--bg-elevated)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
-                  }`}
-                  title={!isOpen ? module.label : undefined}
-                >
-                  <module.icon size={20} strokeWidth={1.75} />
-                  {isOpen && (
-                    <>
-                      <span className="flex-1 text-left font-medium">{module.label}</span>
-                      <ChevronDown
-                        size={16}
-                        className={`text-[var(--text-muted)] transition-transform duration-150 ${expandedSections.includes(module.id) ? 'rotate-180' : ''}`}
-                      />
-                    </>
-                  )}
-                </button>
+      <nav className={`flex-1 py-2 space-y-0.5 overflow-x-hidden overflow-y-auto scrollbar-minimal transition-[padding] duration-300 ${isOpen ? 'px-3' : 'px-[18px]'}`}>
+        {MODULES.map(module => {
+          const hasActiveChild = module.children ? isModuleActive(module) : false;
+          const isExpanded = expandedSections.includes(module.id);
+          const isPopupOpen = effectivePopupMenu?.moduleId === module.id;
 
-                {isOpen && expandedSections.includes(module.id) && (
-                  <div className="mt-1 ml-4 pl-4 border-l border-[var(--border-default)] space-y-0.5">
-                    {module.children.map(child => (
-                      <NavLink
-                        key={child.id}
-                        to={child.path}
-                        className={({ isActive }) =>
-                          `w-full flex items-center gap-3 px-3 py-2 rounded text-sm transition-colors duration-150 ${
-                            isActive || activeModule === child.id
-                              ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] font-medium'
-                              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
-                          }`
-                        }
-                      >
-                        <child.icon size={16} strokeWidth={activeModule === child.id ? 2 : 1.75} />
-                        <span>{child.label}</span>
-                      </NavLink>
-                    ))}
+          return (
+            <div key={module.id}>
+              {module.children ? (
+                <>
+                  <button
+                    onClick={(e) => isOpen ? toggleSection(module.id) : handleCollapsedMenuClick(e, module)}
+                    className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded text-sm whitespace-nowrap transition-colors duration-150 ${
+                      hasActiveChild
+                        ? 'text-[var(--accent-secondary)] font-medium'
+                        : isExpanded || isPopupOpen
+                          ? 'text-[var(--text-primary)] bg-[var(--bg-elevated)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+                    }`}
+                    title={!isOpen ? module.label : undefined}
+                  >
+                    <module.icon size={20} strokeWidth={hasActiveChild ? 2 : 1.75} className="flex-shrink-0" />
+                    <span className={`flex-1 text-left font-medium transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{module.label}</span>
+                    <ChevronDown
+                      size={16}
+                      className={`flex-shrink-0 text-[var(--text-muted)] transition-all duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'} ${isExpanded ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+
+                  {/* Children - smooth height animation via grid */}
+                  <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                    isOpen && isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                  }`}>
+                    <div className="overflow-hidden">
+                      <div className="mt-1 ml-4 pl-4 border-l border-[var(--border-default)] space-y-0.5">
+                        {module.children.map(child => {
+                          const isActive = isChildActive(child.path);
+                          return (
+                            <NavLink
+                              key={child.id}
+                              to={child.path}
+                              onClick={() => {
+                                if (window.innerWidth < 1024) {
+                                  onClose();
+                                }
+                              }}
+                              className={`relative w-full flex items-center gap-3 px-3 py-2 rounded text-sm whitespace-nowrap transition-colors duration-150 ${
+                                isActive
+                                  ? 'text-[var(--accent-secondary)] font-medium'
+                                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+                              }`}
+                            >
+                              {isActive && (
+                                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-4 h-px bg-[var(--accent-secondary)]" />
+                              )}
+                              <child.icon size={16} strokeWidth={isActive ? 2 : 1.75} className="flex-shrink-0" />
+                              <span>{child.label}</span>
+                            </NavLink>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
-                )}
-              </>
-            ) : (
+                </>
+              ) : (
               <NavLink
                 to={module.path}
                 end={module.path === '/'}
+                onClick={() => {
+                  if (window.innerWidth < 1024) {
+                    onClose();
+                  }
+                }}
                 className={({ isActive }) =>
-                  `w-full flex items-center rounded text-sm transition-colors duration-150 ${
-                    isOpen ? 'gap-3 px-3 py-2.5' : 'justify-center p-3'
-                  } ${
+                  `relative w-full flex items-center gap-3 px-3 py-2.5 rounded text-sm whitespace-nowrap transition-colors duration-150 ${
                     isActive
-                      ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] font-medium'
+                      ? 'text-[var(--accent-secondary)] font-medium'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                   }`
                 }
                 title={!isOpen ? module.label : undefined}
               >
-                <module.icon size={20} strokeWidth={activeModule === module.id ? 2 : 1.75} />
-                {isOpen && <span className="font-medium">{module.label}</span>}
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-[var(--accent-secondary)] rounded-full" />
+                    )}
+                    <module.icon size={20} strokeWidth={isActive ? 2 : 1.75} className="flex-shrink-0" />
+                    <span className={`font-medium transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{module.label}</span>
+                  </>
+                )}
               </NavLink>
             )}
-          </div>
-        ))}
-      </nav>
-
-      {/* User section */}
-      <div className="p-3 mt-auto">
-        {user && (
-          <div className={`flex items-center gap-3 p-3 rounded bg-[var(--bg-elevated)] ${isOpen ? '' : 'justify-center'}`}>
-            <div className="w-9 h-9 rounded bg-[var(--accent-primary)] flex items-center justify-center text-[var(--text-on-accent)] font-medium text-sm">
-              {user.firstName[0]}{user.lastName[0]}
             </div>
-            {isOpen && (
-              <>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-[var(--text-primary)] truncate">
-                    {user.firstName} {user.lastName}
-                  </p>
-                  <p className="text-xs text-[var(--text-muted)] truncate">
-                    {user.roleInfo?.label}
-                  </p>
-                </div>
-                <button
-                  onClick={logout}
-                  className="p-2 text-[var(--text-muted)] hover:text-[var(--accent-error)] hover:bg-[rgba(239,68,68,0.1)] rounded transition-colors"
-                  title="Déconnexion"
-                >
-                  <LogOut size={16} />
-                </button>
-              </>
-            )}
-          </div>
-        )}
-      </div>
+          );
+        })}
+      </nav>
     </aside>
+
+      {/* Collapsed sidebar popup menu */}
+      {effectivePopupMenu && (
+        <div
+          ref={popupRef}
+          className="fixed z-50 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg shadow-lg py-2 min-w-[200px]"
+          style={{
+            left: 80, // sidebar collapsed width
+            top: Math.min(effectivePopupMenu.top, window.innerHeight - 300), // prevent overflow
+            maxHeight: 'calc(100vh - 100px)',
+            overflowY: 'auto',
+          }}
+        >
+          <div className="px-3 py-2 border-b border-[var(--border-subtle)] mb-1">
+            <span className="text-sm font-semibold text-[var(--text-primary)]">
+              {effectivePopupMenu.module.label}
+            </span>
+          </div>
+          <div className="space-y-0.5 px-1">
+            {effectivePopupMenu.module.children.map(child => {
+              const isActive = isChildActive(child.path);
+              return (
+                <NavLink
+                  key={child.id}
+                  to={child.path}
+                  onClick={() => setPopupMenu(null)}
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded text-sm transition-colors duration-150 ${
+                    isActive
+                      ? 'text-[var(--accent-primary)] bg-[var(--accent-primary)]/10 font-medium'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+                  }`}
+                >
+                  <child.icon size={16} strokeWidth={isActive ? 2 : 1.75} />
+                  <span>{child.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

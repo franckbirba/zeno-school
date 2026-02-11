@@ -22,9 +22,10 @@
   --text-muted: #A3A3A3;
   --text-on-accent: #FFFFFF;
 
-  /* Accent Colors */
-  --accent-primary: #22C55E;
-  --accent-info: #3B82F6;
+  /* Accent Colors - Zeno Theme (Dragon Ball) */
+  --accent-primary: #8B5CF6;  /* Violet - Zeno's stripes */
+  --accent-secondary: #38BDF8; /* Sky blue - Zeno's face */
+  --accent-info: #38BDF8;
   --accent-warning: #F59E0B;
   --accent-error: #EF4444;
 
@@ -170,7 +171,7 @@
      BADGES - Minimal colored text
      ---------------------------------------- */
   .badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-sm;
+    @apply inline-flex items-center px-2 py-0.5 text-xs font-medium rounded;
     font-family: var(--font-mono);
   }
 
@@ -181,33 +182,23 @@
   }
 
   .badge-primary {
-    @apply badge;
-    color: var(--accent-primary);
-    background-color: rgba(34, 197, 94, 0.1);
+    @apply badge text-violet-700 bg-violet-50;
   }
 
   .badge-success {
-    @apply badge;
-    color: var(--accent-primary);
-    background-color: rgba(34, 197, 94, 0.1);
+    @apply badge text-emerald-700 bg-emerald-50;
   }
 
   .badge-warning {
-    @apply badge;
-    color: var(--accent-warning);
-    background-color: rgba(245, 158, 11, 0.1);
+    @apply badge text-amber-700 bg-amber-50;
   }
 
   .badge-error {
-    @apply badge;
-    color: var(--accent-error);
-    background-color: rgba(239, 68, 68, 0.1);
+    @apply badge text-red-700 bg-red-50;
   }
 
   .badge-info {
-    @apply badge;
-    color: var(--accent-info);
-    background-color: rgba(59, 130, 246, 0.1);
+    @apply badge text-sky-700 bg-sky-50;
   }
 
   /* ----------------------------------------
@@ -337,7 +328,7 @@
 
   .nav-item-active {
     color: var(--accent-primary);
-    background-color: rgba(34, 197, 94, 0.1);
+    background-color: rgba(139, 92, 246, 0.1);
   }
 
   /* ----------------------------------------
@@ -413,6 +404,16 @@
 }
 
 @layer utilities {
+  /* Row actions - hidden by default, visible on hover */
+  .row-actions {
+    @apply opacity-0 transition-opacity duration-150;
+  }
+
+  tr:hover .row-actions,
+  .group:hover .row-actions {
+    @apply opacity-100;
+  }
+
   .scrollbar-minimal {
     scrollbar-width: thin;
     scrollbar-color: var(--border-strong) transparent;

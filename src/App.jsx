@@ -1,72 +1,122 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import { useAppStore } from './store/appStore';
 import { initializeIntegrationsStore } from './store/integrationsStore';
 import { Sidebar, Header } from './components/Layout';
 import { initSecurityProgram } from './utils/initSecurityProgram';
 import { configureIntegrations } from './services/integrations';
-import { getModuleFromPath } from './config/routes';
 import './utils/migrateLocalStorage';
 import {
   Login,
   AuthCallback,
   Dashboard,
-  Students,
+  StudentsDataset,
+  StudentForm,
   Attendance,
   Grades,
   EpitechActivitiesGrading,
   Finance,
+  FinancialDashboard,
+  PaymentForm,
+  PaymentDetail,
+  StudentTuitionDetail,
+  ImportPaymentsPage,
+  InstallmentSchedule,
   StudentPortal,
   ParentPortal,
   Admissions,
-  Enrollments,
-  InterviewSlots,
+  EnrollmentsDataset,
+  InterviewSlotsDataset,
   CandidateSignup,
   CandidatePortal,
-  Promotions,
-  Events,
   Settings,
   Reports,
-  Inventory,
-  Career,
-  Modules,
-  Alumni,
-  PedagogicalTeam,
-  Teachers,
+  CareerDataset,
+  ModulesDataset,
+  AlumniDataset,
   Planning,
-  Rooms,
   RetroPlanning,
   TeamDashboard,
   TemplateEditor,
-  Templates,
+  TemplatesDataset,
   CRM,
   Documents,
   TemplateBuilder,
-  Projects,
-  Achievements,
+  ProjectsDataset,
+  ProjectForm,
+  PedagogicalTeamDataset,
+  PedagogicalTeamForm,
+  PedagoProfile,
+  TeachersDataset,
+  AchievementsDataset,
+  JobOfferForm,
+  AlumniForm,
+  AlumniDetail,
+  AchievementForm,
+  ExperienceForm,
   DataImport,
   FormsManager,
   DocumentValidation,
   PedagogicalAnalytics,
-  QuizManagement,
-  TIGManagement,
-  ClassCouncils,
-  DisciplinaryCouncils,
-  BuildingsManagement,
+  QuizzesDataset,
+  TIGDataset,
+  TIGTypeForm,
+  ClassCouncilsDataset,
+  DisciplinaryCouncilsDataset,
+  BuildingsDataset,
+  BuildingForm,
+  EventsDataset,
+  EventForm,
+  RoomsDataset,
+  RoomForm,
+  InventoryDataset,
+  InventoryForm,
   StudentProfile,
+  StudentPedagogicalPage,
+  PedagogicalCommentForm,
+  PedagogicalSanctionForm,
+  PedagogicalTIGForm,
+  PedagogicalTIGActivityForm,
+  PedagogicalConvocationForm,
+  PedagogicalAlertForm,
+  PedagogicalTrackingForm,
+  PromotionDetail,
+  PromotionsDataset,
+  PromotionForm,
+  ModuleDetail,
+  CursusDetail,
+  CursusForm,
+  ModuleForm,
   FileExplorer
 } from './pages';
 
 function MainApp() {
   const { user } = useAuthStore();
   const store = useAppStore();
-  const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  // Use Zustand store for sidebar state - persists across navigation
+  const sidebarOpen = useAppStore((state) => state.sidebarOpen);
+  const setSidebarOpen = useAppStore((state) => state.setSidebarOpen);
   const [expandedSections, setExpandedSections] = useState(['academic', 'admissions-section']);
+  const [initialResizeDone, setInitialResizeDone] = useState(false);
 
-  // Get active module from current URL path
-  const activeModule = getModuleFromPath(location.pathname);
+  // Handle window resize - collapse sidebar on smaller screens
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1024) {
+        setSidebarOpen(false);
+      }
+    };
+
+    // Only set initial state once on first mount
+    if (!initialResizeDone) {
+      handleResize();
+      setInitialResizeDone(true);
+    }
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [initialResizeDone, setSidebarOpen]);
 
   // Initialize security program data on first load
   useEffect(() => {
@@ -84,7 +134,6 @@ function MainApp() {
       try {
         const parsed = JSON.parse(saved);
         configureIntegrations(parsed);
-        console.log('Configurations des intégrations chargées');
       } catch (error) {
         console.error('Erreur de chargement des configurations:', error);
       }
@@ -115,48 +164,76 @@ function MainApp() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="h-screen flex overflow-hidden bg-white">
       <Sidebar
         isOpen={sidebarOpen}
-        activeModule={activeModule}
         expandedSections={expandedSections}
         toggleSection={toggleSection}
+        onClose={() => setSidebarOpen(false)}
       />
-      <div className={`transition-all duration-200 ${sidebarOpen ? 'ml-64' : 'ml-20'}`}>
+      <div className="flex-1 flex flex-col min-w-0">
         <Header
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
         />
-        <main className="p-6">
+        <div className="relative flex-1">
+        <main className="absolute inset-0 overflow-y-auto px-4 py-3">
           <Routes>
             {/* Dashboard */}
             <Route index element={<Dashboard />} />
 
             {/* Pedagogy */}
-            <Route path="students" element={<Students />} />
+            <Route path="students" element={<StudentsDataset />} />
+            <Route path="students/new" element={<StudentForm />} />
             <Route path="students/:studentId" element={<StudentProfile />} />
-            <Route path="promotions" element={<Promotions />} />
-            <Route path="modules" element={<Modules />} />
-            <Route path="projects" element={<Projects />} />
+            <Route path="students/:studentId/edit" element={<StudentForm />} />
+            <Route path="students/:studentId/pedagogical" element={<StudentPedagogicalPage />} />
+            <Route path="students/:studentId/pedagogical/comments/new" element={<PedagogicalCommentForm />} />
+            <Route path="students/:studentId/pedagogical/sanctions/new" element={<PedagogicalSanctionForm />} />
+            <Route path="students/:studentId/pedagogical/tig/new" element={<PedagogicalTIGForm />} />
+            <Route path="students/:studentId/pedagogical/tig/:tigId/activity" element={<PedagogicalTIGActivityForm />} />
+            <Route path="students/:studentId/pedagogical/convocations/new" element={<PedagogicalConvocationForm />} />
+            <Route path="students/:studentId/pedagogical/alerts/new" element={<PedagogicalAlertForm />} />
+            <Route path="students/:studentId/pedagogical/tracking/new" element={<PedagogicalTrackingForm />} />
+            <Route path="promotions" element={<PromotionsDataset />} />
+            <Route path="promotions/new" element={<PromotionForm />} />
+            <Route path="promotions/:promotionId" element={<PromotionDetail />} />
+            <Route path="promotions/:promotionId/edit" element={<PromotionForm />} />
+            <Route path="modules" element={<ModulesDataset />} />
+            <Route path="modules/new" element={<ModuleForm />} />
+            <Route path="modules/:moduleId" element={<ModuleDetail />} />
+            <Route path="modules/:moduleId/edit" element={<ModuleForm />} />
+            <Route path="cursus/:cursusId" element={<CursusDetail />} />
+            <Route path="cursus/new" element={<CursusForm />} />
+            <Route path="cursus/:cursusId/edit" element={<CursusForm />} />
+            <Route path="projects" element={<ProjectsDataset />} />
+            <Route path="projects/new" element={<ProjectForm />} />
+            <Route path="projects/:id" element={<ProjectForm />} />
+            <Route path="projects/:id/edit" element={<ProjectForm />} />
             <Route path="grades" element={<Grades />} />
             <Route path="epitech-grading" element={<EpitechActivitiesGrading />} />
             <Route path="attendance" element={<Attendance />} />
-            <Route path="pedagogical-team" element={<PedagogicalTeam />} />
-            <Route path="teachers" element={<Teachers />} />
+            <Route path="pedagogical-team" element={<PedagogicalTeamDataset />} />
+            <Route path="pedagogical-team/new" element={<PedagogicalTeamForm />} />
+            <Route path="pedagogical-team/:id" element={<PedagoProfile />} />
+            <Route path="pedagogical-team/:id/edit" element={<PedagogicalTeamForm />} />
+            <Route path="teachers" element={<TeachersDataset />} />
             <Route path="planning" element={<Planning />} />
             <Route path="retro-planning" element={<RetroPlanning />} />
             <Route path="team-dashboard" element={<TeamDashboard />} />
             <Route path="template-editor" element={<TemplateEditor />} />
-            <Route path="tig-management" element={<TIGManagement />} />
-            <Route path="class-councils" element={<ClassCouncils />} />
-            <Route path="disciplinary-councils" element={<DisciplinaryCouncils />} />
+            <Route path="tig-management" element={<TIGDataset />} />
+            <Route path="tig-management/types/new" element={<TIGTypeForm />} />
+            <Route path="tig-management/types/:id" element={<TIGTypeForm />} />
+            <Route path="class-councils" element={<ClassCouncilsDataset />} />
+            <Route path="disciplinary-councils" element={<DisciplinaryCouncilsDataset />} />
 
             {/* Admissions */}
             <Route path="admissions" element={<Admissions />} />
-            <Route path="enrollments" element={<Enrollments />} />
-            <Route path="interview-slots" element={<InterviewSlots />} />
-            <Route path="quiz-management" element={<QuizManagement />} />
-            <Route path="templates" element={<Templates />} />
+            <Route path="enrollments" element={<EnrollmentsDataset />} />
+            <Route path="interview-slots" element={<InterviewSlotsDataset />} />
+            <Route path="quiz-management" element={<QuizzesDataset />} />
+            <Route path="templates" element={<TemplatesDataset />} />
 
             {/* CRM */}
             <Route path="crm" element={<CRM />} />
@@ -166,18 +243,51 @@ function MainApp() {
             <Route path="document-validation" element={<DocumentValidation />} />
 
             {/* Campus */}
-            <Route path="events" element={<Events />} />
-            <Route path="rooms" element={<Rooms />} />
-            <Route path="buildings" element={<BuildingsManagement />} />
-            <Route path="inventory" element={<Inventory />} />
+            <Route path="events" element={<EventsDataset />} />
+            <Route path="events/new" element={<EventForm />} />
+            <Route path="events/:id" element={<EventForm />} />
+            <Route path="events/:id/edit" element={<EventForm />} />
+            <Route path="rooms" element={<RoomsDataset />} />
+            <Route path="rooms/new" element={<RoomForm />} />
+            <Route path="rooms/:id" element={<RoomForm />} />
+            <Route path="rooms/:id/edit" element={<RoomForm />} />
+            <Route path="buildings" element={<BuildingsDataset />} />
+            <Route path="buildings/new" element={<BuildingForm />} />
+            <Route path="buildings/:id" element={<BuildingForm />} />
+            <Route path="buildings/:id/edit" element={<BuildingForm />} />
+            <Route path="inventory" element={<InventoryDataset />} />
+            <Route path="inventory/new" element={<InventoryForm />} />
+            <Route path="inventory/:id" element={<InventoryForm />} />
+            <Route path="inventory/:id/edit" element={<InventoryForm />} />
 
             {/* Career */}
-            <Route path="career" element={<Career />} />
-            <Route path="alumni" element={<Alumni />} />
-            <Route path="achievements" element={<Achievements />} />
+            <Route path="career" element={<CareerDataset />} />
+            <Route path="career/offers/new" element={<JobOfferForm />} />
+            <Route path="career/offers/:id" element={<JobOfferForm />} />
+            <Route path="career/offers/:id/edit" element={<JobOfferForm />} />
+            <Route path="alumni" element={<AlumniDataset />} />
+            <Route path="alumni/new" element={<AlumniForm />} />
+            <Route path="alumni/:id" element={<AlumniDetail />} />
+            <Route path="alumni/:id/edit" element={<AlumniForm />} />
+            <Route path="alumni/:alumniId/experiences/new" element={<ExperienceForm />} />
+            <Route path="alumni/:alumniId/experiences/:experienceId" element={<ExperienceForm />} />
+            <Route path="alumni/:alumniId/experiences/:experienceId/edit" element={<ExperienceForm />} />
+            <Route path="achievements" element={<AchievementsDataset />} />
+            <Route path="achievements/new" element={<AchievementForm />} />
+            <Route path="achievements/:id" element={<AchievementForm />} />
+            <Route path="achievements/:id/edit" element={<AchievementForm />} />
 
             {/* Finance & Reports */}
             <Route path="finance" element={<Finance />} />
+            <Route path="finance/import" element={<ImportPaymentsPage />} />
+            <Route path="finance/import/:importType" element={<ImportPaymentsPage />} />
+            <Route path="finance/schedule" element={<InstallmentSchedule />} />
+            <Route path="finance/analytics" element={<FinancialDashboard />} />
+            <Route path="finance/students/:studentId" element={<StudentTuitionDetail />} />
+            <Route path="finance/payments" element={<Finance />} />
+            <Route path="finance/payments/new" element={<PaymentForm />} />
+            <Route path="finance/payments/:paymentId" element={<PaymentDetail />} />
+            <Route path="finance/payments/:paymentId/edit" element={<PaymentForm />} />
             <Route path="reports" element={<Reports />} />
             <Route path="pedagogical-analytics" element={<PedagogicalAnalytics />} />
 
@@ -190,6 +300,7 @@ function MainApp() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
+        </div>
       </div>
     </div>
   );
