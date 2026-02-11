@@ -25,7 +25,7 @@ export default function MonthCalendarView({ selectedMonth, navigateMonth, rooms,
   const totalDays = lastDay.getDate();
 
   return (
-    <Card bordered className="bg-white overflow-hidden">
+    <Card className="bg-white overflow-hidden">
       <CardHeader className="border-b border-gray-100">
         <Flex justify="between" align="center">
           <IconButton icon={ChevronLeft} onClick={() => navigateMonth('prev')} />

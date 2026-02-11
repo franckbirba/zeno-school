@@ -28,6 +28,7 @@ import {
   Textarea,
   Checkbox,
   Radio,
+  ChipInput,
   Card,
   CardHeader,
   CardContent,
@@ -231,7 +232,7 @@ export default function EnrollmentForm({ candidate, onComplete, onAbandon, onSav
     <Stack gap={6} className="min-h-screen bg-white py-8 px-4">
       <Stack gap={6} className="max-w-4xl mx-auto w-full">
         {/* Header avec progression */}
-        <Card bordered className="p-6">
+        <Card className="p-6">
           <Stack gap={4}>
             <Flex justify="between" align="start">
               <Stack gap={1}>
@@ -285,7 +286,7 @@ export default function EnrollmentForm({ candidate, onComplete, onAbandon, onSav
         </Card>
 
         {/* Form content */}
-        <Card bordered className="p-6">
+        <Card className="p-6">
           <Stack gap={6}>
             {/* Etape 1 : Identite & Contact */}
             {currentStep === 1 && (
@@ -385,19 +386,23 @@ export default function EnrollmentForm({ candidate, onComplete, onAbandon, onSav
 
                 <Grid columns={2} gap={4}>
                   <FormField label="Ville" required>
-                    <Input
-                      type="text"
+                    <ChipInput
+                      dataType="city"
+                      singleValue
                       value={formData.city}
-                      onChange={(e) => handleInputChange('city', e.target.value)}
-                      placeholder="Abidjan, Bouake..."
+                      onChange={(val) => handleInputChange('city', val)}
+                      placeholder="Rechercher une ville..."
+                      metadata={{ country: formData.country }}
                     />
                   </FormField>
 
                   <FormField label="Pays" required>
-                    <Input
-                      type="text"
+                    <ChipInput
+                      dataType="country"
+                      singleValue
                       value={formData.country}
-                      onChange={(e) => handleInputChange('country', e.target.value)}
+                      onChange={(val) => handleInputChange('country', val)}
+                      placeholder="Rechercher un pays..."
                     />
                   </FormField>
                 </Grid>
@@ -616,7 +621,7 @@ export default function EnrollmentForm({ candidate, onComplete, onAbandon, onSav
                   Vous avez complete toutes les etapes de l'inscription.
                 </Alert>
 
-                <Card bordered className="p-6">
+                <Card className="p-6">
                   <Stack gap={4}>
                     <Title className="font-semibold">Recapitulatif</Title>
 

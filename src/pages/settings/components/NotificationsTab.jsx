@@ -44,7 +44,7 @@ export default function NotificationsTab() {
 
   return (
     <Stack gap={6}>
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Mail size={14} className="text-gray-500" />
@@ -71,7 +71,7 @@ export default function NotificationsTab() {
         </CardContent>
       </Card>
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Bell size={14} className="text-gray-500" />

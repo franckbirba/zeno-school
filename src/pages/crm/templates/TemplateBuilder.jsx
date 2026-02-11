@@ -145,7 +145,6 @@ export default function TemplateBuilder() {
 
     const params = consumeParams();
     if (params.templateId) {
-      console.log('[TemplateBuilder] Received template ID from navigation:', params.templateId);
       // Load the template for editing
       const templateToEdit = params.template || { id: params.templateId, docusealId: params.templateId };
       handleEditTemplate(templateToEdit);
@@ -162,8 +161,6 @@ export default function TemplateBuilder() {
     try {
       // Fetch full template details with fields
       const fullTemplate = await apiService.request(`/docuseal/templates/${template.id}`);
-      console.log('Full template loaded:', fullTemplate);
-
       // Suggest versioned name
       const versionMatch = fullTemplate.name.match(/v(\d+)$/);
       const nextVersion = versionMatch ? parseInt(versionMatch[1]) + 1 : 2;
@@ -219,7 +216,6 @@ export default function TemplateBuilder() {
           };
         });
 
-        console.log(`Loaded ${loadedFields.length} fields from template`);
         setPlacedFields(loadedFields);
       }
 
@@ -350,7 +346,6 @@ export default function TemplateBuilder() {
 
         const allFields = [...transformedFields, ...signatureFields];
         setCrmFields(allFields);
-        console.log(`Loaded ${transformedFields.length} CRM fields + ${signatureFields.length} signature fields`);
       } else {
         throw new Error('Invalid response format from API');
       }
@@ -882,7 +877,6 @@ export default function TemplateBuilder() {
     setError(null);
   };
 
-
   /**
    * Delete a placed field
    */
@@ -914,9 +908,7 @@ export default function TemplateBuilder() {
       if (editingTemplateId) {
         try {
           await apiService.delete(`/docuseal/templates/${editingTemplateId}`);
-          console.log(`Ancien template ${editingTemplateId} supprime`);
         } catch (deleteErr) {
-          console.warn('Impossible de supprimer l\'ancien template:', deleteErr);
           // Continue anyway - we'll create a new one
         }
       }
@@ -1092,7 +1084,7 @@ export default function TemplateBuilder() {
 
       {/* Alert Messages */}
       {error && (
-        <Card bordered className="mx-6 mt-4">
+        <Card className="mx-6 mt-4">
           <Alert
             variant="error"
             title="Error"
@@ -1105,7 +1097,7 @@ export default function TemplateBuilder() {
       )}
 
       {success && (
-        <Card bordered className="mx-6 mt-4">
+        <Card className="mx-6 mt-4">
           <Alert variant="success" title="Success">
             {success}
           </Alert>
@@ -1127,7 +1119,7 @@ export default function TemplateBuilder() {
             />
 
             {selectedCrmField && (
-              <Card bordered className="border-primary-200">
+              <Card className="border-primary-200">
                 <CardContent>
                   <Stack gap={2}>
                     <Stack gap={1}>
@@ -1176,7 +1168,7 @@ export default function TemplateBuilder() {
 
             {/* Signers Legend */}
             {pdfFile && (
-              <Card bordered>
+              <Card>
                 <CardContent>
                   <Stack gap={2}>
                     <SubHeader>Signataires</SubHeader>
@@ -1249,7 +1241,7 @@ export default function TemplateBuilder() {
             <Stack gap={8} className="flex-1 overflow-y-auto p-8">
               <Stack gap={8} className="max-w-4xl mx-auto">
                 {/* Upload New Template Section */}
-                <Card bordered className="p-8 text-center">
+                <Card className="p-8 text-center">
                   <CardContent>
                     <Center className="w-12 h-12 mx-auto mb-4 border border-gray-100 rounded-lg">
                       <Upload size={14} strokeWidth={1.5} className="text-primary-500" />
@@ -1298,7 +1290,7 @@ export default function TemplateBuilder() {
 
                 {/* Info about editing existing templates */}
                 {!editingTemplateId && (
-                  <Card bordered className="border-primary-200 p-4">
+                  <Card className="border-primary-200 p-4">
                     <CardContent>
                       <Inline gap={3} align="start">
                         <Center className="w-8 h-8 border border-gray-100 rounded-lg flex-shrink-0">

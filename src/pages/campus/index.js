@@ -1,5 +1,5 @@
 // Campus module exports
-export { Events } from './events';
-export { BuildingsManagement } from './buildings';
-export { Inventory } from './inventory';
-export { Rooms } from './rooms';
+export { Events, EventsDataset, EventForm } from './events';
+export { BuildingsManagement, BuildingsDataset, BuildingForm } from './buildings';
+export { Inventory, InventoryDataset, InventoryForm } from './inventory';
+export { Rooms, RoomsDataset, RoomForm } from './rooms';

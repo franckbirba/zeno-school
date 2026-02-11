@@ -33,7 +33,7 @@ export default function EventDetailReadOnlyModal({ event, rooms, onClose, onOpen
     >
       <Stack gap={4}>
         {/* Info banner */}
-        <Card bordered className="bg-blue-50">
+        <Card className="bg-blue-50">
           <CardContent>
             <Inline gap={3}>
               <Info size={14} strokeWidth={1.5} className="text-blue-600 flex-shrink-0" />

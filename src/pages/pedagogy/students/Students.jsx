@@ -35,6 +35,7 @@ import {
   FilterBar,
   FilterSelect,
   ResultsCount,
+  EntityLink,
 } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
 import { exportStudentsToExcel } from '../../../utils/exportUtils';
@@ -66,7 +67,7 @@ function StudentGridCard({ student, onClick }) {
   const attendanceColor = student.attendanceRate >= 90 ? 'green' : student.attendanceRate >= 70 ? 'amber' : 'red';
 
   return (
-    <Card bordered hover onClick={() => onClick(student)}>
+    <Card hover onClick={() => onClick(student)}>
       <CardHeader>
         <Flex gap={3} align="start">
           <Avatar firstName={student.firstName} lastName={student.lastName} size="md" shape="square" />
@@ -76,9 +77,15 @@ function StudentGridCard({ student, onClick }) {
               <StudentStatusBadge status={student.status} />
             </Flex>
             <Muted>{student.matricule}</Muted>
-            <Flex gap={1}>
+            <Flex gap={1} onClick={(e) => e.stopPropagation()}>
               <GraduationCap size={12} strokeWidth={1.5} className="text-gray-400" />
-              <Muted>{student.promoName}</Muted>
+              <EntityLink
+                type="promotion"
+                id={student.promotionId}
+                label={student.promoName}
+                variant="subtle"
+                size="sm"
+              />
             </Flex>
           </Stack>
         </Flex>
@@ -327,6 +334,14 @@ export default function Students() {
       key: 'promoName',
       label: 'Promotion',
       sortable: true,
+      render: (promoName, student) => (
+        <EntityLink
+          type="promotion"
+          id={student.promotionId}
+          label={promoName}
+          variant="subtle"
+        />
+      ),
     },
     {
       key: 'gpa',

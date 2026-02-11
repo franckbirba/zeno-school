@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Users,
   Plus,
@@ -17,7 +17,8 @@ import {
   ExternalLink,
   Send
 } from 'lucide-react';
-import { useAppStore } from '../../store/appStore';
+import { useApiStore } from '../../store/apiStore';
+import { formatPhone } from '../../utils/format';
 import {
   Page,
   PageHeader,
@@ -47,6 +48,7 @@ import {
   Input,
   Select,
   Checkbox,
+  ChipInput,
   Divider,
   Caption,
   Small,
@@ -56,19 +58,7 @@ import {
 
 const GRADUATION_YEARS = [2024, 2023, 2022, 2021, 2020, 2019, 2018];
 
-const SECTORS = [
-  'Tech / Startups',
-  'Finance / Banque',
-  'Conseil',
-  'E-commerce',
-  'Telecommunications',
-  'Industrie',
-  'Sante',
-  'Education',
-  'Freelance',
-  'Entrepreneuriat',
-];
-
+// COUNTRIES kept for display purposes in AlumniCard
 const COUNTRIES = [
   { code: 'CI', name: 'Cote d\'Ivoire', abbr: 'CI' },
   { code: 'FR', name: 'France', abbr: 'FR' },
@@ -84,7 +74,7 @@ function AlumniCard({ alumni, onView, onContact }) {
   const country = COUNTRIES.find(c => c.code === alumni.country);
 
   return (
-    <Card bordered className="group">
+    <Card className="group">
       <Stack gap={4}>
         <Flex justify="between" align="start">
           <Inline gap={3}>
@@ -298,8 +288,8 @@ function AlumniDetailModal({ alumni, onClose, onContact }) {
               <InfoRow icon={Mail}>{alumni.email}</InfoRow>
             </a>
             {alumni.phone && (
-              <a href={`tel:${alumni.phone}`} className="text-gray-600 hover:text-primary-600 transition-colors">
-                <InfoRow icon={Phone}>{alumni.phone}</InfoRow>
+              <a href={`tel:${formatPhone(alumni.phone).replace(/\s/g, '')}`} className="text-gray-600 hover:text-primary-600 transition-colors">
+                <InfoRow icon={Phone}>{formatPhone(alumni.phone)}</InfoRow>
               </a>
             )}
             {alumni.linkedin && (
@@ -450,39 +440,34 @@ function AddAlumniModal({ onClose, onAdd }) {
           </ContentGrid>
 
           <FormField label="Secteur" required>
-            <Select
-              fullWidth
-              required
+            <ChipInput
+              dataType="sector"
+              singleValue
               value={formData.sector}
-              onChange={(e) => setFormData({...formData, sector: e.target.value})}
-            >
-              {SECTORS.map(s => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </Select>
+              onChange={(val) => setFormData({...formData, sector: val})}
+              placeholder="Rechercher un secteur..."
+            />
           </FormField>
 
           <ContentGrid columns={2}>
             <FormField label="Ville" required>
-              <Input
-                type="text"
-                required
+              <ChipInput
+                dataType="city"
+                singleValue
                 value={formData.location}
-                onChange={(e) => setFormData({...formData, location: e.target.value})}
-                placeholder="Ex: Abidjan"
+                onChange={(val) => setFormData({...formData, location: val})}
+                placeholder="Rechercher une ville..."
+                metadata={{ country: formData.country }}
               />
             </FormField>
             <FormField label="Pays" required>
-              <Select
-                fullWidth
-                required
+              <ChipInput
+                dataType="country"
+                singleValue
                 value={formData.country}
-                onChange={(e) => setFormData({...formData, country: e.target.value})}
-              >
-                {COUNTRIES.map(c => (
-                  <option key={c.code} value={c.code}>{c.name}</option>
-                ))}
-              </Select>
+                onChange={(val) => setFormData({...formData, country: val})}
+                placeholder="Rechercher un pays..."
+              />
             </FormField>
           </ContentGrid>
 
@@ -540,13 +525,20 @@ function AddAlumniModal({ onClose, onAdd }) {
 }
 
 export default function Alumni() {
-  const { alumni, addAlumni } = useAppStore();
+  const { alumni, fetchAlumni, addAlumni, loading } = useApiStore();
   const [selectedAlumni, setSelectedAlumni] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterYear, setFilterYear] = useState('all');
   const [filterCountry, setFilterCountry] = useState('all');
   const [filterMentor, setFilterMentor] = useState(false);
+
+  // Fetch alumni on mount
+  useEffect(() => {
+    if (alumni.length === 0) {
+      fetchAlumni().catch(console.error);
+    }
+  }, [fetchAlumni, alumni.length]);
 
   const filteredAlumni = alumni.filter(a => {
     const matchesSearch = searchQuery === '' ||

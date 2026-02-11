@@ -571,7 +571,7 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
       </Card>
 
       {/* Existing types */}
-      <Card bordered className="p-5">
+      <Card className="p-5">
         <Heading level={4} className="mb-4">Types configures ({tigTypes.length})</Heading>
 
         {tigTypes.length === 0 ? (
@@ -630,7 +630,7 @@ function TIGTypesConfig({ tigTypes, setTigTypes, onSave }) {
       </Card>
 
       {/* Add new type */}
-      <Card bordered className="p-5">
+      <Card className="p-5">
         <Heading level={4} className="mb-4">
           <Inline gap={2}>
             <Plus size={14} strokeWidth={1.5} className="text-primary-500" />
@@ -897,7 +897,7 @@ export default function TIGManagement() {
       </FilterBar>
 
       {/* TIG List */}
-      <Card bordered className="overflow-hidden">
+      <Card className="overflow-hidden">
         {filteredTigs.length === 0 ? (
           <EmptyState
             icon={ClipboardCheck}

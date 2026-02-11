@@ -22,7 +22,7 @@ import { EVENT_TYPES } from './constants';
 
 export default function DayCalendarView({ selectedDay, setSelectedDay, rooms, timeSlots, getEventsByRoomAndDate, onEventClick }) {
   return (
-    <Card bordered className="bg-gray-50 overflow-hidden">
+    <Card className="bg-gray-50 overflow-hidden">
       <CardHeader className="border-b border-gray-100">
         <Flex justify="between" align="center">
           <IconButton

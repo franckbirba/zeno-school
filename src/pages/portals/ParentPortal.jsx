@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { useURLTab } from '../../hooks';
 import {
   Home, Users, Calendar, Award, Bell, LogOut, ChevronRight,
   Clock, Mail, User, Phone,
@@ -190,7 +191,7 @@ function EventCard({ event, myRegistration, onRegister, onUnregister, loading })
   const RegIcon = regStatus?.icon;
 
   return (
-    <Card bordered className="hover:border-gray-200 transition-colors">
+    <Card className="hover:border-gray-200 transition-colors">
       <CardHeader>
         <Flex justify="between" align="start">
           <Stack gap={1}>
@@ -255,7 +256,7 @@ function EventCard({ event, myRegistration, onRegister, onUnregister, loading })
 
 export default function ParentPortal() {
   const { user, logout } = useAuthStore();
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useURLTab('overview');
   const [children, setChildren] = useState([]);
   const [selectedChild, setSelectedChild] = useState(null);
   const [events, setEvents] = useState([]);
@@ -443,7 +444,7 @@ export default function ParentPortal() {
 
             {/* Children overview */}
             {children.length > 0 && (
-              <Card bordered>
+              <Card>
                 <CardHeader>
                   <CardTitle>Mon enfant</CardTitle>
                 </CardHeader>
@@ -466,7 +467,7 @@ export default function ParentPortal() {
             )}
 
             {children.length === 0 && (
-              <Card bordered className="p-8">
+              <Card className="p-8">
                 <EmptyState
                   icon={Users}
                   title="Aucun enfant lie"
@@ -477,7 +478,7 @@ export default function ParentPortal() {
 
             {/* Upcoming events preview */}
             {upcomingEvents.length > 0 && (
-              <Card bordered>
+              <Card>
                 <CardHeader>
                   <Flex justify="between">
                     <CardTitle>Prochains evenements</CardTitle>
@@ -513,7 +514,7 @@ export default function ParentPortal() {
         <TabPanel value="children" activeValue={activeTab}>
           <Grid columns={3} gap={6}>
             {/* Children list */}
-            <Card bordered className="lg:col-span-1">
+            <Card className="lg:col-span-1">
               <CardHeader>
                 <CardTitle>Mes enfants</CardTitle>
               </CardHeader>
@@ -532,7 +533,7 @@ export default function ParentPortal() {
             </Card>
 
             {/* Selected child details */}
-            <Card bordered className="lg:col-span-2">
+            <Card className="lg:col-span-2">
               <CardContent>
                 <ChildDetailsPanel child={selectedChild} />
               </CardContent>
@@ -545,7 +546,7 @@ export default function ParentPortal() {
           <Stack gap={6}>
             {/* My registrations */}
             {myRegistrations.length > 0 && (
-              <Card bordered>
+              <Card>
                 <CardHeader>
                   <CardTitle>
                     <Inline gap={2}>
@@ -572,7 +573,7 @@ export default function ParentPortal() {
             )}
 
             {/* Available events */}
-            <Card bordered>
+            <Card>
               <CardHeader>
                 <CardTitle>Evenements disponibles</CardTitle>
               </CardHeader>

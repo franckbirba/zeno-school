@@ -352,7 +352,7 @@ export default function Rooms() {
 
       {/* Room Management Panel */}
       {showRoomManagement && (
-        <Card bordered className="bg-gray-50">
+        <Card className="bg-gray-50">
           <CardHeader>
             <Flex justify="between" align="start">
               <Stack gap={1}>
@@ -526,7 +526,7 @@ export default function Rooms() {
       )}
 
       {/* Filters & Navigation */}
-      <Card bordered className="bg-gray-50">
+      <Card className="bg-gray-50">
         <CardContent>
           <Flex justify="between" align="center" wrap className="gap-4">
             <TabList value={viewMode} onChange={setViewMode}>

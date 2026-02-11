@@ -33,7 +33,7 @@ export default function RoomCard({ room, onEdit, onDelete }) {
     room.status === 'maintenance' ? 'Maintenance' : 'Indisponible';
 
   return (
-    <Card bordered className="bg-white">
+    <Card className="bg-white">
       <CardContent>
         <Stack gap={3}>
           <Flex justify="between" align="start">

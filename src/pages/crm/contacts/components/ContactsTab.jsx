@@ -25,6 +25,7 @@ import {
   Description,
   Divider,
 } from '../../../../components/ui';
+import { formatPhone } from '../../../../utils/format';
 import {
   Users,
   Mail,
@@ -124,7 +125,7 @@ export default function ContactsTab({
                     )}
                     {contact.phone && (
                       <InfoRow icon={Phone}>
-                        {contact.phone}
+                        {formatPhone(contact.phone)}
                       </InfoRow>
                     )}
                   </Stack>
@@ -157,7 +158,7 @@ export default function ContactsTab({
                           size="sm"
                           onClick={(e) => {
                             e.stopPropagation();
-                            window.open(`https://wa.me/${contact.phone.replace(/\D/g, '')}`, '_blank');
+                            window.open(`https://wa.me/${formatPhone(contact.phone).replace(/\D/g, '')}`, '_blank');
                           }}
                           title="WhatsApp"
                         />

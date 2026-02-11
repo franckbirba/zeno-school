@@ -13,22 +13,50 @@ export { Dashboard } from './dashboard';
 export {
   Students,
   StudentProfile,
+  StudentsDataset,
+  StudentForm,
+  StudentPedagogicalPage,
   PedagogicalRecord,
+  PedagogicalCommentForm,
+  PedagogicalSanctionForm,
+  PedagogicalTIGForm,
+  PedagogicalTIGActivityForm,
+  PedagogicalConvocationForm,
+  PedagogicalAlertForm,
+  PedagogicalTrackingForm,
   Promotions,
+  PromotionDetail,
+  PromotionsDataset,
+  PromotionForm,
   Modules,
+  ModulesDataset,
+  ModuleDetail,
+  CursusDetail,
+  CursusForm,
+  ModuleForm,
   Grades,
   EpitechActivitiesGrading,
   Attendance,
   Teachers,
+  TeachersDataset,
   PedagogicalTeam,
+  PedagogicalTeamDataset,
   Planning,
   RetroPlanning,
   TeamDashboard,
   TemplateEditor,
   ClassCouncils,
+  ClassCouncilsDataset,
   DisciplinaryCouncils,
+  DisciplinaryCouncilsDataset,
   TIGManagement,
+  TIGDataset,
+  TIGTypeForm,
   Projects,
+  ProjectsDataset,
+  ProjectForm,
+  PedagogicalTeamForm,
+  PedagoProfile,
   PedagogicalAnalytics
 } from './pedagogy';
 
@@ -36,9 +64,13 @@ export {
 export {
   Admissions,
   QuizManagement,
+  QuizzesDataset,
   InterviewSlots,
+  InterviewSlotsDataset,
   Enrollments,
+  EnrollmentsDataset,
   Templates,
+  TemplatesDataset,
   CandidateSignup,
   CandidatePortal
 } from './admissions';
@@ -55,16 +87,45 @@ export {
 // Campus (events, rooms, buildings, inventory)
 export {
   Events,
+  EventsDataset,
+  EventForm,
   Rooms,
+  RoomsDataset,
+  RoomForm,
   BuildingsManagement,
-  Inventory
+  BuildingsDataset,
+  BuildingForm,
+  Inventory,
+  InventoryDataset,
+  InventoryForm
 } from './campus';
 
 // Career
-export { Career, Alumni, Achievements } from './career';
+export {
+  Career,
+  Alumni,
+  Achievements,
+  CareerDataset,
+  AlumniDataset,
+  AchievementsDataset,
+  JobOfferForm,
+  AlumniForm,
+  AlumniDetail,
+  AchievementForm,
+  ExperienceForm
+} from './career';
 
 // Finance
-export { Finance } from './finance';
+export {
+  Finance,
+  FinanceDataset,
+  FinancialDashboard,
+  PaymentForm,
+  PaymentDetail,
+  StudentTuitionDetail,
+  ImportPaymentsPage,
+  InstallmentSchedule
+} from './finance';
 
 // Reports
 export { Reports } from './reports';

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   MessageSquare,
   AlertTriangle,
@@ -6,942 +7,707 @@ import {
   Calendar,
   Users,
   Plus,
-  X,
-  Save,
   CheckCircle,
   Clock,
   AlertCircle,
   FileText,
-  Eye,
   Award,
-  TrendingUp,
-  BarChart3,
   ClipboardCheck,
   Scale,
   Play,
-  Pause,
   Timer,
   Gavel,
   AlertOctagon,
-  Send,
   History,
-  MapPin
+  MapPin,
 } from 'lucide-react';
-import { useAuthStore } from '../../../store/authStore';
 import apiService from '../../../services/apiService';
-import { LoadingSpinner, Input, Select, Textarea, Checkbox } from '../../../components/ui';
+import {
+  Card,
+  CardContent,
+  Stack,
+  Flex,
+  Badge,
+  Button,
+  Muted,
+  Title,
+  LoadingState,
+  ProgressBar,
+  ContentGrid,
+  LabelValue,
+  MiniDatasetSection,
+} from '../../../components/ui';
 
-const COMMENT_CATEGORIES = [
-  { id: 'general', label: 'General', color: 'bg-gray-500/10 text-gray-600' },
-  { id: 'academic', label: 'Academique', color: 'bg-blue-500/10 text-blue-600' },
-  { id: 'behavior', label: 'Comportement', color: 'bg-purple-500/10 text-purple-600' },
-  { id: 'progress', label: 'Progres', color: 'bg-green-500/10 text-green-600' },
-  { id: 'warning', label: 'Avertissement', color: 'bg-amber-500/10 text-amber-600' },
-  { id: 'positive', label: 'Positif', color: 'bg-emerald-500/10 text-emerald-600' },
-];
+// === CONSTANTS ===
+const COMMENT_CATEGORIES = {
+  general: { label: 'General', variant: 'default' },
+  academic: { label: 'Academique', variant: 'info' },
+  behavior: { label: 'Comportement', variant: 'purple' },
+  progress: { label: 'Progres', variant: 'success' },
+  warning: { label: 'Avertissement', variant: 'warning' },
+  positive: { label: 'Positif', variant: 'success' },
+};
 
-const SANCTION_TYPES = [
-  { id: 'warning', label: 'Avertissement' },
-  { id: 'exclusion_temporary', label: 'Exclusion temporaire' },
-  { id: 'exclusion_definitive', label: 'Exclusion definitive' },
-  { id: 'work_service', label: 'Travail d\'interet general' },
-  { id: 'other', label: 'Autre' },
-];
+const SANCTION_TYPES = {
+  warning: { label: 'Avertissement', variant: 'warning' },
+  exclusion_temporary: { label: 'Exclusion temporaire', variant: 'error' },
+  exclusion_definitive: { label: 'Exclusion definitive', variant: 'error' },
+  work_service: { label: 'Travail d\'interet general', variant: 'info' },
+  other: { label: 'Autre', variant: 'default' },
+};
 
-const CONVOCATION_TYPES = [
-  { id: 'disciplinary', label: 'Disciplinaire' },
-  { id: 'academic', label: 'Academique' },
-  { id: 'administrative', label: 'Administratif' },
-  { id: 'orientation', label: 'Orientation' },
-  { id: 'other', label: 'Autre' },
-];
+const CONVOCATION_TYPES = {
+  disciplinary: { label: 'Disciplinaire', variant: 'error' },
+  academic: { label: 'Academique', variant: 'info' },
+  administrative: { label: 'Administratif', variant: 'default' },
+  orientation: { label: 'Orientation', variant: 'purple' },
+  other: { label: 'Autre', variant: 'default' },
+};
 
-const ALERT_TYPES = [
-  { id: 'attendance', label: 'Assiduite', icon: Calendar },
-  { id: 'grades', label: 'Notes', icon: FileText },
-  { id: 'behavior', label: 'Comportement', icon: AlertCircle },
-  { id: 'health', label: 'Sante', icon: AlertTriangle },
-  { id: 'financial', label: 'Financier', icon: AlertCircle },
-  { id: 'social', label: 'Social', icon: Users },
-  { id: 'other', label: 'Autre', icon: AlertCircle },
-];
+const ALERT_TYPES = {
+  attendance: { label: 'Assiduite', icon: Calendar, variant: 'warning' },
+  grades: { label: 'Notes', icon: FileText, variant: 'info' },
+  behavior: { label: 'Comportement', icon: AlertCircle, variant: 'error' },
+  health: { label: 'Sante', icon: AlertTriangle, variant: 'warning' },
+  financial: { label: 'Financier', icon: AlertCircle, variant: 'warning' },
+  social: { label: 'Social', icon: Users, variant: 'purple' },
+  other: { label: 'Autre', icon: AlertCircle, variant: 'default' },
+};
 
-const TRACKING_TYPES = [
-  { id: 'meeting', label: 'Reunion' },
-  { id: 'tutoring', label: 'Tutorat' },
-  { id: 'counseling', label: 'Accompagnement' },
-  { id: 'mentoring', label: 'Mentorat' },
-  { id: 'workshop', label: 'Atelier' },
-  { id: 'other', label: 'Autre' },
-];
+const TRACKING_TYPES = {
+  meeting: { label: 'Reunion', variant: 'info' },
+  tutoring: { label: 'Tutorat', variant: 'purple' },
+  counseling: { label: 'Accompagnement', variant: 'success' },
+  mentoring: { label: 'Mentorat', variant: 'purple' },
+  workshop: { label: 'Atelier', variant: 'info' },
+  other: { label: 'Autre', variant: 'default' },
+};
 
 const TIG_STATUS = {
-  assigned: { label: 'Assigne', color: 'bg-blue-500/10 text-blue-600' },
-  in_progress: { label: 'En cours', color: 'bg-amber-500/10 text-amber-600' },
-  completed: { label: 'Termine', color: 'bg-green-500/10 text-green-600' },
-  cancelled: { label: 'Annule', color: 'bg-gray-500/10 text-gray-600' },
+  assigned: { label: 'Assigne', variant: 'info' },
+  in_progress: { label: 'En cours', variant: 'warning' },
+  completed: { label: 'Termine', variant: 'success' },
+  cancelled: { label: 'Annule', variant: 'default' },
 };
 
 const COUNCIL_DECISIONS = {
-  // Conseil de classe
-  pass: { label: 'Passage', color: 'bg-green-500/10 text-green-600', icon: CheckCircle },
-  repeat: { label: 'Redoublement', color: 'bg-red-500/10 text-red-600', icon: History },
-  conditional_pass: { label: 'Passage conditionnel', color: 'bg-amber-500/10 text-amber-600', icon: AlertCircle },
-  honors: { label: 'Felicitations', color: 'bg-purple-500/10 text-purple-600', icon: Award },
-  warning_academic: { label: 'Avertissement travail', color: 'bg-orange-500/10 text-orange-600', icon: AlertTriangle },
-  // Conseil de discipline
-  no_action: { label: 'Sans suite', color: 'bg-gray-500/10 text-gray-600', icon: CheckCircle },
-  warning: { label: 'Avertissement', color: 'bg-amber-500/10 text-amber-600', icon: AlertTriangle },
-  blame: { label: 'Blame', color: 'bg-orange-500/10 text-orange-600', icon: AlertOctagon },
-  temporary_exclusion: { label: 'Exclusion temporaire', color: 'bg-red-500/10 text-red-600', icon: Clock },
-  definitive_exclusion: { label: 'Exclusion definitive', color: 'bg-red-500/10 text-red-700', icon: UserX },
-  tig: { label: 'TIG', color: 'bg-blue-500/10 text-blue-600', icon: ClipboardCheck },
-  other: { label: 'Autre', color: 'bg-gray-500/10 text-gray-600', icon: FileText },
+  pass: { label: 'Passage', variant: 'success', icon: CheckCircle },
+  repeat: { label: 'Redoublement', variant: 'error', icon: History },
+  conditional_pass: { label: 'Passage conditionnel', variant: 'warning', icon: AlertCircle },
+  honors: { label: 'Felicitations', variant: 'purple', icon: Award },
+  warning_academic: { label: 'Avertissement travail', variant: 'warning', icon: AlertTriangle },
+  no_action: { label: 'Sans suite', variant: 'default', icon: CheckCircle },
+  warning: { label: 'Avertissement', variant: 'warning', icon: AlertTriangle },
+  blame: { label: 'Blame', variant: 'warning', icon: AlertOctagon },
+  temporary_exclusion: { label: 'Exclusion temporaire', variant: 'error', icon: Clock },
+  definitive_exclusion: { label: 'Exclusion definitive', variant: 'error', icon: UserX },
+  tig: { label: 'TIG', variant: 'info', icon: ClipboardCheck },
+  other: { label: 'Autre', variant: 'default', icon: FileText },
 };
 
-function AddCommentModal({ isOpen, onClose, onAdd, studentId }) {
-  const { user } = useAuthStore();
-  const [formData, setFormData] = useState({
-    content: '',
-    category: 'general',
-    visibility: 'staff',
-  });
+const TABS = [
+  { id: 'grades', label: 'Notes', icon: Award },
+  { id: 'comments', label: 'Commentaires', icon: MessageSquare },
+  { id: 'sanctions', label: 'Sanctions', icon: UserX },
+  { id: 'tig', label: 'TIG', icon: ClipboardCheck },
+  { id: 'decisions', label: 'Decisions', icon: Scale },
+  { id: 'convocations', label: 'Convocations', icon: Calendar },
+  { id: 'alerts', label: 'Alertes', icon: AlertTriangle },
+  { id: 'tracking', label: 'Suivi', icon: Users },
+];
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await onAdd({
-      ...formData,
-      author: user?.name || user?.email,
-      authorId: user?.id,
-    });
-    setFormData({ content: '', category: 'general', visibility: 'staff' });
-    onClose();
+// === MINI-DATASET COMPONENTS ===
+
+function GradesSection({ grades }) {
+  const avgGrade = grades && grades.length > 0
+    ? grades.reduce((acc, g) => acc + (parseFloat(g.finalGrade) || 0), 0) / grades.length
+    : 0;
+  const validatedModules = grades?.filter(g => ['A', 'B', 'C'].includes(g.letterGrade)).length || 0;
+  const totalSkills = grades?.reduce((acc, g) => acc + (g.skillsValidated || 0), 0) || 0;
+
+  const gradeColors = {
+    'A': 'text-[var(--accent-success)]',
+    'B': 'text-[var(--accent-info)]',
+    'C': 'text-[var(--accent-warning)]',
+    'D': 'text-[var(--accent-warning)]',
+    'Echec': 'text-[var(--accent-error)]',
   };
 
-  if (!isOpen) return null;
+  const renderGrade = (grade) => (
+    <Flex justify="between" align="center">
+      <Stack gap={1}>
+        <Title className="text-sm">{grade.moduleName || grade.moduleCode}</Title>
+        <Muted className="text-xs">{grade.moduleCode} - {grade.instance}</Muted>
+      </Stack>
+      <Flex gap={3} align="center">
+        {grade.finalGrade && (
+          <Muted className="font-mono text-xs">{parseFloat(grade.finalGrade).toFixed(2)}/20</Muted>
+        )}
+        <span className={`font-semibold ${gradeColors[grade.letterGrade] || gradeColors['Echec']}`}>
+          {grade.letterGrade}
+        </span>
+      </Flex>
+    </Flex>
+  );
+
+  const statsComponent = grades && grades.length > 0 ? (
+    <ContentGrid columns={3}>
+      <Card>
+        <CardContent>
+          <LabelValue label="Moyenne generale" value={avgGrade.toFixed(2)} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent>
+          <LabelValue label="Modules valides" value={`${validatedModules}/${grades.length}`} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent>
+          <LabelValue label="Competences" value={totalSkills} />
+        </CardContent>
+      </Card>
+    </ContentGrid>
+  ) : null;
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">Ajouter un commentaire</h3>
-          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Categorie</label>
-            <Select
-              value={formData.category}
-              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              fullWidth
-            >
-              {COMMENT_CATEGORIES.map(cat => (
-                <option key={cat.id} value={cat.id}>{cat.label}</option>
-              ))}
-            </Select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Commentaire</label>
-            <Textarea
-              value={formData.content}
-              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-              rows={4}
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Visibilite</label>
-            <Select
-              value={formData.visibility}
-              onChange={(e) => setFormData({ ...formData, visibility: e.target.value })}
-              fullWidth
-            >
-              <option value="staff">Personnel uniquement</option>
-              <option value="teachers">Enseignants</option>
-              <option value="all">Tous</option>
-            </Select>
-          </div>
-
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-600 hover:text-gray-700"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-            >
-              Ajouter
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <MiniDatasetSection
+      title="Notes et resultats"
+      icon={Award}
+      emptyTitle="Aucune note enregistree"
+      data={grades}
+      renderItem={renderGrade}
+      showAddButton={false}
+      stats={statsComponent}
+    />
   );
 }
 
-function AddSanctionModal({ isOpen, onClose, onAdd }) {
-  const { user } = useAuthStore();
-  const [formData, setFormData] = useState({
-    type: 'warning',
-    reason: '',
-    description: '',
-    startDate: new Date().toISOString().split('T')[0],
-    endDate: '',
-    duration: '',
-    notifiedStudent: false,
-    notifiedParents: false,
-  });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await onAdd({
-      ...formData,
-      author: user?.name || user?.email,
-      authorId: user?.id,
-    });
-    onClose();
+function CommentsSection({ comments, studentId }) {
+  const renderComment = (comment) => {
+    const cat = COMMENT_CATEGORIES[comment.category] || COMMENT_CATEGORIES.general;
+    return (
+      <Stack gap={2}>
+        <Flex justify="between" align="center">
+          <Flex gap={2} align="center">
+            <Badge variant={cat.variant}>{cat.label}</Badge>
+            <Muted className="text-xs">
+              {new Date(comment.createdAt).toLocaleDateString('fr-FR')}
+            </Muted>
+          </Flex>
+          <Muted className="text-xs">{comment.author}</Muted>
+        </Flex>
+        <p className="text-sm text-[var(--text-primary)]">{comment.content}</p>
+      </Stack>
+    );
   };
 
-  if (!isOpen) return null;
+  return (
+    <MiniDatasetSection
+      title="Commentaires pedagogiques"
+      icon={MessageSquare}
+      emptyTitle="Aucun commentaire"
+      data={comments}
+      renderItem={renderComment}
+      addPath={`/students/${studentId}/pedagogical/comments/new`}
+      addLabel="Ajouter"
+    />
+  );
+}
+
+function SanctionsSection({ sanctions, studentId }) {
+  const renderSanction = (sanction) => {
+    const type = SANCTION_TYPES[sanction.type] || SANCTION_TYPES.other;
+    return (
+      <Stack gap={2}>
+        <Flex justify="between" align="start">
+          <Stack gap={1}>
+            <Flex gap={2} align="center">
+              <Title className="text-sm">{type.label}</Title>
+              <Badge variant={sanction.status === 'active' ? 'error' : 'default'} dot>
+                {sanction.status === 'active' ? 'Active' : 'Terminee'}
+              </Badge>
+            </Flex>
+            <Muted className="text-xs">{sanction.reason}</Muted>
+          </Stack>
+        </Flex>
+        {sanction.description && (
+          <p className="text-sm text-[var(--text-secondary)]">{sanction.description}</p>
+        )}
+        <Flex gap={4}>
+          <Muted className="text-xs flex items-center gap-1">
+            <Calendar size={12} />
+            {new Date(sanction.startDate).toLocaleDateString('fr-FR')}
+          </Muted>
+          <Muted className="text-xs">Par {sanction.author}</Muted>
+        </Flex>
+      </Stack>
+    );
+  };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">Ajouter une sanction</h3>
-          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
+    <MiniDatasetSection
+      title="Sanctions disciplinaires"
+      icon={UserX}
+      emptyTitle="Aucune sanction"
+      data={sanctions}
+      renderItem={renderSanction}
+      addPath={`/students/${studentId}/pedagogical/sanctions/new`}
+      addLabel="Ajouter"
+    />
+  );
+}
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
-              <Select
-                value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                fullWidth
-                required
+function TIGSection({ tigs, studentId, tigTypes, onStartTIG, onCompleteTIG }) {
+  const navigate = useNavigate();
+  const activeTigs = tigs?.filter(t => t.status !== 'completed' && t.status !== 'cancelled') || [];
+  const completedTigs = tigs?.filter(t => t.status === 'completed') || [];
+
+  const renderTIG = (tig) => {
+    const status = TIG_STATUS[tig.status] || TIG_STATUS.assigned;
+    const progress = tig.hoursRequired ? Math.round((tig.hoursCompleted / tig.hoursRequired) * 100) : 0;
+    const tigType = tigTypes?.find(t => t.id === tig.tigType);
+
+    return (
+      <Stack gap={3}>
+        <Flex justify="between" align="start">
+          <Stack gap={1}>
+            <Flex gap={2} align="center">
+              <Badge variant={status.variant} dot>{status.label}</Badge>
+              {tigType && <Muted className="text-xs">{tigType.label}</Muted>}
+              {tig.deadline && (
+                <Muted className="text-xs flex items-center gap-1">
+                  <Clock size={12} />
+                  {new Date(tig.deadline).toLocaleDateString('fr-FR')}
+                </Muted>
+              )}
+            </Flex>
+            <Title className="text-sm">{tig.reason}</Title>
+            {tig.notes && <Muted className="text-xs">{tig.notes}</Muted>}
+          </Stack>
+          <Flex gap={2}>
+            {tig.status === 'assigned' && (
+              <Button variant="secondary" size="sm" icon={Play} onClick={() => onStartTIG(tig._id)}>
+                Demarrer
+              </Button>
+            )}
+            {(tig.status === 'assigned' || tig.status === 'in_progress') && (
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={Plus}
+                onClick={() => navigate(`/students/${studentId}/pedagogical/tig/${tig._id}/activity`)}
               >
-                {SANCTION_TYPES.map(type => (
-                  <option key={type.id} value={type.id}>{type.label}</option>
-                ))}
-              </Select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date de debut</label>
-              <Input
-                type="date"
-                value={formData.startDate}
-                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                required
-              />
-            </div>
-          </div>
+                Activite
+              </Button>
+            )}
+          </Flex>
+        </Flex>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Raison</label>
-            <Input
-              type="text"
-              value={formData.reason}
-              onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              required
-            />
-          </div>
+        {/* Progress */}
+        <Stack gap={1}>
+          <Flex justify="between">
+            <Muted className="text-xs">Progression</Muted>
+            <Muted className="text-xs font-mono">
+              {tig.hoursCompleted || 0}h / {tig.hoursRequired}h ({progress}%)
+            </Muted>
+          </Flex>
+          <ProgressBar
+            value={tig.hoursCompleted || 0}
+            max={tig.hoursRequired || 1}
+            color={progress >= 100 ? 'success' : progress > 50 ? 'primary' : 'warning'}
+          />
+        </Stack>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={3}
-            />
-          </div>
+        {/* Activities */}
+        {tig.activities && tig.activities.length > 0 && (
+          <Stack gap={1} className="pt-2 border-t border-[var(--border-secondary)]">
+            <Muted className="text-xs flex items-center gap-1">
+              <Timer size={12} />
+              Activites ({tig.activities.length})
+            </Muted>
+            {tig.activities.slice(-2).map((activity, i) => (
+              <Flex key={i} justify="between" className="text-xs">
+                <Flex gap={2} align="center">
+                  {activity.validated ? (
+                    <CheckCircle size={12} className="text-[var(--accent-success)]" />
+                  ) : (
+                    <Clock size={12} className="text-[var(--accent-warning)]" />
+                  )}
+                  <span>{activity.description}</span>
+                </Flex>
+                <Muted>{activity.hoursWorked}h - {new Date(activity.date).toLocaleDateString('fr-FR')}</Muted>
+              </Flex>
+            ))}
+          </Stack>
+        )}
 
-          <div className="flex gap-4">
-            <Checkbox
-              checked={formData.notifiedStudent}
-              onChange={(e) => setFormData({ ...formData, notifiedStudent: e.target.checked })}
-              label="Notifier l'etudiant"
-            />
-            <Checkbox
-              checked={formData.notifiedParents}
-              onChange={(e) => setFormData({ ...formData, notifiedParents: e.target.checked })}
-              label="Notifier les parents"
-            />
-          </div>
+        {/* Complete button */}
+        {tig.status === 'in_progress' && progress >= 100 && (
+          <Button variant="success" size="sm" icon={CheckCircle} onClick={() => onCompleteTIG(tig._id)}>
+            Marquer termine
+          </Button>
+        )}
 
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-600 hover:text-gray-700"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="text-sm text-red-600 hover:text-red-700 font-medium"
-            >
-              Ajouter la sanction
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <Flex gap={2}>
+          <Muted className="text-xs">Assigne par {tig.assignedBy}</Muted>
+          <Muted className="text-xs">- {new Date(tig.createdAt).toLocaleDateString('fr-FR')}</Muted>
+        </Flex>
+      </Stack>
+    );
+  };
+
+  const statsComponent = tigs && tigs.length > 0 ? (
+    <ContentGrid columns={4}>
+      <Card>
+        <CardContent className="py-2">
+          <LabelValue label="Total" value={tigs.length} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="py-2">
+          <LabelValue label="En cours" value={activeTigs.length} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="py-2">
+          <LabelValue label="Termines" value={completedTigs.length} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="py-2">
+          <LabelValue
+            label="Heures"
+            value={`${tigs.reduce((acc, t) => acc + (t.hoursCompleted || 0), 0)}h`}
+          />
+        </CardContent>
+      </Card>
+    </ContentGrid>
+  ) : null;
+
+  return (
+    <MiniDatasetSection
+      title="Travaux d'Interet General"
+      icon={ClipboardCheck}
+      emptyTitle="Aucun TIG assigne"
+      data={tigs}
+      renderItem={renderTIG}
+      addPath={`/students/${studentId}/pedagogical/tig/new`}
+      addLabel="Ajouter"
+      stats={statsComponent}
+    />
   );
 }
 
-function AddConvocationModal({ isOpen, onClose, onAdd }) {
-  const { user } = useAuthStore();
-  const [formData, setFormData] = useState({
-    type: 'disciplinary',
-    reason: '',
-    date: '',
-    time: '',
-    location: '',
-    attendees: '',
-    notes: '',
-  });
+function DecisionsSection({ decisions }) {
+  const renderDecision = (decision) => {
+    const decisionInfo = COUNCIL_DECISIONS[decision.decision] || COUNCIL_DECISIONS.other;
+    const DecisionIcon = decisionInfo.icon;
+    const isClassCouncil = decision.councilType === 'class_council';
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await onAdd({
-      ...formData,
-      scheduledBy: user?.name || user?.email,
-      userId: user?.id,
-    });
-    setFormData({
-      type: 'disciplinary',
-      reason: '',
-      date: '',
-      time: '',
-      location: '',
-      attendees: '',
-      notes: '',
-    });
-    onClose();
+    return (
+      <Stack gap={3}>
+        <Flex justify="between" align="start">
+          <Flex gap={3} align="start">
+            <div className="mt-0.5">
+              {isClassCouncil ? (
+                <Users size={14} className="text-[var(--accent-info)]" />
+              ) : (
+                <Gavel size={14} className="text-[var(--accent-error)]" />
+              )}
+            </div>
+            <Stack gap={2}>
+              <Flex gap={2} align="center">
+                <Title className="text-sm">
+                  {isClassCouncil ? 'Conseil de Classe' : 'Conseil de Discipline'}
+                </Title>
+                <Badge variant={decisionInfo.variant}>
+                  <DecisionIcon size={10} className="mr-1" />
+                  {decisionInfo.label}
+                </Badge>
+                {decision.sessionCode && (
+                  <Muted className="text-xs font-mono">{decision.sessionCode}</Muted>
+                )}
+              </Flex>
+
+              {decision.details && (
+                <p className="text-sm text-[var(--text-secondary)]">{decision.details}</p>
+              )}
+
+              {decision.conditions && decision.conditions.length > 0 && (
+                <Stack gap={1} className="pt-2">
+                  <Muted className="text-xs font-medium">Conditions:</Muted>
+                  <ul className="list-disc list-inside text-xs text-[var(--text-secondary)]">
+                    {decision.conditions.map((cond, i) => <li key={i}>{cond}</li>)}
+                  </ul>
+                </Stack>
+              )}
+
+              {decision.votingResult && (
+                <Flex gap={4} className="text-xs">
+                  <span className="text-[var(--accent-success)]">Pour: {decision.votingResult.for}</span>
+                  <span className="text-[var(--accent-error)]">Contre: {decision.votingResult.against}</span>
+                  <Muted>Abstentions: {decision.votingResult.abstain}</Muted>
+                </Flex>
+              )}
+
+              <Flex gap={4} className="pt-2">
+                <Muted className="text-xs flex items-center gap-1">
+                  {decision.notifiedStudent ? (
+                    <CheckCircle size={12} className="text-[var(--accent-success)]" />
+                  ) : (
+                    <Clock size={12} />
+                  )}
+                  Etudiant {decision.notifiedStudent ? 'notifie' : 'non notifie'}
+                </Muted>
+                <Muted className="text-xs flex items-center gap-1">
+                  {decision.notifiedParents ? (
+                    <CheckCircle size={12} className="text-[var(--accent-success)]" />
+                  ) : (
+                    <Clock size={12} />
+                  )}
+                  Parents {decision.notifiedParents ? 'notifies' : 'non notifies'}
+                </Muted>
+              </Flex>
+
+              <Flex gap={2}>
+                <Muted className="text-xs flex items-center gap-1">
+                  <Calendar size={12} />
+                  {new Date(decision.sessionDate || decision.createdAt).toLocaleDateString('fr-FR')}
+                </Muted>
+              </Flex>
+            </Stack>
+          </Flex>
+        </Flex>
+      </Stack>
+    );
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">Planifier une convocation</h3>
-          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Type de convocation</label>
-            <Select
-              value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-              fullWidth
-              required
-            >
-              {CONVOCATION_TYPES.map(type => (
-                <option key={type.id} value={type.id}>{type.label}</option>
-              ))}
-            </Select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Motif</label>
-            <Input
-              type="text"
-              value={formData.reason}
-              onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
-              <Input
-                type="date"
-                value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Heure</label>
-              <Input
-                type="time"
-                value={formData.time}
-                onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Lieu</label>
-            <Input
-              type="text"
-              value={formData.location}
-              onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              placeholder="Bureau du directeur pedagogique"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Participants (optionnel)</label>
-            <Input
-              type="text"
-              value={formData.attendees}
-              onChange={(e) => setFormData({ ...formData, attendees: e.target.value })}
-              placeholder="Ex: Directeur, Referent pedagogique"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Notes (optionnel)</label>
-            <Textarea
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              rows={3}
-              placeholder="Informations complementaires..."
-            />
-          </div>
-
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-600 hover:text-gray-700"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-            >
-              Planifier
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <MiniDatasetSection
+      title="Decisions de conseil"
+      icon={Scale}
+      emptyTitle="Aucune decision de conseil"
+      emptyDescription="Les decisions apparaitront apres les conseils de classe ou de discipline"
+      data={decisions}
+      renderItem={renderDecision}
+      showAddButton={false}
+    />
   );
 }
 
-function AddAlertModal({ isOpen, onClose, onAdd }) {
-  const { user } = useAuthStore();
-  const [formData, setFormData] = useState({
-    type: 'attendance',
-    severity: 'medium',
-    title: '',
-    description: '',
-    actionRequired: '',
-  });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await onAdd({
-      ...formData,
-      reportedBy: user?.name || user?.email,
-      userId: user?.id,
-    });
-    setFormData({
-      type: 'attendance',
-      severity: 'medium',
-      title: '',
-      description: '',
-      actionRequired: '',
-    });
-    onClose();
+function ConvocationsSection({ convocations, studentId, onUpdateStatus }) {
+  const statusConfig = {
+    scheduled: { label: 'Programmee', variant: 'info' },
+    completed: { label: 'Effectuee', variant: 'success' },
+    cancelled: { label: 'Annulee', variant: 'default' },
+    absent: { label: 'Absent', variant: 'error' },
   };
 
-  if (!isOpen) return null;
+  const renderConvocation = (conv) => {
+    const type = CONVOCATION_TYPES[conv.type] || CONVOCATION_TYPES.other;
+    const status = statusConfig[conv.status] || statusConfig.scheduled;
 
-  return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">Creer une alerte</h3>
-          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Type d'alerte</label>
-              <Select
-                value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                fullWidth
-                required
+    return (
+      <Stack gap={2}>
+        <Flex justify="between" align="start">
+          <Stack gap={1}>
+            <Flex gap={2} align="center">
+              <Badge variant={type.variant}>{type.label}</Badge>
+              <Badge variant={status.variant} dot>{status.label}</Badge>
+            </Flex>
+            <Title className="text-sm">{conv.reason}</Title>
+          </Stack>
+          {conv.status === 'scheduled' && (
+            <Flex gap={2}>
+              <Button
+                variant="success"
+                size="sm"
+                onClick={() => onUpdateStatus(conv._id, 'completed')}
               >
-                {ALERT_TYPES.map(type => (
-                  <option key={type.id} value={type.id}>{type.label}</option>
-                ))}
-              </Select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Gravite</label>
-              <Select
-                value={formData.severity}
-                onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-                fullWidth
-                required
-              >
-                <option value="low">Faible</option>
-                <option value="medium">Moyenne</option>
-                <option value="high">Elevee</option>
-                <option value="critical">Critique</option>
-              </Select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Titre</label>
-            <Input
-              type="text"
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              placeholder="Ex: Absence repetee aux cours"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={3}
-              placeholder="Details de la situation..."
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Action requise (optionnel)</label>
-            <Textarea
-              value={formData.actionRequired}
-              onChange={(e) => setFormData({ ...formData, actionRequired: e.target.value })}
-              rows={2}
-              placeholder="Actions a entreprendre..."
-            />
-          </div>
-
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-600 hover:text-gray-700"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="text-sm text-amber-600 hover:text-amber-700 font-medium"
-            >
-              Creer l'alerte
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-function AddTrackingModal({ isOpen, onClose, onAdd }) {
-  const { user } = useAuthStore();
-  const [formData, setFormData] = useState({
-    type: 'meeting',
-    description: '',
-    date: new Date().toISOString().split('T')[0],
-    duration: '',
-    participants: '',
-    outcomes: '',
-    nextSteps: '',
-  });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await onAdd({
-      ...formData,
-      recordedBy: user?.name || user?.email,
-      userId: user?.id,
-    });
-    setFormData({
-      type: 'meeting',
-      description: '',
-      date: new Date().toISOString().split('T')[0],
-      duration: '',
-      participants: '',
-      outcomes: '',
-      nextSteps: '',
-    });
-    onClose();
-  };
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">Ajouter un suivi</h3>
-          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
-              <Select
-                value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                fullWidth
-                required
-              >
-                {TRACKING_TYPES.map(type => (
-                  <option key={type.id} value={type.id}>{type.label}</option>
-                ))}
-              </Select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Date</label>
-              <Input
-                type="date"
-                value={formData.date}
-                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={3}
-              placeholder="Objet et contexte de la seance..."
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Duree (optionnel)</label>
-              <Input
-                type="text"
-                value={formData.duration}
-                onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                placeholder="Ex: 1h30"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Participants (optionnel)</label>
-              <Input
-                type="text"
-                value={formData.participants}
-                onChange={(e) => setFormData({ ...formData, participants: e.target.value })}
-                placeholder="Ex: Tuteur, Etudiant"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Resultats/Points cles (optionnel)</label>
-            <Textarea
-              value={formData.outcomes}
-              onChange={(e) => setFormData({ ...formData, outcomes: e.target.value })}
-              rows={2}
-              placeholder="Points principaux discutes..."
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Prochaines etapes (optionnel)</label>
-            <Textarea
-              value={formData.nextSteps}
-              onChange={(e) => setFormData({ ...formData, nextSteps: e.target.value })}
-              rows={2}
-              placeholder="Actions a suivre..."
-            />
-          </div>
-
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-600 hover:text-gray-700"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-            >
-              Enregistrer
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-function AddTIGModal({ isOpen, onClose, onAdd, tigTypes }) {
-  const { user } = useAuthStore();
-  const [formData, setFormData] = useState({
-    reason: '',
-    hoursRequired: 2,
-    tigType: '',
-    deadline: '',
-    notes: '',
-  });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await onAdd({
-      ...formData,
-      hoursRequired: parseInt(formData.hoursRequired),
-      assignedBy: user?.name || user?.email,
-      assignedById: user?.id,
-    });
-    setFormData({
-      reason: '',
-      hoursRequired: 2,
-      tigType: '',
-      deadline: '',
-      notes: '',
-    });
-    onClose();
-  };
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">Assigner un TIG</h3>
-          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Motif *</label>
-            <Input
-              type="text"
-              value={formData.reason}
-              onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              placeholder="Ex: Retards repetes en cours"
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Type de TIG</label>
-              <Select
-                value={formData.tigType}
-                onChange={(e) => setFormData({ ...formData, tigType: e.target.value })}
-                fullWidth
-              >
-                <option value="">Selectionner un type</option>
-                {tigTypes?.map(type => (
-                  <option key={type.id} value={type.id}>{type.label}</option>
-                ))}
-              </Select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Heures requises *</label>
-              <Input
-                type="number"
-                min="1"
-                max="100"
-                value={formData.hoursRequired}
-                onChange={(e) => setFormData({ ...formData, hoursRequired: e.target.value })}
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Date limite</label>
-            <Input
-              type="date"
-              value={formData.deadline}
-              onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
-            <Textarea
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              rows={3}
-              placeholder="Instructions ou details supplementaires..."
-            />
-          </div>
-
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-sm text-gray-600 hover:text-gray-700"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-            >
-              Assigner le TIG
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-function AddActivityModal({ isOpen, onClose, onAdd, tig }) {
-  const { user } = useAuthStore();
-  const [formData, setFormData] = useState({
-    date: new Date().toISOString().split('T')[0],
-    hoursWorked: 1,
-    description: '',
-  });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await onAdd({
-      ...formData,
-      hoursWorked: parseFloat(formData.hoursWorked),
-      supervisor: user?.name || user?.email,
-      supervisorId: user?.id,
-    });
-    setFormData({
-      date: new Date().toISOString().split('T')[0],
-      hoursWorked: 1,
-      description: '',
-    });
-    onClose();
-  };
-
-  if (!isOpen) return null;
-
-  const remainingHours = (tig?.hoursRequired || 0) - (tig?.hoursCompleted || 0);
-
-  return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <div className="bg-white border border-gray-100 rounded-lg max-w-lg w-full mx-4">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900">Enregistrer une activite TIG</h3>
-          <button onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700">
-            <X size={14} strokeWidth={1.5} />
-          </button>
-        </div>
-
-        <div className="p-5">
-          <div className="py-3 border-b border-gray-100 mb-4">
-            <p className="text-sm text-gray-700">
-              <span className="font-medium">Heures restantes:</span> {remainingHours}h sur {tig?.hoursRequired}h
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
-                <Input
-                  type="date"
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Heures effectuees *</label>
-                <Input
-                  type="number"
-                  min="0.5"
-                  max={remainingHours}
-                  step="0.5"
-                  value={formData.hoursWorked}
-                  onChange={(e) => setFormData({ ...formData, hoursWorked: e.target.value })}
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Description de l'activite *</label>
-              <Textarea
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                rows={3}
-                placeholder="Taches effectuees..."
-                required
-              />
-            </div>
-
-            <div className="flex gap-3 justify-end pt-4 border-t border-gray-100 mt-4">
-              <button
-                type="button"
-                onClick={onClose}
-                className="text-sm text-gray-600 hover:text-gray-700"
+                Effectuee
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => onUpdateStatus(conv._id, 'cancelled')}
               >
                 Annuler
-              </button>
-              <button
-                type="submit"
-                className="text-sm text-green-600 hover:text-green-700 font-medium"
-              >
-                Enregistrer
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+              </Button>
+            </Flex>
+          )}
+        </Flex>
+        <Flex gap={4}>
+          <Muted className="text-xs flex items-center gap-1">
+            <Calendar size={12} />
+            {new Date(conv.date).toLocaleDateString('fr-FR')}
+            {conv.time && ` a ${conv.time}`}
+          </Muted>
+          {conv.location && (
+            <Muted className="text-xs flex items-center gap-1">
+              <MapPin size={12} />
+              {conv.location}
+            </Muted>
+          )}
+        </Flex>
+        {conv.attendees && <Muted className="text-xs">Participants: {conv.attendees}</Muted>}
+        {conv.notes && <Muted className="text-xs italic">{conv.notes}</Muted>}
+      </Stack>
+    );
+  };
+
+  return (
+    <MiniDatasetSection
+      title="Convocations"
+      icon={Calendar}
+      emptyTitle="Aucune convocation"
+      data={convocations}
+      renderItem={renderConvocation}
+      addPath={`/students/${studentId}/pedagogical/convocations/new`}
+      addLabel="Ajouter"
+    />
   );
 }
 
+function AlertsSection({ alerts, studentId, onUpdateStatus }) {
+  const statusConfig = {
+    open: { label: 'Ouvert', variant: 'error' },
+    in_progress: { label: 'En cours', variant: 'warning' },
+    resolved: { label: 'Resolu', variant: 'success' },
+    archived: { label: 'Archive', variant: 'default' },
+  };
+
+  const renderAlert = (alert) => {
+    const type = ALERT_TYPES[alert.type] || ALERT_TYPES.other;
+    const AlertIcon = type.icon;
+    const status = statusConfig[alert.status] || statusConfig.open;
+
+    return (
+      <Stack gap={2}>
+        <Flex justify="between" align="start">
+          <Flex gap={3} align="start">
+            <AlertIcon size={14} className="mt-0.5 text-[var(--text-secondary)]" />
+            <Stack gap={1}>
+              <Flex gap={2} align="center">
+                <Title className="text-sm">{alert.title}</Title>
+                <Badge variant={status.variant} dot>{status.label}</Badge>
+                <Badge variant={type.variant}>{type.label}</Badge>
+              </Flex>
+              <p className="text-sm text-[var(--text-secondary)]">{alert.description}</p>
+              {alert.actionRequired && (
+                <Stack gap={1} className="pt-2">
+                  <Muted className="text-xs font-medium">Action requise:</Muted>
+                  <Muted className="text-xs">{alert.actionRequired}</Muted>
+                </Stack>
+              )}
+              <Flex gap={2}>
+                <Muted className="text-xs">Signale par {alert.reportedBy}</Muted>
+                <Muted className="text-xs">- {new Date(alert.createdAt).toLocaleDateString('fr-FR')}</Muted>
+              </Flex>
+            </Stack>
+          </Flex>
+          {alert.status !== 'resolved' && alert.status !== 'archived' && (
+            <Flex gap={2}>
+              {alert.status === 'open' && (
+                <Button
+                  variant="warning"
+                  size="sm"
+                  onClick={() => onUpdateStatus(alert._id, 'in_progress')}
+                >
+                  En cours
+                </Button>
+              )}
+              <Button
+                variant="success"
+                size="sm"
+                onClick={() => onUpdateStatus(alert._id, 'resolved')}
+              >
+                Resoudre
+              </Button>
+            </Flex>
+          )}
+        </Flex>
+      </Stack>
+    );
+  };
+
+  return (
+    <MiniDatasetSection
+      title="Alertes et signalements"
+      icon={AlertTriangle}
+      emptyTitle="Aucune alerte"
+      data={alerts}
+      renderItem={renderAlert}
+      addPath={`/students/${studentId}/pedagogical/alerts/new`}
+      addLabel="Ajouter"
+    />
+  );
+}
+
+function TrackingSection({ tracking, studentId }) {
+  const renderTracking = (track) => {
+    const type = TRACKING_TYPES[track.type] || TRACKING_TYPES.other;
+
+    return (
+      <Stack gap={2}>
+        <Flex gap={2} align="center">
+          <Badge variant={type.variant}>{type.label}</Badge>
+          <Muted className="text-xs">
+            {new Date(track.date).toLocaleDateString('fr-FR')}
+          </Muted>
+          {track.duration && <Muted className="text-xs">- {track.duration}</Muted>}
+        </Flex>
+        <p className="text-sm text-[var(--text-primary)]">{track.description}</p>
+
+        {track.participants && (
+          <Muted className="text-xs flex items-center gap-1">
+            <Users size={12} />
+            {track.participants}
+          </Muted>
+        )}
+
+        {track.outcomes && (
+          <Stack gap={1} className="pt-2 border-t border-[var(--border-secondary)]">
+            <Muted className="text-xs font-medium">Points cles:</Muted>
+            <Muted className="text-xs">{track.outcomes}</Muted>
+          </Stack>
+        )}
+
+        {track.nextSteps && (
+          <Stack gap={1} className="pt-2 border-t border-[var(--border-secondary)]">
+            <Muted className="text-xs font-medium flex items-center gap-1 text-[var(--accent-success)]">
+              <CheckCircle size={12} />
+              Prochaines etapes:
+            </Muted>
+            <Muted className="text-xs">{track.nextSteps}</Muted>
+          </Stack>
+        )}
+
+        <Muted className="text-xs">Par {track.recordedBy}</Muted>
+      </Stack>
+    );
+  };
+
+  return (
+    <MiniDatasetSection
+      title="Suivi individualise"
+      icon={Users}
+      emptyTitle="Aucun suivi enregistre"
+      data={tracking}
+      renderItem={renderTracking}
+      addPath={`/students/${studentId}/pedagogical/tracking/new`}
+      addLabel="Ajouter"
+    />
+  );
+}
+
+// === MAIN COMPONENT ===
+
 export default function PedagogicalRecord({ studentId, studentName }) {
+  const navigate = useNavigate();
   const [record, setRecord] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('comments');
-  const [showAddComment, setShowAddComment] = useState(false);
-  const [showAddSanction, setShowAddSanction] = useState(false);
-  const [showAddConvocation, setShowAddConvocation] = useState(false);
-  const [showAddAlert, setShowAddAlert] = useState(false);
-  const [showAddTracking, setShowAddTracking] = useState(false);
-  const [showAddTIG, setShowAddTIG] = useState(false);
-  const [showAddActivity, setShowAddActivity] = useState(false);
-  const [selectedTIG, setSelectedTIG] = useState(null);
   const [grades, setGrades] = useState([]);
   const [tigTypes, setTigTypes] = useState([]);
 
@@ -982,51 +748,6 @@ export default function PedagogicalRecord({ studentId, studentName }) {
     }
   };
 
-  const handleAddComment = async (commentData) => {
-    try {
-      await apiService.addPedagogicalComment(studentId, commentData);
-      await fetchRecord();
-    } catch (error) {
-      console.error('Error adding comment:', error);
-    }
-  };
-
-  const handleAddSanction = async (sanctionData) => {
-    try {
-      await apiService.addPedagogicalSanction(studentId, sanctionData);
-      await fetchRecord();
-    } catch (error) {
-      console.error('Error adding sanction:', error);
-    }
-  };
-
-  const handleAddConvocation = async (convocationData) => {
-    try {
-      await apiService.addPedagogicalConvocation(studentId, convocationData);
-      await fetchRecord();
-    } catch (error) {
-      console.error('Error adding convocation:', error);
-    }
-  };
-
-  const handleAddAlert = async (alertData) => {
-    try {
-      await apiService.addPedagogicalAlert(studentId, alertData);
-      await fetchRecord();
-    } catch (error) {
-      console.error('Error adding alert:', error);
-    }
-  };
-
-  const handleAddTracking = async (trackingData) => {
-    try {
-      await apiService.addPedagogicalTracking(studentId, trackingData);
-      await fetchRecord();
-    } catch (error) {
-      console.error('Error adding tracking:', error);
-    }
-  };
-
   const handleUpdateConvocationStatus = async (convocationId, status) => {
     try {
       await apiService.updatePedagogicalConvocation(studentId, convocationId, { status });
@@ -1045,23 +766,12 @@ export default function PedagogicalRecord({ studentId, studentName }) {
     }
   };
 
-  const handleAddTIG = async (tigData) => {
+  const handleStartTIG = async (tigId) => {
     try {
-      await apiService.createTIG(studentId, tigData);
+      await apiService.updateTIG(studentId, tigId, { status: 'in_progress' });
       await fetchRecord();
     } catch (error) {
-      console.error('Error adding TIG:', error);
-    }
-  };
-
-  const handleAddActivity = async (activityData) => {
-    if (!selectedTIG) return;
-    try {
-      await apiService.addTIGActivity(studentId, selectedTIG._id, activityData);
-      await fetchRecord();
-      setSelectedTIG(null);
-    } catch (error) {
-      console.error('Error adding activity:', error);
+      console.error('Error starting TIG:', error);
     }
   };
 
@@ -1074,885 +784,112 @@ export default function PedagogicalRecord({ studentId, studentName }) {
     }
   };
 
-  const handleStartTIG = async (tigId) => {
-    try {
-      await apiService.updateTIG(studentId, tigId, { status: 'in_progress' });
-      await fetchRecord();
-    } catch (error) {
-      console.error('Error starting TIG:', error);
-    }
-  };
-
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <LoadingSpinner size="lg" />
-      </div>
-    );
+    return <LoadingState message="Chargement du carnet pedagogique..." />;
   }
 
-  const tabs = [
-    { id: 'grades', label: 'Notes', icon: Award },
-    { id: 'comments', label: 'Commentaires', icon: MessageSquare, count: record?.comments?.length || 0 },
-    { id: 'sanctions', label: 'Sanctions', icon: UserX, count: record?.sanctions?.length || 0 },
-    { id: 'tig', label: 'TIG', icon: ClipboardCheck, count: record?.tig?.filter(t => t.status !== 'completed' && t.status !== 'cancelled').length || 0 },
-    { id: 'decisions', label: 'Decisions Conseil', icon: Scale, count: record?.councilDecisions?.length || 0 },
-    { id: 'convocations', label: 'Convocations', icon: Calendar, count: record?.convocations?.length || 0 },
-    { id: 'alerts', label: 'Alertes', icon: AlertTriangle, count: record?.alerts?.filter(a => a.status !== 'resolved').length || 0 },
-    { id: 'tracking', label: 'Suivi', icon: Users, count: record?.tracking?.length || 0 },
-  ];
+  // Tab counts
+  const tabCounts = {
+    grades: grades.length,
+    comments: record?.comments?.length || 0,
+    sanctions: record?.sanctions?.length || 0,
+    tig: record?.tig?.filter(t => t.status !== 'completed' && t.status !== 'cancelled').length || 0,
+    decisions: record?.councilDecisions?.length || 0,
+    convocations: record?.convocations?.length || 0,
+    alerts: record?.alerts?.filter(a => a.status !== 'resolved').length || 0,
+    tracking: record?.tracking?.length || 0,
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-primary-500 to-violet-600 rounded-2xl p-6 text-white">
-        <h2 className="text-2xl font-bold mb-2">Carnet Pedagogique</h2>
-        <p className="text-primary-100">{studentName}</p>
-      </div>
-
+    <Stack gap={6}>
       {/* Tabs */}
-      <div className="border-b border-gray-100">
-        <div className="flex gap-6 overflow-x-auto">
-          {tabs.map(tab => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-1 py-3 text-sm font-medium whitespace-nowrap transition-all border-b-2 -mb-px ${
-                  activeTab === tab.id
-                    ? 'border-primary-600 text-primary-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                <Icon size={14} strokeWidth={1.5} />
-                {tab.label}
-                {tab.count > 0 && (
-                  <span className={`px-1.5 py-0.5 rounded text-xs ${
-                    activeTab === tab.id ? 'bg-primary-50 text-primary-600' : 'bg-gray-100 text-gray-600'
-                  }`}>
-                    {tab.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <Card>
+        <CardContent className="p-0 overflow-hidden">
+          <Flex gap={0} className="overflow-x-auto scrollbar-none">
+            {TABS.map(tab => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              const count = tabCounts[tab.id];
+
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`
+                    flex items-center gap-2 px-4 py-3 text-sm whitespace-nowrap transition-all
+                    border-b-2 -mb-px
+                    ${isActive
+                      ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
+                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }
+                  `}
+                >
+                  <Icon size={14} />
+                  {tab.label}
+                  {count > 0 && (
+                    <span className={`
+                      px-1.5 py-0.5 rounded text-xs font-mono
+                      ${isActive ? 'bg-[var(--bg-tertiary)]' : 'bg-[var(--bg-secondary)]'}
+                    `}>
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </Flex>
+        </CardContent>
+      </Card>
 
       {/* Content */}
-      <div className="py-6">
-        {/* Grades Tab */}
-        {activeTab === 'grades' && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-semibold text-gray-900">Bulletin de notes</h3>
-            </div>
-
-            {grades.length === 0 ? (
-              <div className="text-center py-12">
-                <Award size={24} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
-                <p className="text-gray-500">Aucune note enregistree</p>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {/* Statistiques globales */}
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Award className="text-blue-600" size={14} strokeWidth={1.5} />
-                      <span className="text-sm text-gray-600">Moyenne generale</span>
-                    </div>
-                    <p className="text-2xl font-semibold text-gray-900">
-                      {(grades.reduce((acc, g) => acc + (parseFloat(g.finalGrade) || 0), 0) / grades.length).toFixed(2)}
-                    </p>
-                  </div>
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex items-center gap-2 mb-2">
-                      <CheckCircle className="text-green-600" size={14} strokeWidth={1.5} />
-                      <span className="text-sm text-gray-600">Modules valides</span>
-                    </div>
-                    <p className="text-2xl font-semibold text-gray-900">
-                      {grades.filter(g => ['A', 'B', 'C'].includes(g.letterGrade)).length} / {grades.length}
-                    </p>
-                  </div>
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex items-center gap-2 mb-2">
-                      <TrendingUp className="text-purple-600" size={14} strokeWidth={1.5} />
-                      <span className="text-sm text-gray-600">Competences validees</span>
-                    </div>
-                    <p className="text-2xl font-semibold text-gray-900">
-                      {grades.reduce((acc, g) => acc + (g.skillsValidated || 0), 0)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Liste des modules */}
-                <div className="divide-y divide-gray-100">
-                  {grades.map((grade, index) => {
-                    const gradeColors = {
-                      'A': 'text-green-600',
-                      'B': 'text-blue-600',
-                      'C': 'text-amber-600',
-                      'D': 'text-orange-600',
-                      'Echec': 'text-red-600',
-                    };
-
-                    return (
-                      <div key={index} className="py-4">
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                              <h4 className="font-medium text-gray-900">{grade.moduleName || grade.moduleCode}</h4>
-                              <span className={`text-sm font-semibold ${gradeColors[grade.letterGrade] || gradeColors['Echec']}`}>
-                                {grade.letterGrade}
-                              </span>
-                              {grade.finalGrade && (
-                                <span className="text-sm text-gray-500">
-                                  {parseFloat(grade.finalGrade).toFixed(2)}/20
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-sm text-gray-500 mb-2">{grade.moduleCode} - {grade.instance}</p>
-                          </div>
-                        </div>
-
-                        {/* Competences validees */}
-                        {grade.skills && Object.keys(grade.skills).length > 0 && (
-                          <div className="py-3 border-t border-gray-50 mb-3">
-                            <p className="text-xs font-medium text-gray-600 mb-2 flex items-center gap-1">
-                              <BarChart3 size={14} strokeWidth={1.5} />
-                              Competences validees ({grade.skillsValidated || 0})
-                            </p>
-                            <div className="grid grid-cols-2 gap-2">
-                              {Object.entries(grade.skills).map(([skillName, skillData]) => (
-                                <div key={skillName} className="flex items-center gap-2">
-                                  {skillData.validated ? (
-                                    <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
-                                  ) : (
-                                    <X size={14} strokeWidth={1.5} className="text-red-400" />
-                                  )}
-                                  <span className="text-xs text-gray-700">{skillName}</span>
-                                  {skillData.value !== undefined && (
-                                    <span className="text-xs text-gray-500 ml-auto">{skillData.value}</span>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Details de notation */}
-                        <div className="flex items-center gap-4 text-xs text-gray-500">
-                          {grade.delivery && (
-                            <span>Rendu: {grade.delivery}</span>
-                          )}
-                          {grade.uploaded && (
-                            <span>Uploade: {grade.uploaded}</span>
-                          )}
-                          {grade.nbProjectDelivered && (
-                            <span>Projets rendus: {grade.nbProjectDelivered}</span>
-                          )}
-                        </div>
-
-                        {/* Medailles et remarques */}
-                        {(grade.medal > 0 || grade.remarkable > 0) && (
-                          <div className="mt-2 flex items-center gap-2">
-                            {grade.medal > 0 && (
-                              <span className="text-xs text-amber-600">Medaille</span>
-                            )}
-                            {grade.remarkable > 0 && (
-                              <span className="text-xs text-purple-600">Remarquable</span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Comments Tab */}
+      <div>
+        {activeTab === 'grades' && <GradesSection grades={grades} />}
         {activeTab === 'comments' && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-semibold text-gray-900">Commentaires pedagogiques</h3>
-              <button
-                onClick={() => setShowAddComment(true)}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Ajouter
-              </button>
-            </div>
-
-            {record?.comments?.length === 0 ? (
-              <p className="text-center text-gray-500 py-8">Aucun commentaire</p>
-            ) : (
-              <div className="divide-y divide-gray-100">
-                {record?.comments?.map((comment, index) => {
-                  const category = COMMENT_CATEGORIES.find(c => c.id === comment.category);
-                  return (
-                    <div key={index} className="py-4">
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className={`px-2 py-1 rounded text-xs ${category?.color}`}>
-                            {category?.label}
-                          </span>
-                          <span className="text-xs text-gray-500">
-                            {new Date(comment.createdAt).toLocaleDateString('fr-FR')}
-                          </span>
-                        </div>
-                        <span className="text-sm text-gray-600">{comment.author}</span>
-                      </div>
-                      <p className="text-sm text-gray-800">{comment.content}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <CommentsSection
+            comments={record?.comments}
+            studentId={studentId}
+            onRefresh={fetchRecord}
+          />
         )}
-
-        {/* Sanctions Tab */}
         {activeTab === 'sanctions' && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-semibold text-gray-900">Sanctions disciplinaires</h3>
-              <button
-                onClick={() => setShowAddSanction(true)}
-                className="text-sm text-red-600 hover:text-red-700 flex items-center gap-1"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Ajouter
-              </button>
-            </div>
-
-            {record?.sanctions?.length === 0 ? (
-              <p className="text-center text-gray-500 py-8">Aucune sanction</p>
-            ) : (
-              <div className="divide-y divide-gray-100">
-                {record?.sanctions?.map((sanction, index) => {
-                  const type = SANCTION_TYPES.find(t => t.id === sanction.type);
-                  return (
-                    <div key={index} className="py-4">
-                      <div className="flex items-start justify-between mb-2">
-                        <div>
-                          <h4 className="font-medium text-gray-900">{type?.label}</h4>
-                          <p className="text-sm text-gray-600">{sanction.reason}</p>
-                        </div>
-                        <span className={`text-xs ${
-                          sanction.status === 'active' ? 'text-red-600' : 'text-gray-500'
-                        }`}>
-                          {sanction.status === 'active' ? 'Active' : 'Terminee'}
-                        </span>
-                      </div>
-                      {sanction.description && (
-                        <p className="text-sm text-gray-600 mb-2">{sanction.description}</p>
-                      )}
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
-                        <span className="flex items-center gap-1">
-                          <Calendar size={14} strokeWidth={1.5} />
-                          {new Date(sanction.startDate).toLocaleDateString('fr-FR')}
-                        </span>
-                        <span>Par {sanction.author}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <SanctionsSection
+            sanctions={record?.sanctions}
+            studentId={studentId}
+            onRefresh={fetchRecord}
+          />
         )}
-
-        {/* Convocations Tab */}
-        {activeTab === 'convocations' && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-semibold text-gray-900">Convocations</h3>
-              <button
-                onClick={() => setShowAddConvocation(true)}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Planifier
-              </button>
-            </div>
-
-            {record?.convocations?.length === 0 ? (
-              <p className="text-center text-gray-500 py-8">Aucune convocation</p>
-            ) : (
-              <div className="divide-y divide-gray-100">
-                {record?.convocations?.map((convocation, index) => {
-                  const type = CONVOCATION_TYPES.find(t => t.id === convocation.type);
-                  const statusColors = {
-                    scheduled: 'text-blue-600',
-                    completed: 'text-green-600',
-                    cancelled: 'text-gray-500',
-                    absent: 'text-red-600',
-                  };
-                  return (
-                    <div key={index} className="py-4">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-medium text-gray-900">{type?.label}</h4>
-                            <span className={`text-xs ${statusColors[convocation.status] || statusColors.scheduled}`}>
-                              {convocation.status === 'scheduled' && 'Programmee'}
-                              {convocation.status === 'completed' && 'Effectuee'}
-                              {convocation.status === 'cancelled' && 'Annulee'}
-                              {convocation.status === 'absent' && 'Absent'}
-                            </span>
-                          </div>
-                          <p className="text-sm text-gray-600 mb-2">{convocation.reason}</p>
-                          <div className="flex items-center gap-4 text-xs text-gray-500">
-                            <span className="flex items-center gap-1">
-                              <Calendar size={14} strokeWidth={1.5} />
-                              {new Date(convocation.date).toLocaleDateString('fr-FR')}
-                              {convocation.time && ` a ${convocation.time}`}
-                            </span>
-                            {convocation.location && (
-                              <span className="flex items-center gap-1">
-                                <MapPin size={14} strokeWidth={1.5} />
-                                {convocation.location}
-                              </span>
-                            )}
-                          </div>
-                          {convocation.attendees && (
-                            <p className="text-xs text-gray-500 mt-2">Participants: {convocation.attendees}</p>
-                          )}
-                          {convocation.notes && (
-                            <p className="text-sm text-gray-500 mt-2 italic">{convocation.notes}</p>
-                          )}
-                        </div>
-                        {convocation.status === 'scheduled' && (
-                          <div className="flex gap-3">
-                            <button
-                              onClick={() => handleUpdateConvocationStatus(convocation._id, 'completed')}
-                              className="text-xs text-green-600 hover:text-green-700"
-                            >
-                              Effectuee
-                            </button>
-                            <button
-                              onClick={() => handleUpdateConvocationStatus(convocation._id, 'cancelled')}
-                              className="text-xs text-gray-500 hover:text-gray-700"
-                            >
-                              Annuler
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Alerts Tab */}
-        {activeTab === 'alerts' && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-semibold text-gray-900">Alertes et signalements</h3>
-              <button
-                onClick={() => setShowAddAlert(true)}
-                className="text-sm text-amber-600 hover:text-amber-700 flex items-center gap-1"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Creer une alerte
-              </button>
-            </div>
-
-            {record?.alerts?.length === 0 ? (
-              <p className="text-center text-gray-500 py-8">Aucune alerte</p>
-            ) : (
-              <div className="divide-y divide-gray-100">
-                {record?.alerts?.map((alert, index) => {
-                  const type = ALERT_TYPES.find(t => t.id === alert.type);
-                  const Icon = type?.icon || AlertCircle;
-                  const statusColors = {
-                    open: 'text-red-600',
-                    in_progress: 'text-amber-600',
-                    resolved: 'text-green-600',
-                    archived: 'text-gray-500',
-                  };
-                  return (
-                    <div key={index} className="py-4">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex items-start gap-3 flex-1">
-                          <Icon size={14} strokeWidth={1.5} className="mt-0.5 text-gray-500" />
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <h4 className="font-medium text-gray-900">{alert.title}</h4>
-                              <span className={`text-xs ${statusColors[alert.status] || statusColors.open}`}>
-                                {alert.status === 'open' && 'Ouvert'}
-                                {alert.status === 'in_progress' && 'En cours'}
-                                {alert.status === 'resolved' && 'Resolu'}
-                                {alert.status === 'archived' && 'Archive'}
-                              </span>
-                              <span className="text-xs text-gray-500">
-                                {type?.label}
-                              </span>
-                            </div>
-                            <p className="text-sm text-gray-600 mb-2">{alert.description}</p>
-                            {alert.actionRequired && (
-                              <div className="py-2 border-t border-gray-50 mb-2">
-                                <p className="text-xs font-medium text-gray-600">Action requise:</p>
-                                <p className="text-xs text-gray-600">{alert.actionRequired}</p>
-                              </div>
-                            )}
-                            <div className="flex items-center gap-3 text-xs text-gray-500 mt-2">
-                              <span>Signale par {alert.reportedBy}</span>
-                              <span>-</span>
-                              <span>{new Date(alert.createdAt).toLocaleDateString('fr-FR')}</span>
-                            </div>
-                          </div>
-                        </div>
-                        {alert.status !== 'resolved' && alert.status !== 'archived' && (
-                          <div className="flex flex-col gap-2">
-                            {alert.status === 'open' && (
-                              <button
-                                onClick={() => handleUpdateAlertStatus(alert._id, 'in_progress')}
-                                className="text-xs text-amber-600 hover:text-amber-700 whitespace-nowrap"
-                              >
-                                En cours
-                              </button>
-                            )}
-                            <button
-                              onClick={() => handleUpdateAlertStatus(alert._id, 'resolved')}
-                              className="text-xs text-green-600 hover:text-green-700 whitespace-nowrap"
-                            >
-                              Resoudre
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Tracking Tab */}
-        {activeTab === 'tracking' && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-semibold text-gray-900">Suivi individualise</h3>
-              <button
-                onClick={() => setShowAddTracking(true)}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-1"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Ajouter
-              </button>
-            </div>
-
-            {record?.tracking?.length === 0 ? (
-              <p className="text-center text-gray-500 py-8">Aucun suivi enregistre</p>
-            ) : (
-              <div className="divide-y divide-gray-100">
-                {record?.tracking?.map((track, index) => {
-                  const type = TRACKING_TYPES.find(t => t.id === track.type);
-                  return (
-                    <div key={index} className="py-4">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className="text-xs text-primary-600">
-                              {type?.label}
-                            </span>
-                            <span className="text-xs text-gray-500">
-                              {new Date(track.date).toLocaleDateString('fr-FR')}
-                            </span>
-                            {track.duration && (
-                              <span className="text-xs text-gray-500">- {track.duration}</span>
-                            )}
-                          </div>
-                          <p className="text-sm text-gray-700 mb-2">{track.description}</p>
-
-                          {track.participants && (
-                            <div className="flex items-center gap-2 mb-2">
-                              <Users size={14} strokeWidth={1.5} className="text-gray-400" />
-                              <span className="text-xs text-gray-600">{track.participants}</span>
-                            </div>
-                          )}
-
-                          {track.outcomes && (
-                            <div className="py-2 border-t border-gray-50 mb-2">
-                              <p className="text-xs font-medium text-gray-600 mb-1">Points cles:</p>
-                              <p className="text-xs text-gray-600">{track.outcomes}</p>
-                            </div>
-                          )}
-
-                          {track.nextSteps && (
-                            <div className="py-2 border-t border-gray-50">
-                              <p className="text-xs font-medium text-green-600 mb-1 flex items-center gap-1">
-                                <CheckCircle size={14} strokeWidth={1.5} />
-                                Prochaines etapes:
-                              </p>
-                              <p className="text-xs text-gray-600">{track.nextSteps}</p>
-                            </div>
-                          )}
-
-                          <div className="flex items-center gap-2 text-xs text-gray-500 mt-3">
-                            <span>Par {track.recordedBy}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* TIG Tab */}
         {activeTab === 'tig' && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-semibold text-gray-900">Travaux d'Interet General</h3>
-              <button
-                onClick={() => setShowAddTIG(true)}
-                className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
-              >
-                <Plus size={14} strokeWidth={1.5} />
-                Assigner un TIG
-              </button>
-            </div>
-
-            {/* TIG Stats */}
-            {record?.tig?.length > 0 && (
-              <div className="grid grid-cols-4 gap-4 mb-6">
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-sm text-gray-600">Total TIG</p>
-                  <p className="text-xl font-semibold text-gray-900">{record.tig.length}</p>
-                </div>
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-sm text-gray-600">En cours</p>
-                  <p className="text-xl font-semibold text-amber-600">
-                    {record.tig.filter(t => t.status === 'in_progress' || t.status === 'assigned').length}
-                  </p>
-                </div>
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-sm text-gray-600">Termines</p>
-                  <p className="text-xl font-semibold text-green-600">
-                    {record.tig.filter(t => t.status === 'completed').length}
-                  </p>
-                </div>
-                <div className="py-4 border-b border-gray-100">
-                  <p className="text-sm text-gray-600">Heures totales</p>
-                  <p className="text-xl font-semibold text-purple-600">
-                    {record.tig.reduce((acc, t) => acc + (t.hoursCompleted || 0), 0)}h
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {record?.tig?.length === 0 ? (
-              <div className="text-center py-12">
-                <ClipboardCheck size={24} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
-                <p className="text-gray-500">Aucun TIG assigne</p>
-              </div>
-            ) : (
-              <div className="divide-y divide-gray-100">
-                {record?.tig?.map((tig, index) => {
-                  const status = TIG_STATUS[tig.status] || TIG_STATUS.assigned;
-                  const progress = tig.hoursRequired ? Math.round((tig.hoursCompleted / tig.hoursRequired) * 100) : 0;
-                  const tigType = tigTypes.find(t => t.id === tig.tigType);
-
-                  return (
-                    <div key={index} className="py-4">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className={`text-xs ${status.color.replace('bg-', '').replace('/10', '')}`}>
-                              {status.label}
-                            </span>
-                            {tigType && (
-                              <span className="text-xs text-gray-500">
-                                {tigType.label}
-                              </span>
-                            )}
-                            {tig.deadline && (
-                              <span className="text-xs text-gray-500 flex items-center gap-1">
-                                <Clock size={14} strokeWidth={1.5} />
-                                Echeance: {new Date(tig.deadline).toLocaleDateString('fr-FR')}
-                              </span>
-                            )}
-                          </div>
-                          <h4 className="font-medium text-gray-900 mb-1">{tig.reason}</h4>
-                          {tig.notes && (
-                            <p className="text-sm text-gray-600 mb-2">{tig.notes}</p>
-                          )}
-                        </div>
-                        <div className="flex gap-3">
-                          {tig.status === 'assigned' && (
-                            <button
-                              onClick={() => handleStartTIG(tig._id)}
-                              className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1"
-                            >
-                              <Play size={14} strokeWidth={1.5} />
-                              Demarrer
-                            </button>
-                          )}
-                          {(tig.status === 'assigned' || tig.status === 'in_progress') && (
-                            <button
-                              onClick={() => {
-                                setSelectedTIG(tig);
-                                setShowAddActivity(true);
-                              }}
-                              className="text-xs text-green-600 hover:text-green-700 flex items-center gap-1"
-                            >
-                              <Plus size={14} strokeWidth={1.5} />
-                              Activite
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Progress Bar */}
-                      <div className="mb-3">
-                        <div className="flex items-center justify-between text-xs mb-1">
-                          <span className="text-gray-500">Progression</span>
-                          <span className="text-gray-700">
-                            {tig.hoursCompleted || 0}h / {tig.hoursRequired}h ({progress}%)
-                          </span>
-                        </div>
-                        <div className="h-1 bg-gray-100 rounded-full overflow-hidden">
-                          <div
-                            className={`h-full transition-all ${
-                              progress >= 100 ? 'bg-green-500' : progress > 50 ? 'bg-blue-500' : 'bg-amber-500'
-                            }`}
-                            style={{ width: `${Math.min(progress, 100)}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Activities List */}
-                      {tig.activities && tig.activities.length > 0 && (
-                        <div className="py-3 border-t border-gray-50 mt-3">
-                          <p className="text-xs font-medium text-gray-600 mb-2 flex items-center gap-1">
-                            <Timer size={14} strokeWidth={1.5} />
-                            Activites ({tig.activities.length})
-                          </p>
-                          <div className="space-y-2">
-                            {tig.activities.slice(-3).map((activity, actIndex) => (
-                              <div key={actIndex} className="flex items-center justify-between text-xs py-1">
-                                <div className="flex items-center gap-2">
-                                  {activity.validated ? (
-                                    <CheckCircle size={14} strokeWidth={1.5} className="text-green-600" />
-                                  ) : (
-                                    <Clock size={14} strokeWidth={1.5} className="text-amber-600" />
-                                  )}
-                                  <span className="text-gray-700">{activity.description}</span>
-                                </div>
-                                <div className="flex items-center gap-2 text-gray-500">
-                                  <span>{activity.hoursWorked}h</span>
-                                  <span>-</span>
-                                  <span>{new Date(activity.date).toLocaleDateString('fr-FR')}</span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Complete Button */}
-                      {tig.status === 'in_progress' && progress >= 100 && (
-                        <div className="mt-3 pt-3 border-t border-gray-100">
-                          <button
-                            onClick={() => handleCompleteTIG(tig._id)}
-                            className="text-sm text-green-600 hover:text-green-700 flex items-center gap-1"
-                          >
-                            <CheckCircle size={14} strokeWidth={1.5} />
-                            Marquer comme termine
-                          </button>
-                        </div>
-                      )}
-
-                      <div className="flex items-center gap-4 text-xs text-gray-500 mt-3">
-                        <span>Assigne par {tig.assignedBy}</span>
-                        <span>-</span>
-                        <span>{new Date(tig.createdAt).toLocaleDateString('fr-FR')}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <TIGSection
+            tigs={record?.tig}
+            studentId={studentId}
+            tigTypes={tigTypes}
+            onRefresh={fetchRecord}
+            onStartTIG={handleStartTIG}
+            onCompleteTIG={handleCompleteTIG}
+          />
         )}
-
-        {/* Decisions Conseil Tab */}
-        {activeTab === 'decisions' && (
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-semibold text-gray-900">Decisions des Conseils</h3>
-            </div>
-
-            {record?.councilDecisions?.length === 0 ? (
-              <div className="text-center py-12">
-                <Scale size={24} strokeWidth={1.5} className="mx-auto mb-4 text-gray-300" />
-                <p className="text-gray-500">Aucune decision de conseil</p>
-                <p className="text-xs text-gray-400 mt-2">
-                  Les decisions apparaitront ici apres les conseils de classe ou de discipline
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y divide-gray-100">
-                {record?.councilDecisions?.map((decision, index) => {
-                  const decisionInfo = COUNCIL_DECISIONS[decision.decision] || COUNCIL_DECISIONS.other;
-                  const DecisionIcon = decisionInfo.icon;
-                  const isClassCouncil = decision.councilType === 'class_council';
-
-                  return (
-                    <div key={index} className="py-4">
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex items-start gap-3 flex-1">
-                          <div className="mt-0.5">
-                            {isClassCouncil ? <Users size={14} strokeWidth={1.5} className="text-blue-600" /> : <Gavel size={14} strokeWidth={1.5} className="text-red-600" />}
-                          </div>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <h4 className="font-medium text-gray-900">
-                                {isClassCouncil ? 'Conseil de Classe' : 'Conseil de Discipline'}
-                              </h4>
-                              <span className={`text-xs ${decisionInfo.color.replace('bg-', '').replace('/10', '')}`}>
-                                <DecisionIcon size={12} strokeWidth={1.5} className="inline mr-1" />
-                                {decisionInfo.label}
-                              </span>
-                              {decision.sessionCode && (
-                                <span className="text-xs text-gray-500">{decision.sessionCode}</span>
-                              )}
-                            </div>
-
-                            {decision.details && (
-                              <p className="text-sm text-gray-600 mb-2">{decision.details}</p>
-                            )}
-
-                            {decision.conditions && decision.conditions.length > 0 && (
-                              <div className="py-2 border-t border-gray-50 mb-2">
-                                <p className="text-xs font-medium text-amber-600 mb-1">Conditions:</p>
-                                <ul className="list-disc list-inside text-xs text-gray-600">
-                                  {decision.conditions.map((cond, i) => (
-                                    <li key={i}>{cond}</li>
-                                  ))}
-                                </ul>
-                              </div>
-                            )}
-
-                            {decision.duration && (
-                              <p className="text-sm text-gray-600 mb-2">
-                                <span className="font-medium">Duree:</span> {decision.duration}
-                              </p>
-                            )}
-
-                            {decision.votingResult && (
-                              <div className="flex items-center gap-4 text-xs mb-2">
-                                <span className="text-green-600">Pour: {decision.votingResult.for}</span>
-                                <span className="text-red-600">Contre: {decision.votingResult.against}</span>
-                                <span className="text-gray-500">Abstentions: {decision.votingResult.abstain}</span>
-                              </div>
-                            )}
-
-                            {/* Appeal Status */}
-                            {decision.appeal?.requested && (
-                              <div className="py-2 border-t border-gray-50 mt-2">
-                                <p className="text-xs font-medium text-gray-700 mb-1 flex items-center gap-1">
-                                  <AlertCircle size={14} strokeWidth={1.5} />
-                                  Appel {decision.appeal.status === 'pending' ? 'en cours' : decision.appeal.status === 'accepted' ? 'accepte' : 'rejete'}
-                                </p>
-                                {decision.appeal.reason && (
-                                  <p className="text-xs text-gray-600">{decision.appeal.reason}</p>
-                                )}
-                                {decision.appeal.outcome && (
-                                  <p className="text-xs text-gray-600 mt-1"><span className="font-medium">Resultat:</span> {decision.appeal.outcome}</p>
-                                )}
-                              </div>
-                            )}
-
-                            {/* Notification Status */}
-                            <div className="flex items-center gap-4 mt-3">
-                              <span className={`text-xs flex items-center gap-1 ${decision.notifiedStudent ? 'text-green-600' : 'text-gray-400'}`}>
-                                {decision.notifiedStudent ? <CheckCircle size={14} strokeWidth={1.5} /> : <Clock size={14} strokeWidth={1.5} />}
-                                Etudiant {decision.notifiedStudent ? 'notifie' : 'non notifie'}
-                              </span>
-                              <span className={`text-xs flex items-center gap-1 ${decision.notifiedParents ? 'text-green-600' : 'text-gray-400'}`}>
-                                {decision.notifiedParents ? <CheckCircle size={14} strokeWidth={1.5} /> : <Clock size={14} strokeWidth={1.5} />}
-                                Parents {decision.notifiedParents ? 'notifies' : 'non notifies'}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-4 text-xs text-gray-500 mt-3">
-                              <span className="flex items-center gap-1">
-                                <Calendar size={14} strokeWidth={1.5} />
-                                {new Date(decision.sessionDate || decision.createdAt).toLocaleDateString('fr-FR')}
-                              </span>
-                              {decision.decidedBy && decision.decidedBy.length > 0 && (
-                                <span>Membres: {decision.decidedBy.join(', ')}</span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+        {activeTab === 'decisions' && <DecisionsSection decisions={record?.councilDecisions} />}
+        {activeTab === 'convocations' && (
+          <ConvocationsSection
+            convocations={record?.convocations}
+            studentId={studentId}
+            onUpdateStatus={handleUpdateConvocationStatus}
+          />
+        )}
+        {activeTab === 'alerts' && (
+          <AlertsSection
+            alerts={record?.alerts}
+            studentId={studentId}
+            onUpdateStatus={handleUpdateAlertStatus}
+          />
+        )}
+        {activeTab === 'tracking' && (
+          <TrackingSection
+            tracking={record?.tracking}
+            studentId={studentId}
+          />
         )}
       </div>
-
-      {/* Modals */}
-      <AddCommentModal
-        isOpen={showAddComment}
-        onClose={() => setShowAddComment(false)}
-        onAdd={handleAddComment}
-        studentId={studentId}
-      />
-      <AddSanctionModal
-        isOpen={showAddSanction}
-        onClose={() => setShowAddSanction(false)}
-        onAdd={handleAddSanction}
-      />
-      <AddConvocationModal
-        isOpen={showAddConvocation}
-        onClose={() => setShowAddConvocation(false)}
-        onAdd={handleAddConvocation}
-      />
-      <AddAlertModal
-        isOpen={showAddAlert}
-        onClose={() => setShowAddAlert(false)}
-        onAdd={handleAddAlert}
-      />
-      <AddTrackingModal
-        isOpen={showAddTracking}
-        onClose={() => setShowAddTracking(false)}
-        onAdd={handleAddTracking}
-      />
-      <AddTIGModal
-        isOpen={showAddTIG}
-        onClose={() => setShowAddTIG(false)}
-        onAdd={handleAddTIG}
-        tigTypes={tigTypes}
-      />
-      <AddActivityModal
-        isOpen={showAddActivity}
-        onClose={() => {
-          setShowAddActivity(false);
-          setSelectedTIG(null);
-        }}
-        onAdd={handleAddActivity}
-        tig={selectedTIG}
-      />
-    </div>
+    </Stack>
   );
 }

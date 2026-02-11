@@ -246,7 +246,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
 
     const totalWeight = formData.gradingScale.reduce((sum, g) => sum + g.weight, 0);
     if (formData.gradingScale.length > 0 && Math.abs(totalWeight - 100) > 0.01) {
-      console.warn('Le total du bareme doit faire 100%');
       return;
     }
 
@@ -721,7 +720,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                   </Flex>
                 </Card>
               ) : (
-                <Card bordered className={`p-4 ${editingPhaseIndex !== null ? 'bg-primary-50/50' : ''}`}>
+                <Card className={`p-4 ${editingPhaseIndex !== null ? 'bg-primary-50/50' : ''}`}>
                   <Flex justify="between" className="mb-4">
                     <Title>
                       {editingPhaseIndex !== null ? 'Modifier la phase' : 'Ajouter une phase'}
@@ -789,7 +788,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     </ContentGrid>
 
                     {(newPhase.type === 'tp' || newPhase.type === 'defense' || newPhase.type === 'exam' || newPhase.type === 'project' || newPhase.type === 'mini-project' || newPhase.type === 'workshop' || newPhase.type === 'bttf' || newPhase.type === 'rush' || newPhase.type === 'kickoff' || newPhase.type === 'bootcamp') && (
-                      <Card bordered className="p-3">
+                      <Card className="p-3">
                         <FormField label="Mode de travail">
                           <Select
                             value={newPhase.workMode}
@@ -850,7 +849,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     )}
 
                     {(newPhase.type === 'defense' || newPhase.type === 'exam') && (
-                      <Card bordered className="p-3">
+                      <Card className="p-3">
                         <FormField label="Duree d'un creneau (minutes)">
                           <Inline gap={3}>
                             <Input
@@ -874,7 +873,7 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                     )}
 
                     {newPhase.recurrence !== 'once' && (
-                      <Card bordered className="p-3">
+                      <Card className="p-3">
                         <Stack gap={3}>
                           <ContentGrid columns={2}>
                             <FormField label={newPhase.recurrence === 'custom' ? 'Tous les X jours' : "Nombre d'occurrences"}>

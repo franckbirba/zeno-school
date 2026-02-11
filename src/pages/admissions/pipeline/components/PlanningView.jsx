@@ -135,7 +135,7 @@ function PlanningView({ candidates, onEditSlot }) {
   };
 
   return (
-    <Card bordered className="bg-white rounded-lg p-6 h-full flex flex-col">
+    <Card className="bg-white rounded-lg p-6 h-full flex flex-col">
       {/* Header avec navigation */}
       <Flex justify="between" align="center" className="mb-6">
         <Stack gap={1}>

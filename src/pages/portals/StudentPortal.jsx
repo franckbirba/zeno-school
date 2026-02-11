@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useURLTab } from '../../hooks';
 import {
   Home, BookOpen, Calendar, Award, DollarSign,
   Bell, LogOut, ChevronRight, Clock, CheckCircle,
@@ -112,7 +113,7 @@ function ModuleProgressCard({ module, grade, status }) {
   const style = statusStyles[status] || statusStyles.upcoming;
 
   return (
-    <Card bordered>
+    <Card>
       <Flex justify="between" align="start" className="mb-2">
         <Inline gap={2}>
           <BookOpen size={14} strokeWidth={1.5} className="text-gray-400" />
@@ -212,7 +213,7 @@ function PortalEventCard({ event, onRegister, onUnregister, loading }) {
   const isRegistered = event.myRegistration && ['registered', 'confirmed'].includes(event.myRegistration.status);
 
   return (
-    <Card bordered>
+    <Card>
       <Flex justify="between" align="start" className="mb-2">
         <Stack gap={1}>
           <Title>{event.name}</Title>
@@ -279,7 +280,7 @@ export default function StudentPortal() {
     fetchEvents,
     fetchPayments,
   } = useApiStore();
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useURLTab('overview');
   const [studentData, setStudentData] = useState(null);
   const [portalEvents, setPortalEvents] = useState([]);
   const [eventLoading, setEventLoading] = useState(null);
@@ -525,7 +526,7 @@ export default function StudentPortal() {
 
             <Grid columns={3} gap={6}>
               {/* Progress */}
-              <Card bordered className="lg:col-span-2 p-6">
+              <Card className="lg:col-span-2 p-6">
                 <CardHeader>
                   <Title>Progression academique</Title>
                 </CardHeader>
@@ -556,7 +557,7 @@ export default function StudentPortal() {
               </Card>
 
               {/* Upcoming events */}
-              <Card bordered className="p-6">
+              <Card className="p-6">
                 <CardHeader>
                   <Title>Prochains evenements</Title>
                 </CardHeader>
@@ -577,7 +578,7 @@ export default function StudentPortal() {
             </Grid>
 
             {/* Recent modules */}
-            <Card bordered className="p-6">
+            <Card className="p-6">
               <CardHeader>
                 <Flex justify="between" align="center">
                   <Title>Modules recents</Title>
@@ -608,7 +609,7 @@ export default function StudentPortal() {
         {/* Modules Tab */}
         <TabPanel value="modules" activeValue={activeTab}>
           <Stack gap={6}>
-            <Card bordered className="p-6">
+            <Card className="p-6">
               <CardHeader>
                 <Title>Mes Modules</Title>
               </CardHeader>
@@ -643,7 +644,7 @@ export default function StudentPortal() {
                 color="primary"
                 highlight
               />
-              <Card bordered className="p-5">
+              <Card className="p-5">
                 <LabelValue
                   label="Modules valides"
                   value={
@@ -656,7 +657,7 @@ export default function StudentPortal() {
                   }
                 />
               </Card>
-              <Card bordered className="p-5">
+              <Card className="p-5">
                 <LabelValue
                   label="Credits obtenus"
                   value={
@@ -672,7 +673,7 @@ export default function StudentPortal() {
             </Grid>
 
             {/* Grades table */}
-            <Card bordered className="overflow-hidden">
+            <Card className="overflow-hidden">
               <CardHeader className="p-5 border-b border-gray-100">
                 <Title>Mes notes</Title>
               </CardHeader>
@@ -721,26 +722,26 @@ export default function StudentPortal() {
           <Stack gap={6}>
             {/* Stats */}
             <StatsGrid columns={4}>
-              <Card bordered className="p-4 text-center">
+              <Card className="p-4 text-center">
                 <Text variant="stat" className="text-emerald-600 block">{attendanceStats.P}</Text>
                 <Muted>Present</Muted>
               </Card>
-              <Card bordered className="p-4 text-center">
+              <Card className="p-4 text-center">
                 <Text variant="stat" className="text-amber-600 block">{attendanceStats.R}</Text>
                 <Muted>Retard</Muted>
               </Card>
-              <Card bordered className="p-4 text-center">
+              <Card className="p-4 text-center">
                 <Text variant="stat" className="text-red-600 block">{attendanceStats.A}</Text>
                 <Muted>Absent</Muted>
               </Card>
-              <Card bordered className="p-4 text-center">
+              <Card className="p-4 text-center">
                 <Text variant="stat" className="text-blue-600 block">{attendanceStats.J}</Text>
                 <Muted>Justifie</Muted>
               </Card>
             </StatsGrid>
 
             {/* Calendar */}
-            <Card bordered className="p-6">
+            <Card className="p-6">
               <CardHeader>
                 <Title>Calendrier du mois</Title>
               </CardHeader>
@@ -786,7 +787,7 @@ export default function StudentPortal() {
         {/* Documents Tab */}
         <TabPanel value="documents" activeValue={activeTab}>
           <Stack gap={6}>
-            <Card bordered className="p-6">
+            <Card className="p-6">
               <CardHeader>
                 <Title>Mes Documents administratifs</Title>
                 <Description className="mt-1">
@@ -813,7 +814,7 @@ export default function StudentPortal() {
           <Stack gap={6}>
             {/* My registrations */}
             {portalEvents.filter(e => e.myRegistration && ['registered', 'confirmed'].includes(e.myRegistration.status)).length > 0 && (
-              <Card bordered className="p-6">
+              <Card className="p-6">
                 <CardHeader>
                   <Inline gap={2}>
                     <UserCheck size={14} strokeWidth={1.5} className="text-emerald-600" />
@@ -838,7 +839,7 @@ export default function StudentPortal() {
             )}
 
             {/* Available events */}
-            <Card bordered className="p-6">
+            <Card className="p-6">
               <CardHeader>
                 <Title>Evenements disponibles</Title>
               </CardHeader>
@@ -896,19 +897,19 @@ export default function StudentPortal() {
 
             {/* Details */}
             <Grid columns={3} gap={4}>
-              <Card bordered className="p-5">
+              <Card className="p-5">
                 <LabelValue
                   label="Scolarite totale"
                   value={<Strong className="text-xl">{formatCurrency(student.tuitionTotal)}</Strong>}
                 />
               </Card>
-              <Card bordered className="p-5">
+              <Card className="p-5">
                 <LabelValue
                   label="Montant paye"
                   value={<Strong className="text-xl text-emerald-600">{formatCurrency(student.tuitionPaid)}</Strong>}
                 />
               </Card>
-              <Card bordered className="p-5">
+              <Card className="p-5">
                 <LabelValue
                   label="Reste a payer"
                   value={<Strong className="text-xl text-red-600">{formatCurrency(student.tuitionTotal - student.tuitionPaid)}</Strong>}
@@ -917,7 +918,7 @@ export default function StudentPortal() {
             </Grid>
 
             {/* Progress */}
-            <Card bordered className="p-5">
+            <Card className="p-5">
               <CardHeader>
                 <Title>Progression des paiements</Title>
               </CardHeader>
@@ -941,7 +942,7 @@ export default function StudentPortal() {
             </Card>
 
             {/* Payment history */}
-            <Card bordered className="p-5">
+            <Card className="p-5">
               <CardHeader>
                 <Flex justify="between" align="center">
                   <Title>Historique des paiements</Title>

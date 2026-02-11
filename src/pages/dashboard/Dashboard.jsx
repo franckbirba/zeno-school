@@ -226,17 +226,15 @@ export default function Dashboard() {
                 className="mb-4"
               />
               <CardContent>
-                <Card bordered>
-                  <DataList
-                    data={studentsAtRisk}
-                    pageSize={4}
-                    renderItem={(student) => (
-                      <AlertItemContent key={student._id || student.id} student={student} />
-                    )}
-                    emptyIcon={AlertCircle}
-                    emptyMessage="Aucun etudiant a surveiller"
-                  />
-                </Card>
+                <DataList
+                  data={studentsAtRisk}
+                  pageSize={4}
+                  renderItem={(student) => (
+                    <AlertItemContent key={student._id || student.id} student={student} />
+                  )}
+                  emptyIcon={AlertCircle}
+                  emptyMessage="Aucun etudiant a surveiller"
+                />
                 {studentsAtRisk.length > 4 && (
                   <Button
                     variant="ghost"

@@ -20,6 +20,7 @@ import {
   Phone,
   MessageCircle,
 } from 'lucide-react';
+import { formatPhone } from '../../../../../utils/format';
 
 /**
  * Configuration du pipeline d'admission
@@ -176,8 +177,8 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
                 </Inline>
                 <Inline gap={2}>
                   <Phone size={14} strokeWidth={1.5} />
-                  <a href={`tel:${candidate.phone}`} className="text-sm text-gray-700 hover:text-primary-600 transition-colors">
-                    {candidate.phone}
+                  <a href={`tel:${formatPhone(candidate.phone).replace(/\s/g, '')}`} className="text-sm text-gray-700 hover:text-primary-600 transition-colors">
+                    {formatPhone(candidate.phone)}
                   </a>
                 </Inline>
                 {candidate.phone && onSendWhatsApp && (

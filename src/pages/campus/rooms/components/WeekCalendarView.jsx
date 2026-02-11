@@ -14,7 +14,7 @@ import { EVENT_TYPES } from './constants';
 
 export default function WeekCalendarView({ weekDates, allRoomEvents, rooms, timeSlots, timeToMinutes, onEventClick }) {
   return (
-    <Card bordered className="bg-gray-50 overflow-hidden">
+    <Card className="bg-gray-50 overflow-hidden">
       <CardContent className="p-0">
         {/* Header with days */}
         <Grid columns={1} className="sticky top-0 z-20 bg-white">

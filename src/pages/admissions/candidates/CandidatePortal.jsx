@@ -29,6 +29,7 @@ import {
   Caption,
   Small,
   Strong,
+  ZenoLogo,
 } from '../../../components/ui';
 
 import { useAuthStore } from '../../../store/authStore';
@@ -113,7 +114,6 @@ export default function CandidatePortal() {
 
   useEffect(() => {
     if (user?.email) {
-      console.log('Fetching candidate data for:', user.email);
       fetchCandidateData();
     }
   }, [user]);
@@ -126,7 +126,6 @@ export default function CandidatePortal() {
         // Convertir en string si c'est un objet
         const quizIdString = typeof quizId === 'object' ? quizId.toString() : quizId;
         setEnglishQuizId(quizIdString);
-        console.log('English quiz ID set to:', quizIdString);
       }
     }
   }, [appSettings]);
@@ -141,10 +140,8 @@ export default function CandidatePortal() {
           // Convertir en string si c'est un objet
           const quizIdString = typeof quizId === 'object' ? quizId.toString() : quizId;
           setTechnicalQuizId(quizIdString);
-          console.log('Technical quiz loaded from cursus:', quizIdString);
         } else {
           setTechnicalQuizId(null);
-          console.log('No technical quiz configured for cursus:', candidateData.program);
         }
       }
     }
@@ -175,7 +172,6 @@ export default function CandidatePortal() {
     if (!technicalQuizId) {
       // Pas de quiz configure pour ce cursus -> etape automatiquement complete
       newCompletedSteps[3] = true;
-      console.log('No technical quiz configured for cursus, marking step 3 as complete');
     } else {
       const technicalQuizCompleted = candidateData.quizResults?.some(qr => qr.quizId === technicalQuizId);
       if (technicalQuizCompleted) {
@@ -196,24 +192,19 @@ export default function CandidatePortal() {
     }
 
     setCompletedSteps(newCompletedSteps);
-    console.log('Completed steps detected:', newCompletedSteps);
-
     // Redirection : uniquement au premier chargement
     if (!hasRedirected) {
       // Si l'entretien est deja passe (etape 6 completee), afficher l'etape 6 avec le statut
       if (hasMotivationInterview) {
-        console.log('Interview already completed - showing step 6');
         setCurrentStep(6);
         setHasRedirected(true);
       } else if (candidateData.stage === 'preregistered') {
         // Si le dossier est preinscrit et invite aux entretiens, aller a l'etape 6
         if (candidateData.interviewSlotsAvailable) {
-          console.log('Redirecting to step 6 (interview booking)');
           setCurrentStep(6);
           setHasRedirected(true);
         } else {
           // Sinon rester sur l'etape 5 (validation)
-          console.log('Redirecting to step 5 (application submitted)');
           setCurrentStep(5);
           setHasRedirected(true);
         }
@@ -222,7 +213,6 @@ export default function CandidatePortal() {
         const availableSteps = candidateData.interviewSlotsAvailable ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
         const firstIncompleteStep = availableSteps.find(stepId => !newCompletedSteps[stepId]);
         if (firstIncompleteStep && currentStep !== firstIncompleteStep) {
-          console.log('Redirecting to first incomplete step:', firstIncompleteStep);
           setCurrentStep(firstIncompleteStep);
           setHasRedirected(true);
         }
@@ -241,9 +231,6 @@ export default function CandidatePortal() {
         if (candidates.length > 0) {
           const data = candidates[0];
           setCandidateData(data);
-          console.log('Candidate data loaded:', data.email);
-          console.log('Candidate documents:', data.documents);
-          console.log('Candidate stage:', data.stage);
         }
       }
     } catch (error) {
@@ -257,7 +244,6 @@ export default function CandidatePortal() {
       if (response.ok) {
         const data = await response.json();
         setCursus(data);
-        console.log('Cursus loaded:', data);
       }
     } catch (error) {
       console.error('Error fetching cursus:', error);
@@ -270,7 +256,6 @@ export default function CandidatePortal() {
       if (response.ok) {
         const settings = await response.json();
         setAppSettings(settings);
-        console.log('App settings loaded:', settings);
       }
     } catch (error) {
       console.error('Error fetching settings:', error);
@@ -387,7 +372,6 @@ export default function CandidatePortal() {
   const steps = getVisibleSteps();
 
   const handleFormComplete = (response) => {
-    console.log('Formulaire complete:', response);
     setCompletedSteps(prev => ({ ...prev, 1: true }));
     // Recharger les donnees du candidat
     fetchCandidateData();
@@ -398,7 +382,6 @@ export default function CandidatePortal() {
   };
 
   const handleQuizComplete = (data) => {
-    console.log('Test complete:', data);
     const { quizType } = data;
 
     if (quizType === 'english') {
@@ -478,7 +461,6 @@ export default function CandidatePortal() {
   };
 
   const handleInterviewBooked = (slot) => {
-    console.log('Entretien reserve:', slot);
     setCompletedSteps(prev => ({ ...prev, 6: true }));
     // Recharger les donnees du candidat
     fetchCandidateData();
@@ -493,9 +475,7 @@ export default function CandidatePortal() {
         <Flex justify="between" align="center" gap={6}>
           {/* Left: Logo + Welcome */}
           <Inline gap={3} align="center" className="flex-shrink-0">
-            <Center className="w-9 h-9 bg-primary-500 rounded-lg flex-shrink-0">
-              <GraduationCap className="text-white" size={16} strokeWidth={ICON_STROKE} />
-            </Center>
+            <ZenoLogo size={64} />
             <Stack gap={0}>
               <Heading level={5} className="whitespace-nowrap">Espace Candidat</Heading>
               <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
@@ -781,7 +761,7 @@ export default function CandidatePortal() {
                             <Text variant="body" muted>
                               Le quiz d'anglais n'est pas configure. Un administrateur doit configurer le quiz dans les parametres de l'application.
                             </Text>
-                            <Card bordered className="p-3">
+                            <Card className="p-3">
                               <Small muted>
                                 <Strong>Pour l'admin :</Strong> Allez dans Parametres - Admission - Configurer le quiz d'anglais
                               </Small>
@@ -965,7 +945,7 @@ export default function CandidatePortal() {
                       confirmation dans les prochaines minutes.
                     </Text>
 
-                    <Card bordered className="p-6 w-full">
+                    <Card className="p-6 w-full">
                       <CardContent>
                         <Heading level={3} className="mb-2">Prochaines etapes</Heading>
                         <Stack gap={2} className="text-left">
@@ -1033,7 +1013,7 @@ export default function CandidatePortal() {
                             </Heading>
                           </Stack>
 
-                          <Card bordered className="p-6 w-full">
+                          <Card className="p-6 w-full">
                             <CardContent>
                               <Stack gap={0}>
                                 <LabelValue
@@ -1085,7 +1065,7 @@ export default function CandidatePortal() {
                           </Card>
 
                           {isCompleted ? (
-                            <Card bordered className="p-4 w-full">
+                            <Card className="p-4 w-full">
                               <CardContent>
                                 <Stack gap={2}>
                                   <Text variant="value">En attente de decision</Text>
@@ -1097,7 +1077,7 @@ export default function CandidatePortal() {
                               </CardContent>
                             </Card>
                           ) : (
-                            <Card bordered className="p-6 w-full">
+                            <Card className="p-6 w-full">
                               <CardContent>
                                 <Heading level={3} className="mb-2">Prochaines etapes</Heading>
                                 <Stack gap={2} className="text-left">

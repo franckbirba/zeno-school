@@ -275,7 +275,7 @@ export default function AdmissionTab() {
         <Alert variant="success">Configuration enregistree avec succes !</Alert>
       )}
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Globe size={14} className="text-blue-600" />
@@ -315,7 +315,7 @@ export default function AdmissionTab() {
         </CardContent>
       </Card>
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Mail size={14} className="text-emerald-600" />
@@ -387,7 +387,7 @@ export default function AdmissionTab() {
         </CardContent>
       </Card>
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex justify="between">
             <Flex gap={2}>
@@ -462,7 +462,7 @@ export default function AdmissionTab() {
         </CardContent>
       </Card>
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Mail size={14} className="text-purple-600" />

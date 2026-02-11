@@ -253,7 +253,7 @@ export default function RolesTab() {
           </Grid>
 
           {selectedRole && (
-            <Card bordered>
+            <Card>
               <CardHeader className={ROLES.find(r => r.id === selectedRole)?.color}>
                 <Flex justify="between">
                   <Stack gap={1}>
@@ -333,7 +333,7 @@ export default function RolesTab() {
           )}
         </>
       ) : (
-        <Card bordered>
+        <Card>
           <Table>
             <TableHead>
               <TableRow>

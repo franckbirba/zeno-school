@@ -186,7 +186,7 @@ function EventCard({ event, onClick }) {
   const isPast = eventDate < new Date();
 
   return (
-    <Card bordered hover onClick={() => onClick(event)} className={isPast ? 'opacity-75' : ''}>
+    <Card hover onClick={() => onClick(event)} className={isPast ? 'opacity-75' : ''}>
       <CardHeader>
         <Flex justify="between" align="start">
           <Inline gap={3}>
@@ -1092,7 +1092,7 @@ function AddEventModal({ onClose, onAdd, event }) {
                       <Description>Chargement des salles...</Description>
                     </Inline>
                   ) : rooms.length === 0 ? (
-                    <Card bordered className="p-4">
+                    <Card className="p-4">
                       <Inline gap={3} align="start">
                         <AlertCircle size={14} strokeWidth={1.5} className="text-amber-600 flex-shrink-0 mt-0.5" />
                         <Stack gap={2}>
@@ -1135,7 +1135,7 @@ function AddEventModal({ onClose, onAdd, event }) {
                 </FormField>
 
                 {formData.roomId && formData.date && formData.startTime && formData.endTime && (
-                  <Card bordered className="p-3">
+                  <Card className="p-3">
                     {checkingAvailability ? (
                       <Inline gap={2}>
                         <LoadingSpinner size="sm" />
@@ -1171,7 +1171,7 @@ function AddEventModal({ onClose, onAdd, event }) {
                 )}
 
                 {selectedRoom && (
-                  <Card bordered className="p-4">
+                  <Card className="p-4">
                     <Stack gap={3}>
                       <Inline gap={3}>
                         <Center className="w-8 h-8 bg-primary-500/10 rounded-lg">

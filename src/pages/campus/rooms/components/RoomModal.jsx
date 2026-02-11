@@ -528,7 +528,7 @@ export default function RoomModal({ room, onClose, onSave, buildings = [] }) {
             </Select>
           </Inline>
 
-          <Card bordered className="max-h-64 overflow-y-auto">
+          <Card className="max-h-64 overflow-y-auto">
             <CardContent className="p-0">
               {loadingInventory ? (
                 <Center className="py-8">

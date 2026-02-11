@@ -488,7 +488,7 @@ export default function DataImport() {
 
       <Grid columns={4} gap={6}>
         {/* Sidebar - Entity Selection */}
-        <Card bordered className="h-fit">
+        <Card className="h-fit">
           <CardContent>
             <SectionHeader title="Type de donnees" />
             <Stack gap={1}>
@@ -500,7 +500,7 @@ export default function DataImport() {
         {/* Main Content */}
         <Stack gap={6} className="lg:col-span-3">
           {/* Actions Card */}
-          <Card bordered>
+          <Card>
             <CardContent>
               <Inline gap={2} className="mb-4">
                 {React.createElement(currentEntity.icon, { size: 14, strokeWidth: 1.5, className: 'text-primary-500' })}
@@ -567,7 +567,7 @@ export default function DataImport() {
 
           {/* Import Result */}
           {importing && (
-            <Card bordered>
+            <Card>
               <CardContent>
                 <Center className="py-4">
                   <Inline gap={3}>
@@ -580,7 +580,7 @@ export default function DataImport() {
           )}
 
           {result && (
-            <Card bordered className={result.success ? 'bg-emerald-50/50' : 'bg-red-50/50'}>
+            <Card className={result.success ? 'bg-emerald-50/50' : 'bg-red-50/50'}>
               <CardContent>
                 <Flex align="start" gap={3}>
                   {result.success ? (
@@ -610,7 +610,7 @@ export default function DataImport() {
                             {result.skipped.length} doublon(s) ignore(s)
                           </Text>
                         </Inline>
-                        <Card bordered className="max-h-40 overflow-y-auto">
+                        <Card className="max-h-40 overflow-y-auto">
                           <CardContent>
                             <Stack gap={1}>
                               {result.skipped.map((skip, i) => (
@@ -692,7 +692,7 @@ export default function DataImport() {
               </Alert>
 
               {/* Promotion selector */}
-              <Card bordered>
+              <Card>
                 <CardContent>
                   <CardTitle className="mb-3">Configuration de l'import</CardTitle>
 
@@ -731,7 +731,7 @@ export default function DataImport() {
                     </FormField>
                   ) : (
                     /* New promotion form */
-                    <Card bordered>
+                    <Card>
                       <CardContent>
                         <Grid columns={4} gap={4}>
                           <FormField label="Nom" required>
@@ -792,7 +792,7 @@ export default function DataImport() {
 
               {/* Preview table */}
               {previewData && (
-                <Card bordered>
+                <Card>
                   <CardHeader>
                     <Flex justify="between" align="center">
                       <Inline gap={2}>
@@ -880,7 +880,7 @@ export default function DataImport() {
           )}
 
           {/* Field Reference */}
-          <Card bordered>
+          <Card>
             <CardContent>
               <CardTitle className="mb-4">
                 Colonnes requises pour {currentEntity.label}
@@ -1021,7 +1021,6 @@ async function parseStudents(text, store) {
 
     // Debug: Log first 3 sections
     if (idx < 3) {
-      console.log(`Row ${idx + 2}: section="${section}", academicYear="${academicYear}"`);
     }
 
     const scholarshipRaw = row[optional.scholarship] || '';
@@ -1279,7 +1278,6 @@ async function parseStudents(text, store) {
               status: 'active',
             });
           } catch (err) {
-            console.warn(`Promotion ${promoId} creation ignoree:`, err.message);
           }
         }
       }
@@ -1422,7 +1420,6 @@ async function parseStudents(text, store) {
                 const retryExisting = await apiService.getStudents({ email: studentRecord.baseInfo.email });
                 if (retryExisting && retryExisting.length > 0) {
                   createdStudents.set(matricule, retryExisting[0]._id);
-                  console.warn(`Student ${matricule} already exists, using existing ID`);
                 } else {
                   throw createError; // Re-throw if it's a different error
                 }
@@ -1433,7 +1430,6 @@ async function parseStudents(text, store) {
           }
         } catch (err) {
           const errorMsg = err.message || String(err);
-          console.warn(`Import error for ${studentRecord.baseInfo.firstName} ${studentRecord.baseInfo.lastName}:`, errorMsg);
           errors.push(`${studentRecord.baseInfo.firstName} ${studentRecord.baseInfo.lastName}: ${errorMsg}`);
           rejected.push({
             line: 'N/A',
@@ -1524,18 +1520,8 @@ async function parseStudents(text, store) {
       // Bulk insert academic records
       if (allAcademicRecords.length > 0) {
         // Debug: Log first 3 academic records to verify section is included
-        console.log('First 3 academic records:', allAcademicRecords.slice(0, 3).map(r => ({
-          matricule: r.matricule,
-          academicYear: r.academicYear,
-          section: r.section,
-          program: r.program,
-          status: r.status
-        })));
-
         try {
           const recordsResult = await apiService.bulkCreateAcademicRecords(allAcademicRecords);
-          console.log(`Created ${recordsResult.inserted} academic records`);
-
           // Add to import results
           for (let i = 0; i < recordsResult.inserted; i++) {
             importResults.push({ type: 'academic_record' });

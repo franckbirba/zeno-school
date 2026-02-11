@@ -31,7 +31,8 @@ import {
   Heading,
   Caption,
   Small,
-  Strong
+  Strong,
+  EntityLink
 } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
 
@@ -84,6 +85,7 @@ function CalendarCell({ status, day, isToday, isWeekend, onClick }) {
 }
 
 function StudentAttendanceItem({ student, date, currentStatus, onStatusChange }) {
+  const studentId = student._id || student.id;
   const stats = useMemo(() => {
     const result = { P: 0, A: 0, J: 0, R: 0 };
     student.attendanceRecords?.forEach(r => {
@@ -107,7 +109,7 @@ function StudentAttendanceItem({ student, date, currentStatus, onStatusChange })
           shape="square"
         />
         <Stack gap={0}>
-          <Title>{student.firstName} {student.lastName}</Title>
+          <EntityLink type="student" entity={student} variant="plain" className="font-medium" />
           <Muted>{student.matricule}</Muted>
         </Stack>
       </Flex>
@@ -126,7 +128,7 @@ function StudentAttendanceItem({ student, date, currentStatus, onStatusChange })
               key={status}
               status={status}
               active={currentStatus === status}
-              onClick={() => onStatusChange(student.id, date, status)}
+              onClick={() => onStatusChange(studentId, date, status)}
             />
           ))}
         </Inline>
@@ -147,15 +149,17 @@ function AttendanceCalendarTable({
   const daysInMonth = getDaysInMonth(selectedYear, selectedMonth);
 
   const dataWithStats = students.map(student => {
+    const studentId = student._id || student.id;
     const stats = { P: 0, A: 0, J: 0, R: 0 };
     Array.from({ length: daysInMonth }, (_, i) => {
       const day = i + 1;
       const dateStr = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const status = getAttendanceStatus(student.id, dateStr);
+      const status = getAttendanceStatus(studentId, dateStr);
       if (status && stats[status] !== undefined) stats[status]++;
     });
     return {
       ...student,
+      _studentId: studentId,
       present: stats.P,
       absent: stats.A,
       rate: (stats.P + stats.A) > 0 ? Math.round(stats.P / (stats.P + stats.A) * 100) : 0
@@ -169,10 +173,11 @@ function AttendanceCalendarTable({
       emptyMessage="Aucun etudiant"
       emptyIcon={Users}
       renderItem={(student, index) => {
+        const studentId = student._studentId;
         const rateClass = student.rate >= 80 ? 'text-emerald-600' : student.rate >= 60 ? 'text-amber-600' : 'text-red-600';
 
         return (
-          <Flex key={student.id || index} className="py-2 px-4 hover:bg-gray-50/50 transition-colors overflow-x-auto">
+          <Flex key={studentId || index} className="py-2 px-4 hover:bg-gray-50/50 transition-colors overflow-x-auto">
             <Flex gap={2} className="sticky left-0 bg-white min-w-[180px] z-10">
               <Avatar
                 firstName={student.firstName}
@@ -180,13 +185,13 @@ function AttendanceCalendarTable({
                 size="xs"
                 shape="square"
               />
-              <Text variant="value">{student.firstName} {student.lastName}</Text>
+              <EntityLink type="student" entity={student} variant="plain" size="sm" />
             </Flex>
             <Inline gap={1} className="px-2">
               {Array.from({ length: daysInMonth }, (_, i) => {
                 const day = i + 1;
                 const dateStr = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const status = getAttendanceStatus(student.id, dateStr);
+                const status = getAttendanceStatus(studentId, dateStr);
                 const isWknd = isWeekend(selectedYear, selectedMonth, day);
                 const isToday = new Date().getDate() === day &&
                                new Date().getMonth() === selectedMonth &&
@@ -198,7 +203,7 @@ function AttendanceCalendarTable({
                     day={day}
                     isToday={isToday}
                     isWeekend={isWknd}
-                    onClick={() => !isWknd && handleStatusChange(student.id, dateStr, status === 'P' ? 'A' : 'P')}
+                    onClick={() => !isWknd && handleStatusChange(studentId, dateStr, status === 'P' ? 'A' : 'P')}
                   />
                 );
               })}
@@ -231,10 +236,19 @@ export default function Attendance() {
 
   const [activeView, setActiveView] = useState('call');
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
-  const [selectedPromo, setSelectedPromo] = useState('all');
+  const [selectedPromo, setSelectedPromo] = useState(''); // Empty = must select a promo first
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [statsPeriod, setStatsPeriod] = useState('month'); // week, month, year
+  const [statsWeek, setStatsWeek] = useState(() => {
+    // Get current week number
+    const now = new Date();
+    const start = new Date(now.getFullYear(), 0, 1);
+    const diff = now - start;
+    const oneWeek = 604800000; // milliseconds in a week
+    return Math.ceil((diff + start.getDay() * 86400000) / oneWeek);
+  });
 
   useEffect(() => {
     fetchStudents();
@@ -243,16 +257,26 @@ export default function Attendance() {
   }, []);
 
   const filteredStudents = students.filter(s => {
+    // Require promotion selection for call and calendar views
+    if (!selectedPromo && activeView !== 'stats') return false;
     const matchSearch = `${s.firstName} ${s.lastName} ${s.matricule}`
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
-    const matchPromo = selectedPromo === 'all' || s.promotionId === selectedPromo;
+    const matchPromo = activeView === 'stats'
+      ? (!selectedPromo || s.promotionId === selectedPromo)
+      : (s.promotionId === selectedPromo);
     return matchSearch && matchPromo;
   });
 
   const getAttendanceStatus = (studentId, date) => {
-    const record = attendance.find(a => a.studentId === studentId && a.date === date);
-    return record?.status || null;
+    const record = attendance.find(a => {
+      const matchId = a.studentId === studentId;
+      const recordDate = new Date(a.date).toISOString().split('T')[0];
+      return matchId && recordDate === date;
+    });
+    // Map API status to display status
+    const statusMap = { present: 'P', absent: 'A', late: 'R', excused: 'J' };
+    return record?.status ? (statusMap[record.status] || record.status) : null;
   };
 
   const todayStats = useMemo(() => {
@@ -313,27 +337,94 @@ export default function Attendance() {
 
   const monthNames = ['Janvier', 'Fevrier', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Aout', 'Septembre', 'Octobre', 'Novembre', 'Decembre'];
 
+  // Helper to get date range based on period
+  const getStatsPeriodRange = useMemo(() => {
+    const now = new Date();
+    let start, end;
+
+    if (statsPeriod === 'week') {
+      // Calculate week start (Monday) and end (Sunday)
+      const dayOfWeek = now.getDay() || 7; // Sunday = 7
+      start = new Date(selectedYear, 0, 1 + (statsWeek - 1) * 7 - (new Date(selectedYear, 0, 1).getDay() || 7) + 1);
+      end = new Date(start);
+      end.setDate(start.getDate() + 6);
+    } else if (statsPeriod === 'month') {
+      start = new Date(selectedYear, selectedMonth, 1);
+      end = new Date(selectedYear, selectedMonth + 1, 0);
+    } else { // year
+      start = new Date(selectedYear, 0, 1);
+      end = new Date(selectedYear, 11, 31);
+    }
+
+    return { start, end };
+  }, [statsPeriod, selectedYear, selectedMonth, statsWeek]);
+
+  // Period stats calculation
+  const periodStats = useMemo(() => {
+    const statusMap = { present: 'P', absent: 'A', late: 'R', excused: 'J' };
+    const result = { P: 0, A: 0, J: 0, R: 0, total: 0 };
+    const { start, end } = getStatsPeriodRange;
+
+    filteredStudents.forEach(s => {
+      const studentId = s._id || s.id;
+      attendance.forEach(a => {
+        if (a.studentId !== studentId) return;
+        const recordDate = new Date(a.date);
+        if (recordDate >= start && recordDate <= end) {
+          const mappedStatus = statusMap[a.status] || a.status;
+          if (result[mappedStatus] !== undefined) {
+            result[mappedStatus]++;
+            result.total++;
+          }
+        }
+      });
+    });
+
+    return result;
+  }, [filteredStudents, attendance, getStatsPeriodRange]);
+
+  // Period options
+  const periodOptions = [
+    { value: 'week', label: 'Semaine' },
+    { value: 'month', label: 'Mois' },
+    { value: 'year', label: 'Annee' },
+  ];
+
+  // Week options (1-52)
+  const weekOptions = Array.from({ length: 52 }, (_, i) => ({
+    value: i + 1,
+    label: `Semaine ${i + 1}`
+  }));
+
+  // Year options (current year and 2 previous)
+  const yearOptions = [
+    { value: selectedYear - 2, label: String(selectedYear - 2) },
+    { value: selectedYear - 1, label: String(selectedYear - 1) },
+    { value: new Date().getFullYear(), label: String(new Date().getFullYear()) },
+  ];
+
   const views = [
     { id: 'call', label: 'Appel', icon: CheckCircle },
     { id: 'calendar', label: 'Calendrier', icon: CalendarIcon },
     { id: 'stats', label: 'Statistiques', icon: BarChart3 },
   ];
 
-  const promotionOptions = [
-    { value: 'all', label: 'Toutes les promotions' },
-    ...promotions.map(p => ({ value: p.id, label: p.name }))
-  ];
+  // Different options for stats view (allows all) vs call/calendar (requires selection)
+  const promotionOptions = activeView === 'stats'
+    ? [
+        { value: '', label: 'Toutes les promotions' },
+        ...promotions.map(p => ({ value: p._id || p.id, label: p.name }))
+      ]
+    : [
+        { value: '', label: 'Selectionner une promotion' },
+        ...promotions.map(p => ({ value: p._id || p.id, label: p.name }))
+      ];
 
   // Loading state
   if (loading.students || loading.attendance || loading.promotions) {
     return (
       <Page>
-        <Center className="h-96">
-          <Stack gap={4} className="text-center">
-            <LoadingState size="lg" />
-            <Muted>Chargement des donnees de presence...</Muted>
-          </Stack>
-        </Center>
+        <LoadingState size="lg" message="Chargement des donnees de presence..." />
       </Page>
     );
   }
@@ -469,7 +560,13 @@ export default function Attendance() {
             />
           </FilterBar>
 
-          {filteredStudents.length === 0 ? (
+          {!selectedPromo ? (
+            <EmptyState
+              icon={Users}
+              title="Selectionnez une promotion"
+              description="Veuillez selectionner une promotion pour faire l'appel."
+            />
+          ) : filteredStudents.length === 0 ? (
             <EmptyState
               icon={Users}
               title="Aucun etudiant"
@@ -481,15 +578,18 @@ export default function Attendance() {
               pageSize={20}
               emptyMessage="Aucun etudiant"
               emptyIcon={Users}
-              renderItem={(student, index) => (
-                <StudentAttendanceItem
-                  key={student.id || index}
-                  student={student}
-                  date={selectedDate}
-                  currentStatus={getAttendanceStatus(student.id, selectedDate)}
-                  onStatusChange={handleStatusChange}
-                />
-              )}
+              renderItem={(student, index) => {
+                const studentId = student._id || student.id;
+                return (
+                  <StudentAttendanceItem
+                    key={studentId || index}
+                    student={student}
+                    date={selectedDate}
+                    currentStatus={getAttendanceStatus(studentId, selectedDate)}
+                    onStatusChange={handleStatusChange}
+                  />
+                );
+              }}
             />
           )}
 
@@ -498,8 +598,9 @@ export default function Attendance() {
               <button
                 onClick={() => {
                   filteredStudents.forEach(s => {
-                    if (!getAttendanceStatus(s.id, selectedDate)) {
-                      handleStatusChange(s.id, selectedDate, 'P');
+                    const sId = s._id || s.id;
+                    if (!getAttendanceStatus(sId, selectedDate)) {
+                      handleStatusChange(sId, selectedDate, 'P');
                     }
                   });
                 }}
@@ -573,44 +674,95 @@ export default function Attendance() {
             ))}
           </Inline>
 
-          <AttendanceCalendarTable
-            students={filteredStudents}
-            selectedYear={selectedYear}
-            selectedMonth={selectedMonth}
-            getAttendanceStatus={getAttendanceStatus}
-            handleStatusChange={handleStatusChange}
-            getDaysInMonth={getDaysInMonth}
-            isWeekend={isWeekend}
-          />
+          {!selectedPromo ? (
+            <EmptyState
+              icon={Users}
+              title="Selectionnez une promotion"
+              description="Veuillez selectionner une promotion pour voir le calendrier de presence."
+            />
+          ) : (
+            <AttendanceCalendarTable
+              students={filteredStudents}
+              selectedYear={selectedYear}
+              selectedMonth={selectedMonth}
+              getAttendanceStatus={getAttendanceStatus}
+              handleStatusChange={handleStatusChange}
+              getDaysInMonth={getDaysInMonth}
+              isWeekend={isWeekend}
+            />
+          )}
         </Stack>
       </TabPanel>
 
       <TabPanel value="stats" activeValue={activeView}>
         <Stack gap={6}>
+          {/* Filters */}
+          <Flex justify="between" className="flex-wrap gap-3">
+            <Inline gap={2}>
+              <FilterSelect
+                value={statsPeriod}
+                onChange={setStatsPeriod}
+                options={periodOptions}
+              />
+              {statsPeriod === 'week' && (
+                <FilterSelect
+                  value={statsWeek}
+                  onChange={(v) => setStatsWeek(parseInt(v))}
+                  options={weekOptions}
+                />
+              )}
+              {statsPeriod === 'month' && (
+                <FilterSelect
+                  value={selectedMonth}
+                  onChange={(v) => setSelectedMonth(parseInt(v))}
+                  options={monthNames.map((m, i) => ({ value: i, label: m }))}
+                />
+              )}
+              <FilterSelect
+                value={selectedYear}
+                onChange={(v) => setSelectedYear(parseInt(v))}
+                options={yearOptions}
+              />
+            </Inline>
+            <FilterSelect
+              value={selectedPromo}
+              onChange={setSelectedPromo}
+              options={promotionOptions}
+            />
+          </Flex>
+
+          {/* Period label */}
+          <Muted className="text-center">
+            {statsPeriod === 'week' && `Semaine ${statsWeek} - ${selectedYear}`}
+            {statsPeriod === 'month' && `${monthNames[selectedMonth]} ${selectedYear}`}
+            {statsPeriod === 'year' && `Annee ${selectedYear}`}
+            {selectedPromo && ` - ${promotions.find(p => (p._id || p.id) === selectedPromo)?.name || ''}`}
+          </Muted>
+
           <StatsGrid columns={4}>
             <StatCard
               icon={CheckCircle}
-              label="Taux de presence global"
-              value={`${Math.round((todayStats.P / Math.max(todayStats.total, 1)) * 100)}%`}
+              label="Taux de presence"
+              value={`${Math.round((periodStats.P / Math.max(periodStats.total, 1)) * 100)}%`}
               color="green"
             />
             <StatCard
               icon={X}
-              label="Absences ce mois"
-              value={todayStats.A}
+              label="Absences"
+              value={periodStats.A}
               subValue="non justifiees"
               color="red"
             />
             <StatCard
               icon={FileText}
               label="Justifies"
-              value={todayStats.J}
+              value={periodStats.J}
               color="blue"
             />
             <StatCard
               icon={Clock}
               label="Retards"
-              value={todayStats.R}
+              value={periodStats.R}
               color="orange"
             />
           </StatsGrid>
@@ -630,7 +782,7 @@ export default function Attendance() {
                 pageSize={10}
                 emptyMessage="Aucune alerte"
                 renderItem={(student, index) => (
-                  <Flex key={student.id || index} justify="between" className="py-3 px-4">
+                  <Flex key={student._id || student.id || index} justify="between" className="py-3 px-4">
                     <Inline gap={3}>
                       <Avatar
                         firstName={student.firstName}
@@ -639,7 +791,7 @@ export default function Attendance() {
                         shape="square"
                       />
                       <Stack gap={0}>
-                        <Title>{student.firstName} {student.lastName}</Title>
+                        <EntityLink type="student" entity={student} variant="plain" />
                         <Muted>{student.matricule}</Muted>
                       </Stack>
                     </Inline>
@@ -665,31 +817,81 @@ export default function Attendance() {
               title={
                 <Inline gap={2}>
                   <BarChart3 size={14} strokeWidth={1.5} className="text-primary-600" />
-                  <span>Presence quotidienne - {monthNames[selectedMonth]} {selectedYear}</span>
+                  <span>
+                    Presence quotidienne - {statsPeriod === 'week' ? `Semaine ${statsWeek}` : statsPeriod === 'year' ? selectedYear : monthNames[selectedMonth]} {statsPeriod !== 'year' && selectedYear}
+                  </span>
                 </Inline>
               }
             />
             <Flex align="end" gap={1} className="h-32">
-              {Array.from({ length: Math.min(getDaysInMonth(selectedYear, selectedMonth), 15) }, (_, i) => {
-                const day = i + 1;
-                const isWknd = isWeekend(selectedYear, selectedMonth, day);
-                if (isWknd) return null;
+              {(() => {
+                // Calculate days to show based on period
+                const { start, end } = getStatsPeriodRange;
+                const days = [];
+                const currentDate = new Date(start);
+                let maxDays = statsPeriod === 'week' ? 7 : statsPeriod === 'month' ? Math.min(getDaysInMonth(selectedYear, selectedMonth), 20) : 12;
 
-                // Deterministic rate based on day (simulated data)
-                const rate = 70 + ((day * 7) % 30);
-                return (
-                  <Stack key={day} gap={1} className="flex-1 items-center">
+                while (currentDate <= end && days.length < maxDays) {
+                  if (statsPeriod === 'year') {
+                    // For year view, show monthly data
+                    const monthStart = new Date(selectedYear, days.length, 1);
+                    const monthEnd = new Date(selectedYear, days.length + 1, 0);
+
+                    let present = 0, total = 0;
+                    filteredStudents.forEach(s => {
+                      const studentId = s._id || s.id;
+                      attendance.forEach(a => {
+                        if (a.studentId !== studentId) return;
+                        const recordDate = new Date(a.date);
+                        if (recordDate >= monthStart && recordDate <= monthEnd) {
+                          total++;
+                          if (a.status === 'present') present++;
+                        }
+                      });
+                    });
+
+                    days.push({
+                      label: monthNames[days.length].substring(0, 3),
+                      rate: total > 0 ? Math.round((present / total) * 100) : 0
+                    });
+                    currentDate.setMonth(currentDate.getMonth() + 1);
+                  } else {
+                    // For week/month view, show daily data
+                    const isWknd = currentDate.getDay() === 0 || currentDate.getDay() === 6;
+                    if (!isWknd) {
+                      const dateStr = currentDate.toISOString().split('T')[0];
+                      let present = 0, total = 0;
+                      filteredStudents.forEach(s => {
+                        const studentId = s._id || s.id;
+                        const record = attendance.find(a => a.studentId === studentId && new Date(a.date).toISOString().split('T')[0] === dateStr);
+                        if (record) {
+                          total++;
+                          if (record.status === 'present') present++;
+                        }
+                      });
+
+                      days.push({
+                        label: currentDate.getDate(),
+                        rate: total > 0 ? Math.round((present / total) * 100) : 0
+                      });
+                    }
+                    currentDate.setDate(currentDate.getDate() + 1);
+                  }
+                }
+
+                return days.map((d, i) => (
+                  <Stack key={i} gap={1} className="flex-1 items-center">
                     <Flex
-                      className={`w-full rounded-t transition-all ${rate >= 80 ? 'bg-emerald-500' : rate >= 60 ? 'bg-amber-500' : 'bg-red-500'}`}
-                      style={{ height: `${rate}%` }}
+                      className={`w-full rounded-t transition-all ${d.rate >= 80 ? 'bg-emerald-500' : d.rate >= 60 ? 'bg-amber-500' : d.rate > 0 ? 'bg-red-500' : 'bg-gray-200'}`}
+                      style={{ height: `${Math.max(d.rate, 5)}%` }}
                     />
-                    <Muted>{day}</Muted>
+                    <Muted className="text-[10px]">{d.label}</Muted>
                   </Stack>
-                );
-              }).filter(Boolean)}
+                ));
+              })()}
             </Flex>
             <Center className="mt-3">
-              <Muted>Taux de presence par jour</Muted>
+              <Muted>Taux de presence {statsPeriod === 'year' ? 'par mois' : 'par jour'}</Muted>
             </Center>
           </PageSection>
         </Stack>

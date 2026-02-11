@@ -322,7 +322,7 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
           )}
         </Stack>
 
-        <Card bordered className="overflow-hidden flex items-center justify-center h-full">
+        <Card className="overflow-hidden flex items-center justify-center h-full">
           <CardContent className="w-full h-full flex items-center justify-center">
             {loadingUrl ? (
               <Stack gap={4} className="text-center py-12">
@@ -401,7 +401,7 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
   };
 
   return (
-    <Card bordered className="p-4">
+    <Card className="p-4">
       <CardContent>
         <Stack gap={3}>
           <Flex justify="between" align="start">

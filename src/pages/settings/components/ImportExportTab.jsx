@@ -89,7 +89,6 @@ export default function ImportExportTab() {
 
   const handleExport = async () => {
     if (!selectedCursusForExport) {
-      console.warn('Veuillez selectionner un cursus a exporter');
       return;
     }
 
@@ -121,7 +120,7 @@ export default function ImportExportTab() {
         subtitle="Importez des cursus complets au format JSON ou exportez vos cursus existants"
       />
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Database size={14} className="text-violet-600" />
@@ -169,7 +168,7 @@ export default function ImportExportTab() {
         </CardContent>
       </Card>
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Upload size={14} className="text-green-600" />
@@ -237,7 +236,7 @@ export default function ImportExportTab() {
                 <Stack gap={2} className="mt-2">
                   <LabelValue label="Cursus" value={`${importResult.cursus.name} (${importResult.cursus.code})`} />
                   <LabelValue label="Modules importes" value={importResult.modulesCount} />
-                  <Card bordered className="max-h-32 overflow-y-auto">
+                  <Card className="max-h-32 overflow-y-auto">
                     <Muted>Details des modules:</Muted>
                     <ul className="text-xs text-gray-500 space-y-0.5 mt-1">
                       {importResult.summary.modulesImported.map((m, idx) => (
@@ -263,7 +262,7 @@ export default function ImportExportTab() {
         </CardContent>
       </Card>
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Download size={14} className="text-blue-600" />

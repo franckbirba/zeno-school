@@ -295,7 +295,6 @@ export default function Admissions() {
           }));
           if (programsFromCursus.length > 0) {
             setDynamicPrograms(programsFromCursus);
-            console.log('[Admissions] Programs loaded from cursus:', programsFromCursus);
           }
         }
       } catch (error) {
@@ -309,7 +308,6 @@ export default function Admissions() {
 
   // Debug: log candidates count
   useEffect(() => {
-    console.log('[Admissions] Candidates in state:', candidates.length);
   }, [candidates]);
 
   // Hook de traduction pour les labels et descriptions
@@ -403,8 +401,6 @@ export default function Admissions() {
   };
 
   const pipelineStages = getCurrentPipelineStages();
-  console.log('[Admissions] Pipeline stages:', pipelineStages.map(s => s.id));
-
   const filteredCandidates = candidates.filter(c => {
     const matchesSearch = searchQuery === '' ||
       `${c.firstName} ${c.lastName}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -429,16 +425,12 @@ export default function Admissions() {
            matchesDecision && matchesGender && matchesCountry && matchesAge && matchesIntake && matchesViewMode;
   });
 
-  console.log('[Admissions] Filtered candidates:', filteredCandidates.length, '/', candidates.length);
-
   // Debug: show stages distribution
   const stagesCount = {};
   filteredCandidates.forEach(c => {
     const stage = c.stage || c.status || 'undefined';
     stagesCount[stage] = (stagesCount[stage] || 0) + 1;
   });
-  console.log('[Admissions] Stages distribution:', stagesCount);
-
   // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
@@ -483,8 +475,6 @@ export default function Admissions() {
   };
 
   const handleBulkAction = (actionId, stageId, candidates) => {
-    console.log(`[Bulk Action] ${actionId} for ${candidates.length} candidates in stage ${stageId}`);
-
     switch (actionId) {
       case 'send_tests':
         setBulkTestCandidates(candidates);
@@ -532,18 +522,13 @@ export default function Admissions() {
         break;
 
       default:
-        console.warn(`[Bulk Action] Unknown action: ${actionId}`);
     }
   };
 
   const handleSyncAirtable = async () => {
-    console.log('[Sync Airtable] ========== DÉBUT ==========');
-
     // Import du store d'intégrations
     const { useIntegrationsStore } = await import('../../../store/integrationsStore');
     const integrationsStore = useIntegrationsStore.getState();
-
-    console.log('[Sync Airtable] Configuration actuelle:', integrationsStore.airtable);
 
     // Vérifier si Airtable est configuré (baseId ET apiKey requis)
     if (!integrationsStore.airtable.baseId || !integrationsStore.airtable.apiKey) {
@@ -563,16 +548,10 @@ export default function Admissions() {
       await fetchCandidates();
       // Get fresh candidates list after fetch
       let currentCandidates = useApiStore.getState().candidates;
-      console.log(`[Sync Airtable] ${currentCandidates.length} candidats existants dans MongoDB`);
-
       // Determine which intake(s) to sync
       const intakesToSync = selectedIntake === 'all'
         ? Object.keys(INTAKE_AIRTABLE_CONFIG)
         : [selectedIntake];
-
-      console.log(`[Sync Airtable] selectedIntake: ${selectedIntake}`);
-      console.log(`[Sync Airtable] intakesToSync:`, intakesToSync);
-      console.log(`[Sync Airtable] INTAKE_AIRTABLE_CONFIG:`, INTAKE_AIRTABLE_CONFIG);
 
       let totalCandidates = 0;
       let totalSynced = 0;
@@ -582,8 +561,6 @@ export default function Admissions() {
       for (const intakeKey of intakesToSync) {
         const intakeConfig = INTAKE_AIRTABLE_CONFIG[intakeKey];
         if (!intakeConfig) continue;
-
-        console.log(`[Sync Airtable] Synchronisation de ${intakeConfig.label} (${intakeConfig.tableId})...`);
 
         // Fetch from this specific Airtable tab/table
         const airtableCandidates = await fetchCandidatesFromAirtable(intakeConfig.tableId);
@@ -789,8 +766,6 @@ export default function Admissions() {
 
             if (existingApplication) {
               // Update existing application for this program
-              console.log(`[Sync Airtable] Mise à jour: ${transformedCandidate.firstName} ${transformedCandidate.lastName} (${transformedCandidate.email})`);
-
               const stageOrder = ['lead', 'preregistered', 'tests_sent', 'tests_passed', 'tests_failed', 'interview', 'admitted', 'rejected'];
               const existingStageIndex = stageOrder.indexOf(existingApplication.stage);
               const newStageIndex = stageOrder.indexOf(transformedCandidate.stage);
@@ -819,8 +794,6 @@ export default function Admissions() {
               currentCandidates = useApiStore.getState().candidates;
             } else {
               // New application (either new contact or same contact applying to different program)
-              console.log(`[Sync Airtable] Nouveau: ${transformedCandidate.firstName} ${transformedCandidate.lastName} (${transformedCandidate.email})`);
-
               await useApiStore.getState().addCandidate(transformedCandidate);
               syncedToMongo++;
 
@@ -860,7 +833,6 @@ export default function Admissions() {
     // Check if Fillout sources are configured
     const config = localStorage.getItem('integrations_config');
     if (!config) {
-      console.log('Aucune source Fillout configurée. Allez dans Paramètres > Intégrations.');
       return;
     }
 
@@ -868,7 +840,6 @@ export default function Admissions() {
     const filloutSources = parsed.fillout?.sources || [];
 
     if (filloutSources.length === 0) {
-      console.log('Aucune source Fillout configurée. Allez dans Paramètres > Intégrations.');
       return;
     }
 
@@ -906,9 +877,7 @@ export default function Admissions() {
       });
 
       const count = await syncFromFormio(formId);
-      console.log(`${count} nouvelles candidatures importées depuis "${sourceToSync.name}"`);
     } catch (error) {
-      console.log(`Erreur: ${error.message}`);
     } finally {
       setSyncLoading(false);
     }
@@ -921,9 +890,7 @@ export default function Admissions() {
       } else if (platform === 'coderbyte') {
         await sendCoderbyteChallenge(candidateId, options.assessmentId);
       }
-      console.log('Test envoyé avec succès !');
     } catch (error) {
-      console.log(`Erreur: ${error.message}`);
     }
   };
 
@@ -1191,7 +1158,7 @@ export default function Admissions() {
 
         {/* Vue Liste */}
         {displayMode === 'list' && (
-          <Card bordered className="bg-white rounded-md flex flex-col h-full">
+          <Card className="bg-white rounded-md flex flex-col h-full">
             <div className="flex-1 overflow-auto">
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
@@ -1406,7 +1373,7 @@ export default function Admissions() {
       {false && (
         <Stack gap={3} className="hidden">
           {/* Stats Cards */}
-          <Card bordered className="p-4">
+          <Card className="p-4">
             <Flex justify="between" align="center" className="mb-2">
               <Heading level={3}>Statistiques</Heading>
               <IconButton
@@ -1479,7 +1446,6 @@ export default function Admissions() {
         <CSVCandidateImport
           onClose={() => setShowCSVImport(false)}
           onImportComplete={(result) => {
-            console.log('[CSV Import] Completed:', result);
             setShowCSVImport(false);
           }}
         />
@@ -1514,7 +1480,6 @@ export default function Admissions() {
           candidate={testCandidate}
           onClose={() => setTestCandidate(null)}
           onSuccess={(result) => {
-            console.log('Tests envoyés avec succès:', result);
             // Mettre à jour le candidat si nécessaire
             updateCandidate(testCandidate.id, {
               moodleUserId: result.moodleUserId,
@@ -1530,7 +1495,6 @@ export default function Admissions() {
           candidates={filteredCandidates}
           onClose={() => setShowBulkSendTests(false)}
           onSuccess={(results) => {
-            console.log(`${results.length} tests envoyés avec succès`);
             // Mettre à jour les candidats
             results.forEach(result => {
               updateCandidate(result.candidate.id, {
@@ -1580,15 +1544,12 @@ export default function Admissions() {
             setContractTemplate(null);
           }}
           onSuccess={(result) => {
-            console.log('[Contract Sent] Success:', result);
-            console.log('[Contract Sent] Updating candidate:', contractCandidate.id, '- contract sent');
             // Mettre à jour le candidat pour indiquer que le contrat a été envoyé
             // Le statut reste 'admitted', l'inscription (enrollment) gère la suite
             updateCandidate(contractCandidate.id, {
               contractSent: true,
               contractSentAt: new Date().toISOString(),
             });
-            console.log('[Contract Sent] Candidate updated with contract info');
             setContractCandidate(null);
             setContractTemplate(null);
           }}
@@ -1600,7 +1561,6 @@ export default function Admissions() {
           candidate={emailCandidate}
           onClose={() => setEmailCandidate(null)}
           onSend={(emailData) => {
-            console.log('[Email Sent] Success:', emailData);
             // Optionnellement, mettre à jour le candidat pour suivre les emails envoyés
             updateCandidate(emailCandidate.id, {
               lastEmailSent: emailData.sentAt,

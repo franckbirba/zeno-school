@@ -207,7 +207,7 @@ function AddEditPedagoModal({ pedago, modules, onClose, onSave }) {
           </ContentGrid>
 
           <FormField label="Modules assignes">
-            <Card bordered className="max-h-48 overflow-y-auto">
+            <Card className="max-h-48 overflow-y-auto">
               {modules.length === 0 ? (
                 <Muted className="block text-center py-2">Aucun module disponible</Muted>
               ) : (

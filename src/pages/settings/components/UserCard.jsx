@@ -21,7 +21,7 @@ export default function UserCard({ user, onDelete }) {
     : user.email[0].toUpperCase();
 
   return (
-    <Card bordered hover>
+    <Card hover>
       <Flex justify="between" align="start">
         <Flex gap={3}>
           <Avatar firstName={user.firstName} lastName={user.lastName} initials={initials} size="md" />

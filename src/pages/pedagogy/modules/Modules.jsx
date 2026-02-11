@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApiStore } from '../../../store/apiStore';
 import { useAppStore } from '../../../store/appStore';
 import {
   Page,
   PageHeader,
-  SectionHeader,
-  StatsGrid,
-  StatCard,
   FilterBar,
   FilterSelect,
+  ResultsCount,
   Grid,
   Flex,
   Stack,
@@ -26,6 +25,9 @@ import {
   InfoRow,
   Caption,
   Small,
+  TabList,
+  TabItem,
+  EntityLink,
 } from '../../../components/ui';
 import {
   BookOpen,
@@ -39,6 +41,7 @@ import {
   FolderTree,
   Eye,
   GripVertical,
+  ArrowLeft,
 } from 'lucide-react';
 import {
   ModuleCard,
@@ -51,8 +54,10 @@ import {
   ICON_MAP,
   calculateModuleHours,
 } from './components';
+import { formatDuration } from '../../../utils/format';
 
 export default function Modules() {
+  const navigate = useNavigate();
   const {
     modules,
     cursus,
@@ -275,54 +280,89 @@ export default function Modules() {
     ...SEMESTERS.map(s => ({ value: s.id, label: s.label }))
   ];
 
+  // Navigate to module detail page
+  const handleViewModule = (module) => {
+    navigate(`/modules/${module._id || module.id}`);
+  };
+
   return (
     <Page>
       <PageHeader
-        title="Modules & Cursus"
-        subtitle="Gestion des programmes et modules pedagogiques"
-        actions={
-          <Inline gap={1}>
-            <Button
-              onClick={() => { setActiveView('cursus'); setSelectedCursus(null); }}
-              variant={activeView === 'cursus' ? 'primary' : 'ghost'}
-              icon={FolderTree}
-            >
-              Cursus
-            </Button>
-            <Button
-              onClick={() => setActiveView('modules')}
-              variant={activeView === 'modules' ? 'primary' : 'ghost'}
-              icon={BookOpen}
-            >
-              Modules
-            </Button>
-          </Inline>
+        title={selectedCursus ? selectedCursus.name : "Modules & Cursus"}
+        subtitle={selectedCursus
+          ? `${filteredModules.length} module${filteredModules.length > 1 ? 's' : ''} dans ce cursus`
+          : `${cursus.length} cursus, ${modules.length} modules`
         }
-      />
-
-      <StatsGrid columns={5} className="py-4 border-b border-gray-100">
-        <StatCard icon={FolderTree} label="Cursus" value={stats.cursus} color="blue" />
-        <StatCard icon={BookOpen} label="Total modules" value={stats.total} color="blue" />
-        <StatCard icon={CheckCircle} label="Modules actifs" value={stats.active} color="green" />
-        <StatCard icon={Award} label="Credits totaux" value={stats.totalCredits} color="purple" />
-        <StatCard icon={Clock} label="Volume horaire" value={`${stats.totalHours}h`} color="orange" />
-      </StatsGrid>
-
-      {activeView === 'cursus' && (
-        <Stack gap={4}>
-          <SectionHeader
-            title="Liste des cursus"
-            actions={
+        actions={
+          <Flex gap={2}>
+            {selectedCursus && (
               <Button
-                variant="primary"
+                variant="secondary"
+                icon={ArrowLeft}
+                onClick={() => { setSelectedCursus(null); setActiveView('cursus'); }}
+              >
+                Retour
+              </Button>
+            )}
+            {activeView === 'cursus' ? (
+              <Button
+                variant="primary-solid"
                 icon={Plus}
                 onClick={() => { setEditCursus(null); setShowAddCursusModal(true); }}
               >
                 Nouveau cursus
               </Button>
-            }
-          />
+            ) : (
+              <Button
+                variant="primary-solid"
+                icon={Plus}
+                onClick={() => { setEditModule(null); setShowAddModuleModal(true); }}
+              >
+                Nouveau module
+              </Button>
+            )}
+          </Flex>
+        }
+      />
 
+      <FilterBar
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder={activeView === 'cursus' ? "Rechercher un cursus..." : "Rechercher un module..."}
+        actions={
+          <Flex gap={2}>
+            <ResultsCount
+              count={activeView === 'cursus' ? cursus.length : filteredModules.length}
+              total={activeView === 'cursus' ? cursus.length : displayModules.length}
+              label={activeView === 'cursus' ? "cursus" : "module"}
+            />
+            {!selectedCursus && (
+              <TabList value={activeView} onChange={setActiveView}>
+                <TabItem value="cursus">Cursus</TabItem>
+                <TabItem value="modules">Modules</TabItem>
+              </TabList>
+            )}
+          </Flex>
+        }
+      >
+        {activeView === 'modules' && (
+          <>
+            <FilterSelect
+              value={filterCategory}
+              onChange={setFilterCategory}
+              options={categoryOptions}
+            />
+            <FilterSelect
+              value={filterSemester}
+              onChange={setFilterSemester}
+              options={semesterOptions}
+            />
+          </>
+        )}
+      </FilterBar>
+
+      {activeView === 'cursus' && (
+        <>
           <Grid columns={3}>
             {cursus.map(cur => {
               const cursusId = cur._id || cur.id;
@@ -354,7 +394,7 @@ export default function Modules() {
                   <Title className="mb-1">{cur.name}</Title>
                   <Description className="mb-3 line-clamp-2">{cur.description}</Description>
                   <Inline gap={4}>
-                    <Caption><InfoRow icon={Clock}>{cur.duration}</InfoRow></Caption>
+                    <Caption><InfoRow icon={Clock}>{formatDuration(cur.durationMonths, cur.duration)}</InfoRow></Caption>
                     <Caption><InfoRow icon={BookOpen}>
                       {curModules.length} module{curModules.length > 1 ? 's' : ''}
                     </InfoRow></Caption>
@@ -377,7 +417,7 @@ export default function Modules() {
               actionIcon={Plus}
             />
           )}
-        </Stack>
+        </>
       )}
 
       {activeView === 'modules' && (

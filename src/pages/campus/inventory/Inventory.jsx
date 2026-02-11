@@ -114,7 +114,7 @@ function InventoryCard({ item, onView, onEdit, onDelete }) {
   const CategoryIcon = category?.icon || Box;
 
   return (
-    <Card bordered hover className="group">
+    <Card hover className="group">
       <CardHeader>
         <Flex justify="between" align="start">
           <Inline gap={3}>

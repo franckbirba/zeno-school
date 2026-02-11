@@ -463,19 +463,19 @@ export default function TemplateEditor() {
                                       <CardDescription>{task.description}</CardDescription>
                                     )}
                                     <Inline gap={3} className="text-xs text-gray-500">
-                                      <Card bordered className="px-2.5 py-1.5">
+                                      <Card className="px-2.5 py-1.5">
                                         <Inline gap={1.5}>
                                           <User size={14} strokeWidth={1.5} />
                                           {task.lead}
                                         </Inline>
                                       </Card>
-                                      <Card bordered className="px-2.5 py-1.5">
+                                      <Card className="px-2.5 py-1.5">
                                         <Inline gap={1.5}>
                                           <Calendar size={14} strokeWidth={1.5} />
                                           {task.startOffset} - {task.endOffset}
                                         </Inline>
                                       </Card>
-                                      <Card bordered className="px-2.5 py-1.5">
+                                      <Card className="px-2.5 py-1.5">
                                         <Inline gap={1.5}>
                                           <Clock size={14} strokeWidth={1.5} />
                                           {task.estimatedHours}h

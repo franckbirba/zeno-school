@@ -375,7 +375,7 @@ export default function QuizManagement() {
 
       <Toast {...toastProps} />
 
-      <Card bordered>
+      <Card>
         <CardContent>
           <Tabs value={activeTab} onChange={setActiveTab}>
             <Tab value="quizzes" icon={ClipboardList} count={quizzes.length}>
@@ -636,7 +636,7 @@ function QuizFormContent({ form, setForm, questions }) {
 
       <PageSection>
         <Title className="mb-3">Questions ({selectedQuestions.length})</Title>
-        <Card bordered className="max-h-64 overflow-y-auto">
+        <Card className="max-h-64 overflow-y-auto">
           <Stack gap={0}>
             {questions.map(q => (
               <Flex
@@ -977,7 +977,7 @@ function CSVImportExport({ setCsvContent, importPreview, onUpload, onImport, onE
     <Stack gap={5}>
       <PageSection bordered>
         <Title className="mb-2">Format CSV</Title>
-        <Card bordered className="bg-gray-50">
+        <Card className="bg-gray-50">
           <code className="text-xs text-gray-700 font-mono block p-3">
             Question,ChoiceA,ChoiceB,ChoiceC,ChoiceD,Correct,Category,Difficulty,Explanation
           </code>
@@ -989,7 +989,7 @@ function CSVImportExport({ setCsvContent, importPreview, onUpload, onImport, onE
 
       <PageSection bordered>
         <Title className="mb-3">Importer</Title>
-        <Card bordered className="p-6">
+        <Card className="p-6">
           <Center className="flex-col gap-3">
             <Upload className="text-gray-300" size={24} strokeWidth={1.5} />
             <input
@@ -1011,7 +1011,7 @@ function CSVImportExport({ setCsvContent, importPreview, onUpload, onImport, onE
       {importPreview && (
         <PageSection bordered>
           <Title className="mb-3">Apercu</Title>
-          <Card bordered className="overflow-hidden">
+          <Card className="overflow-hidden">
             <DataList
               data={importPreview.slice(1)}
               pageSize={5}

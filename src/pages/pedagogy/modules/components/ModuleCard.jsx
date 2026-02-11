@@ -12,6 +12,7 @@ import {
   Muted,
   Caption,
   Text,
+  EntityLink,
 } from '../../../../components/ui';
 import {
   BookOpen,
@@ -47,9 +48,12 @@ function ModuleCard({ module, onView, onEdit, onDelete }) {
           </Flex>
           <Stack gap={0}>
             <Muted className="font-mono">{module.code}</Muted>
-            <Title className="group-hover:text-primary-600 transition-colors">
-              {module.name}
-            </Title>
+            <EntityLink
+              type="module"
+              entity={module}
+              variant="plain"
+              className="font-semibold group-hover:text-[var(--accent-primary)] transition-colors"
+            />
           </Stack>
         </Inline>
         <Badge variant={status.variant} dot>{status.label}</Badge>

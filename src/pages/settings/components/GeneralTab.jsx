@@ -28,7 +28,7 @@ export default function GeneralTab() {
 
   return (
     <Stack gap={6}>
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Building size={14} className="text-gray-500" />
@@ -69,7 +69,7 @@ export default function GeneralTab() {
         </CardContent>
       </Card>
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Globe size={14} className="text-gray-500" />
@@ -113,7 +113,7 @@ export default function GeneralTab() {
         </CardContent>
       </Card>
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <Database size={14} className="text-gray-500" />

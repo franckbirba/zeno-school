@@ -93,7 +93,7 @@ function CampaignDashboard({ campaignId }) {
 
       <Grid columns={2} gap={6}>
         {/* Funnel de conversion */}
-        <Card bordered className="bg-white rounded-lg p-6">
+        <Card className="bg-white rounded-lg p-6">
           <Heading level={3} className="mb-4 flex items-center gap-2">
             <TrendingUp className="w-5 h-5" />
             Funnel de conversion
@@ -128,7 +128,7 @@ function CampaignDashboard({ campaignId }) {
         </Card>
 
         {/* Performance par source */}
-        <Card bordered className="bg-white rounded-lg p-6">
+        <Card className="bg-white rounded-lg p-6">
           <Heading level={3} className="mb-4 flex items-center gap-2">
             <Megaphone className="w-5 h-5" />
             Performance par source
@@ -161,7 +161,7 @@ function CampaignDashboard({ campaignId }) {
 
       {/* Objectifs */}
       {progress && progress.goals && progress.goals.length > 0 && (
-        <Card bordered className="bg-white rounded-lg p-6">
+        <Card className="bg-white rounded-lg p-6">
           <Heading level={3} className="mb-4 flex items-center gap-2">
             <Target className="w-5 h-5" />
             Progression des objectifs
@@ -192,7 +192,7 @@ function CampaignDashboard({ campaignId }) {
       )}
 
       {/* Pipeline de cette campagne */}
-      <Card bordered className="bg-white rounded-lg p-6">
+      <Card className="bg-white rounded-lg p-6">
         <Heading level={3} className="mb-4">Pipeline des candidats</Heading>
         <Text variant="body" muted as="p" className="mb-4">Vue detaillee du parcours des candidats de cette campagne</Text>
         {/* Le pipeline sera affiche ici via la vue normale */}

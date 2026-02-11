@@ -78,7 +78,7 @@ export default function DocumentPreviewModal({ document, contact, onClose, getSt
         </Inline>
 
         {/* Metadata */}
-        <Card bordered>
+        <Card>
           <CardContent>
             <Inline gap={6}>
               <LabelValue
@@ -105,7 +105,7 @@ export default function DocumentPreviewModal({ document, contact, onClose, getSt
         </Card>
 
         {/* Document Preview */}
-        <Card bordered className="flex-1 min-h-96">
+        <Card className="flex-1 min-h-96">
           <CardContent className="flex items-center justify-center h-full">
             {document.viewUrl ? (
               <Stack gap={4} className="text-center py-8">
@@ -137,7 +137,7 @@ export default function DocumentPreviewModal({ document, contact, onClose, getSt
 
         {/* Auto-filled Fields */}
         {document.customFields && Object.keys(document.customFields).length > 0 && (
-          <Card bordered>
+          <Card>
             <CardContent>
               <Stack gap={2}>
                 <Title>Champs remplis automatiquement</Title>

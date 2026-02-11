@@ -137,7 +137,7 @@ function CreateCouncilModal({ isOpen, onClose, onCreate, promotions }) {
 
   return (
     <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50">
-      <Card bordered className="bg-white max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto p-6">
+      <Card className="bg-white max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto p-6">
         <Flex justify="between" className="px-5 py-4 border-b border-gray-100 -mx-6 -mt-6 mb-6">
           <Heading level={3}>Planifier un Conseil de Classe</Heading>
           <button onClick={onClose} className="text-sm text-primary-600 hover:text-primary-700 transition-colors">
@@ -506,7 +506,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
               {/* Decision Form */}
               <Stack gap={4}>
                 {selectedStudent ? (
-                  <Card bordered className="p-4">
+                  <Card className="p-4">
                     <Text variant="h4" className="mb-4">
                       Decision pour {selectedStudent.name}
                     </Text>
@@ -599,7 +599,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
                     </Stack>
                   </Card>
                 ) : (
-                  <Card bordered className="p-8">
+                  <Card className="p-8">
                     <Center className="flex-col">
                       <Users size={14} strokeWidth={1.5} className="mb-4 text-gray-300" />
                       <Text variant="body" muted as="p">Selectionnez un etudiant pour enregistrer une decision</Text>
@@ -673,7 +673,7 @@ function CouncilDetailModal({ isOpen, onClose, council, onUpdate, students }) {
 
               {/* Stats Preview */}
               {council.studentCases && council.studentCases.length > 0 && (
-                <Card bordered className="p-4">
+                <Card className="p-4">
                   <Text variant="h4" className="mb-3">Statistiques du conseil</Text>
                   <Grid columns={5} gap={4} className="text-center">
                     <Stack gap={0}>
@@ -885,7 +885,7 @@ export default function ClassCouncils() {
       </FilterBar>
 
       {/* Councils List */}
-      <Card bordered className="overflow-hidden">
+      <Card className="overflow-hidden">
         {filteredCouncils.length === 0 ? (
           <EmptyState
             icon={Users}

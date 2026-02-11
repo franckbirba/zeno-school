@@ -130,7 +130,6 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
           headers: { 'Authorization': `Bearer ${token}` },
         });
         const refreshData = await refreshResponse.json();
-        console.log('Refreshed slots:', refreshData.slots);
         if (refreshData.success) {
           setInterviewSlots(refreshData.slots);
         }
@@ -196,7 +195,6 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
       ) : interviewSlots.length > 0 ? (
         <Stack gap={4}>
           {interviewSlots.map(slot => {
-            console.log('Slot:', slot._id, 'has interviewNotes:', slot.interviewNotes);
             return (
             <Card key={slot._id} bordered className="bg-white rounded-lg p-4">
               <Flex justify="between" align="center" className="mb-3">
@@ -278,7 +276,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
                     </Stack>
 
                     {/* Score total */}
-                    <Card bordered className="bg-white rounded-lg p-3">
+                    <Card className="bg-white rounded-lg p-3">
                       <Text variant="value" muted>Score total</Text>
                       <Text variant="stat">
                         {(parseFloat(notesForm.motivation.score || 0) + parseFloat(notesForm.presentation.score || 0) + parseFloat(notesForm.softSkills.score || 0)).toFixed(1)} <Text variant="body" muted as="span" className="text-lg">/ 20</Text>
@@ -329,7 +327,7 @@ function InterviewsTab({ candidate, onSchedule, onRefresh }) {
                       <Strong>Notes d'entretien</Strong>
                       {/* Score total */}
                       {(slot.interviewNotes.motivation?.score || slot.interviewNotes.presentation?.score || slot.interviewNotes.softSkills?.score) && (
-                        <Card bordered className="bg-white px-3 py-1 rounded-lg">
+                        <Card className="bg-white px-3 py-1 rounded-lg">
                           <Strong className="text-lg">
                             {(parseFloat(slot.interviewNotes.motivation?.score || 0) + parseFloat(slot.interviewNotes.presentation?.score || 0) + parseFloat(slot.interviewNotes.softSkills?.score || 0)).toFixed(1)}
                           </Strong>

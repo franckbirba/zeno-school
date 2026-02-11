@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useURLTab } from '../../hooks';
 import {
   Briefcase,
   Plus,
@@ -83,7 +84,7 @@ function JobCard({ offer, onView, onEdit, onDelete }) {
   const daysLeft = Math.ceil((new Date(offer.deadline) - new Date()) / (1000 * 60 * 60 * 24));
 
   return (
-    <Card bordered className="p-4">
+    <Card className="p-4">
       <Stack gap={3}>
         <Flex justify="between" align="start">
           <Inline gap={3}>
@@ -456,7 +457,7 @@ export default function Career() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
-  const [activeTab, setActiveTab] = useState('offers');
+  const [activeTab, setActiveTab] = useURLTab('offers');
 
   const filteredOffers = jobOffers.filter(o => {
     const matchesSearch = searchQuery === '' ||
@@ -550,7 +551,7 @@ export default function Career() {
         />
       </StatsGrid>
 
-      <Card bordered className="p-6">
+      <Card className="p-6">
         <Stack gap={6}>
           <TabList value={activeTab} onChange={setActiveTab}>
             <TabItem value="offers">Offres d'emploi</TabItem>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { BarChart3, Users, GraduationCap, UserMinus, TrendingDown, TrendingUp, MapPin, BookOpen, User, Calendar, RotateCcw, LineChart, XCircle, ChevronDown, ChevronUp, Download, Award, DollarSign } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
-import { PageHeader, StatCard, StatsGrid, Text, Heading, Caption, Small, Strong, Label, Stack, Flex, Inline, Grid, Card, Badge, Center, Select } from '../../../components/ui';
+import { PageHeader, StatCard, StatsGrid, Text, Heading, Caption, Small, Strong, Label, Stack, Flex, Inline, Grid, Card, Badge, Center, Select, Pagination } from '../../../components/ui';
 
 export default function PedagogicalAnalytics() {
   const { academicRecords, students, fetchAcademicRecords, fetchStudents } = useApiStore();
@@ -350,6 +350,29 @@ export default function PedagogicalAnalytics() {
     const scholarshipCount = scholarshipStudents.length;
     const avgScholarshipAmount = scholarshipCount > 0 ? Math.round(totalScholarshipAmount / scholarshipCount) : 0;
 
+    // Tuition/Payment statistics - based on unique students
+    const tuitionStudents = [];
+    let totalTuitionExpected = 0;
+    let totalTuitionPaid = 0;
+    const tuitionByStatus = { paid: 0, partial: 0, late: 0 };
+
+    uniqueStudentMatriculesFiltered.forEach(matricule => {
+      const student = studentsMap.get(matricule);
+      if (student && (student.tuitionTotal || student.tuitionPaid)) {
+        tuitionStudents.push(student);
+        totalTuitionExpected += student.tuitionTotal || 0;
+        totalTuitionPaid += student.tuitionPaid || 0;
+
+        if (student.tuitionStatus === 'paid') tuitionByStatus.paid++;
+        else if (student.tuitionStatus === 'partial') tuitionByStatus.partial++;
+        else tuitionByStatus.late++;
+      }
+    });
+
+    const tuitionCollectionRate = totalTuitionExpected > 0
+      ? Math.round((totalTuitionPaid / totalTuitionExpected) * 100)
+      : 0;
+
     return {
       total,
       byStatus,
@@ -370,7 +393,14 @@ export default function PedagogicalAnalytics() {
       scholarshipCount,
       totalScholarshipAmount,
       avgScholarshipAmount,
-      byInstitution
+      byInstitution,
+      // Tuition stats
+      tuitionStudentCount: tuitionStudents.length,
+      totalTuitionExpected,
+      totalTuitionPaid,
+      totalTuitionOutstanding: totalTuitionExpected - totalTuitionPaid,
+      tuitionCollectionRate,
+      tuitionByStatus
     };
   }, [filteredRecords, students]);
 
@@ -546,7 +576,7 @@ export default function PedagogicalAnalytics() {
       />
 
       {/* Filters */}
-      <Card bordered>
+      <Card>
         <Flex justify="between" className="px-5 py-4 border-b border-gray-100">
           <Heading level={4}>Filtres</Heading>
           <button
@@ -642,7 +672,7 @@ export default function PedagogicalAnalytics() {
       {showAdvancedFilters && (
         <>
           {/* Stats Cards - Using StatCard component */}
-          <Card bordered>
+          <Card>
             <Stack gap={0} className="px-5 py-4 border-b border-gray-100">
               <Heading level={4}>Statistiques rapides</Heading>
             </Stack>
@@ -709,15 +739,15 @@ export default function PedagogicalAnalytics() {
               </button>
 
               {/* Row 2: Performance metrics (non-clickable) */}
-              <Card bordered className="p-3" title="Metrique informative">
+              <Card className="p-3" title="Metrique informative">
                 <StatCard icon={TrendingUp} label="Reussite" value={`${stats.successRate}%`} subValue={`${stats.byStatus.graduated} diplomes`} color="green" />
               </Card>
 
-              <Card bordered className="p-3" title="Metrique informative">
+              <Card className="p-3" title="Metrique informative">
                 <StatCard icon={Users} label="Retention" value={`${stats.retentionRate}%`} subValue={`${stats.byStatus.active} actifs`} color="blue" />
               </Card>
 
-              <Card bordered className="p-3" title="Metrique informative">
+              <Card className="p-3" title="Metrique informative">
                 <StatCard icon={Calendar} label="Age moyen" value={`${stats.avgAge} ans`} subValue={`${stats.minAge} - ${stats.maxAge} ans`} color="purple" />
               </Card>
 
@@ -756,7 +786,7 @@ export default function PedagogicalAnalytics() {
           {/* Distribution Charts - Row 1 */}
           <Grid columns={4} gap={4}>
             {/* By Program */}
-            <Card bordered>
+            <Card>
               <Inline gap={2} className="px-5 py-4 border-b border-gray-100">
                 <BookOpen className="text-primary-600" size={14} strokeWidth={1.5} />
                 <Heading level={4}>Par Programme</Heading>
@@ -792,7 +822,7 @@ export default function PedagogicalAnalytics() {
             </Card>
 
             {/* By City */}
-            <Card bordered>
+            <Card>
               <Inline gap={2} className="px-5 py-4 border-b border-gray-100">
                 <MapPin className="text-emerald-600" size={14} strokeWidth={1.5} />
                 <Heading level={4}>Par Ville</Heading>
@@ -828,7 +858,7 @@ export default function PedagogicalAnalytics() {
             </Card>
 
             {/* By Section */}
-            <Card bordered>
+            <Card>
               <Inline gap={2} className="px-5 py-4 border-b border-gray-100">
                 <BarChart3 className="text-violet-600" size={14} strokeWidth={1.5} />
                 <Heading level={4}>Par Section</Heading>
@@ -864,7 +894,7 @@ export default function PedagogicalAnalytics() {
             </Card>
 
             {/* By Gender */}
-            <Card bordered>
+            <Card>
               <Inline gap={2} className="px-5 py-4 border-b border-gray-100">
                 <User className="text-pink-600" size={14} strokeWidth={1.5} />
                 <Heading level={4}>Par Genre</Heading>
@@ -924,7 +954,7 @@ export default function PedagogicalAnalytics() {
 
           {/* Scholarship Distribution */}
           {stats.scholarshipCount > 0 && (
-            <Card bordered>
+            <Card>
               <Flex justify="between" className="px-5 py-4 border-b border-gray-100">
                 <Inline gap={2}>
                   <DollarSign className="text-green-600" size={14} strokeWidth={1.5} />
@@ -977,11 +1007,102 @@ export default function PedagogicalAnalytics() {
               )}
             </Card>
           )}
+
+          {/* Tuition/Financial Statistics */}
+          {stats.tuitionStudentCount > 0 && (
+            <Card>
+              <Flex justify="between" className="px-5 py-4 border-b border-gray-100">
+                <Inline gap={2}>
+                  <DollarSign className="text-blue-600" size={14} strokeWidth={1.5} />
+                  <Heading level={4}>Situation Financiere (Scolarite)</Heading>
+                </Inline>
+              </Flex>
+              <Grid columns={4} gap={4} className="p-5">
+                {/* Collection Rate */}
+                <Card className="p-4 text-center">
+                  <div className="relative w-20 h-20 mx-auto mb-3">
+                    <svg className="w-20 h-20 transform -rotate-90" viewBox="0 0 36 36">
+                      <circle
+                        cx="18" cy="18" r="15.9"
+                        fill="none"
+                        stroke="#e5e7eb"
+                        strokeWidth="3"
+                      />
+                      <circle
+                        cx="18" cy="18" r="15.9"
+                        fill="none"
+                        stroke={stats.tuitionCollectionRate >= 80 ? '#22c55e' : stats.tuitionCollectionRate >= 60 ? '#f59e0b' : '#ef4444'}
+                        strokeWidth="3"
+                        strokeDasharray={`${stats.tuitionCollectionRate} 100`}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span className="absolute inset-0 flex items-center justify-center text-xl font-bold">
+                      {stats.tuitionCollectionRate}%
+                    </span>
+                  </div>
+                  <Text variant="value">Taux de recouvrement</Text>
+                </Card>
+
+                {/* Total Expected */}
+                <Card className="p-4 text-center bg-blue-50">
+                  <Heading level={2} className="text-blue-600">
+                    {(stats.totalTuitionExpected / 1000000).toFixed(1)}M
+                  </Heading>
+                  <Text variant="value">Attendu (FCFA)</Text>
+                  <Small muted>{stats.tuitionStudentCount} etudiants</Small>
+                </Card>
+
+                {/* Total Paid */}
+                <Card className="p-4 text-center bg-green-50">
+                  <Heading level={2} className="text-green-600">
+                    {(stats.totalTuitionPaid / 1000000).toFixed(1)}M
+                  </Heading>
+                  <Text variant="value">Collecte (FCFA)</Text>
+                  <Small muted>{stats.tuitionByStatus.paid} soldes</Small>
+                </Card>
+
+                {/* Outstanding */}
+                <Card className="p-4 text-center bg-amber-50">
+                  <Heading level={2} className="text-amber-600">
+                    {(stats.totalTuitionOutstanding / 1000000).toFixed(1)}M
+                  </Heading>
+                  <Text variant="value">Impaye (FCFA)</Text>
+                  <Small muted>{stats.tuitionByStatus.late + stats.tuitionByStatus.partial} en cours</Small>
+                </Card>
+              </Grid>
+
+              {/* Payment Status Distribution */}
+              <Stack gap={2} className="px-5 pb-5">
+                <Flex justify="between" className="p-2 rounded-lg hover:bg-gray-50">
+                  <Inline gap={2}>
+                    <div className="w-3 h-3 rounded-full bg-green-500" />
+                    <Small>Soldes (100% paye)</Small>
+                  </Inline>
+                  <Strong className="text-green-600">{stats.tuitionByStatus.paid}</Strong>
+                </Flex>
+                <Flex justify="between" className="p-2 rounded-lg hover:bg-gray-50">
+                  <Inline gap={2}>
+                    <div className="w-3 h-3 rounded-full bg-amber-500" />
+                    <Small>Partiels (en cours)</Small>
+                  </Inline>
+                  <Strong className="text-amber-600">{stats.tuitionByStatus.partial}</Strong>
+                </Flex>
+                <Flex justify="between" className="p-2 rounded-lg hover:bg-gray-50">
+                  <Inline gap={2}>
+                    <div className="w-3 h-3 rounded-full bg-red-500" />
+                    <Small>En retard</Small>
+                  </Inline>
+                  <Strong className="text-red-600">{stats.tuitionByStatus.late}</Strong>
+                </Flex>
+              </Stack>
+            </Card>
+          )}
         </>
       )}
 
       {/* Evolution Chart */}
-      <Card bordered>
+      <Card>
         <Flex justify="between" className="px-5 py-4 border-b border-gray-100">
           <Inline gap={2}>
             <LineChart className="text-primary-600" size={14} strokeWidth={1.5} />
@@ -1228,7 +1349,7 @@ export default function PedagogicalAnalytics() {
       </Card>
 
       {/* Students List */}
-      <Card bordered>
+      <Card>
         <Flex justify="between" className="px-5 py-4 border-b border-gray-100">
           <Heading level={4}>
             Liste des Etudiants ({filteredStudentsList.length})
@@ -1321,52 +1442,13 @@ export default function PedagogicalAnalytics() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <Flex justify="between" className="mt-6 pt-6 border-t border-gray-100">
-                <button
-                  onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                  disabled={currentPage === 1}
-                  className="text-sm text-primary-600 hover:text-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Precedent
-                </button>
-
-                <Inline gap={2}>
-                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                    let pageNum;
-                    if (totalPages <= 5) {
-                      pageNum = i + 1;
-                    } else if (currentPage <= 3) {
-                      pageNum = i + 1;
-                    } else if (currentPage >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i;
-                    } else {
-                      pageNum = currentPage - 2 + i;
-                    }
-
-                    return (
-                      <button
-                        key={pageNum}
-                        onClick={() => setCurrentPage(pageNum)}
-                        className={`w-8 h-8 text-sm font-medium rounded-lg ${
-                          currentPage === pageNum
-                            ? 'bg-primary-600 text-white'
-                            : 'text-gray-600 hover:text-primary-600'
-                        }`}
-                      >
-                        {pageNum}
-                      </button>
-                    );
-                  })}
-                </Inline>
-
-                <button
-                  onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                  disabled={currentPage === totalPages}
-                  className="text-sm text-primary-600 hover:text-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Suivant
-                </button>
-              </Flex>
+              <div className="mt-6 pt-6 border-t border-gray-100">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+                />
+              </div>
             )}
           </Stack>
         )}

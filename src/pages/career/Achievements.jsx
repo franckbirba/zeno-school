@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useURLTab } from '../../hooks';
 import {
   Trophy, Award, Target, Star, TrendingUp, Medal, Crown,
   Plus, Search, Filter, X, Upload, Calendar, User, Zap,
   ChevronRight, Sparkles, Gift, Users, BarChart3, Code,
   FileCheck, Crosshair, CheckCircle
 } from 'lucide-react';
-import { useAppStore } from '../../store/appStore';
+import { useApiStore } from '../../store/apiStore';
 import {
   Page,
   PageHeader,
@@ -99,7 +100,7 @@ function LeaderboardRow({ student, index }) {
         {getMedalIcon()}
       </Center>
       <Center className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-white text-sm font-medium">
-        {student.firstName[0]}{student.lastName[0]}
+        {student.firstName?.[0]}{student.lastName?.[0]}
       </Center>
       <Stack gap={0} className="flex-1">
         <span className="font-medium text-gray-900">{student.firstName} {student.lastName}</span>
@@ -116,8 +117,7 @@ function LeaderboardRow({ student, index }) {
   );
 }
 
-function AddAchievementModal({ isOpen, onClose, onAdd }) {
-  const { students, badges } = useAppStore();
+function AddAchievementModal({ isOpen, onClose, onAdd, students, badges }) {
   const [formData, setFormData] = useState({
     studentId: '',
     badgeId: '',
@@ -129,13 +129,24 @@ function AddAchievementModal({ isOpen, onClose, onAdd }) {
     proof: null,
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onAdd(formData);
+    await onAdd(formData);
     onClose();
+    // Reset form
+    setFormData({
+      studentId: '',
+      badgeId: '',
+      type: 'HACKATHON',
+      title: '',
+      description: '',
+      result: '',
+      date: new Date().toISOString().split('T')[0],
+      proof: null,
+    });
   };
 
-  const selectedBadge = badges.find(b => b.id === formData.badgeId);
+  const selectedBadge = badges.find(b => (b._id || b.id) === formData.badgeId);
 
   return (
     <Modal
@@ -161,7 +172,9 @@ function AddAchievementModal({ isOpen, onClose, onAdd }) {
             >
               <option value="">Selectionner un etudiant</option>
               {students.map(s => (
-                <option key={s.id} value={s.id}>{s.firstName} {s.lastName} - {s.promoName}</option>
+                <option key={s._id || s.id} value={s._id || s.id}>
+                  {s.firstName} {s.lastName} - {s.promoName}
+                </option>
               ))}
             </Select>
           </FormField>
@@ -188,20 +201,20 @@ function AddAchievementModal({ isOpen, onClose, onAdd }) {
             >
               <option value="">Selectionner un badge</option>
               {badges.map(b => (
-                <option key={b.id} value={b.id}>{b.name} (+{b.xp} XP)</option>
+                <option key={b._id || b.id} value={b._id || b.id}>{b.name} (+{b.xp} XP)</option>
               ))}
             </Select>
           </FormField>
 
           {selectedBadge && (
-            <Card bordered className="py-4">
+            <Card className="py-4">
               <Flex gap={2} align="center" className="mb-2">
                 <Center className="w-8 h-8 rounded-lg bg-gray-50">
                   <Award size={14} strokeWidth={1.5} className="text-primary-600" />
                 </Center>
                 <Stack gap={0}>
                   <span className="font-medium text-gray-900">{selectedBadge.name}</span>
-                  <Muted className="text-primary-600">+{selectedBadge.xp} XP - {RARITY_STYLES[selectedBadge.rarity].label}</Muted>
+                  <Muted className="text-primary-600">+{selectedBadge.xp} XP - {RARITY_STYLES[selectedBadge.rarity]?.label || 'Commun'}</Muted>
                 </Stack>
               </Flex>
               <Description>{selectedBadge.description}</Description>
@@ -261,35 +274,85 @@ function AddAchievementModal({ isOpen, onClose, onAdd }) {
 }
 
 export default function Achievements() {
-  const { badges, achievements, addAchievement, getLeaderboard, promotions } = useAppStore();
-  const [activeTab, setActiveTab] = useState('leaderboard');
+  const {
+    badges,
+    achievements,
+    students,
+    promotions,
+    fetchBadges,
+    fetchAchievements,
+    fetchStudents,
+    fetchPromotions,
+    addAchievement,
+    getLeaderboard,
+  } = useApiStore();
+
+  const [activeTab, setActiveTab] = useURLTab('leaderboard');
   const [showAddModal, setShowAddModal] = useState(false);
   const [filterPromo, setFilterPromo] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
 
-  const leaderboard = getLeaderboard(filterPromo === 'all' ? null : filterPromo);
+  // Fetch data on mount
+  useEffect(() => {
+    if (badges.length === 0) fetchBadges().catch(console.error);
+    if (achievements.length === 0) fetchAchievements().catch(console.error);
+    if (students.length === 0) fetchStudents().catch(console.error);
+    if (promotions.length === 0) fetchPromotions().catch(console.error);
+  }, [fetchBadges, fetchAchievements, fetchStudents, fetchPromotions, badges.length, achievements.length, students.length, promotions.length]);
+
+  // Fetch leaderboard when filter changes
+  useEffect(() => {
+    const loadLeaderboard = async () => {
+      setLoadingLeaderboard(true);
+      try {
+        const data = await getLeaderboard(filterPromo === 'all' ? null : filterPromo);
+        setLeaderboard(data || []);
+      } catch (error) {
+        console.error('Error loading leaderboard:', error);
+        setLeaderboard([]);
+      } finally {
+        setLoadingLeaderboard(false);
+      }
+    };
+    loadLeaderboard();
+  }, [filterPromo, getLeaderboard, achievements]);
+
   const topLeaderboard = leaderboard.slice(0, 10);
 
   const badgeDistribution = badges.map(badge => {
-    const count = achievements.filter(a => a.badgeId === badge.id).length;
+    const badgeId = badge._id || badge.id;
+    const count = achievements.filter(a => {
+      const aBadgeId = a.badgeId?._id || a.badgeId;
+      return aBadgeId === badgeId;
+    }).length;
     return { ...badge, count };
   });
 
-  const handleAddAchievement = (formData) => {
-    addAchievement(formData);
-    setShowAddModal(false);
+  const handleAddAchievement = async (formData) => {
+    try {
+      await addAchievement(formData);
+      setShowAddModal(false);
+      // Refresh leaderboard
+      const data = await getLeaderboard(filterPromo === 'all' ? null : filterPromo);
+      setLeaderboard(data || []);
+    } catch (error) {
+      console.error('Error adding achievement:', error);
+      alert('Erreur lors de l\'enregistrement');
+    }
   };
 
   const stats = {
     totalAchievements: achievements.length,
     totalXP: achievements.reduce((sum, a) => sum + (a.xp || 0), 0),
-    uniqueBadges: [...new Set(achievements.map(a => a.badgeId))].length,
+    uniqueBadges: [...new Set(achievements.map(a => a.badgeId?._id || a.badgeId))].length,
     topStudent: leaderboard[0],
   };
 
   const promoOptions = [
     { value: 'all', label: 'Toutes les promotions' },
-    ...promotions.map(p => ({ value: p.id, label: p.name }))
+    ...promotions.map(p => ({ value: p._id || p.id, label: p.name }))
   ];
 
   return (
@@ -316,13 +379,13 @@ export default function Achievements() {
         <StatCard
           icon={Crown}
           label="Etudiant Top 1"
-          value={stats.topStudent ? `${stats.topStudent.firstName} ${stats.topStudent.lastName[0]}.` : 'N/A'}
+          value={stats.topStudent ? `${stats.topStudent.firstName} ${stats.topStudent.lastName?.[0] || ''}.` : 'N/A'}
           subValue={stats.topStudent ? `${stats.topStudent.totalXP} XP` : ''}
           color="orange"
         />
       </StatsGrid>
 
-      <Card bordered>
+      <Card>
         <CardContent>
           <Stack gap={0}>
             <Tabs value={activeTab} onChange={setActiveTab}>
@@ -349,11 +412,11 @@ export default function Achievements() {
 
                 <Stack gap={0}>
                   {topLeaderboard.map((student, index) => (
-                    <LeaderboardRow key={student.id} student={student} index={index} />
+                    <LeaderboardRow key={student._id || index} student={student} index={index} />
                   ))}
                 </Stack>
 
-                {topLeaderboard.length === 0 && (
+                {topLeaderboard.length === 0 && !loadingLeaderboard && (
                   <EmptyState
                     icon={Trophy}
                     title="Aucun classement disponible"
@@ -375,9 +438,17 @@ export default function Achievements() {
                   {badgeDistribution
                     .filter(b => searchQuery === '' || b.name.toLowerCase().includes(searchQuery.toLowerCase()))
                     .map(badge => (
-                      <BadgeCard key={badge.id} badge={badge} count={badge.count} />
+                      <BadgeCard key={badge._id || badge.id} badge={badge} count={badge.count} />
                     ))}
                 </Grid>
+
+                {badges.length === 0 && (
+                  <EmptyState
+                    icon={Award}
+                    title="Aucun badge disponible"
+                    description="Creez des badges pour recompenser les etudiants."
+                  />
+                )}
               </Stack>
             </TabPanel>
 
@@ -399,6 +470,8 @@ export default function Achievements() {
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         onAdd={handleAddAchievement}
+        students={students}
+        badges={badges}
       />
     </Page>
   );

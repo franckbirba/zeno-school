@@ -100,7 +100,7 @@ function AnalyticsDashboardModal({ onClose, getConversionRateByStage, getAverage
             <Target className="w-5 h-5 text-emerald-600" />
             <Strong>Performance par source de candidature</Strong>
           </Inline>
-          <Card bordered className="overflow-hidden">
+          <Card className="overflow-hidden">
             <table className="w-full">
               <thead className="bg-gray-50">
                 <tr>

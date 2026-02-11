@@ -56,12 +56,12 @@ export default function BuildingsManagement() {
   const fetchBuildings = async () => {
     setLoading(true);
     try {
-      const settings = await apiService.getSettings();
-      if (settings?.buildings && Array.isArray(settings.buildings)) {
-        setBuildings(settings.buildings);
+      const buildingsData = await apiService.getBuildings();
+      if (Array.isArray(buildingsData)) {
+        setBuildings(buildingsData);
         // Expand all buildings by default
         const expanded = {};
-        settings.buildings.forEach(b => { expanded[b.id] = true; });
+        buildingsData.forEach(b => { expanded[b._id || b.id] = true; });
         setExpandedBuildings(expanded);
       }
     } catch (error) {
@@ -71,88 +71,113 @@ export default function BuildingsManagement() {
     }
   };
 
-  const saveBuildings = async (newBuildings) => {
-    try {
-      await apiService.updateSettings({ buildings: newBuildings });
-      setBuildings(newBuildings);
-      return true;
-    } catch (error) {
-      console.error('Error saving buildings:', error);
-      alert('Erreur lors de la sauvegarde');
-      return false;
-    }
-  };
-
   const handleCreateBuilding = async (buildingData) => {
-    const newBuilding = {
-      ...buildingData,
-      id: `building-${Date.now()}`,
-    };
-    const newBuildings = [...buildings, newBuilding];
-    const success = await saveBuildings(newBuildings);
-    if (success) {
-      setExpandedBuildings({ ...expandedBuildings, [newBuilding.id]: true });
+    try {
+      const newBuilding = await apiService.createBuilding(buildingData);
+      setBuildings([...buildings, newBuilding]);
+      setExpandedBuildings({ ...expandedBuildings, [newBuilding._id || newBuilding.id]: true });
       setShowBuildingModal(false);
+    } catch (error) {
+      console.error('Error creating building:', error);
+      alert('Erreur lors de la creation');
     }
   };
 
   const handleUpdateBuilding = async (buildingId, buildingData) => {
-    const newBuildings = buildings.map(b =>
-      b.id === buildingId ? { ...b, ...buildingData } : b
-    );
-    const success = await saveBuildings(newBuildings);
-    if (success) {
+    try {
+      const updatedBuilding = await apiService.updateBuilding(buildingId, buildingData);
+      setBuildings(buildings.map(b =>
+        (b._id || b.id) === buildingId ? updatedBuilding : b
+      ));
       setShowBuildingModal(false);
       setEditBuilding(null);
+    } catch (error) {
+      console.error('Error updating building:', error);
+      alert('Erreur lors de la mise a jour');
     }
   };
 
   const handleDeleteBuilding = async (buildingId) => {
     if (!confirm('Supprimer ce batiment et tous ses etages ?')) return;
-    const newBuildings = buildings.filter(b => b.id !== buildingId);
-    await saveBuildings(newBuildings);
+    try {
+      await apiService.deleteBuilding(buildingId);
+      setBuildings(buildings.filter(b => (b._id || b.id) !== buildingId));
+    } catch (error) {
+      console.error('Error deleting building:', error);
+      alert('Erreur lors de la suppression');
+    }
   };
 
   const handleAddFloor = async (buildingId, floorData) => {
+    const building = buildings.find(b => (b._id || b.id) === buildingId);
+    if (!building) return;
+
     const newFloor = {
       ...floorData,
       id: `floor-${Date.now()}`,
-      order: buildings.find(b => b.id === buildingId)?.floors?.length || 0,
+      order: building.floors?.length || 0,
     };
-    const newBuildings = buildings.map(b =>
-      b.id === buildingId
-        ? { ...b, floors: [...(b.floors || []), newFloor] }
-        : b
-    );
-    await saveBuildings(newBuildings);
+    const updatedBuilding = {
+      ...building,
+      floors: [...(building.floors || []), newFloor],
+    };
+
+    try {
+      const result = await apiService.updateBuilding(buildingId, updatedBuilding);
+      setBuildings(buildings.map(b =>
+        (b._id || b.id) === buildingId ? result : b
+      ));
+    } catch (error) {
+      console.error('Error adding floor:', error);
+      alert('Erreur lors de l\'ajout de l\'etage');
+    }
   };
 
   const handleUpdateFloor = async (buildingId, floorId, floorData) => {
-    const newBuildings = buildings.map(b =>
-      b.id === buildingId
-        ? {
-            ...b,
-            floors: (b.floors || []).map(f =>
-              f.id === floorId ? { ...f, ...floorData } : f
-            ),
-          }
-        : b
-    );
-    await saveBuildings(newBuildings);
+    const building = buildings.find(b => (b._id || b.id) === buildingId);
+    if (!building) return;
+
+    const updatedBuilding = {
+      ...building,
+      floors: (building.floors || []).map(f =>
+        f.id === floorId ? { ...f, ...floorData } : f
+      ),
+    };
+
+    try {
+      const result = await apiService.updateBuilding(buildingId, updatedBuilding);
+      setBuildings(buildings.map(b =>
+        (b._id || b.id) === buildingId ? result : b
+      ));
+    } catch (error) {
+      console.error('Error updating floor:', error);
+      alert('Erreur lors de la mise a jour de l\'etage');
+    }
   };
 
   const handleDeleteFloor = async (buildingId, floorId) => {
     if (!confirm('Supprimer cet etage ?')) return;
-    const newBuildings = buildings.map(b =>
-      b.id === buildingId
-        ? { ...b, floors: (b.floors || []).filter(f => f.id !== floorId) }
-        : b
-    );
-    await saveBuildings(newBuildings);
+    const building = buildings.find(b => (b._id || b.id) === buildingId);
+    if (!building) return;
+
+    const updatedBuilding = {
+      ...building,
+      floors: (building.floors || []).filter(f => f.id !== floorId),
+    };
+
+    try {
+      const result = await apiService.updateBuilding(buildingId, updatedBuilding);
+      setBuildings(buildings.map(b =>
+        (b._id || b.id) === buildingId ? result : b
+      ));
+    } catch (error) {
+      console.error('Error deleting floor:', error);
+      alert('Erreur lors de la suppression de l\'etage');
+    }
   };
 
   const handleMoveFloor = async (buildingId, floorId, direction) => {
-    const building = buildings.find(b => b.id === buildingId);
+    const building = buildings.find(b => (b._id || b.id) === buildingId);
     if (!building?.floors) return;
 
     const floors = [...building.floors].sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -166,10 +191,16 @@ export default function BuildingsManagement() {
     floors[currentIndex].order = floors[newIndex].order;
     floors[newIndex].order = temp;
 
-    const newBuildings = buildings.map(b =>
-      b.id === buildingId ? { ...b, floors } : b
-    );
-    await saveBuildings(newBuildings);
+    const updatedBuilding = { ...building, floors };
+
+    try {
+      const result = await apiService.updateBuilding(buildingId, updatedBuilding);
+      setBuildings(buildings.map(b =>
+        (b._id || b.id) === buildingId ? result : b
+      ));
+    } catch (error) {
+      console.error('Error moving floor:', error);
+    }
   };
 
   const toggleExpand = (buildingId) => {
@@ -216,7 +247,7 @@ export default function BuildingsManagement() {
         />
       </StatsGrid>
 
-      <Card bordered>
+      <Card>
         <SectionHeader
           title="Liste des batiments"
           actions={
@@ -246,16 +277,16 @@ export default function BuildingsManagement() {
           <Stack gap={0}>
             {buildings.map(building => (
               <BuildingCard
-                key={building.id}
+                key={building._id || building.id}
                 building={building}
-                expanded={expandedBuildings[building.id]}
-                onToggle={() => toggleExpand(building.id)}
+                expanded={expandedBuildings[building._id || building.id]}
+                onToggle={() => toggleExpand(building._id || building.id)}
                 onEdit={() => { setEditBuilding(building); setShowBuildingModal(true); }}
-                onDelete={() => handleDeleteBuilding(building.id)}
-                onAddFloor={(floorData) => handleAddFloor(building.id, floorData)}
-                onUpdateFloor={(floorId, floorData) => handleUpdateFloor(building.id, floorId, floorData)}
-                onDeleteFloor={(floorId) => handleDeleteFloor(building.id, floorId)}
-                onMoveFloor={(floorId, direction) => handleMoveFloor(building.id, floorId, direction)}
+                onDelete={() => handleDeleteBuilding(building._id || building.id)}
+                onAddFloor={(floorData) => handleAddFloor(building._id || building.id, floorData)}
+                onUpdateFloor={(floorId, floorData) => handleUpdateFloor(building._id || building.id, floorId, floorData)}
+                onDeleteFloor={(floorId) => handleDeleteFloor(building._id || building.id, floorId)}
+                onMoveFloor={(floorId, direction) => handleMoveFloor(building._id || building.id, floorId, direction)}
               />
             ))}
           </Stack>
@@ -268,7 +299,7 @@ export default function BuildingsManagement() {
         onClose={() => { setShowBuildingModal(false); setEditBuilding(null); }}
         onSave={(data) => {
           if (editBuilding) {
-            handleUpdateBuilding(editBuilding.id, data);
+            handleUpdateBuilding(editBuilding._id || editBuilding.id, data);
           } else {
             handleCreateBuilding(data);
           }
@@ -636,7 +667,7 @@ function BuildingModal({ isOpen, building, onClose, onSave }) {
             />
           </FormField>
 
-          <Card bordered>
+          <Card>
             <Flex justify="between" align="center" className="pb-3 border-b border-gray-100">
               <Inline gap={2}>
                 <Layers size={14} strokeWidth={1.5} className="text-primary-600" />

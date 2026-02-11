@@ -105,7 +105,7 @@ export default function SendDocumentModal({ contact, templates, onClose, onSend 
     >
       <Stack gap={4}>
         {/* Contact Info */}
-        <Card bordered>
+        <Card>
           <CardContent>
             <LabelValue
               label="Destinataire"
@@ -223,7 +223,7 @@ export default function SendDocumentModal({ contact, templates, onClose, onSend 
 
         {/* Info si pas de champs */}
         {template && (!template.fields || template.fields.length === 0) && (
-          <Card bordered className="bg-blue-50">
+          <Card className="bg-blue-50">
             <CardContent>
               <Description>
                 Ce template n'a pas de champs personnalisables. Le document sera envoye tel quel.

@@ -47,6 +47,17 @@ const CURSUS_ICONS = [
   { icon: FolderTree, iconName: 'FolderTree', label: 'Dossier' },
 ];
 
+// Duration options in months
+const DURATION_OPTIONS = [
+  { value: 6, label: '6 mois' },
+  { value: 12, label: '1 an' },
+  { value: 18, label: '18 mois' },
+  { value: 24, label: '2 ans' },
+  { value: 36, label: '3 ans' },
+  { value: 48, label: '4 ans' },
+  { value: 60, label: '5 ans' },
+];
+
 function AddCursusModal({ editCursus, onClose, onSave }) {
   const { token } = useAuthStore();
   const [quizzes, setQuizzes] = useState([]);
@@ -54,11 +65,12 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
   const [formData, setFormData] = useState({
     name: editCursus?.name || '',
     description: editCursus?.description || '',
-    duration: editCursus?.duration || '',
+    durationMonths: editCursus?.durationMonths || 24,
     level: editCursus?.level || 'Foundation',
     color: editCursus?.color || 'bg-blue-500',
     icon: editCursus?.icon || 'Code',
     admissionQuizId: editCursus?.admissionQuizId?._id || editCursus?.admissionQuizId || '',
+    requiredDiploma: editCursus?.requiredDiploma || '',
     structure: editCursus?.structure || null,
     importedFrom: editCursus?.importedFrom || '',
     importedAt: editCursus?.importedAt || null,
@@ -82,7 +94,13 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(formData);
+    // Clean up empty strings for ObjectId fields
+    const dataToSave = {
+      ...formData,
+      admissionQuizId: formData.admissionQuizId || undefined,
+      requiredDiploma: formData.requiredDiploma || undefined,
+    };
+    onSave(dataToSave);
   };
 
   return (
@@ -116,13 +134,16 @@ function AddCursusModal({ editCursus, onClose, onSave }) {
 
           <ContentGrid columns={2}>
             <FormField label="Duree" required>
-              <Input
-                type="text"
+              <Select
                 required
-                value={formData.duration}
-                onChange={(e) => setFormData({...formData, duration: e.target.value})}
-                placeholder="Ex: 3 ans"
-              />
+                value={String(formData.durationMonths)}
+                onChange={(e) => setFormData({...formData, durationMonths: parseInt(e.target.value)})}
+                fullWidth
+              >
+                {DURATION_OPTIONS.map(opt => (
+                  <option key={opt.value} value={String(opt.value)}>{opt.label}</option>
+                ))}
+              </Select>
             </FormField>
             <FormField label="Niveau" required>
               <Select

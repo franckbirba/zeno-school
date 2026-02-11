@@ -133,7 +133,7 @@ export default function TeamDashboard() {
       </StatsGrid>
 
       <Grid columns={3} gap={6}>
-        <Card bordered className="col-span-2">
+        <Card className="col-span-2">
           <CardHeader>
             <Flex justify="between">
               <CardTitle>Prochaines Taches (7 jours)</CardTitle>
@@ -209,7 +209,7 @@ export default function TeamDashboard() {
         </Card>
 
         <Stack gap={6}>
-          <Card bordered>
+          <Card>
             <CardHeader>
               <Flex justify="between">
                 <CardTitle>En Retard</CardTitle>
@@ -243,7 +243,7 @@ export default function TeamDashboard() {
             </CardContent>
           </Card>
 
-          <Card bordered>
+          <Card>
             <CardHeader>
               <CardTitle>Charge Globale</CardTitle>
             </CardHeader>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApiStore } from '../../../store/apiStore';
 import { useAppStore } from '../../../store/appStore';
 import { generatePlanningFromPhases } from '../../../utils/generatePlanningFromPhases';
@@ -42,6 +43,9 @@ import {
   Tabs,
   Tab,
   TabPanel,
+  TabList,
+  TabItem,
+  EntityLink,
   // Forms
   Button,
   IconButton,
@@ -72,7 +76,8 @@ import {
   RotateCcw
 } from 'lucide-react';
 
-function PromotionCard({ promotion, students, cursus, onView, onEdit, onGeneratePlanning, onResetPlanning, planningEventsCount }) {
+function PromotionCard({ promotion, students, cursus, onEdit, onGeneratePlanning, onResetPlanning, planningEventsCount }) {
+  const navigate = useNavigate();
   const promotionStudents = students.filter(s => String(s.promotionId) === String(promotion._id || promotion.id));
   const activeStudents = promotionStudents.filter(s => s.status === 'active');
   const averageCredits = promotionStudents.length > 0
@@ -81,14 +86,22 @@ function PromotionCard({ promotion, students, cursus, onView, onEdit, onGenerate
 
   const promotionCursus = cursus.find(c => c.id === promotion.cursusId);
 
+  const handleViewDetail = () => {
+    navigate(`/promotions/${promotion._id || promotion.id}`);
+  };
+
   return (
     <Card hover className="py-4 border-b border-gray-100 group">
       <Flex justify="between" align="start" className="mb-3">
         <Stack gap={1}>
           <Inline gap={2}>
-            <Title className="group-hover:text-primary-600 transition-colors">
-              {promotion.name}
-            </Title>
+            <EntityLink
+              type="promotion"
+              entity={promotion}
+              variant="plain"
+              size="md"
+              className="font-semibold group-hover:text-[var(--accent-primary)] transition-colors"
+            />
             <StatusBadge status={promotion.status} />
           </Inline>
           <Inline gap={2}>
@@ -138,7 +151,7 @@ function PromotionCard({ promotion, students, cursus, onView, onEdit, onGenerate
           />
           <IconButton
             icon={Eye}
-            onClick={() => onView(promotion)}
+            onClick={handleViewDetail}
             title="Voir details"
           />
           <IconButton
@@ -724,7 +737,6 @@ export default function Promotions() {
     deletePlanningEvent
   } = useAppStore();
 
-  const [selectedPromotion, setSelectedPromotion] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -754,14 +766,12 @@ export default function Promotions() {
   const handleEditPromotion = (promotion) => {
     setEditingPromotion(promotion);
     setShowAddModal(true);
-    setSelectedPromotion(null);
   };
 
   const handleDeletePromotion = async (id) => {
     if (confirm('Etes-vous sur de vouloir supprimer cette promotion ? Cette action est irreversible.')) {
       try {
         await apiDeletePromotion(id);
-        setSelectedPromotion(null);
       } catch (error) {
         console.error('Error deleting promotion:', error);
         alert(`Erreur: ${error.message}`);
@@ -803,7 +813,6 @@ export default function Promotions() {
       const generatedEvents = generatePlanningFromPhases(promotion, modules, pedagogicalTeam, rooms);
 
       if (generatedEvents.length === 0) {
-        console.log('Aucun evenement a generer. Verifiez que les modules ont des phases configurees.');
         return;
       }
 
@@ -811,10 +820,8 @@ export default function Promotions() {
         addPlanningEvent(event);
       });
 
-      console.log(`${generatedEvents.length} evenements generes avec succes pour ${promotion.name}!`);
     } catch (error) {
       console.error('Erreur lors de la generation du planning:', error);
-      console.log('Erreur lors de la generation du planning. Verifiez la console pour plus de details.');
     }
   };
 
@@ -822,7 +829,6 @@ export default function Promotions() {
     const promotionEvents = planningEvents.filter(e => String(e.promotionId) === String(promotion._id || promotion.id));
 
     if (promotionEvents.length === 0) {
-      console.log('Aucun evenement de planning pour cette promotion.');
       return;
     }
 
@@ -834,7 +840,6 @@ export default function Promotions() {
       deletePlanningEvent(event.id);
     });
 
-    console.log(`${promotionEvents.length} evenements supprimes avec succes!`);
   };
 
   const filteredPromotions = promotions.filter(p => {
@@ -944,7 +949,6 @@ export default function Promotions() {
                 promotion={promotion}
                 students={students}
                 cursus={cursus}
-                onView={setSelectedPromotion}
                 onEdit={handleEditPromotion}
                 onGeneratePlanning={handleGeneratePlanning}
                 onResetPlanning={handleResetPlanning}
@@ -965,18 +969,6 @@ export default function Promotions() {
       )}
 
       {/* Modals */}
-      {selectedPromotion && (
-        <PromotionDetailModal
-          promotion={selectedPromotion}
-          students={students}
-          cursus={cursus}
-          onClose={() => setSelectedPromotion(null)}
-          onEdit={handleEditPromotion}
-          onDelete={handleDeletePromotion}
-          onImportStudents={(studentsData) => handleImportStudents(selectedPromotion, studentsData)}
-        />
-      )}
-
       {showAddModal && (
         <AddEditPromotionModal
           promotion={editingPromotion}

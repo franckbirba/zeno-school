@@ -78,7 +78,6 @@ export default function Documents() {
     setSyncing(true);
     try {
       const count = await syncTemplates();
-      console.log(`${count} templates synchronises depuis DocuSeal`);
     } catch (error) {
       console.error('Erreur de synchronisation:', error);
     } finally {
@@ -160,7 +159,7 @@ export default function Documents() {
       </StatsGrid>
 
       {/* Tabs Section */}
-      <Card bordered className="bg-gray-50">
+      <Card className="bg-gray-50">
         <CardContent className="p-6">
           <Stack gap={4}>
             <Tabs value={activeTab} onChange={setActiveTab}>
@@ -214,7 +213,6 @@ export default function Documents() {
           }}
           onSave={(config) => {
             updateTemplate(selectedTemplate.id || selectedTemplate.docusealId, config);
-            console.log('[Documents] Template config saved:', config);
             setShowConfigModal(false);
             setSelectedTemplate(null);
           }}
@@ -332,7 +330,7 @@ function TemplateCard({ template, onClick, onEdit, onSend }) {
   };
 
   return (
-    <Card bordered hover onClick={onClick} className="p-4">
+    <Card hover onClick={onClick} className="p-4">
       <Stack gap={3}>
         {/* Header */}
         <Flex justify="between" align="start">
@@ -562,7 +560,7 @@ function AutomationTab({ templates }) {
 
       {/* Process Configuration */}
       {currentProcess && (
-        <Card bordered className="bg-white p-6">
+        <Card className="bg-white p-6">
           <Stack gap={6}>
             <Title className="text-base">{currentProcess.name}</Title>
 

@@ -140,21 +140,36 @@ function InvitationManager({
 
   // Charger templates et domaines
   useEffect(() => {
+    let isMounted = true;
+
     const fetchData = async () => {
       try {
         const [templatesData, domainsData] = await Promise.all([
           audienceService.getMessageTemplates(),
           audienceService.getEmailDomains(),
         ]);
-        setTemplates(templatesData);
-        setDomains(domainsData);
+
+        if (!isMounted) return;
+
+        setTemplates(templatesData || []);
+        setDomains(domainsData || []);
       } catch (error) {
-        console.error('Error fetching templates/domains:', error);
+        console.error('Error loading templates/domains:', error);
+        if (isMounted) {
+          setFeedback({ type: 'error', message: `Erreur de chargement: ${error.message}` });
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
+
     fetchData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Charger les destinataires
@@ -180,11 +195,13 @@ function InvitationManager({
   // Obtenir le template selectionne
   const selectedTemplate = templates.find(t => (t._id || t.id) === formData.templateId);
 
-  // Debug: log template selection
-  console.log('[InvitationManager] templateId:', formData.templateId, 'selectedTemplate:', selectedTemplate?.name, 'templates:', templates.map(t => ({ id: t.id, _id: t._id, name: t.name })));
-
   // Filtrer les templates par type email et categorie
-  const emailTemplates = templates.filter(t => t.type === 'email' || !t.type);
+  // Note: On garde email OU les templates sans type defini (case-insensitive)
+  const emailTemplates = templates.filter(t => {
+    const type = (t.type || '').toLowerCase();
+    return type === 'email' || type === '' || !t.type;
+  });
+
   const filteredTemplates = categoryFilter
     ? emailTemplates.filter(t => t.category === categoryFilter)
     : emailTemplates;
@@ -470,7 +487,7 @@ function InvitationManager({
             </div>
             <div>
               <p className="text-sm text-gray-500 flex items-center gap-2">
-                {mode === 'invitation' ? 'Destinataires' : `Destinataires (${TARGET_GROUPS.find(g => g.id === formData.targetGroup)?.label})`}
+                {mode === 'invitation' ? 'Destinataires' : `Destinataires (${(mode === 'communication' ? COMMUNICATION_TARGET_GROUPS : TARGET_GROUPS).find(g => g.id === formData.targetGroup)?.label})`}
                 {event?.audience?.validated && mode === 'invitation' && (
                   <span className="inline-flex items-center gap-1 bg-emerald-500/10 text-emerald-600 rounded-full px-3 py-1 text-xs font-medium">
                     <CheckCircle size={12} strokeWidth={1.75} />
@@ -490,41 +507,51 @@ function InvitationManager({
       <div>
         <label className="block text-sm font-medium text-gray-900 mb-2">Template</label>
 
+        {/* Warning if no templates loaded */}
+        {!loading && templates.length === 0 && (
+          <div className="mb-2 p-3 rounded-xl bg-amber-500/10 text-amber-700 text-sm flex items-center gap-2">
+            <AlertCircle size={16} strokeWidth={1.5} />
+            <span>Aucun template charge. Verifiez la configuration dans Admissions &gt; Templates.</span>
+          </div>
+        )}
+
         {/* Category filter buttons */}
-        <div className="flex flex-wrap gap-2 mb-2">
-          <button
-            type="button"
-            onClick={() => setCategoryFilter('')}
-            className={`px-3 py-1 text-xs rounded-full font-medium transition-colors ${
-              !categoryFilter
-                ? 'bg-primary-500/10 text-primary-600'
-                : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-            }`}
-          >
-            Tous
-          </button>
-          {templateCategories.map(cat => (
+        {templates.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-2">
             <button
-              key={cat}
               type="button"
-              onClick={() => setCategoryFilter(cat)}
-              className={`px-3 py-1 text-xs rounded-full font-medium capitalize transition-colors ${
-                categoryFilter === cat
+              onClick={() => setCategoryFilter('')}
+              className={`px-3 py-1 text-xs rounded-full font-medium transition-colors ${
+                !categoryFilter
                   ? 'bg-primary-500/10 text-primary-600'
                   : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
               }`}
             >
-              {cat}
+              Tous
             </button>
-          ))}
-        </div>
+            {templateCategories.map(cat => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`px-3 py-1 text-xs rounded-full font-medium capitalize transition-colors ${
+                  categoryFilter === cat
+                    ? 'bg-primary-500/10 text-primary-600'
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
 
         <Select
           value={formData.templateId}
           onChange={(e) => setFormData(prev => ({ ...prev, templateId: e.target.value }))}
           fullWidth
           options={[
-            { value: '', label: '-- Selectionner un template --' },
+            { value: '', label: templates.length === 0 ? '-- Aucun template disponible --' : '-- Selectionner un template --' },
             ...filteredTemplates.map(t => ({
               value: t._id || t.id,
               label: `[${t.category}] ${t.name}`

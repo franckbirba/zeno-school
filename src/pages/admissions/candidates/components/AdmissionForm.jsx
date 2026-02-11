@@ -19,7 +19,8 @@ import {
   Center,
   Checkbox,
   Muted,
-  Stepper
+  Stepper,
+  ChipInput,
 } from '../../../../components/ui';
 
 // Step configuration for the wizard
@@ -627,7 +628,7 @@ const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, ini
 
   if (success) {
     return (
-      <Card bordered className="text-center py-8">
+      <Card className="text-center py-8">
         <Stack gap={4} className="items-center">
           <Center className="p-4 bg-emerald-500/10 rounded-full">
             <CheckCircle size={48} strokeWidth={1.75} className="text-emerald-600" />
@@ -770,18 +771,23 @@ const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, ini
               </FormField>
 
               <FormField label="Ville" required error={errors.city}>
-                <Input
-                  type="text"
+                <ChipInput
+                  dataType="city"
+                  singleValue
                   value={formData.city}
-                  onChange={(e) => handleChange('city', e.target.value)}
+                  onChange={(val) => handleChange('city', val)}
+                  placeholder="Rechercher une ville..."
+                  metadata={{ country: formData.country }}
                 />
               </FormField>
 
               <FormField label="Pays de residence">
-                <Input
-                  type="text"
+                <ChipInput
+                  dataType="country"
+                  singleValue
                   value={formData.country}
-                  onChange={(e) => handleChange('country', e.target.value)}
+                  onChange={(val) => handleChange('country', val)}
+                  placeholder="Rechercher un pays..."
                 />
               </FormField>
 
@@ -878,18 +884,23 @@ const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, ini
               </FormField>
 
               <FormField label="Ville du lycee" required error={errors.bacHighSchoolCity}>
-                <Input
-                  type="text"
+                <ChipInput
+                  dataType="city"
+                  singleValue
                   value={formData.bacHighSchoolCity}
-                  onChange={(e) => handleChange('bacHighSchoolCity', e.target.value)}
+                  onChange={(val) => handleChange('bacHighSchoolCity', val)}
+                  placeholder="Rechercher une ville..."
+                  metadata={{ country: formData.bacHighSchoolCountry }}
                 />
               </FormField>
 
               <FormField label="Pays du lycee" required error={errors.bacHighSchoolCountry}>
-                <Input
-                  type="text"
+                <ChipInput
+                  dataType="country"
+                  singleValue
                   value={formData.bacHighSchoolCountry}
-                  onChange={(e) => handleChange('bacHighSchoolCountry', e.target.value)}
+                  onChange={(val) => handleChange('bacHighSchoolCountry', val)}
+                  placeholder="Rechercher un pays..."
                 />
               </FormField>
             </Grid>
@@ -938,18 +949,23 @@ const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, ini
                   </FormField>
 
                   <FormField label="Ville">
-                    <Input
-                      type="text"
+                    <ChipInput
+                      dataType="city"
+                      singleValue
                       value={formData.higherEducationUniversityCity}
-                      onChange={(e) => handleChange('higherEducationUniversityCity', e.target.value)}
+                      onChange={(val) => handleChange('higherEducationUniversityCity', val)}
+                      placeholder="Rechercher une ville..."
+                      metadata={{ country: formData.higherEducationUniversityCountry }}
                     />
                   </FormField>
 
                   <FormField label="Pays">
-                    <Input
-                      type="text"
+                    <ChipInput
+                      dataType="country"
+                      singleValue
                       value={formData.higherEducationUniversityCountry}
-                      onChange={(e) => handleChange('higherEducationUniversityCountry', e.target.value)}
+                      onChange={(val) => handleChange('higherEducationUniversityCountry', val)}
+                      placeholder="Rechercher un pays..."
                     />
                   </FormField>
                 </Grid>

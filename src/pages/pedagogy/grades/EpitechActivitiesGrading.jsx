@@ -113,8 +113,6 @@ function EpitechActivitiesGrading() {
         body: JSON.stringify(gradeData),
       });
 
-      console.log('Grade saved:', result);
-
       setSelectedStudent(null);
       setSelectedActivity(null);
     } catch (error) {
@@ -351,7 +349,7 @@ function EpitechActivitiesGrading() {
           searchPlaceholder="Rechercher un etudiant..."
         />
 
-        <Card bordered>
+        <Card>
           <SectionHeader title="Etudiants" />
           <DataList
             data={filteredStudents}

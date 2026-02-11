@@ -65,17 +65,11 @@ export default function CRM() {
       setSyncing(true);
       try {
         // Load unified contacts from API (students + candidates + contacts)
-        console.log('Chargement des contacts unifies depuis API...');
         const contactsResult = await loadUnifiedContacts();
-        console.log(`${contactsResult.total} contacts charges (${contactsResult.sources.students} etudiants, ${contactsResult.sources.candidates} candidats, ${contactsResult.sources.contacts} contacts)`);
-
         // Sync templates
         const templateCount = await syncTemplates();
-        console.log(`${templateCount} templates synchronises`);
-
         // Sync tous les documents depuis DocuSeal
         const docCount = await syncDocumentsFromDocuSeal();
-        console.log(`${docCount} documents synchronises depuis DocuSeal`);
       } catch (error) {
         console.error('Erreur d\'initialisation CRM:', error);
       } finally {
@@ -91,7 +85,6 @@ export default function CRM() {
     setSyncing(true);
     try {
       const result = await loadUnifiedContacts();
-      console.log(`${result.total} contacts recharges`);
     } catch (error) {
       console.error('Erreur de rechargement des contacts:', error);
     } finally {
@@ -274,7 +267,7 @@ export default function CRM() {
       </StatsGrid>
 
       {/* Main Contacts View */}
-      <Card bordered>
+      <Card>
         <CardContent>
           <ContactsTab
             contacts={paginatedContacts}
@@ -344,10 +337,7 @@ export default function CRM() {
                 emailTemplateId: emailTemplateId || undefined,
                 emailOptions: emailOptions || undefined,
               });
-              console.log('Document envoye avec succes!');
               if (emailTemplateId) {
-                console.log('Email d\'invitation envoye avec le template:', emailTemplateId);
-                console.log('From:', emailOptions?.from, emailOptions?.fromName);
               }
               setShowSendDocModal(false);
               setSelectedContact(null);
@@ -374,7 +364,6 @@ export default function CRM() {
         <FilloutCSVImporter
           onClose={() => setShowCSVImporter(false)}
           onImportComplete={(result) => {
-            console.log('Import completed:', result);
             setShowCSVImporter(false);
             // Rafraichir la liste des contacts
             setTimeout(() => {

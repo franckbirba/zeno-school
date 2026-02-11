@@ -287,7 +287,7 @@ export default function RetroPlanning() {
 
         {/* Filter Panel */}
         {showFilters && (
-          <Card bordered className="p-5">
+          <Card className="p-5">
             <Grid columns={4} gap={4}>
               <Stack gap={2}>
                 <Text variant="label">Statut</Text>
@@ -334,7 +334,7 @@ export default function RetroPlanning() {
       <div className="flex-1 overflow-auto px-6 pb-6">
         {!currentProject ? (
           <Center className="h-full">
-            <Card bordered className="p-12 text-center">
+            <Card className="p-12 text-center">
               <BarChart3 size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-400" />
               <Heading level={2} className="mb-2">Aucun projet selectionne</Heading>
               <Text variant="body" muted className="mb-6">Creez un nouveau projet depuis un template pour commencer</Text>
@@ -440,7 +440,7 @@ export default function RetroPlanning() {
 
             {/* Calendar View (placeholder) */}
             {viewMode === 'calendar' && (
-              <Card bordered className="h-64">
+              <Card className="h-64">
                 <Center className="h-full">
                   <Stack gap={3} className="text-center">
                     <Calendar size={14} strokeWidth={1.5} className="mx-auto text-gray-400" />

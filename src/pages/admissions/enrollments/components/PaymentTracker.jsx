@@ -189,14 +189,14 @@ export default function PaymentTracker({
 
           {/* Notes */}
           {payment.notes && (
-            <Card bordered className="bg-gray-100">
+            <Card className="bg-gray-100">
               <Description>{payment.notes}</Description>
             </Card>
           )}
 
           {/* Payment Proof Display */}
           {payment.paymentProof && (
-            <Card bordered className="bg-primary-500/10 p-4">
+            <Card className="bg-primary-500/10 p-4">
               <Stack gap={2}>
                 <Flex justify="between" align="center">
                   <Inline gap={2} className="text-primary-700">
@@ -227,14 +227,14 @@ export default function PaymentTracker({
                   </Muted>
                 )}
                 {payment.accountingValidation?.rejectionReason && (
-                  <Card bordered className="bg-red-500/10 p-2">
+                  <Card className="bg-red-500/10 p-2">
                     <Description className="text-red-700">
                       <strong>Raison du rejet :</strong> {payment.accountingValidation.rejectionReason}
                     </Description>
                   </Card>
                 )}
                 {payment.directToAccounting && (
-                  <Card bordered className="bg-amber-500/10 p-2">
+                  <Card className="bg-amber-500/10 p-2">
                     <Description className="text-amber-700">
                       Paiement recu directement par la comptabilite
                     </Description>
@@ -438,7 +438,7 @@ export default function PaymentTracker({
       )}
 
       {/* Configuration des deadlines */}
-      <Card bordered className="p-6">
+      <Card className="p-6">
         <CardHeader>
           <Flex justify="between" align="center">
             <CardTitle>Configuration des delais</CardTitle>
@@ -491,7 +491,7 @@ export default function PaymentTracker({
       </Card>
 
       {/* Liste des paiements */}
-      <Card bordered className="p-0">
+      <Card className="p-0">
         <SectionHeader
           title="Suivi des paiements (1ere tranche)"
           className="px-6"

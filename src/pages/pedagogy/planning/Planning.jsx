@@ -48,7 +48,8 @@ import {
   Heading,
   Caption,
   Small,
-  Strong
+  Strong,
+  EntityLink
 } from '../../../components/ui';
 import { useAdmissionsStore } from '../../../store/admissionsStore';
 import apiService from '../../../services/apiService';
@@ -172,7 +173,9 @@ function DetailedEventCard({ event, rooms, onEdit, onDelete, onDuplicate, onClic
           <InfoRow icon={Clock}>{startTime} - {endTime} ({duration}h)</InfoRow>
           <InfoRow icon={DeliveryIcon} className={deliveryMode.color}>{deliveryMode.label}</InfoRow>
           {room && (
-            <InfoRow icon={MapPin}>{room.name} (Cap: {room.capacity})</InfoRow>
+            <InfoRow icon={MapPin}>
+              <EntityLink type="room" entity={room} variant="subtle" /> (Cap: {room.capacity})
+            </InfoRow>
           )}
           {event.instructor && (
             <InfoRow icon={Users}>{event.instructor}</InfoRow>
@@ -563,7 +566,7 @@ function EventModal({ event, onClose, onSave, modules, rooms, promotions, pedago
 
           {/* Defense Slots */}
           {formData.type === 'defense' && (
-            <Card bordered className="p-5">
+            <Card className="p-5">
               <Flex justify="between" align="start" className="mb-4">
                 <Stack gap={1}>
                   <Title>Creneaux de soutenance</Title>
@@ -1375,7 +1378,7 @@ export default function Planning() {
 
       {/* Week View */}
       {!isLoading && viewMode === 'week' && (
-        <Card bordered className="overflow-hidden">
+        <Card className="overflow-hidden">
           {/* Header with days */}
           <Flex className="border-b border-gray-200 sticky top-0 bg-white z-10">
             <Stack gap={0} className="w-20 p-3 border-r border-gray-200" />
@@ -1507,7 +1510,7 @@ export default function Planning() {
 
       {/* Day View */}
       {!isLoading && viewMode === 'day' && (
-        <Card bordered className="p-5">
+        <Card className="p-5">
           <Stack gap={4}>
             <Input
               type="date"
@@ -1564,7 +1567,7 @@ export default function Planning() {
 
         if (promosToDisplay.length === 0) {
           return (
-            <Card bordered className="p-5">
+            <Card className="p-5">
               <EmptyState
                 icon={AlertCircle}
                 title="Aucune promotion trouvee"
@@ -1580,7 +1583,7 @@ export default function Planning() {
 
         if (ganttEvents.length === 0) {
           return (
-            <Card bordered className="p-5">
+            <Card className="p-5">
               <EmptyState
                 icon={AlertCircle}
                 title="Aucun evenement planifie"
@@ -1634,7 +1637,7 @@ export default function Planning() {
         });
 
         return (
-          <Card bordered>
+          <Card>
             <Stack gap={0}>
               {/* Header */}
               <Flex justify="between" className="px-5 py-4 border-b border-gray-100">

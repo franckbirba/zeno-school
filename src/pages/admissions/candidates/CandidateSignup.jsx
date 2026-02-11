@@ -85,7 +85,7 @@ export default function CandidateSignup() {
     return (
       <Page className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
         <Center className="w-full max-w-md">
-          <Card bordered className="w-full text-center">
+          <Card className="w-full text-center">
             <CardContent>
               <Stack gap={4}>
                 <Center>
@@ -127,7 +127,7 @@ export default function CandidateSignup() {
 
           {invitationEmail && (
             <Center>
-              <Card bordered className="inline-flex">
+              <Card className="inline-flex">
                 <Inline gap={2} className="px-3 py-2 text-primary-600 text-sm">
                   <Mail size={14} strokeWidth={1.5} />
                   <span>Invitation envoyee a : {invitationEmail}</span>
@@ -138,7 +138,7 @@ export default function CandidateSignup() {
         </Stack>
 
         {/* Signup form */}
-        <Card bordered className="p-8">
+        <Card className="p-8">
           <CardContent>
             <form onSubmit={handleSubmit}>
               <Stack gap={5}>

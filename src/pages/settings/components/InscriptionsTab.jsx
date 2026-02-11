@@ -209,7 +209,7 @@ export default function InscriptionsTab() {
         <Alert variant="success">Configuration d'inscription enregistree !</Alert>
       )}
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <Flex gap={2}>
             <ClipboardCheck size={14} className="text-emerald-600" />
@@ -237,11 +237,11 @@ export default function InscriptionsTab() {
         </CardContent>
       </Card>
 
-      {loading && <LoadingState />}
+      {loading && <LoadingState size="sm" message="Chargement..." />}
 
       {config && !loading && (
         <>
-          <Card bordered>
+          <Card>
             <CardHeader>
               <CardTitle>Etapes du pipeline</CardTitle>
             </CardHeader>
@@ -396,7 +396,7 @@ export default function InscriptionsTab() {
             </CardContent>
           </Card>
 
-          <Card bordered>
+          <Card>
             <CardHeader>
               <CardTitle>Paiement et Scolarite</CardTitle>
             </CardHeader>
@@ -455,7 +455,7 @@ export default function InscriptionsTab() {
             </CardContent>
           </Card>
 
-          <Card bordered>
+          <Card>
             <CardHeader>
               <CardTitle>Authentification etudiants</CardTitle>
             </CardHeader>
@@ -494,7 +494,7 @@ export default function InscriptionsTab() {
             </CardContent>
           </Card>
 
-          <Card bordered>
+          <Card>
             <CardHeader>
               <Flex justify="between">
                 <CardTitle>Import / Export JSON</CardTitle>

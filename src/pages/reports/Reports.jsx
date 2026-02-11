@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useURLTab } from '../../hooks';
 import { useApiStore } from '../../store/apiStore';
 import {
   BarChart3,
@@ -105,7 +106,7 @@ function PieChartSimple({ data, size = 160 }) {
 
 function ReportCard({ title, description, icon: Icon, onGenerate }) {
   return (
-    <Card bordered className="p-4">
+    <Card className="p-4">
       <Flex align="start" gap={3}>
         <Icon className="text-gray-400 mt-0.5" size={14} strokeWidth={1.5} />
         <Stack gap={2} className="flex-1">
@@ -146,7 +147,7 @@ export default function Reports() {
     loading
   } = useApiStore();
   const [period, setPeriod] = useState('month');
-  const [reportType, setReportType] = useState('overview');
+  const [reportType, setReportType] = useURLTab('overview');
 
   // Load data from API on component mount
   useEffect(() => {
@@ -307,7 +308,7 @@ export default function Reports() {
       {/* Charts Section */}
       <Grid columns={2} gap={6}>
         {/* Attendance Evolution */}
-        <Card bordered className="p-5">
+        <Card className="p-5">
           <CardHeader>
             <Flex justify="between" align="center">
               <CardTitle className="text-sm">Evolution de l'assiduite</CardTitle>
@@ -320,7 +321,7 @@ export default function Reports() {
         </Card>
 
         {/* Student Status Distribution */}
-        <Card bordered className="p-5">
+        <Card className="p-5">
           <CardHeader>
             <Flex justify="between" align="center">
               <CardTitle className="text-sm">Repartition des statuts</CardTitle>
@@ -340,7 +341,7 @@ export default function Reports() {
         </Card>
 
         {/* Students by Promotion */}
-        <Card bordered className="p-5">
+        <Card className="p-5">
           <CardHeader>
             <Flex justify="between" align="center">
               <CardTitle className="text-sm">Etudiants par promotion</CardTitle>
@@ -352,7 +353,7 @@ export default function Reports() {
         </Card>
 
         {/* Finance Overview */}
-        <Card bordered className="p-5">
+        <Card className="p-5">
           <CardHeader>
             <Flex justify="between" align="center">
               <CardTitle className="text-sm">Recouvrement financier</CardTitle>
@@ -378,7 +379,7 @@ export default function Reports() {
       </Grid>
 
       {/* Progress Metrics */}
-      <Card bordered className="p-5">
+      <Card className="p-5">
         <CardHeader>
           <CardTitle className="text-sm">Indicateurs de performance</CardTitle>
         </CardHeader>
@@ -460,7 +461,7 @@ export default function Reports() {
       </Stack>
 
       {/* Alert Summary */}
-      <Card bordered className="p-5">
+      <Card className="p-5">
         <Alert
           variant="warning"
           title="Points d'attention"

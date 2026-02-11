@@ -18,6 +18,7 @@ import {
   FormField,
   Input,
   Select,
+  ChipInput,
   Modal,
   EmptyState,
   LabelValue,
@@ -293,13 +294,16 @@ export default function ContactModal({ contact, documents, onClose, onSendDocume
                   <ContentGrid columns={3}>
                     <FormField label="Ville">
                       {isEditing ? (
-                        <Input
-                          type="text"
+                        <ChipInput
+                          dataType="city"
+                          singleValue
                           value={formData.address?.city || ''}
-                          onChange={(e) => setFormData({
+                          onChange={(val) => setFormData({
                             ...formData,
-                            address: { ...(formData.address || {}), city: e.target.value }
+                            address: { ...(formData.address || {}), city: val }
                           })}
+                          placeholder="Rechercher une ville..."
+                          metadata={{ country: formData.address?.country }}
                         />
                       ) : (
                         <Description>{contact.address?.city || '-'}</Description>
@@ -307,13 +311,15 @@ export default function ContactModal({ contact, documents, onClose, onSendDocume
                     </FormField>
                     <FormField label="Pays">
                       {isEditing ? (
-                        <Input
-                          type="text"
+                        <ChipInput
+                          dataType="country"
+                          singleValue
                           value={formData.address?.country || ''}
-                          onChange={(e) => setFormData({
+                          onChange={(val) => setFormData({
                             ...formData,
-                            address: { ...(formData.address || {}), country: e.target.value }
+                            address: { ...(formData.address || {}), country: val }
                           })}
+                          placeholder="Rechercher un pays..."
                         />
                       ) : (
                         <Description>{contact.address?.country || '-'}</Description>
@@ -379,7 +385,7 @@ export default function ContactModal({ contact, documents, onClose, onSendDocume
 
                 <Grid columns={2} gap={4}>
                   {/* Piece d'identite */}
-                  <Card bordered>
+                  <Card>
                     <CardContent>
                       <Flex justify="between" align="start">
                         <Inline gap={3}>
@@ -402,7 +408,7 @@ export default function ContactModal({ contact, documents, onClose, onSendDocume
                   </Card>
 
                   {/* Justificatif de domicile */}
-                  <Card bordered>
+                  <Card>
                     <CardContent>
                       <Flex justify="between" align="start">
                         <Inline gap={3}>
@@ -425,7 +431,7 @@ export default function ContactModal({ contact, documents, onClose, onSendDocume
                   </Card>
 
                   {/* Attestation Bac */}
-                  <Card bordered>
+                  <Card>
                     <CardContent>
                       <Flex justify="between" align="start">
                         <Inline gap={3}>
@@ -448,7 +454,7 @@ export default function ContactModal({ contact, documents, onClose, onSendDocume
                   </Card>
 
                   {/* Acte de naissance */}
-                  <Card bordered>
+                  <Card>
                     <CardContent>
                       <Flex justify="between" align="start">
                         <Inline gap={3}>
@@ -471,7 +477,7 @@ export default function ContactModal({ contact, documents, onClose, onSendDocume
                   </Card>
 
                   {/* Photo d'identite */}
-                  <Card bordered>
+                  <Card>
                     <CardContent>
                       <Flex justify="between" align="start">
                         <Inline gap={3}>
@@ -969,13 +975,16 @@ export default function ContactModal({ contact, documents, onClose, onSendDocume
 
                 <ContentGrid columns={3}>
                   <FormField label="Ville">
-                    <Input
-                      type="text"
+                    <ChipInput
+                      dataType="city"
+                      singleValue
                       value={formData.address?.city || ''}
-                      onChange={(e) => setFormData({
+                      onChange={(val) => setFormData({
                         ...formData,
-                        address: { ...(formData.address || {}), city: e.target.value }
+                        address: { ...(formData.address || {}), city: val }
                       })}
+                      placeholder="Rechercher une ville..."
+                      metadata={{ country: formData.address?.country }}
                     />
                   </FormField>
                   <FormField label="Code postal">
@@ -989,13 +998,15 @@ export default function ContactModal({ contact, documents, onClose, onSendDocume
                     />
                   </FormField>
                   <FormField label="Pays">
-                    <Input
-                      type="text"
+                    <ChipInput
+                      dataType="country"
+                      singleValue
                       value={formData.address?.country || ''}
-                      onChange={(e) => setFormData({
+                      onChange={(val) => setFormData({
                         ...formData,
-                        address: { ...(formData.address || {}), country: e.target.value }
+                        address: { ...(formData.address || {}), country: val }
                       })}
+                      placeholder="Rechercher un pays..."
                     />
                   </FormField>
                 </ContentGrid>

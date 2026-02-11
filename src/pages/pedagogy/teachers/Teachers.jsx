@@ -86,7 +86,7 @@ function TeacherCard({ teacher, onClick }) {
   };
 
   return (
-    <Card bordered hover onClick={() => onClick(teacher)}>
+    <Card hover onClick={() => onClick(teacher)}>
       <Stack gap={4}>
         <Flex justify="between" align="start">
           <Inline gap={3}>
@@ -235,7 +235,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
         {/* Tab Panels */}
         <TabPanel value="info" activeValue={activeTab}>
           <ContentGrid columns={2}>
-            <Card bordered>
+            <Card>
               <Stack gap={4}>
                 <Title>Informations de contact</Title>
                 <Stack gap={3}>
@@ -248,7 +248,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
               </Stack>
             </Card>
 
-            <Card bordered>
+            <Card>
               <Stack gap={4}>
                 <Title>Informations contractuelles</Title>
                 <Stack gap={2}>
@@ -261,7 +261,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
           </ContentGrid>
 
           {teacher.bio && (
-            <Card bordered className="mt-4">
+            <Card className="mt-4">
               <Stack gap={2}>
                 <Title>Biographie</Title>
                 <Description>{teacher.bio}</Description>
@@ -317,13 +317,13 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
         <TabPanel value="payments" activeValue={activeTab}>
           <Stack gap={6}>
             <ContentGrid columns={2}>
-              <Card bordered>
+              <Card>
                 <Stack gap={1}>
                   <Description>Heures realisees (total)</Description>
                   <Text variant="stat" className="text-3xl text-primary-600">{teacher.totalHoursCompleted}h</Text>
                 </Stack>
               </Card>
-              <Card bordered>
+              <Card>
                 <Stack gap={1}>
                   <Description>Montant total estime</Description>
                   <Text variant="stat" className="text-3xl text-emerald-600">
@@ -333,7 +333,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
               </Card>
             </ContentGrid>
 
-            <Card bordered>
+            <Card>
               <Stack gap={4}>
                 <Title>Detail des heures</Title>
                 <Stack gap={2}>
@@ -393,7 +393,7 @@ function TeacherDetailModal({ teacher, onClose, onEdit }) {
                       </ContentGrid>
 
                       {evaluation.comment && (
-                        <Card bordered>
+                        <Card>
                           <Description className="italic">"{evaluation.comment}"</Description>
                         </Card>
                       )}

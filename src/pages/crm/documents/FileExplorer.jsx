@@ -34,7 +34,8 @@ import {
   Caption,
   Small,
   Text,
-  Strong
+  Strong,
+  Pagination
 } from '../../../components/ui';
 import apiService from '../../../services/apiService';
 
@@ -551,30 +552,16 @@ export default function FileExplorer() {
 
           {/* Custom Pagination for server-side pagination */}
           {pagination && pagination.totalPages > 1 && (
-            <Flex justify="between" align="center">
+            <Stack gap={3}>
               <Text variant="body" muted>
                 {pagination.total} document{pagination.total > 1 ? 's' : ''} trouve{pagination.total > 1 ? 's' : ''}
               </Text>
-              <Inline gap={2}>
-                <Button
-                  variant="secondary"
-                  onClick={() => setPage(Math.max(1, page - 1))}
-                  disabled={page === 1}
-                >
-                  Precedent
-                </Button>
-                <Text variant="body" muted className="px-3">
-                  Page {page} sur {pagination.totalPages}
-                </Text>
-                <Button
-                  variant="secondary"
-                  onClick={() => setPage(Math.min(pagination.totalPages, page + 1))}
-                  disabled={!pagination.hasMore}
-                >
-                  Suivant
-                </Button>
-              </Inline>
-            </Flex>
+              <Pagination
+                currentPage={page}
+                totalPages={pagination.totalPages}
+                onPageChange={setPage}
+              />
+            </Stack>
           )}
         </Stack>
       )}

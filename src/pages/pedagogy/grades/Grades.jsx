@@ -45,7 +45,8 @@ import {
   Caption,
   Small,
   Strong,
-  Input
+  Input,
+  EntityLink
 } from '../../../components/ui';
 
 function GradeBadge({ grade, type = 'numeric' }) {
@@ -78,7 +79,7 @@ function ModuleCard({ module, grades, onClick }) {
     : null;
 
   return (
-    <Card bordered hover onClick={() => onClick(module)}>
+    <Card hover onClick={() => onClick(module)}>
       <CardHeader>
         <Flex justify="between" align="start">
           <Inline gap={3}>
@@ -326,7 +327,7 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
 
           <Divider />
 
-          <Card bordered>
+          <Card>
             <Flex justify="between" align="center">
               <Title>Note finale calculee</Title>
               <Inline gap={3}>
@@ -379,7 +380,7 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
         )}
 
         {hasGradingScale && (
-          <Card bordered className="p-3">
+          <Card className="p-3">
             <Muted className="uppercase tracking-wide mb-2 block">Bareme de notation</Muted>
             <Flex wrap gap={2}>
               {module.gradingScale.map((item, i) => (
@@ -491,7 +492,13 @@ function StudentGradesView({ student, grades, modules, onClose }) {
         const module = modules.find(m => m.id === grade.moduleId);
         return (
           <Stack gap={0}>
-            <Title>{module?.name || 'Module inconnu'}</Title>
+            <EntityLink
+              type="module"
+              id={grade.moduleId}
+              label={module?.name || 'Module inconnu'}
+              variant="plain"
+              className="font-medium"
+            />
             <Muted>{module?.code}</Muted>
           </Stack>
         );
@@ -662,12 +669,7 @@ export default function Grades() {
   if (loading.students || loading.modules || loading.grades || loading.promotions) {
     return (
       <Page>
-        <Center className="h-96">
-          <Stack gap={4} className="text-center">
-            <LoadingState size="lg" className="mx-auto" />
-            <Muted>Chargement des notes...</Muted>
-          </Stack>
-        </Center>
+        <LoadingState message="Chargement des notes..." />
       </Page>
     );
   }
@@ -726,7 +728,14 @@ export default function Grades() {
     {
       key: 'promoName',
       label: 'Promotion',
-      render: (value) => <Text variant="body" muted>{value}</Text>
+      render: (value, student) => (
+        <EntityLink
+          type="promotion"
+          id={student.promotionId}
+          label={value}
+          variant="subtle"
+        />
+      )
     },
     {
       key: 'gpa',
@@ -843,7 +852,7 @@ export default function Grades() {
       )}
 
       {activeView === 'rankings' && (
-        <Card bordered>
+        <Card>
           <CardHeader>
             <Inline gap={2}>
               <Award size={14} strokeWidth={1.5} className="text-amber-500" />
@@ -873,8 +882,13 @@ export default function Grades() {
                     shape="square"
                   />
                   <Stack gap={0} className="flex-1">
-                    <Title>{student.firstName} {student.lastName}</Title>
-                    <Muted>{student.promoName}</Muted>
+                    <EntityLink type="student" entity={student} variant="plain" className="font-medium" />
+                    <EntityLink
+                      type="promotion"
+                      id={student.promotionId}
+                      label={student.promoName}
+                      variant="subtle"
+                    />
                   </Stack>
                   <Stack gap={0} className="text-right">
                     <Strong className="text-lg">{student.gpa.toFixed(2)}</Strong>

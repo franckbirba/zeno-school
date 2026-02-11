@@ -27,7 +27,7 @@ export default function AppearanceTab() {
 
   return (
     <Stack gap={6}>
-      <Card bordered>
+      <Card>
         <CardHeader>
           <CardTitle>Theme</CardTitle>
         </CardHeader>
@@ -55,7 +55,7 @@ export default function AppearanceTab() {
         </CardContent>
       </Card>
 
-      <Card bordered>
+      <Card>
         <CardHeader>
           <CardTitle>Couleur principale</CardTitle>
         </CardHeader>
