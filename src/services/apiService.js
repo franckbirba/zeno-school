@@ -467,7 +467,6 @@ class ApiService {
       return await this.request('/contacts/fields');
     } catch (error) {
       // Fallback to mock data if API is unavailable
-      console.warn('API unavailable, using mock CRM fields');
       return {
         fields: [
           // Base
@@ -589,6 +588,36 @@ class ApiService {
     return this.request(`/contacts/${id}/documents`, {
       method: 'POST',
       body: JSON.stringify(document),
+    });
+  }
+
+  // Buildings
+  async getBuildings(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/buildings${query ? `?${query}` : ''}`);
+  }
+
+  async getBuilding(id) {
+    return this.request(`/buildings/${id}`);
+  }
+
+  async createBuilding(data) {
+    return this.request('/buildings', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateBuilding(id, data) {
+    return this.request(`/buildings/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteBuilding(id) {
+    return this.request(`/buildings/${id}`, {
+      method: 'DELETE',
     });
   }
 
@@ -1064,6 +1093,336 @@ class ApiService {
   async getPlanningStats(params = {}) {
     const query = new URLSearchParams(params).toString();
     return this.request(`/planning/stats/overview${query ? `?${query}` : ''}`);
+  }
+
+  // Alumni
+  async getAlumni(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/alumni${query ? `?${query}` : ''}`);
+  }
+
+  async getAlumniById(id) {
+    return this.request(`/alumni/${id}`);
+  }
+
+  async createAlumni(data) {
+    return this.request('/alumni', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateAlumni(id, data) {
+    return this.request(`/alumni/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteAlumni(id) {
+    return this.request(`/alumni/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async syncAlumniFromStudents() {
+    return this.request('/alumni/sync-from-students', {
+      method: 'POST',
+    });
+  }
+
+  // Alumni Experiences
+  async getAlumniExperiences(alumniId) {
+    return this.request(`/alumni/${alumniId}/experiences`);
+  }
+
+  async createAlumniExperience(alumniId, data) {
+    return this.request(`/alumni/${alumniId}/experiences`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateAlumniExperience(alumniId, experienceId, data) {
+    return this.request(`/alumni/${alumniId}/experiences/${experienceId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteAlumniExperience(alumniId, experienceId) {
+    return this.request(`/alumni/${alumniId}/experiences/${experienceId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // Job Offers
+  async getJobOffers(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/job-offers${query ? `?${query}` : ''}`);
+  }
+
+  async getJobOffer(id) {
+    return this.request(`/job-offers/${id}`);
+  }
+
+  async createJobOffer(data) {
+    return this.request('/job-offers', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateJobOffer(id, data) {
+    return this.request(`/job-offers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteJobOffer(id) {
+    return this.request(`/job-offers/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // Badges
+  async getBadges(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/badges${query ? `?${query}` : ''}`);
+  }
+
+  async getBadge(id) {
+    return this.request(`/badges/${id}`);
+  }
+
+  async createBadge(data) {
+    return this.request('/badges', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateBadge(id, data) {
+    return this.request(`/badges/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteBadge(id) {
+    return this.request(`/badges/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // Achievements
+  async getAchievements(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/achievements${query ? `?${query}` : ''}`);
+  }
+
+  async getAchievement(id) {
+    return this.request(`/achievements/${id}`);
+  }
+
+  async createAchievement(data) {
+    return this.request('/achievements', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateAchievement(id, data) {
+    return this.request(`/achievements/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteAchievement(id) {
+    return this.request(`/achievements/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getLeaderboard(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/achievements/stats/leaderboard${query ? `?${query}` : ''}`);
+  }
+
+  async getAchievementStats() {
+    return this.request('/achievements/stats/overview');
+  }
+
+  // ========== PEDAGOGICAL TEAM ==========
+
+  async getPedagogicalTeam(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/pedagogical-team${query ? `?${query}` : ''}`);
+  }
+
+  async getPedagogicalTeamMember(id) {
+    return this.request(`/pedagogical-team/${id}`);
+  }
+
+  async createPedagogicalTeamMember(data) {
+    return this.request('/pedagogical-team', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updatePedagogicalTeamMember(id, data) {
+    return this.request(`/pedagogical-team/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deletePedagogicalTeamMember(id) {
+    return this.request(`/pedagogical-team/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getPedagogicalTeamByRole(role) {
+    return this.request(`/pedagogical-team/by-role/${role}`);
+  }
+
+  async getPedagogicalTeamByModule(moduleId) {
+    return this.request(`/pedagogical-team/by-module/${moduleId}`);
+  }
+
+  // ========== CAREER DATA (Companies, Job Titles, Sectors, Cities, Countries) ==========
+
+  // Search career data by type (company, jobTitle, sector, city, country)
+  async searchCareerData(type, query, limit = 10) {
+    const params = new URLSearchParams({ type, q: query, limit }).toString();
+    return this.request(`/career-data/search?${params}`);
+  }
+
+  // Get all entries of a specific type
+  async getCareerDataByType(type, limit = 100, sort = 'usageCount') {
+    const params = new URLSearchParams({ limit, sort }).toString();
+    return this.request(`/career-data/type/${type}?${params}`);
+  }
+
+  // Create or get existing career data entry (auto-increments usage count)
+  async createCareerData(type, value, metadata = {}) {
+    return this.request('/career-data', {
+      method: 'POST',
+      body: JSON.stringify({ type, value, metadata }),
+    });
+  }
+
+  // Batch create career data entries
+  async batchCreateCareerData(entries) {
+    return this.request('/career-data/batch', {
+      method: 'POST',
+      body: JSON.stringify({ entries }),
+    });
+  }
+
+  // Seed initial career data
+  async seedCareerData() {
+    return this.request('/career-data/seed', {
+      method: 'POST',
+    });
+  }
+
+  // Get career data stats
+  async getCareerDataStats() {
+    return this.request('/career-data/stats');
+  }
+
+  // ========== INSTALLMENTS (Echeancier) ==========
+
+  // Get all installments with optional filters
+  async getInstallments(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/installments${query ? `?${query}` : ''}`);
+  }
+
+  // Get installments for a specific student
+  async getStudentInstallments(studentId, academicYear = null) {
+    const params = academicYear ? `?academicYear=${academicYear}` : '';
+    return this.request(`/installments/student/${studentId}${params}`);
+  }
+
+  // Get overdue installments
+  async getOverdueInstallments(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/installments/overdue${query ? `?${query}` : ''}`);
+  }
+
+  // Get installments summary statistics
+  async getInstallmentsSummary(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/installments/summary${query ? `?${query}` : ''}`);
+  }
+
+  // Create a single installment
+  async createInstallment(data) {
+    return this.request('/installments', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  // Bulk create installments (for CSV import)
+  async bulkCreateInstallments(installments, importBatchId = null) {
+    return this.request('/installments/bulk', {
+      method: 'POST',
+      body: JSON.stringify({ installments, importBatchId }),
+    });
+  }
+
+  // Update an installment
+  async updateInstallment(id, data) {
+    return this.request(`/installments/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  // Reschedule an installment (change due date)
+  async rescheduleInstallment(id, newDueDate, notes = '') {
+    return this.request(`/installments/${id}/reschedule`, {
+      method: 'POST',
+      body: JSON.stringify({ newDueDate, notes }),
+    });
+  }
+
+  // Mark installment as paid
+  async markInstallmentPaid(id, data = {}) {
+    return this.request(`/installments/${id}/mark-paid`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  // Cancel an installment
+  async cancelInstallment(id, notes = '') {
+    return this.request(`/installments/${id}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify({ notes }),
+    });
+  }
+
+  // Delete an installment
+  async deleteInstallment(id) {
+    return this.request(`/installments/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // Reconcile installments with balance
+  async reconcileInstallments(studentId, balance, createPayments = true) {
+    return this.request('/installments/reconcile', {
+      method: 'POST',
+      body: JSON.stringify({ studentId, balance, createPayments }),
+    });
   }
 }
 

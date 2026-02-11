@@ -16,8 +16,20 @@ export const useApiStore = create((set, get) => ({
     attendance: false,
     grades: false,
     payments: false,
+    installments: false,
     events: false,
     academicRecords: false,
+    tigs: false,
+    classCouncils: false,
+    disciplinaryCouncils: false,
+    rooms: false,
+    inventory: false,
+    buildings: false,
+    alumni: false,
+    jobOffers: false,
+    badges: false,
+    achievements: false,
+    pedagogicalTeam: false,
   },
 
   // Errors
@@ -30,8 +42,20 @@ export const useApiStore = create((set, get) => ({
     attendance: null,
     grades: null,
     payments: null,
+    installments: null,
     events: null,
     academicRecords: null,
+    tigs: null,
+    classCouncils: null,
+    disciplinaryCouncils: null,
+    rooms: null,
+    inventory: null,
+    buildings: null,
+    alumni: null,
+    jobOffers: null,
+    badges: null,
+    achievements: null,
+    pedagogicalTeam: null,
   },
 
   // Data
@@ -43,8 +67,20 @@ export const useApiStore = create((set, get) => ({
   attendance: [],
   grades: [],
   payments: [],
+  installments: [],
   events: [],
   academicRecords: [],
+  tigs: [],
+  classCouncils: [],
+  disciplinaryCouncils: [],
+  rooms: [],
+  inventory: [],
+  buildings: [],
+  alumni: [],
+  jobOffers: [],
+  badges: [],
+  achievements: [],
+  pedagogicalTeam: [],
 
   // Generic loading state setter
   setLoading: (entity, isLoading) =>
@@ -329,7 +365,6 @@ export const useApiStore = create((set, get) => ({
 
     try {
       const candidates = await apiService.getCandidates(params);
-      console.log('[apiStore] Fetched', candidates.length, 'candidates from API');
       set({ candidates });
       return candidates;
     } catch (error) {
@@ -625,6 +660,161 @@ export const useApiStore = create((set, get) => ({
     }
   },
 
+  // ========== INSTALLMENTS (Echeancier) ==========
+  fetchInstallments: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('installments', true);
+    setError('installments', null);
+
+    try {
+      const installments = await apiService.getInstallments(params);
+      set({ installments });
+      return installments;
+    } catch (error) {
+      setError('installments', error.message);
+      console.error('Error fetching installments:', error);
+      throw error;
+    } finally {
+      setLoading('installments', false);
+    }
+  },
+
+  fetchStudentInstallments: async (studentId, academicYear) => {
+    try {
+      return await apiService.getStudentInstallments(studentId, academicYear);
+    } catch (error) {
+      console.error('Error fetching student installments:', error);
+      throw error;
+    }
+  },
+
+  addInstallment: async (installmentData) => {
+    try {
+      const newInstallment = await apiService.createInstallment(installmentData);
+      set((state) => ({ installments: [...state.installments, newInstallment] }));
+      return newInstallment;
+    } catch (error) {
+      console.error('Error adding installment:', error);
+      throw error;
+    }
+  },
+
+  bulkAddInstallments: async (installments, importBatchId) => {
+    try {
+      const result = await apiService.bulkCreateInstallments(installments, importBatchId);
+      // Refetch to get the updated list
+      const { fetchInstallments } = get();
+      await fetchInstallments();
+      return result;
+    } catch (error) {
+      console.error('Error bulk adding installments:', error);
+      throw error;
+    }
+  },
+
+  updateInstallment: async (id, updates) => {
+    try {
+      const updated = await apiService.updateInstallment(id, updates);
+      set((state) => ({
+        installments: state.installments.map((i) =>
+          i._id === id || i.id === id ? { ...i, ...updated } : i
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating installment:', error);
+      throw error;
+    }
+  },
+
+  rescheduleInstallment: async (id, newDueDate, notes) => {
+    try {
+      const updated = await apiService.rescheduleInstallment(id, newDueDate, notes);
+      set((state) => ({
+        installments: state.installments.map((i) =>
+          i._id === id || i.id === id ? updated : i
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error rescheduling installment:', error);
+      throw error;
+    }
+  },
+
+  markInstallmentPaid: async (id, paymentId, paidAmount, paidDate, createPayment) => {
+    try {
+      const updated = await apiService.markInstallmentPaid(id, { paymentId, paidAmount, paidDate, createPayment });
+      set((state) => ({
+        installments: state.installments.map((i) =>
+          i._id === id || i.id === id ? updated : i
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error marking installment paid:', error);
+      throw error;
+    }
+  },
+
+  cancelInstallment: async (id, notes) => {
+    try {
+      const updated = await apiService.cancelInstallment(id, notes);
+      set((state) => ({
+        installments: state.installments.map((i) =>
+          i._id === id || i.id === id ? updated : i
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error cancelling installment:', error);
+      throw error;
+    }
+  },
+
+  deleteInstallment: async (id) => {
+    try {
+      await apiService.deleteInstallment(id);
+      set((state) => ({
+        installments: state.installments.filter((i) => i._id !== id && i.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting installment:', error);
+      throw error;
+    }
+  },
+
+  reconcileInstallments: async (studentId, balance, createPayments = true) => {
+    try {
+      const result = await apiService.reconcileInstallments(studentId, balance, createPayments);
+      // Refetch installments and payments after reconciliation
+      const { fetchInstallments, fetchPayments } = get();
+      await Promise.all([fetchInstallments(), fetchPayments()]);
+      return result;
+    } catch (error) {
+      console.error('Error reconciling installments:', error);
+      throw error;
+    }
+  },
+
+  getInstallmentsSummary: async (academicYear, promotionId) => {
+    try {
+      return await apiService.getInstallmentsSummary(academicYear, promotionId);
+    } catch (error) {
+      console.error('Error getting installments summary:', error);
+      throw error;
+    }
+  },
+
+  getOverdueInstallments: async (params) => {
+    try {
+      return await apiService.getOverdueInstallments(params);
+    } catch (error) {
+      console.error('Error getting overdue installments:', error);
+      throw error;
+    }
+  },
+
   // ========== EVENTS ==========
   fetchEvents: async (params) => {
     const { setLoading, setError } = get();
@@ -786,6 +976,657 @@ export const useApiStore = create((set, get) => ({
       }));
     } catch (error) {
       console.error('Error deleting academic record:', error);
+      throw error;
+    }
+  },
+
+  // ========== TIGs ==========
+  fetchTIGs: async () => {
+    const { setLoading, setError } = get();
+    setLoading('tigs', true);
+    setError('tigs', null);
+
+    try {
+      const data = await apiService.getPendingTIGs();
+      const tigs = data.tigs || [];
+      set({ tigs });
+      return tigs;
+    } catch (error) {
+      setError('tigs', error.message);
+      console.error('Error fetching TIGs:', error);
+      throw error;
+    } finally {
+      setLoading('tigs', false);
+    }
+  },
+
+  // ========== CLASS COUNCILS ==========
+  fetchClassCouncils: async () => {
+    const { setLoading, setError } = get();
+    setLoading('classCouncils', true);
+    setError('classCouncils', null);
+
+    try {
+      const data = await apiService.getClassCouncils();
+      const classCouncils = data.councils || [];
+      set({ classCouncils });
+      return classCouncils;
+    } catch (error) {
+      setError('classCouncils', error.message);
+      console.error('Error fetching class councils:', error);
+      throw error;
+    } finally {
+      setLoading('classCouncils', false);
+    }
+  },
+
+  // ========== DISCIPLINARY COUNCILS ==========
+  fetchDisciplinaryCouncils: async () => {
+    const { setLoading, setError } = get();
+    setLoading('disciplinaryCouncils', true);
+    setError('disciplinaryCouncils', null);
+
+    try {
+      const data = await apiService.getDisciplinaryCouncils();
+      const disciplinaryCouncils = data.councils || [];
+      set({ disciplinaryCouncils });
+      return disciplinaryCouncils;
+    } catch (error) {
+      setError('disciplinaryCouncils', error.message);
+      console.error('Error fetching disciplinary councils:', error);
+      throw error;
+    } finally {
+      setLoading('disciplinaryCouncils', false);
+    }
+  },
+
+  // ========== ROOMS ==========
+  fetchRooms: async () => {
+    const { setLoading, setError } = get();
+    setLoading('rooms', true);
+    setError('rooms', null);
+
+    try {
+      const rooms = await apiService.getRooms();
+      set({ rooms });
+      return rooms;
+    } catch (error) {
+      setError('rooms', error.message);
+      console.error('Error fetching rooms:', error);
+      throw error;
+    } finally {
+      setLoading('rooms', false);
+    }
+  },
+
+  addRoom: async (roomData) => {
+    try {
+      const newRoom = await apiService.createRoom(roomData);
+      set((state) => ({ rooms: [...state.rooms, newRoom] }));
+      return newRoom;
+    } catch (error) {
+      console.error('Error adding room:', error);
+      throw error;
+    }
+  },
+
+  updateRoom: async (id, updates) => {
+    try {
+      const updatedRoom = await apiService.updateRoom(id, updates);
+      set((state) => ({
+        rooms: state.rooms.map((room) =>
+          (room._id || room.id) === id ? updatedRoom : room
+        ),
+      }));
+      return updatedRoom;
+    } catch (error) {
+      console.error('Error updating room:', error);
+      throw error;
+    }
+  },
+
+  deleteRoom: async (id) => {
+    try {
+      await apiService.deleteRoom(id);
+      set((state) => ({
+        rooms: state.rooms.filter((room) => (room._id || room.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting room:', error);
+      throw error;
+    }
+  },
+
+  // ========== INVENTORY ==========
+  fetchInventory: async () => {
+    const { setLoading, setError } = get();
+    setLoading('inventory', true);
+    setError('inventory', null);
+
+    try {
+      const inventory = await apiService.getInventory();
+      set({ inventory });
+      return inventory;
+    } catch (error) {
+      setError('inventory', error.message);
+      console.error('Error fetching inventory:', error);
+      throw error;
+    } finally {
+      setLoading('inventory', false);
+    }
+  },
+
+  addInventoryItem: async (itemData) => {
+    try {
+      const newItem = await apiService.createInventoryItem(itemData);
+      set((state) => ({ inventory: [...state.inventory, newItem] }));
+      return newItem;
+    } catch (error) {
+      console.error('Error adding inventory item:', error);
+      throw error;
+    }
+  },
+
+  updateInventoryItem: async (id, updates) => {
+    try {
+      const updatedItem = await apiService.updateInventoryItem(id, updates);
+      set((state) => ({
+        inventory: state.inventory.map((item) =>
+          (item._id || item.id) === id ? updatedItem : item
+        ),
+      }));
+      return updatedItem;
+    } catch (error) {
+      console.error('Error updating inventory item:', error);
+      throw error;
+    }
+  },
+
+  deleteInventoryItem: async (id) => {
+    try {
+      await apiService.deleteInventoryItem(id);
+      set((state) => ({
+        inventory: state.inventory.filter((item) => (item._id || item.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting inventory item:', error);
+      throw error;
+    }
+  },
+
+  // ========== BUILDINGS ==========
+  fetchBuildings: async () => {
+    const { setLoading, setError } = get();
+    setLoading('buildings', true);
+    setError('buildings', null);
+
+    try {
+      const buildings = await apiService.getBuildings();
+      set({ buildings });
+      return buildings;
+    } catch (error) {
+      setError('buildings', error.message);
+      console.error('Error fetching buildings:', error);
+      throw error;
+    } finally {
+      setLoading('buildings', false);
+    }
+  },
+
+  addBuilding: async (buildingData) => {
+    try {
+      const newBuilding = await apiService.createBuilding(buildingData);
+      set((state) => ({ buildings: [...state.buildings, newBuilding] }));
+      return newBuilding;
+    } catch (error) {
+      console.error('Error adding building:', error);
+      throw error;
+    }
+  },
+
+  updateBuilding: async (id, updates) => {
+    try {
+      const updatedBuilding = await apiService.updateBuilding(id, updates);
+      set((state) => ({
+        buildings: state.buildings.map((building) =>
+          (building._id || building.id) === id ? updatedBuilding : building
+        ),
+      }));
+      return updatedBuilding;
+    } catch (error) {
+      console.error('Error updating building:', error);
+      throw error;
+    }
+  },
+
+  deleteBuilding: async (id) => {
+    try {
+      await apiService.deleteBuilding(id);
+      set((state) => ({
+        buildings: state.buildings.filter((building) => (building._id || building.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting building:', error);
+      throw error;
+    }
+  },
+
+  // ========== ALUMNI ==========
+  fetchAlumni: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('alumni', true);
+    setError('alumni', null);
+
+    try {
+      const data = await apiService.getAlumni(params);
+      const alumni = Array.isArray(data) ? data : (data.alumni || data.data || []);
+      set({ alumni });
+      return alumni;
+    } catch (error) {
+      setError('alumni', error.message);
+      console.error('Error fetching alumni:', error);
+      throw error;
+    } finally {
+      setLoading('alumni', false);
+    }
+  },
+
+  getAlumniById: (id) => {
+    const { alumni } = get();
+    return alumni.find((a) => (a._id || a.id) === id);
+  },
+
+  fetchAlumniById: async (id) => {
+    try {
+      return await apiService.getAlumniById(id);
+    } catch (error) {
+      console.error('Error fetching alumni by id:', error);
+      throw error;
+    }
+  },
+
+  addAlumni: async (alumniData) => {
+    try {
+      const newAlumni = await apiService.createAlumni(alumniData);
+      set((state) => ({ alumni: [...state.alumni, newAlumni] }));
+      return newAlumni;
+    } catch (error) {
+      console.error('Error adding alumni:', error);
+      throw error;
+    }
+  },
+
+  updateAlumni: async (id, updates) => {
+    try {
+      const updated = await apiService.updateAlumni(id, updates);
+      set((state) => ({
+        alumni: state.alumni.map((a) =>
+          (a._id || a.id) === id ? { ...a, ...updated } : a
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating alumni:', error);
+      throw error;
+    }
+  },
+
+  deleteAlumni: async (id) => {
+    try {
+      await apiService.deleteAlumni(id);
+      set((state) => ({
+        alumni: state.alumni.filter((a) => (a._id || a.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting alumni:', error);
+      throw error;
+    }
+  },
+
+  // Sync graduated students to alumni (server-side sync to MongoDB)
+  syncAlumniFromStudents: async () => {
+    const { setLoading, setError, fetchAlumni } = get();
+    setLoading('alumni', true);
+    setError('alumni', null);
+
+    try {
+      const result = await apiService.syncAlumniFromStudents();
+      // Refresh alumni list after sync
+      await fetchAlumni();
+      return result;
+    } catch (error) {
+      setError('alumni', error.message);
+      console.error('Error syncing alumni from students:', error);
+      throw error;
+    } finally {
+      setLoading('alumni', false);
+    }
+  },
+
+  // Alumni Experiences
+  addAlumniExperience: async (alumniId, experienceData) => {
+    try {
+      const newExperience = await apiService.createAlumniExperience(alumniId, experienceData);
+      set((state) => ({
+        alumni: state.alumni.map((a) =>
+          (a._id || a.id) === alumniId
+            ? { ...a, experiences: [...(a.experiences || []), newExperience] }
+            : a
+        ),
+      }));
+      return newExperience;
+    } catch (error) {
+      console.error('Error adding alumni experience:', error);
+      throw error;
+    }
+  },
+
+  updateAlumniExperience: async (alumniId, experienceId, data) => {
+    try {
+      const updated = await apiService.updateAlumniExperience(alumniId, experienceId, data);
+      set((state) => ({
+        alumni: state.alumni.map((a) =>
+          (a._id || a.id) === alumniId
+            ? {
+                ...a,
+                experiences: (a.experiences || []).map((exp) =>
+                  (exp._id || exp.id) === experienceId ? { ...exp, ...updated } : exp
+                ),
+              }
+            : a
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating alumni experience:', error);
+      throw error;
+    }
+  },
+
+  deleteAlumniExperience: async (alumniId, experienceId) => {
+    try {
+      await apiService.deleteAlumniExperience(alumniId, experienceId);
+      set((state) => ({
+        alumni: state.alumni.map((a) =>
+          (a._id || a.id) === alumniId
+            ? {
+                ...a,
+                experiences: (a.experiences || []).filter((exp) => (exp._id || exp.id) !== experienceId),
+              }
+            : a
+        ),
+      }));
+    } catch (error) {
+      console.error('Error deleting alumni experience:', error);
+      throw error;
+    }
+  },
+
+  // ========== JOB OFFERS ==========
+  fetchJobOffers: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('jobOffers', true);
+    setError('jobOffers', null);
+
+    try {
+      const data = await apiService.getJobOffers(params);
+      const jobOffers = Array.isArray(data) ? data : (data.jobOffers || data.data || []);
+      set({ jobOffers });
+      return jobOffers;
+    } catch (error) {
+      setError('jobOffers', error.message);
+      console.error('Error fetching job offers:', error);
+      throw error;
+    } finally {
+      setLoading('jobOffers', false);
+    }
+  },
+
+  getJobOfferById: (id) => {
+    const { jobOffers } = get();
+    return jobOffers.find((j) => (j._id || j.id) === id);
+  },
+
+  addJobOffer: async (offerData) => {
+    try {
+      const newOffer = await apiService.createJobOffer(offerData);
+      set((state) => ({ jobOffers: [...state.jobOffers, newOffer] }));
+      return newOffer;
+    } catch (error) {
+      console.error('Error adding job offer:', error);
+      throw error;
+    }
+  },
+
+  updateJobOffer: async (id, updates) => {
+    try {
+      const updated = await apiService.updateJobOffer(id, updates);
+      set((state) => ({
+        jobOffers: state.jobOffers.map((j) =>
+          (j._id || j.id) === id ? { ...j, ...updated } : j
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating job offer:', error);
+      throw error;
+    }
+  },
+
+  deleteJobOffer: async (id) => {
+    try {
+      await apiService.deleteJobOffer(id);
+      set((state) => ({
+        jobOffers: state.jobOffers.filter((j) => (j._id || j.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting job offer:', error);
+      throw error;
+    }
+  },
+
+  // ============ BADGES ============
+
+  fetchBadges: async (params = {}) => {
+    const { setLoading, setError } = get();
+    setLoading('badges', true);
+    try {
+      const badges = await apiService.getBadges(params);
+      set({ badges });
+      setError('badges', null);
+      return badges;
+    } catch (error) {
+      setError('badges', error.message);
+      throw error;
+    } finally {
+      setLoading('badges', false);
+    }
+  },
+
+  getBadgeById: (id) => {
+    const { badges } = get();
+    return badges.find((b) => (b._id || b.id) === id);
+  },
+
+  addBadge: async (badgeData) => {
+    try {
+      const newBadge = await apiService.createBadge(badgeData);
+      set((state) => ({ badges: [...state.badges, newBadge] }));
+      return newBadge;
+    } catch (error) {
+      console.error('Error adding badge:', error);
+      throw error;
+    }
+  },
+
+  updateBadge: async (id, updates) => {
+    try {
+      const updated = await apiService.updateBadge(id, updates);
+      set((state) => ({
+        badges: state.badges.map((b) =>
+          (b._id || b.id) === id ? { ...b, ...updated } : b
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating badge:', error);
+      throw error;
+    }
+  },
+
+  deleteBadge: async (id) => {
+    try {
+      await apiService.deleteBadge(id);
+      set((state) => ({
+        badges: state.badges.filter((b) => (b._id || b.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting badge:', error);
+      throw error;
+    }
+  },
+
+  // ============ ACHIEVEMENTS ============
+
+  fetchAchievements: async (params = {}) => {
+    const { setLoading, setError } = get();
+    setLoading('achievements', true);
+    try {
+      const achievements = await apiService.getAchievements(params);
+      set({ achievements });
+      setError('achievements', null);
+      return achievements;
+    } catch (error) {
+      setError('achievements', error.message);
+      throw error;
+    } finally {
+      setLoading('achievements', false);
+    }
+  },
+
+  getAchievementById: (id) => {
+    const { achievements } = get();
+    return achievements.find((a) => (a._id || a.id) === id);
+  },
+
+  addAchievement: async (achievementData) => {
+    try {
+      const newAchievement = await apiService.createAchievement(achievementData);
+      set((state) => ({ achievements: [...state.achievements, newAchievement] }));
+      return newAchievement;
+    } catch (error) {
+      console.error('Error adding achievement:', error);
+      throw error;
+    }
+  },
+
+  updateAchievement: async (id, updates) => {
+    try {
+      const updated = await apiService.updateAchievement(id, updates);
+      set((state) => ({
+        achievements: state.achievements.map((a) =>
+          (a._id || a.id) === id ? { ...a, ...updated } : a
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating achievement:', error);
+      throw error;
+    }
+  },
+
+  deleteAchievement: async (id) => {
+    try {
+      await apiService.deleteAchievement(id);
+      set((state) => ({
+        achievements: state.achievements.filter((a) => (a._id || a.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting achievement:', error);
+      throw error;
+    }
+  },
+
+  getLeaderboard: async (promotionId = null) => {
+    try {
+      const params = {};
+      if (promotionId) params.promotionId = promotionId;
+      const leaderboard = await apiService.getLeaderboard(params);
+      return leaderboard;
+    } catch (error) {
+      console.error('Error fetching leaderboard:', error);
+      throw error;
+    }
+  },
+
+  getAchievementStats: async () => {
+    try {
+      const stats = await apiService.getAchievementStats();
+      return stats;
+    } catch (error) {
+      console.error('Error fetching achievement stats:', error);
+      throw error;
+    }
+  },
+
+  // ========== PEDAGOGICAL TEAM ==========
+  fetchPedagogicalTeam: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('pedagogicalTeam', true);
+    setError('pedagogicalTeam', null);
+
+    try {
+      const pedagogicalTeam = await apiService.getPedagogicalTeam(params);
+      set({ pedagogicalTeam });
+      return pedagogicalTeam;
+    } catch (error) {
+      setError('pedagogicalTeam', error.message);
+      console.error('Error fetching pedagogical team:', error);
+      throw error;
+    } finally {
+      setLoading('pedagogicalTeam', false);
+    }
+  },
+
+  getPedagogicalTeamMemberById: (id) => {
+    const { pedagogicalTeam } = get();
+    return pedagogicalTeam.find((m) => (m._id || m.id) === id);
+  },
+
+  addPedagogicalTeamMember: async (memberData) => {
+    try {
+      const newMember = await apiService.createPedagogicalTeamMember(memberData);
+      set((state) => ({ pedagogicalTeam: [...state.pedagogicalTeam, newMember] }));
+      return newMember;
+    } catch (error) {
+      console.error('Error adding pedagogical team member:', error);
+      throw error;
+    }
+  },
+
+  updatePedagogicalTeamMember: async (id, updates) => {
+    try {
+      const updated = await apiService.updatePedagogicalTeamMember(id, updates);
+      set((state) => ({
+        pedagogicalTeam: state.pedagogicalTeam.map((m) =>
+          (m._id || m.id) === id ? { ...m, ...updated } : m
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating pedagogical team member:', error);
+      throw error;
+    }
+  },
+
+  deletePedagogicalTeamMember: async (id) => {
+    try {
+      await apiService.deletePedagogicalTeamMember(id);
+      set((state) => ({
+        pedagogicalTeam: state.pedagogicalTeam.filter((m) => (m._id || m.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting pedagogical team member:', error);
       throw error;
     }
   },

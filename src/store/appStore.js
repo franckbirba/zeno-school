@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { alumniMockData } from '../data/alumniMockData';
 
 // Load settings from localStorage
 const loadSettings = () => {
@@ -491,6 +492,228 @@ export const useAppStore = create(
     set((state) => ({
       alumni: state.alumni.filter(a => a.id !== id),
     }));
+  },
+
+  // Alumni Experience CRUD actions
+  getAlumniExperiences: (alumniId) => {
+    const alumni = get().alumni.find(a => a.id === alumniId);
+    return alumni?.experiences || [];
+  },
+
+  addAlumniExperience: (alumniId, experienceData) => {
+    const newExperience = {
+      ...experienceData,
+      id: `EXP-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      alumniId,
+      createdAt: new Date().toISOString().split('T')[0],
+    };
+    set((state) => ({
+      alumni: state.alumni.map(a =>
+        a.id === alumniId
+          ? { ...a, experiences: [...(a.experiences || []), newExperience] }
+          : a
+      ),
+    }));
+    return newExperience;
+  },
+
+  updateAlumniExperience: (alumniId, experienceId, data) => {
+    set((state) => ({
+      alumni: state.alumni.map(a =>
+        a.id === alumniId
+          ? {
+              ...a,
+              experiences: (a.experiences || []).map(exp =>
+                exp.id === experienceId ? { ...exp, ...data } : exp
+              ),
+            }
+          : a
+      ),
+    }));
+  },
+
+  deleteAlumniExperience: (alumniId, experienceId) => {
+    set((state) => ({
+      alumni: state.alumni.map(a =>
+        a.id === alumniId
+          ? {
+              ...a,
+              experiences: (a.experiences || []).filter(exp => exp.id !== experienceId),
+            }
+          : a
+      ),
+    }));
+  },
+
+  importAlumniExperiences: (alumniId, experiencesData) => {
+    // Import multiple experiences from CSV
+    const newExperiences = experiencesData.map((exp, index) => ({
+      ...exp,
+      id: `EXP-${Date.now()}-${index}-${Math.random().toString(36).substr(2, 9)}`,
+      alumniId,
+      createdAt: new Date().toISOString().split('T')[0],
+    }));
+    set((state) => ({
+      alumni: state.alumni.map(a =>
+        a.id === alumniId
+          ? { ...a, experiences: [...(a.experiences || []), ...newExperiences] }
+          : a
+      ),
+    }));
+    return newExperiences.length;
+  },
+
+  // Sync graduated students to alumni
+  // Can accept external students/promotions (from apiStore) or use local state
+  // Also updates existing auto-imported alumni with fresh data
+  syncGraduatedStudentsToAlumni: (externalStudents = null, externalPromotions = null) => {
+    const state = get();
+    const students = externalStudents || state.students;
+    const promotions = externalPromotions || state.promotions;
+
+    // Country name to code mapping
+    const countryNameToCode = {
+      'Bénin': 'BJ', 'Benin': 'BJ',
+      'Côte d\'Ivoire': 'CI', 'Cote d\'Ivoire': 'CI', 'Ivory Coast': 'CI',
+      'France': 'FR',
+      'Sénégal': 'SN', 'Senegal': 'SN',
+      'Maroc': 'MA', 'Morocco': 'MA',
+      'Togo': 'TG',
+      'Burkina Faso': 'BF',
+      'Mali': 'ML',
+      'Cameroun': 'CM', 'Cameroon': 'CM',
+      'Gabon': 'GA',
+      'Congo': 'CG',
+      'États-Unis': 'US', 'Etats-Unis': 'US', 'USA': 'US', 'United States': 'US',
+      'Canada': 'CA',
+      'Royaume-Uni': 'GB', 'UK': 'GB', 'United Kingdom': 'GB',
+      'Émirats Arabes Unis': 'AE', 'Emirats Arabes Unis': 'AE', 'UAE': 'AE',
+    };
+
+    // Helper to normalize country to code
+    const normalizeCountry = (country) => {
+      if (!country) return '';
+      // If already a 2-letter code, return as-is
+      if (country.length === 2 && country === country.toUpperCase()) return country;
+      // Try to find in mapping
+      return countryNameToCode[country] || country;
+    };
+
+    // Helper to build alumni data from student
+    const buildAlumniData = (student) => {
+      const promo = promotions.find(p =>
+        p.id === student.promotionId || p._id === student.promotionId
+      );
+      const gradYear = promo?.endDate
+        ? new Date(promo.endDate).getFullYear()
+        : (student.graduationYear || new Date().getFullYear());
+
+      // Use promoName directly if it already contains cursus info (e.g., "Bachelor Cotonou 2018")
+      const promoName = student.promoName || promo?.name || '';
+      const cursusName = promo?.program || promo?.cursusName || student.cursusName || '';
+      // Only append cursusName if promoName doesn't already contain it
+      const fullPromoName = promoName || (cursusName ? `${cursusName} - Promo ${gradYear}` : `Promo ${gradYear}`);
+
+      // Get location/country - prioritize student data over afterEpitech
+      const afterEpitech = student.afterEpitech || {};
+      const location = student.city || afterEpitech.location || student.birthCity || promo?.city || '';
+      const rawCountry = student.country || afterEpitech.country || promo?.country || '';
+      const country = normalizeCountry(rawCountry);
+
+      // Get sector from afterEpitech if available
+      const sector = afterEpitech.domain || afterEpitech.sector || '';
+
+      // Get position and company from afterEpitech if available
+      const currentPosition = afterEpitech.position || afterEpitech.situation || '';
+      const company = afterEpitech.company || afterEpitech.organization || '';
+
+      return {
+        graduationYear: gradYear,
+        promotion: fullPromoName,
+        promotionId: promo?.id || promo?._id || student.promotionId || null,
+        cursusName: cursusName,
+        cursusId: promo?.cursusId || promo?.programId || student.cursusId || null,
+        currentPosition,
+        company,
+        sector,
+        location,
+        country,
+      };
+    };
+
+    const graduatedStudents = students.filter(s => s.status === 'graduated');
+
+    // Find existing auto-imported alumni to update
+    const existingAutoImported = state.alumni.filter(a => a.autoImported && a.studentId);
+    const existingAlumniByStudentId = {};
+    existingAutoImported.forEach(a => {
+      existingAlumniByStudentId[a.studentId] = a;
+    });
+
+    // Separate new vs existing
+    const newAlumni = [];
+    const updatedAlumni = [];
+
+    graduatedStudents.forEach(student => {
+      const studentId = student.id || student._id;
+      const existingAlumni = existingAlumniByStudentId[studentId];
+      const alumniData = buildAlumniData(student);
+
+      if (existingAlumni) {
+        // Update existing auto-imported alumni with fresh data
+        updatedAlumni.push({
+          ...existingAlumni,
+          ...alumniData,
+          // Keep user-edited fields if they exist
+          bio: existingAlumni.bio || '',
+          skills: existingAlumni.skills?.length > 0 ? existingAlumni.skills : (student.skills || []),
+          isMentor: existingAlumni.isMentor,
+          achievements: existingAlumni.achievements || [],
+        });
+      } else {
+        // Create new alumni
+        newAlumni.push({
+          id: `ALU-${studentId}`,
+          studentId,
+          firstName: student.firstName,
+          lastName: student.lastName,
+          email: student.email,
+          phone: student.phone || '',
+          ...alumniData,
+          bio: '',
+          skills: student.skills || [],
+          isMentor: false,
+          isActive: true,
+          achievements: [],
+          createdAt: new Date().toISOString().split('T')[0],
+          autoImported: true,
+        });
+      }
+    });
+
+    // Apply updates
+    if (newAlumni.length > 0 || updatedAlumni.length > 0) {
+      set((state) => {
+        // Keep manually created alumni and non-updated auto-imported
+        const updatedIds = new Set(updatedAlumni.map(a => a.id));
+        const existingToKeep = state.alumni.filter(a => !updatedIds.has(a.id));
+        return {
+          alumni: [...existingToKeep, ...updatedAlumni, ...newAlumni],
+        };
+      });
+    }
+
+    return newAlumni.length + updatedAlumni.length;
+  },
+
+  // Load alumni mock data if alumni is empty (for development/testing)
+  loadAlumniMockData: () => {
+    const state = get();
+    if (state.alumni.length === 0) {
+      set({ alumni: alumniMockData });
+      return alumniMockData.length;
+    }
+    return 0;
   },
 
   // Users / Settings actions

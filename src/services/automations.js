@@ -257,8 +257,6 @@ export class AutomationAction {
     // Remplacer les variables contextuelles
     const processedConfig = this.replaceVariables(this.config, context);
 
-    console.log(`[AUTOMATION] Exécution action ${this.type}:`, processedConfig);
-
     // Simulation d'exécution selon le type
     switch (this.type) {
       case 'send_email':
@@ -302,30 +300,18 @@ export class AutomationAction {
 
   // Méthodes de simulation
   simulateSendEmail(config, context) {
-    console.log(`📧 Email envoyé à ${config.recipients}`);
-    console.log(`   Sujet: ${config.subject}`);
-    console.log(`   Template: ${config.templateId}`);
     return { success: true, message: 'Email envoyé', sentAt: new Date().toISOString() };
   }
 
   simulateSendWhatsApp(config, context) {
-    console.log(`💬 WhatsApp envoyé à ${config.recipients}`);
-    console.log(`   Template: ${config.templateId}`);
     return { success: true, message: 'WhatsApp envoyé', sentAt: new Date().toISOString() };
   }
 
   simulateSendDocument(config, context) {
-    console.log(`📝 Document envoyé à ${config.recipients}`);
-    console.log(`   Template: ${config.documentTemplateId}`);
-    console.log(`   Platform: ${config.platform}`);
     return { success: true, message: 'Document envoyé', documentId: `DOC-${Date.now()}` };
   }
 
   simulateCreateTask(config, context) {
-    console.log(`✅ Tâche créée:`);
-    console.log(`   Titre: ${config.title}`);
-    console.log(`   Assigné à: ${config.assignee}`);
-    console.log(`   Échéance: ${config.dueDate}`);
     return { success: true, message: 'Tâche créée', taskId: `TASK-${Date.now()}` };
   }
 }
@@ -384,8 +370,6 @@ export class AutomationWorkflow {
       return { success: false, message: 'Workflow désactivé' };
     }
 
-    console.log(`[WORKFLOW] Démarrage: ${this.name}`);
-
     const results = [];
 
     // Trier les actions par ordre
@@ -399,7 +383,6 @@ export class AutomationWorkflow {
 
       // Attendre le délai si défini
       if (action.delay > 0) {
-        console.log(`[WORKFLOW] Attente de ${action.delay} minutes...`);
         // En production, utiliser un système de queue/scheduler
       }
 
@@ -416,8 +399,6 @@ export class AutomationWorkflow {
         break;
       }
     }
-
-    console.log(`[WORKFLOW] Terminé: ${results.length}/${this.actions.length} actions exécutées`);
 
     return {
       success: results.every(r => r.success),
