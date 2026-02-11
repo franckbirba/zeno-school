@@ -130,7 +130,6 @@ export class MoodleService {
         created: new Date().toISOString(),
       };
 
-      console.log('[Moodle] User créé (simulation):', mockUser.username);
       return mockUser;
     }
 
@@ -155,7 +154,6 @@ export class MoodleService {
           created: new Date().toISOString(),
         };
 
-        console.log('[Moodle] User créé (API):', moodleUser.username);
         return moodleUser;
       }
 
@@ -219,7 +217,6 @@ export class MoodleService {
       const courses = await this.call('core_course_get_courses');
 
       if (!courses || courses.length === 0) {
-        console.warn('[Moodle] Aucun cours trouvé');
         return [];
       }
 
@@ -257,11 +254,9 @@ export class MoodleService {
             });
           }
         } catch (err) {
-          console.warn(`[Moodle] Erreur récupération contenu cours ${course.id}:`, err.message);
         }
       }
 
-      console.log(`[Moodle] ${allQuizzes.length} quiz trouvés`);
       return allQuizzes;
 
     } catch (error) {
@@ -281,15 +276,12 @@ export class MoodleService {
     const config = this.getConfig();
 
     if (!quizId) {
-      console.warn(`[Moodle] Quiz ID manquant pour le module ${module?.name || 'inconnu'}`);
     }
 
     // Générer un token unique pour accès direct
     const accessToken = this.generateAccessToken(candidateId, module?.code || quizId);
 
     const link = `${config.api.baseUrl}/mod/quiz/view.php?id=${quizId}&token=${accessToken}`;
-
-    console.log(`[Moodle] Lien généré pour ${module?.name || 'quiz ' + quizId}:`, link);
 
     return {
       url: link,
@@ -325,7 +317,6 @@ export class MoodleService {
         passed: true,
       };
 
-      console.log(`[Moodle] Tentative vérifiée (simulation):`, mockAttempt);
       return mockAttempt;
     }
 
@@ -401,8 +392,6 @@ export class MoodleService {
     try {
       const results = await this.getCandidateResults(candidateId);
 
-      console.log('[Moodle] Résultats synchronisés:', results);
-
       return {
         success: true,
         data: results,
@@ -468,8 +457,6 @@ export class MoodleService {
         supportEmail: 'admissions@epitech.ci',
       },
     };
-
-    console.log('[Moodle] Email de test envoyé (simulation):', emailData);
 
     // Production: intégrer avec votre service d'email
     // await sendEmail(emailData);
@@ -569,8 +556,6 @@ export class AdmissionTestWorkflow {
    */
   async initiateCandidateTesting(candidate) {
     try {
-      console.log(`[Workflow] Début du processus de test pour ${candidate.email}`);
-
       // 1. Créer utilisateur Moodle
       const moodleUser = await this.moodle.createUser(candidate);
 

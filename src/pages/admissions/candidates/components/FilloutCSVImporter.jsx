@@ -53,8 +53,6 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
     const contacts = [];
     const errors = [];
 
-    console.log('Headers detectes:', headers.length, 'colonnes');
-
     // Mapping des colonnes Fillout vers le modele CRM
     const fieldMapping = {
       'Submission ID': 'fillout.submissionId',
@@ -216,7 +214,6 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
       try {
         const result = parseCSV(e.target.result);
         setParseResult(result);
-        console.log(`Parsed ${result.contacts.length} contacts from CSV`);
       } catch (error) {
         console.error('Parse error:', error);
         setParseResult({

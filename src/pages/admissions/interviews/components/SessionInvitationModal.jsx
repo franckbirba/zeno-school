@@ -110,7 +110,6 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
       const data = await response.json();
 
       if (data.success) {
-        console.log(`${data.results.success.length} candidat(s) invite(s) avec succes !`);
         onSuccess && onSuccess();
         onClose();
       } else {

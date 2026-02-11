@@ -31,7 +31,6 @@ export const useIntegrationsStore = create(
         set({ loading: true, error: null });
         try {
           const integrations = await apiService.request('/integrations');
-          console.log('[integrationsStore] Loaded from API:', integrations);
 
           // Transformer le tableau d'intégrations en objet state
           const newState = {};
@@ -88,8 +87,6 @@ export const useIntegrationsStore = create(
        * Met à jour la configuration Airtable
        */
       updateAirtableConfig: async (config) => {
-        console.log('[integrationsStore] updateAirtableConfig called with:', config);
-
         const newAirtable = {
           ...get().airtable,
           ...config,
@@ -105,7 +102,6 @@ export const useIntegrationsStore = create(
         // Save to API
         try {
           await get().saveIntegrationToAPI('airtable', newAirtable);
-          console.log('[integrationsStore] Airtable saved to API');
         } catch (error) {
           console.error('[integrationsStore] Failed to save Airtable to API:', error);
         }
@@ -128,7 +124,6 @@ export const useIntegrationsStore = create(
 
         try {
           await get().saveIntegrationToAPI('moodle', newMoodle);
-          console.log('[integrationsStore] Moodle saved to API');
         } catch (error) {
           console.error('[integrationsStore] Failed to save Moodle to API:', error);
         }
@@ -151,7 +146,6 @@ export const useIntegrationsStore = create(
 
         try {
           await get().saveIntegrationToAPI('coderbyte', newCoderbyte);
-          console.log('[integrationsStore] Coderbyte saved to API');
         } catch (error) {
           console.error('[integrationsStore] Failed to save Coderbyte to API:', error);
         }
@@ -186,7 +180,6 @@ export const useIntegrationsStore = create(
 
         try {
           await get().saveIntegrationToAPI('formbricks', newFormbricks);
-          console.log('[integrationsStore] Formbricks saved to API');
         } catch (error) {
           console.error('[integrationsStore] Failed to save Formbricks to API:', error);
         }
@@ -209,7 +202,6 @@ export const useIntegrationsStore = create(
 
         try {
           await get().saveIntegrationToAPI('docuseal', newDocuSeal);
-          console.log('[integrationsStore] DocuSeal saved to API');
         } catch (error) {
           console.error('[integrationsStore] Failed to save DocuSeal to API:', error);
         }
@@ -233,7 +225,6 @@ export const useIntegrationsStore = create(
 
         try {
           await get().saveIntegrationToAPI('mailchimp', newMailchimp);
-          console.log('[integrationsStore] Mailchimp saved to API');
         } catch (error) {
           console.error('[integrationsStore] Failed to save Mailchimp to API:', error);
         }
@@ -253,7 +244,6 @@ export const useIntegrationsStore = create(
 
         try {
           await get().saveIntegrationToAPI('resend', newResend);
-          console.log('[integrationsStore] Resend saved to API');
         } catch (error) {
           console.error('[integrationsStore] Failed to save Resend to API:', error);
         }
@@ -314,7 +304,6 @@ export const initializeIntegrationsStore = async () => {
 
   const store = useIntegrationsStore.getState();
   if (!store.initialized) {
-    console.log('[integrationsStore] Auto-loading from API...');
     await store.loadIntegrationsFromAPI();
   }
 };

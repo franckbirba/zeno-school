@@ -18,14 +18,11 @@ export class TestRemindersService {
    * Cette méthode doit être appelée régulièrement (cron job en production)
    */
   async processAllReminders() {
-    console.log('[Reminders] Traitement des relances...');
-
     const { candidates } = useAppStore.getState();
     const moodleStore = useMoodleStore.getState();
     const remindersConfig = moodleStore.reminderConfig;
 
     if (!remindersConfig.autoSend) {
-      console.log('[Reminders] Envoi automatique désactivé');
       return { sent: 0, skipped: candidates.length };
     }
 
@@ -57,7 +54,6 @@ export class TestRemindersService {
       }
     }
 
-    console.log('[Reminders] Traitement terminé:', results);
     return results;
   }
 
@@ -205,8 +201,6 @@ export class TestRemindersService {
       delayIndex,
       delay: delay.label,
     };
-
-    console.log('[Reminders] Email envoyé (simulation):', emailData);
 
     // En production, intégrer avec votre service d'email
     // await sendEmail(emailData);

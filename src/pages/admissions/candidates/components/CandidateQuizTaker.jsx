@@ -71,7 +71,6 @@ export default function CandidateQuizTaker({ quizId, quizType, onComplete }) {
           const quizResult = candidate.quizResults?.find(qr => qr.quizId === quizId);
 
           if (quizResult) {
-            console.log('Quiz deja complete, chargement des resultats:', quizResult);
             setExistingResult(quizResult);
             setSubmitted(true);
             setResult({

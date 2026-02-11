@@ -20,13 +20,10 @@ export const migrationManager = {
       integrations: { success: 0, errors: 0, details: [] },
     };
 
-    console.log('🚀 Démarrage de la migration localStorage → MongoDB');
-
     // 1. Migrer les candidats
     try {
       const candidatesResult = await this.migrateCandidates();
       results.candidates = candidatesResult;
-      console.log('✅ Candidats migrés:', candidatesResult);
     } catch (error) {
       console.error('❌ Erreur migration candidats:', error);
       results.candidates.errors++;
@@ -37,7 +34,6 @@ export const migrationManager = {
     try {
       const usersResult = await this.migrateUsers();
       results.users = usersResult;
-      console.log('✅ Utilisateurs migrés:', usersResult);
     } catch (error) {
       console.error('❌ Erreur migration utilisateurs:', error);
       results.users.errors++;
@@ -48,7 +44,6 @@ export const migrationManager = {
     try {
       const formsResult = await this.migrateForms();
       results.forms = formsResult;
-      console.log('✅ Formulaires migrés:', formsResult);
     } catch (error) {
       console.error('❌ Erreur migration formulaires:', error);
       results.forms.errors++;
@@ -59,14 +54,12 @@ export const migrationManager = {
     try {
       const integrationsResult = await this.migrateIntegrations();
       results.integrations = integrationsResult;
-      console.log('✅ Intégrations migrées:', integrationsResult);
     } catch (error) {
       console.error('❌ Erreur migration intégrations:', error);
       results.integrations.errors++;
       results.integrations.details.push({ error: error.message });
     }
 
-    console.log('🎉 Migration terminée!', results);
     return results;
   },
 
@@ -79,14 +72,11 @@ export const migrationManager = {
     try {
       const authStorage = localStorage.getItem('auth-storage');
       if (!authStorage) {
-        console.log('⚠️ Pas de données auth-storage à migrer');
         return result;
       }
 
       const authData = JSON.parse(authStorage);
       const candidates = authData.state?.candidates || [];
-
-      console.log(`📦 ${candidates.length} candidats à migrer`);
 
       for (const candidate of candidates) {
         try {
@@ -95,7 +85,6 @@ export const migrationManager = {
           const existing = await checkResponse.json();
 
           if (existing.length > 0) {
-            console.log(`⏭️  Candidat ${candidate.email} existe déjà, skip`);
             result.details.push({ email: candidate.email, status: 'skipped', reason: 'already exists' });
             continue;
           }
@@ -129,7 +118,6 @@ export const migrationManager = {
           if (response.ok) {
             result.success++;
             result.details.push({ email: candidate.email, status: 'success' });
-            console.log(`✅ Candidat ${candidate.email} migré`);
           } else {
             const error = await response.json();
             result.errors++;
@@ -159,14 +147,12 @@ export const migrationManager = {
     try {
       const authStorage = localStorage.getItem('auth-storage');
       if (!authStorage) {
-        console.log('⚠️ Pas de données auth-storage à migrer');
         return result;
       }
 
       const authData = JSON.parse(authStorage);
       // Les utilisateurs admin/staff sont généralement stockés différemment
       // Pour l'instant, on peut juste logger
-      console.log('📦 Utilisateurs système (admin/staff) à gérer manuellement');
     } catch (error) {
       console.error('❌ Erreur lecture users:', error);
       throw error;
@@ -184,14 +170,11 @@ export const migrationManager = {
     try {
       const formsStorage = localStorage.getItem('forms-storage');
       if (!formsStorage) {
-        console.log('⚠️ Pas de données forms-storage à migrer');
         return result;
       }
 
       const formsData = JSON.parse(formsStorage);
       const forms = formsData.state?.forms || [];
-
-      console.log(`📦 ${forms.length} formulaires à migrer`);
 
       for (const form of forms) {
         try {
@@ -217,7 +200,6 @@ export const migrationManager = {
           if (response.ok) {
             result.success++;
             result.details.push({ title: form.title, status: 'success' });
-            console.log(`✅ Formulaire "${form.title}" migré`);
           } else {
             const error = await response.json();
             result.errors++;
@@ -233,8 +215,6 @@ export const migrationManager = {
 
       // Migrer les réponses aux formulaires
       const responses = formsData.state?.responses || {};
-      console.log(`📦 ${Object.keys(responses).length} réponses de formulaires à migrer`);
-
       for (const [userId, userResponses] of Object.entries(responses)) {
         for (const [formId, responseData] of Object.entries(userResponses)) {
           try {
@@ -257,7 +237,6 @@ export const migrationManager = {
             });
 
             if (response.ok) {
-              console.log(`✅ Réponse ${userId}-${formId} migrée`);
             } else {
               console.error(`❌ Erreur réponse ${userId}-${formId}`);
             }
@@ -283,14 +262,11 @@ export const migrationManager = {
     try {
       const integrationsStorage = localStorage.getItem('integrations-storage');
       if (!integrationsStorage) {
-        console.log('⚠️ Pas de données integrations-storage à migrer');
         return result;
       }
 
       const integrationsData = JSON.parse(integrationsStorage);
       const state = integrationsData.state || {};
-
-      console.log('📦 Intégrations à migrer');
 
       // Moodle
       if (state.moodle && state.moodle.configured) {
@@ -316,7 +292,6 @@ export const migrationManager = {
           if (response.ok) {
             result.success++;
             result.details.push({ key: 'moodle', status: 'success' });
-            console.log('✅ Moodle migré');
           } else {
             const error = await response.json();
             result.errors++;
@@ -353,7 +328,6 @@ export const migrationManager = {
           if (response.ok) {
             result.success++;
             result.details.push({ key: 'formbricks', status: 'success' });
-            console.log('✅ Formbricks migré');
           } else {
             const error = await response.json();
             result.errors++;
@@ -386,7 +360,6 @@ export const migrationManager = {
             if (response.ok) {
               result.success++;
               result.details.push({ key, status: 'success' });
-              console.log(`✅ ${key} migré`);
             } else {
               console.error(`❌ Erreur ${key}`);
             }

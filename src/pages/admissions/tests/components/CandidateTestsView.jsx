@@ -94,12 +94,6 @@ export default function CandidateTestsView({ candidate }) {
         .replace(/{{pendingTests}}/g, testType === 'english' ? 'Test d\'Anglais' : 'Test Technique')
         .replace(/{{testLinks}}/g, candidate.testLinks?.[testType]?.url || '');
 
-      console.log('[Reminder] Email envoye (simulation):', {
-        to: candidate.email,
-        subject: template.subject,
-        body: emailBody,
-      });
-
       alert(`Relance envoyee a ${candidate.firstName} ${candidate.lastName}`);
     } catch (error) {
       console.error('[Reminder] Erreur:', error);

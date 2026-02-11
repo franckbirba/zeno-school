@@ -53,12 +53,8 @@ export const API_CONFIG = getAPIConfig();
  * @param {object} filters - Filtres optionnels
  */
 export async function fetchCandidatesFromAirtable(tableId = 'Candidates', filters = {}) {
-  console.log(`[fetchCandidatesFromAirtable] Fetching from table: ${tableId}`);
-
   const API_CONFIG = getAPIConfig();
   const { baseId, apiKey } = API_CONFIG.airtable;
-
-  console.log(`[fetchCandidatesFromAirtable] BaseId: ${baseId}, ApiKey: ${apiKey ? 'present' : 'missing'}`);
 
   if (!baseId || !apiKey) {
     throw new Error('Airtable non configuré. Veuillez configurer les credentials dans Settings.');
@@ -71,7 +67,6 @@ export async function fetchCandidatesFromAirtable(tableId = 'Candidates', filter
 
   do {
     pageCount++;
-    console.log(`[fetchCandidatesFromAirtable] Fetching page ${pageCount}...`);
 
     const url = new URL(`${API_CONFIG.airtable.baseUrl}/${baseId}/${tableId}`);
 
@@ -92,8 +87,6 @@ export async function fetchCandidatesFromAirtable(tableId = 'Candidates', filter
         'Content-Type': 'application/json',
       },
     });
-
-    console.log(`[fetchCandidatesFromAirtable] Response status: ${response.status} ${response.statusText}`);
 
     if (!response.ok) {
       let errorMessage = `Airtable API error: ${response.status} ${response.statusText}`;
@@ -119,13 +112,10 @@ export async function fetchCandidatesFromAirtable(tableId = 'Candidates', filter
     }
 
     const data = await response.json();
-    console.log(`[fetchCandidatesFromAirtable] Page ${pageCount} fetched: ${data.records.length} records`);
     allRecords = allRecords.concat(data.records);
     offset = data.offset; // Si offset existe, il y a une autre page
 
   } while (offset);
-
-  console.log(`[fetchCandidatesFromAirtable] Total records fetched: ${allRecords.length}`);
 
   // Mapper les données Airtable vers notre format
   return allRecords.map((record, index) => {
@@ -546,8 +536,6 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
     ),
   };
 
-  console.log('Pre-fill values:', values);
-
   // Préparer les submitters en fonction du template
   const submitters = [];
 
@@ -611,15 +599,11 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
     submitters: submitters,
   };
 
-  console.log('Sending to DocuSeal:', JSON.stringify(payload, null, 2));
-
   // Call backend API which will handle DocuSeal authentication
   const data = await apiService.request('/docuseal/submissions', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
-
-  console.log('DocuSeal send response:', data);
 
   // Récupérer l'URL DocuSeal depuis la configuration
   const API_CONFIG = getAPIConfig();
@@ -637,8 +621,6 @@ export async function sendDocuSealContract(candidate, templateId, customFields =
     slug: sub.slug,
     url: sub.slug ? `${docusealBaseUrl}/s/${sub.slug}` : null,
   }));
-
-  console.log('Built submitterUrls:', submitterUrls);
 
   // Note: Email sending is handled separately by sendDocumentInvitationEmails
   // Called externally with the email template selected by the user
@@ -680,8 +662,6 @@ export async function getDocuSealContractStatus(submissionId) {
 export async function listDocuSealSubmissions() {
   // Call backend API which will handle DocuSeal authentication
   const data = await apiService.request('/docuseal/submissions');
-  console.log('DocuSeal Submissions Response:', data);
-
   // DocuSeal peut retourner un objet avec une propriété 'data' ou directement un tableau
   const submissions = Array.isArray(data) ? data : (data.data || data.submissions || []);
 
@@ -696,10 +676,6 @@ export async function listDocuSealSubmissions() {
 
   // Log the first submission to see its structure
   if (submissions.length > 0) {
-    console.log('First submission structure:', submissions[0]);
-    console.log('All fields:', Object.keys(submissions[0]));
-    console.log('Submitters:', submissions[0].submitters);
-    console.log('Documents:', submissions[0].documents);
   }
 
   return submissions.map(submission => {
@@ -709,19 +685,8 @@ export async function listDocuSealSubmissions() {
     // Le slug pour voir le document est dans submitters[0].slug, pas submission.slug
     const viewSlug = submission.submitters?.[0]?.slug || submission.slug;
 
-    console.log('Mapping submission:', {
-      id: submission.id,
-      submissionSlug: submission.slug,
-      viewSlug: viewSlug,
-      templateId,
-      rawTemplateId: submission.template_id,
-      template: submission.template,
-    });
-
     // Générer l'URL du document à consulter
     const submissionUrl = viewSlug ? `${docusealBaseUrl}/s/${viewSlug}` : null;
-
-    console.log('Generated submissionUrl:', submissionUrl);
 
     return {
       id: submission.id,
@@ -746,8 +711,6 @@ export async function listDocuSealTemplates() {
   // Call backend API which will handle DocuSeal authentication
   const data = await apiService.request('/docuseal/templates');
 
-  console.log('DocuSeal API Response:', data);
-
   // DocuSeal peut retourner un objet avec une propriété 'data' ou directement un tableau
   const templates = Array.isArray(data) ? data : (data.data || data.templates || []);
 
@@ -759,8 +722,6 @@ export async function listDocuSealTemplates() {
   return templates.map(template => {
     // Extraire les champs du template depuis le schema
     const fields = [];
-
-    console.log('Parsing template schema:', template.name, template.schema);
 
     // DocuSeal peut avoir différentes structures de schema
     if (template.schema) {
@@ -807,8 +768,6 @@ export async function listDocuSealTemplates() {
       });
     }
 
-    console.log('Extracted fields:', fields);
-
     return {
       id: template.id,
       name: template.name,
@@ -851,7 +810,6 @@ export async function sendDocumentInvitationEmails(contact, submitterUrls, docus
     // Envoyer un email à chaque submitter
     const emailPromises = submitterUrls.map(async (submitter) => {
       if (!submitter.email || !submitter.url) {
-        console.warn('Skipping submitter - missing email or URL:', submitter);
         return null;
       }
 
@@ -882,8 +840,6 @@ export async function sendDocumentInvitationEmails(contact, submitterUrls, docus
           text: fillTemplate(emailTemplate.body, templateVars),
         }),
       });
-      console.log(`Email sent to ${submitter.email}:`, data);
-
       return {
         email: submitter.email,
         emailId: data.emailId,
@@ -894,8 +850,6 @@ export async function sendDocumentInvitationEmails(contact, submitterUrls, docus
     const results = await Promise.allSettled(emailPromises);
     const successful = results.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value);
     const failed = results.filter(r => r.status === 'rejected');
-
-    console.log(`Document invitation emails sent: ${successful.length} successful, ${failed.length} failed`);
 
     return {
       sent: successful.length,

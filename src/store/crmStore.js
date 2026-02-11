@@ -162,7 +162,6 @@ export const useCrmStore = create(
   // Load unified contacts from API (students + candidates + contacts)
   loadUnifiedContacts: async () => {
     try {
-      console.log('📥 Loading unified contacts from API...');
       const response = await apiService.getUnifiedContacts();
 
       if (response && response.data) {
@@ -251,8 +250,6 @@ export const useCrmStore = create(
 
         set({ contacts: transformedContacts });
 
-        console.log(`✅ Loaded ${transformedContacts.length} unified contacts (${response.sources.students} students, ${response.sources.candidates} candidates, ${response.sources.contacts} contacts)`);
-
         return {
           total: transformedContacts.length,
           sources: response.sources,
@@ -273,8 +270,6 @@ export const useCrmStore = create(
     try {
       const docusealTemplates = await listDocuSealTemplates();
 
-      console.log('Syncing templates to store:', docusealTemplates);
-
       set({
         templates: docusealTemplates.map(t => ({
           id: t.id,
@@ -287,8 +282,6 @@ export const useCrmStore = create(
           source: 'docuseal',
         })),
       });
-
-      console.log('Templates stored:', get().templates);
 
       return docusealTemplates.length;
     } catch (error) {
@@ -320,14 +313,12 @@ export const useCrmStore = create(
                        String(t.docusealId) === templateIdStr;
 
         if (isMatch) {
-          console.log('[crmStore] Updating template:', t.id, 'with:', updates);
           return { ...t, ...updates, updatedAt: new Date().toISOString() };
         }
         return t;
       }),
     }));
 
-    console.log('[crmStore] Template updated. New templates:', get().templates);
   },
 
   // ===== DOCUMENTS =====
@@ -337,26 +328,16 @@ export const useCrmStore = create(
     try {
       const submissions = await listDocuSealSubmissions();
 
-      console.log('Syncing documents from DocuSeal:', submissions);
-      console.log('Current contacts:', get().contacts.length);
-      console.log('Current templates:', get().templates.length);
-      console.log('Current documents before sync:', get().documents.length);
-
       let importedCount = 0;
       let updatedCount = 0;
 
       // Synchroniser chaque submission avec nos documents locaux
       submissions.forEach(submission => {
-        console.log('Processing submission:', submission);
-
         const existingDoc = get().documents.find(d => d.docusealSubmissionId === submission.id);
         const template = get().templates.find(t => t.docusealId === submission.templateId);
 
-        console.log('Template found:', template);
-
         if (existingDoc) {
           // Mettre à jour le document existant
-          console.log('Updating existing document:', existingDoc.id);
           get().updateDocument(existingDoc.id, {
             status: submission.status === 'completed' ? 'completed' :
                    submission.status === 'declined' ? 'declined' :
@@ -370,9 +351,6 @@ export const useCrmStore = create(
           // Document envoyé depuis DocuSeal mais pas dans notre store
           // Le créer si on trouve le contact par email
           const contact = get().contacts.find(c => c.email === submission.email);
-
-          console.log('Looking for contact with email:', submission.email);
-          console.log('Contact found:', contact);
 
           if (contact && template) {
             documentIdCounter++;
@@ -399,21 +377,10 @@ export const useCrmStore = create(
               documents: [...state.documents, document],
             }));
 
-            console.log('Document imported from DocuSeal:', document);
             importedCount++;
-          } else {
-            console.warn('Cannot import submission - missing contact or template:', {
-              hasContact: !!contact,
-              hasTemplate: !!template,
-              email: submission.email,
-              templateId: submission.templateId,
-            });
           }
         }
       });
-
-      console.log(`Documents sync complete: ${importedCount} imported, ${updatedCount} updated`);
-      console.log('Current documents after sync:', get().documents.length);
 
       return submissions.length;
     } catch (error) {
@@ -444,10 +411,6 @@ export const useCrmStore = create(
         ...documentData.customFields,
       };
 
-      console.log('Template fields:', template.fields);
-      console.log('Auto-mapped fields:', autoMappedFields);
-      console.log('Final fields:', customFields);
-
       // Envoyer via DocuSeal avec les informations du template
       const docusealData = await sendDocuSealContract(
         contact,
@@ -467,7 +430,6 @@ export const useCrmStore = create(
             documentData.emailTemplateId,
             documentData.emailOptions // Passer from/fromName
           );
-          console.log('Document invitation emails sent successfully');
         } catch (emailError) {
           console.error('Error sending invitation emails:', emailError);
           // Ne pas bloquer l'envoi du document si l'email échoue
@@ -1090,7 +1052,6 @@ export const useCrmStore = create(
       }
     });
 
-    console.log(`Import étudiants terminé: ${importedCount} nouveaux, ${autoUpdatedCount} mis à jour auto, ${conflicts.length} conflits`);
     return {
       imported: importedCount,
       autoUpdated: autoUpdatedCount,
@@ -1186,7 +1147,6 @@ export const useCrmStore = create(
       }
     });
 
-    console.log(`Import candidats terminé: ${importedCount} nouveaux, ${autoUpdatedCount} mis à jour auto, ${conflicts.length} conflits`);
     return {
       imported: importedCount,
       autoUpdated: autoUpdatedCount,

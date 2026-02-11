@@ -171,15 +171,6 @@ export default function SendContractModal({
 
   const initializeSignerMapping = () => {
     // Debug: Log what prefillData is available
-    console.log('[SendContract] initializeSignerMapping with prefillData:', {
-      hasPrefillData: !!prefillData,
-      hasStudent: !!prefillData?.student,
-      hasCandidate: !!prefillData?.candidate,
-      hasContact: !!prefillData?.contact,
-      studentName: prefillData?.student ? `${prefillData.student.firstName} ${prefillData.student.lastName}` : null,
-      candidateName: prefillData?.candidate ? `${prefillData.candidate.firstName} ${prefillData.candidate.lastName}` : null,
-    });
-
     const mapping = roles.map(role => {
       // Try to auto-fill based on role name and prefillData
       let prefilled = { email: '', name: '', phone: '', sourceData: null };
@@ -296,8 +287,6 @@ export default function SendContractModal({
       if (result.data && result.data.length > 0) {
         // Find exact email match
         const contact = result.data.find(c => c.email?.toLowerCase() === email.toLowerCase()) || result.data[0];
-        console.log(`[SendContract] Auto-fetched contact for ${email}:`, contact.firstName, contact.lastName);
-
         // Update the signer with full contact data (without changing email/name that user typed)
         const updated = [...signerMapping];
         if (updated[roleIndex].email === email) { // Only update if email still matches
@@ -313,7 +302,6 @@ export default function SendContractModal({
       }
     } catch (err) {
       // Silently fail - this is just an enhancement
-      console.log('[SendContract] Could not auto-fetch contact for email:', email);
     }
   };
 
@@ -480,22 +468,8 @@ export default function SendContractModal({
       // Build signers array with pre-fill values for DocuSeal
       const signersWithValues = signerMapping.map((s, idx) => {
         // Debug: Log source data availability
-        console.log(`[SendContract] Signer ${s.role}:`, {
-          hasSourceData: !!s.sourceData,
-          sourceDataKeys: s.sourceData ? Object.keys(s.sourceData) : [],
-          email: s.email,
-        });
-
         // Build values object for DocuSeal field pre-fill
         const values = buildValuesForRole(s.role, s.sourceData);
-
-        console.log(`[SendContract] Signer ${s.role} built values:`, {
-          isEmpty: Object.keys(values).length === 0,
-          keys: Object.keys(values).slice(0, 10), // First 10 keys
-          sampleValues: Object.fromEntries(
-            Object.entries(values).slice(0, 5).map(([k, v]) => [k, v || '(empty)'])
-          ),
-        });
 
         return {
           role: s.role,

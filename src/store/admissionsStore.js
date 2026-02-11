@@ -163,9 +163,6 @@ export const useAdmissionsStore = create(
     const application = get().getApplicationById(applicationId);
     if (!application) return;
 
-    console.log('[updateApplication] Updating application:', applicationId, 'with:', updates);
-    console.log('[updateApplication] Current status:', application.status, '=> New status:', updates.status);
-
     // Si changement de statut, créer une interaction
     if (updates.status && updates.status !== application.status) {
       get().addInteraction(applicationId, {
@@ -189,14 +186,10 @@ export const useAdmissionsStore = create(
           ? { ...a, ...updates, updatedAt: new Date().toISOString() }
           : a
       );
-      console.log('[updateApplication] State updated. New applications:', newApplications);
       // Synchroniser candidates avec applications
       return { applications: newApplications, candidates: newApplications };
     });
 
-    // Vérifier l'état après mise à jour
-    const updatedApp = get().getApplicationById(applicationId);
-    console.log('[updateApplication] After update - application status:', updatedApp?.status);
   },
 
   // Alias pour compatibilité
@@ -861,8 +854,6 @@ export const useAdmissionsStore = create(
     const candidate = get().getCandidateById(candidateId);
     if (!candidate) return;
 
-    console.log('[acceptCandidate] Accepting candidate:', candidateId, 'from status:', candidate.status);
-
     // Import des constantes en haut du fichier si pas déjà fait
     const ADMITTED_STATUS = 'admitted';
 
@@ -873,8 +864,6 @@ export const useAdmissionsStore = create(
       acceptedAt: new Date().toISOString(),
       acceptedBy: userId,
     });
-
-    console.log('[acceptCandidate] Candidate status updated to admitted');
 
     // Ajouter interaction
     get().addInteraction(candidateId, {
@@ -983,10 +972,6 @@ export const useAdmissionsStore = create(
       const executeAt = new Date(Date.now() + action.delay * 60 * 1000);
 
       // Pour l'instant, on log et on crée une interaction
-      console.log(`[AUTOMATED ACTION] ${action.type} for candidate ${candidate.firstName} ${candidate.lastName}`);
-      console.log(`Template: ${template.name}`);
-      console.log(`Execute at: ${executeAt.toISOString()}`);
-
       // Créer une interaction pour tracer l'envoi automatique
       get().addInteraction(candidateId, {
         type: action.type,
@@ -1648,9 +1633,6 @@ export const useAdmissionsStore = create(
         // Exclure les candidates/applications de la persistance (trop volumineux pour localStorage)
         // Ils seront re-synchronisés depuis Airtable au chargement
         const { candidates, applications, people, ...rest } = state;
-
-        console.log('[admissionsStore] Persisting state WITHOUT candidates to avoid localStorage quota');
-        console.log(`[admissionsStore] Excluded ${candidates?.length || 0} candidates, ${applications?.length || 0} applications, ${people?.length || 0} people`);
 
         return rest;
       },

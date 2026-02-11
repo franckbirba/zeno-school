@@ -71,30 +71,20 @@ export default function IntegrationsSettings() {
 
   // Log initial state on mount
   useEffect(() => {
-    console.log('[IntegrationsSettings] Component mounted');
-    console.log('[IntegrationsSettings] Current airtable config:', airtable);
-
     // Check localStorage directly
     const stored = localStorage.getItem('integrations-storage');
-    console.log('[IntegrationsSettings] localStorage "integrations-storage":', stored);
   }, []);
 
   // Log whenever airtable changes
   useEffect(() => {
-    console.log('[IntegrationsSettings] Airtable config changed:', airtable);
   }, [airtable]);
 
   const debugStore = () => {
     const store = useIntegrationsStore.getState();
-    console.log('=== DEBUG STORE ===');
-    console.log('Store state:', store);
-    console.log('Airtable:', store.airtable);
     const stored = localStorage.getItem('integrations-storage');
-    console.log('localStorage:', stored);
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
-        console.log('localStorage parsed:', parsed);
       } catch (e) {
         console.error('Failed to parse localStorage:', e);
       }
@@ -120,13 +110,6 @@ export default function IntegrationsSettings() {
 
       // Tester avec le table ID configure ou 'Candidates' par defaut
       const tableId = airtable.tableId || 'Candidates';
-
-      console.log('[Test Airtable] Configuration:', {
-        baseId: airtable.baseId,
-        tableId: tableId,
-        hasToken: !!airtable.apiKey,
-        tokenStart: airtable.apiKey?.substring(0, 10) + '...',
-      });
 
       const data = await fetchCandidatesFromAirtable(tableId);
 

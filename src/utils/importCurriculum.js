@@ -37,7 +37,6 @@ export const validateCurriculumData = (data) => {
   const errors = [];
 
   try {
-    console.log('Validation: checking cursus field...');
     // Validation du cursus
     if (!data.cursus) {
       errors.push('Le champ "cursus" est requis');
@@ -46,16 +45,12 @@ export const validateCurriculumData = (data) => {
       if (!data.cursus.code) errors.push('cursus.code est requis');
       if (!data.cursus.name) errors.push('cursus.name est requis');
     }
-    console.log('Validation: cursus OK');
-
-    console.log('Validation: checking modules field...');
     // Validation des modules
     if (!data.modules || !Array.isArray(data.modules)) {
       errors.push('Le champ "modules" doit être un tableau');
     } else if (data.modules.length === 0) {
       errors.push('Au moins un module est requis');
     } else {
-      console.log(`Validation: found ${data.modules.length} modules`);
     data.modules.forEach((module, idx) => {
       const prefix = `modules[${idx}]`;
 
@@ -141,15 +136,11 @@ export const validateCurriculumData = (data) => {
     });
   }
 
-    console.log('Validation: modules checked');
-
     if (errors.length > 0) {
       throw new Error(`Validation échouée:\n${errors.map(e => `- ${e}`).join('\n')}`);
     }
 
-    console.log('Validation: cleaning data...');
     const cleaned = cleanData(data);
-    console.log('Validation: complete!');
     return cleaned;
   } catch (err) {
     console.error('Validation error:', err);

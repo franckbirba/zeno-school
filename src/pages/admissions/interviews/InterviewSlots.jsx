@@ -75,18 +75,13 @@ export default function InterviewSlots() {
   }, []);
 
   const fetchSessions = async () => {
-    console.log('[InterviewSlots] fetchSessions called, token:', token ? 'present' : 'missing');
     try {
       const response = await fetch(`${API_BASE}/interview-sessions?isActive=true`, {
         headers: { 'Authorization': `Bearer ${token}` },
       });
 
-      console.log('[InterviewSlots] Session fetch response status:', response.status);
       const data = await response.json();
-      console.log('[InterviewSlots] Session data received:', data);
-
       if (data.success) {
-        console.log('[InterviewSlots] Setting sessions:', data.sessions.length, 'sessions');
         setSessions(data.sessions);
       } else {
         console.error('[InterviewSlots] Session fetch failed:', data.error);

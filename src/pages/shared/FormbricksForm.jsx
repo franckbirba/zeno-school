@@ -63,8 +63,6 @@ const FormbricksForm = ({
 
       // Formbricks envoie des événements via postMessage
       if (event.data) {
-        console.log('Formbricks message:', event.data);
-
         // Détecter la complétion du survey (plusieurs formats possibles)
         const isCompleted =
           event.data.type === 'formbricks-survey-completed' ||
@@ -73,7 +71,6 @@ const FormbricksForm = ({
           event.data === 'formbricksSurveyCompleted';
 
         if (isCompleted) {
-          console.log('Survey completed!');
           if (onComplete) {
             onComplete(event.data);
           }
@@ -81,7 +78,6 @@ const FormbricksForm = ({
 
         // Détecter la fermeture du survey
         if (event.data.type === 'formbricks-survey-closed' || event.data.action === 'closed') {
-          console.log('Survey closed');
           if (onClose) {
             onClose(event.data);
           }

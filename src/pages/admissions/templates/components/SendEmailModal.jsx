@@ -84,8 +84,6 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
         throw new Error(data.error || 'Erreur lors de l\'envoi de l\'email');
       }
 
-      console.log('[SendEmail] Email sent:', data);
-
       if (onSend) {
         onSend({
           candidateId: candidate.id,
