@@ -88,22 +88,25 @@ export function TabList({ children, value, onChange, className = '' }) {
 export function TabItem({
   children,
   value,
+  icon: Icon,
   active = false,
   onClick,
   variant = 'pill',
+  title,
   className = ''
 }) {
   if (variant === 'pill') {
     return (
       <button
         onClick={onClick}
-        className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
+        title={title}
+        className={`px-2.5 py-1.5 text-sm font-medium rounded transition-colors ${
           active
             ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
             : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
         } ${className}`}
       >
-        {children}
+        {Icon ? <Icon size={16} strokeWidth={1.75} /> : children}
       </button>
     );
   }

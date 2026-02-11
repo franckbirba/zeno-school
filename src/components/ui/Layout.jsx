@@ -11,6 +11,7 @@ export function Grid({ children, columns = 3, gap = 4, className = '' }) {
     4: 'grid-cols-2 md:grid-cols-4',
     5: 'grid-cols-2 md:grid-cols-3 lg:grid-cols-5',
     6: 'grid-cols-2 md:grid-cols-3 lg:grid-cols-6',
+    7: 'grid-cols-7', // Calendar view - always 7 columns
   };
 
   const gapMap = {

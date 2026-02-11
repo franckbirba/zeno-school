@@ -144,6 +144,7 @@ export function GanttRow({
   onClick,
   className = ''
 }) {
+  // Support both named colors and Tailwind classes (bg-blue-500 from cursus)
   const colorMap = {
     gray: 'bg-[var(--bg-elevated)]',
     blue: 'bg-[var(--accent-info)]',
@@ -152,6 +153,15 @@ export function GanttRow({
     red: 'bg-[var(--accent-error)]',
     purple: 'bg-violet-500',
     primary: 'bg-[var(--accent-primary)]',
+    // Tailwind classes for cursus colors
+    'bg-blue-500': 'bg-blue-500',
+    'bg-green-500': 'bg-green-500',
+    'bg-purple-500': 'bg-purple-500',
+    'bg-red-500': 'bg-red-500',
+    'bg-orange-500': 'bg-orange-500',
+    'bg-indigo-500': 'bg-indigo-500',
+    'bg-pink-500': 'bg-pink-500',
+    'bg-teal-500': 'bg-teal-500',
   };
 
   const progressColorMap = {
@@ -162,6 +172,15 @@ export function GanttRow({
     red: 'bg-red-600',
     purple: 'bg-purple-600',
     primary: 'bg-green-600',
+    // Tailwind classes for cursus colors
+    'bg-blue-500': 'bg-blue-700',
+    'bg-green-500': 'bg-green-700',
+    'bg-purple-500': 'bg-purple-700',
+    'bg-red-500': 'bg-red-700',
+    'bg-orange-500': 'bg-orange-700',
+    'bg-indigo-500': 'bg-indigo-700',
+    'bg-pink-500': 'bg-pink-700',
+    'bg-teal-500': 'bg-teal-700',
   };
 
   return (

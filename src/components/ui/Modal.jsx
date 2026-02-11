@@ -44,10 +44,10 @@ export function Modal({
             )}
             {subtitle && <span className="text-xs font-mono text-[var(--text-tertiary)]">// {subtitle}</span>}
           </div>
-          {/* Terminal-style close [x] */}
+          {/* Terminal-style close [x] in red */}
           <button
             onClick={onClose}
-            className="text-xs font-mono text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors"
+            className="text-base font-mono text-[var(--accent-error)] hover:underline underline-offset-2 transition-all"
           >
             [x]
           </button>

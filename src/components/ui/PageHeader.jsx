@@ -18,9 +18,9 @@ export function PageHeader({
         {backAction && (
           <button
             onClick={backAction}
-            className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors mt-0.5"
+            className="text-[var(--accent-primary)] hover:opacity-70 transition-opacity"
           >
-            <ChevronLeft size={16} strokeWidth={1.5} />
+            <ChevronLeft size={24} strokeWidth={2} />
           </button>
         )}
         <div>
@@ -31,7 +31,7 @@ export function PageHeader({
             )}
           </div>
           {subtitle && (
-            <p className="text-sm text-[var(--text-tertiary)] mt-0.5">{subtitle}</p>
+            <div className="text-sm text-[var(--text-tertiary)] mt-0.5">{subtitle}</div>
           )}
         </div>
       </div>

@@ -39,7 +39,14 @@ export function SearchInput({ value, onChange, placeholder = 'Rechercher...', cl
   );
 }
 
-export function Select({ children, className = '', fullWidth = false, ...props }) {
+export function Select({ children, options, className = '', fullWidth = false, ...props }) {
+  // Support both children (native <option> elements) and options array
+  const renderOptions = options ? options.map((opt, idx) => (
+    <option key={opt.value || idx} value={opt.value}>
+      {opt.label}
+    </option>
+  )) : children;
+
   return (
     <select
       className={`${fullWidth ? 'w-full' : ''} px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-surface)] border border-[var(--border-default)] rounded focus:border-[var(--accent-primary)] focus:bg-[var(--bg-elevated)] focus:outline-none transition-colors appearance-none cursor-pointer ${className}`}
@@ -52,7 +59,7 @@ export function Select({ children, className = '', fullWidth = false, ...props }
       }}
       {...props}
     >
-      {children}
+      {renderOptions}
     </select>
   );
 }

@@ -54,10 +54,12 @@ export { Tabs, Tab, TabPanel, TabList, TabItem } from './Tabs';
 export { Pagination, SimplePagination, FullPagination } from './Pagination';
 export { Dropdown, DropdownItem, DropdownDivider, ActionsDropdown, SelectDropdown } from './Dropdown';
 export { Breadcrumb, PageBreadcrumb } from './Breadcrumb';
+export { EntityLink, EntityBadge, EntityText } from './EntityLink';
 
 // Forms - Basic
 export { Button, IconButton } from './Button';
 export { FormField, Input, SearchInput, Select } from './Form';
+export { FormPage, FormField as FormPageField, FormRow } from './FormPage';
 
 // Forms - Checkbox, Radio, Toggle
 export { Checkbox, CheckboxGroup } from './Checkbox';
@@ -69,9 +71,19 @@ export { Textarea } from './Textarea';
 export { NumberInput } from './NumberInput';
 export { DateInput, TimeInput, DateTimeInput } from './DateInput';
 export { FileInput, FileDropzone } from './FileInput';
+export { SearchableSelect } from './SearchableSelect';
+export { SkillsChipInput } from './SkillsChipInput';
+export { ChipInput } from './ChipInput';
+export { ColorPicker, ColorPickerInline, ColorSwatch } from './ColorPicker';
 
 // Rich Text / Code Editor
 export { RichTextEditor, CodeEditor } from './RichTextEditor';
 
 // Filters
 export { FilterBar, SearchField, FilterSelect, ResultsCount, ActiveFilters } from './FilterBar';
+
+// Mini Dataset
+export { MiniDatasetSection } from './MiniDatasetSection';
+
+// Branding
+export { ZenoLogo, ZenoLogoMini } from './ZenoLogo';

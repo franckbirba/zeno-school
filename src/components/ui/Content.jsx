@@ -36,7 +36,7 @@ export function ContentRow({ children, className = '' }) {
 export function LabelValue({ label, value, horizontal = false, className = '' }) {
   if (horizontal) {
     return (
-      <div className={`flex items-baseline justify-between py-2 border-b border-[var(--border-subtle)] last:border-0 ${className}`}>
+      <div className={`flex items-baseline justify-between py-2 ${className}`}>
         <BaseText variant="small" muted>{label}</BaseText>
         <BaseText variant="value">{value}</BaseText>
       </div>

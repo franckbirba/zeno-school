@@ -13,6 +13,60 @@ const shapes = {
   square: 'rounded',
 };
 
+// 30 distinct avatar colors with good contrast for white text
+const avatarColors = [
+  '#E53935', // Red
+  '#D81B60', // Pink
+  '#8E24AA', // Purple
+  '#5E35B1', // Deep Purple
+  '#3949AB', // Indigo
+  '#1E88E5', // Blue
+  '#039BE5', // Light Blue
+  '#00ACC1', // Cyan
+  '#00897B', // Teal
+  '#43A047', // Green
+  '#7CB342', // Light Green
+  '#C0CA33', // Lime
+  '#FDD835', // Yellow
+  '#FFB300', // Amber
+  '#FB8C00', // Orange
+  '#F4511E', // Deep Orange
+  '#6D4C41', // Brown
+  '#757575', // Grey
+  '#546E7A', // Blue Grey
+  '#AB47BC', // Light Purple
+  '#7E57C2', // Medium Purple
+  '#5C6BC0', // Light Indigo
+  '#42A5F5', // Sky Blue
+  '#26A69A', // Medium Teal
+  '#66BB6A', // Medium Green
+  '#9CCC65', // Grass Green
+  '#FFCA28', // Gold
+  '#FFA726', // Light Orange
+  '#EC407A', // Rose
+  '#26C6DA', // Aqua
+];
+
+// Simple hash function to get consistent color for a name
+function hashCode(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32bit integer
+  }
+  return Math.abs(hash);
+}
+
+// Get consistent color based on name
+function getAvatarColor(firstName, lastName, initials) {
+  const name = firstName && lastName
+    ? `${firstName}${lastName}`
+    : firstName || initials || '?';
+  const index = hashCode(name) % avatarColors.length;
+  return avatarColors[index];
+}
+
 export function Avatar({
   src,
   alt,
@@ -28,6 +82,9 @@ export function Avatar({
     (firstName && lastName ? `${firstName[0]}${lastName[0]}` :
      firstName ? firstName[0] : '?');
 
+  // Get consistent color based on name
+  const bgColor = getAvatarColor(firstName, lastName, initials);
+
   if (src) {
     return (
       <img
@@ -39,7 +96,10 @@ export function Avatar({
   }
 
   return (
-    <div className={`${sizes[size]} ${shapes[shape]} bg-[var(--accent-primary)] flex items-center justify-center text-[var(--text-on-accent)] font-medium ${className}`}>
+    <div
+      className={`${sizes[size]} ${shapes[shape]} flex items-center justify-center font-semibold ${className}`}
+      style={{ color: bgColor }}
+    >
       {displayInitials.toUpperCase()}
     </div>
   );

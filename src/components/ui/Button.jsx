@@ -2,12 +2,12 @@ import React from 'react';
 import { Loader2 } from 'lucide-react';
 
 const variants = {
-  primary: 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] hover:brightness-95 rounded',
-  'primary-solid': 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] hover:brightness-95 rounded',
-  secondary: 'bg-transparent text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] rounded',
-  ghost: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]',
-  danger: 'bg-[var(--accent-error)] text-white hover:brightness-95 rounded',
-  'danger-ghost': 'text-[var(--accent-error)] hover:bg-[rgba(239,68,68,0.1)]',
+  primary: 'text-[var(--accent-primary)] font-semibold hover:underline underline-offset-2',
+  'primary-solid': 'text-[var(--accent-primary)] font-semibold hover:underline underline-offset-2',
+  secondary: 'text-[var(--text-secondary)] font-medium hover:text-[var(--text-primary)]',
+  ghost: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+  danger: 'text-[var(--accent-error)] font-semibold hover:underline underline-offset-2',
+  'danger-ghost': 'text-[var(--accent-error)] hover:underline underline-offset-2',
 };
 
 const sizes = {

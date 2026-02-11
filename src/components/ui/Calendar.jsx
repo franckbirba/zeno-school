@@ -11,6 +11,7 @@ export function Calendar({
   onEventClick,
   onPrevMonth,
   onNextMonth,
+  showHeader = true,
   className = ''
 }) {
   const days = useMemo(() => {
@@ -53,10 +54,16 @@ export function Calendar({
   }, [date]);
 
   const getEventsForDate = (d) => {
-    const dateStr = d.toISOString().split('T')[0];
+    // Use local date comparison to avoid timezone issues
+    const year = d.getFullYear();
+    const month = d.getMonth();
+    const day = d.getDate();
+
     return events.filter((e) => {
       const eventDate = e.date instanceof Date ? e.date : new Date(e.date);
-      return eventDate.toISOString().split('T')[0] === dateStr;
+      return eventDate.getFullYear() === year &&
+             eventDate.getMonth() === month &&
+             eventDate.getDate() === day;
     });
   };
 
@@ -74,13 +81,15 @@ export function Calendar({
 
   return (
     <div className={`${className}`}>
-      {/* Header */}
-      <CalendarHeader
-        month={monthNames[date.getMonth()]}
-        year={date.getFullYear()}
-        onPrev={onPrevMonth}
-        onNext={onNextMonth}
-      />
+      {/* Header - can be hidden when parent provides navigation */}
+      {showHeader && (
+        <CalendarHeader
+          month={monthNames[date.getMonth()]}
+          year={date.getFullYear()}
+          onPrev={onPrevMonth}
+          onNext={onNextMonth}
+        />
+      )}
 
       {/* Calendar Grid */}
       <div className="border border-[var(--border-subtle)] rounded overflow-hidden">
@@ -233,6 +242,7 @@ export function WeekView({
   onEventClick,
   onPrevWeek,
   onNextWeek,
+  showHeader = true,
   className = ''
 }) {
   const weekDays = useMemo(() => {
@@ -249,32 +259,40 @@ export function WeekView({
   const dayNames = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
   const getEventsForDate = (d) => {
-    const dateStr = d.toISOString().split('T')[0];
+    // Use local date comparison to avoid timezone issues
+    const year = d.getFullYear();
+    const month = d.getMonth();
+    const day = d.getDate();
+
     return events.filter((e) => {
       const eventDate = e.date instanceof Date ? e.date : new Date(e.date);
-      return eventDate.toISOString().split('T')[0] === dateStr;
+      return eventDate.getFullYear() === year &&
+             eventDate.getMonth() === month &&
+             eventDate.getDate() === day;
     });
   };
 
   return (
     <div className={`${className}`}>
-      <div className="flex items-center justify-between mb-4">
-        <button
-          onClick={onPrevWeek}
-          className="p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
-        >
-          <ChevronLeft size={16} strokeWidth={1.5} />
-        </button>
-        <span className="text-sm font-medium text-[var(--text-primary)]">
-          Semaine du {weekDays[0].toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
-        </span>
-        <button
-          onClick={onNextWeek}
-          className="p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
-        >
-          <ChevronRight size={16} strokeWidth={1.5} />
-        </button>
-      </div>
+      {showHeader && (
+        <div className="flex items-center justify-between mb-4">
+          <button
+            onClick={onPrevWeek}
+            className="p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
+          >
+            <ChevronLeft size={16} strokeWidth={1.5} />
+          </button>
+          <span className="text-sm font-medium text-[var(--text-primary)]">
+            Semaine du {weekDays[0].toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}
+          </span>
+          <button
+            onClick={onNextWeek}
+            className="p-1 text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
+          >
+            <ChevronRight size={16} strokeWidth={1.5} />
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-7 gap-2">
         {weekDays.map((day, index) => {

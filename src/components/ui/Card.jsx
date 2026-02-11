@@ -4,7 +4,7 @@ export function Card({
   children,
   className = '',
   hover = false,
-  bordered = true,
+  bordered = false,
   onClick,
   // Drag and drop support
   draggable,
@@ -16,9 +16,18 @@ export function Card({
   onDragEnd,
   ...rest
 }) {
+  // Build class list based on props
+  const baseClasses = 'bg-white rounded-lg p-5';
+  const borderClasses = bordered ? 'border border-gray-200' : 'shadow-sm';
+  const hoverClasses = hover
+    ? bordered
+      ? 'hover:border-gray-300 hover:shadow-md transition-all cursor-pointer'
+      : 'hover:shadow-md transition-all cursor-pointer'
+    : '';
+
   return (
     <div
-      className={`bg-[var(--bg-base)] ${bordered ? 'border border-[var(--border-subtle)] rounded' : ''} ${hover ? 'hover:bg-[var(--bg-surface)] hover:border-[var(--border-default)] transition-colors cursor-pointer' : ''} ${className}`}
+      className={`${baseClasses} ${borderClasses} ${hoverClasses} ${className}`}
       onClick={onClick}
       draggable={draggable}
       onDragStart={onDragStart}
