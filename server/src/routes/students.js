@@ -68,9 +68,39 @@ router.post('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (r
 // PUT update student (staff only)
 router.put('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
+    const { statusChange, ...updateData } = req.body;
+
+    // If there's a status change, add it to history
+    if (statusChange) {
+      const historyEntry = {
+        status: statusChange.to,
+        reason: statusChange.reason || '',
+        date: new Date(),
+        changedBy: statusChange.changedBy || `${req.user?.firstName || ''} ${req.user?.lastName || ''}`.trim() || 'Système',
+        previousStatus: statusChange.from,
+      };
+
+      // Use $push to add to history array
+      const student = await Student.findByIdAndUpdate(
+        req.params.id,
+        {
+          $set: updateData,
+          $push: { statusHistory: historyEntry },
+        },
+        { new: true, runValidators: true }
+      );
+
+      if (!student) {
+        return res.status(404).json({ error: 'Student not found' });
+      }
+
+      return res.json(student);
+    }
+
+    // Normal update without status change
     const student = await Student.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updateData,
       { new: true, runValidators: true }
     );
 

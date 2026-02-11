@@ -1,6 +1,8 @@
 import express from 'express';
 import Room from '../models/Room.js';
+import Building from '../models/Building.js';
 import RoomBooking from '../models/RoomBooking.js';
+import Inventory from '../models/Inventory.js';
 import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -12,15 +14,17 @@ const router = express.Router();
 // GET /api/rooms - Liste toutes les salles
 router.get('/', authenticateToken, async (req, res) => {
   try {
-    const { building, type, minCapacity, status } = req.query;
+    const { buildingId, type, minCapacity, status } = req.query;
 
     const filter = {};
-    if (building) filter.building = building;
+    if (buildingId) filter.buildingId = buildingId;
     if (type) filter.type = type;
     if (status) filter.status = status;
     if (minCapacity) filter.capacity = { $gte: parseInt(minCapacity) };
 
-    const rooms = await Room.find(filter).sort({ building: 1, name: 1 });
+    const rooms = await Room.find(filter)
+      .populate('buildingId', 'name code')
+      .sort({ buildingName: 1, name: 1 });
     res.json(rooms);
   } catch (error) {
     console.error('Error fetching rooms:', error);
@@ -45,11 +49,35 @@ router.get('/:id', authenticateToken, async (req, res) => {
 // POST /api/rooms - Créer une salle
 router.post('/', authenticateToken, async (req, res) => {
   try {
+    const { buildingId, inventoryEquipment, ...roomData } = req.body;
+
+    // Fetch building to denormalize name/code
+    const building = await Building.findById(buildingId);
+    if (!building) {
+      return res.status(400).json({ error: 'Batiment non trouve' });
+    }
+
     const room = new Room({
-      ...req.body,
+      ...roomData,
+      inventoryEquipment: inventoryEquipment || [],
+      buildingId,
+      buildingCode: building.code,
+      buildingName: building.name,
       createdBy: req.user._id,
     });
     await room.save();
+
+    // Synchronize inventory items - set roomId for assigned equipment
+    if (inventoryEquipment && inventoryEquipment.length > 0) {
+      const equipmentIds = inventoryEquipment.map(eq => eq.inventoryId).filter(Boolean);
+      if (equipmentIds.length > 0) {
+        await Inventory.updateMany(
+          { _id: { $in: equipmentIds } },
+          { $set: { roomId: room._id, roomName: room.name } }
+        );
+      }
+    }
+
     res.status(201).json(room);
   } catch (error) {
     console.error('Error creating room:', error);
@@ -60,9 +88,57 @@ router.post('/', authenticateToken, async (req, res) => {
 // PUT /api/rooms/:id - Modifier une salle
 router.put('/:id', authenticateToken, async (req, res) => {
   try {
+    const { buildingId, inventoryEquipment, ...roomData } = req.body;
+    let updateData = { ...roomData };
+
+    // If buildingId is changing, update denormalized fields
+    if (buildingId) {
+      const building = await Building.findById(buildingId);
+      if (!building) {
+        return res.status(400).json({ error: 'Batiment non trouve' });
+      }
+      updateData.buildingId = buildingId;
+      updateData.buildingCode = building.code;
+      updateData.buildingName = building.name;
+    }
+
+    // Handle inventory equipment synchronization
+    if (inventoryEquipment !== undefined) {
+      updateData.inventoryEquipment = inventoryEquipment;
+
+      // Get current room to compare equipment
+      const currentRoom = await Room.findById(req.params.id);
+      if (currentRoom) {
+        const currentEquipmentIds = (currentRoom.inventoryEquipment || []).map(eq => eq.inventoryId?.toString());
+        const newEquipmentIds = (inventoryEquipment || []).map(eq => eq.inventoryId?.toString());
+
+        // Find removed equipment (was in current, not in new)
+        const removedIds = currentEquipmentIds.filter(id => id && !newEquipmentIds.includes(id));
+        // Find added equipment (in new, not in current)
+        const addedIds = newEquipmentIds.filter(id => id && !currentEquipmentIds.includes(id));
+
+        // Update inventory items: clear roomId for removed equipment
+        if (removedIds.length > 0) {
+          await Inventory.updateMany(
+            { _id: { $in: removedIds } },
+            { $set: { roomId: null, roomName: '' } }
+          );
+        }
+
+        // Update inventory items: set roomId for added equipment
+        if (addedIds.length > 0) {
+          const roomName = updateData.name || currentRoom.name;
+          await Inventory.updateMany(
+            { _id: { $in: addedIds } },
+            { $set: { roomId: req.params.id, roomName: roomName } }
+          );
+        }
+      }
+    }
+
     const room = await Room.findByIdAndUpdate(
       req.params.id,
-      { $set: req.body },
+      { $set: updateData },
       { new: true }
     );
     if (!room) {

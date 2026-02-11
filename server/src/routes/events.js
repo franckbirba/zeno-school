@@ -85,7 +85,7 @@ router.post('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (r
       // Stocker les informations de la salle
       eventData.roomCode = room.code;
       eventData.roomName = room.name;
-      eventData.roomBuilding = room.building;
+      eventData.roomBuilding = room.buildingName || room.building;
       eventData.roomFloor = room.floor;
 
       // Créer la réservation de salle
@@ -185,7 +185,7 @@ router.put('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async 
       // Stocker les informations de la salle
       eventData.roomCode = room.code;
       eventData.roomName = room.name;
-      eventData.roomBuilding = room.building;
+      eventData.roomBuilding = room.buildingName || room.building;
       eventData.roomFloor = room.floor;
 
       // Si la salle a changé, annuler l'ancienne réservation et en créer une nouvelle
@@ -262,6 +262,33 @@ router.put('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async 
       eventData.roomName = null;
       eventData.roomBuilding = null;
       eventData.roomFloor = null;
+    }
+
+    // Si l'événement est annulé, annuler aussi la réservation de salle
+    if (eventData.status === 'cancelled' && existingEvent.status !== 'cancelled' && existingEvent.roomBookingId) {
+      await RoomBooking.findByIdAndUpdate(existingEvent.roomBookingId, {
+        $set: {
+          status: 'cancelled',
+          cancelledBy: {
+            userId: req.user._id,
+            name: `${req.user.firstName} ${req.user.lastName}`,
+            reason: 'Événement annulé',
+            cancelledAt: new Date(),
+          },
+        },
+      });
+    }
+
+    // Si l'événement est réactivé (status passe de cancelled à autre chose), réactiver la réservation
+    if (existingEvent.status === 'cancelled' && eventData.status && eventData.status !== 'cancelled' && existingEvent.roomBookingId) {
+      await RoomBooking.findByIdAndUpdate(existingEvent.roomBookingId, {
+        $set: {
+          status: 'confirmed',
+        },
+        $unset: {
+          cancelledBy: 1,
+        },
+      });
     }
 
     const event = await Event.findByIdAndUpdate(

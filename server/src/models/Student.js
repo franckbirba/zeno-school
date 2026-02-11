@@ -79,9 +79,27 @@ const studentSchema = new mongoose.Schema({
   section: String, // Section within promotion (A, B, C, etc.)
   status: {
     type: String,
-    enum: ['active', 'inactive', 'suspended', 'graduated', 'dismissed'],
+    enum: [
+      'active',        // Étudiant actif
+      'inactive',      // Inactif temporairement
+      'suspended',     // Suspendu (paiement, discipline)
+      'abandoned',     // Abandon volontaire
+      'withdrawn',     // Démission
+      'transferred',   // Transfert vers autre école
+      'excluded',      // Exclusion définitive
+      'graduated',     // Diplômé
+      'deferred',      // Report d'inscription
+    ],
     default: 'active',
   },
+  statusReason: String, // Raison du dernier changement de statut
+  statusChangedAt: Date, // Date du dernier changement de statut
+  statusHistory: [{
+    status: String,
+    reason: String,
+    date: { type: Date, default: Date.now },
+    changedBy: String, // Nom de l'utilisateur qui a fait le changement
+  }],
 
   // Bourses
   scholarship: {

@@ -1,7 +1,12 @@
 import express from 'express';
 import IntegrationConfig from '../models/IntegrationConfig.js';
+import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
+
+// Require authentication and staff roles for all resend routes
+router.use(authenticateToken);
+router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
 
 // Helper function to get Resend config from database
 async function getResendConfig() {

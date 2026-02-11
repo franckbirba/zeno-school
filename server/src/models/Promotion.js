@@ -15,9 +15,14 @@ const promotionSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  // Legacy text field from imports - kept for backward compatibility
   program: {
     type: String,
-    required: true,
+  },
+  // Reference to the actual Cursus
+  cursusId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Cursus',
   },
   startDate: {
     type: Date,

@@ -279,9 +279,14 @@ router.put('/:id', authenticateToken, async (req, res) => {
 
     const updateData = { ...req.body };
 
+    // Normalize roomId: convert empty string to null
+    if (updateData.roomId === '' || updateData.roomId === undefined) {
+      updateData.roomId = null;
+    }
+
     // Detect room change (including change to/from null)
     const oldRoomId = oldItem.roomId?.toString() || null;
-    const newRoomId = req.body.roomId || null;
+    const newRoomId = updateData.roomId || null;
     const roomChanged = oldRoomId !== newRoomId;
 
     // Tracer le changement de salle

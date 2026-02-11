@@ -13,9 +13,16 @@ const roomSchema = new mongoose.Schema({
   },
 
   // Localisation
-  building: {
-    type: String,
+  buildingId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Building',
     required: true,
+  },
+  buildingCode: {
+    type: String, // Denormalized for display
+  },
+  buildingName: {
+    type: String, // Denormalized for display
   },
   floor: {
     type: String,
@@ -162,7 +169,8 @@ const roomSchema = new mongoose.Schema({
 });
 
 // Index pour les recherches
-roomSchema.index({ building: 1 });
+roomSchema.index({ buildingId: 1 });
+roomSchema.index({ buildingCode: 1 });
 roomSchema.index({ type: 1 });
 roomSchema.index({ capacity: 1 });
 roomSchema.index({ status: 1 });

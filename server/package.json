@@ -7,7 +7,16 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "seed": "node src/scripts/seed.js"
+    "seed": "node src/scripts/seed.js",
+    "seed:career": "node scripts/seed-career-data.js",
+    "seed:emails": "node scripts/init-email-templates.js",
+    "migrate:promotions": "node scripts/migrate-promotions-to-cursus.js",
+    "migrate:promotions:dry": "node scripts/migrate-promotions-to-cursus.js --dry-run --verbose",
+    "migrate:cursus-duration": "node scripts/migrate-cursus-duration.js",
+    "migrate:cursus-duration:dry": "node scripts/migrate-cursus-duration.js --dry-run",
+    "analyze:programs": "node scripts/analyze-programs.js",
+    "fix:promo-dates": "node scripts/fix-promotion-dates.js",
+    "fix:promo-dates:dry": "node scripts/fix-promotion-dates.js --dry-run --verbose"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.970.0",

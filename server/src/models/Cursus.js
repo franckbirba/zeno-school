@@ -10,9 +10,15 @@ const cursusSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  // Duration in months (for consistency and calculations)
+  durationMonths: {
+    type: Number,
+    required: true,
+    min: 1,
+  },
+  // Legacy string field - kept for backward compatibility during migration
   duration: {
     type: String,
-    required: true
   },
   level: {
     type: String,
