@@ -3,7 +3,7 @@
 # Docker Stack Management Makefile
 # ============================================
 
-.PHONY: help up down restart logs status build clean prune shell-api shell-app shell-mongo backup restore health setup-docuseal-webhook init-docuseal-webhook list-docuseal-webhooks shell-docuseal seed-career-data seed-all
+.PHONY: help up down restart logs status build clean prune shell-api shell-app shell-mongo backup restore health setup-docuseal-webhook init-docuseal-webhook list-docuseal-webhooks shell-docuseal seed-reference-data seed-all
 
 # Default target
 .DEFAULT_GOAL := help
@@ -212,12 +212,12 @@ test-api: ## Run API tests
 
 ## ===== DATA SEEDING =====
 
-seed-career-data: ## Seed career data (job titles, sectors, cities, etc.)
-	@echo "$(YELLOW)Seeding career data...$(NC)"
-	cd server && node scripts/seed-career-data.js
-	@echo "$(GREEN)Career data seeded!$(NC)"
+seed-reference-data: ## Seed reference data (career, planning, settings, etc.)
+	@echo "$(YELLOW)Seeding reference data...$(NC)"
+	cd server && node scripts/seed-reference-data.js
+	@echo "$(GREEN)Reference data seeded!$(NC)"
 
-seed-all: seed-career-data ## Seed all data
+seed-all: seed-reference-data ## Seed all data
 	@echo "$(GREEN)All data seeded!$(NC)"
 
 ## ===== INITIALIZATION =====

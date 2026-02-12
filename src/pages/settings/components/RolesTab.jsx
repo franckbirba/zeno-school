@@ -21,12 +21,7 @@ import {
   EmptyState,
   LoadingState,
   Checkbox,
-  Table,
-  TableHead,
-  TableBody,
-  TableRow,
-  TableHeader,
-  TableCell,
+  DataTable,
 } from '../../../components/ui';
 import {
   Save,
@@ -36,9 +31,12 @@ import {
   Lock,
 } from 'lucide-react';
 import { apiService } from '../../../services/apiService';
-import { ROLES, PERMISSION_MODULES, DEFAULT_ROLE_PERMISSIONS } from './constants';
+import { useApiStore } from '../../../store/apiStore';
+import { PERMISSION_MODULES, DEFAULT_ROLE_PERMISSIONS } from './constants';
 
 export default function RolesTab() {
+  const rawRoles = useApiStore(s => s.roles);
+  const roles = rawRoles.map(r => ({ ...r, id: r._id || r.id }));
   const [selectedRole, setSelectedRole] = useState(null);
   const [rolePermissions, setRolePermissions] = useState(DEFAULT_ROLE_PERMISSIONS);
   const [viewMode, setViewMode] = useState('cards');
@@ -128,7 +126,7 @@ export default function RolesTab() {
     setSaving(true);
     setSaveMessage(null);
     try {
-      const rolesToSave = ['pedagogy', 'daf', 'admissions', 'staff', 'student'];
+      const rolesToSave = roles.filter(r => !r.isSystem).map(r => r._id || r.id);
       for (const role of rolesToSave) {
         await apiService.put(`/permissions/${role}`, {
           permissions: rolePermissions[role] || []
@@ -202,7 +200,7 @@ export default function RolesTab() {
       {viewMode === 'cards' ? (
         <>
           <Grid columns={3} gap={3}>
-            {ROLES.map(role => {
+            {roles.map(role => {
               const isSystemRole = role.id === 'admin' || role.id === 'director';
               const permCount = rolePermissions[role.id]?.includes('all')
                 ? 'Toutes'
@@ -254,11 +252,11 @@ export default function RolesTab() {
 
           {selectedRole && (
             <Card>
-              <CardHeader className={ROLES.find(r => r.id === selectedRole)?.color}>
+              <CardHeader className={roles.find(r => r.id === selectedRole)?.color}>
                 <Flex justify="between">
                   <Stack gap={1}>
-                    <CardTitle>{ROLES.find(r => r.id === selectedRole)?.label}</CardTitle>
-                    <CardDescription>{ROLES.find(r => r.id === selectedRole)?.description}</CardDescription>
+                    <CardTitle>{roles.find(r => r.id === selectedRole)?.label}</CardTitle>
+                    <CardDescription>{roles.find(r => r.id === selectedRole)?.description}</CardDescription>
                   </Stack>
                   <IconButton
                     icon={X}
@@ -334,76 +332,63 @@ export default function RolesTab() {
         </>
       ) : (
         <Card>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableHeader>Module / Permission</TableHeader>
-                {ROLES.filter(r => r.id !== 'student').map(role => (
-                  <TableHeader key={role.id} align="center">
-                    <Badge className={role.color}>{role.label}</Badge>
-                  </TableHeader>
-                ))}
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {PERMISSION_MODULES.map((module) => (
-                <React.Fragment key={module.id}>
-                  <TableRow className="bg-gray-50">
-                    <TableCell>
-                      <Flex gap={2}>
-                        <module.icon size={14} className="text-gray-500" />
-                        <Title>{module.label}</Title>
-                      </Flex>
-                    </TableCell>
-                    {ROLES.filter(r => r.id !== 'student').map(role => {
-                      const isSystemRole = role.id === 'admin' || role.id === 'director';
-                      const grantedCount = countModulePermissions(role.id, module.id);
-                      const totalCount = module.permissions.length;
-                      const allGranted = grantedCount === totalCount;
-
-                      return (
-                        <TableCell key={role.id} align="center">
-                          {isSystemRole ? (
-                            <Check size={14} className="text-green-600 mx-auto" />
-                          ) : (
-                            <Button
-                              variant={allGranted ? 'primary-solid' : grantedCount > 0 ? 'secondary' : 'ghost'}
-                              size="sm"
-                              onClick={() => toggleModulePermissions(role.id, module.id)}
-                            >
-                              {allGranted ? <Check size={12} /> : grantedCount > 0 ? grantedCount : ''}
-                            </Button>
-                          )}
-                        </TableCell>
-                      );
-                    })}
-                  </TableRow>
-                  {module.permissions.map(perm => (
-                    <TableRow key={perm.id}>
-                      <TableCell muted className="pl-8">{perm.label}</TableCell>
-                      {ROLES.filter(r => r.id !== 'student').map(role => {
-                        const isSystemRole = role.id === 'admin' || role.id === 'director';
-                        const granted = hasPermission(role.id, perm.id);
-
-                        return (
-                          <TableCell key={role.id} align="center">
-                            {isSystemRole ? (
-                              <Check size={14} className="text-green-600 mx-auto" />
-                            ) : (
-                              <Checkbox
-                                checked={granted}
-                                onChange={() => togglePermission(role.id, perm.id)}
-                              />
-                            )}
-                          </TableCell>
-                        );
-                      })}
-                    </TableRow>
-                  ))}
-                </React.Fragment>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            columns={[
+              {
+                key: 'label',
+                label: 'Module / Permission',
+                render: (_, row) => row.type === 'module' ? (
+                  <Flex gap={2}>
+                    <row.icon size={14} className="text-gray-500" />
+                    <Title>{row.label}</Title>
+                  </Flex>
+                ) : (
+                  <span className="pl-6 text-sm text-gray-500">{row.label}</span>
+                ),
+              },
+              ...roles.filter(r => r.id !== 'student').map(role => ({
+                key: `role_${role.id}`,
+                label: <Badge className={role.color}>{role.label}</Badge>,
+                align: 'center',
+                render: (_, row) => {
+                  const isSystemRole = role.id === 'admin' || role.id === 'director';
+                  if (row.type === 'module') {
+                    const grantedCount = countModulePermissions(role.id, row.moduleId);
+                    const totalCount = row.permCount;
+                    const allGranted = grantedCount === totalCount;
+                    return isSystemRole ? (
+                      <Check size={14} className="text-green-600 mx-auto" />
+                    ) : (
+                      <Button
+                        variant={allGranted ? 'primary-solid' : grantedCount > 0 ? 'secondary' : 'ghost'}
+                        size="sm"
+                        onClick={() => toggleModulePermissions(role.id, row.moduleId)}
+                      >
+                        {allGranted ? <Check size={12} /> : grantedCount > 0 ? grantedCount : ''}
+                      </Button>
+                    );
+                  }
+                  const granted = hasPermission(role.id, row.permId);
+                  return isSystemRole ? (
+                    <Check size={14} className="text-green-600 mx-auto" />
+                  ) : (
+                    <Checkbox
+                      checked={granted}
+                      onChange={() => togglePermission(role.id, row.permId)}
+                    />
+                  );
+                },
+              })),
+            ]}
+            data={PERMISSION_MODULES.flatMap((module) => [
+              { id: `module_${module.id}`, type: 'module', label: module.label, icon: module.icon, moduleId: module.id, permCount: module.permissions.length },
+              ...module.permissions.map(perm => (
+                { id: `perm_${perm.id}`, type: 'permission', label: perm.label, permId: perm.id, moduleId: module.id }
+              )),
+            ])}
+            pageSize={999}
+            hoverable={false}
+          />
 
           <Flex gap={4} className="p-3 bg-gray-50 border-t border-gray-100">
             <Muted>Legende:</Muted>

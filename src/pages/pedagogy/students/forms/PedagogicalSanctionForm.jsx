@@ -22,7 +22,7 @@ const SANCTION_TYPES = [
 ];
 
 export default function PedagogicalSanctionForm() {
-  const { studentId } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { students, fetchStudents } = useApiStore();
@@ -44,25 +44,25 @@ export default function PedagogicalSanctionForm() {
   }, [fetchStudents, students.length]);
 
   useEffect(() => {
-    if (students.length > 0 && studentId) {
+    if (students.length > 0 && id) {
       const found = students.find(s =>
-        (s._id === studentId) || (s.id === studentId) || (String(s._id) === String(studentId))
+        (s._id === id) || (s.id === id) || (String(s._id) === String(id))
       );
       setStudent(found);
       setLoading(false);
     }
-  }, [students, studentId]);
+  }, [students, id]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiService.addPedagogicalSanction(studentId, {
+      await apiService.addPedagogicalSanction(id, {
         ...formData,
         author: user?.name || user?.email,
         authorId: user?.id,
       });
-      navigate(`/students/${studentId}/pedagogical`);
+      navigate(`/students/${id}/pedagogical`);
     } catch (error) {
       console.error('Error adding sanction:', error);
       setSubmitting(false);
@@ -180,7 +180,7 @@ export default function PedagogicalSanctionForm() {
       title="Nouvelle Sanction"
       subtitle={`${student.firstName} ${student.lastName}`}
       icon={UserX}
-      backPath={`/students/${studentId}/pedagogical`}
+      backPath={`/students/${id}/pedagogical`}
       onSubmit={handleSubmit}
       submitLabel="Ajouter la sanction"
       submitIcon={UserX}

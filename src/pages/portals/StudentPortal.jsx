@@ -37,12 +37,7 @@ import {
   Tabs,
   Tab,
   TabPanel,
-  Table,
-  TableHead,
-  TableBody,
-  TableRow,
-  TableHeader,
-  TableCell,
+  DataTable,
   CircularProgress,
   ProgressBar,
   EmptyState,
@@ -677,42 +672,20 @@ export default function StudentPortal() {
               <CardHeader className="p-5 border-b border-gray-100">
                 <Title>Mes notes</Title>
               </CardHeader>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableHeader>Module</TableHeader>
-                    <TableHeader align="center">Credits</TableHeader>
-                    <TableHeader align="center">Note</TableHeader>
-                    <TableHeader align="center">Statut</TableHeader>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {studentGrades.map((grade) => {
-                    const module = modules.find(m => m.id === grade.moduleId);
-                    return (
-                      <TableRow key={grade.id}>
-                        <TableCell>
-                          <Stack gap={0}>
-                            <Text variant="value">{module?.name}</Text>
-                            <Muted>{module?.code}</Muted>
-                          </Stack>
-                        </TableCell>
-                        <TableCell align="center" muted>{module?.credits}</TableCell>
-                        <TableCell align="center">
-                          <Strong className={`text-lg ${grade.grade >= 10 ? 'text-emerald-600' : 'text-red-600'}`}>
-                            {grade.grade.toFixed(1)}
-                          </Strong>
-                        </TableCell>
-                        <TableCell align="center">
-                          <Badge variant={grade.grade >= 10 ? 'success' : 'error'}>
-                            {grade.grade >= 10 ? 'Valide' : 'Non valide'}
-                          </Badge>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+              <DataTable
+                columns={[
+                  { key: 'moduleName', label: 'Module', render: (_, row) => <Stack gap={0}><Text variant="value">{row.moduleName}</Text><Muted>{row.moduleCode}</Muted></Stack> },
+                  { key: 'moduleCredits', label: 'Credits', align: 'center' },
+                  { key: 'grade', label: 'Note', align: 'center', render: (_, row) => <Strong className={`text-lg ${row.grade >= 10 ? 'text-emerald-600' : 'text-red-600'}`}>{row.grade.toFixed(1)}</Strong> },
+                  { key: 'status', label: 'Statut', align: 'center', render: (_, row) => <Badge variant={row.grade >= 10 ? 'success' : 'error'}>{row.grade >= 10 ? 'Valide' : 'Non valide'}</Badge> }
+                ]}
+                data={studentGrades.map(grade => {
+                  const module = modules.find(m => m.id === grade.moduleId);
+                  return { ...grade, moduleName: module?.name, moduleCode: module?.code, moduleCredits: module?.credits };
+                })}
+                pageSize={50}
+                emptyMessage="Aucune note disponible"
+              />
             </Card>
           </Stack>
         </TabPanel>

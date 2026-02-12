@@ -1,6 +1,16 @@
 import React from 'react';
 
 /**
+ * Tab component conventions:
+ *
+ * TabList + TabItem  = compact pill-toggle for view mode switching
+ *                      (icon-only, used in headers — e.g. Dataset view switcher)
+ *
+ * Tabs + Tab + TabPanel = underline-style content navigation
+ *                         (with labels, used in page body — e.g. detail page sections)
+ */
+
+/**
  * Tabs - Underline-style tab navigation
  */
 export function Tabs({ children, value, onChange, className = '' }) {

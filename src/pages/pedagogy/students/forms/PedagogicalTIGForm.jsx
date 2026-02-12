@@ -13,7 +13,7 @@ import {
 import { Input, Select, Textarea } from '../../../../components/ui';
 
 export default function PedagogicalTIGForm() {
-  const { studentId } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { students, fetchStudents } = useApiStore();
@@ -35,14 +35,14 @@ export default function PedagogicalTIGForm() {
   }, [fetchStudents, students.length]);
 
   useEffect(() => {
-    if (students.length > 0 && studentId) {
+    if (students.length > 0 && id) {
       const found = students.find(s =>
-        (s._id === studentId) || (s.id === studentId) || (String(s._id) === String(studentId))
+        (s._id === id) || (s.id === id) || (String(s._id) === String(id))
       );
       setStudent(found);
       setLoading(false);
     }
-  }, [students, studentId]);
+  }, [students, id]);
 
   const fetchTigTypes = async () => {
     try {
@@ -57,13 +57,13 @@ export default function PedagogicalTIGForm() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiService.createTIG(studentId, {
+      await apiService.createTIG(id, {
         ...formData,
         hoursRequired: parseInt(formData.hoursRequired),
         assignedBy: user?.name || user?.email,
         assignedById: user?.id,
       });
-      navigate(`/students/${studentId}/pedagogical`);
+      navigate(`/students/${id}/pedagogical`);
     } catch (error) {
       console.error('Error adding TIG:', error);
       setSubmitting(false);
@@ -169,7 +169,7 @@ export default function PedagogicalTIGForm() {
       title="Assigner un TIG"
       subtitle={`${student.firstName} ${student.lastName}`}
       icon={ClipboardCheck}
-      backPath={`/students/${studentId}/pedagogical`}
+      backPath={`/students/${id}/pedagogical`}
       onSubmit={handleSubmit}
       submitLabel="Assigner le TIG"
       submitIcon={ClipboardCheck}

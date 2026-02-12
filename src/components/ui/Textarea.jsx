@@ -15,7 +15,7 @@ export function Textarea({
   className = ''
 }) {
   const handleChange = (e) => {
-    onChange?.(e.target.value);
+    onChange?.(e);
   };
 
   return (

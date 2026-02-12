@@ -20,6 +20,8 @@ export function KanbanColumn({
   color = 'gray',
   children,
   actions,
+  onDragOver,
+  onDrop,
   className = ''
 }) {
   const colorMap = {
@@ -34,7 +36,11 @@ export function KanbanColumn({
   };
 
   return (
-    <div className={`flex-shrink-0 w-72 flex flex-col ${className}`}>
+    <div
+      className={`flex-shrink-0 w-72 flex flex-col ${className}`}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+    >
       {/* Column Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
@@ -65,6 +71,8 @@ export function KanbanCard({
   children,
   onClick,
   selected = false,
+  draggable = false,
+  onDragStart,
   className = ''
 }) {
   return (
@@ -76,6 +84,8 @@ export function KanbanCard({
         ${className}
       `}
       onClick={onClick}
+      draggable={draggable}
+      onDragStart={onDragStart}
     >
       {children}
     </div>

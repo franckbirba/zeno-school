@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { usePlanningStore } from '../../../../store/planningStore';
-import { STATUS_OPTIONS, PRIORITY_OPTIONS, LEAD_OPTIONS } from '../../../../data/planningTemplates';
+import { STATUS_OPTIONS, PRIORITY_OPTIONS, LEAD_OPTIONS } from '../../../../config/planning';
 import { X, Save, Trash2 } from 'lucide-react';
 import { Button, FormField, Input, Select, Textarea } from '../../../../components/ui';
 

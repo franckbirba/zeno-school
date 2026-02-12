@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { alumniMockData } from '../data/alumniMockData';
 
 // Load settings from localStorage
 const loadSettings = () => {
@@ -706,15 +705,8 @@ export const useAppStore = create(
     return newAlumni.length + updatedAlumni.length;
   },
 
-  // Load alumni mock data if alumni is empty (for development/testing)
-  loadAlumniMockData: () => {
-    const state = get();
-    if (state.alumni.length === 0) {
-      set({ alumni: alumniMockData });
-      return alumniMockData.length;
-    }
-    return 0;
-  },
+  // Placeholder — alumni loaded from API via apiStore
+  loadAlumniMockData: () => 0,
 
   // Users / Settings actions
   getUserById: (id) => get().users.find(u => u.id === id),

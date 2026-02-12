@@ -150,7 +150,10 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
               ? candidate.notes.map(n => n.content).join('\n\n')
               : (candidate.notes || '')
           }
-          onChange={(e) => onChange({ ...candidate, notes: e.target.value })}
+          onChange={(e) => {
+            const text = e.target.value;
+            onChange({ ...candidate, notes: text ? [{ content: text, author: 'Admissions' }] : [] });
+          }}
           rows={3}
         />
         <ActionBar align="left">

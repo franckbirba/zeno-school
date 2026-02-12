@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { useEntityDetail } from '../../../hooks';
 import {
   FolderTree,
   BookOpen,
@@ -52,36 +52,16 @@ function getCursusColor(colorClass) {
 }
 
 export default function CursusDetail() {
-  const { cursusId } = useParams();
-  const navigate = useNavigate();
-  const {
-    modules,
-    cursus,
-    fetchModules,
-    fetchCursus,
-    updateModule: apiUpdateModule,
-    deleteModule: apiDeleteModule,
-  } = useApiStore();
-
-  const [loading, setLoading] = useState(true);
-  const [currentCursus, setCurrentCursus] = useState(null);
-  const [dragIndexRef, setDragIndexRef] = useState(null);
+  const { entity: currentCursus, loading, id: cursusId, navigate } = useEntityDetail({
+    store: useApiStore,
+    dataKey: 'cursus',
+    fetchAction: 'fetchCursus',
+  });
+  const { modules, fetchModules, updateModule: apiUpdateModule, deleteModule: apiDeleteModule } = useApiStore();
 
   useEffect(() => {
-    const loadData = async () => {
-      if (cursus.length === 0) await fetchCursus();
-      if (modules.length === 0) await fetchModules();
-      setLoading(false);
-    };
-    loadData();
-  }, [fetchCursus, fetchModules, cursus.length, modules.length]);
-
-  useEffect(() => {
-    if (cursus.length > 0 && cursusId) {
-      const found = cursus.find(c => String(c._id || c.id) === String(cursusId));
-      setCurrentCursus(found || null);
-    }
-  }, [cursus, cursusId]);
+    if (modules.length === 0) fetchModules();
+  }, [modules.length, fetchModules]);
 
   const cursusModules = modules
     .filter(m => m.cursusId === cursusId)

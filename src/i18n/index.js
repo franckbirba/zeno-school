@@ -40,7 +40,7 @@ export const useTranslation = () => {
    * Obtenir l'icône d'un statut
    */
   const getStatusIcon = (statusId) => {
-    return t.admissionStatus[statusId]?.icon || '📋';
+    return t.admissionStatus[statusId]?.icon || 'ClipboardList';
   };
 
   /**
@@ -50,7 +50,7 @@ export const useTranslation = () => {
     return t.admissionStatus[statusId] || {
       label: statusId,
       description: '',
-      icon: '📋',
+      icon: 'ClipboardList',
     };
   };
 

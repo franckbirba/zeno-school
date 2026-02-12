@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { usePlanningStore } from '../../../store/planningStore';
-import { LEAD_OPTIONS, PRIORITY_OPTIONS } from '../../../data/planningTemplates';
+import { LEAD_OPTIONS, PRIORITY_OPTIONS } from '../../../config/planning';
 import {
   Plus,
   Edit,

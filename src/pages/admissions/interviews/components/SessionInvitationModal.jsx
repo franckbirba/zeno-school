@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { X, Send, Mail, User } from 'lucide-react';
-import { useAuthStore } from '../../../../store/authStore';
-import { getApiUrl } from '../../../../config/api.js';
+import apiService from '../../../../services/apiService';
 import { Modal, Alert, Button, FormField, Select, Input, LoadingSpinner } from '../../../../components/ui';
 
 export default function SessionInvitationModal({ candidates, onClose, onSuccess }) {
-  const { token } = useAuthStore();
   const [sessions, setSessions] = useState([]);
   const [selectedSessionId, setSelectedSessionId] = useState('');
   const [loading, setLoading] = useState(true);
@@ -24,10 +22,7 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
 
   const fetchSessions = async () => {
     try {
-      const response = await fetch(`${getApiUrl()}/interview-sessions?isActive=true`, {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      const data = await response.json();
+      const data = await apiService.get('/interview-sessions?isActive=true');
       if (data.success) {
         setSessions(data.sessions);
       }
@@ -40,21 +35,16 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
 
   const loadEmailTemplates = async () => {
     try {
-      const response = await fetch(`${getApiUrl()}/message-templates`, {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) {
-          const emailTemplates = data.templates.filter(t => t.type === 'email');
-          setEmailTemplates(emailTemplates);
-          const defaultTemplate = emailTemplates.find(t =>
-            t.name.toLowerCase().includes('interview') ||
-            t.name.toLowerCase().includes('entretien')
-          );
-          if (defaultTemplate) {
-            setSelectedEmailTemplate(defaultTemplate._id);
-          }
+      const data = await apiService.get('/message-templates');
+      if (data.success) {
+        const templates = data.templates.filter(t => t.type === 'email');
+        setEmailTemplates(templates);
+        const defaultTemplate = templates.find(t =>
+          t.name.toLowerCase().includes('interview') ||
+          t.name.toLowerCase().includes('entretien')
+        );
+        if (defaultTemplate) {
+          setSelectedEmailTemplate(defaultTemplate._id);
         }
       }
     } catch (error) {
@@ -64,12 +54,12 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
 
   const loadResendDomains = async () => {
     try {
-      const response = await fetch(`${getApiUrl()}/resend/domains`);
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success && data.domains.length > 0) {
-          setResendDomains(data.domains);
-          setSelectedFromEmail(`noreply@${data.domains[0].name}`);
+      const data = await apiService.get('/resend/domains');
+      if (data.success && data.domains.length > 0) {
+        const verified = data.domains.filter(d => d.status === 'verified');
+        setResendDomains(verified);
+        if (verified.length > 0) {
+          setSelectedFromEmail(`noreply@${verified[0].name}`);
         }
       }
     } catch (error) {
@@ -90,24 +80,15 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
     try {
       const candidateIds = candidates.map(c => c._id || c.id).filter(Boolean);
 
-      const response = await fetch(`${getApiUrl()}/candidates/invite-to-interview`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          candidateIds,
-          sessionId: selectedSessionId,
-          emailTemplateId: selectedEmailTemplate,
-          emailOptions: {
-            from: selectedFromEmail,
-            fromName: fromName
-          }
-        }),
+      const data = await apiService.post('/candidates/invite-to-interview', {
+        candidateIds,
+        sessionId: selectedSessionId,
+        emailTemplateId: selectedEmailTemplate,
+        emailOptions: {
+          from: selectedFromEmail,
+          fromName: fromName
+        }
       });
-
-      const data = await response.json();
 
       if (data.success) {
         onSuccess && onSuccess();

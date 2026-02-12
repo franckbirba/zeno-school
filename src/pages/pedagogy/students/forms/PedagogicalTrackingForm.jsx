@@ -22,7 +22,7 @@ const TRACKING_TYPES = [
 ];
 
 export default function PedagogicalTrackingForm() {
-  const { studentId } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { students, fetchStudents } = useApiStore();
@@ -44,25 +44,25 @@ export default function PedagogicalTrackingForm() {
   }, [fetchStudents, students.length]);
 
   useEffect(() => {
-    if (students.length > 0 && studentId) {
+    if (students.length > 0 && id) {
       const found = students.find(s =>
-        (s._id === studentId) || (s.id === studentId) || (String(s._id) === String(studentId))
+        (s._id === id) || (s.id === id) || (String(s._id) === String(id))
       );
       setStudent(found);
       setLoading(false);
     }
-  }, [students, studentId]);
+  }, [students, id]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiService.addPedagogicalTracking(studentId, {
+      await apiService.addPedagogicalTracking(id, {
         ...formData,
         recordedBy: user?.name || user?.email,
         userId: user?.id,
       });
-      navigate(`/students/${studentId}/pedagogical`);
+      navigate(`/students/${id}/pedagogical`);
     } catch (error) {
       console.error('Error adding tracking:', error);
       setSubmitting(false);
@@ -193,7 +193,7 @@ export default function PedagogicalTrackingForm() {
       title="Ajouter un suivi"
       subtitle={`${student.firstName} ${student.lastName}`}
       icon={Users}
-      backPath={`/students/${studentId}/pedagogical`}
+      backPath={`/students/${id}/pedagogical`}
       onSubmit={handleSubmit}
       submitLabel="Enregistrer le suivi"
       submitIcon={Users}

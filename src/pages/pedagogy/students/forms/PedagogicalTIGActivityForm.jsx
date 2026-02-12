@@ -22,7 +22,7 @@ import {
 import { Input, Textarea } from '../../../../components/ui';
 
 export default function PedagogicalTIGActivityForm() {
-  const { studentId, tigId } = useParams();
+  const { id, tigId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { students, fetchStudents } = useApiStore();
@@ -39,20 +39,20 @@ export default function PedagogicalTIGActivityForm() {
   useEffect(() => {
     if (students.length === 0) fetchStudents();
     fetchTIG();
-  }, [fetchStudents, students.length, studentId, tigId]);
+  }, [fetchStudents, students.length, id, tigId]);
 
   useEffect(() => {
-    if (students.length > 0 && studentId) {
+    if (students.length > 0 && id) {
       const found = students.find(s =>
-        (s._id === studentId) || (s.id === studentId) || (String(s._id) === String(studentId))
+        (s._id === id) || (s.id === id) || (String(s._id) === String(id))
       );
       setStudent(found);
     }
-  }, [students, studentId]);
+  }, [students, id]);
 
   const fetchTIG = async () => {
     try {
-      const data = await apiService.getPedagogicalRecord(studentId);
+      const data = await apiService.getPedagogicalRecord(id);
       const tigRecord = data.record?.tig?.find(t => t._id === tigId);
       setTig(tigRecord);
       setLoading(false);
@@ -66,13 +66,13 @@ export default function PedagogicalTIGActivityForm() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiService.addTIGActivity(studentId, tigId, {
+      await apiService.addTIGActivity(id, tigId, {
         ...formData,
         hoursWorked: parseFloat(formData.hoursWorked),
         supervisor: user?.name || user?.email,
         supervisorId: user?.id,
       });
-      navigate(`/students/${studentId}/pedagogical`);
+      navigate(`/students/${id}/pedagogical`);
     } catch (error) {
       console.error('Error adding activity:', error);
       setSubmitting(false);
@@ -80,7 +80,7 @@ export default function PedagogicalTIGActivityForm() {
   };
 
   const handleBack = () => {
-    navigate(`/students/${studentId}/pedagogical`);
+    navigate(`/students/${id}/pedagogical`);
   };
 
   if (loading || !student) {

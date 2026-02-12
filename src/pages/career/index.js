@@ -1,9 +1,4 @@
-// Original pages
-export { default as Career } from './Career';
-export { default as Alumni } from './Alumni';
-export { default as Achievements } from './Achievements';
-
-// Dataset-based pages (v2)
+// Dataset-based pages
 export { default as CareerDataset } from './CareerDataset';
 export { default as AlumniDataset } from './AlumniDataset';
 export { default as AchievementsDataset } from './AchievementsDataset';

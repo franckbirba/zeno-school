@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import { useAppStore } from './store/appStore';
+import { useApiStore } from './store/apiStore';
 import { initializeIntegrationsStore } from './store/integrationsStore';
 import { Sidebar, Header } from './components/Layout';
-import { initSecurityProgram } from './utils/initSecurityProgram';
 import { configureIntegrations } from './services/integrations';
 import './utils/migrateLocalStorage';
 import {
@@ -30,6 +30,7 @@ import {
   InterviewSlotsDataset,
   CandidateSignup,
   CandidatePortal,
+  CandidateProfile,
   Settings,
   Reports,
   CareerDataset,
@@ -118,14 +119,10 @@ function MainApp() {
     return () => window.removeEventListener('resize', handleResize);
   }, [initialResizeDone, setSidebarOpen]);
 
-  // Initialize security program data on first load
+  // Fetch roles from API on startup
   useEffect(() => {
-    const isInitialized = localStorage.getItem('security_program_initialized');
-    if (!isInitialized) {
-      initSecurityProgram(store);
-      localStorage.setItem('security_program_initialized', 'true');
-    }
-  }, [store]);
+    useApiStore.getState().fetchRoles();
+  }, []);
 
   // Load integrations configuration on app startup
   useEffect(() => {
@@ -185,27 +182,27 @@ function MainApp() {
             {/* Pedagogy */}
             <Route path="students" element={<StudentsDataset />} />
             <Route path="students/new" element={<StudentForm />} />
-            <Route path="students/:studentId" element={<StudentProfile />} />
-            <Route path="students/:studentId/edit" element={<StudentForm />} />
-            <Route path="students/:studentId/pedagogical" element={<StudentPedagogicalPage />} />
-            <Route path="students/:studentId/pedagogical/comments/new" element={<PedagogicalCommentForm />} />
-            <Route path="students/:studentId/pedagogical/sanctions/new" element={<PedagogicalSanctionForm />} />
-            <Route path="students/:studentId/pedagogical/tig/new" element={<PedagogicalTIGForm />} />
-            <Route path="students/:studentId/pedagogical/tig/:tigId/activity" element={<PedagogicalTIGActivityForm />} />
-            <Route path="students/:studentId/pedagogical/convocations/new" element={<PedagogicalConvocationForm />} />
-            <Route path="students/:studentId/pedagogical/alerts/new" element={<PedagogicalAlertForm />} />
-            <Route path="students/:studentId/pedagogical/tracking/new" element={<PedagogicalTrackingForm />} />
+            <Route path="students/:id" element={<StudentProfile />} />
+            <Route path="students/:id/edit" element={<StudentForm />} />
+            <Route path="students/:id/pedagogical" element={<StudentPedagogicalPage />} />
+            <Route path="students/:id/pedagogical/comments/new" element={<PedagogicalCommentForm />} />
+            <Route path="students/:id/pedagogical/sanctions/new" element={<PedagogicalSanctionForm />} />
+            <Route path="students/:id/pedagogical/tig/new" element={<PedagogicalTIGForm />} />
+            <Route path="students/:id/pedagogical/tig/:tigId/activity" element={<PedagogicalTIGActivityForm />} />
+            <Route path="students/:id/pedagogical/convocations/new" element={<PedagogicalConvocationForm />} />
+            <Route path="students/:id/pedagogical/alerts/new" element={<PedagogicalAlertForm />} />
+            <Route path="students/:id/pedagogical/tracking/new" element={<PedagogicalTrackingForm />} />
             <Route path="promotions" element={<PromotionsDataset />} />
             <Route path="promotions/new" element={<PromotionForm />} />
-            <Route path="promotions/:promotionId" element={<PromotionDetail />} />
-            <Route path="promotions/:promotionId/edit" element={<PromotionForm />} />
+            <Route path="promotions/:id" element={<PromotionDetail />} />
+            <Route path="promotions/:id/edit" element={<PromotionForm />} />
             <Route path="modules" element={<ModulesDataset />} />
             <Route path="modules/new" element={<ModuleForm />} />
-            <Route path="modules/:moduleId" element={<ModuleDetail />} />
-            <Route path="modules/:moduleId/edit" element={<ModuleForm />} />
-            <Route path="cursus/:cursusId" element={<CursusDetail />} />
+            <Route path="modules/:id" element={<ModuleDetail />} />
+            <Route path="modules/:id/edit" element={<ModuleForm />} />
+            <Route path="cursus/:id" element={<CursusDetail />} />
             <Route path="cursus/new" element={<CursusForm />} />
-            <Route path="cursus/:cursusId/edit" element={<CursusForm />} />
+            <Route path="cursus/:id/edit" element={<CursusForm />} />
             <Route path="projects" element={<ProjectsDataset />} />
             <Route path="projects/new" element={<ProjectForm />} />
             <Route path="projects/:id" element={<ProjectForm />} />
@@ -230,6 +227,7 @@ function MainApp() {
 
             {/* Admissions */}
             <Route path="admissions" element={<Admissions />} />
+            <Route path="admissions/candidates/:id" element={<CandidateProfile />} />
             <Route path="enrollments" element={<EnrollmentsDataset />} />
             <Route path="interview-slots" element={<InterviewSlotsDataset />} />
             <Route path="quiz-management" element={<QuizzesDataset />} />
@@ -283,11 +281,11 @@ function MainApp() {
             <Route path="finance/import/:importType" element={<ImportPaymentsPage />} />
             <Route path="finance/schedule" element={<InstallmentSchedule />} />
             <Route path="finance/analytics" element={<FinancialDashboard />} />
-            <Route path="finance/students/:studentId" element={<StudentTuitionDetail />} />
+            <Route path="finance/students/:id" element={<StudentTuitionDetail />} />
             <Route path="finance/payments" element={<Finance />} />
             <Route path="finance/payments/new" element={<PaymentForm />} />
-            <Route path="finance/payments/:paymentId" element={<PaymentDetail />} />
-            <Route path="finance/payments/:paymentId/edit" element={<PaymentForm />} />
+            <Route path="finance/payments/:id" element={<PaymentDetail />} />
+            <Route path="finance/payments/:id/edit" element={<PaymentForm />} />
             <Route path="reports" element={<Reports />} />
             <Route path="pedagogical-analytics" element={<PedagogicalAnalytics />} />
 
@@ -355,7 +353,7 @@ function App() {
       <Route
         path="/*"
         element={
-          <ProtectedRoute allowedRoles={['admin', 'director', 'daf', 'pedagogy', 'staff']}>
+          <ProtectedRoute allowedRoles={['admin', 'director', 'daf', 'pedagogical_manager', 'staff']}>
             <MainApp />
           </ProtectedRoute>
         }

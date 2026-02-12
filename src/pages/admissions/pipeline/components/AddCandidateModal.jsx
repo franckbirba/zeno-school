@@ -3,7 +3,7 @@ import { PROGRAMS, SOURCES } from '../../../../constants/admissionsConstants';
 import {
   Modal,
   Stack,
-  Grid,
+  FormField,
   ActionBar,
   Button,
   Input,
@@ -24,7 +24,14 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onAdd(formData);
+    const payload = { ...formData };
+    // API expects notes as array of { content, author } objects
+    if (payload.notes) {
+      payload.notes = [{ content: payload.notes, author: 'Admissions' }];
+    } else {
+      delete payload.notes;
+    }
+    onAdd(payload);
     onClose();
   };
 
@@ -36,62 +43,74 @@ function AddCandidateModal({ onClose, onAdd, programs = PROGRAMS }) {
     >
       <form onSubmit={handleSubmit}>
         <Stack gap={4}>
-          <Grid columns={2} gap={4}>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Prénom" required>
+              <Input
+                type="text"
+                required
+                value={formData.firstName}
+                onChange={(e) => setFormData({...formData, firstName: e.target.value})}
+                placeholder="Prénom"
+              />
+            </FormField>
+            <FormField label="Nom" required>
+              <Input
+                type="text"
+                required
+                value={formData.lastName}
+                onChange={(e) => setFormData({...formData, lastName: e.target.value})}
+                placeholder="Nom"
+              />
+            </FormField>
+          </div>
+
+          <FormField label="Email" required>
             <Input
-              label="Prenom *"
-              type="text"
+              type="email"
               required
-              value={formData.firstName}
-              onChange={(e) => setFormData({...formData, firstName: e.target.value})}
+              value={formData.email}
+              onChange={(e) => setFormData({...formData, email: e.target.value})}
+              placeholder="email@exemple.com"
             />
+          </FormField>
+
+          <FormField label="Téléphone">
             <Input
-              label="Nom *"
-              type="text"
-              required
-              value={formData.lastName}
-              onChange={(e) => setFormData({...formData, lastName: e.target.value})}
+              type="tel"
+              value={formData.phone}
+              onChange={(e) => setFormData({...formData, phone: e.target.value})}
+              placeholder="+225 XX XX XX XX XX"
             />
-          </Grid>
+          </FormField>
 
-          <Input
-            label="Email *"
-            type="email"
-            required
-            value={formData.email}
-            onChange={(e) => setFormData({...formData, email: e.target.value})}
-          />
+          <div className="grid grid-cols-2 gap-4">
+            <FormField label="Programme" required>
+              <Select
+                required
+                fullWidth
+                value={formData.program}
+                onChange={(e) => setFormData({...formData, program: e.target.value})}
+                options={programs.map(p => ({ value: p.id, label: p.label }))}
+              />
+            </FormField>
+            <FormField label="Source">
+              <Select
+                fullWidth
+                value={formData.source}
+                onChange={(e) => setFormData({...formData, source: e.target.value})}
+                options={SOURCES.map(s => ({ value: s.id, label: s.label }))}
+              />
+            </FormField>
+          </div>
 
-          <Input
-            label="Telephone"
-            type="tel"
-            value={formData.phone}
-            onChange={(e) => setFormData({...formData, phone: e.target.value})}
-            placeholder="+225 XX XX XX XX XX"
-          />
-
-          <Grid columns={2} gap={4}>
-            <Select
-              label="Programme *"
-              required
-              value={formData.program}
-              onChange={(e) => setFormData({...formData, program: e.target.value})}
-              options={programs.map(p => ({ value: p.id, label: p.label }))}
+          <FormField label="Notes">
+            <Textarea
+              value={formData.notes}
+              onChange={(e) => setFormData({...formData, notes: e.target.value})}
+              rows={3}
+              placeholder="Informations supplémentaires..."
             />
-            <Select
-              label="Source"
-              value={formData.source}
-              onChange={(e) => setFormData({...formData, source: e.target.value})}
-              options={SOURCES.map(s => ({ value: s.id, label: s.label }))}
-            />
-          </Grid>
-
-          <Textarea
-            label="Notes"
-            value={formData.notes}
-            onChange={(e) => setFormData({...formData, notes: e.target.value})}
-            rows={3}
-            placeholder="Informations supplementaires..."
-          />
+          </FormField>
 
           <ActionBar className="pt-3">
             <Button type="submit" variant="primary-solid" className="flex-1">

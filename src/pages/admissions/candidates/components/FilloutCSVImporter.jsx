@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Upload, AlertCircle, CheckCircle, FileText, Users, ChevronRight, ArrowRight } from 'lucide-react';
 import { useCrmStore } from '../../../../store/crmStore';
-import { Modal, Button, Card, Alert, Badge, FormField, Select, Table, TableHead, TableBody, TableRow, TableHeader, TableCell, LoadingSpinner, ProgressBar, Stack, Flex, Inline, Grid, Center, Muted } from '../../../../components/ui';
+import { Modal, Button, Card, Alert, Badge, FormField, FilterSelect, DataTable, LoadingSpinner, ProgressBar, Stack, Flex, Inline, Grid, Center, Muted } from '../../../../components/ui';
 
 /**
  * FilloutCSVImporter - Importateur CSV pour les formulaires Fillout
@@ -419,32 +419,24 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
 
             <Stack gap={4}>
               <FormField label="Statut dans le pipeline d'admissions">
-                <Select
+                <FilterSelect
                   value={selectedStage}
-                  onChange={(e) => setSelectedStage(e.target.value)}
-                >
-                  {ADMISSION_STAGES.map(stage => (
-                    <option key={stage.value} value={stage.value}>
-                      {stage.label}
-                    </option>
-                  ))}
-                </Select>
+                  onChange={(val) => setSelectedStage(val)}
+                  options={ADMISSION_STAGES}
+                  placeholder="Selectionner une etape..."
+                />
                 <p className="text-sm text-gray-500 mt-1.5">
                   Les contacts importes seront assignes a cette etape du pipeline
                 </p>
               </FormField>
 
               <FormField label="Type de contact">
-                <Select
+                <FilterSelect
                   value={selectedType}
-                  onChange={(e) => setSelectedType(e.target.value)}
-                >
-                  {CONTACT_TYPES.map(type => (
-                    <option key={type.value} value={type.value}>
-                      {type.label}
-                    </option>
-                  ))}
-                </Select>
+                  onChange={(val) => setSelectedType(val)}
+                  options={CONTACT_TYPES}
+                  placeholder="Selectionner un type..."
+                />
               </FormField>
             </Stack>
 
@@ -481,26 +473,17 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
               </Grid>
             </Card>
 
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableHeader>Nom</TableHeader>
-                  <TableHeader>Prenom</TableHeader>
-                  <TableHeader>Email</TableHeader>
-                  <TableHeader>Telephone</TableHeader>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {parseResult.contacts.slice(0, 10).map((contact, idx) => (
-                  <TableRow key={idx}>
-                    <TableCell className="text-gray-900 font-medium">{contact.lastName}</TableCell>
-                    <TableCell className="text-gray-900">{contact.firstName}</TableCell>
-                    <TableCell className="text-gray-500">{contact.email}</TableCell>
-                    <TableCell className="text-gray-500">{contact.phone}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable
+              columns={[
+                { key: 'lastName', label: 'Nom', render: (val) => <span className="text-gray-900 font-medium">{val}</span> },
+                { key: 'firstName', label: 'Prenom' },
+                { key: 'email', label: 'Email' },
+                { key: 'phone', label: 'Telephone' },
+              ]}
+              data={parseResult.contacts.slice(0, 10)}
+              pageSize={10}
+              emptyMessage="Aucun contact detecte"
+            />
             {parseResult.contacts.length > 10 && (
               <Center className="py-2">
                 <Muted className="text-sm text-gray-500">

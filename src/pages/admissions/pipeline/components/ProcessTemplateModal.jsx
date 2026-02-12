@@ -26,17 +26,8 @@ import {
   Textarea,
   Checkbox,
 } from '../../../../components/ui';
-import {
-  Settings,
-  Plus,
-  Trash2,
-  X,
-  FileText,
-  TrendingUp,
-  Clock,
-  GripVertical,
-  Zap,
-} from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
+const { Settings, Plus, Trash2, X, FileText, TrendingUp, Clock, GripVertical, Zap } = LucideIcons;
 
 function ProcessTemplateModal({ onClose, onSave, process }) {
   const { promotions } = useAppStore();
@@ -63,16 +54,16 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
   };
 
   const stepTypes = [
-    { id: 'status', label: 'Changement de statut', icon: '📊' },
-    { id: 'test_technical', label: 'Test technique', icon: '💻', platforms: ['coderbyte', 'hackerrank', 'custom'] },
-    { id: 'test_english', label: 'Test anglais', icon: '🇬🇧', platforms: ['moodle', 'ef_set', 'custom'] },
-    { id: 'test_logic', label: 'Test logique', icon: '🧠', platforms: ['moodle', 'testgorilla', 'custom'] },
-    { id: 'test_personality', label: 'Test de personnalité', icon: '🎭', platforms: ['testgorilla', 'custom'] },
-    { id: 'interview', label: 'Entretien', icon: '🎤', types: ['phone', 'video', 'in_person'] },
-    { id: 'document', label: 'Envoi document', icon: '📄' },
-    { id: 'contract', label: 'Contrat', icon: '📝', platforms: ['docuseal'] },
-    { id: 'payment', label: 'Paiement', icon: '💳' },
-    { id: 'custom', label: 'Étape personnalisée', icon: '⚙️' },
+    { id: 'status', label: 'Changement de statut', icon: 'BarChart3' },
+    { id: 'test_technical', label: 'Test technique', icon: 'Monitor', platforms: ['coderbyte', 'hackerrank', 'custom'] },
+    { id: 'test_english', label: 'Test anglais', icon: 'Languages', platforms: ['moodle', 'ef_set', 'custom'] },
+    { id: 'test_logic', label: 'Test logique', icon: 'Brain', platforms: ['moodle', 'testgorilla', 'custom'] },
+    { id: 'test_personality', label: 'Test de personnalité', icon: 'Drama', platforms: ['testgorilla', 'custom'] },
+    { id: 'interview', label: 'Entretien', icon: 'Mic', types: ['phone', 'video', 'in_person'] },
+    { id: 'document', label: 'Envoi document', icon: 'FileText' },
+    { id: 'contract', label: 'Contrat', icon: 'FileSignature', platforms: ['docuseal'] },
+    { id: 'payment', label: 'Paiement', icon: 'CreditCard' },
+    { id: 'custom', label: 'Étape personnalisée', icon: 'Settings' },
   ];
 
   const addStep = () => {
@@ -305,7 +296,7 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
                             onChange={(e) => updateStep(step.id, 'type', e.target.value)}
                             options={stepTypes.map(type => ({
                               value: type.id,
-                              label: `${type.icon} ${type.label}`
+                              label: type.label
                             }))}
                           />
                           <Select
@@ -412,7 +403,7 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
                                   <Card key={autoIdx} className="px-2 py-1.5 bg-white text-xs">
                                     <Flex justify="between" gap={2} align="center">
                                       <Inline gap={1} className="flex-1 min-w-0">
-                                        <span className="text-sm">{actionType?.icon || '⚡'}</span>
+                                        <span className="text-sm">{(() => { const Icon = LucideIcons[actionType?.icon] || LucideIcons.Zap; return <Icon size={14} strokeWidth={1.5} />; })()}</span>
                                         <Strong className="truncate">{actionType?.label || automation.type}</Strong>
                                         {automation.delay > 0 && (
                                           <Caption>({automation.delay}min)</Caption>

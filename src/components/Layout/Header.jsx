@@ -1,20 +1,13 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Menu, Search, Bell, Settings, User, HelpCircle, LogOut, ChevronDown, List, LayoutGrid, Calendar, Columns3 } from 'lucide-react';
+import { Menu, Search, Bell, Settings, User, HelpCircle, LogOut, ChevronDown } from 'lucide-react';
 import { useNavigate, useLocation, Link, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useAppStore } from '../../store/appStore';
 import { useDatasetUIStore } from '../../store/datasetUIStore';
 import { Breadcrumb, ResultsCount, TabList, TabItem, Button } from '../ui';
 import { ZenoLogo } from '../ui/ZenoLogo';
+import { VIEW_ICONS } from '../dataset/constants';
 import * as Icons from 'lucide-react';
-
-// View ID to icon mapping (for dataset view toggle)
-const VIEW_ICONS = {
-  table: List,
-  grid: LayoutGrid,
-  calendar: Calendar,
-  kanban: Columns3,
-};
 
 // Navigation modules for mobile menu
 const MOBILE_NAV_MODULES = [

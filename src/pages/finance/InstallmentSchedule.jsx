@@ -24,12 +24,13 @@ import {
   StatCard, StatsGrid,
   Card, CardHeader, CardTitle, CardContent,
   Stack, Flex, Inline,
-  Button, Badge, Select, Input,
+  Button, Badge, Select, Input, FilterSelect,
   DataTable, ProgressBar,
   EmptyState, LoadingState,
-  Modal, Pagination,
+  Modal,
   Muted, Heading, Text, Small, Strong, Caption, Label, Center, Grid
 } from '../../components/ui';
+import { INSTALLMENT_STATUS_CONFIG } from '../../config/finance.constants';
 
 // Format currency
 function formatCurrency(amount) {
@@ -41,15 +42,6 @@ function formatShortCurrency(amount) {
   if (amount >= 1000) return (amount / 1000).toFixed(0) + 'K';
   return amount.toString();
 }
-
-// Installment status config
-const INSTALLMENT_STATUS_CONFIG = {
-  pending: { label: 'En attente', color: 'bg-blue-500', variant: 'info', icon: Clock },
-  paid: { label: 'Paye', color: 'bg-emerald-500', variant: 'success', icon: CheckCircle },
-  partial: { label: 'Partiel', color: 'bg-amber-500', variant: 'warning', icon: DollarSign },
-  late: { label: 'En retard', color: 'bg-red-500', variant: 'error', icon: AlertTriangle },
-  cancelled: { label: 'Annule', color: 'bg-gray-500', variant: 'default', icon: X },
-};
 
 // Create Installment Modal
 function CreateInstallmentModal({ isOpen, onClose, students, promotions, onSave, academicYear }) {
@@ -599,10 +591,99 @@ export default function InstallmentSchedule() {
 
   // Pagination
   const totalPages = Math.ceil(filteredInstallments.length / itemsPerPage);
-  const currentInstallments = filteredInstallments.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+
+  // Column definitions for DataTable
+  const installmentColumns = useMemo(() => [
+    {
+      key: 'studentName',
+      label: 'Etudiant',
+      sortable: true,
+      render: (value, row) => (
+        <Stack gap={0}>
+          <Strong>{row.studentName}</Strong>
+          <Muted className="text-xs font-mono">{row.student?.matricule?.split('@')[0]}</Muted>
+        </Stack>
+      ),
+    },
+    {
+      key: 'promoName',
+      label: 'Promotion',
+      sortable: true,
+      muted: true,
+    },
+    {
+      key: 'installmentNumber',
+      label: '#',
+      align: 'center',
+      sortable: true,
+      render: (value) => <Badge variant="default">#{value}</Badge>,
+    },
+    {
+      key: 'dueDate',
+      label: 'Echeance',
+      sortable: true,
+      render: (value, row) => (
+        <Stack gap={0}>
+          <Text variant="value">
+            {new Date(row.dueDate).toLocaleDateString('fr-FR')}
+          </Text>
+          {row.isOverdue && (
+            <Small className="text-red-600">{Math.abs(row.daysUntil)}j de retard</Small>
+          )}
+          {!row.isOverdue && row.daysUntil >= 0 && row.daysUntil <= 7 && row.status === 'pending' && (
+            <Small className="text-amber-600">{row.daysUntil}j restants</Small>
+          )}
+        </Stack>
+      ),
+    },
+    {
+      key: 'amount',
+      label: 'Montant',
+      align: 'right',
+      sortable: true,
+      render: (value) => <Strong>{formatShortCurrency(value)}</Strong>,
+    },
+    {
+      key: 'paidAmount',
+      label: 'Paye',
+      align: 'right',
+      sortable: true,
+      render: (value) => value > 0
+        ? <Badge variant="success">{formatShortCurrency(value)}</Badge>
+        : <Muted>-</Muted>,
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      align: 'center',
+      sortable: true,
+      render: (value, row) => {
+        const statusConfig = INSTALLMENT_STATUS_CONFIG[row.status] || INSTALLMENT_STATUS_CONFIG.pending;
+        const StatusIcon = statusConfig.icon;
+        return (
+          <Badge variant={statusConfig.variant}>
+            <StatusIcon size={12} className="mr-1" />
+            {statusConfig.label}
+          </Badge>
+        );
+      },
+    },
+    {
+      key: '_actions',
+      label: 'Actions',
+      align: 'center',
+      render: (value, row) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={Edit2}
+          onClick={() => setEditingInstallment(row)}
+        >
+          Modifier
+        </Button>
+      ),
+    },
+  ], [setEditingInstallment]);
 
   // Handlers
   const handleSave = useCallback(async (id, action, data) => {
@@ -795,16 +876,15 @@ export default function InstallmentSchedule() {
               {/* Year */}
               <Stack gap={1}>
                 <Label>Annee academique</Label>
-                <Select
+                <FilterSelect
                   value={selectedYear}
-                  onChange={(e) => setSelectedYear(e.target.value)}
-                >
-                  <option value="current">{currentAcademicYear} (actuelle)</option>
-                  <option value="all">Toutes</option>
-                  {academicYears.filter(y => y !== currentAcademicYear).map(year => (
-                    <option key={year} value={year}>{year}</option>
-                  ))}
-                </Select>
+                  onChange={(val) => setSelectedYear(val)}
+                  options={[
+                    { value: 'current', label: `${currentAcademicYear} (actuelle)` },
+                    { value: 'all', label: 'Toutes' },
+                    ...academicYears.filter(y => y !== currentAcademicYear).map(year => ({ value: year, label: year })),
+                  ]}
+                />
               </Stack>
 
               {/* Promotion */}
@@ -824,15 +904,14 @@ export default function InstallmentSchedule() {
               {/* Status */}
               <Stack gap={1}>
                 <Label>Statut</Label>
-                <Select
+                <FilterSelect
                   value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value)}
-                >
-                  <option value="all">Tous</option>
-                  {Object.entries(INSTALLMENT_STATUS_CONFIG).map(([key, config]) => (
-                    <option key={key} value={key}>{config.label}</option>
-                  ))}
-                </Select>
+                  onChange={(val) => setSelectedStatus(val)}
+                  options={[
+                    { value: 'all', label: 'Tous' },
+                    ...Object.entries(INSTALLMENT_STATUS_CONFIG).map(([key, config]) => ({ value: key, label: config.label })),
+                  ]}
+                />
               </Stack>
 
               {hasActiveFilters && (
@@ -888,101 +967,15 @@ export default function InstallmentSchedule() {
               </Stack>
             </Center>
           ) : (
-            <Stack gap={6}>
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      <th className="text-left py-3 px-4 font-medium text-gray-700">Etudiant</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-700">Promotion</th>
-                      <th className="text-center py-3 px-4 font-medium text-gray-700">#</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-700">Echeance</th>
-                      <th className="text-right py-3 px-4 font-medium text-gray-700">Montant</th>
-                      <th className="text-right py-3 px-4 font-medium text-gray-700">Paye</th>
-                      <th className="text-center py-3 px-4 font-medium text-gray-700">Statut</th>
-                      <th className="text-center py-3 px-4 font-medium text-gray-700">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {currentInstallments.map((inst) => {
-                      const statusConfig = INSTALLMENT_STATUS_CONFIG[inst.status] || INSTALLMENT_STATUS_CONFIG.pending;
-                      const StatusIcon = statusConfig.icon;
-                      return (
-                        <tr
-                          key={inst._id || inst.id}
-                          className={`border-b border-gray-50 hover:bg-gray-50 transition-colors ${
-                            inst.isOverdue ? 'bg-red-50/50' : ''
-                          }`}
-                        >
-                          <td className="py-3 px-4">
-                            <Stack gap={0}>
-                              <Strong>{inst.studentName}</Strong>
-                              <Muted className="text-xs font-mono">{inst.student?.matricule?.split('@')[0]}</Muted>
-                            </Stack>
-                          </td>
-                          <td className="py-3 px-4">
-                            <Text variant="body" muted>{inst.promoName}</Text>
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <Badge variant="default">#{inst.installmentNumber}</Badge>
-                          </td>
-                          <td className="py-3 px-4">
-                            <Stack gap={0}>
-                              <Text variant="value">
-                                {new Date(inst.dueDate).toLocaleDateString('fr-FR')}
-                              </Text>
-                              {inst.isOverdue && (
-                                <Small className="text-red-600">{Math.abs(inst.daysUntil)}j de retard</Small>
-                              )}
-                              {!inst.isOverdue && inst.daysUntil >= 0 && inst.daysUntil <= 7 && inst.status === 'pending' && (
-                                <Small className="text-amber-600">{inst.daysUntil}j restants</Small>
-                              )}
-                            </Stack>
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            <Strong>{formatShortCurrency(inst.amount)}</Strong>
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            {inst.paidAmount > 0 ? (
-                              <Badge variant="success">{formatShortCurrency(inst.paidAmount)}</Badge>
-                            ) : (
-                              <Muted>-</Muted>
-                            )}
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <Badge variant={statusConfig.variant}>
-                              <StatusIcon size={12} className="mr-1" />
-                              {statusConfig.label}
-                            </Badge>
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              icon={Edit2}
-                              onClick={() => setEditingInstallment(inst)}
-                            >
-                              Modifier
-                            </Button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="pt-6 border-t border-gray-100">
-                  <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={setCurrentPage}
-                  />
-                </div>
-              )}
-            </Stack>
+            <DataTable
+              columns={installmentColumns}
+              data={filteredInstallments}
+              pageSize={itemsPerPage}
+              page={currentPage}
+              onPageChange={setCurrentPage}
+              emptyMessage="Aucune echeance trouvee"
+              hoverable
+            />
           )}
         </CardContent>
       </Card>

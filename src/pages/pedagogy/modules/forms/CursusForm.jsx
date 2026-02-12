@@ -46,10 +46,10 @@ const DURATION_OPTIONS = [
 ];
 
 export default function CursusForm() {
-  const { cursusId } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { cursus, fetchCursus, addCursus, updateCursus } = useApiStore();
-  const isEditMode = !!cursusId;
+  const isEditMode = !!id;
 
   const [loading, setLoading] = useState(isEditMode);
   const [submitting, setSubmitting] = useState(false);
@@ -76,7 +76,7 @@ export default function CursusForm() {
   useEffect(() => {
     if (isEditMode && cursus.length > 0) {
       const found = cursus.find(c =>
-        String(c._id || c.id) === String(cursusId)
+        String(c._id || c.id) === String(id)
       );
       if (found) {
         setFormData({
@@ -95,7 +95,7 @@ export default function CursusForm() {
       }
       setLoading(false);
     }
-  }, [cursus, cursusId, isEditMode]);
+  }, [cursus, id, isEditMode]);
 
   const loadQuizzes = async () => {
     try {
@@ -119,7 +119,7 @@ export default function CursusForm() {
       };
 
       if (isEditMode) {
-        await updateCursus(cursusId, dataToSend);
+        await updateCursus(id, dataToSend);
       } else {
         await addCursus(dataToSend);
       }

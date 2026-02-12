@@ -28,12 +28,13 @@ import {
   StatCard, StatsGrid,
   Card, CardHeader, CardTitle, CardContent,
   Stack, Flex, Inline,
-  Button, Badge, Select,
+  Button, Badge, Select, FilterSelect,
   ProgressBar, CircularProgress,
   EmptyState, LoadingState,
-  Pagination,
+  DataTable,
   Muted, Heading, Text, Small, Strong, Caption, Label, Center, Grid
 } from '../../components/ui';
+import { INSTALLMENT_STATUS_CONFIG, PAYMENT_METHOD_CONFIG } from '../../config/finance.constants';
 
 // Format currency
 function formatCurrency(amount) {
@@ -45,25 +46,6 @@ function formatShortCurrency(amount) {
   if (amount >= 1000) return (amount / 1000).toFixed(0) + 'K';
   return amount.toString();
 }
-
-// Payment method icons and labels
-const PAYMENT_METHOD_CONFIG = {
-  mobile_money: { icon: Smartphone, label: 'Mobile Money', color: 'bg-orange-500' },
-  bank_transfer: { icon: Building2, label: 'Virement bancaire', color: 'bg-blue-500' },
-  cash: { icon: Banknote, label: 'Especes', color: 'bg-green-500' },
-  card: { icon: CreditCard, label: 'Carte bancaire', color: 'bg-purple-500' },
-  check: { icon: Wallet, label: 'Cheque', color: 'bg-amber-500' },
-  other: { icon: DollarSign, label: 'Autre', color: 'bg-gray-500' },
-};
-
-// Installment status config
-const INSTALLMENT_STATUS_CONFIG = {
-  pending: { label: 'En attente', color: 'bg-blue-500', variant: 'info' },
-  paid: { label: 'Paye', color: 'bg-emerald-500', variant: 'success' },
-  partial: { label: 'Partiel', color: 'bg-amber-500', variant: 'warning' },
-  late: { label: 'En retard', color: 'bg-red-500', variant: 'error' },
-  cancelled: { label: 'Annule', color: 'bg-gray-500', variant: 'default' },
-};
 
 export default function FinancialDashboard() {
   const navigate = useNavigate();
@@ -94,7 +76,6 @@ export default function FinancialDashboard() {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showEvolutionTable, setShowEvolutionTable] = useState(false);
   const [showProjection, setShowProjection] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
   const studentsPerPage = 20;
 
   // Update URL when filters change (deep-linking)
@@ -405,16 +386,8 @@ export default function FinancialDashboard() {
       .sort((a, b) => b.outstanding - a.outstanding);
   }, [filteredStudents]);
 
-  // Pagination
-  const totalPages = Math.ceil(studentsWithOutstanding.length / studentsPerPage);
-  const currentStudents = studentsWithOutstanding.slice(
-    (currentPage - 1) * studentsPerPage,
-    currentPage * studentsPerPage
-  );
-
   // Quick filter functions
   const applyQuickFilter = (filterType, value) => {
-    setCurrentPage(1);
     if (filterType === 'status') {
       setSelectedStatus(prev => prev === value ? 'all' : value);
     }
@@ -436,7 +409,6 @@ export default function FinancialDashboard() {
     setSelectedProgram('all');
     setSelectedStatus('all');
     setSelectedMethod('all');
-    setCurrentPage(1);
   };
 
   // Export functions
@@ -478,11 +450,6 @@ export default function FinancialDashboard() {
     }));
     exportToCSV(data, 'impayes-etudiants.csv');
   };
-
-  // Reset page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedPromotion, selectedProgram, selectedStatus, selectedMethod]);
 
   // Loading state
   if (loading.students || loading.payments || loading.promotions) {
@@ -743,15 +710,16 @@ export default function FinancialDashboard() {
 
             <Stack gap={1}>
               <Label>Statut paiement</Label>
-              <Select
+              <FilterSelect
                 value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
-              >
-                <option value="all">Tous</option>
-                <option value="paid">Solde</option>
-                <option value="partial">Partiel</option>
-                <option value="late">En retard</option>
-              </Select>
+                onChange={(val) => setSelectedStatus(val)}
+                options={[
+                  { value: 'all', label: 'Tous' },
+                  { value: 'paid', label: 'Solde' },
+                  { value: 'partial', label: 'Partiel' },
+                  { value: 'late', label: 'En retard' },
+                ]}
+              />
             </Stack>
 
             {hasActiveFilters && (
@@ -1188,28 +1156,33 @@ export default function FinancialDashboard() {
                 </button>
 
                 {showEvolutionTable && (
-                  <Stack gap={0} className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-gray-100">
-                          <th className="text-left py-2 px-3 font-medium text-gray-700">Mois</th>
-                          {showProjection && <th className="text-right py-2 px-3 font-medium text-violet-600">Projection</th>}
-                          <th className="text-right py-2 px-3 font-medium text-gray-700">Reel</th>
-                          <th className="text-right py-2 px-3 font-medium text-gray-700">Paiements</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {monthlyTrends.map((m, i) => (
-                          <tr key={i} className="border-b border-gray-50 hover:bg-gray-50">
-                            <td className="py-2 px-3"><Text variant="value">{m.label}</Text></td>
-                            {showProjection && <td className="py-2 px-3 text-right"><Text className="text-violet-600">{formatShortCurrency(m.projection)}</Text></td>}
-                            <td className="py-2 px-3 text-right"><Strong className="text-emerald-600">{formatShortCurrency(m.amount)}</Strong></td>
-                            <td className="py-2 px-3 text-right"><Text variant="value">{m.count}</Text></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </Stack>
+                  <DataTable
+                    columns={[
+                      { key: 'label', label: 'Mois', render: (val) => <Text variant="value">{val}</Text> },
+                      ...(showProjection ? [{
+                        key: 'projection',
+                        label: 'Projection',
+                        align: 'right',
+                        render: (val) => <Text className="text-violet-600">{formatShortCurrency(val)}</Text>
+                      }] : []),
+                      {
+                        key: 'amount',
+                        label: 'Reel',
+                        align: 'right',
+                        render: (val) => <Strong className="text-emerald-600">{formatShortCurrency(val)}</Strong>
+                      },
+                      {
+                        key: 'count',
+                        label: 'Paiements',
+                        align: 'right',
+                        render: (val) => <Text variant="value">{val}</Text>
+                      },
+                    ]}
+                    data={monthlyTrends}
+                    pageSize={12}
+                    emptyMessage="Aucune donnee mensuelle"
+                    hoverable
+                  />
                 )}
               </>
             ) : (
@@ -1236,87 +1209,94 @@ export default function FinancialDashboard() {
               <Download size={14} />
               Exporter CSV
             </button>
-            <Caption>
-              Page {currentPage} / {totalPages || 1}
-            </Caption>
           </Inline>
         </Flex>
-        <Stack gap={4} className="p-5">
-          {currentStudents.length === 0 ? (
-            <Center className="py-12">
-              <Stack gap={2} align="center">
-                <CheckCircle size={48} className="text-emerald-500" />
-                <Caption>Aucun impaye - Tous les etudiants sont a jour!</Caption>
-              </Stack>
-            </Center>
-          ) : (
-            <Stack gap={6}>
-              <Stack gap={0} className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      <th className="text-left py-3 px-4 font-medium text-gray-700">Matricule</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-700">Nom</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-700">Prenom</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-700">Promotion</th>
-                      <th className="text-right py-3 px-4 font-medium text-gray-700">Scolarite</th>
-                      <th className="text-right py-3 px-4 font-medium text-gray-700">Paye</th>
-                      <th className="text-right py-3 px-4 font-medium text-gray-700">Reste</th>
-                      <th className="text-center py-3 px-4 font-medium text-gray-700">Progression</th>
-                      <th className="text-center py-3 px-4 font-medium text-gray-700">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {currentStudents.map((student) => {
-                      const percent = student.tuitionTotal > 0 ? (student.tuitionPaid / student.tuitionTotal) * 100 : 0;
-                      return (
-                        <tr key={student._id || student.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                          <td className="py-3 px-4"><Small className="font-mono">{student.matricule?.split('@')[0]}</Small></td>
-                          <td className="py-3 px-4"><Strong>{student.lastName}</Strong></td>
-                          <td className="py-3 px-4"><Text variant="body">{student.firstName}</Text></td>
-                          <td className="py-3 px-4"><Text variant="body" muted>{student.promoName}</Text></td>
-                          <td className="py-3 px-4 text-right"><Text variant="value">{formatShortCurrency(student.tuitionTotal)}</Text></td>
-                          <td className="py-3 px-4 text-right"><Badge variant="success">{formatShortCurrency(student.tuitionPaid)}</Badge></td>
-                          <td className="py-3 px-4 text-right"><Badge variant="error">{formatShortCurrency(student.outstanding)}</Badge></td>
-                          <td className="py-3 px-4">
-                            <div className="w-24 mx-auto">
-                              <ProgressBar
-                                value={percent}
-                                max={100}
-                                color={percent >= 80 ? 'success' : percent >= 50 ? 'warning' : 'danger'}
-                                size="sm"
-                              />
-                            </div>
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => navigate(`/finance/students/${student._id || student.id}`)}
-                            >
-                              Voir
-                            </Button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </Stack>
-
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="mt-4 pt-4 border-t border-gray-100">
-                  <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={setCurrentPage}
-                  />
-                </div>
-              )}
-            </Stack>
-          )}
-        </Stack>
+        <DataTable
+          columns={[
+            {
+              key: 'matricule',
+              label: 'Matricule',
+              sortable: true,
+              render: (val) => <Small className="font-mono">{val?.split('@')[0]}</Small>
+            },
+            {
+              key: 'lastName',
+              label: 'Nom',
+              sortable: true,
+              render: (val) => <Strong>{val}</Strong>
+            },
+            {
+              key: 'firstName',
+              label: 'Prenom',
+              sortable: true,
+              render: (val) => <Text variant="body">{val}</Text>
+            },
+            {
+              key: 'promoName',
+              label: 'Promotion',
+              sortable: true,
+              render: (val) => <Text variant="body" muted>{val}</Text>
+            },
+            {
+              key: 'tuitionTotal',
+              label: 'Scolarite',
+              align: 'right',
+              sortable: true,
+              render: (val) => <Text variant="value">{formatShortCurrency(val)}</Text>
+            },
+            {
+              key: 'tuitionPaid',
+              label: 'Paye',
+              align: 'right',
+              sortable: true,
+              render: (val) => <Badge variant="success">{formatShortCurrency(val)}</Badge>
+            },
+            {
+              key: 'outstanding',
+              label: 'Reste',
+              align: 'right',
+              sortable: true,
+              render: (val) => <Badge variant="error">{formatShortCurrency(val)}</Badge>
+            },
+            {
+              key: '_progression',
+              label: 'Progression',
+              align: 'center',
+              render: (_val, row) => {
+                const percent = row.tuitionTotal > 0 ? (row.tuitionPaid / row.tuitionTotal) * 100 : 0;
+                return (
+                  <div className="w-24 mx-auto">
+                    <ProgressBar
+                      value={percent}
+                      max={100}
+                      color={percent >= 80 ? 'success' : percent >= 50 ? 'warning' : 'danger'}
+                      size="sm"
+                    />
+                  </div>
+                );
+              }
+            },
+            {
+              key: '_actions',
+              label: 'Actions',
+              align: 'center',
+              render: (_val, row) => (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate(`/finance/students/${row._id || row.id}`)}
+                >
+                  Voir
+                </Button>
+              )
+            },
+          ]}
+          data={studentsWithOutstanding}
+          pageSize={studentsPerPage}
+          emptyMessage="Aucun impaye - Tous les etudiants sont a jour!"
+          emptyIcon={CheckCircle}
+          hoverable
+        />
       </Card>
     </Page>
   );

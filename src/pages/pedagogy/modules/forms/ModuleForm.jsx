@@ -61,9 +61,9 @@ import {
 } from '../components/constants';
 
 export default function ModuleForm() {
-  const { moduleId } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
-  const isEditMode = !!moduleId;
+  const isEditMode = !!id;
 
   const { pedagogicalTeam } = useAppStore();
   const {
@@ -136,7 +136,7 @@ export default function ModuleForm() {
   // Load module for edit mode
   useEffect(() => {
     if (isEditMode && modules.length > 0) {
-      const found = modules.find(m => String(m._id || m.id) === String(moduleId));
+      const found = modules.find(m => String(m._id || m.id) === String(id));
       if (found) {
         let pedagogoIds = found.pedagogoIds || [];
         if (pedagogoIds.length === 0 && found.instructor) {
@@ -180,7 +180,7 @@ export default function ModuleForm() {
       }
       setLoading(false);
     }
-  }, [modules, moduleId, isEditMode, pedagogicalTeam]);
+  }, [modules, id, isEditMode, pedagogicalTeam]);
 
   const loadQuizzes = async () => {
     if (!isConfigured()) return;
@@ -237,7 +237,7 @@ export default function ModuleForm() {
 
     try {
       if (isEditMode) {
-        await apiUpdateModule(moduleId, moduleData);
+        await apiUpdateModule(id, moduleData);
       } else {
         await apiAddModule(moduleData);
       }

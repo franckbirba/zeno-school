@@ -1,4 +1,3 @@
-export { default as Modules } from './Modules';
 export { default as ModulesDataset } from './ModulesDataset';
 export { default as ModuleDetail } from './ModuleDetail';
 export { default as CursusDetail } from './CursusDetail';

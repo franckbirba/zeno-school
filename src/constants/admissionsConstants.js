@@ -6,11 +6,11 @@ export const PROGRAMS = [
 ];
 
 export const SOURCES = [
-  { id: 'website', label: 'Site web', icon: '🌐' },
-  { id: 'referral', label: 'Parrainage', icon: '👥' },
-  { id: 'event', label: 'Événement', icon: '📅' },
-  { id: 'social', label: 'Réseaux sociaux', icon: '📱' },
-  { id: 'partner', label: 'Partenaire', icon: '🤝' },
-  { id: 'fillout', label: 'Formulaire Fillout', icon: '📋' },
-  { id: 'airtable', label: 'Import Airtable', icon: '🗂️' },
+  { id: 'website', label: 'Site web', icon: 'Globe' },
+  { id: 'referral', label: 'Parrainage', icon: 'Users' },
+  { id: 'event', label: 'Événement', icon: 'Calendar' },
+  { id: 'social', label: 'Réseaux sociaux', icon: 'Smartphone' },
+  { id: 'partner', label: 'Partenaire', icon: 'Handshake' },
+  { id: 'fillout', label: 'Formulaire Fillout', icon: 'ClipboardList' },
+  { id: 'airtable', label: 'Import Airtable', icon: 'FolderOpen' },
 ];

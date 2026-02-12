@@ -11,12 +11,10 @@ export { Dashboard } from './dashboard';
 
 // Pedagogy (students, promotions, modules, grades, attendance, teachers, planning, councils, projects, analytics)
 export {
-  Students,
   StudentProfile,
   StudentsDataset,
   StudentForm,
   StudentPedagogicalPage,
-  PedagogicalRecord,
   PedagogicalCommentForm,
   PedagogicalSanctionForm,
   PedagogicalTIGForm,
@@ -24,11 +22,9 @@ export {
   PedagogicalConvocationForm,
   PedagogicalAlertForm,
   PedagogicalTrackingForm,
-  Promotions,
   PromotionDetail,
   PromotionsDataset,
   PromotionForm,
-  Modules,
   ModulesDataset,
   ModuleDetail,
   CursusDetail,
@@ -37,22 +33,16 @@ export {
   Grades,
   EpitechActivitiesGrading,
   Attendance,
-  Teachers,
   TeachersDataset,
-  PedagogicalTeam,
   PedagogicalTeamDataset,
   Planning,
   RetroPlanning,
   TeamDashboard,
   TemplateEditor,
-  ClassCouncils,
   ClassCouncilsDataset,
-  DisciplinaryCouncils,
   DisciplinaryCouncilsDataset,
-  TIGManagement,
   TIGDataset,
   TIGTypeForm,
-  Projects,
   ProjectsDataset,
   ProjectForm,
   PedagogicalTeamForm,
@@ -63,16 +53,13 @@ export {
 // Admissions (pipeline, tests, interviews, enrollments, templates, candidates)
 export {
   Admissions,
-  QuizManagement,
   QuizzesDataset,
-  InterviewSlots,
   InterviewSlotsDataset,
-  Enrollments,
   EnrollmentsDataset,
-  Templates,
   TemplatesDataset,
   CandidateSignup,
-  CandidatePortal
+  CandidatePortal,
+  CandidateProfile
 } from './admissions';
 
 // CRM (contacts, documents, templates)
@@ -86,25 +73,19 @@ export {
 
 // Campus (events, rooms, buildings, inventory)
 export {
-  Events,
   EventsDataset,
   EventForm,
-  Rooms,
   RoomsDataset,
   RoomForm,
   BuildingsManagement,
   BuildingsDataset,
   BuildingForm,
-  Inventory,
   InventoryDataset,
   InventoryForm
 } from './campus';
 
 // Career
 export {
-  Career,
-  Alumni,
-  Achievements,
   CareerDataset,
   AlumniDataset,
   AchievementsDataset,

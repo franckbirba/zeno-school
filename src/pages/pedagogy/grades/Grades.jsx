@@ -1,39 +1,31 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Download, Eye, Check,
-  ChevronRight, BookOpen, Users, Award, TrendingUp,
-  BarChart3, AlertTriangle
+  Download, Check,
+  BookOpen, Users, Award, TrendingUp,
+  BarChart3,
 } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
+import { Dataset } from '../../../components/dataset/Dataset';
 import {
   Page,
   PageHeader,
   StatsGrid,
   StatCard,
-  FilterBar,
-  FilterSelect,
   DataTable,
   DataList,
-  Grid,
   Card,
   CardHeader,
   CardContent,
-  CardFooter,
   Modal,
   Stack,
   Flex,
   Inline,
-  ContentGrid,
-  LabelValue,
   ActionBar,
   Button,
   Badge,
-  Tabs,
-  Tab,
   TabList,
   TabItem,
   EmptyState,
-  LoadingState,
   Avatar,
   Divider,
   Center,
@@ -41,13 +33,12 @@ import {
   Title,
   SearchField,
   Text,
-  Heading,
-  Caption,
-  Small,
   Strong,
   Input,
   EntityLink
 } from '../../../components/ui';
+
+// ─── Helpers ──────────────────────────────────────────────
 
 function GradeBadge({ grade, type = 'numeric' }) {
   if (type === 'letter') {
@@ -72,48 +63,7 @@ function GradeBadge({ grade, type = 'numeric' }) {
   return <Badge variant={variant}>{numGrade.toFixed(1)}</Badge>;
 }
 
-function ModuleCard({ module, grades, onClick }) {
-  const moduleGrades = grades.filter(g => g.moduleId === (module._id || module.id));
-  const avgGrade = moduleGrades.length > 0
-    ? moduleGrades.reduce((sum, g) => sum + (g.percentage || g.grade), 0) / moduleGrades.length
-    : null;
-
-  return (
-    <Card hover onClick={() => onClick(module)}>
-      <CardHeader>
-        <Flex justify="between" align="start">
-          <Inline gap={3}>
-            <BookOpen size={14} strokeWidth={1.5} className="text-primary-600" />
-            <Stack gap={0}>
-              <Title>{module.name}</Title>
-              <Muted>{module.code}</Muted>
-            </Stack>
-          </Inline>
-          <Badge variant="info">{module.credits} ECTS</Badge>
-        </Flex>
-      </CardHeader>
-
-      <CardContent>
-        <Muted className="line-clamp-2">{module.description}</Muted>
-      </CardContent>
-
-      <CardFooter>
-        <Flex justify="between" className="w-full">
-          <Inline gap={1}>
-            <Users size={14} strokeWidth={1.5} className="text-gray-400" />
-            <Muted>{moduleGrades.length} note(s)</Muted>
-          </Inline>
-          {avgGrade && (
-            <Inline gap={2}>
-              <Muted>Moyenne:</Muted>
-              <GradeBadge grade={avgGrade} />
-            </Inline>
-          )}
-        </Flex>
-      </CardFooter>
-    </Card>
-  );
-}
+// ─── GradeEntryModal ──────────────────────────────────────
 
 function GradeEntryModal({ module, students, grades, onClose, onSave }) {
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -432,7 +382,9 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
                     ) : (
                       <Muted>Non note</Muted>
                     )}
-                    <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
                   </Inline>
                 </Flex>
               );
@@ -481,6 +433,8 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
   );
 }
 
+// ─── StudentGradesView ────────────────────────────────────
+
 function StudentGradesView({ student, grades, modules, onClose }) {
   const studentGrades = grades.filter(g => g.studentId === student.id);
 
@@ -489,17 +443,17 @@ function StudentGradesView({ student, grades, modules, onClose }) {
       key: 'module',
       label: 'Module',
       render: (_, grade) => {
-        const module = modules.find(m => m.id === grade.moduleId);
+        const mod = modules.find(m => (m._id || m.id) === grade.moduleId);
         return (
           <Stack gap={0}>
             <EntityLink
               type="module"
               id={grade.moduleId}
-              label={module?.name || 'Module inconnu'}
+              label={mod?.name || 'Module inconnu'}
               variant="plain"
               className="font-medium"
             />
-            <Muted>{module?.code}</Muted>
+            <Muted>{mod?.code}</Muted>
           </Stack>
         );
       }
@@ -509,8 +463,8 @@ function StudentGradesView({ student, grades, modules, onClose }) {
       label: 'Credits',
       align: 'center',
       render: (_, grade) => {
-        const module = modules.find(m => m.id === grade.moduleId);
-        return module?.credits || '-';
+        const mod = modules.find(m => (m._id || m.id) === grade.moduleId);
+        return mod?.credits || '-';
       }
     },
     {
@@ -600,14 +554,14 @@ function StudentGradesView({ student, grades, modules, onClose }) {
   );
 }
 
+// ─── Main Grades Page ─────────────────────────────────────
+
 export default function Grades() {
   const {
     students,
     modules,
     grades,
     promotions,
-    loading,
-    errors,
     fetchStudents,
     fetchModules,
     fetchGrades,
@@ -618,9 +572,8 @@ export default function Grades() {
   const [activeView, setActiveView] = useState('modules');
   const [selectedModule, setSelectedModule] = useState(null);
   const [selectedStudent, setSelectedStudent] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterPromo, setFilterPromo] = useState('all');
 
+  // Fetch data for modals and rankings (Dataset fetches its own data independently)
   useEffect(() => {
     fetchStudents();
     fetchModules();
@@ -634,28 +587,9 @@ export default function Grades() {
     return grades.filter(g => moduleIds.has(g.moduleId));
   }, [grades, modules]);
 
-  const filteredStudents = students.filter(s => {
-    const matchSearch = `${s.firstName} ${s.lastName} ${s.matricule}`
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    const matchPromo = filterPromo === 'all' || s.promotionId === filterPromo;
-    return matchSearch && matchPromo;
-  });
-
-  const filteredModules = useMemo(() => {
-    if (filterPromo === 'all') {
-      return modules;
-    }
-    const selectedPromo = promotions.find(p => (p._id || p.id) === filterPromo);
-    if (!selectedPromo?.cursusId) {
-      return modules;
-    }
-    return modules.filter(m => m.cursusId === selectedPromo.cursusId);
-  }, [modules, filterPromo, promotions]);
-
   const rankings = useMemo(() => {
-    return [...filteredStudents].sort((a, b) => b.gpa - a.gpa);
-  }, [filteredStudents]);
+    return [...students].sort((a, b) => b.gpa - a.gpa);
+  }, [students]);
 
   const handleSaveGrades = async (newGrades) => {
     try {
@@ -666,120 +600,17 @@ export default function Grades() {
     }
   };
 
-  if (loading.students || loading.modules || loading.grades || loading.promotions) {
-    return (
-      <Page>
-        <LoadingState message="Chargement des notes..." />
-      </Page>
-    );
-  }
-
-  if (errors.students || errors.modules || errors.grades || errors.promotions) {
-    return (
-      <Page>
-        <Center className="h-96">
-          <Stack gap={4} className="text-center">
-            <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500 mx-auto" />
-            <Title>Erreur de chargement</Title>
-            <Muted>
-              {errors.students || errors.modules || errors.grades || errors.promotions}
-            </Muted>
-            <Button
-              variant="primary-solid"
-              onClick={() => {
-                fetchStudents();
-                fetchModules();
-                fetchGrades();
-                fetchPromotions();
-              }}
-            >
-              Reessayer
-            </Button>
-          </Stack>
-        </Center>
-      </Page>
-    );
-  }
-
-  const promoOptions = [
-    { value: 'all', label: 'Toutes les promotions' },
-    ...promotions.map(p => ({ value: p._id || p.id, label: p.name }))
-  ];
-
-  const studentColumns = [
-    {
-      key: 'student',
-      label: 'Etudiant',
-      render: (_, student) => (
-        <Flex gap={3} align="center">
-          <Avatar
-            firstName={student.firstName}
-            lastName={student.lastName}
-            size="sm"
-            shape="square"
-          />
-          <Stack gap={0}>
-            <Title>{student.firstName} {student.lastName}</Title>
-            <Muted>{student.matricule}</Muted>
-          </Stack>
-        </Flex>
-      )
-    },
-    {
-      key: 'promoName',
-      label: 'Promotion',
-      render: (value, student) => (
-        <EntityLink
-          type="promotion"
-          id={student.promotionId}
-          label={value}
-          variant="subtle"
-        />
-      )
-    },
-    {
-      key: 'gpa',
-      label: 'GPA',
-      align: 'center',
-      sortable: true,
-      render: (value) => (
-        <Text variant="value" className={value >= 3.5 ? 'text-emerald-600' : value >= 2.5 ? 'text-primary-600' : 'text-red-600'}>
-          {value.toFixed(2)}
-        </Text>
-      )
-    },
-    {
-      key: 'credits',
-      label: 'Credits',
-      align: 'center',
-      render: (value, row) => <Text variant="body" muted>{value}/{row.totalCredits}</Text>
-    },
-    {
-      key: 'modulesGraded',
-      label: 'Modules notes',
-      align: 'center',
-      render: (_, row) => {
-        const studentGrades = grades.filter(g => g.studentId === row.id);
-        return <Text variant="body" muted>{studentGrades.length}</Text>;
-      }
-    },
-    {
-      key: 'actions',
-      label: 'Actions',
-      align: 'right',
-      render: (_, row) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={Eye}
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedStudent(row);
-          }}
-        />
-      )
+  const handleModuleAction = (action, payload) => {
+    if (action === 'openDetail') {
+      setSelectedModule(payload);
     }
-  ];
+  };
+
+  const handleStudentAction = (action, payload) => {
+    if (action === 'openDetail') {
+      setSelectedStudent(payload);
+    }
+  };
 
   return (
     <Page>
@@ -789,19 +620,19 @@ export default function Grades() {
         actions={
           <Flex gap={3} align="center">
             <TabList value={activeView} onChange={setActiveView}>
-              <TabItem value="modules" icon={BookOpen}>
+              <TabItem value="modules">
                 <Inline gap={1}>
                   <BookOpen size={14} strokeWidth={1.5} />
                   <Text variant="body" className="hidden md:inline">Par Module</Text>
                 </Inline>
               </TabItem>
-              <TabItem value="students" icon={Users}>
+              <TabItem value="students">
                 <Inline gap={1}>
                   <Users size={14} strokeWidth={1.5} />
                   <Text variant="body" className="hidden md:inline">Par Etudiant</Text>
                 </Inline>
               </TabItem>
-              <TabItem value="rankings" icon={Award}>
+              <TabItem value="rankings">
                 <Inline gap={1}>
                   <Award size={14} strokeWidth={1.5} />
                   <Text variant="body" className="hidden md:inline">Classement</Text>
@@ -815,39 +646,19 @@ export default function Grades() {
         }
       />
 
-      <FilterBar
-        search={searchTerm}
-        onSearchChange={setSearchTerm}
-        searchPlaceholder="Rechercher..."
-      >
-        <FilterSelect
-          value={filterPromo}
-          onChange={setFilterPromo}
-          options={promoOptions}
-        />
-      </FilterBar>
-
       {activeView === 'modules' && (
-        <Grid columns={3} gap={4}>
-          {filteredModules.map(module => (
-            <ModuleCard
-              key={module._id || module.id}
-              module={module}
-              grades={validGrades}
-              onClick={setSelectedModule}
-            />
-          ))}
-        </Grid>
+        <Dataset
+          configId="gradeModules"
+          embedded
+          onAction={handleModuleAction}
+        />
       )}
 
       {activeView === 'students' && (
-        <DataTable
-          columns={studentColumns}
-          data={filteredStudents}
-          pageSize={20}
-          emptyMessage="Aucun etudiant trouve"
-          emptyIcon={Users}
-          onRowClick={setSelectedStudent}
+        <Dataset
+          configId="gradeStudents"
+          embedded
+          onAction={handleStudentAction}
         />
       )}
 
@@ -908,7 +719,7 @@ export default function Grades() {
       {selectedModule && (
         <GradeEntryModal
           module={selectedModule}
-          students={filteredStudents}
+          students={students}
           grades={validGrades}
           onClose={() => setSelectedModule(null)}
           onSave={handleSaveGrades}

@@ -2,11 +2,8 @@ import { useAdmissionsStore } from '../../../../store/admissionsStore';
 import { useAppStore } from '../../../../store/appStore';
 import { ADMISSION_STATUS, isSuccessStatus, isActiveStatus } from '../../../../constants/admissionStatus';
 import { SOURCES } from '../../../../constants/admissionsConstants';
-import {
-  TrendingUp,
-  Megaphone,
-  Target,
-} from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
+const { TrendingUp, Megaphone, Target } = LucideIcons;
 import {
   Stack,
   Grid,
@@ -141,7 +138,7 @@ function CampaignDashboard({ campaignId }) {
                 <Card key={source.id} className="bg-gray-50 rounded-lg p-3">
                   <Flex justify="between" align="center">
                     <Inline gap={3}>
-                      <Text variant="stat">{source.icon}</Text>
+                      <Text variant="stat">{(() => { const Icon = LucideIcons[source.icon]; return Icon ? <Icon size={20} /> : source.icon; })()}</Text>
                       <Stack gap={0}>
                         <Text variant="value">{source.label}</Text>
                         <Small muted>Taux conversion: {convRate}%</Small>

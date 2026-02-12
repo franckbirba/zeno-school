@@ -30,6 +30,7 @@ export const useApiStore = create((set, get) => ({
     badges: false,
     achievements: false,
     pedagogicalTeam: false,
+    planningEvents: false,
   },
 
   // Errors
@@ -56,6 +57,7 @@ export const useApiStore = create((set, get) => ({
     badges: null,
     achievements: null,
     pedagogicalTeam: null,
+    planningEvents: null,
   },
 
   // Data
@@ -81,6 +83,8 @@ export const useApiStore = create((set, get) => ({
   badges: [],
   achievements: [],
   pedagogicalTeam: [],
+  planningEvents: [],
+  roles: [],
 
   // Generic loading state setter
   setLoading: (entity, isLoading) =>
@@ -93,6 +97,27 @@ export const useApiStore = create((set, get) => ({
     set((state) => ({
       errors: { ...state.errors, [entity]: error },
     })),
+
+  // ========== ROLES ==========
+  fetchRoles: async () => {
+    try {
+      const data = await apiService.getRoles();
+      const roles = Array.isArray(data) ? data : data.roles || data.data || [];
+      set({ roles });
+      return roles;
+    } catch (error) {
+      console.error('Error fetching roles:', error);
+      return [];
+    }
+  },
+
+  getRoleInfo: (roleId) => {
+    const { roles } = get();
+    const role = roles.find(r => (r._id || r.id) === roleId);
+    return role
+      ? { label: role.label || role.name, color: role.color || 'bg-gray-100 text-gray-700' }
+      : { label: roleId, color: 'bg-gray-100 text-gray-700' };
+  },
 
   // ========== STUDENTS ==========
   fetchStudents: async (params) => {
@@ -898,6 +923,79 @@ export const useApiStore = create((set, get) => ({
       return updated;
     } catch (error) {
       console.error('Error marking event attendance:', error);
+      throw error;
+    }
+  },
+
+  // ========== PLANNING EVENTS ==========
+  fetchPlanningEvents: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('planningEvents', true);
+    setError('planningEvents', null);
+
+    try {
+      const response = await apiService.getPlanningEvents(params);
+      const events = (response.events || response || []).map(e => ({
+        ...e,
+        date: e.date ? new Date(e.date).toISOString().split('T')[0] : e.date,
+        roomId: e.roomId?._id || e.roomId || '',
+        roomName: e.roomId?.name || e.roomName || '',
+        moduleId: e.moduleId?._id || e.moduleId || '',
+        moduleCode: e.moduleId?.code || e.moduleCode || '',
+        moduleName: e.moduleId?.name || e.moduleName || '',
+        promotionId: e.promotionId?._id || e.promotionId || '',
+        promotionName: e.promotionId?.name || e.promotionName || '',
+        pedagogoIds: (e.pedagogoIds || []).map(p => p?._id || p),
+        instructor: e.instructor || (e.pedagogoIds || [])
+          .filter(p => p?.firstName)
+          .map(p => `${p.firstName} ${p.lastName}`)
+          .join(' & ') || '',
+      }));
+      set({ planningEvents: events });
+      return events;
+    } catch (error) {
+      setError('planningEvents', error.message);
+      console.error('Error fetching planning events:', error);
+      throw error;
+    } finally {
+      setLoading('planningEvents', false);
+    }
+  },
+
+  addPlanningEvent: async (eventData) => {
+    try {
+      const newEvent = await apiService.createPlanningEvent(eventData);
+      set((state) => ({ planningEvents: [...state.planningEvents, newEvent] }));
+      return newEvent;
+    } catch (error) {
+      console.error('Error adding planning event:', error);
+      throw error;
+    }
+  },
+
+  updatePlanningEvent: async (id, updates) => {
+    try {
+      const updated = await apiService.updatePlanningEvent(id, updates);
+      set((state) => ({
+        planningEvents: state.planningEvents.map((e) =>
+          (e._id || e.id) === id ? { ...e, ...updated } : e
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating planning event:', error);
+      throw error;
+    }
+  },
+
+  deletePlanningEvent: async (id) => {
+    try {
+      await apiService.deletePlanningEvent(id);
+      set((state) => ({
+        planningEvents: state.planningEvents.filter((e) => e._id !== id && e.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting planning event:', error);
       throw error;
     }
   },

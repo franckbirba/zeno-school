@@ -112,8 +112,8 @@ const STATUS_REASONS = {
  */
 export default function StudentForm() {
   const navigate = useNavigate();
-  const { studentId } = useParams();
-  const isEditMode = Boolean(studentId);
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
 
   const {
     students,
@@ -178,9 +178,9 @@ export default function StudentForm() {
     const fetchSuggestions = async () => {
       try {
         const [countries, cities, nationalities] = await Promise.all([
-          apiService.getCareerDataByType('country', 50),
-          apiService.getCareerDataByType('city', 50),
-          apiService.getCareerDataByType('nationality', 50),
+          apiService.getReferenceDataByType('country', 50),
+          apiService.getReferenceDataByType('city', 50),
+          apiService.getReferenceDataByType('nationality', 50),
         ]);
         setCountrySuggestions((countries || []).map(c => c.value));
         setCitySuggestions((cities || []).map(c => c.value));
@@ -210,7 +210,7 @@ export default function StudentForm() {
   // Load student data in edit mode
   useEffect(() => {
     if (isEditMode && students.length > 0) {
-      const student = students.find(s => (s._id || s.id) === studentId);
+      const student = students.find(s => (s._id || s.id) === id);
       if (student) {
         const studentStatus = student.status || 'active';
         setFormData({
@@ -245,7 +245,7 @@ export default function StudentForm() {
         setOriginalStatus(studentStatus);
       }
     }
-  }, [isEditMode, studentId, students]);
+  }, [isEditMode, id, students]);
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -285,7 +285,7 @@ export default function StudentForm() {
           };
         }
 
-        await updateStudent(studentId, updateData);
+        await updateStudent(id, updateData);
       } else {
         const promoName = promotions.find(p => (p._id || p.id) === formData.promotionId)?.name || '';
         await addStudent({

@@ -29,9 +29,9 @@ const YEARS = Array.from({ length: 10 }, (_, i) => currentYear + 2 - i);
  * PromotionForm - Create/Edit promotion form page
  */
 export default function PromotionForm() {
-  const { promotionId } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
-  const isEdit = Boolean(promotionId);
+  const isEdit = Boolean(id);
 
   const {
     promotions,
@@ -68,7 +68,7 @@ export default function PromotionForm() {
   // Load promotion data in edit mode
   useEffect(() => {
     if (isEdit && promotions.length > 0) {
-      const promotion = promotions.find(p => (p._id || p.id) === promotionId);
+      const promotion = promotions.find(p => (p._id || p.id) === id);
       if (promotion) {
         setFormData({
           name: promotion.name || '',
@@ -84,7 +84,7 @@ export default function PromotionForm() {
         });
       }
     }
-  }, [isEdit, promotionId, promotions]);
+  }, [isEdit, id, promotions]);
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -135,7 +135,7 @@ export default function PromotionForm() {
       };
 
       if (isEdit) {
-        await updatePromotion(promotionId, promotionData);
+        await updatePromotion(id, promotionData);
       } else {
         await addPromotion(promotionData);
       }

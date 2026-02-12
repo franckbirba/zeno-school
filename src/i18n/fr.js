@@ -9,32 +9,32 @@ export const fr = {
     [ADMISSION_STATUS.LEAD]: {
       label: 'Leads',
       description: 'Nouveaux contacts',
-      icon: '🔵',
+      icon: 'UserPlus',
     },
     [ADMISSION_STATUS.PREREGISTERED]: {
       label: 'Préinscrits',
       description: 'Tests passés, en attente d\'entretien',
-      icon: '📝',
+      icon: 'ClipboardCheck',
     },
     [ADMISSION_STATUS.INTERVIEW]: {
       label: 'Entretien',
       description: 'Entretiens réalisés',
-      icon: '👔',
+      icon: 'MessageSquare',
     },
     [ADMISSION_STATUS.ADMITTED]: {
       label: 'Admis',
       description: 'Décision positive',
-      icon: '🎓',
+      icon: 'CheckCircle',
     },
     [ADMISSION_STATUS.ENROLLED]: {
       label: 'Inscrits',
       description: 'Contrat + paiement',
-      icon: '✨',
+      icon: 'Star',
     },
     [ADMISSION_STATUS.REJECTED]: {
       label: 'Refusés',
       description: 'Candidature refusée',
-      icon: '❌',
+      icon: 'XOctagon',
     },
   },
 

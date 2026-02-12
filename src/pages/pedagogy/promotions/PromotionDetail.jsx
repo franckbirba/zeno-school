@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useURLTab } from '../../../hooks';
+import { useURLTab, useEntityDetail } from '../../../hooks';
 import {
   Users,
   Edit,
@@ -56,60 +55,27 @@ import { useApiStore } from '../../../store/apiStore';
  * Accessible via /promotions/:promotionId
  */
 export default function PromotionDetail() {
-  const { promotionId } = useParams();
-  const navigate = useNavigate();
-  const {
-    students,
-    promotions,
-    cursus,
-    loading,
-    fetchStudents,
-    fetchPromotions,
-    fetchCursus,
-  } = useApiStore();
+  const { entity: promotion, loading, id: promotionId, navigate } = useEntityDetail({
+    store: useApiStore,
+    dataKey: 'promotions',
+    fetchAction: 'fetchPromotions',
+  });
+  const { students, cursus, fetchStudents, fetchCursus } = useApiStore();
 
   const [activeTab, setActiveTab] = useURLTab('overview');
   const [searchQuery, setSearchQuery] = useState('');
-  const [promotion, setPromotion] = useState(null);
 
-  // Fetch data on mount
   useEffect(() => {
-    if (promotions.length === 0) fetchPromotions();
     if (students.length === 0) fetchStudents();
     if (cursus.length === 0) fetchCursus();
-  }, [fetchPromotions, fetchStudents, fetchCursus, promotions.length, students.length, cursus.length]);
+  }, [fetchStudents, fetchCursus, students.length, cursus.length]);
 
-  // Find promotion when data is loaded
-  useEffect(() => {
-    if (promotions.length > 0 && promotionId) {
-      const found = promotions.find(
-        p => String(p._id || p.id) === String(promotionId)
-      );
-      setPromotion(found || null);
-    }
-  }, [promotions, promotionId]);
-
-  // Navigate back to promotions list
   const handleBack = () => navigate('/promotions');
 
-  // Loading state
-  if (loading.promotions || !promotion) {
-    if (loading.promotions) {
-      return (
-        <Page>
-          <LoadingState message="Chargement de la promotion..." />
-        </Page>
-      );
-    }
-    // Promotion not found
+  if (loading || !promotion) {
     return (
       <Page>
-        <EmptyState
-          title="Promotion introuvable"
-          description="Cette promotion n'existe pas ou a ete supprimee."
-          action={handleBack}
-          actionLabel="Retour aux promotions"
-        />
+        <LoadingState message="Chargement de la promotion..." />
       </Page>
     );
   }

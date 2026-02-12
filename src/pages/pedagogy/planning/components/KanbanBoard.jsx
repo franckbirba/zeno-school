@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { usePlanningStore } from '../../../../store/planningStore';
-import { STATUS_OPTIONS } from '../../../../data/planningTemplates';
+import { STATUS_OPTIONS } from '../../../../config/planning';
 import { Clock, Users, Calendar, AlertCircle, GripVertical } from 'lucide-react';
 import { Badge, ProgressBar } from '../../../../components/ui';
 

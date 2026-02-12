@@ -30,6 +30,7 @@ const FETCH_ACTION_MAP = {
   badges: 'fetchBadges',
   achievements: 'fetchAchievements',
   pedagogicalTeam: 'fetchPedagogicalTeam',
+  planningEvents: 'fetchPlanningEvents',
 };
 
 /**

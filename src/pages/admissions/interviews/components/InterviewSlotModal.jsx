@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { X, MapPin, Video, User, CheckCircle } from 'lucide-react';
 import { getApiUrl } from '../../../../config/api.js';
+import { useAuthStore } from '../../../../store/authStore';
 import { Badge, Button, Card, FormField, Input, Select, Textarea } from '../../../../components/ui';
 
 /**
  * Modal for viewing and editing interview slot details
  * Can be used from anywhere in the application
  */
-export default function InterviewSlotModal({ slot, onClose, onUpdate, token }) {
+export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tokenProp }) {
+  const { token: storeToken } = useAuthStore();
+  const token = tokenProp || storeToken;
   const notes = slot.interviewNotes || {};
   const [notesForm, setNotesForm] = useState({
     motivation: notes.motivation || { comments: '', score: '' },

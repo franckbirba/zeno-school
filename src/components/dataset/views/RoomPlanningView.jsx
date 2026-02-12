@@ -30,32 +30,10 @@ import {
   TabItem,
 } from '../../ui';
 import apiService from '../../../services/apiService';
+import { EVENT_TYPES, TIME_SLOTS_60MIN } from '../../../config/planning.constants';
 
-// Event types configuration
-const EVENT_TYPES = {
-  course: { label: 'Cours', color: 'bg-blue-500' },
-  kickoff: { label: 'Kickoff', color: 'bg-green-500' },
-  tp: { label: 'TP', color: 'bg-purple-500' },
-  defense: { label: 'Soutenance', color: 'bg-orange-500' },
-  exam: { label: 'Examen', color: 'bg-red-500' },
-  period: { label: 'Periode', color: 'bg-yellow-500' },
-  masterclass: { label: 'Masterclass', color: 'bg-violet-600' },
-  intervention: { label: 'Intervention', color: 'bg-fuchsia-500' },
-  meeting: { label: 'Reunion', color: 'bg-indigo-500' },
-  meetup: { label: 'Meetup', color: 'bg-cyan-500' },
-  hackathon: { label: 'Hackathon', color: 'bg-indigo-500' },
-  demo_day: { label: 'Demo Day', color: 'bg-teal-500' },
-  student_association: { label: 'Association', color: 'bg-pink-500' },
-  workshop: { label: 'Workshop', color: 'bg-amber-500' },
-  conference: { label: 'Conference', color: 'bg-violet-500' },
-  other: { label: 'Autre', color: 'bg-gray-500' },
-};
-
-// Time slots from 8h to 22h
-const TIME_SLOTS = Array.from({ length: 15 }, (_, i) => {
-  const hour = 8 + i;
-  return `${String(hour).padStart(2, '0')}:00`;
-});
+// Use 60-minute interval time slots for room planning
+const TIME_SLOTS = TIME_SLOTS_60MIN;
 
 /**
  * RoomPlanningView - Room availability calendar view for Dataset

@@ -25,6 +25,10 @@ import { buildingsConfig } from './buildings.config';
 import { roomsConfig } from './rooms.config';
 import { inventoryConfig } from './inventory.config';
 import { eventsConfig } from './events.config';
+import { candidatesConfig } from './candidates.config';
+import { gradeModulesConfig } from './gradeModules.config';
+import { gradeStudentsConfig } from './gradeStudents.config';
+import { planningEventsConfig } from './planningEvents.config';
 
 // Registry of all dataset configurations
 const DATASET_CONFIGS = {
@@ -52,6 +56,10 @@ const DATASET_CONFIGS = {
   rooms: roomsConfig,
   inventory: inventoryConfig,
   events: eventsConfig,
+  candidates: candidatesConfig,
+  gradeModules: gradeModulesConfig,
+  gradeStudents: gradeStudentsConfig,
+  planningEvents: planningEventsConfig,
 };
 
 /**
@@ -109,4 +117,8 @@ export {
   roomsConfig,
   inventoryConfig,
   eventsConfig,
+  candidatesConfig,
+  gradeModulesConfig,
+  gradeStudentsConfig,
+  planningEventsConfig,
 };

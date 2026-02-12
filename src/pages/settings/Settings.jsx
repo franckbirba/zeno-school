@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useURLTab } from '../../hooks';
 import {
   Page,
   PageHeader,
@@ -22,7 +23,7 @@ import {
 } from './components';
 
 export default function Settings() {
-  const [activeTab, setActiveTab] = useState('users');
+  const [activeTab, setActiveTab] = useURLTab('users');
 
   const renderTabContent = () => {
     switch (activeTab) {

@@ -23,20 +23,14 @@ import {
   Button,
   IconButton,
   Alert,
-  EmptyState,
   ProgressBar,
-  Select,
+  FilterSelect,
   Grid,
   Stack,
   Flex,
   Inline,
   Divider,
-  Table,
-  TableHead,
-  TableBody,
-  TableRow,
-  TableHeader,
-  TableCell,
+  DataTable,
   Title,
   Muted,
   LabelValue,
@@ -301,16 +295,16 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
             <Title className="text-lg">Suivi des inscriptions</Title>
             <Inline gap={3}>
               {/* Filtres */}
-              <Select
+              <FilterSelect
                 value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                className="w-auto"
-              >
-                <option value="all">Toutes ({enrollments.length})</option>
-                <option value="incomplete">En cours ({stats.inProgress})</option>
-                <option value="abandoned">Abandonnees ({stats.abandoned})</option>
-                <option value="at_risk">A risque ({atRiskCandidates.length})</option>
-              </Select>
+                onChange={(val) => setFilter(val)}
+                options={[
+                  { value: 'all', label: `Toutes (${enrollments.length})` },
+                  { value: 'incomplete', label: `En cours (${stats.inProgress})` },
+                  { value: 'abandoned', label: `Abandonnees (${stats.abandoned})` },
+                  { value: 'at_risk', label: `A risque (${atRiskCandidates.length})` },
+                ]}
+              />
 
               <Button variant="secondary" icon={Download}>
                 Exporter
@@ -320,121 +314,117 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
         </CardContent>
 
         <CardContent className="p-0">
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableHeader>Candidat</TableHeader>
-                <TableHeader>Progression</TableHeader>
-                <TableHeader>Etape actuelle</TableHeader>
-                <TableHeader>Derniere activite</TableHeader>
-                <TableHeader>Statut</TableHeader>
-                <TableHeader>Actions</TableHeader>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {filteredEnrollments.map(enrollment => {
-                const isAbandoned = abandonments.some(a => a.candidateId === enrollment.candidateId);
-                const isAtRisk = atRiskCandidates.some(c => c.id === enrollment.id);
-                const lastActivity = new Date(enrollment.lastSavedAt || enrollment.startedAt);
-                const hoursSinceActivity = Math.floor((new Date() - lastActivity) / 1000 / 60 / 60);
-
-                const getProgressColor = () => {
-                  if (isAbandoned) return 'danger';
-                  if (enrollment.progressPercentage === 100) return 'success';
-                  return 'primary';
-                };
-
-                return (
-                  <TableRow key={enrollment.id}>
-                    <TableCell>
-                      <Stack gap={1}>
-                        <Title>
-                          {enrollment.firstName} {enrollment.lastName}
-                        </Title>
-                        <Muted>{enrollment.email}</Muted>
-                      </Stack>
-                    </TableCell>
-                    <TableCell>
-                      <Inline gap={3}>
-                        <ProgressBar
-                          value={enrollment.progressPercentage || 0}
-                          color={getProgressColor()}
-                          size="sm"
-                          className="flex-1"
-                        />
-                        <Title className="min-w-[40px]">
-                          {enrollment.progressPercentage || 0}%
-                        </Title>
-                      </Inline>
-                    </TableCell>
-                    <TableCell>
-                      <Muted>
-                        Etape {enrollment.currentStep || 1}/5
-                      </Muted>
-                    </TableCell>
-                    <TableCell>
-                      <Stack gap={1}>
-                        <Muted>
-                          {lastActivity.toLocaleDateString('fr-FR')}
-                        </Muted>
-                        <Muted>
-                          Il y a {hoursSinceActivity}h
-                        </Muted>
-                      </Stack>
-                    </TableCell>
-                    <TableCell>
-                      {isAbandoned ? (
-                        <Badge variant="error" size="lg">Abandonne</Badge>
-                      ) : isAtRisk ? (
-                        <Badge variant="warning" size="lg">A risque</Badge>
-                      ) : enrollment.progressPercentage === 100 ? (
-                        <Badge variant="success" size="lg">Complete</Badge>
-                      ) : (
-                        <Badge variant="info" size="lg">En cours</Badge>
+          <DataTable
+            columns={[
+              {
+                key: 'firstName',
+                label: 'Candidat',
+                render: (_, row) => (
+                  <Stack gap={1}>
+                    <Title>{row.firstName} {row.lastName}</Title>
+                    <Muted>{row.email}</Muted>
+                  </Stack>
+                ),
+              },
+              {
+                key: 'progressPercentage',
+                label: 'Progression',
+                render: (_, row) => {
+                  const isAbandoned = abandonments.some(a => a.candidateId === row.candidateId);
+                  const getProgressColor = () => {
+                    if (isAbandoned) return 'danger';
+                    if (row.progressPercentage === 100) return 'success';
+                    return 'primary';
+                  };
+                  return (
+                    <Inline gap={3}>
+                      <ProgressBar
+                        value={row.progressPercentage || 0}
+                        color={getProgressColor()}
+                        size="sm"
+                        className="flex-1"
+                      />
+                      <Title className="min-w-[40px]">
+                        {row.progressPercentage || 0}%
+                      </Title>
+                    </Inline>
+                  );
+                },
+              },
+              {
+                key: 'currentStep',
+                label: 'Etape actuelle',
+                render: (_, row) => (
+                  <Muted>Etape {row.currentStep || 1}/5</Muted>
+                ),
+              },
+              {
+                key: 'lastSavedAt',
+                label: 'Derniere activite',
+                render: (_, row) => {
+                  const lastActivity = new Date(row.lastSavedAt || row.startedAt);
+                  const hoursSinceActivity = Math.floor((new Date() - lastActivity) / 1000 / 60 / 60);
+                  return (
+                    <Stack gap={1}>
+                      <Muted>{lastActivity.toLocaleDateString('fr-FR')}</Muted>
+                      <Muted>Il y a {hoursSinceActivity}h</Muted>
+                    </Stack>
+                  );
+                },
+              },
+              {
+                key: 'status',
+                label: 'Statut',
+                render: (_, row) => {
+                  const isAbandoned = abandonments.some(a => a.candidateId === row.candidateId);
+                  const isAtRisk = atRiskCandidates.some(c => c.id === row.id);
+                  if (isAbandoned) return <Badge variant="error" size="lg">Abandonne</Badge>;
+                  if (isAtRisk) return <Badge variant="warning" size="lg">A risque</Badge>;
+                  if (row.progressPercentage === 100) return <Badge variant="success" size="lg">Complete</Badge>;
+                  return <Badge variant="info" size="lg">En cours</Badge>;
+                },
+              },
+              {
+                key: '_actions',
+                label: 'Actions',
+                render: (_, row) => {
+                  const isAbandoned = abandonments.some(a => a.candidateId === row.candidateId);
+                  return (
+                    <Inline gap={1}>
+                      <IconButton
+                        icon={Eye}
+                        variant="ghost"
+                        size="sm"
+                        title="Voir details"
+                      />
+                      {!isAbandoned && (
+                        <>
+                          <IconButton
+                            icon={Mail}
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onContactCandidate(row, 'email')}
+                            title="Envoyer email"
+                          />
+                          <IconButton
+                            icon={Phone}
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onContactCandidate(row, 'phone')}
+                            title="Appeler"
+                          />
+                        </>
                       )}
-                    </TableCell>
-                    <TableCell>
-                      <Inline gap={1}>
-                        <IconButton
-                          icon={Eye}
-                          variant="ghost"
-                          size="sm"
-                          title="Voir details"
-                        />
-                        {!isAbandoned && (
-                          <>
-                            <IconButton
-                              icon={Mail}
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => onContactCandidate(enrollment, 'email')}
-                              title="Envoyer email"
-                            />
-                            <IconButton
-                              icon={Phone}
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => onContactCandidate(enrollment, 'phone')}
-                              title="Appeler"
-                            />
-                          </>
-                        )}
-                      </Inline>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-
-          {filteredEnrollments.length === 0 && (
-            <EmptyState
-              icon={FileText}
-              title="Aucune inscription trouvee"
-              description="Aucune inscription ne correspond aux criteres selectionnes"
-              className="m-6"
-            />
-          )}
+                    </Inline>
+                  );
+                },
+              },
+            ]}
+            data={filteredEnrollments}
+            pageSize={15}
+            emptyMessage="Aucune inscription trouvee"
+            emptyIcon={FileText}
+          />
         </CardContent>
       </Card>
     </Stack>

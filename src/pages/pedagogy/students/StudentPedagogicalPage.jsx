@@ -13,7 +13,7 @@ import PedagogicalRecord from '../analytics/PedagogicalRecord';
  * Accessible via /students/:studentId/pedagogical
  */
 export default function StudentPedagogicalPage() {
-  const { studentId } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { students, fetchStudents } = useApiStore();
   const [student, setStudent] = useState(null);
@@ -24,14 +24,14 @@ export default function StudentPedagogicalPage() {
   }, [fetchStudents, students.length]);
 
   useEffect(() => {
-    if (students.length > 0 && studentId) {
+    if (students.length > 0 && id) {
       const found = students.find(s =>
-        (s._id === studentId) || (s.id === studentId) || (String(s._id) === String(studentId))
+        (s._id === id) || (s.id === id) || (String(s._id) === String(id))
       );
       setStudent(found);
       setLoading(false);
     }
-  }, [students, studentId]);
+  }, [students, id]);
 
   if (loading || !student) {
     return (
@@ -46,7 +46,7 @@ export default function StudentPedagogicalPage() {
       <PageHeader
         title="Carnet Pedagogique"
         subtitle={`${student.firstName} ${student.lastName} - ${student.matricule}`}
-        backAction={() => navigate(`/students/${studentId}`)}
+        backAction={() => navigate(`/students/${id}`)}
       />
 
       <PedagogicalRecord

@@ -12,9 +12,9 @@ export const paymentsConfig = {
 
   // === ROUTES ===
   basePath: '/finance',
-  detailPath: '/finance/payments/:paymentId',
+  detailPath: '/finance/payments/:id',
   createPath: '/finance/payments/new',
-  editPath: '/finance/payments/:paymentId/edit',
+  editPath: '/finance/payments/:id/edit',
 
   // === DATA SOURCE ===
   dataSource: {
@@ -237,7 +237,7 @@ export const studentTuitionConfig = {
 
   // === ROUTES ===
   basePath: '/finance/students',
-  detailPath: '/finance/students/:studentId',
+  detailPath: '/finance/students/:id',
 
   // === DATA SOURCE ===
   dataSource: {

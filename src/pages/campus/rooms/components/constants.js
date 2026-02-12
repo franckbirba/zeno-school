@@ -15,13 +15,8 @@ import {
   CheckCircle2,
   Check,
   XCircle,
-  BookOpen,
-  Users,
-  Code,
-  GraduationCap,
-  Shield,
-  Calendar,
 } from 'lucide-react';
+import { EVENT_TYPES, WEEK_DAYS } from '../../../../config/planning.constants';
 
 export const ROOM_TYPE_LABELS = {
   classroom: 'Salle de classe',
@@ -86,31 +81,5 @@ export const INVENTORY_CONDITION_CONFIG = {
   damaged: { label: 'Endommage', color: 'red' },
 };
 
-export const EVENT_TYPES = {
-  course: { label: 'Cours', color: 'bg-blue-500', icon: BookOpen },
-  kickoff: { label: 'Kickoff', color: 'bg-green-500', icon: Users },
-  tp: { label: 'TP', color: 'bg-purple-500', icon: Code },
-  defense: { label: 'Soutenance', color: 'bg-orange-500', icon: GraduationCap },
-  exam: { label: 'Examen', color: 'bg-red-500', icon: Shield },
-  period: { label: 'Periode', color: 'bg-yellow-500', icon: Calendar },
-  masterclass: { label: 'Masterclass', color: 'bg-violet-600', icon: Users },
-  intervention: { label: 'Intervention', color: 'bg-fuchsia-500', icon: Users },
-  meeting: { label: 'Reunion', color: 'bg-indigo-500', icon: Users },
-  meetup: { label: 'Meetup', color: 'bg-cyan-500', icon: Users },
-  hackathon: { label: 'Hackathon', color: 'bg-indigo-500', icon: Code },
-  demo_day: { label: 'Demo Day', color: 'bg-teal-500', icon: Users },
-  student_association: { label: 'Association Etudiante', color: 'bg-pink-500', icon: Users },
-  workshop: { label: 'Workshop', color: 'bg-amber-500', icon: BookOpen },
-  conference: { label: 'Conference', color: 'bg-violet-500', icon: Users },
-  other: { label: 'Autre', color: 'bg-gray-500', icon: Calendar },
-};
-
-export const WEEK_DAYS = [
-  { id: 1, label: 'Lun' },
-  { id: 2, label: 'Mar' },
-  { id: 3, label: 'Mer' },
-  { id: 4, label: 'Jeu' },
-  { id: 5, label: 'Ven' },
-  { id: 6, label: 'Sam' },
-  { id: 0, label: 'Dim' },
-];
+// EVENT_TYPES and WEEK_DAYS re-exported from consolidated planning constants
+export { EVENT_TYPES, WEEK_DAYS };

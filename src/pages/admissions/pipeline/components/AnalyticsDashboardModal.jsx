@@ -13,6 +13,7 @@ import {
   Small,
   Caption,
   Card,
+  DataTable,
 } from '../../../../components/ui';
 import {
   BarChart2,
@@ -100,44 +101,25 @@ function AnalyticsDashboardModal({ onClose, getConversionRateByStage, getAverage
             <Target className="w-5 h-5 text-emerald-600" />
             <Strong>Performance par source de candidature</Strong>
           </Inline>
-          <Card className="overflow-hidden">
-            <table className="w-full">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Source</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Total</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Acceptés</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Refusés</th>
-                  <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Taux conversion</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {Object.entries(statsBySource).map(([source, stats]) => (
-                  <tr key={source} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900 capitalize">{source}</td>
-                    <td className="px-4 py-3 text-sm text-center text-gray-700">{stats.total}</td>
-                    <td className="px-4 py-3 text-sm text-center">
-                      <Badge variant="success">{stats.accepted}</Badge>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-center">
-                      <Badge variant="error">{stats.rejected}</Badge>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-center">
-                      <Flex gap={2} justify="center" align="center">
-                        <Strong className="text-indigo-600">{stats.conversionRate}%</Strong>
-                        <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-indigo-500"
-                            style={{ width: `${stats.conversionRate}%` }}
-                          />
-                        </div>
-                      </Flex>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
+          <DataTable
+            columns={[
+              { key: 'source', label: 'Source', sortable: true, render: (val) => <Strong className="capitalize">{val}</Strong> },
+              { key: 'total', label: 'Total', sortable: true },
+              { key: 'accepted', label: 'Acceptes', render: (val) => <Badge variant="success">{val}</Badge> },
+              { key: 'rejected', label: 'Refuses', render: (val) => <Badge variant="error">{val}</Badge> },
+              { key: 'conversionRate', label: 'Taux conversion', render: (val) => (
+                <Flex gap={2} justify="center" align="center">
+                  <Strong className="text-indigo-600">{val}%</Strong>
+                  <div className="w-16 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div className="h-full bg-indigo-500" style={{ width: `${val}%` }} />
+                  </div>
+                </Flex>
+              )},
+            ]}
+            data={Object.entries(statsBySource).map(([source, stats]) => ({ source, ...stats }))}
+            pageSize={50}
+            emptyMessage="Aucune donnee par source"
+          />
         </Stack>
 
         {/* Prédictions */}

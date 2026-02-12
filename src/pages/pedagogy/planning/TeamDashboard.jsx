@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { usePlanningStore } from '../../../store/planningStore';
-import { LEAD_OPTIONS } from '../../../data/planningTemplates';
+import { LEAD_OPTIONS } from '../../../config/planning';
 import {
   Page,
   PageHeader,

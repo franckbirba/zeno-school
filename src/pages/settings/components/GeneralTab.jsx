@@ -9,7 +9,8 @@ import {
   ContentGrid,
   FormField,
   Input,
-  Select,
+  ChipInput,
+  FilterSelect,
   ActionBar,
   Button,
 } from '../../../components/ui';
@@ -79,35 +80,38 @@ export default function GeneralTab() {
         <CardContent>
           <ContentGrid columns={3}>
             <FormField label="Devise">
-              <Select
-                fullWidth
-                value={settings.currency}
-                onChange={(e) => setSettings({...settings, currency: e.target.value})}
-              >
-                <option value="FCFA">FCFA (XOF)</option>
-                <option value="EUR">Euro (EUR)</option>
-                <option value="USD">Dollar US (USD)</option>
-              </Select>
+              <ChipInput
+                singleValue
+                dataType="currency"
+                allowCreate={false}
+                value={settings.currency ? [settings.currency] : []}
+                onChange={(val) => setSettings({...settings, currency: val})}
+                placeholder="Selectionner une devise..."
+              />
             </FormField>
             <FormField label="Langue">
-              <Select
-                fullWidth
-                value={settings.language}
-                onChange={(e) => setSettings({...settings, language: e.target.value})}
-              >
-                <option value="fr">Francais</option>
-                <option value="en">English</option>
-              </Select>
+              <ChipInput
+                singleValue
+                dataType="language"
+                allowCreate={false}
+                value={settings.language ? [settings.language] : []}
+                onChange={(val) => setSettings({...settings, language: val})}
+                placeholder="Selectionner une langue..."
+              />
             </FormField>
             <FormField label="Fuseau horaire">
-              <Select
-                fullWidth
+              <FilterSelect
                 value={settings.timezone}
-                onChange={(e) => setSettings({...settings, timezone: e.target.value})}
-              >
-                <option value="Africa/Abidjan">Africa/Abidjan (GMT+0)</option>
-                <option value="Europe/Paris">Europe/Paris (GMT+1)</option>
-              </Select>
+                onChange={(val) => setSettings({...settings, timezone: val})}
+                options={[
+                  { value: 'Africa/Abidjan', label: 'Abidjan (GMT+0)' },
+                  { value: 'Africa/Lagos', label: 'Lagos (GMT+1)' },
+                  { value: 'Europe/Paris', label: 'Paris (GMT+1)' },
+                  { value: 'America/New_York', label: 'New York (GMT-5)' },
+                  { value: 'America/Montreal', label: 'Montreal (GMT-5)' },
+                ]}
+                placeholder="Selectionner un fuseau..."
+              />
             </FormField>
           </ContentGrid>
         </CardContent>

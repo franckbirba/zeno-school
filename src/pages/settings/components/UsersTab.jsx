@@ -10,15 +10,17 @@ import {
   EmptyState,
 } from '../../../components/ui';
 import { Plus, Users } from 'lucide-react';
-import { apiService } from '../../../services/apiService';
-import { ROLES } from './constants';
+import apiService from '../../../services/apiService';
+import { useApiStore } from '../../../store/apiStore';
 import UserCard from './UserCard';
-import AddUserModal from './AddUserModal';
+import UserModal from './UserModal';
 
 export default function UsersTab() {
+  const roles = useApiStore(s => s.roles);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterRole, setFilterRole] = useState('all');
-  const [showAddModal, setShowAddModal] = useState(false);
+  // null = closed, 'new' = create, {user} = edit
+  const [modalUser, setModalUser] = useState(null);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -38,11 +40,14 @@ export default function UsersTab() {
     }
   };
 
-  const handleAddUser = async (userData) => {
-    await apiService.request('/users', {
-      method: 'POST',
-      body: JSON.stringify(userData),
-    });
+  const handleSaveUser = async (formData) => {
+    if (modalUser && modalUser !== 'new') {
+      // Edit mode — update existing user
+      await apiService.updateUser(modalUser._id, formData);
+    } else {
+      // Create mode
+      await apiService.createUser(formData);
+    }
     await loadUsers();
   };
 
@@ -50,10 +55,10 @@ export default function UsersTab() {
     if (!confirm('Etes-vous sur de vouloir supprimer cet utilisateur ?')) return;
 
     try {
-      await apiService.request(`/users/${userId}`, { method: 'DELETE' });
+      await apiService.deleteUser(userId);
       await loadUsers();
     } catch (error) {
-      alert(`Error: ${error.message}`);
+      alert(`Erreur: ${error.message}`);
     }
   };
 
@@ -81,15 +86,15 @@ export default function UsersTab() {
             onChange={(e) => setFilterRole(e.target.value)}
           >
             <option value="all">Tous les roles</option>
-            {ROLES.map(r => (
-              <option key={r.id} value={r.id}>{r.label}</option>
+            {roles.map(r => (
+              <option key={r._id || r.id} value={r._id || r.id}>{r.label || r.name}</option>
             ))}
           </Select>
         </Flex>
         <Button
           variant="primary"
           icon={Plus}
-          onClick={() => setShowAddModal(true)}
+          onClick={() => setModalUser('new')}
         >
           Nouvel utilisateur
         </Button>
@@ -104,6 +109,7 @@ export default function UsersTab() {
               <UserCard
                 key={user._id}
                 user={user}
+                onEdit={(u) => setModalUser(u)}
                 onDelete={handleDeleteUser}
               />
             ))}
@@ -119,10 +125,11 @@ export default function UsersTab() {
         </>
       )}
 
-      {showAddModal && (
-        <AddUserModal
-          onClose={() => setShowAddModal(false)}
-          onAdd={handleAddUser}
+      {modalUser && (
+        <UserModal
+          user={modalUser !== 'new' ? modalUser : null}
+          onClose={() => setModalUser(null)}
+          onSave={handleSaveUser}
         />
       )}
     </Stack>

@@ -27,6 +27,12 @@ import {
   Target,
   TrendingUp,
   Megaphone,
+  Briefcase,
+  Users,
+  Camera,
+  Globe,
+  CalendarDays,
+  Handshake,
 } from 'lucide-react';
 
 function CampaignModal({ onClose, onSave }) {
@@ -96,12 +102,12 @@ function CampaignModal({ onClose, onSave }) {
   };
 
   const channels = [
-    { id: 'linkedin', label: 'LinkedIn', icon: '💼' },
-    { id: 'facebook', label: 'Facebook', icon: '👥' },
-    { id: 'instagram', label: 'Instagram', icon: '📸' },
-    { id: 'website', label: 'Site web', icon: '🌐' },
-    { id: 'events', label: 'Événements', icon: '🎪' },
-    { id: 'referral', label: 'Parrainage', icon: '🤝' },
+    { id: 'linkedin', label: 'LinkedIn', icon: Briefcase },
+    { id: 'facebook', label: 'Facebook', icon: Users },
+    { id: 'instagram', label: 'Instagram', icon: Camera },
+    { id: 'website', label: 'Site web', icon: Globe },
+    { id: 'events', label: 'Événements', icon: CalendarDays },
+    { id: 'referral', label: 'Parrainage', icon: Handshake },
   ];
 
   return (
@@ -274,7 +280,7 @@ function CampaignModal({ onClose, onSave }) {
                       : ''
                   }`}
                 >
-                  <Text variant="stat" className="mb-1">{channel.icon}</Text>
+                  <Text variant="stat" className="mb-1"><channel.icon size={20} strokeWidth={1.75} /></Text>
                   <Strong>{channel.label}</Strong>
                 </Card>
               ))}

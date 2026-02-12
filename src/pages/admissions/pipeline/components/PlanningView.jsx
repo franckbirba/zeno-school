@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useAuthStore } from '../../../../store/authStore';
-import { apiUrl } from '../../../../config/api';
+import apiService from '../../../../services/apiService';
 import InterviewSlotModal from '../../interviews/components/InterviewSlotModal';
 import {
   ChevronLeft,
@@ -22,9 +21,8 @@ import {
   IconButton,
 } from '../../../../components/ui';
 
-// Vue Planning des rendez-vous
-function PlanningView({ candidates, onEditSlot }) {
-  const { token } = useAuthStore();
+// Vue Planning des rendez-vous (dataset view compatible)
+function PlanningView({ config, data: candidates = [], onRowClick, onAction, onEditSlot }) {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [interviewSlots, setInterviewSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(true);
@@ -35,25 +33,20 @@ function PlanningView({ candidates, onEditSlot }) {
   const fetchInterviewSlots = async () => {
     try {
       setLoadingSlots(true);
-      const response = await fetch(apiUrl('api/interview-slots'), {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      const data = await response.json();
-      if (data.success) {
-        setInterviewSlots(data.slots);
+      const result = await apiService.get('/interview-slots');
+      if (result.success) {
+        setInterviewSlots(result.slots);
       }
     } catch (error) {
-      console.error('Error fetching interview slots:', error);
+      // Silently handle errors
     } finally {
       setLoadingSlots(false);
     }
   };
 
   useEffect(() => {
-    if (token) {
-      fetchInterviewSlots();
-    }
-  }, [token]);
+    fetchInterviewSlots();
+  }, []);
 
   // Get slots for selected week
   const getWeekSlots = () => {
@@ -277,7 +270,6 @@ function PlanningView({ candidates, onEditSlot }) {
             setShowSlotModal(false);
             setSelectedSlot(null);
           }}
-          token={token}
         />
       )}
     </Card>

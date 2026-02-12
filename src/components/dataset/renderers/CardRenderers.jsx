@@ -36,6 +36,7 @@ import {
   XCircle,
   Wrench,
   AlertCircle,
+  BookOpen,
 } from 'lucide-react';
 import { formatDuration } from '../../../utils/format';
 import { getColorHex } from '../../../config/colors';
@@ -981,6 +982,45 @@ export const CARD_RENDERERS = {
       </Card>
     );
   },
+
+  /**
+   * Grade module card — module card enriched with grade count and average
+   */
+  gradeModuleCard: ({ data, onClick }) => (
+    <Card hover onClick={onClick}>
+      <CardHeader>
+        <Flex justify="between" align="start">
+          <Flex gap={3}>
+            <BookOpen size={14} strokeWidth={1.5} className="text-primary-600 mt-0.5" />
+            <Stack gap={0}>
+              <Title>{data.name}</Title>
+              <Muted>{data.code}</Muted>
+            </Stack>
+          </Flex>
+          <Badge variant="info">{data.credits} ECTS</Badge>
+        </Flex>
+      </CardHeader>
+      <CardContent>
+        <Muted className="line-clamp-2">{data.description}</Muted>
+      </CardContent>
+      <CardFooter>
+        <Flex justify="between" className="w-full">
+          <Flex gap={1} align="center">
+            <Users size={14} strokeWidth={1.5} className="text-gray-400" />
+            <Muted>{data.gradeCount || 0} note(s)</Muted>
+          </Flex>
+          {data.avgGrade != null && (
+            <Flex gap={2} align="center">
+              <Muted>Moyenne:</Muted>
+              <Badge variant={data.avgGrade >= 14 ? 'success' : data.avgGrade >= 10 ? 'warning' : 'error'}>
+                {data.avgGrade.toFixed(1)}
+              </Badge>
+            </Flex>
+          )}
+        </Flex>
+      </CardFooter>
+    </Card>
+  ),
 
   /**
    * Generic card - fallback for unconfigured datasets

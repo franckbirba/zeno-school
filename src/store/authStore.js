@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { roles } from '../data/mockData';
+import { getRoleInfo } from '../config/roles';
 import { apiUrl } from '../config/api';
 
 export const useAuthStore = create(
@@ -36,7 +36,7 @@ export const useAuthStore = create(
             token: data.token,
             user: {
               ...data.user,
-              roleInfo: roles[data.user.role] || { name: data.user.role, color: 'gray' },
+              roleInfo: getRoleInfo(data.user.role),
             },
             isAuthenticated: true,
             isLoading: false,
@@ -105,7 +105,7 @@ export const useAuthStore = create(
           token,
           user: {
             ...userData,
-            roleInfo: roles[userData.role] || { name: userData.role, color: 'gray' },
+            roleInfo: getRoleInfo(userData.role),
           },
           isAuthenticated: true,
           isLoading: false,
@@ -307,7 +307,7 @@ export const useAuthStore = create(
           set({
             user: {
               ...data.user,
-              roleInfo: roles[data.user.role] || { name: data.user.role, color: 'gray' },
+              roleInfo: getRoleInfo(data.user.role),
             },
             isAuthenticated: true,
           });

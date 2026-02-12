@@ -12,37 +12,50 @@ import {
   Muted,
 } from '../../../components/ui';
 import { Save } from 'lucide-react';
-import { ROLES } from './constants';
+import { useApiStore } from '../../../store/apiStore';
 
-export default function AddUserModal({ onClose, onAdd }) {
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    role: 'student',
-    active: true
-  });
+/**
+ * UserModal — polymorphic create/edit modal for users.
+ *
+ * @param {Object|null} user   — if provided, edit mode; otherwise create mode
+ * @param {Function}    onClose
+ * @param {Function}    onSave — called with formData; parent decides create vs update
+ */
+export default function UserModal({ user, onClose, onSave }) {
+  const roles = useApiStore(s => s.roles);
+  const isEdit = Boolean(user);
+
+  const [formData, setFormData] = useState(() => ({
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    email: user?.email || '',
+    role: user?.role || 'student',
+    active: user?.active !== false,
+  }));
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      await onAdd(formData);
+      await onSave(formData);
       onClose();
     } catch (error) {
-      alert(`Error: ${error.message}`);
+      alert(`Erreur: ${error.message}`);
     } finally {
       setSaving(false);
     }
   };
 
+  const update = (field, value) =>
+    setFormData(prev => ({ ...prev, [field]: value }));
+
   return (
     <Modal
       isOpen={true}
       onClose={onClose}
-      title="Nouvel utilisateur"
-      subtitle="L'utilisateur se connectera via Microsoft OAuth"
+      title={isEdit ? 'Modifier l\'utilisateur' : 'Nouvel utilisateur'}
+      subtitle={isEdit ? user.email : 'L\'utilisateur se connectera via Microsoft OAuth'}
       footer={
         <ActionBar>
           <Button variant="ghost" onClick={onClose}>Annuler</Button>
@@ -52,7 +65,7 @@ export default function AddUserModal({ onClose, onAdd }) {
             loading={saving}
             onClick={handleSubmit}
           >
-            Creer l'utilisateur
+            {isEdit ? 'Mettre a jour' : 'Creer l\'utilisateur'}
           </Button>
         </ActionBar>
       }
@@ -65,7 +78,7 @@ export default function AddUserModal({ onClose, onAdd }) {
                 type="text"
                 required
                 value={formData.firstName}
-                onChange={(e) => setFormData({...formData, firstName: e.target.value})}
+                onChange={(e) => update('firstName', e.target.value)}
                 placeholder="Prenom"
               />
             </FormField>
@@ -74,7 +87,7 @@ export default function AddUserModal({ onClose, onAdd }) {
                 type="text"
                 required
                 value={formData.lastName}
-                onChange={(e) => setFormData({...formData, lastName: e.target.value})}
+                onChange={(e) => update('lastName', e.target.value)}
                 placeholder="Nom"
               />
             </FormField>
@@ -85,7 +98,7 @@ export default function AddUserModal({ onClose, onAdd }) {
               type="email"
               required
               value={formData.email}
-              onChange={(e) => setFormData({...formData, email: e.target.value})}
+              onChange={(e) => update('email', e.target.value)}
               placeholder="email@epitech.eu"
             />
             <Muted>Doit correspondre a l'email Microsoft de l'utilisateur</Muted>
@@ -96,10 +109,10 @@ export default function AddUserModal({ onClose, onAdd }) {
               fullWidth
               required
               value={formData.role}
-              onChange={(e) => setFormData({...formData, role: e.target.value})}
+              onChange={(e) => update('role', e.target.value)}
             >
-              {ROLES.map(r => (
-                <option key={r.id} value={r.id}>{r.label}</option>
+              {roles.map(r => (
+                <option key={r._id || r.id} value={r._id || r.id}>{r.label || r.name}</option>
               ))}
             </Select>
           </FormField>
@@ -107,7 +120,7 @@ export default function AddUserModal({ onClose, onAdd }) {
           <Checkbox
             label="Compte actif"
             checked={formData.active}
-            onChange={(e) => setFormData({...formData, active: e.target.checked})}
+            onChange={(e) => update('active', e.target.checked)}
           />
         </Stack>
       </form>

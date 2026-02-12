@@ -7,7 +7,7 @@ import {
 import {
   Page, PageHeader, Card, CardHeader, CardTitle, CardContent,
   Stack, Flex, Inline, Grid, Divider, Center,
-  FormField, Input, Select, Checkbox,
+  FormField, Input, Select, Checkbox, ChipInput,
   Button, IconButton,
   Alert,
   Table, TableHead, TableBody, TableRow, TableHeader, TableCell,
@@ -766,14 +766,13 @@ export default function DataImport() {
                             />
                           </FormField>
                           <FormField label="Ville">
-                            <Select
-                              fullWidth
-                              value={newPromoData.city}
-                              onChange={e => setNewPromoData(prev => ({ ...prev, city: e.target.value }))}
-                            >
-                              <option value="Abidjan">Abidjan</option>
-                              <option value="Cotonou">Cotonou</option>
-                            </Select>
+                            <ChipInput
+                              singleValue
+                              dataType="city"
+                              value={newPromoData.city ? [newPromoData.city] : []}
+                              onChange={(val) => setNewPromoData(prev => ({ ...prev, city: val }))}
+                              placeholder="Selectionner une ville..."
+                            />
                           </FormField>
                         </Grid>
                         <Text variant="small" className="text-violet-700 mt-3">

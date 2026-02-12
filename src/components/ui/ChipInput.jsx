@@ -6,12 +6,12 @@ import { apiService } from '../../services/apiService';
  * ChipInput - Generic chip-based input with API auto-suggest
  *
  * Supports two modes:
- * 1. API mode (dataType): Fetches suggestions from /api/career-data and saves new entries
+ * 1. API mode (dataType): Fetches suggestions from /api/reference-data and saves new entries
  * 2. Local mode (suggestions): Uses provided array for suggestions
  *
  * @param {string[]} value - Current selected values
  * @param {Function} onChange - Callback when values change
- * @param {string} dataType - API data type: 'company' | 'jobTitle' | 'sector' | 'city' | 'country'
+ * @param {string} dataType - API data type: any reference data type string (e.g. 'company', 'city', 'currency', 'eventType', ...)
  * @param {string[]} suggestions - Local suggestions array (used if no dataType)
  * @param {string} placeholder - Input placeholder
  * @param {number} maxSuggestions - Max suggestions to show (default: 5)
@@ -60,7 +60,7 @@ export function ChipInput({
 
     setLoading(true);
     try {
-      const results = await apiService.searchCareerData(dataType, query, maxSuggestions);
+      const results = await apiService.searchReferenceData(dataType, query, maxSuggestions);
       // Filter out already selected values
       const filtered = results.filter(
         r => !normalizedValue.some(v => v.toLowerCase() === r.value.toLowerCase())
@@ -166,7 +166,7 @@ export function ChipInput({
     // Save to API if in API mode
     if (dataType) {
       try {
-        await apiService.createCareerData(dataType, trimmedValue, { ...metadata, ...itemMetadata });
+        await apiService.createReferenceData(dataType, trimmedValue, { ...metadata, ...itemMetadata });
       } catch (error) {
         console.error('Error saving career data:', error);
         // Continue anyway - the value will still be added locally

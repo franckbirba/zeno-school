@@ -11,9 +11,9 @@ export const promotionsConfig = {
 
   // === ROUTES ===
   basePath: '/promotions',
-  detailPath: '/promotions/:promotionId',
+  detailPath: '/promotions/:id',
   createPath: '/promotions/new',
-  editPath: '/promotions/:promotionId/edit',
+  editPath: '/promotions/:id/edit',
 
   // === DATA SOURCE ===
   dataSource: {

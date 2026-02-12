@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
 import {
-  Mail, Phone, Edit2, BookOpen, Briefcase, ChevronLeft
+  Mail, Phone, Edit2, BookOpen, Briefcase
 } from 'lucide-react';
 import { useAppStore } from '../../../store/appStore';
 import { useApiStore } from '../../../store/apiStore';
+import { useEntityDetail } from '../../../hooks';
 import { formatPhone } from '../../../utils/format';
 import {
   Page,
@@ -42,27 +42,16 @@ const STATUS_CONFIG = {
  * PedagoProfile - Detail page for pedagogical team members
  */
 export default function PedagoProfile() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const { pedagogicalTeam, getPedagoById } = useAppStore();
+  const { entity: member, loading, id, navigate } = useEntityDetail({
+    store: useAppStore,
+    dataKey: 'pedagogicalTeam',
+    fetchAction: 'fetchPedagogicalTeam', // no-op if action doesn't exist
+  });
   const { modules, fetchModules } = useApiStore();
-  const [member, setMember] = useState(null);
-  const [loading, setLoading] = useState(true);
 
-  // Load modules if not already loaded
   useEffect(() => {
-    if (modules.length === 0) {
-      fetchModules();
-    }
+    if (modules.length === 0) fetchModules();
   }, [modules.length, fetchModules]);
-
-  useEffect(() => {
-    if (id) {
-      const found = getPedagoById(id);
-      setMember(found);
-      setLoading(false);
-    }
-  }, [pedagogicalTeam, id, getPedagoById]);
 
   if (loading || !member) {
     return (
@@ -94,40 +83,26 @@ export default function PedagoProfile() {
   const specializations = getSpecializations();
 
   return (
-    <Page className="w-[90%] mx-auto">
-      {/* Header with avatar, name, badges and action */}
-      <Flex gap={4} align="start" justify="between" className="mb-6">
-        <Flex gap={4} align="center">
-          <button
-            onClick={() => navigate('/pedagogical-team')}
-            className="text-[var(--accent-primary)] hover:opacity-70 transition-opacity"
+    <Page>
+      <PageHeader
+        title={`${member.firstName} ${member.lastName}`}
+        subtitle={
+          <Flex gap={2}>
+            <Badge variant={roleConfig.variant} dot>{roleConfig.label}</Badge>
+            <Badge variant={statusConfig.variant} dot>{statusConfig.label}</Badge>
+          </Flex>
+        }
+        backAction={() => navigate('/pedagogical-team')}
+        actions={
+          <Button
+            variant="secondary"
+            icon={Edit2}
+            onClick={() => navigate(`/pedagogical-team/${id}/edit`)}
           >
-            <ChevronLeft size={24} strokeWidth={2} />
-          </button>
-          <Avatar
-            firstName={member.firstName}
-            lastName={member.lastName}
-            size="lg"
-            shape="square"
-          />
-          <Stack gap={2}>
-            <h1 className="text-xl font-semibold text-[var(--text-primary)]">
-              {member.firstName} {member.lastName}
-            </h1>
-            <Flex gap={2}>
-              <Badge variant={roleConfig.variant} dot>{roleConfig.label}</Badge>
-              <Badge variant={statusConfig.variant} dot>{statusConfig.label}</Badge>
-            </Flex>
-          </Stack>
-        </Flex>
-        <Button
-          variant="secondary"
-          icon={Edit2}
-          onClick={() => navigate(`/pedagogical-team/${id}/edit`)}
-        >
-          Modifier
-        </Button>
-      </Flex>
+            Modifier
+          </Button>
+        }
+      />
 
       {/* Content Grid - 2 columns */}
       <ContentGrid columns={2}>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { BarChart3, Users, GraduationCap, UserMinus, TrendingDown, TrendingUp, MapPin, BookOpen, User, Calendar, RotateCcw, LineChart, XCircle, ChevronDown, ChevronUp, Download, Award, DollarSign } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
-import { PageHeader, StatCard, StatsGrid, Text, Heading, Caption, Small, Strong, Label, Stack, Flex, Inline, Grid, Card, Badge, Center, Select, Pagination } from '../../../components/ui';
+import { PageHeader, StatCard, StatsGrid, Text, Heading, Caption, Small, Strong, Label, Stack, Flex, Inline, Grid, Card, Badge, Center, Pagination, DataTable, ChipInput, FilterSelect } from '../../../components/ui';
 
 export default function PedagogicalAnalytics() {
   const { academicRecords, students, fetchAcademicRecords, fetchStudents } = useApiStore();
@@ -594,15 +594,14 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">
                 Annee academique
               </Label>
-              <Select
+              <FilterSelect
                 value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
-              >
-                <option value="all">Toutes</option>
-                {years.map(year => (
-                  <option key={year} value={year}>{year}</option>
-                ))}
-              </Select>
+                onChange={(val) => setSelectedYear(val)}
+                options={[
+                  { value: 'all', label: 'Toutes' },
+                  ...years.map(year => ({ value: year, label: year })),
+                ]}
+              />
             </Stack>
 
             {/* Section Filter */}
@@ -610,15 +609,14 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">
                 Section
               </Label>
-              <Select
-                value={selectedSection}
-                onChange={(e) => setSelectedSection(e.target.value)}
-              >
-                <option value="all">Toutes</option>
-                {sections.map(section => (
-                  <option key={section} value={section}>{section}</option>
-                ))}
-              </Select>
+              <ChipInput
+                singleValue
+                dataType="section"
+                allowCreate={false}
+                value={selectedSection !== 'all' ? [selectedSection] : []}
+                onChange={(val) => setSelectedSection(val || 'all')}
+                placeholder="Toutes"
+              />
             </Stack>
 
             {/* Program Filter */}
@@ -626,15 +624,14 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">
                 Programme
               </Label>
-              <Select
-                value={selectedProgram}
-                onChange={(e) => setSelectedProgram(e.target.value)}
-              >
-                <option value="all">Tous</option>
-                {programs.map(program => (
-                  <option key={program} value={program}>{program}</option>
-                ))}
-              </Select>
+              <ChipInput
+                singleValue
+                dataType="program"
+                allowCreate={false}
+                value={selectedProgram !== 'all' ? [selectedProgram] : []}
+                onChange={(val) => setSelectedProgram(val || 'all')}
+                placeholder="Tous"
+              />
             </Stack>
 
             {/* Status Filter */}
@@ -642,17 +639,18 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">
                 Statut
               </Label>
-              <Select
+              <FilterSelect
                 value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
-              >
-                <option value="all">Tous</option>
-                <option value="active">Inscrit</option>
-                <option value="graduated">Diplome</option>
-                <option value="dismissed">Abandon / Exclu</option>
-                <option value="inactive">Sortie / Mobilite</option>
-                <option value="suspended">Suspendu</option>
-              </Select>
+                onChange={(val) => setSelectedStatus(val)}
+                options={[
+                  { value: 'all', label: 'Tous' },
+                  { value: 'active', label: 'Inscrit' },
+                  { value: 'graduated', label: 'Diplome' },
+                  { value: 'dismissed', label: 'Abandon / Exclu' },
+                  { value: 'inactive', label: 'Sortie / Mobilite' },
+                  { value: 'suspended', label: 'Suspendu' },
+                ]}
+              />
             </Stack>
 
             {/* Clear Filters Button */}
@@ -1112,18 +1110,19 @@ export default function PedagogicalAnalytics() {
           {/* Metric Selector */}
           <Inline gap={3}>
             <Label>Metrique:</Label>
-            <Select
+            <FilterSelect
               value={chartMetric}
-              onChange={(e) => setChartMetric(e.target.value)}
-            >
-              <option value="total">Total Etudiants</option>
-              <option value="active">Inscrits (Actifs)</option>
-              <option value="graduated">Diplomes</option>
-              <option value="dismissed">Abandons</option>
-              <option value="female">Femmes</option>
-              <option value="male">Hommes</option>
-              <option value="scholarships">Total Bourses (FCFA)</option>
-            </Select>
+              onChange={(val) => setChartMetric(val)}
+              options={[
+                { value: 'total', label: 'Total Etudiants' },
+                { value: 'active', label: 'Inscrits (Actifs)' },
+                { value: 'graduated', label: 'Diplomes' },
+                { value: 'dismissed', label: 'Abandons' },
+                { value: 'female', label: 'Femmes' },
+                { value: 'male', label: 'Hommes' },
+                { value: 'scholarships', label: 'Total Bourses (FCFA)' },
+              ]}
+            />
           </Inline>
         </Flex>
         <Stack gap={4} className="p-5">
@@ -1296,48 +1295,33 @@ export default function PedagogicalAnalytics() {
 
             {/* Data table */}
             {showEvolutionTable && (
-              <Stack gap={0} className="overflow-x-auto mt-4">
-                <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-gray-100">
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Annee</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-700">Total</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-700">Croissance</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-700">Actifs</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-700">Diplomes</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-700">Abandons</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-700">Femmes</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-700">Hommes</th>
-                    <th className="text-right py-3 px-4 font-medium text-gray-700">Bourses (M)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {evolutionData.map((d) => (
-                    <tr key={d.year} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                      <td className="py-3 px-4"><Text variant="value">{d.year}</Text></td>
-                      <td className="py-3 px-4 text-right"><Strong>{d.totalStudents}</Strong></td>
-                      <td className="py-3 px-4 text-right">
-                        {d.growthRate !== 0 ? (
-                          <Text variant="value" className={d.growthRate > 0 ? 'text-emerald-600' : 'text-red-600'}>
-                            {d.growthRate > 0 ? '+' : ''}{d.growthRate}%
-                          </Text>
-                        ) : (
-                          <Caption>-</Caption>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-emerald-600">{d.active}</Text></td>
-                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-violet-600">{d.graduated}</Text></td>
-                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-red-600">{d.dismissed}</Text></td>
-                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-pink-600">{d.female}</Text></td>
-                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-blue-600">{d.male}</Text></td>
-                      <td className="py-3 px-4 text-right"><Text variant="value" className="text-green-600">
-                        {(d.totalScholarshipAmount / 1000000).toFixed(2)}
-                      </Text></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Stack>
+              <DataTable
+                columns={[
+                  { key: 'year', label: 'Annee', sortable: true },
+                  { key: 'totalStudents', label: 'Total', align: 'right', sortable: true, render: (val) => <Strong>{val}</Strong> },
+                  { key: 'growthRate', label: 'Croissance', align: 'right', sortable: true, render: (val) => (
+                    val !== 0 ? (
+                      <Text variant="value" className={val > 0 ? 'text-emerald-600' : 'text-red-600'}>
+                        {val > 0 ? '+' : ''}{val}%
+                      </Text>
+                    ) : (
+                      <Caption>-</Caption>
+                    )
+                  )},
+                  { key: 'active', label: 'Actifs', align: 'right', sortable: true, render: (val) => <Text variant="value" className="text-emerald-600">{val}</Text> },
+                  { key: 'graduated', label: 'Diplomes', align: 'right', sortable: true, render: (val) => <Text variant="value" className="text-violet-600">{val}</Text> },
+                  { key: 'dismissed', label: 'Abandons', align: 'right', sortable: true, render: (val) => <Text variant="value" className="text-red-600">{val}</Text> },
+                  { key: 'female', label: 'Femmes', align: 'right', sortable: true, render: (val) => <Text variant="value" className="text-pink-600">{val}</Text> },
+                  { key: 'male', label: 'Hommes', align: 'right', sortable: true, render: (val) => <Text variant="value" className="text-blue-600">{val}</Text> },
+                  { key: 'totalScholarshipAmount', label: 'Bourses (M)', align: 'right', sortable: true, render: (val) => (
+                    <Text variant="value" className="text-green-600">{(val / 1000000).toFixed(2)}</Text>
+                  )},
+                ]}
+                data={evolutionData}
+                pageSize={50}
+                emptyMessage="Aucune donnee d'evolution disponible"
+                className="mt-4"
+              />
             )}
           </Stack>
         ) : (
@@ -1369,89 +1353,56 @@ export default function PedagogicalAnalytics() {
         </Flex>
         <Stack gap={4} className="p-5">
 
-        {currentStudents.length === 0 ? (
-          <Center className="py-12">
-            <Caption>Aucun etudiant ne correspond aux filtres selectionnes</Caption>
-          </Center>
-        ) : (
-          <Stack gap={6}>
-            <Stack gap={0} className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-gray-100">
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Matricule</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Nom</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Prenom</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Genre</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Programme</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Section</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Annee</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Statut</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Bourse</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {currentStudents.map((student) => (
-                    <tr key={student.matricule} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                      <td className="py-3 px-4"><Small className="font-mono">{student.matricule?.split('@')[0]}</Small></td>
-                      <td className="py-3 px-4"><Strong>{student.lastName}</Strong></td>
-                      <td className="py-3 px-4"><Text variant="body">{student.firstName}</Text></td>
-                      <td className="py-3 px-4">
-                        {student.gender === 'M' ? (
-                          <Badge className="px-2 py-1 rounded-full bg-blue-500/10 text-blue-600">M</Badge>
-                        ) : student.gender === 'F' ? (
-                          <Badge className="px-2 py-1 rounded-full bg-pink-500/10 text-pink-600">F</Badge>
-                        ) : (
-                          <Caption>-</Caption>
-                        )}
-                      </td>
-                      <td className="py-3 px-4"><Text variant="body" muted>{student.latestProgram}</Text></td>
-                      <td className="py-3 px-4"><Text variant="body" muted>{student.latestSection || '-'}</Text></td>
-                      <td className="py-3 px-4"><Text variant="body" muted>{student.latestAcademicYear}</Text></td>
-                      <td className="py-3 px-4">
-                        <Badge className={`px-2 py-1 rounded-full font-medium ${
-                          student.latestStatus === 'active' ? 'bg-emerald-500/10 text-emerald-600' :
-                          student.latestStatus === 'graduated' ? 'bg-violet-500/10 text-violet-600' :
-                          student.latestStatus === 'dismissed' ? 'bg-red-500/10 text-red-600' :
-                          student.latestStatus === 'inactive' ? 'bg-amber-500/10 text-amber-600' :
-                          'bg-gray-500/10 text-gray-600'
-                        }`}>
-                          {student.latestStatus}
-                        </Badge>
-                      </td>
-                      <td className="py-3 px-4">
-                        {student.scholarship?.hasScholarship ? (
-                          <Stack gap={0}>
-                            <Inline gap={1} className="text-green-600">
-                              <DollarSign size={14} strokeWidth={1.5} />
-                              <Text variant="value" className="text-green-600">{(student.scholarship.amount / 1000).toFixed(0)}k</Text>
-                            </Inline>
-                            {student.scholarship.institution && (
-                              <Small muted className="mt-0.5">{student.scholarship.institution}</Small>
-                            )}
-                          </Stack>
-                        ) : (
-                          <Caption>-</Caption>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Stack>
-
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="mt-6 pt-6 border-t border-gray-100">
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={setCurrentPage}
-                />
-              </div>
-            )}
-          </Stack>
-        )}
+        <DataTable
+          columns={[
+            { key: 'matricule', label: 'Matricule', sortable: true, render: (val) => <Small className="font-mono">{val?.split('@')[0]}</Small> },
+            { key: 'lastName', label: 'Nom', sortable: true, render: (val) => <Strong>{val}</Strong> },
+            { key: 'firstName', label: 'Prenom', sortable: true, render: (val) => <Text variant="body">{val}</Text> },
+            { key: 'gender', label: 'Genre', sortable: true, render: (val) => (
+              val === 'M' ? (
+                <Badge className="px-2 py-1 rounded-full bg-blue-500/10 text-blue-600">M</Badge>
+              ) : val === 'F' ? (
+                <Badge className="px-2 py-1 rounded-full bg-pink-500/10 text-pink-600">F</Badge>
+              ) : (
+                <Caption>-</Caption>
+              )
+            )},
+            { key: 'latestProgram', label: 'Programme', sortable: true, muted: true },
+            { key: 'latestSection', label: 'Section', sortable: true, muted: true, render: (val) => <Text variant="body" muted>{val || '-'}</Text> },
+            { key: 'latestAcademicYear', label: 'Annee', sortable: true, muted: true },
+            { key: 'latestStatus', label: 'Statut', sortable: true, render: (val) => (
+              <Badge className={`px-2 py-1 rounded-full font-medium ${
+                val === 'active' ? 'bg-emerald-500/10 text-emerald-600' :
+                val === 'graduated' ? 'bg-violet-500/10 text-violet-600' :
+                val === 'dismissed' ? 'bg-red-500/10 text-red-600' :
+                val === 'inactive' ? 'bg-amber-500/10 text-amber-600' :
+                'bg-gray-500/10 text-gray-600'
+              }`}>
+                {val}
+              </Badge>
+            )},
+            { key: 'scholarship', label: 'Bourse', render: (val, row) => (
+              row.scholarship?.hasScholarship ? (
+                <Stack gap={0}>
+                  <Inline gap={1} className="text-green-600">
+                    <DollarSign size={14} strokeWidth={1.5} />
+                    <Text variant="value" className="text-green-600">{(row.scholarship.amount / 1000).toFixed(0)}k</Text>
+                  </Inline>
+                  {row.scholarship.institution && (
+                    <Small muted className="mt-0.5">{row.scholarship.institution}</Small>
+                  )}
+                </Stack>
+              ) : (
+                <Caption>-</Caption>
+              )
+            )},
+          ]}
+          data={filteredStudentsList}
+          pageSize={studentsPerPage}
+          page={currentPage}
+          onPageChange={setCurrentPage}
+          emptyMessage="Aucun etudiant ne correspond aux filtres selectionnes"
+        />
         </Stack>
       </Card>
     </Stack>

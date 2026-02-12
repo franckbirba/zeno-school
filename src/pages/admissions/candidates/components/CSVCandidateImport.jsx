@@ -17,12 +17,7 @@ import {
   CardHeader,
   CardTitle,
   CardContent,
-  Table,
-  TableHead,
-  TableBody,
-  TableRow,
-  TableHeader,
-  TableCell,
+  DataTable,
   Checkbox,
   Title,
   Description,
@@ -372,32 +367,18 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
                   </Inline>
                 </CardHeader>
                 <CardContent className="max-h-96 overflow-y-auto scrollbar-minimal">
-                  <Table>
-                    <TableHead>
-                      <TableRow>
-                        <TableHeader>Prenom</TableHeader>
-                        <TableHeader>Nom</TableHeader>
-                        <TableHeader>Email</TableHeader>
-                        <TableHeader>Telephone</TableHeader>
-                        <TableHeader>Source</TableHeader>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {parseResult.candidates.map((candidate, i) => (
-                        <TableRow key={i}>
-                          <TableCell>{candidate.firstName}</TableCell>
-                          <TableCell>{candidate.lastName}</TableCell>
-                          <TableCell muted>{candidate.email}</TableCell>
-                          <TableCell muted>{candidate.phone || '-'}</TableCell>
-                          <TableCell>
-                            <Badge variant="default" size="sm">
-                              {candidate.source}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <DataTable
+                    columns={[
+                      { key: 'firstName', label: 'Prenom' },
+                      { key: 'lastName', label: 'Nom' },
+                      { key: 'email', label: 'Email' },
+                      { key: 'phone', label: 'Telephone', render: (val) => val || '-' },
+                      { key: 'source', label: 'Source', render: (val) => <Badge variant="default" size="sm">{val}</Badge> },
+                    ]}
+                    data={parseResult.candidates}
+                    pageSize={50}
+                    emptyMessage="Aucun candidat detecte"
+                  />
                 </CardContent>
               </Card>
             )}

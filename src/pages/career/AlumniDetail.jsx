@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEntityDetail } from '../../hooks';
 import {
   Users,
   Edit2,
@@ -130,12 +130,12 @@ function InfoRow({ icon: Icon, label, children }) {
  * Accessible via /alumni/:id
  */
 export default function AlumniDetail() {
-  const { id } = useParams();
-  const navigate = useNavigate();
+  const { entity: alumni, id, navigate } = useEntityDetail({
+    store: useApiStore,
+    dataKey: 'alumni',
+    fetchAction: 'fetchAlumni',
+  });
   const {
-    alumni: alumniList,
-    fetchAlumni,
-    getAlumniById,
     updateAlumni,
     deleteAlumni,
     addAlumniExperience,
@@ -149,20 +149,10 @@ export default function AlumniDetail() {
 
   const fileInputRef = useRef(null);
 
-  // Fetch alumni, cursus and promotions on mount if not loaded
   useEffect(() => {
-    if (alumniList.length === 0) {
-      fetchAlumni().catch(console.error);
-    }
-    if (cursus.length === 0) {
-      fetchCursus().catch(console.error);
-    }
-    if (promotions.length === 0) {
-      fetchPromotions().catch(console.error);
-    }
-  }, [fetchAlumni, alumniList.length, fetchCursus, cursus.length, fetchPromotions, promotions.length]);
-
-  const alumni = getAlumniById(id);
+    if (cursus.length === 0) fetchCursus();
+    if (promotions.length === 0) fetchPromotions();
+  }, [fetchCursus, cursus.length, fetchPromotions, promotions.length]);
   const experiences = alumni?.experiences || [];
 
   // Get cursus color from promotion -> cursus

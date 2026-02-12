@@ -30,7 +30,7 @@ const SEVERITY_LEVELS = [
 ];
 
 export default function PedagogicalAlertForm() {
-  const { studentId } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const { students, fetchStudents } = useApiStore();
@@ -50,25 +50,25 @@ export default function PedagogicalAlertForm() {
   }, [fetchStudents, students.length]);
 
   useEffect(() => {
-    if (students.length > 0 && studentId) {
+    if (students.length > 0 && id) {
       const found = students.find(s =>
-        (s._id === studentId) || (s.id === studentId) || (String(s._id) === String(studentId))
+        (s._id === id) || (s.id === id) || (String(s._id) === String(id))
       );
       setStudent(found);
       setLoading(false);
     }
-  }, [students, studentId]);
+  }, [students, id]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiService.addPedagogicalAlert(studentId, {
+      await apiService.addPedagogicalAlert(id, {
         ...formData,
         author: user?.name || user?.email,
         authorId: user?.id,
       });
-      navigate(`/students/${studentId}/pedagogical`);
+      navigate(`/students/${id}/pedagogical`);
     } catch (error) {
       console.error('Error adding alert:', error);
       setSubmitting(false);
@@ -178,7 +178,7 @@ export default function PedagogicalAlertForm() {
       title="Creer une alerte"
       subtitle={`${student.firstName} ${student.lastName}`}
       icon={AlertTriangle}
-      backPath={`/students/${studentId}/pedagogical`}
+      backPath={`/students/${id}/pedagogical`}
       onSubmit={handleSubmit}
       submitLabel="Creer l'alerte"
       submitIcon={AlertTriangle}

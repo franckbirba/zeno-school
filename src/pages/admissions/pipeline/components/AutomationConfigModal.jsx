@@ -18,9 +18,8 @@ import {
   Select,
   Input,
 } from '../../../../components/ui';
-import {
-  Zap,
-} from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
+const { Zap } = LucideIcons;
 
 // Modal pour configurer une automatisation
 function AutomationConfigModal({ onClose, onSave }) {
@@ -80,7 +79,7 @@ function AutomationConfigModal({ onClose, onSave }) {
                 }`}
               >
                 <Flex gap={2} align="center">
-                  <span className="text-xl">{action.icon}</span>
+                  <span className="text-xl">{(() => { const Icon = LucideIcons[action.icon]; return Icon ? <Icon size={20} strokeWidth={1.5} /> : null; })()}</span>
                   <Stack gap={0} className="flex-1 min-w-0">
                     <Strong className="truncate">{action.label}</Strong>
                     <Small muted className="truncate">{action.description}</Small>

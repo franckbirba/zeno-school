@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useURLTab } from '../../../hooks';
+import { useURLTab, useEntityDetail } from '../../../hooks';
 import {
   BookOpen,
   Clock,
@@ -46,62 +45,27 @@ import { MODULE_CATEGORIES, SEMESTERS, calculateModuleHours } from './components
  * Accessible via /modules/:moduleId
  */
 export default function ModuleDetail() {
-  const { moduleId } = useParams();
-  const navigate = useNavigate();
-  const {
-    modules,
-    grades,
-    students,
-    cursus,
-    loading,
-    fetchModules,
-    fetchGrades,
-    fetchStudents,
-    fetchCursus,
-  } = useApiStore();
+  const { entity: module, loading, id: moduleId, navigate } = useEntityDetail({
+    store: useApiStore,
+    dataKey: 'modules',
+    fetchAction: 'fetchModules',
+  });
+  const { grades, students, cursus, fetchGrades, fetchStudents, fetchCursus } = useApiStore();
 
   const [activeTab, setActiveTab] = useURLTab('overview');
-  const [module, setModule] = useState(null);
 
-  // Fetch data on mount
   useEffect(() => {
-    if (modules.length === 0) fetchModules();
     if (grades.length === 0) fetchGrades();
     if (students.length === 0) fetchStudents();
     if (cursus.length === 0) fetchCursus();
-  }, [fetchModules, fetchGrades, fetchStudents, fetchCursus, modules.length, grades.length, students.length, cursus.length]);
+  }, [fetchGrades, fetchStudents, fetchCursus, grades.length, students.length, cursus.length]);
 
-  // Find module when data is loaded
-  useEffect(() => {
-    if (modules.length > 0 && moduleId) {
-      const found = modules.find(
-        m => String(m._id || m.id) === String(moduleId)
-      );
-      setModule(found || null);
-    }
-  }, [modules, moduleId]);
-
-  // Navigate back to modules list
   const handleBack = () => navigate('/modules');
 
-  // Loading state
-  if (loading.modules || !module) {
-    if (loading.modules) {
-      return (
-        <Page>
-          <LoadingState message="Chargement du module..." />
-        </Page>
-      );
-    }
-    // Module not found
+  if (loading || !module) {
     return (
       <Page>
-        <EmptyState
-          title="Module introuvable"
-          description="Ce module n'existe pas ou a ete supprime."
-          action={handleBack}
-          actionLabel="Retour aux modules"
-        />
+        <LoadingState message="Chargement du module..." />
       </Page>
     );
   }

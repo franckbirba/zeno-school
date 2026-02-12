@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { usePlanningStore } from '../../../store/planningStore';
-import { PLANNING_TEMPLATES, STATUS_OPTIONS, PRIORITY_OPTIONS, LEAD_OPTIONS } from '../../../data/planningTemplates';
+import { PLANNING_TEMPLATES, STATUS_OPTIONS, PRIORITY_OPTIONS, LEAD_OPTIONS } from '../../../config/planning';
 import { GanttChart, KanbanBoard, TaskModal } from './components';
 import {
   PageHeader,

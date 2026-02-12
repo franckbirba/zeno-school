@@ -1,10 +1,10 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo } from 'react';
 import {
   DollarSign, Mail, Phone, Bell, Plus, Receipt, Calendar,
   CreditCard, Smartphone, Building2, Banknote, Edit2
 } from 'lucide-react';
 import { useApiStore } from '../../store/apiStore';
+import { useEntityDetail } from '../../hooks';
 import {
   Page, PageHeader,
   Card, CardHeader, CardTitle, CardContent,
@@ -39,37 +39,17 @@ function formatShortCurrency(amount) {
  * Shows tuition status, payment history with MiniDatasetSection
  */
 export default function StudentTuitionDetail() {
-  const { studentId } = useParams();
-  const navigate = useNavigate();
-  const {
-    students,
-    promotions,
-    payments,
-    fetchStudents,
-    fetchPromotions,
-    fetchPayments,
-    loading,
-  } = useApiStore();
+  const { entity: student, loading, navigate } = useEntityDetail({
+    store: useApiStore,
+    dataKey: 'students',
+    fetchAction: 'fetchStudents',
+  });
+  const { promotions, payments, fetchPromotions, fetchPayments } = useApiStore();
 
-  const [student, setStudent] = useState(null);
-
-  // Fetch data on mount
   useEffect(() => {
-    if (students.length === 0) fetchStudents();
     if (promotions.length === 0) fetchPromotions();
     if (payments.length === 0) fetchPayments();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Find student
-  useEffect(() => {
-    if (students.length > 0 && studentId) {
-      const found = students.find(s =>
-        String(s._id || s.id) === String(studentId)
-      );
-      setStudent(found);
-    }
-  }, [students, studentId]);
+  }, [fetchPromotions, fetchPayments, promotions.length, payments.length]);
 
   // Get student's payments
   const studentPayments = useMemo(() => {
@@ -95,7 +75,7 @@ export default function StudentTuitionDetail() {
   }[status] || { label: status, variant: 'default' });
 
   // Loading
-  if (loading.students || loading.payments || !student) {
+  if (loading || !student) {
     return (
       <Page>
         <LoadingState message="Chargement..." />

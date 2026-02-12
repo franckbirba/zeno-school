@@ -71,6 +71,11 @@ class ApiService {
     });
   }
 
+  // Roles
+  async getRoles() {
+    return this.request('/roles');
+  }
+
   // Users
   async getUsers(params = {}) {
     const query = new URLSearchParams(params).toString();
@@ -1294,46 +1299,46 @@ class ApiService {
     return this.request(`/pedagogical-team/by-module/${moduleId}`);
   }
 
-  // ========== CAREER DATA (Companies, Job Titles, Sectors, Cities, Countries) ==========
+  // ========== REFERENCE DATA (Generic lookup data for all select fields) ==========
 
-  // Search career data by type (company, jobTitle, sector, city, country)
-  async searchCareerData(type, query, limit = 10) {
+  // Search reference data by type (company, jobTitle, sector, city, country, currency, eventType, ...)
+  async searchReferenceData(type, query, limit = 10) {
     const params = new URLSearchParams({ type, q: query, limit }).toString();
-    return this.request(`/career-data/search?${params}`);
+    return this.request(`/reference-data/search?${params}`);
   }
 
   // Get all entries of a specific type
-  async getCareerDataByType(type, limit = 100, sort = 'usageCount') {
+  async getReferenceDataByType(type, limit = 100, sort = 'usageCount') {
     const params = new URLSearchParams({ limit, sort }).toString();
-    return this.request(`/career-data/type/${type}?${params}`);
+    return this.request(`/reference-data/type/${type}?${params}`);
   }
 
-  // Create or get existing career data entry (auto-increments usage count)
-  async createCareerData(type, value, metadata = {}) {
-    return this.request('/career-data', {
+  // Create or get existing reference data entry (auto-increments usage count)
+  async createReferenceData(type, value, metadata = {}) {
+    return this.request('/reference-data', {
       method: 'POST',
       body: JSON.stringify({ type, value, metadata }),
     });
   }
 
-  // Batch create career data entries
-  async batchCreateCareerData(entries) {
-    return this.request('/career-data/batch', {
+  // Batch create reference data entries
+  async batchCreateReferenceData(entries) {
+    return this.request('/reference-data/batch', {
       method: 'POST',
       body: JSON.stringify({ entries }),
     });
   }
 
-  // Seed initial career data
-  async seedCareerData() {
-    return this.request('/career-data/seed', {
+  // Seed initial reference data
+  async seedReferenceData() {
+    return this.request('/reference-data/seed', {
       method: 'POST',
     });
   }
 
-  // Get career data stats
-  async getCareerDataStats() {
-    return this.request('/career-data/stats');
+  // Get reference data stats
+  async getReferenceDataStats() {
+    return this.request('/reference-data/stats');
   }
 
   // ========== INSTALLMENTS (Echeancier) ==========

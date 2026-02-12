@@ -17,14 +17,7 @@ import { useDatasetUIStore } from '../../store/datasetUIStore';
 import { useApiStore } from '../../store/apiStore';
 import { useAppStore } from '../../store/appStore';
 import * as Icons from 'lucide-react';
-
-// View ID to icon mapping
-const VIEW_ICONS = {
-  table: Icons.List,
-  grid: Icons.LayoutGrid,
-  calendar: Icons.Calendar,
-  kanban: Icons.Columns3,
-};
+import { VIEW_ICONS } from './constants';
 
 /**
  * Dataset - Generic dataset component that renders any dataset from config
@@ -57,6 +50,7 @@ export function Dataset({
   modals = {},
   embedded = false,
   pageSize: propPageSize,
+  customViews = {},
 }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -367,8 +361,11 @@ export function Dataset({
       const rowId = row._id || row.id;
       const detailPath = config.detailPath.replace(/:(\w*[Ii]d)/, rowId);
       navigate(detailPath);
+    } else {
+      // No built-in detail handling — delegate to parent
+      onAction?.('openDetail', row);
     }
-  }, [config, navigate]);
+  }, [config, navigate, onAction]);
 
   // Handle actions from views
   const handleAction = useCallback((action, payload) => {
@@ -454,9 +451,9 @@ export function Dataset({
     ));
   };
 
-  // Get current view component
+  // Get current view component (check customViews first, then global registry)
   const viewConfig = config?.views?.find(v => v.id === activeView);
-  const ViewComponent = VIEWS[viewConfig?.component] || VIEWS[activeView] || TableView;
+  const ViewComponent = customViews[viewConfig?.component] || VIEWS[viewConfig?.component] || VIEWS[activeView] || TableView;
 
   // ============================================================
   // Render

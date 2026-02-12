@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
 import {
-  Mail, Phone, MapPin, Calendar, AlertTriangle, Edit2,
+  Mail, Phone, MapPin, Calendar, AlertTriangle, Edit2, Eye,
   Users, DollarSign, TrendingUp, Target, BookOpen, ExternalLink, ClipboardList,
   History, ArrowRight
 } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
+import { useEntityDetail } from '../../../hooks';
 import { formatPhone } from '../../../utils/format';
 import {
   Page,
@@ -36,26 +36,16 @@ import {
  * Uses generic components with EntityLink for deep-linking
  */
 export default function StudentProfile() {
-  const { studentId } = useParams();
-  const navigate = useNavigate();
-  const { students, promotions, fetchStudents, fetchPromotions } = useApiStore();
-  const [student, setStudent] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { entity: student, loading, id: studentId, navigate } = useEntityDetail({
+    store: useApiStore,
+    dataKey: 'students',
+    fetchAction: 'fetchStudents',
+  });
+  const { promotions, fetchPromotions } = useApiStore();
 
   useEffect(() => {
-    if (students.length === 0) fetchStudents();
     if (promotions.length === 0) fetchPromotions();
-  }, [fetchStudents, fetchPromotions, students.length, promotions.length]);
-
-  useEffect(() => {
-    if (students.length > 0 && studentId) {
-      const found = students.find(s =>
-        (s._id === studentId) || (s.id === studentId) || (String(s._id) === String(studentId))
-      );
-      setStudent(found);
-      setLoading(false);
-    }
-  }, [students, studentId]);
+  }, [fetchPromotions, promotions.length]);
 
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA';
@@ -87,6 +77,10 @@ export default function StudentProfile() {
     );
   }
 
+  const promotion = promotions.find(p => String(p._id || p.id) === String(student.promotionId));
+  const isBachelor = promotion?.program?.toLowerCase() === 'bachelor';
+  const isEpitech = student.matricule?.endsWith('@epitech.eu');
+
   const statusConfig = getStatusConfig(student.status);
   const tuitionConfig = getTuitionConfig(student.tuitionStatus);
   const remainingTuition = student.tuitionTotal - student.tuitionPaid;
@@ -107,13 +101,33 @@ export default function StudentProfile() {
         }
         backAction={() => navigate('/students')}
         actions={
-          <Button
-            variant="secondary"
-            icon={Edit2}
-            onClick={() => navigate(`/students/${studentId}/edit`)}
-          >
-            Modifier
-          </Button>
+          <Flex gap={2}>
+            {isEpitech && (
+              <button
+                className="px-3 py-1.5 text-[var(--accent-primary)] font-bold text-sm rounded hover:bg-[var(--accent-primary)]/10 transition-colors"
+                onClick={() => window.open(`https://intra.epitech.eu/user/${student.matricule}/`, '_blank')}
+                title="Intranet Epitech"
+              >
+                {'{E}'}
+              </button>
+            )}
+            {isEpitech && isBachelor && (
+              <button
+                className="px-2 py-1.5 text-amber-600 rounded hover:bg-amber-100 transition-colors"
+                onClick={() => window.open(`https://sauron.epitest.eu/student/${student.matricule}`, '_blank')}
+                title="Sauron"
+              >
+                <Eye size={16} strokeWidth={2.5} />
+              </button>
+            )}
+            <Button
+              variant="secondary"
+              icon={Edit2}
+              onClick={() => navigate(`/students/${studentId}/edit`)}
+            >
+              Modifier
+            </Button>
+          </Flex>
         }
       />
 

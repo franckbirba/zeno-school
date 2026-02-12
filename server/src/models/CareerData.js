@@ -9,7 +9,8 @@ const careerDataSchema = new mongoose.Schema({
   type: {
     type: String,
     required: true,
-    enum: ['company', 'jobTitle', 'sector', 'city', 'country', 'nationality'],
+    // Open to all reference data types: company, jobTitle, sector, city, country, nationality,
+    // eventType, deliveryMode, eventStatus, currency, language, contactType, section, program, etc.
     index: true,
   },
   value: {

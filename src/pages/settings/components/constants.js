@@ -12,16 +12,6 @@ import {
   ClipboardCheck,
 } from 'lucide-react';
 
-export const ROLES = [
-  { id: 'admin', label: 'Administrateur', description: 'Acces systeme complet', color: 'bg-red-100 text-red-700' },
-  { id: 'director', label: 'Directeur', description: 'Acces complet a toutes les fonctionnalites', color: 'bg-purple-100 text-purple-700' },
-  { id: 'pedagogy', label: 'Responsable Pedagogique', description: 'Gestion des modules, notes et assiduite', color: 'bg-blue-100 text-blue-700' },
-  { id: 'admissions', label: 'Responsable Admissions', description: 'Gestion du pipeline candidats', color: 'bg-green-100 text-green-700' },
-  { id: 'daf', label: 'Responsable Finance (DAF)', description: 'Gestion des paiements et facturation', color: 'bg-orange-100 text-orange-700' },
-  { id: 'staff', label: 'Personnel', description: 'Acces au personnel et equipe pedagogique', color: 'bg-gray-100 text-gray-700' },
-  { id: 'student', label: 'Etudiant', description: 'Acces au portail etudiant uniquement', color: 'bg-indigo-100 text-indigo-700' },
-];
-
 export const PERMISSION_MODULES = [
   {
     id: 'students',
@@ -151,7 +141,7 @@ export const PERMISSION_MODULES = [
 export const DEFAULT_ROLE_PERMISSIONS = {
   admin: ['all'],
   director: ['all'],
-  pedagogy: [
+  pedagogical_manager: [
     'students.view', 'students.create', 'students.edit',
     'candidates.view', 'candidates.edit',
     'grades.view', 'grades.create', 'grades.edit', 'grades.export',
