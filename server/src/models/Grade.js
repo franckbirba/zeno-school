@@ -99,6 +99,21 @@ const gradeSchema = new mongoose.Schema({
     enum: ['pending', 'validated', 'rejected'],
     default: 'pending',
   },
+
+  // Competency-based grading fields
+  competencyScores: [{
+    competencyId: String,
+    competencyName: String,
+    score: { type: Number, min: 0, max: 20 },
+    validated: { type: Boolean, default: false },
+    threshold: { type: Number, default: 10 },
+  }],
+  computedFinalGrade: Number,
+  gradingMode: {
+    type: String,
+    enum: ['legacy', 'competency', 'epitech_tesseract'],
+    default: 'legacy',
+  },
 }, {
   timestamps: true,
 });

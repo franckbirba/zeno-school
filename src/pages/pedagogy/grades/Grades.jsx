@@ -5,6 +5,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
+import CompetencyGradeEntryModal from './components/CompetencyGradeEntryModal';
 import { Dataset } from '../../../components/dataset/Dataset';
 import {
   Page,
@@ -69,21 +70,26 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Helper: MongoDB uses _id, some enriched data uses id
+  const getId = (obj) => obj._id || obj.id;
+  const moduleId = getId(module);
+
   const [gradeEntries, setGradeEntries] = useState(() => {
     const entries = {};
     students.forEach(s => {
-      const existingGrade = grades.find(g => g.studentId === s.id && g.moduleId === module.id);
+      const sid = getId(s);
+      const existingGrade = grades.find(g => g.studentId === sid && g.moduleId === moduleId);
 
       if (module.gradingScale && module.gradingScale.length > 0) {
-        entries[s.id] = {
+        entries[sid] = {
           breakdown: {},
           final: existingGrade?.grade || null,
         };
         module.gradingScale.forEach(item => {
-          entries[s.id].breakdown[item.name] = existingGrade?.breakdown?.[item.name] || '';
+          entries[sid].breakdown[item.name] = existingGrade?.breakdown?.[item.name] || '';
         });
       } else {
-        entries[s.id] = {
+        entries[sid] = {
           breakdown: {},
           final: existingGrade?.grade || '',
         };
@@ -138,15 +144,16 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
   const handleSave = () => {
     const newGrades = students
       .map(student => {
-        const finalGrade = calculateFinalGrade(student.id);
+        const sid = getId(student);
+        const finalGrade = calculateFinalGrade(sid);
         if (!finalGrade) return null;
 
         const numGrade = parseFloat(finalGrade);
         return {
-          studentId: student.id,
-          moduleId: module.id,
+          studentId: sid,
+          moduleId: moduleId,
           grade: numGrade,
-          breakdown: gradeEntries[student.id].breakdown,
+          breakdown: gradeEntries[sid].breakdown,
           letterGrade: numGrade >= 16 ? 'A' : numGrade >= 14 ? 'B' : numGrade >= 12 ? 'C' : numGrade >= 10 ? 'D' : 'F',
           status: 'validated',
           date: new Date().toISOString().split('T')[0],
@@ -206,14 +213,15 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
               variant="primary-solid"
               icon={Check}
               onClick={() => {
-                const finalGrade = calculateFinalGrade(selectedStudent.id);
+                const sid = getId(selectedStudent);
+                const finalGrade = calculateFinalGrade(sid);
                 if (finalGrade) {
                   const numGrade = parseFloat(finalGrade);
                   const gradeToSave = {
-                    studentId: selectedStudent.id,
-                    moduleId: module.id,
+                    studentId: sid,
+                    moduleId: moduleId,
                     grade: numGrade,
-                    breakdown: gradeEntries[selectedStudent.id].breakdown,
+                    breakdown: gradeEntries[sid].breakdown,
                     letterGrade: numGrade >= 16 ? 'A' : numGrade >= 14 ? 'B' : numGrade >= 12 ? 'C' : numGrade >= 10 ? 'D' : 'F',
                     status: 'validated',
                     date: new Date().toISOString().split('T')[0],
@@ -222,7 +230,7 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
                   setSelectedStudent(null);
                 }
               }}
-              disabled={!calculateFinalGrade(selectedStudent.id)}
+              disabled={!calculateFinalGrade(getId(selectedStudent))}
             >
               Enregistrer cette note
             </Button>
@@ -261,14 +269,14 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
                     min="0"
                     max="20"
                     step="0.5"
-                    value={gradeEntries[selectedStudent.id]?.breakdown[item.name] || ''}
-                    onChange={(e) => handleBreakdownChange(selectedStudent.id, item.name, e.target.value)}
+                    value={gradeEntries[getId(selectedStudent)]?.breakdown[item.name] || ''}
+                    onChange={(e) => handleBreakdownChange(getId(selectedStudent), item.name, e.target.value)}
                     className="flex-1 text-center font-medium"
                     placeholder="--"
                   />
                   <Muted>/20</Muted>
-                  {gradeEntries[selectedStudent.id]?.breakdown[item.name] && (
-                    <GradeBadge grade={gradeEntries[selectedStudent.id].breakdown[item.name]} />
+                  {gradeEntries[getId(selectedStudent)]?.breakdown[item.name] && (
+                    <GradeBadge grade={gradeEntries[getId(selectedStudent)].breakdown[item.name]} />
                   )}
                 </Flex>
               </Card>
@@ -281,13 +289,13 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
             <Flex justify="between" align="center">
               <Title>Note finale calculee</Title>
               <Inline gap={3}>
-                {calculateFinalGrade(selectedStudent.id) ? (
+                {calculateFinalGrade(getId(selectedStudent)) ? (
                   <>
                     <Strong className="text-2xl">
-                      {calculateFinalGrade(selectedStudent.id)}
+                      {calculateFinalGrade(getId(selectedStudent))}
                     </Strong>
                     <Muted>/20</Muted>
-                    <GradeBadge grade={calculateFinalGrade(selectedStudent.id)} />
+                    <GradeBadge grade={calculateFinalGrade(getId(selectedStudent))} />
                   </>
                 ) : (
                   <Muted>Aucune note saisie</Muted>
@@ -354,10 +362,10 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
             emptyMessage="Aucun etudiant"
             emptyIcon={Users}
             renderItem={(student) => {
-              const finalGrade = calculateFinalGrade(student.id);
+              const finalGrade = calculateFinalGrade(getId(student));
               return (
                 <Flex
-                  key={student.id}
+                  key={getId(student)}
                   gap={4}
                   className="p-3 hover:bg-gray-50 cursor-pointer transition-colors"
                   onClick={() => setSelectedStudent(student)}
@@ -396,36 +404,39 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
             pageSize={20}
             emptyMessage="Aucun etudiant"
             emptyIcon={Users}
-            renderItem={(student) => (
-              <Flex key={student.id} gap={4} className="p-3">
-                <Avatar
-                  firstName={student.firstName}
-                  lastName={student.lastName}
-                  size="sm"
-                  shape="square"
-                />
-                <Stack gap={0} className="flex-1">
-                  <Title>{student.firstName} {student.lastName}</Title>
-                  <Muted>{student.matricule}</Muted>
-                </Stack>
-                <Inline gap={3}>
-                  <Input
-                    type="number"
-                    min="0"
-                    max="20"
-                    step="0.5"
-                    value={gradeEntries[student.id]?.final || ''}
-                    onChange={(e) => handleLegacyGradeChange(student.id, e.target.value)}
-                    className="w-20 text-center font-medium"
-                    placeholder="--"
+            renderItem={(student) => {
+              const sid = getId(student);
+              return (
+                <Flex key={sid} gap={4} className="p-3">
+                  <Avatar
+                    firstName={student.firstName}
+                    lastName={student.lastName}
+                    size="sm"
+                    shape="square"
                   />
-                  <Muted>/20</Muted>
-                  {gradeEntries[student.id]?.final && (
-                    <GradeBadge grade={gradeEntries[student.id].final} />
-                  )}
-                </Inline>
-              </Flex>
-            )}
+                  <Stack gap={0} className="flex-1">
+                    <Title>{student.firstName} {student.lastName}</Title>
+                    <Muted>{student.matricule}</Muted>
+                  </Stack>
+                  <Inline gap={3}>
+                    <Input
+                      type="number"
+                      min="0"
+                      max="20"
+                      step="0.5"
+                      value={gradeEntries[sid]?.final || ''}
+                      onChange={(e) => handleLegacyGradeChange(sid, e.target.value)}
+                      className="w-20 text-center font-medium"
+                      placeholder="--"
+                    />
+                    <Muted>/20</Muted>
+                    {gradeEntries[sid]?.final && (
+                      <GradeBadge grade={gradeEntries[sid].final} />
+                    )}
+                  </Inline>
+                </Flex>
+              );
+            }}
           />
         )}
       </Stack>
@@ -436,7 +447,8 @@ function GradeEntryModal({ module, students, grades, onClose, onSave }) {
 // ─── StudentGradesView ────────────────────────────────────
 
 function StudentGradesView({ student, grades, modules, onClose }) {
-  const studentGrades = grades.filter(g => g.studentId === student.id);
+  const studentId = student._id || student.id;
+  const studentGrades = grades.filter(g => g.studentId === studentId);
 
   const columns = [
     {
@@ -488,6 +500,28 @@ function StudentGradesView({ student, grades, modules, onClose }) {
           {grade.grade >= 10 ? 'Valide' : 'Non valide'}
         </Badge>
       )
+    },
+    {
+      key: 'competencies',
+      label: 'Competences',
+      render: (_, grade) => {
+        if (!grade.competencyScores || grade.competencyScores.length === 0) {
+          return <Muted className="text-xs">--</Muted>;
+        }
+        return (
+          <Inline wrap gap={1}>
+            {grade.competencyScores.map(cs => (
+              <Badge
+                key={cs.competencyId}
+                variant={cs.validated ? 'success' : 'error'}
+                className="text-[10px]"
+              >
+                {cs.competencyName}: {cs.score != null ? cs.score.toFixed(1) : '--'}
+              </Badge>
+            ))}
+          </Inline>
+        );
+      }
     }
   ];
 
@@ -562,10 +596,12 @@ export default function Grades() {
     modules,
     grades,
     promotions,
+    cursus,
     fetchStudents,
     fetchModules,
     fetchGrades,
     fetchPromotions,
+    fetchCursus,
     addGrade: apiAddGrade,
   } = useApiStore();
 
@@ -579,6 +615,7 @@ export default function Grades() {
     fetchModules();
     fetchGrades();
     fetchPromotions();
+    fetchCursus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -717,13 +754,26 @@ export default function Grades() {
       )}
 
       {selectedModule && (
-        <GradeEntryModal
-          module={selectedModule}
-          students={students}
-          grades={validGrades}
-          onClose={() => setSelectedModule(null)}
-          onSave={handleSaveGrades}
-        />
+        selectedModule.competencyTargets?.length > 0 ? (
+          <CompetencyGradeEntryModal
+            module={selectedModule}
+            students={students}
+            grades={validGrades}
+            cursusCompetencies={
+              cursus.find(c => String(c._id || c.id) === String(selectedModule.cursusId))?.competencies || []
+            }
+            onClose={() => setSelectedModule(null)}
+            onSave={handleSaveGrades}
+          />
+        ) : (
+          <GradeEntryModal
+            module={selectedModule}
+            students={students}
+            grades={validGrades}
+            onClose={() => setSelectedModule(null)}
+            onSave={handleSaveGrades}
+          />
+        )
       )}
 
       {selectedStudent && (

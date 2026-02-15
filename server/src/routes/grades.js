@@ -1,6 +1,9 @@
 import express from 'express';
 import { parse } from 'csv-parse/sync';
 import Grade from '../models/Grade.js';
+import Module from '../models/Module.js';
+import Cursus from '../models/Cursus.js';
+import Student from '../models/Student.js';
 import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -381,6 +384,207 @@ router.post('/epitech', requireRole('admin', 'director', 'pedagogy', 'staff'), a
     }
   } catch (error) {
     res.status(400).json({ error: error.message });
+  }
+});
+
+// ===== COMPETENCY-BASED GRADING =====
+
+/**
+ * Compute competency scores for a student on a module.
+ * For each competency targeted by the module:
+ *   score = Σ(activityGrade × activityWeightForCompetency) / Σ(activityWeightForCompetency)
+ * Module final grade = Σ(competencyScore × moduleWeightForCompetency) / Σ(moduleWeightForCompetency)
+ */
+function computeCompetencyScores(module, cursus, activityGrades) {
+  const competencyMap = {};
+  for (const ct of (module.competencyTargets || [])) {
+    const compDef = cursus?.competencies?.id?.(ct.competencyId)
+      || cursus?.competencies?.find(c => String(c._id) === String(ct.competencyId));
+    competencyMap[ct.competencyId] = {
+      competencyId: ct.competencyId,
+      competencyName: compDef?.name || ct.competencyId,
+      moduleWeight: ct.weight,
+      threshold: compDef?.validationThreshold ?? 10,
+      totalWeighted: 0,
+      totalWeight: 0,
+    };
+  }
+
+  // Accumulate activity scores per competency
+  for (const phase of (module.phases || [])) {
+    const phaseId = String(phase._id);
+    const grade = activityGrades[phaseId];
+    if (grade == null) continue;
+
+    for (const cw of (phase.competencyWeights || [])) {
+      const entry = competencyMap[cw.competencyId];
+      if (!entry) continue;
+      entry.totalWeighted += grade * cw.weight;
+      entry.totalWeight += cw.weight;
+    }
+  }
+
+  // Compute per-competency score and validation
+  const competencyScores = [];
+  let finalWeighted = 0, finalTotalWeight = 0;
+
+  for (const entry of Object.values(competencyMap)) {
+    const score = entry.totalWeight > 0
+      ? parseFloat((entry.totalWeighted / entry.totalWeight).toFixed(2))
+      : null;
+    const validated = score != null && score >= entry.threshold;
+
+    competencyScores.push({
+      competencyId: entry.competencyId,
+      competencyName: entry.competencyName,
+      score,
+      validated,
+      threshold: entry.threshold,
+    });
+
+    if (score != null) {
+      finalWeighted += score * entry.moduleWeight;
+      finalTotalWeight += entry.moduleWeight;
+    }
+  }
+
+  const computedFinalGrade = finalTotalWeight > 0
+    ? parseFloat((finalWeighted / finalTotalWeight).toFixed(2))
+    : null;
+
+  return { competencyScores, computedFinalGrade };
+}
+
+// POST compute competency scores for a single student on a module
+router.post('/compute-competencies', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
+  try {
+    const { studentId, moduleId } = req.body;
+    if (!studentId || !moduleId) {
+      return res.status(400).json({ error: 'studentId and moduleId are required' });
+    }
+
+    const module = await Module.findById(moduleId);
+    if (!module) return res.status(404).json({ error: 'Module not found' });
+    if (!module.competencyTargets?.length) {
+      return res.status(400).json({ error: 'Module has no competency targets' });
+    }
+
+    const cursus = module.cursusId ? await Cursus.findById(module.cursusId) : null;
+
+    // Get per-activity grades for this student on this module
+    const grades = await Grade.find({ studentId, moduleId, activityId: { $exists: true, $ne: null } });
+    const activityGrades = {};
+    for (const g of grades) {
+      activityGrades[g.activityId] = g.score;
+    }
+
+    const result = computeCompetencyScores(module, cursus, activityGrades);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// POST compute competency scores for all students in a promotion on a module
+router.post('/compute-competencies/batch', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
+  try {
+    const { moduleId, promotionId } = req.body;
+    if (!moduleId || !promotionId) {
+      return res.status(400).json({ error: 'moduleId and promotionId are required' });
+    }
+
+    const module = await Module.findById(moduleId);
+    if (!module) return res.status(404).json({ error: 'Module not found' });
+    if (!module.competencyTargets?.length) {
+      return res.status(400).json({ error: 'Module has no competency targets' });
+    }
+
+    const cursus = module.cursusId ? await Cursus.findById(module.cursusId) : null;
+
+    // Get all students in the promotion
+    const students = await Student.find({ promotionId }).select('_id');
+    const studentIds = students.map(s => String(s._id));
+
+    // Get all activity grades for this module in this promotion
+    const allGrades = await Grade.find({
+      moduleId,
+      promotionId,
+      activityId: { $exists: true, $ne: null },
+    });
+
+    // Group grades by student
+    const gradesByStudent = {};
+    for (const g of allGrades) {
+      if (!gradesByStudent[g.studentId]) gradesByStudent[g.studentId] = {};
+      gradesByStudent[g.studentId][g.activityId] = g.score;
+    }
+
+    // Compute for each student
+    const results = studentIds.map(studentId => {
+      const activityGrades = gradesByStudent[studentId] || {};
+      const { competencyScores, computedFinalGrade } = computeCompetencyScores(module, cursus, activityGrades);
+      return { studentId, competencyScores, computedFinalGrade };
+    });
+
+    res.json({ results });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET student competency summary across all modules
+router.get('/student/:studentId/competency-summary', async (req, res) => {
+  try {
+    const { studentId } = req.params;
+
+    // Students can only view their own
+    if (req.user.role === 'student' && req.user.id !== studentId) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    // Find all grades with competencyScores for this student
+    const grades = await Grade.find({
+      studentId,
+      'competencyScores.0': { $exists: true },
+      gradingMode: 'competency',
+    });
+
+    // Aggregate scores per competency across all modules
+    const competencyAgg = {};
+    for (const grade of grades) {
+      for (const cs of grade.competencyScores) {
+        if (cs.score == null) continue;
+        if (!competencyAgg[cs.competencyId]) {
+          competencyAgg[cs.competencyId] = {
+            competencyId: cs.competencyId,
+            competencyName: cs.competencyName,
+            threshold: cs.threshold,
+            scores: [],
+            moduleCount: 0,
+            validatedCount: 0,
+          };
+        }
+        const agg = competencyAgg[cs.competencyId];
+        agg.scores.push(cs.score);
+        agg.moduleCount++;
+        if (cs.validated) agg.validatedCount++;
+      }
+    }
+
+    // Compute averages
+    const summary = Object.values(competencyAgg).map(agg => ({
+      competencyId: agg.competencyId,
+      competencyName: agg.competencyName,
+      threshold: agg.threshold,
+      avgScore: parseFloat((agg.scores.reduce((a, b) => a + b, 0) / agg.scores.length).toFixed(2)),
+      moduleCount: agg.moduleCount,
+      validatedCount: agg.validatedCount,
+      validated: agg.scores.every(s => s >= agg.threshold),
+    }));
+
+    res.json({ studentId, competencies: summary });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
