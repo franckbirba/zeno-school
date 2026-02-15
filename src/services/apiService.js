@@ -230,6 +230,33 @@ class ApiService {
     });
   }
 
+  // Cursus competencies
+  async updateCursusCompetencies(cursusId, competencies) {
+    return this.request(`/cursus/${cursusId}/competencies`, {
+      method: 'PUT',
+      body: JSON.stringify({ competencies }),
+    });
+  }
+
+  // Competency grade computation
+  async computeCompetencyGrades(studentId, moduleId) {
+    return this.request('/grades/compute-competencies', {
+      method: 'POST',
+      body: JSON.stringify({ studentId, moduleId }),
+    });
+  }
+
+  async computeCompetencyGradesBatch(moduleId, promotionId) {
+    return this.request('/grades/compute-competencies/batch', {
+      method: 'POST',
+      body: JSON.stringify({ moduleId, promotionId }),
+    });
+  }
+
+  async getStudentCompetencySummary(studentId) {
+    return this.request(`/grades/student/${studentId}/competency-summary`);
+  }
+
   // Candidates
   async getCandidates(params = {}) {
     const query = new URLSearchParams(params).toString();
@@ -1258,6 +1285,83 @@ class ApiService {
 
   async getAchievementStats() {
     return this.request('/achievements/stats/overview');
+  }
+
+  // ========== TEACHERS ==========
+
+  async getTeachers(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/teachers${query ? `?${query}` : ''}`);
+  }
+
+  async getTeacher(id) {
+    return this.request(`/teachers/${id}`);
+  }
+
+  async createTeacher(data) {
+    return this.request('/teachers', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateTeacher(id, data) {
+    return this.request(`/teachers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteTeacher(id) {
+    return this.request(`/teachers/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async addTeacherIntervention(teacherId, data) {
+    return this.request(`/teachers/${teacherId}/interventions`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateTeacherIntervention(teacherId, interventionId, data) {
+    return this.request(`/teachers/${teacherId}/interventions/${interventionId}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteTeacherIntervention(teacherId, interventionId) {
+    return this.request(`/teachers/${teacherId}/interventions/${interventionId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async addTeacherEvaluation(teacherId, data) {
+    return this.request(`/teachers/${teacherId}/evaluations`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteTeacherEvaluation(teacherId, evaluationId) {
+    return this.request(`/teachers/${teacherId}/evaluations/${evaluationId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async addTeacherDocument(teacherId, data) {
+    return this.request(`/teachers/${teacherId}/documents`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteTeacherDocument(teacherId, documentId) {
+    return this.request(`/teachers/${teacherId}/documents/${documentId}`, {
+      method: 'DELETE',
+    });
   }
 
   // ========== PEDAGOGICAL TEAM ==========

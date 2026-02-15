@@ -1,8 +1,7 @@
 // ===== INTEGRATIONS API =====
-// Gestion des intégrations avec Moodle, Coderbyte, Formbricks, Airtable, DocuSeal
+// Gestion des intégrations avec Airtable, DocuSeal
 
 import { useIntegrationsStore } from '../store/integrationsStore';
-import { getApiUrl } from '../config/api';
 import { apiService } from './apiService';
 
 /**
@@ -17,23 +16,6 @@ const getAPIConfig = () => {
       baseUrl: 'https://api.airtable.com/v0',
       baseId: store.airtable.baseId,
       apiKey: store.airtable.apiKey,
-    },
-    formbricks: {
-      baseUrl: store.formbricks.baseUrl,
-      email: store.formbricks.email,
-      password: store.formbricks.password,
-      projectId: store.formbricks.projectId,
-      formId: store.formbricks.formId,
-    },
-    moodle: {
-      baseUrl: store.moodle.baseUrl,
-      apiUrl: store.moodle.apiUrl,
-      token: store.moodle.token,
-    },
-    coderbyte: {
-      baseUrl: 'https://api.coderbyte.com/v1',
-      apiKey: store.coderbyte.apiKey,
-      organizationId: store.coderbyte.organizationId,
     },
     docuseal: {
       baseUrl: store.docuseal.baseUrl,
@@ -204,277 +186,6 @@ export async function syncCandidateToAirtable(candidate, tableId = 'Candidates')
   }
 
   return await response.json();
-}
-
-// ===== FORMBRICKS =====
-
-/**
- * Authentifie et récupère un token JWT Formbricks
- */
-async function getFormioToken() {
-  const API_CONFIG = getAPIConfig();
-  const { baseUrl, email, password } = API_CONFIG.formbricks;
-
-  if (!baseUrl || !email || !password) {
-    throw new Error('Formbricks non configuré.');
-  }
-
-  const response = await fetch(`${baseUrl}/user/login`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ data: { email, password } }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Formbricks authentication error: ${response.statusText}`);
-  }
-
-  const data = await response.json();
-  return data['x-jwt-token'] || data.token;
-}
-
-/**
- * Récupère les soumissions de formulaire depuis Formbricks
- * @param {string} formId - ID du formulaire Formbricks (optionnel, utilise la config si non fourni)
- */
-export async function fetchFormioSubmissions(formId) {
-  const API_CONFIG = getAPIConfig();
-  const { baseUrl, projectId } = API_CONFIG.formbricks;
-  const actualFormId = formId || API_CONFIG.formbricks.formId;
-
-  if (!baseUrl || !actualFormId) {
-    throw new Error('Formbricks non configuré ou formId manquant.');
-  }
-
-  const token = await getFormioToken();
-
-  // Construire l'URL : /project/{projectId}/form/{formId}/submission
-  // Si pas de projectId, utiliser directement /form/{formId}/submission
-  const url = projectId
-    ? `${baseUrl}/project/${projectId}/form/${actualFormId}/submission`
-    : `${baseUrl}/form/${actualFormId}/submission`;
-
-  const response = await fetch(url, {
-    headers: {
-      'x-jwt-token': token,
-      'Content-Type': 'application/json',
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Formbricks API error: ${response.statusText}`);
-  }
-
-  const submissions = await response.json();
-
-  // Mapper vers notre format (adapter selon vos champs Formbricks)
-  return (Array.isArray(submissions) ? submissions : []).map(submission => ({
-    formbricksId: submission._id,
-    firstName: submission.data?.firstName || submission.data?.prenom,
-    lastName: submission.data?.lastName || submission.data?.nom,
-    email: submission.data?.email,
-    phone: submission.data?.phone || submission.data?.telephone,
-    program: submission.data?.program || submission.data?.programme,
-    source: 'formbricks',
-    appliedAt: submission.created,
-  }));
-}
-
-// ===== MOODLE =====
-
-/**
- * Crée un utilisateur dans Moodle
- */
-export async function createMoodleUser(candidate) {
-  const API_CONFIG = getAPIConfig();
-  const { baseUrl, token } = API_CONFIG.moodle;
-
-  if (!baseUrl || !token) {
-    throw new Error('Moodle non configuré.');
-  }
-
-  const params = new URLSearchParams({
-    wstoken: token,
-    wsfunction: 'core_user_create_users',
-    moodlewsrestformat: 'json',
-  });
-
-  const users = [{
-    username: candidate.email.split('@')[0],
-    password: generateRandomPassword(),
-    firstname: candidate.firstName,
-    lastname: candidate.lastName,
-    email: candidate.email,
-    auth: 'manual',
-  }];
-
-  const response = await fetch(`${baseUrl}/webservice/rest/server.php?${params}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ users }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Moodle API error: ${response.statusText}`);
-  }
-
-  return await response.json();
-}
-
-/**
- * Inscrit un candidat à un test Moodle
- */
-export async function enrollCandidateInMoodleQuiz(moodleUserId, courseId, quizId) {
-  const API_CONFIG = getAPIConfig();
-  const { baseUrl, token } = API_CONFIG.moodle;
-
-  if (!baseUrl || !token) {
-    throw new Error('Moodle non configuré.');
-  }
-
-  const params = new URLSearchParams({
-    wstoken: token,
-    wsfunction: 'enrol_manual_enrol_users',
-    moodlewsrestformat: 'json',
-  });
-
-  const enrolments = [{
-    roleid: 5, // Student role
-    userid: moodleUserId,
-    courseid: courseId,
-  }];
-
-  const response = await fetch(`${baseUrl}/webservice/rest/server.php?${params}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ enrolments }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Moodle enrollment error: ${response.statusText}`);
-  }
-
-  return await response.json();
-}
-
-/**
- * Récupère le score d'un quiz Moodle
- */
-export async function getMoodleQuizGrade(moodleUserId, quizId) {
-  const API_CONFIG = getAPIConfig();
-  const { baseUrl, token } = API_CONFIG.moodle;
-
-  if (!baseUrl || !token) {
-    throw new Error('Moodle non configuré.');
-  }
-
-  const params = new URLSearchParams({
-    wstoken: token,
-    wsfunction: 'mod_quiz_get_user_attempts',
-    moodlewsrestformat: 'json',
-    quizid: quizId,
-    userid: moodleUserId,
-  });
-
-  const response = await fetch(`${baseUrl}/webservice/rest/server.php?${params}`);
-
-  if (!response.ok) {
-    throw new Error(`Moodle API error: ${response.statusText}`);
-  }
-
-  const data = await response.json();
-
-  if (data.attempts && data.attempts.length > 0) {
-    const latestAttempt = data.attempts[data.attempts.length - 1];
-    return {
-      score: latestAttempt.sumgrades,
-      maxScore: latestAttempt.sumgrades, // À adapter selon votre config
-      percentage: (latestAttempt.sumgrades / 100) * 100,
-      state: latestAttempt.state, // finished, inprogress, etc.
-      timeFinished: latestAttempt.timefinish,
-    };
-  }
-
-  return null;
-}
-
-// ===== CODERBYTE =====
-
-/**
- * Crée une invitation de test Coderbyte
- */
-export async function createCoderbyteChallenge(candidate, assessmentId) {
-  const API_CONFIG = getAPIConfig();
-  const { apiKey, organizationId } = API_CONFIG.coderbyte;
-
-  if (!apiKey || !organizationId) {
-    throw new Error('Coderbyte non configuré.');
-  }
-
-  const response = await fetch(`${API_CONFIG.coderbyte.baseUrl}/assessments/${assessmentId}/invites`, {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      email: candidate.email,
-      first_name: candidate.firstName,
-      last_name: candidate.lastName,
-      organization_id: organizationId,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Coderbyte API error: ${response.statusText}`);
-  }
-
-  const data = await response.json();
-
-  return {
-    inviteId: data.id,
-    testUrl: data.invite_url,
-    expiresAt: data.expires_at,
-  };
-}
-
-/**
- * Récupère les résultats d'un test Coderbyte
- */
-export async function getCoderbyteResults(inviteId) {
-  const API_CONFIG = getAPIConfig();
-  const { apiKey } = API_CONFIG.coderbyte;
-
-  if (!apiKey) {
-    throw new Error('Coderbyte non configuré.');
-  }
-
-  const response = await fetch(`${API_CONFIG.coderbyte.baseUrl}/invites/${inviteId}`, {
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-  });
-
-  if (!response.ok) {
-    throw new Error(`Coderbyte API error: ${response.statusText}`);
-  }
-
-  const data = await response.json();
-
-  return {
-    status: data.status, // sent, started, completed
-    score: data.score,
-    percentage: data.percentage,
-    completedAt: data.completed_at,
-    timeSpent: data.time_spent_seconds,
-  };
 }
 
 // ===== DOCUSEAL =====
@@ -862,32 +573,12 @@ export async function sendDocumentInvitationEmails(contact, submitterUrls, docus
   }
 }
 
-// ===== UTILITIES =====
-
-function generateRandomPassword(length = 12) {
-  const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%';
-  let password = '';
-  for (let i = 0; i < length; i++) {
-    password += charset.charAt(Math.floor(Math.random() * charset.length));
-  }
-  return password;
-}
-
 /**
  * Configure les API credentials (à appeler depuis Settings)
  */
 export function configureIntegrations(config) {
   if (config.airtable) {
     API_CONFIG.airtable = { ...API_CONFIG.airtable, ...config.airtable };
-  }
-  if (config.formbricks) {
-    API_CONFIG.formbricks = { ...API_CONFIG.formbricks, ...config.formbricks };
-  }
-  if (config.moodle) {
-    API_CONFIG.moodle = { ...API_CONFIG.moodle, ...config.moodle };
-  }
-  if (config.coderbyte) {
-    API_CONFIG.coderbyte = { ...API_CONFIG.coderbyte, ...config.coderbyte };
   }
   if (config.docuseal) {
     API_CONFIG.docuseal = { ...API_CONFIG.docuseal, ...config.docuseal };

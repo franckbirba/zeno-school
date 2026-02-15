@@ -268,82 +268,9 @@ export const migrationManager = {
       const integrationsData = JSON.parse(integrationsStorage);
       const state = integrationsData.state || {};
 
-      // Moodle
-      if (state.moodle && state.moodle.configured) {
-        try {
-          const response = await fetch(`${API_URL}/integrations`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              key: 'moodle',
-              name: 'Moodle',
-              description: 'Learning Management System',
-              configured: true,
-              active: state.moodle.active !== false,
-              config: {
-                baseUrl: state.moodle.baseUrl,
-                adminToken: state.moodle.adminToken,
-                userId: state.moodle.userId,
-                courseId: state.moodle.courseId,
-              },
-            }),
-          });
-
-          if (response.ok) {
-            result.success++;
-            result.details.push({ key: 'moodle', status: 'success' });
-          } else {
-            const error = await response.json();
-            result.errors++;
-            result.details.push({ key: 'moodle', status: 'error', error: error.error });
-            console.error('❌ Erreur Moodle:', error);
-          }
-        } catch (error) {
-          result.errors++;
-          result.details.push({ key: 'moodle', status: 'error', error: error.message });
-          console.error('❌ Erreur Moodle:', error);
-        }
-      }
-
-      // Formbricks
-      if (state.formbricks && state.formbricks.configured) {
-        try {
-          const response = await fetch(`${API_URL}/integrations`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              key: 'formbricks',
-              name: 'Formbricks',
-              description: 'Form and Survey Platform',
-              configured: true,
-              active: state.formbricks.active !== false,
-              config: {
-                baseUrl: state.formbricks.baseUrl,
-                environmentId: state.formbricks.environmentId,
-                apiKey: state.formbricks.apiKey,
-              },
-            }),
-          });
-
-          if (response.ok) {
-            result.success++;
-            result.details.push({ key: 'formbricks', status: 'success' });
-          } else {
-            const error = await response.json();
-            result.errors++;
-            result.details.push({ key: 'formbricks', status: 'error', error: error.error });
-            console.error('❌ Erreur Formbricks:', error);
-          }
-        } catch (error) {
-          result.errors++;
-          result.details.push({ key: 'formbricks', status: 'error', error: error.message });
-          console.error('❌ Erreur Formbricks:', error);
-        }
-      }
-
-      // DocuSeal, Odoo, etc. si configurés
+      // Migrate remaining integrations (DocuSeal, etc.)
       for (const [key, integration] of Object.entries(state)) {
-        if (!['moodle', 'formbricks'].includes(key) && integration && integration.configured) {
+        if (integration && integration.configured) {
           try {
             const response = await fetch(`${API_URL}/integrations`, {
               method: 'POST',

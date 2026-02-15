@@ -22,8 +22,7 @@ const formResponseSchema = new mongoose.Schema({
   userEmail: String,
   userName: String,
 
-  // Response data from Formbricks
-  responseId: String, // Formbricks response ID
+  responseId: String,
   data: {
     type: mongoose.Schema.Types.Mixed,
     required: true,

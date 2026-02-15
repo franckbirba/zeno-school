@@ -5,7 +5,6 @@ const formSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  moodleQuizId: String, // Optional: ID du quiz Moodle associé
   title: {
     type: String,
     required: true,

@@ -11,9 +11,6 @@ export const useIntegrationsStore = create(
     (set, get) => ({
       // ===== STATE =====
       airtable: { baseId: '', apiKey: '', tableId: '', configured: false },
-      moodle: { baseUrl: '', apiUrl: '', token: '', courseId: '', configured: false },
-      coderbyte: { apiKey: '', organizationId: '', configured: false },
-      formbricks: { baseUrl: 'http://localhost:3002', apiKey: '', environmentId: '', surveyIds: { admission: '', satisfaction: '', feedback: '' }, configured: false },
       docuseal: { baseUrl: '', apiKey: '', configured: false },
       mailchimp: { apiKey: '', serverPrefix: '', audienceId: '', configured: false },
       resend: { apiKey: '', configured: false },
@@ -68,13 +65,6 @@ export const useIntegrationsStore = create(
               config,
             }),
           });
-
-          if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.error || 'Erreur sauvegarde intégration');
-          }
-
-          return await response.json();
         } catch (error) {
           console.error(`[integrationsStore] Error saving ${key}:`, error);
           throw error;
@@ -83,9 +73,6 @@ export const useIntegrationsStore = create(
 
       // ===== UPDATE ACTIONS =====
 
-      /**
-       * Met à jour la configuration Airtable
-       */
       updateAirtableConfig: async (config) => {
         const newAirtable = {
           ...get().airtable,
@@ -96,10 +83,8 @@ export const useIntegrationsStore = create(
           ),
         };
 
-        // Update local state
         set({ airtable: newAirtable });
 
-        // Save to API
         try {
           await get().saveIntegrationToAPI('airtable', newAirtable);
         } catch (error) {
@@ -107,87 +92,6 @@ export const useIntegrationsStore = create(
         }
       },
 
-      /**
-       * Met à jour la configuration Moodle
-       */
-      updateMoodleConfig: async (config) => {
-        const newMoodle = {
-          ...get().moodle,
-          ...config,
-          configured: Boolean(
-            (config.baseUrl || get().moodle.baseUrl) &&
-            (config.token || get().moodle.token)
-          ),
-        };
-
-        set({ moodle: newMoodle });
-
-        try {
-          await get().saveIntegrationToAPI('moodle', newMoodle);
-        } catch (error) {
-          console.error('[integrationsStore] Failed to save Moodle to API:', error);
-        }
-      },
-
-      /**
-       * Met à jour la configuration Coderbyte
-       */
-      updateCoderbyteConfig: async (config) => {
-        const newCoderbyte = {
-          ...get().coderbyte,
-          ...config,
-          configured: Boolean(
-            (config.apiKey || get().coderbyte.apiKey) &&
-            (config.organizationId || get().coderbyte.organizationId)
-          ),
-        };
-
-        set({ coderbyte: newCoderbyte });
-
-        try {
-          await get().saveIntegrationToAPI('coderbyte', newCoderbyte);
-        } catch (error) {
-          console.error('[integrationsStore] Failed to save Coderbyte to API:', error);
-        }
-      },
-
-      /**
-       * Met à jour la configuration Formbricks
-       */
-      updateFormbricksConfig: async (config) => {
-        const newFormbricks = {
-          ...get().formbricks,
-          ...config,
-          surveyIds: config.surveyIds
-            ? { ...get().formbricks.surveyIds, ...config.surveyIds }
-            : get().formbricks.surveyIds,
-          configured: Boolean(
-            (config.baseUrl || get().formbricks.baseUrl) &&
-            (config.apiKey || get().formbricks.apiKey) &&
-            (config.environmentId || get().formbricks.environmentId)
-          ),
-        };
-
-        // Store environmentId in localStorage for FormbricksForm component
-        if (newFormbricks.environmentId) {
-          localStorage.setItem('formbricks_environment_id', newFormbricks.environmentId);
-        }
-        if (newFormbricks.apiKey) {
-          localStorage.setItem('formbricks_api_key', newFormbricks.apiKey);
-        }
-
-        set({ formbricks: newFormbricks });
-
-        try {
-          await get().saveIntegrationToAPI('formbricks', newFormbricks);
-        } catch (error) {
-          console.error('[integrationsStore] Failed to save Formbricks to API:', error);
-        }
-      },
-
-      /**
-       * Met à jour la configuration DocuSeal
-       */
       updateDocuSealConfig: async (config) => {
         const newDocuSeal = {
           ...get().docuseal,
@@ -207,9 +111,6 @@ export const useIntegrationsStore = create(
         }
       },
 
-      /**
-       * Met à jour la configuration Mailchimp
-       */
       updateMailchimpConfig: async (config) => {
         const newMailchimp = {
           ...get().mailchimp,
@@ -230,9 +131,6 @@ export const useIntegrationsStore = create(
         }
       },
 
-      /**
-       * Met à jour la configuration Resend (API Key seulement)
-       */
       updateResendConfig: async (config) => {
         const newResend = {
           ...get().resend,
@@ -249,24 +147,15 @@ export const useIntegrationsStore = create(
         }
       },
 
-      /**
-       * Retourne le statut global des intégrations
-       */
       getIntegrationsStatus: () => {
         const state = get();
         return {
           airtable: state.airtable.configured,
-          moodle: state.moodle.configured,
-          coderbyte: state.coderbyte.configured,
-          formbricks: state.formbricks.configured,
           docuseal: state.docuseal.configured,
           mailchimp: state.mailchimp.configured,
           resend: state.resend.configured,
           totalConfigured: [
             state.airtable.configured,
-            state.moodle.configured,
-            state.coderbyte.configured,
-            state.formbricks.configured,
             state.docuseal.configured,
             state.mailchimp.configured,
             state.resend.configured,
@@ -274,17 +163,12 @@ export const useIntegrationsStore = create(
         };
       },
 
-      /**
-       * Réinitialise toutes les configurations
-       */
       resetAllConfigs: () => {
         set({
           airtable: { baseId: '', apiKey: '', tableId: '', configured: false },
-          moodle: { baseUrl: '', apiUrl: '', token: '', courseId: '', configured: false },
-          coderbyte: { apiKey: '', organizationId: '', configured: false },
-          formbricks: { baseUrl: 'http://localhost:3002', apiKey: '', environmentId: '', surveyIds: { admission: '', satisfaction: '', feedback: '' }, configured: false },
           docuseal: { baseUrl: '', apiKey: '', configured: false },
           mailchimp: { apiKey: '', serverPrefix: '', audienceId: '', configured: false },
+          resend: { apiKey: '', configured: false },
         });
       },
     }),
@@ -294,8 +178,6 @@ export const useIntegrationsStore = create(
   )
 );
 
-// Auto-charger les intégrations au démarrage de l'app
-// Utiliser un flag pour ne charger qu'une seule fois
 let autoLoadStarted = false;
 
 export const initializeIntegrationsStore = async () => {

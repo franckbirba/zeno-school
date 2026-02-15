@@ -29,8 +29,10 @@ export const useApiStore = create((set, get) => ({
     jobOffers: false,
     badges: false,
     achievements: false,
+    teachers: false,
     pedagogicalTeam: false,
     planningEvents: false,
+    contacts: false,
   },
 
   // Errors
@@ -56,8 +58,10 @@ export const useApiStore = create((set, get) => ({
     jobOffers: null,
     badges: null,
     achievements: null,
+    teachers: null,
     pedagogicalTeam: null,
     planningEvents: null,
+    contacts: null,
   },
 
   // Data
@@ -82,8 +86,10 @@ export const useApiStore = create((set, get) => ({
   jobOffers: [],
   badges: [],
   achievements: [],
+  teachers: [],
   pedagogicalTeam: [],
   planningEvents: [],
+  contacts: [],
   roles: [],
 
   // Generic loading state setter
@@ -601,6 +607,19 @@ export const useApiStore = create((set, get) => ({
     }
   },
 
+  // Competency-based grading
+  computeCompetencyGrades: async (studentId, moduleId) => {
+    return apiService.computeCompetencyGrades(studentId, moduleId);
+  },
+
+  computeCompetencyGradesBatch: async (moduleId, promotionId) => {
+    return apiService.computeCompetencyGradesBatch(moduleId, promotionId);
+  },
+
+  getStudentCompetencySummary: async (studentId) => {
+    return apiService.getStudentCompetencySummary(studentId);
+  },
+
   // ========== PAYMENTS ==========
   fetchPayments: async (params) => {
     const { setLoading, setError } = get();
@@ -962,6 +981,11 @@ export const useApiStore = create((set, get) => ({
     }
   },
 
+  getPlanningEventById: (id) => {
+    const { planningEvents } = get();
+    return planningEvents.find((e) => (e._id || e.id) === id);
+  },
+
   addPlanningEvent: async (eventData) => {
     try {
       const newEvent = await apiService.createPlanningEvent(eventData);
@@ -997,6 +1021,25 @@ export const useApiStore = create((set, get) => ({
     } catch (error) {
       console.error('Error deleting planning event:', error);
       throw error;
+    }
+  },
+
+  // ========== CONTACTS (CRM) ==========
+  fetchContacts: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('contacts', true);
+    setError('contacts', null);
+    try {
+      const response = await apiService.getContacts(params);
+      const contacts = response.contacts || response || [];
+      set({ contacts });
+      return contacts;
+    } catch (error) {
+      setError('contacts', error.message);
+      console.error('Error fetching contacts:', error);
+      throw error;
+    } finally {
+      setLoading('contacts', false);
     }
   },
 
@@ -1663,6 +1706,175 @@ export const useApiStore = create((set, get) => ({
       return stats;
     } catch (error) {
       console.error('Error fetching achievement stats:', error);
+      throw error;
+    }
+  },
+
+  // ========== TEACHERS ==========
+
+  fetchTeachers: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('teachers', true);
+    setError('teachers', null);
+
+    try {
+      const teachers = await apiService.getTeachers(params);
+      set({ teachers });
+      return teachers;
+    } catch (error) {
+      setError('teachers', error.message);
+      console.error('Error fetching teachers:', error);
+      throw error;
+    } finally {
+      setLoading('teachers', false);
+    }
+  },
+
+  getTeacherById: (id) => {
+    const { teachers } = get();
+    return teachers.find((t) => (t._id || t.id) === id);
+  },
+
+  addTeacher: async (teacherData) => {
+    try {
+      const newTeacher = await apiService.createTeacher(teacherData);
+      set((state) => ({ teachers: [...state.teachers, newTeacher] }));
+      return newTeacher;
+    } catch (error) {
+      console.error('Error adding teacher:', error);
+      throw error;
+    }
+  },
+
+  updateTeacher: async (id, updates) => {
+    try {
+      const updated = await apiService.updateTeacher(id, updates);
+      set((state) => ({
+        teachers: state.teachers.map((t) =>
+          (t._id || t.id) === id ? { ...t, ...updated } : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating teacher:', error);
+      throw error;
+    }
+  },
+
+  deleteTeacher: async (id) => {
+    try {
+      await apiService.deleteTeacher(id);
+      set((state) => ({
+        teachers: state.teachers.filter((t) => (t._id || t.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting teacher:', error);
+      throw error;
+    }
+  },
+
+  // Teacher sub-resources — return full teacher to update local state
+  addTeacherIntervention: async (teacherId, data) => {
+    try {
+      const updated = await apiService.addTeacherIntervention(teacherId, data);
+      set((state) => ({
+        teachers: state.teachers.map((t) =>
+          (t._id || t.id) === teacherId ? updated : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error adding intervention:', error);
+      throw error;
+    }
+  },
+
+  updateTeacherIntervention: async (teacherId, interventionId, data) => {
+    try {
+      const updated = await apiService.updateTeacherIntervention(teacherId, interventionId, data);
+      set((state) => ({
+        teachers: state.teachers.map((t) =>
+          (t._id || t.id) === teacherId ? updated : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating intervention:', error);
+      throw error;
+    }
+  },
+
+  deleteTeacherIntervention: async (teacherId, interventionId) => {
+    try {
+      const updated = await apiService.deleteTeacherIntervention(teacherId, interventionId);
+      set((state) => ({
+        teachers: state.teachers.map((t) =>
+          (t._id || t.id) === teacherId ? updated : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error deleting intervention:', error);
+      throw error;
+    }
+  },
+
+  addTeacherEvaluation: async (teacherId, data) => {
+    try {
+      const updated = await apiService.addTeacherEvaluation(teacherId, data);
+      set((state) => ({
+        teachers: state.teachers.map((t) =>
+          (t._id || t.id) === teacherId ? updated : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error adding evaluation:', error);
+      throw error;
+    }
+  },
+
+  deleteTeacherEvaluation: async (teacherId, evaluationId) => {
+    try {
+      const updated = await apiService.deleteTeacherEvaluation(teacherId, evaluationId);
+      set((state) => ({
+        teachers: state.teachers.map((t) =>
+          (t._id || t.id) === teacherId ? updated : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error deleting evaluation:', error);
+      throw error;
+    }
+  },
+
+  addTeacherDocument: async (teacherId, data) => {
+    try {
+      const updated = await apiService.addTeacherDocument(teacherId, data);
+      set((state) => ({
+        teachers: state.teachers.map((t) =>
+          (t._id || t.id) === teacherId ? updated : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error adding document:', error);
+      throw error;
+    }
+  },
+
+  deleteTeacherDocument: async (teacherId, documentId) => {
+    try {
+      const updated = await apiService.deleteTeacherDocument(teacherId, documentId);
+      set((state) => ({
+        teachers: state.teachers.map((t) =>
+          (t._id || t.id) === teacherId ? updated : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error deleting document:', error);
       throw error;
     }
   },

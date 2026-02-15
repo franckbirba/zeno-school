@@ -12,7 +12,6 @@ export const useFormsStore = create(
         {
           id: 'form_1',
           surveyId: '', // À remplir depuis Formbricks
-          moodleQuizId: '', // ID du quiz Moodle (optionnel)
           title: 'Formulaire de préinscription',
           description: 'Formulaire initial pour les candidats',
           context: 'admission', // admission, enrollment, satisfaction, campus_life, feedback, etc.
@@ -98,7 +97,6 @@ export const useFormsStore = create(
         const newForm = {
           id: `form_${Date.now()}`,
           surveyId: formData.surveyId || '',
-          moodleQuizId: formData.moodleQuizId || '',
           title: formData.title,
           description: formData.description || '',
           context: formData.context,

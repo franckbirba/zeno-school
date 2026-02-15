@@ -54,6 +54,7 @@ import badgeRoutes from './routes/badges.js';
 import achievementRoutes from './routes/achievements.js';
 import careerDataRoutes from './routes/career-data.js';
 import pedagogicalTeamRoutes from './routes/pedagogical-team.js';
+import teacherRoutes from './routes/teachers.js';
 import roleRoutes from './routes/roles.js';
 
 const app = express();
@@ -175,6 +176,7 @@ app.use('/api/badges', badgeRoutes);
 app.use('/api/achievements', achievementRoutes);
 app.use('/api/reference-data', careerDataRoutes);
 app.use('/api/pedagogical-team', pedagogicalTeamRoutes);
+app.use('/api/teachers', teacherRoutes);
 app.use('/api/roles', roleRoutes);
 
 // 404 handler
