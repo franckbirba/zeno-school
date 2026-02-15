@@ -136,6 +136,71 @@ router.put('/:id/enrollment-config', async (req, res) => {
   }
 });
 
+// ===== COMPETENCY MANAGEMENT =====
+
+// PUT bulk replace all competencies for a cursus
+router.put('/:id/competencies', async (req, res) => {
+  try {
+    const cursus = await Cursus.findById(req.params.id);
+    if (!cursus) return res.status(404).json({ error: 'Cursus not found' });
+
+    cursus.competencies = req.body.competencies || [];
+    await cursus.save();
+    res.json(cursus.competencies);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// POST add a single competency to a cursus
+router.post('/:id/competencies', async (req, res) => {
+  try {
+    const cursus = await Cursus.findById(req.params.id);
+    if (!cursus) return res.status(404).json({ error: 'Cursus not found' });
+
+    cursus.competencies.push(req.body);
+    await cursus.save();
+    const added = cursus.competencies[cursus.competencies.length - 1];
+    res.status(201).json(added);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// PUT update a single competency within a cursus
+router.put('/:id/competencies/:compId', async (req, res) => {
+  try {
+    const cursus = await Cursus.findById(req.params.id);
+    if (!cursus) return res.status(404).json({ error: 'Cursus not found' });
+
+    const comp = cursus.competencies.id(req.params.compId);
+    if (!comp) return res.status(404).json({ error: 'Competency not found' });
+
+    Object.assign(comp, req.body);
+    await cursus.save();
+    res.json(comp);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+// DELETE a single competency from a cursus
+router.delete('/:id/competencies/:compId', async (req, res) => {
+  try {
+    const cursus = await Cursus.findById(req.params.id);
+    if (!cursus) return res.status(404).json({ error: 'Cursus not found' });
+
+    const comp = cursus.competencies.id(req.params.compId);
+    if (!comp) return res.status(404).json({ error: 'Competency not found' });
+
+    comp.deleteOne();
+    await cursus.save();
+    res.json({ message: 'Competency deleted' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // DELETE cursus
 router.delete('/:id', async (req, res) => {
   try {

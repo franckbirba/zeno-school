@@ -14,11 +14,12 @@ import {
   GripVertical,
   Users,
   XCircle,
+  Target,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import { useAppStore } from '../../../../store/appStore';
 import { useApiStore } from '../../../../store/apiStore';
-import { useMoodleStore } from '../../../../store/moodleStore';
-import { MoodleService } from '../../../../services/moodleService';
 import apiService from '../../../../services/apiService';
 import {
   Page,
@@ -74,13 +75,10 @@ export default function ModuleForm() {
     addModule: apiAddModule,
     updateModule: apiUpdateModule,
   } = useApiStore();
-  const { isConfigured } = useMoodleStore();
 
   const [loading, setLoading] = useState(isEditMode);
   const [submitting, setSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
-  const [availableQuizzes, setAvailableQuizzes] = useState([]);
-  const [loadingQuizzes, setLoadingQuizzes] = useState(false);
   const [gradingTemplates, setGradingTemplates] = useState([]);
   const [loadingTemplates, setLoadingTemplates] = useState(false);
 
@@ -101,10 +99,11 @@ export default function ModuleForm() {
     status: 'upcoming',
     phases: [],
     gradingScale: [],
-    moodleQuizId: '',
+    competencyTargets: [],
     testType: 'technical',
     isAdmissionTest: false,
   });
+  const [showLegacyGrading, setShowLegacyGrading] = useState(true);
 
   const [selectedPedagoToAdd, setSelectedPedagoToAdd] = useState('');
   const [newObjective, setNewObjective] = useState('');
@@ -129,7 +128,6 @@ export default function ModuleForm() {
   useEffect(() => {
     if (modules.length === 0) fetchModules();
     if (cursus.length === 0) fetchCursus();
-    loadQuizzes();
     loadGradingTemplates();
   }, [fetchModules, fetchCursus, modules.length, cursus.length]);
 
@@ -173,7 +171,7 @@ export default function ModuleForm() {
           status: found.status || 'upcoming',
           phases: found.phases || [],
           gradingScale: found.gradingScale || [],
-          moodleQuizId: found.moodleQuizId || '',
+          competencyTargets: found.competencyTargets || [],
           testType: found.testType || 'technical',
           isAdmissionTest: found.isAdmissionTest || false,
         });
@@ -181,20 +179,6 @@ export default function ModuleForm() {
       setLoading(false);
     }
   }, [modules, id, isEditMode, pedagogicalTeam]);
-
-  const loadQuizzes = async () => {
-    if (!isConfigured()) return;
-    setLoadingQuizzes(true);
-    try {
-      const moodleService = new MoodleService();
-      const quizzes = await moodleService.getAvailableQuizzes();
-      setAvailableQuizzes(quizzes);
-    } catch (err) {
-      console.error('[Modules] Erreur chargement quiz:', err);
-    } finally {
-      setLoadingQuizzes(false);
-    }
-  };
 
   const loadGradingTemplates = async () => {
     setLoadingTemplates(true);
@@ -219,11 +203,14 @@ export default function ModuleForm() {
       return sum + (phaseHours * occurrences);
     }, 0);
 
-    const totalWeight = formData.gradingScale.reduce((sum, g) => sum + g.weight, 0);
-    if (formData.gradingScale.length > 0 && Math.abs(totalWeight - 100) > 0.01) {
-      alert('Le total du bareme doit faire 100%');
-      setSubmitting(false);
-      return;
+    // Only validate legacy grading scale total when not using competency-based grading
+    if (formData.competencyTargets.length === 0) {
+      const totalWeight = formData.gradingScale.reduce((sum, g) => sum + g.weight, 0);
+      if (formData.gradingScale.length > 0 && Math.abs(totalWeight - 100) > 0.01) {
+        alert('Le total du bareme doit faire 100%');
+        setSubmitting(false);
+        return;
+      }
     }
 
     const selectedPedagos = pedagogicalTeam.filter(p => formData.pedagogoIds.includes(p.id));
@@ -369,6 +356,61 @@ export default function ModuleForm() {
     setDraggedPhaseIndex(null);
   };
 
+  // === Competency helpers ===
+  const selectedCursus = cursus.find(c => String(c._id || c.id) === String(formData.cursusId));
+  const cursusCompetencies = selectedCursus?.competencies || [];
+
+  const toggleCompetencyTarget = (competencyId) => {
+    const existing = formData.competencyTargets.find(ct => ct.competencyId === competencyId);
+    if (existing) {
+      setFormData({
+        ...formData,
+        competencyTargets: formData.competencyTargets.filter(ct => ct.competencyId !== competencyId),
+        // Also clean up phase competencyWeights for this competency
+        phases: formData.phases.map(p => ({
+          ...p,
+          competencyWeights: (p.competencyWeights || []).filter(cw => cw.competencyId !== competencyId),
+        })),
+      });
+    } else {
+      setFormData({
+        ...formData,
+        competencyTargets: [...formData.competencyTargets, { competencyId, weight: 1 }],
+      });
+    }
+  };
+
+  const updateCompetencyTargetWeight = (competencyId, weight) => {
+    setFormData({
+      ...formData,
+      competencyTargets: formData.competencyTargets.map(ct =>
+        ct.competencyId === competencyId ? { ...ct, weight: parseFloat(weight) || 0 } : ct
+      ),
+    });
+  };
+
+  const updatePhaseCompetencyWeight = (phaseIndex, competencyId, weight) => {
+    const updatedPhases = [...formData.phases];
+    const phase = { ...updatedPhases[phaseIndex] };
+    const weights = [...(phase.competencyWeights || [])];
+    const existingIdx = weights.findIndex(cw => cw.competencyId === competencyId);
+    const numWeight = parseFloat(weight) || 0;
+
+    if (existingIdx >= 0) {
+      if (numWeight === 0) {
+        weights.splice(existingIdx, 1);
+      } else {
+        weights[existingIdx] = { ...weights[existingIdx], weight: numWeight };
+      }
+    } else if (numWeight > 0) {
+      weights.push({ competencyId, weight: numWeight });
+    }
+
+    phase.competencyWeights = weights;
+    updatedPhases[phaseIndex] = phase;
+    setFormData({ ...formData, phases: updatedPhases });
+  };
+
   // Computed values
   const totalWeight = (formData.gradingScale || []).reduce((sum, g) => sum + g.weight, 0);
   const totalHours = (formData.phases || []).reduce((sum, phase) => {
@@ -397,7 +439,7 @@ export default function ModuleForm() {
         <Tabs value={activeTab} onChange={setActiveTab}>
           <Tab value="general" icon={BookOpen}>General</Tab>
           <Tab value="phases" icon={Calendar}>Phases & Planning</Tab>
-          <Tab value="grading" icon={BarChart3}>Bareme</Tab>
+          <Tab value="grading" icon={Target}>Competences & Bareme</Tab>
         </Tabs>
       </Card>
 
@@ -600,60 +642,6 @@ export default function ModuleForm() {
                   </Select>
                 </FormField>
 
-                <Divider />
-
-                <Stack gap={4}>
-                  <Inline gap={2}>
-                    <GraduationCap size={14} className="text-[var(--text-secondary)]" />
-                    <Title>Integration Moodle</Title>
-                  </Inline>
-
-                  {!isConfigured() && (
-                    <Alert variant="warning">
-                      Moodle n'est pas configure. Configurez Moodle dans Parametres - Integrations pour recuperer automatiquement la liste des quiz.
-                    </Alert>
-                  )}
-
-                  <ContentGrid columns={2}>
-                    <FormField label={`Quiz Moodle ${loadingQuizzes ? '(Chargement...)' : ''}`}>
-                      <Select
-                        value={formData.moodleQuizId}
-                        onChange={(e) => setFormData({ ...formData, moodleQuizId: e.target.value })}
-                        disabled={loadingQuizzes || !isConfigured()}
-                        fullWidth
-                      >
-                        <option value="">-- Selectionner un quiz --</option>
-                        {availableQuizzes.map(quiz => (
-                          <option key={quiz.id} value={quiz.id}>{quiz.name} ({quiz.course}) - ID: {quiz.id}</option>
-                        ))}
-                      </Select>
-                    </FormField>
-                    <FormField label="Type de test">
-                      <Select
-                        value={formData.testType}
-                        onChange={(e) => setFormData({ ...formData, testType: e.target.value })}
-                        fullWidth
-                      >
-                        <option value="technical">Technique</option>
-                        <option value="diagnostic">Diagnostic</option>
-                        <option value="soft-skills">Soft Skills</option>
-                        <option value="language">Langue</option>
-                        <option value="project">Projet</option>
-                      </Select>
-                    </FormField>
-                  </ContentGrid>
-
-                  <Stack gap={1}>
-                    <Checkbox
-                      label="Utiliser comme test d'admission"
-                      checked={formData.isAdmissionTest}
-                      onChange={(e) => setFormData({ ...formData, isAdmissionTest: e.target.checked })}
-                    />
-                    <Muted className="ml-6 text-xs">
-                      Si active, ce module pourra etre propose aux candidats dans le pipeline d'admission
-                    </Muted>
-                  </Stack>
-                </Stack>
               </Stack>
             </CardContent>
           </Card>
@@ -871,71 +859,265 @@ export default function ModuleForm() {
         </TabPanel>
 
         <TabPanel value="grading" activeValue={activeTab}>
-          <Card>
-            <CardContent>
-              <Stack gap={4}>
-                {formData.defaultGradingTemplate && (
-                  <Alert variant="success" title={`Template Epitech actif : ${formData.defaultGradingTemplate}`}>
-                    Ce module utilise un template de notation Epitech. Vous pouvez aussi ajouter des elements personnalises.
-                  </Alert>
-                )}
+          <Stack gap={4}>
+            {/* Section A: Competences ciblees */}
+            <Card>
+              <CardContent>
+                <Stack gap={4}>
+                  <Inline gap={2}>
+                    <Target size={14} strokeWidth={1.5} className="text-[var(--text-secondary)]" />
+                    <Title>Competences ciblees</Title>
+                  </Inline>
 
-                <Alert variant="info">
-                  {formData.defaultGradingTemplate
-                    ? "Completez avec un bareme personnalise (optionnel). Le total doit faire 100%."
-                    : "Definissez le bareme de notation du module. Le total doit faire 100%."}
-                </Alert>
+                  {!formData.cursusId ? (
+                    <Alert variant="warning">
+                      Selectionnez un cursus dans l'onglet General pour definir les competences ciblees par ce module.
+                    </Alert>
+                  ) : cursusCompetencies.length === 0 ? (
+                    <Alert variant="info">
+                      Le cursus selectionne n'a pas encore de competences definies. Ajoutez-les dans la fiche du cursus.
+                    </Alert>
+                  ) : (
+                    <>
+                      <Muted className="text-xs">
+                        Cochez les competences que ce module contribue a developper et attribuez un poids relatif a chacune.
+                      </Muted>
+                      <Stack gap={2}>
+                        {cursusCompetencies.map(comp => {
+                          const compId = String(comp._id);
+                          const isSelected = formData.competencyTargets.some(ct => ct.competencyId === compId);
+                          const target = formData.competencyTargets.find(ct => ct.competencyId === compId);
 
-                <Grid columns={4} gap={2} className="items-end">
-                  <Input type="text" value={newGrading.name} onChange={(e) => setNewGrading({ ...newGrading, name: e.target.value })} placeholder="Nom de l'evaluation" className="col-span-2" />
-                  <Input type="number" min="0" max="100" step="0.5" value={newGrading.weight || ''} onChange={(e) => setNewGrading({ ...newGrading, weight: parseFloat(e.target.value) || 0 })} placeholder="Poids %" />
-                  <Select value={newGrading.type} onChange={(e) => setNewGrading({ ...newGrading, type: e.target.value })}>
-                    <option value="tp">TP</option>
-                    <option value="project">Project</option>
-                    <option value="mini-project">Mini-project</option>
-                    <option value="defense">Defense</option>
-                    <option value="workshop">Workshop</option>
-                    <option value="bttf">BTTF</option>
-                    <option value="rush">Rush</option>
-                    <option value="exam">Exam</option>
-                    <option value="other">Autre</option>
-                  </Select>
-                </Grid>
-                <Button type="button" onClick={addGrading} variant="primary-solid" icon={Plus}>Ajouter</Button>
+                          return (
+                            <Flex
+                              key={compId}
+                              gap={3}
+                              align="center"
+                              className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                                isSelected
+                                  ? 'border-[var(--accent-info)] bg-[var(--accent-info)]/5'
+                                  : 'border-[var(--border-secondary)] hover:border-[var(--border-primary)]'
+                              }`}
+                              onClick={() => toggleCompetencyTarget(compId)}
+                            >
+                              <Checkbox
+                                checked={isSelected}
+                                onChange={() => {}}
+                              />
+                              <Badge variant="default" className="font-mono text-xs flex-shrink-0">{comp.code}</Badge>
+                              <Stack gap={0} className="flex-1 min-w-0">
+                                <Title className="text-sm truncate">{comp.name}</Title>
+                                <Muted className="text-xs">
+                                  Seuil: {comp.validationThreshold ?? 10}/20
+                                  {comp.category && ` · ${comp.category}`}
+                                </Muted>
+                              </Stack>
+                              {isSelected && (
+                                <Flex gap={2} align="center" className="flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+                                  <Muted className="text-xs">Poids:</Muted>
+                                  <Input
+                                    type="number"
+                                    min="1"
+                                    max="100"
+                                    value={target?.weight || 1}
+                                    onChange={(e) => updateCompetencyTargetWeight(compId, e.target.value)}
+                                    className="w-20 text-center"
+                                  />
+                                </Flex>
+                              )}
+                            </Flex>
+                          );
+                        })}
+                      </Stack>
 
-                {formData.gradingScale.length > 0 && (
-                  <Stack gap={1}>
-                    {formData.gradingScale.map((grading, i) => (
-                      <Flex key={i} justify="between" align="center" className="py-3 border-b border-[var(--border-secondary)]">
-                        <Inline gap={4}>
-                          <Strong className="w-16 text-center text-lg text-[var(--accent-info)]">{grading.weight}%</Strong>
-                          <Stack gap={0}>
-                            <Title className="text-sm">{grading.name}</Title>
-                            <Muted className="capitalize text-xs">{grading.type}</Muted>
-                          </Stack>
-                        </Inline>
-                        <IconButton icon={Trash2} variant="danger-ghost" onClick={() => removeGrading(i)} />
-                      </Flex>
-                    ))}
-
-                    <Card className={`py-4 ${Math.abs(totalWeight - 100) < 0.01 ? 'border-[var(--accent-success)]' : 'border-[var(--accent-warning)]'}`}>
-                      <Flex justify="between" align="center">
-                        <span className={Math.abs(totalWeight - 100) < 0.01 ? 'text-[var(--accent-success)]' : 'text-[var(--accent-warning)]'}>
-                          Total du bareme
-                        </span>
-                        <Strong className={`text-xl ${Math.abs(totalWeight - 100) < 0.01 ? 'text-[var(--accent-success)]' : 'text-[var(--accent-warning)]'}`}>
-                          {totalWeight}%
-                        </Strong>
-                      </Flex>
-                      {Math.abs(totalWeight - 100) >= 0.01 && (
-                        <Muted className="text-[var(--accent-warning)] mt-1 text-xs">Le total doit faire 100% pour valider le module</Muted>
+                      {formData.competencyTargets.length > 0 && (
+                        <Card className="py-3 bg-[var(--bg-secondary)]">
+                          <Flex justify="between" align="center">
+                            <Muted className="text-xs">
+                              {formData.competencyTargets.length} competence{formData.competencyTargets.length > 1 ? 's' : ''} ciblee{formData.competencyTargets.length > 1 ? 's' : ''}
+                            </Muted>
+                            <Muted className="text-xs">
+                              Poids total: {formData.competencyTargets.reduce((s, ct) => s + (ct.weight || 0), 0)}
+                            </Muted>
+                          </Flex>
+                        </Card>
                       )}
-                    </Card>
+                    </>
+                  )}
+                </Stack>
+              </CardContent>
+            </Card>
+
+            {/* Section B: Activity-Competency Weight Matrix */}
+            {formData.competencyTargets.length > 0 && formData.phases.length > 0 && (
+              <Card>
+                <CardContent>
+                  <Stack gap={4}>
+                    <Inline gap={2}>
+                      <BarChart3 size={14} strokeWidth={1.5} className="text-[var(--text-secondary)]" />
+                      <Title>Poids par activite</Title>
+                    </Inline>
+                    <Muted className="text-xs">
+                      Pour chaque phase, indiquez le poids de contribution a chaque competence. Laissez 0 si la phase ne cible pas cette competence.
+                    </Muted>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm border-collapse">
+                        <thead>
+                          <tr className="border-b border-[var(--border-secondary)]">
+                            <th className="text-left py-2 pr-4 font-medium text-[var(--text-secondary)]">Phase / Activite</th>
+                            {formData.competencyTargets.map(ct => {
+                              const comp = cursusCompetencies.find(c => String(c._id) === ct.competencyId);
+                              return (
+                                <th key={ct.competencyId} className="text-center py-2 px-2 font-medium text-[var(--text-secondary)] min-w-[80px]">
+                                  <Stack gap={0}>
+                                    <Badge variant="default" className="font-mono text-[10px]">{comp?.code || '?'}</Badge>
+                                    <Muted className="text-[10px] truncate max-w-[80px]">{comp?.name || ''}</Muted>
+                                  </Stack>
+                                </th>
+                              );
+                            })}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {formData.phases.map((phase, phaseIdx) => {
+                            const phaseType = PHASE_TYPES.find(t => t.id === phase.type);
+                            return (
+                              <tr key={phaseIdx} className="border-b border-[var(--border-secondary)]">
+                                <td className="py-2 pr-4">
+                                  <Inline gap={2}>
+                                    <Muted className="font-mono text-xs">#{phaseIdx + 1}</Muted>
+                                    <span className="truncate">{phase.name}</span>
+                                    <Badge variant="info" className="text-[10px]">{phaseType?.label || phase.type}</Badge>
+                                  </Inline>
+                                </td>
+                                {formData.competencyTargets.map(ct => {
+                                  const currentWeight = (phase.competencyWeights || []).find(
+                                    cw => cw.competencyId === ct.competencyId
+                                  )?.weight || 0;
+                                  return (
+                                    <td key={ct.competencyId} className="py-2 px-2 text-center">
+                                      <Input
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        value={currentWeight || ''}
+                                        onChange={(e) => updatePhaseCompetencyWeight(phaseIdx, ct.competencyId, e.target.value)}
+                                        placeholder="0"
+                                        className="w-16 text-center mx-auto"
+                                      />
+                                    </td>
+                                  );
+                                })}
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <Alert variant="info" title="Comment ca marche">
+                      Chaque cellule represente le poids de contribution d'une activite a une competence. Lors du calcul des notes,
+                      le score d'une competence sera la moyenne ponderee des notes des activites qui la ciblent.
+                    </Alert>
                   </Stack>
-                )}
-              </Stack>
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
+            )}
+
+            {formData.competencyTargets.length > 0 && formData.phases.length === 0 && (
+              <Alert variant="warning">
+                Ajoutez des phases dans l'onglet "Phases & Planning" pour configurer la matrice de poids activite-competence.
+              </Alert>
+            )}
+
+            {/* Section C: Legacy grading scale (collapsible) */}
+            <Card>
+              <CardContent>
+                <Stack gap={4}>
+                  <Flex
+                    justify="between"
+                    align="center"
+                    className="cursor-pointer"
+                    onClick={() => setShowLegacyGrading(!showLegacyGrading)}
+                  >
+                    <Inline gap={2}>
+                      <BarChart3 size={14} strokeWidth={1.5} className="text-[var(--text-secondary)]" />
+                      <Title>Bareme classique</Title>
+                      {formData.competencyTargets.length > 0 && (
+                        <Badge variant="default" className="text-[10px]">Ancien systeme</Badge>
+                      )}
+                    </Inline>
+                    {showLegacyGrading ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                  </Flex>
+
+                  {formData.competencyTargets.length > 0 && !showLegacyGrading && (
+                    <Muted className="text-xs">
+                      Ce module utilise le systeme par competences. Le bareme classique est conserve pour compatibilite.
+                    </Muted>
+                  )}
+
+                  {showLegacyGrading && (
+                    <Stack gap={4}>
+                      {formData.defaultGradingTemplate && (
+                        <Alert variant="success" title={`Template Epitech actif : ${formData.defaultGradingTemplate}`}>
+                          Ce module utilise un template de notation Epitech.
+                        </Alert>
+                      )}
+
+                      <Grid columns={4} gap={2} className="items-end">
+                        <Input type="text" value={newGrading.name} onChange={(e) => setNewGrading({ ...newGrading, name: e.target.value })} placeholder="Nom de l'evaluation" className="col-span-2" />
+                        <Input type="number" min="0" max="100" step="0.5" value={newGrading.weight || ''} onChange={(e) => setNewGrading({ ...newGrading, weight: parseFloat(e.target.value) || 0 })} placeholder="Poids %" />
+                        <Select value={newGrading.type} onChange={(e) => setNewGrading({ ...newGrading, type: e.target.value })}>
+                          <option value="tp">TP</option>
+                          <option value="project">Project</option>
+                          <option value="mini-project">Mini-project</option>
+                          <option value="defense">Defense</option>
+                          <option value="workshop">Workshop</option>
+                          <option value="bttf">BTTF</option>
+                          <option value="rush">Rush</option>
+                          <option value="exam">Exam</option>
+                          <option value="other">Autre</option>
+                        </Select>
+                      </Grid>
+                      <Button type="button" onClick={addGrading} variant="primary-solid" icon={Plus}>Ajouter</Button>
+
+                      {formData.gradingScale.length > 0 && (
+                        <Stack gap={1}>
+                          {formData.gradingScale.map((grading, i) => (
+                            <Flex key={i} justify="between" align="center" className="py-3 border-b border-[var(--border-secondary)]">
+                              <Inline gap={4}>
+                                <Strong className="w-16 text-center text-lg text-[var(--accent-info)]">{grading.weight}%</Strong>
+                                <Stack gap={0}>
+                                  <Title className="text-sm">{grading.name}</Title>
+                                  <Muted className="capitalize text-xs">{grading.type}</Muted>
+                                </Stack>
+                              </Inline>
+                              <IconButton icon={Trash2} variant="danger-ghost" onClick={() => removeGrading(i)} />
+                            </Flex>
+                          ))}
+
+                          <Card className={`py-4 ${Math.abs(totalWeight - 100) < 0.01 ? 'border-[var(--accent-success)]' : 'border-[var(--accent-warning)]'}`}>
+                            <Flex justify="between" align="center">
+                              <span className={Math.abs(totalWeight - 100) < 0.01 ? 'text-[var(--accent-success)]' : 'text-[var(--accent-warning)]'}>
+                                Total du bareme
+                              </span>
+                              <Strong className={`text-xl ${Math.abs(totalWeight - 100) < 0.01 ? 'text-[var(--accent-success)]' : 'text-[var(--accent-warning)]'}`}>
+                                {totalWeight}%
+                              </Strong>
+                            </Flex>
+                            {Math.abs(totalWeight - 100) >= 0.01 && (
+                              <Muted className="text-[var(--accent-warning)] mt-1 text-xs">Le total doit faire 100% pour valider le module</Muted>
+                            )}
+                          </Card>
+                        </Stack>
+                      )}
+                    </Stack>
+                  )}
+                </Stack>
+              </CardContent>
+            </Card>
+          </Stack>
         </TabPanel>
 
         <Card className="mt-4">

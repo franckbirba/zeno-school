@@ -1,5 +1,11 @@
 import mongoose from 'mongoose';
 
+// Module-level competency target (which competencies this module contributes to)
+const competencyTargetSchema = new mongoose.Schema({
+  competencyId: { type: String, required: true },  // refs Cursus.competencies._id
+  weight: { type: Number, required: true, min: 0 },
+}, { _id: false });
+
 // Grading criterion schema
 const gradingCriterionSchema = new mongoose.Schema({
   name: { type: String, required: true },
@@ -40,6 +46,12 @@ const gradingSchemaSchema = new mongoose.Schema({
   },
 }, { _id: false });
 
+// Activity-level competency weight (how much this activity contributes to a competency)
+const activityCompetencyWeightSchema = new mongoose.Schema({
+  competencyId: { type: String, required: true },  // refs Cursus.competencies._id
+  weight: { type: Number, required: true, min: 0, default: 1 },
+}, { _id: false });
+
 // Activity/Phase schema (e.g., projects, defenses, TPs)
 const activitySchema = new mongoose.Schema({
   name: { type: String, required: true },
@@ -61,6 +73,8 @@ const activitySchema = new mongoose.Schema({
   resources: [String],
   description: String,
   gradingSchema: gradingSchemaSchema,
+  // Competency weights: which competencies this activity targets and with what weight
+  competencyWeights: [activityCompetencyWeightSchema],
 }, { _id: true });
 
 const moduleSchema = new mongoose.Schema({
@@ -112,6 +126,9 @@ const moduleSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  // Competency targets: which competencies this module contributes to, with weights
+  competencyTargets: [competencyTargetSchema],
+
   // Epitech-specific fields
   cursusId: String, // Reference to the cursus this module belongs to
   defaultGradingTemplate: String,

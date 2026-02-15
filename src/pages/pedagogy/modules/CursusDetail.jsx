@@ -12,6 +12,7 @@ import {
   Eye,
   Trash2,
   Copy,
+  Target,
 } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
 import {
@@ -263,6 +264,42 @@ export default function CursusDetail() {
             <Stack gap={2}>
               <Title className="text-sm">Description</Title>
               <Description>{currentCursus.description}</Description>
+            </Stack>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Competencies */}
+      {currentCursus.competencies?.length > 0 && (
+        <Card className="mt-4">
+          <CardContent>
+            <Stack gap={3}>
+              <Flex gap={2} align="center">
+                <Target size={14} strokeWidth={1.5} className="text-[var(--text-secondary)]" />
+                <Title className="text-sm">Referentiel de competences ({currentCursus.competencies.length})</Title>
+              </Flex>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {currentCursus.competencies.map((comp) => {
+                  const targetingModules = cursusModules.filter(m =>
+                    m.competencyTargets?.some(ct => String(ct.competencyId) === String(comp._id))
+                  );
+                  return (
+                    <Flex key={comp._id} gap={3} align="center" className="p-2 rounded-lg bg-[var(--bg-secondary)]">
+                      <Badge variant="default" className="font-mono text-xs">{comp.code}</Badge>
+                      <Stack gap={0} className="flex-1 min-w-0">
+                        <Title className="text-sm truncate">{comp.name}</Title>
+                        <Muted className="text-xs">
+                          Seuil: {comp.validationThreshold ?? 10}/20
+                          {targetingModules.length > 0 && ` · ${targetingModules.length} module${targetingModules.length > 1 ? 's' : ''}`}
+                        </Muted>
+                      </Stack>
+                      <Badge variant={comp.category === 'technique' ? 'info' : comp.category === 'soft-skills' ? 'warning' : 'default'}>
+                        {comp.category || 'technique'}
+                      </Badge>
+                    </Flex>
+                  );
+                })}
+              </div>
             </Stack>
           </CardContent>
         </Card>

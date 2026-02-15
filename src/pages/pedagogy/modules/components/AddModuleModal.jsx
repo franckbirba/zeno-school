@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useAppStore } from '../../../../store/appStore';
-import { useMoodleStore } from '../../../../store/moodleStore';
-import { MoodleService } from '../../../../services/moodleService';
 import apiService from '../../../../services/apiService';
 import {
   Flex,
@@ -59,11 +57,7 @@ import {
 
 function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
   const { pedagogicalTeam } = useAppStore();
-  const { isConfigured } = useMoodleStore();
   const [activeTab, setActiveTab] = useState('general');
-  const [availableQuizzes, setAvailableQuizzes] = useState([]);
-  const [loadingQuizzes, setLoadingQuizzes] = useState(false);
-  const [quizzesError, setQuizzesError] = useState(null);
   const [gradingTemplates, setGradingTemplates] = useState([]);
   const [loadingTemplates, setLoadingTemplates] = useState(false);
 
@@ -104,7 +98,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
       status: editModule.status || 'upcoming',
       phases: editModule.phases || [],
       gradingScale: editModule.gradingScale || [],
-      moodleQuizId: editModule.moodleQuizId || '',
       testType: editModule.testType || 'technical',
       isAdmissionTest: editModule.isAdmissionTest || false,
     };
@@ -125,7 +118,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
     status: 'upcoming',
     phases: [],
     gradingScale: [],
-    moodleQuizId: '',
     testType: 'technical',
     isAdmissionTest: false,
   };
@@ -153,30 +145,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
   const [newGrading, setNewGrading] = useState({ name: '', weight: 0, type: 'tp' });
   const [draggedPhaseIndex, setDraggedPhaseIndex] = useState(null);
   const [showAddPhaseForm, setShowAddPhaseForm] = useState(false);
-
-  useEffect(() => {
-    const loadQuizzes = async () => {
-      if (!isConfigured()) {
-        return;
-      }
-
-      setLoadingQuizzes(true);
-      setQuizzesError(null);
-
-      try {
-        const moodleService = new MoodleService();
-        const quizzes = await moodleService.getAvailableQuizzes();
-        setAvailableQuizzes(quizzes);
-      } catch (err) {
-        console.error('[Modules] Erreur chargement quiz:', err);
-        setQuizzesError(err.message);
-      } finally {
-        setLoadingQuizzes(false);
-      }
-    };
-
-    loadQuizzes();
-  }, [isConfigured]);
 
   useEffect(() => {
     const loadGradingTemplates = async () => {
@@ -628,74 +596,6 @@ function AddModuleModal({ onClose, onAdd, editModule, cursus }) {
                 </Select>
               </FormField>
 
-              <Divider className="mt-6 pt-6" />
-
-              <Stack gap={4}>
-                <Inline gap={2}>
-                  <GraduationCap size={14} strokeWidth={1.5} className="text-primary-600" />
-                  <Title>Integration Moodle</Title>
-                </Inline>
-
-                {!isConfigured() && (
-                  <Alert variant="warning">
-                    Moodle n'est pas configure. Configurez Moodle dans Parametres - Integrations pour recuperer automatiquement la liste des quiz.
-                  </Alert>
-                )}
-
-                {quizzesError && (
-                  <Alert variant="error">
-                    Erreur lors du chargement des quiz : {quizzesError}
-                  </Alert>
-                )}
-
-                <ContentGrid columns={2}>
-                  <FormField label={`Quiz Moodle ${loadingQuizzes ? '(Chargement...)' : ''}`}>
-                    <Select
-                      value={formData.moodleQuizId}
-                      onChange={(e) => setFormData({...formData, moodleQuizId: e.target.value})}
-                      disabled={loadingQuizzes || !isConfigured()}
-                      fullWidth
-                    >
-                      <option value="">-- Selectionner un quiz --</option>
-                      {availableQuizzes.map(quiz => (
-                        <option key={quiz.id} value={quiz.id}>
-                          {quiz.name} ({quiz.course}) - ID: {quiz.id}
-                        </option>
-                      ))}
-                    </Select>
-                    <Muted className="mt-1">
-                      {availableQuizzes.length > 0
-                        ? `${availableQuizzes.length} quiz disponible${availableQuizzes.length > 1 ? 's' : ''}`
-                        : 'Aucun quiz disponible'}
-                    </Muted>
-                  </FormField>
-
-                  <FormField label="Type de test">
-                    <Select
-                      value={formData.testType}
-                      onChange={(e) => setFormData({...formData, testType: e.target.value})}
-                      fullWidth
-                    >
-                      <option value="technical">Technique</option>
-                      <option value="diagnostic">Diagnostic</option>
-                      <option value="soft-skills">Soft Skills</option>
-                      <option value="language">Langue</option>
-                      <option value="project">Projet</option>
-                    </Select>
-                  </FormField>
-                </ContentGrid>
-
-                <Stack gap={1}>
-                  <Checkbox
-                    label="Utiliser comme test d'admission"
-                    checked={formData.isAdmissionTest}
-                    onChange={(e) => setFormData({...formData, isAdmissionTest: e.target.checked})}
-                  />
-                  <Muted className="ml-6">
-                    Si active, ce module pourra etre propose aux candidats dans le pipeline d'admission
-                  </Muted>
-                </Stack>
-              </Stack>
             </Stack>
           </TabPanel>
 

@@ -8,6 +8,9 @@ import {
   Award,
   BookOpen,
   FileText,
+  Target,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import { useApiStore } from '../../../../store/apiStore';
 import apiService from '../../../../services/apiService';
@@ -17,9 +20,11 @@ import {
   LoadingState,
   Page,
   Stack,
+  Flex,
   Card,
   Muted,
   Grid,
+  IconButton,
   ColorPicker,
   Input,
   Select,
@@ -63,6 +68,7 @@ export default function CursusForm() {
     icon: 'Code',
     admissionQuizId: '',
     requiredDiploma: '',
+    competencies: [],
     structure: null,
     importedFrom: '',
     importedAt: null,
@@ -88,6 +94,7 @@ export default function CursusForm() {
           icon: found.icon || 'Code',
           admissionQuizId: found.admissionQuizId?._id || found.admissionQuizId || '',
           requiredDiploma: found.requiredDiploma || '',
+          competencies: found.competencies || [],
           structure: found.structure || null,
           importedFrom: found.importedFrom || '',
           importedAt: found.importedAt || null,
@@ -112,10 +119,12 @@ export default function CursusForm() {
     setSubmitting(true);
     try {
       // Clean up empty strings for ObjectId fields (MongoDB can't cast "" to ObjectId)
+      // Filter out incomplete competencies (code and name are required by the schema)
       const dataToSend = {
         ...formData,
         admissionQuizId: formData.admissionQuizId || undefined,
         requiredDiploma: formData.requiredDiploma || undefined,
+        competencies: (formData.competencies || []).filter(c => c.code?.trim() && c.name?.trim()),
       };
 
       if (isEditMode) {
@@ -265,6 +274,106 @@ export default function CursusForm() {
             <Muted className="mt-1 text-xs">Document academique requis a l'etape administrative du portail candidat</Muted>
           </div>
         </>
+      ),
+    },
+    {
+      title: 'Referentiel de competences',
+      icon: Target,
+      content: (
+        <Stack gap={2}>
+          {formData.competencies.length > 0 && (
+            <div className="grid grid-cols-[100px_1fr_120px_72px_32px] gap-2 items-center px-1">
+              <Muted className="text-[10px] uppercase tracking-wide">Code</Muted>
+              <Muted className="text-[10px] uppercase tracking-wide">Nom</Muted>
+              <Muted className="text-[10px] uppercase tracking-wide">Categorie</Muted>
+              <Muted className="text-[10px] uppercase tracking-wide">Seuil</Muted>
+              <div />
+            </div>
+          )}
+          {formData.competencies.map((comp, index) => (
+            <div
+              key={comp._id || index}
+              className="grid grid-cols-[100px_1fr_120px_72px_32px] gap-2 items-center p-2 rounded-lg border border-[var(--border-secondary)] hover:border-[var(--border-primary)] transition-colors"
+            >
+              <Input
+                value={comp.code || ''}
+                onChange={(e) => {
+                  const updated = [...formData.competencies];
+                  updated[index] = { ...updated[index], code: e.target.value };
+                  setFormData({ ...formData, competencies: updated });
+                }}
+                placeholder="ALG"
+                className="font-mono text-xs"
+              />
+              <Input
+                value={comp.name || ''}
+                onChange={(e) => {
+                  const updated = [...formData.competencies];
+                  updated[index] = { ...updated[index], name: e.target.value };
+                  setFormData({ ...formData, competencies: updated });
+                }}
+                placeholder="Algorithmique"
+                className="text-sm"
+              />
+              <Select
+                fullWidth
+                value={comp.category || 'technique'}
+                onChange={(e) => {
+                  const updated = [...formData.competencies];
+                  updated[index] = { ...updated[index], category: e.target.value };
+                  setFormData({ ...formData, competencies: updated });
+                }}
+                className="text-xs"
+              >
+                <option value="technique">Technique</option>
+                <option value="transversal">Transversal</option>
+                <option value="soft-skills">Soft Skills</option>
+              </Select>
+              <Flex gap={1} align="center">
+                <Input
+                  type="number"
+                  min="0"
+                  max="20"
+                  step="0.5"
+                  value={comp.validationThreshold ?? 10}
+                  onChange={(e) => {
+                    const updated = [...formData.competencies];
+                    updated[index] = { ...updated[index], validationThreshold: parseFloat(e.target.value) };
+                    setFormData({ ...formData, competencies: updated });
+                  }}
+                  className="w-14 text-center text-xs"
+                />
+              </Flex>
+              <IconButton
+                type="button"
+                icon={Trash2}
+                variant="danger-ghost"
+                size="sm"
+                title="Supprimer"
+                onClick={() => {
+                  const updated = formData.competencies.filter((_, i) => i !== index);
+                  setFormData({ ...formData, competencies: updated });
+                }}
+              />
+            </div>
+          ))}
+          <button
+            type="button"
+            className="flex items-center justify-center gap-2 w-full py-2 rounded-lg border border-dashed border-[var(--border-secondary)] text-sm text-[var(--text-secondary)] hover:border-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            onClick={() => {
+              setFormData({
+                ...formData,
+                competencies: [
+                  ...formData.competencies,
+                  { code: '', name: '', category: 'technique', validationThreshold: 10 },
+                ],
+              });
+            }}
+          >
+            <Plus size={14} />
+            Ajouter une competence
+          </button>
+        </Stack>
       ),
     },
     {

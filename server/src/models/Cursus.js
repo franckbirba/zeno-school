@@ -1,5 +1,14 @@
 import mongoose from 'mongoose';
 
+// Competency definition (master framework for a cursus)
+const competencySchema = new mongoose.Schema({
+  code: { type: String, required: true },              // e.g., "ALG", "SYS", "C1"
+  name: { type: String, required: true },              // e.g., "Algorithmique"
+  description: String,
+  category: String,                                    // "technique", "transversal", "soft-skills"
+  validationThreshold: { type: Number, default: 10, min: 0, max: 20 },
+}, { _id: true });
+
 const cursusSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -57,6 +66,9 @@ const cursusSchema = new mongoose.Schema({
     type: String, // e.g., 'ics', 'json', 'manual'
   },
   importedAt: Date,
+
+  // Competency framework — master list of competencies for this cursus
+  competencies: [competencySchema],
 
   // Enrollment pipeline configuration (JSON)
   // Defines per-cursus enrollment steps, requirements, payment, and auth rules

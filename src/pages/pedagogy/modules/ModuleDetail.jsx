@@ -36,6 +36,8 @@ import {
   TabPanel,
   EntityLink,
   Description,
+  Strong,
+  ProgressBar,
 } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
 import { MODULE_CATEGORIES, SEMESTERS, calculateModuleHours } from './components/constants';
@@ -74,7 +76,7 @@ export default function ModuleDetail() {
   const category = MODULE_CATEGORIES.find(c => c.id === module.category);
   const CategoryIcon = category?.icon || BookOpen;
   const semester = SEMESTERS.find(s => s.id === module.semester);
-  const moduleCursus = cursus.find(c => c.id === module.cursusId);
+  const moduleCursus = cursus.find(c => String(c._id || c.id) === String(module.cursusId));
 
   // Get grades for this module
   const moduleGrades = grades.filter(g => g.moduleId === (module._id || module.id));
@@ -180,6 +182,9 @@ export default function ModuleDetail() {
       <Card className="mt-4">
         <Tabs value={activeTab} onChange={setActiveTab}>
           <Tab value="overview" icon={BarChart3}>Vue d'ensemble</Tab>
+          {module.competencyTargets?.length > 0 && (
+            <Tab value="competencies" icon={Target} count={module.competencyTargets.length}>Competences</Tab>
+          )}
           <Tab value="grades" icon={Award} count={moduleGrades.length}>Notes</Tab>
           <Tab value="planning" icon={Calendar}>Planning</Tab>
         </Tabs>
@@ -272,6 +277,163 @@ export default function ModuleDetail() {
             </Card>
           </Stack>
         </TabPanel>
+
+        {/* Competencies Tab */}
+        {module.competencyTargets?.length > 0 && (
+          <TabPanel value="competencies" activeValue={activeTab}>
+            <Stack gap={4}>
+              {/* Per-competency cards */}
+              {module.competencyTargets.map(ct => {
+                const comp = (moduleCursus?.competencies || []).find(c => String(c._id) === ct.competencyId);
+                if (!comp) return null;
+
+                // Find activities targeting this competency
+                const linkedActivities = (module.phases || []).filter(p =>
+                  (p.competencyWeights || []).some(cw => cw.competencyId === ct.competencyId && cw.weight > 0)
+                );
+
+                // Compute stats from grades
+                const gradesWithComp = moduleGrades.filter(g =>
+                  g.competencyScores?.some(cs => cs.competencyId === ct.competencyId)
+                );
+                const scores = gradesWithComp
+                  .map(g => g.competencyScores.find(cs => cs.competencyId === ct.competencyId)?.score)
+                  .filter(s => s != null);
+                const avgScore = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
+                const validatedCount = gradesWithComp.filter(g =>
+                  g.competencyScores.find(cs => cs.competencyId === ct.competencyId)?.validated
+                ).length;
+
+                return (
+                  <Card key={ct.competencyId}>
+                    <CardContent>
+                      <Stack gap={3}>
+                        <Flex justify="between" align="start">
+                          <Inline gap={2}>
+                            <Badge variant="default" className="font-mono">{comp.code}</Badge>
+                            <Title>{comp.name}</Title>
+                          </Inline>
+                          <Inline gap={2}>
+                            <Badge variant="info">Poids: {ct.weight}</Badge>
+                            <Badge variant={comp.category === 'technique' ? 'info' : comp.category === 'soft-skills' ? 'warning' : 'default'}>
+                              {comp.category || 'technique'}
+                            </Badge>
+                          </Inline>
+                        </Flex>
+
+                        <Muted className="text-xs">Seuil de validation: {comp.validationThreshold ?? 10}/20</Muted>
+
+                        {/* Linked activities */}
+                        {linkedActivities.length > 0 && (
+                          <Stack gap={1}>
+                            <Muted className="text-xs uppercase tracking-wide">Activites liees</Muted>
+                            <Inline wrap gap={1}>
+                              {linkedActivities.map((phase, i) => {
+                                const cw = phase.competencyWeights.find(w => w.competencyId === ct.competencyId);
+                                return (
+                                  <Badge key={i} variant="default" className="text-xs">
+                                    {phase.name} (poids {cw?.weight || 0})
+                                  </Badge>
+                                );
+                              })}
+                            </Inline>
+                          </Stack>
+                        )}
+
+                        {/* Stats */}
+                        {scores.length > 0 && (
+                          <Flex gap={6} className="pt-2 border-t border-[var(--border-secondary)]">
+                            <Stack gap={0}>
+                              <Muted className="text-xs">Moyenne</Muted>
+                              <Strong className={avgScore >= (comp.validationThreshold ?? 10) ? 'text-[var(--accent-success)]' : 'text-[var(--accent-error)]'}>
+                                {avgScore.toFixed(1)}/20
+                              </Strong>
+                            </Stack>
+                            <Stack gap={0}>
+                              <Muted className="text-xs">Valides</Muted>
+                              <Strong className="text-[var(--accent-success)]">
+                                {validatedCount}/{scores.length}
+                              </Strong>
+                            </Stack>
+                            <Stack gap={0}>
+                              <Muted className="text-xs">Taux de validation</Muted>
+                              <Strong>{Math.round((validatedCount / scores.length) * 100)}%</Strong>
+                            </Stack>
+                            <div className="flex-1">
+                              <ProgressBar
+                                value={validatedCount}
+                                max={scores.length}
+                                color={validatedCount / scores.length >= 0.5 ? 'success' : 'error'}
+                              />
+                            </div>
+                          </Flex>
+                        )}
+                      </Stack>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+
+              {/* Student-competency table */}
+              {moduleGrades.some(g => g.competencyScores?.length > 0) && (
+                <Card>
+                  <CardContent>
+                    <Stack gap={3}>
+                      <Title className="text-sm">Tableau des scores par etudiant</Title>
+                      <div className="overflow-x-auto">
+                        <DataTable
+                          columns={[
+                            {
+                              key: 'student',
+                              label: 'Etudiant',
+                              render: (_, grade) => {
+                                const student = students.find(s => (s.id || s._id) === grade.studentId);
+                                return student ? (
+                                  <EntityLink type="student" entity={student} variant="default" />
+                                ) : (
+                                  <Muted>Inconnu</Muted>
+                                );
+                              },
+                            },
+                            ...module.competencyTargets.map(ct => {
+                              const comp = (moduleCursus?.competencies || []).find(c => String(c._id) === ct.competencyId);
+                              return {
+                                key: `comp-${ct.competencyId}`,
+                                label: comp?.code || '?',
+                                align: 'center',
+                                render: (_, grade) => {
+                                  const cs = grade.competencyScores?.find(s => s.competencyId === ct.competencyId);
+                                  if (!cs || cs.score == null) return <Muted>--</Muted>;
+                                  return (
+                                    <Badge variant={cs.validated ? 'success' : 'error'} className="text-xs">
+                                      {cs.score.toFixed(1)}
+                                    </Badge>
+                                  );
+                                },
+                              };
+                            }),
+                            {
+                              key: 'final',
+                              label: 'Note finale',
+                              align: 'center',
+                              render: (_, grade) => (
+                                <Badge variant={grade.grade >= 10 ? 'success' : 'error'}>
+                                  {grade.grade?.toFixed(1)}/20
+                                </Badge>
+                              ),
+                            },
+                          ]}
+                          data={moduleGrades.filter(g => g.competencyScores?.length > 0)}
+                          pageSize={20}
+                        />
+                      </div>
+                    </Stack>
+                  </CardContent>
+                </Card>
+              )}
+            </Stack>
+          </TabPanel>
+        )}
 
         {/* Grades Tab */}
         <TabPanel value="grades" activeValue={activeTab}>
