@@ -3,17 +3,10 @@ import { persist } from 'zustand/middleware';
 import {
   fetchCandidatesFromAirtable,
   syncCandidateToAirtable,
-  fetchFormioSubmissions,
-  createMoodleUser,
-  enrollCandidateInMoodleQuiz,
-  getMoodleQuizGrade,
-  createCoderbyteChallenge,
-  getCoderbyteResults,
   uploadDocuSealTemplate,
   sendDocuSealContract as sendDocuSealContractAPI,
   getDocuSealContractStatus,
   listDocuSealTemplates,
-  API_CONFIG,
 } from '../services/integrations';
 
 // TODO: Mock data imports removed - migrate to API-backed data
@@ -417,113 +410,9 @@ export const useAdmissionsStore = create(
     }
   },
 
-  // Sync from Formbricks
-  syncFromFormio: async (formId) => {
-    try {
-      const formbricksSubmissions = await fetchFormioSubmissions(formId);
-
-      formbricksSubmissions.forEach(submission => {
-        const existing = get().candidates.find(c => c.formbricksId === submission.formbricksId);
-
-        if (!existing) {
-          get().addCandidate(submission);
-        }
-      });
-
-      return formbricksSubmissions.length;
-    } catch (error) {
-      console.error('Formbricks sync error:', error);
-      throw error;
-    }
-  },
-
-  // Send Moodle test
-  sendMoodleTest: async (candidateId, courseId, quizId) => {
-    try {
-      const candidate = get().getCandidateById(candidateId);
-      if (!candidate) throw new Error('Candidate not found');
-
-      // Create Moodle user if not exists
-      let moodleUserId = candidate.moodleUserId;
-
-      if (!moodleUserId) {
-        const moodleUser = await createMoodleUser(candidate);
-        moodleUserId = moodleUser[0].id;
-        get().updateCandidate(candidateId, { moodleUserId });
-      }
-
-      // Enroll in quiz
-      await enrollCandidateInMoodleQuiz(moodleUserId, courseId, quizId);
-
-      // Create test record
-      return get().scheduleOnlineTest(candidateId, {
-        platform: 'moodle',
-        courseId,
-        quizId,
-        testUrl: `${API_CONFIG.moodle.baseUrl}/mod/quiz/view.php?id=${quizId}`,
-      });
-    } catch (error) {
-      console.error('Moodle test error:', error);
-      throw error;
-    }
-  },
-
-  // Send Coderbyte challenge
-  sendCoderbyteChallenge: async (candidateId, assessmentId) => {
-    try {
-      const candidate = get().getCandidateById(candidateId);
-      if (!candidate) throw new Error('Candidate not found');
-
-      const challenge = await createCoderbyteChallenge(candidate, assessmentId);
-
-      return get().scheduleOnlineTest(candidateId, {
-        platform: 'coderbyte',
-        assessmentId,
-        inviteId: challenge.inviteId,
-        testUrl: challenge.testUrl,
-        expiresAt: challenge.expiresAt,
-      });
-    } catch (error) {
-      console.error('Coderbyte challenge error:', error);
-      throw error;
-    }
-  },
-
-  // Sync test results
-  syncTestResults: async (testId) => {
-    try {
-      const test = get().onlineTests.find(t => t.id === testId);
-      if (!test) throw new Error('Test not found');
-
-      let results;
-
-      if (test.platform === 'moodle') {
-        results = await getMoodleQuizGrade(test.moodleUserId, test.quizId);
-      } else if (test.platform === 'coderbyte') {
-        results = await getCoderbyteResults(test.inviteId);
-      }
-
-      if (results) {
-        get().updateOnlineTest(testId, {
-          score: results.score || results.percentage,
-          status: results.state === 'finished' || results.status === 'completed' ? 'completed' : 'in_progress',
-          completedAt: results.timeFinished || results.completedAt,
-        });
-
-        // Update candidate test score
-        const candidate = get().getCandidateById(test.candidateId);
-        if (candidate) {
-          get().updateCandidate(test.candidateId, {
-            testScore: results.score || results.percentage,
-          });
-        }
-      }
-
-      return results;
-    } catch (error) {
-      console.error('Test sync error:', error);
-      throw error;
-    }
+  // Sync test results (placeholder — platform integrations removed)
+  syncTestResults: async () => {
+    return [];
   },
 
   // Send DocuSeal contract

@@ -3,9 +3,6 @@ import { useIntegrationsStore } from '../../../store/integrationsStore';
 import { getApiUrl } from '../../../config/api';
 import {
   Database,
-  GraduationCap,
-  Code,
-  FileText,
   FileSignature,
   Mail,
   Check,
@@ -45,16 +42,10 @@ import {
 export default function IntegrationsSettings() {
   const {
     airtable,
-    moodle,
-    coderbyte,
-    formbricks,
     docuseal,
     mailchimp,
     resend,
     updateAirtableConfig,
-    updateMoodleConfig,
-    updateCoderbyteConfig,
-    updateFormbricksConfig,
     updateDocuSealConfig,
     updateMailchimpConfig,
     updateResendConfig,
@@ -68,29 +59,6 @@ export default function IntegrationsSettings() {
   const [isTesting, setIsTesting] = useState(false);
 
   const integrationStatus = getIntegrationsStatus();
-
-  // Log initial state on mount
-  useEffect(() => {
-    // Check localStorage directly
-    const stored = localStorage.getItem('integrations-storage');
-  }, []);
-
-  // Log whenever airtable changes
-  useEffect(() => {
-  }, [airtable]);
-
-  const debugStore = () => {
-    const store = useIntegrationsStore.getState();
-    const stored = localStorage.getItem('integrations-storage');
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-      } catch (e) {
-        console.error('Failed to parse localStorage:', e);
-      }
-    }
-    alert('Check console for debug info');
-  };
 
   const handleSave = (message = 'Configuration sauvegardee !') => {
     setSavedMessage(message);
@@ -108,15 +76,13 @@ export default function IntegrationsSettings() {
     try {
       const { fetchCandidatesFromAirtable } = await import('../../../services/integrations');
 
-      // Tester avec le table ID configure ou 'Candidates' par defaut
       const tableId = airtable.tableId || 'Candidates';
-
       const data = await fetchCandidatesFromAirtable(tableId);
 
       setTestResult({
         success: true,
         message: `Connexion reussie ! ${data.length} enregistrement(s) trouve(s) dans la table "${tableId}".`,
-        data: data.slice(0, 3), // Montrer les 3 premiers
+        data: data.slice(0, 3),
       });
     } catch (error) {
       console.error('[Test Airtable] Error:', error);
@@ -139,30 +105,6 @@ export default function IntegrationsSettings() {
       color: 'text-orange-600',
       bgColor: 'bg-orange-500/10',
       configured: airtable.configured,
-    },
-    {
-      id: 'moodle',
-      label: 'Moodle',
-      icon: GraduationCap,
-      color: 'text-orange-500',
-      bgColor: 'bg-orange-500/10',
-      configured: moodle.configured,
-    },
-    {
-      id: 'coderbyte',
-      label: 'Coderbyte',
-      icon: Code,
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-500/10',
-      configured: coderbyte.configured,
-    },
-    {
-      id: 'formbricks',
-      label: 'Formbricks',
-      icon: FileText,
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-500/10',
-      configured: formbricks.configured,
     },
     {
       id: 'docuseal',
@@ -222,33 +164,23 @@ export default function IntegrationsSettings() {
               Connectez vos outils externes pour automatiser votre workflow
             </Description>
           </Stack>
-          <Inline gap={3}>
-            <Button
-              onClick={debugStore}
-              variant="secondary"
-              size="sm"
-              icon={Bug}
-            >
-              Debug
-            </Button>
-            <Badge
-              variant={integrationStatus.totalConfigured > 0 ? 'success' : 'warning'}
-              size="lg"
-            >
-              <Inline gap={2}>
-                {integrationStatus.totalConfigured > 0 ? (
-                  <CheckCircle size={16} strokeWidth={1.75} />
-                ) : (
-                  <AlertCircle size={16} strokeWidth={1.75} />
-                )}
-                <span>{integrationStatus.totalConfigured}/6 configurees</span>
-              </Inline>
-            </Badge>
-          </Inline>
+          <Badge
+            variant={integrationStatus.totalConfigured > 0 ? 'success' : 'warning'}
+            size="lg"
+          >
+            <Inline gap={2}>
+              {integrationStatus.totalConfigured > 0 ? (
+                <CheckCircle size={16} strokeWidth={1.75} />
+              ) : (
+                <AlertCircle size={16} strokeWidth={1.75} />
+              )}
+              <span>{integrationStatus.totalConfigured}/{sections.length} configurees</span>
+            </Inline>
+          </Badge>
         </Flex>
 
         {/* Status grid */}
-        <Grid columns={6} gap={3} className="mt-6">
+        <Grid columns={4} gap={3} className="mt-6">
           {sections.map(section => (
             <Card
               key={section.id}
@@ -401,259 +333,6 @@ export default function IntegrationsSettings() {
           </Stack>
         </TabPanel>
 
-        {/* MOODLE */}
-        <TabPanel value="moodle" activeValue={activeSection}>
-          <Stack gap={6}>
-            <CardHeader className="mb-0">
-              <CardTitle>
-                <Inline gap={2}>
-                  <GraduationCap className="text-orange-500" size={24} strokeWidth={1.75} />
-                  <span>Moodle LMS</span>
-                </Inline>
-              </CardTitle>
-              <CardDescription>
-                Connectez votre instance Moodle pour envoyer les tests en ligne.
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent>
-              <Stack gap={4}>
-                <FormField label="URL de base Moodle">
-                  <Input
-                    type="url"
-                    value={moodle.baseUrl}
-                    onChange={(e) => {
-                      const baseUrl = e.target.value;
-                      const apiUrl = baseUrl ? `${baseUrl}/webservice/rest/server.php` : '';
-                      updateMoodleConfig({ baseUrl, apiUrl });
-                      handleSave();
-                    }}
-                    placeholder="https://moodle.epitech.ci"
-                  />
-                </FormField>
-
-                <FormField label="URL de l'API">
-                  <Input
-                    type="url"
-                    value={moodle.apiUrl}
-                    onChange={(e) => {
-                      updateMoodleConfig({ apiUrl: e.target.value });
-                      handleSave();
-                    }}
-                    placeholder="https://moodle.epitech.ci/webservice/rest/server.php"
-                    readOnly
-                    className="bg-gray-100"
-                  />
-                  <Muted className="mt-1 block">
-                    Genere automatiquement depuis l'URL de base
-                  </Muted>
-                </FormField>
-
-                <FormField label="Token API">
-                  <TokenInput
-                    tokenKey="moodle"
-                    value={moodle.token}
-                    onChange={(e) => {
-                      updateMoodleConfig({ token: e.target.value });
-                      handleSave();
-                    }}
-                    placeholder="Collez votre token Moodle"
-                  />
-                  <Muted className="mt-1 block">
-                    Admin - Serveur - Services web - Gerer les jetons
-                  </Muted>
-                </FormField>
-
-                <FormField label="Course ID (optionnel)">
-                  <Input
-                    type="text"
-                    value={moodle.courseId}
-                    onChange={(e) => {
-                      updateMoodleConfig({ courseId: e.target.value });
-                      handleSave();
-                    }}
-                    placeholder="2"
-                  />
-                </FormField>
-              </Stack>
-            </CardContent>
-          </Stack>
-        </TabPanel>
-
-        {/* CODERBYTE */}
-        <TabPanel value="coderbyte" activeValue={activeSection}>
-          <Stack gap={6}>
-            <CardHeader className="mb-0">
-              <CardTitle>
-                <Inline gap={2}>
-                  <Code className="text-blue-600" size={24} strokeWidth={1.75} />
-                  <span>Coderbyte</span>
-                </Inline>
-              </CardTitle>
-              <CardDescription>
-                Connectez Coderbyte pour envoyer des challenges techniques.
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent>
-              <Stack gap={4}>
-                <FormField label="API Key">
-                  <TokenInput
-                    tokenKey="coderbyte"
-                    value={coderbyte.apiKey}
-                    onChange={(e) => {
-                      updateCoderbyteConfig({ apiKey: e.target.value });
-                      handleSave();
-                    }}
-                    placeholder="Votre cle API Coderbyte"
-                  />
-                </FormField>
-
-                <FormField label="Organization ID">
-                  <Input
-                    type="text"
-                    value={coderbyte.organizationId}
-                    onChange={(e) => {
-                      updateCoderbyteConfig({ organizationId: e.target.value });
-                      handleSave();
-                    }}
-                    placeholder="Votre Organization ID"
-                  />
-                </FormField>
-              </Stack>
-            </CardContent>
-          </Stack>
-        </TabPanel>
-
-        {/* FORMBRICKS */}
-        <TabPanel value="formbricks" activeValue={activeSection}>
-          <Stack gap={6}>
-            <CardHeader className="mb-0">
-              <CardTitle>
-                <Inline gap={2}>
-                  <FileText className="text-purple-600" size={24} strokeWidth={1.75} />
-                  <span>Formbricks</span>
-                </Inline>
-              </CardTitle>
-              <CardDescription>
-                Plateforme de formulaires et sondages integree. Creez vos formulaires dans Formbricks et affichez-les directement dans l'application.
-              </CardDescription>
-            </CardHeader>
-
-            <Alert variant="info" className="mt-4">
-              <Stack gap={1}>
-                <Title>Comment obtenir vos credentials:</Title>
-                <Description>
-                  1. Accedez a Formbricks: <a href="http://localhost:3002" target="_blank" className="underline">http://localhost:3002</a>
-                </Description>
-                <Description>2. Allez dans Settings - API Keys</Description>
-                <Description>3. Copiez l'Environment ID et creez une API Key</Description>
-                <Description>4. Creez vos surveys et copiez leurs IDs</Description>
-              </Stack>
-            </Alert>
-
-            <CardContent>
-              <Stack gap={4}>
-                <FormField label="URL de base Formbricks">
-                  <Input
-                    type="url"
-                    value={formbricks.baseUrl}
-                    onChange={(e) => {
-                      updateFormbricksConfig({ baseUrl: e.target.value });
-                      handleSave();
-                    }}
-                    placeholder="http://localhost:3002"
-                  />
-                  <Muted className="mt-1 block">
-                    URL de votre instance Formbricks self-hosted
-                  </Muted>
-                </FormField>
-
-                <FormField label="Environment ID" required>
-                  <Input
-                    type="text"
-                    value={formbricks.environmentId}
-                    onChange={(e) => {
-                      updateFormbricksConfig({ environmentId: e.target.value });
-                      handleSave();
-                    }}
-                    placeholder="cmk7hnesz0009mr017rm5utdk"
-                  />
-                  <Muted className="mt-1 block">
-                    Trouvez-le dans Settings - API Keys de Formbricks
-                  </Muted>
-                </FormField>
-
-                <FormField label="API Key" required>
-                  <TokenInput
-                    tokenKey="formbricks"
-                    value={formbricks.apiKey}
-                    onChange={(e) => {
-                      updateFormbricksConfig({ apiKey: e.target.value });
-                      handleSave();
-                    }}
-                    placeholder="Generez une API Key dans Formbricks"
-                  />
-                  <Muted className="mt-1 block">
-                    Utilisee pour recuperer les reponses via l'API
-                  </Muted>
-                </FormField>
-
-                <Stack gap={3} className="pt-4">
-                  <Title>Survey IDs (optionnel)</Title>
-                  <Description>
-                    Mappez vos surveys Formbricks aux differents cas d'usage dans l'application.
-                  </Description>
-
-                  <Stack gap={3}>
-                    <FormField label="Formulaire d'admission">
-                      <Input
-                        type="text"
-                        value={formbricks.surveyIds?.admission || ''}
-                        onChange={(e) => {
-                          updateFormbricksConfig({
-                            surveyIds: { ...formbricks.surveyIds, admission: e.target.value }
-                          });
-                          handleSave();
-                        }}
-                        placeholder="ID du survey pour les candidatures"
-                      />
-                    </FormField>
-
-                    <FormField label="Satisfaction etudiants">
-                      <Input
-                        type="text"
-                        value={formbricks.surveyIds?.satisfaction || ''}
-                        onChange={(e) => {
-                          updateFormbricksConfig({
-                            surveyIds: { ...formbricks.surveyIds, satisfaction: e.target.value }
-                          });
-                          handleSave();
-                        }}
-                        placeholder="ID du survey de satisfaction"
-                      />
-                    </FormField>
-
-                    <FormField label="Feedback general">
-                      <Input
-                        type="text"
-                        value={formbricks.surveyIds?.feedback || ''}
-                        onChange={(e) => {
-                          updateFormbricksConfig({
-                            surveyIds: { ...formbricks.surveyIds, feedback: e.target.value }
-                          });
-                          handleSave();
-                        }}
-                        placeholder="ID du survey de feedback"
-                      />
-                    </FormField>
-                  </Stack>
-                </Stack>
-              </Stack>
-            </CardContent>
-          </Stack>
-        </TabPanel>
-
         {/* DOCUSEAL */}
         <TabPanel value="docuseal" activeValue={activeSection}>
           <Stack gap={6}>
@@ -781,7 +460,7 @@ export default function IntegrationsSettings() {
           </Stack>
         </TabPanel>
 
-        {/* Resend Configuration */}
+        {/* RESEND */}
         <TabPanel value="resend" activeValue={activeSection}>
           <Stack gap={6}>
             <CardHeader className="mb-0">
