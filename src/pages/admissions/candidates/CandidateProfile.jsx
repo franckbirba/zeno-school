@@ -45,7 +45,6 @@ import InteractionsTab from '../pipeline/components/CandidateModal/InteractionsT
 import WhatsAppModal from '../pipeline/components/WhatsAppModal';
 import ContractTemplateSelectModal from '../pipeline/components/ContractTemplateSelectModal';
 import { SendContractModal } from '../pipeline/components';
-import SendTestModal from '../tests/components/SendTestModal';
 import SendEmailModal from '../templates/components/SendEmailModal';
 
 export default function CandidateProfile() {
@@ -56,7 +55,7 @@ export default function CandidateProfile() {
   });
   const { token } = useAuthStore();
   const { updateCandidate: updateCandidateApi } = useApiStore();
-  const { deleteCandidate, sendMoodleTest, sendCoderbyteChallenge, scheduleInterview, updateCandidate } = useAdmissionsStore();
+  const { deleteCandidate, scheduleInterview, updateCandidate } = useAdmissionsStore();
   const { getStatusInfo } = useTranslation();
 
   // Local candidate state (can be refreshed independently of store)

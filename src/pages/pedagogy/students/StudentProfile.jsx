@@ -29,6 +29,8 @@ import {
   EntityLink,
   Divider,
   MiniDatasetSection,
+  Strong,
+  Inline,
 } from '../../../components/ui';
 
 /**
@@ -41,11 +43,13 @@ export default function StudentProfile() {
     dataKey: 'students',
     fetchAction: 'fetchStudents',
   });
-  const { promotions, fetchPromotions } = useApiStore();
+  const { promotions, grades, cursus, fetchPromotions, fetchGrades, fetchCursus } = useApiStore();
 
   useEffect(() => {
     if (promotions.length === 0) fetchPromotions();
-  }, [fetchPromotions, promotions.length]);
+    if (grades.length === 0) fetchGrades();
+    if (cursus.length === 0) fetchCursus();
+  }, [fetchPromotions, fetchGrades, fetchCursus, promotions.length, grades.length, cursus.length]);
 
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA';
@@ -278,6 +282,89 @@ export default function StudentProfile() {
               </Stack>
             </CardContent>
           </Card>
+
+          {/* Competency Summary */}
+          {(() => {
+            // Find student's cursus via promotion
+            const studentCursus = promotion
+              ? cursus.find(c => String(c._id || c.id) === String(promotion.cursusId))
+              : null;
+            const competencies = studentCursus?.competencies || [];
+
+            if (competencies.length === 0) return null;
+
+            // Aggregate competency scores across all grades
+            const studentGrades = grades.filter(g => g.studentId === studentId && g.competencyScores?.length > 0);
+            const compAgg = {};
+            competencies.forEach(comp => {
+              const compId = String(comp._id);
+              const scores = [];
+              let validatedCount = 0;
+              studentGrades.forEach(g => {
+                const cs = g.competencyScores.find(s => s.competencyId === compId);
+                if (cs?.score != null) {
+                  scores.push(cs.score);
+                  if (cs.validated) validatedCount++;
+                }
+              });
+              compAgg[compId] = {
+                code: comp.code,
+                name: comp.name,
+                threshold: comp.validationThreshold ?? 10,
+                scores,
+                avg: scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : null,
+                validated: validatedCount,
+                total: scores.length,
+              };
+            });
+
+            const hasAnyScore = Object.values(compAgg).some(d => d.scores.length > 0);
+
+            return (
+              <Card>
+                <CardHeader>
+                  <CardTitle icon={Target}>Competences</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {!hasAnyScore ? (
+                    <Muted className="text-sm">Aucune note par competence disponible.</Muted>
+                  ) : (
+                    <Stack gap={3}>
+                      {competencies.map(comp => {
+                        const data = compAgg[String(comp._id)];
+                        if (!data || data.scores.length === 0) return null;
+                        const isValid = data.avg != null && data.avg >= data.threshold;
+
+                        return (
+                          <Stack key={String(comp._id)} gap={1}>
+                            <Flex justify="between" align="center">
+                              <Inline gap={2}>
+                                <Badge variant="default" className="font-mono text-xs">{data.code}</Badge>
+                                <Muted className="text-sm truncate">{data.name}</Muted>
+                              </Inline>
+                              <Inline gap={2}>
+                                <Strong className={`text-sm ${isValid ? 'text-[var(--accent-success)]' : 'text-[var(--accent-error)]'}`}>
+                                  {data.avg.toFixed(1)}/20
+                                </Strong>
+                                <Badge variant={isValid ? 'success' : 'error'} className="text-[10px]">
+                                  {data.validated}/{data.total}
+                                </Badge>
+                              </Inline>
+                            </Flex>
+                            <ProgressBar
+                              value={data.avg || 0}
+                              max={20}
+                              color={isValid ? 'success' : 'error'}
+                            />
+                          </Stack>
+                        );
+                      })}
+                    </Stack>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })()}
 
           {/* Financial */}
           <Card>

@@ -12,6 +12,12 @@ export const planningEventsConfig = {
   labelPlural: 'Evenements',
   icon: 'Calendar',
 
+  // === ROUTES ===
+  basePath: '/planning',
+  detailPath: '/planning/:id',
+  createPath: '/planning/new',
+  editPath: '/planning/:id/edit',
+
   // === DATA SOURCE ===
   dataSource: {
     store: 'apiStore',
@@ -149,8 +155,11 @@ export const planningEventsConfig = {
         label: 'Nouvel evenement',
         icon: 'Plus',
         variant: 'primary-solid',
-        modal: 'EventModal',
+        navigateTo: '/planning/new',
       },
+    ],
+    row: [
+      { id: 'edit', icon: 'Edit2', label: 'Modifier', navigateTo: '/planning/:id/edit' },
     ],
   },
 };

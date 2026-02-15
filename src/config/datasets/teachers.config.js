@@ -17,12 +17,12 @@ export const teachersConfig = {
 
   // === DATA SOURCE ===
   dataSource: {
-    store: 'appStore',
+    store: 'apiStore',
     dataKey: 'teachers',
-    fetchAction: null, // Local store, no fetch needed
+    fetchAction: 'fetchTeachers',
     createAction: 'addTeacher',
     updateAction: 'updateTeacher',
-    deleteAction: null, // No delete in original
+    deleteAction: 'deleteTeacher',
   },
 
   // === AVAILABLE VIEWS ===

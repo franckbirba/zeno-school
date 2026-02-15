@@ -549,7 +549,6 @@ export const CARD_RENDERERS = {
               lastName={data.lastName}
               size="lg"
               shape="square"
-              className="bg-gradient-to-br from-violet-500 to-purple-600"
             />
             <Stack gap={1} className="flex-1 min-w-0">
               <Flex justify="between" align="start">

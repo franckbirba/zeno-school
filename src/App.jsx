@@ -37,6 +37,8 @@ import {
   ModulesDataset,
   AlumniDataset,
   Planning,
+  PlanningDetail,
+  PlanningForm,
   RetroPlanning,
   TeamDashboard,
   TemplateEditor,
@@ -50,6 +52,8 @@ import {
   PedagogicalTeamForm,
   PedagoProfile,
   TeachersDataset,
+  TeacherDetail,
+  TeacherForm,
   AchievementsDataset,
   JobOfferForm,
   AlumniForm,
@@ -215,7 +219,13 @@ function MainApp() {
             <Route path="pedagogical-team/:id" element={<PedagoProfile />} />
             <Route path="pedagogical-team/:id/edit" element={<PedagogicalTeamForm />} />
             <Route path="teachers" element={<TeachersDataset />} />
+            <Route path="teachers/new" element={<TeacherForm />} />
+            <Route path="teachers/:id" element={<TeacherDetail />} />
+            <Route path="teachers/:id/edit" element={<TeacherForm />} />
             <Route path="planning" element={<Planning />} />
+            <Route path="planning/new" element={<PlanningForm />} />
+            <Route path="planning/:id" element={<PlanningDetail />} />
+            <Route path="planning/:id/edit" element={<PlanningForm />} />
             <Route path="retro-planning" element={<RetroPlanning />} />
             <Route path="team-dashboard" element={<TeamDashboard />} />
             <Route path="template-editor" element={<TemplateEditor />} />

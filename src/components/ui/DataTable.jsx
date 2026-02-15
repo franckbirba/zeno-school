@@ -396,7 +396,11 @@ export function DataList({
   return (
     <div className={className}>
       <div>
-        {paginatedData.map((item, index) => renderItem(item, startIndex + index))}
+        {paginatedData.map((item, index) => (
+          <React.Fragment key={item._id || item.id || startIndex + index}>
+            {renderItem(item, startIndex + index)}
+          </React.Fragment>
+        ))}
       </div>
 
       {totalPages > 1 && (

@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { FileText, Plus, Edit2, Trash2, Eye, EyeOff, Save, ExternalLink } from 'lucide-react';
 import { useFormsStore } from '../../store/formsStore';
-import FormbricksForm from '../shared/FormbricksForm';
-
 // UI Components
 import {
   Page,
@@ -41,11 +39,8 @@ export default function FormsManager() {
 
   const [editingForm, setEditingForm] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [previewForm, setPreviewForm] = useState(null);
-
   const [formData, setFormData] = useState({
     surveyId: '',
-    moodleQuizId: '',
     title: '',
     description: '',
     context: 'admission',
@@ -76,7 +71,6 @@ export default function FormsManager() {
     setEditingForm(form.id);
     setFormData({
       surveyId: form.surveyId,
-      moodleQuizId: form.moodleQuizId || '',
       title: form.title,
       description: form.description,
       context: form.context,
@@ -108,7 +102,6 @@ export default function FormsManager() {
   const resetFormData = () => {
     setFormData({
       surveyId: '',
-      moodleQuizId: '',
       title: '',
       description: '',
       context: 'admission',
@@ -167,12 +160,6 @@ export default function FormsManager() {
 
       <Inline gap={1}>
         <IconButton
-          icon={Eye}
-          onClick={() => setPreviewForm(form)}
-          disabled={!form.surveyId}
-          title="Previsualiser"
-        />
-        <IconButton
           icon={form.active ? EyeOff : Eye}
           onClick={() => toggleFormActive(form.id)}
           title={form.active ? 'Desactiver' : 'Activer'}
@@ -197,7 +184,7 @@ export default function FormsManager() {
     <Page>
       <PageHeader
         title="Gestion des formulaires"
-        subtitle="Configurez les formulaires Formbricks pour chaque profil utilisateur"
+        subtitle="Configurez les formulaires pour chaque profil utilisateur"
         actions={
           <Button icon={Plus} onClick={() => setShowAddForm(true)}>
             Nouveau formulaire
@@ -208,11 +195,7 @@ export default function FormsManager() {
       <Alert variant="info" icon={FileText}>
         <strong>Configuration des formulaires</strong>
         <br />
-        Pour chaque formulaire, creez-le d'abord dans{' '}
-        <a href="http://localhost:3002" target="_blank" rel="noopener noreferrer" className="text-primary-600 font-medium hover:underline">
-          Formbricks
-        </a>
-        , puis copiez le Survey ID ici. Les formulaires seront affiches automatiquement dans les portails correspondants.
+        Configurez les formulaires et copiez le Survey ID ici. Les formulaires seront affiches automatiquement dans les portails correspondants.
       </Alert>
 
       <Divider />
@@ -277,34 +260,13 @@ export default function FormsManager() {
             />
           </FormField>
 
-          <FormField label="Survey ID Formbricks" required>
-            <Flex gap={2}>
-              <Input
-                value={formData.surveyId}
-                onChange={(e) => setFormData({ ...formData, surveyId: e.target.value })}
-                placeholder="cmk7hux1a000hmr01uebr9air"
-                className="flex-1 font-mono text-sm"
-              />
-              <Button
-                variant="ghost"
-                icon={ExternalLink}
-                onClick={() => window.open('http://localhost:3002', '_blank')}
-              >
-                Formbricks
-              </Button>
-            </Flex>
-          </FormField>
-
-          <FormField label="ID Quiz Moodle (optionnel)">
+          <FormField label="Survey ID" required>
             <Input
-              value={formData.moodleQuizId}
-              onChange={(e) => setFormData({ ...formData, moodleQuizId: e.target.value })}
-              placeholder="3"
-              className="font-mono text-sm"
+              value={formData.surveyId}
+              onChange={(e) => setFormData({ ...formData, surveyId: e.target.value })}
+              placeholder="ID du formulaire externe"
+              className="flex-1 font-mono text-sm"
             />
-            <Muted className="mt-1">
-              Si un test Moodle est associe a ce formulaire, indiquez l'ID du quiz
-            </Muted>
           </FormField>
 
           <FormField label="Description">
@@ -368,22 +330,6 @@ export default function FormsManager() {
         </Stack>
       </Modal>
 
-      {/* Preview Modal */}
-      <Modal
-        isOpen={!!previewForm}
-        onClose={() => setPreviewForm(null)}
-        title={previewForm?.title}
-        subtitle={previewForm?.description}
-        size="xl"
-      >
-        {previewForm && (
-          <FormbricksForm
-            surveyId={previewForm.surveyId}
-            userId="preview_user"
-            attributes={{ mode: 'preview' }}
-          />
-        )}
-      </Modal>
     </Page>
   );
 }

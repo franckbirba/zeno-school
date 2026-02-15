@@ -204,28 +204,31 @@ export function useFilterOptions(optionsSource) {
     // Handle static options
     if (optionsSource.type === 'years') {
       const { range } = optionsSource;
-      return [
-        { value: '', label: 'Toutes les annees' },
-        ...Array.from(
-          { length: range[1] - range[0] + 1 },
-          (_, i) => ({
-            value: String(range[0] + i),
-            label: String(range[0] + i),
-          })
-        ),
-      ];
+      return Array.from(
+        { length: range[1] - range[0] + 1 },
+        (_, i) => ({
+          value: String(range[0] + i),
+          label: String(range[0] + i),
+        })
+      );
     }
 
-    // Return options from data
-    return [
-      { value: '', label: 'Tous' },
-      ...data.map(item => ({
-        value: item[valueField] || item._id || item.id,
-        label: typeof labelField === 'function'
-          ? labelField(item)
-          : item[labelField] || item.name,
-      })),
-    ];
+    // Return options from data, deduplicated by value
+    const seen = new Set();
+    const uniqueOptions = [];
+    for (const item of data) {
+      const value = item[valueField] || item._id || item.id;
+      if (value != null && !seen.has(value)) {
+        seen.add(value);
+        uniqueOptions.push({
+          value,
+          label: typeof labelField === 'function'
+            ? labelField(item)
+            : item[labelField] || item.name,
+        });
+      }
+    }
+    return uniqueOptions;
   }, [optionsSource, data, valueField, labelField]);
 
   return options;

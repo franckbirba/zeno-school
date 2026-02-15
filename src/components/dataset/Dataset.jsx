@@ -303,13 +303,19 @@ export function Dataset({
         const sourceData = store[fc.optionsSource.dataKey] || [];
         const valueField = fc.optionsSource.valueField || '_id';
         const labelField = fc.optionsSource.labelField || 'name';
-        const resolved = [
-          { value: '', label: 'Tous' },
-          ...sourceData.map(item => ({
-            value: String(item[valueField] || item._id || item.id),
-            label: typeof labelField === 'function' ? labelField(item) : (item[labelField] || item.name || ''),
-          })),
-        ];
+        const seen = new Set();
+        const uniqueOptions = [];
+        for (const item of sourceData) {
+          const value = String(item[valueField] || item._id || item.id);
+          if (!seen.has(value)) {
+            seen.add(value);
+            uniqueOptions.push({
+              value,
+              label: typeof labelField === 'function' ? labelField(item) : (item[labelField] || item.name || ''),
+            });
+          }
+        }
+        const resolved = [{ value: '', label: 'Tous' }, ...uniqueOptions];
         return { ...fc, resolvedOptions: resolved };
       }
 
@@ -371,13 +377,18 @@ export function Dataset({
   const handleAction = useCallback((action, payload) => {
     switch (action) {
       case 'openModal':
-        setActiveModal(payload.modalId);
-        setModalData(payload.data);
+        if (modals?.[payload.modalId]) {
+          setActiveModal(payload.modalId);
+          setModalData(payload.data);
+        } else {
+          onAction?.(action, payload);
+        }
         break;
 
       case 'closeModal':
         setActiveModal(null);
         setModalData(null);
+        onAction?.(action, payload);
         break;
 
       case 'delete':
@@ -395,7 +406,7 @@ export function Dataset({
         // Pass to parent handler
         onAction?.(action, payload);
     }
-  }, [config, store, refetch, onAction]);
+  }, [config, store, refetch, onAction, modals]);
 
   // ============================================================
   // Render helpers

@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Upload, Download, AlertCircle, CheckCircle, X, FileText, Users } from 'lucide-react';
 import { useAppStore } from '../../../../store/appStore';
-import { admissionTestWorkflow } from '../../../../services/moodleService';
 import {
   Modal,
   Button,
@@ -179,30 +178,11 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
 
     for (const candidate of parseResult.candidates) {
       try {
-        // 1. Ajouter le candidat dans la base
         addCandidate(candidate);
-
-        // 2. Si option activee, creer utilisateur Moodle et envoyer tests
-        if (sendTests) {
-          try {
-            await admissionTestWorkflow.initiateCandidateTesting(candidate);
-            setImportResult(prev => ({
-              ...prev,
-              imported: [...prev.imported, { ...candidate, testsSent: true }],
-            }));
-          } catch (error) {
-            console.error('[Import] Erreur envoi tests:', error);
-            setImportResult(prev => ({
-              ...prev,
-              imported: [...prev.imported, { ...candidate, testsSent: false, testError: error.message }],
-            }));
-          }
-        } else {
-          setImportResult(prev => ({
-            ...prev,
-            imported: [...prev.imported, candidate],
-          }));
-        }
+        setImportResult(prev => ({
+          ...prev,
+          imported: [...prev.imported, candidate],
+        }));
       } catch (error) {
         console.error('[Import] Erreur:', error);
         setImportResult(prev => ({
