@@ -80,7 +80,6 @@ export {
   TemplateForm,
   CampaignForm,
   CandidateSignup,
-  CandidatePortal,
   CandidateProfile,
 } from './admissions';
 
@@ -139,5 +138,5 @@ export { Reports } from './reports';
 // Settings
 export { Settings, DataImport, FormsManager, FormManagerForm, UserForm } from './settings';
 
-// Portals (student, parent)
-export { StudentPortal, ParentPortal } from './portals';
+// Portals (student, parent, candidate)
+export { StudentPortal, ParentPortal, CandidatePortal } from './portals';

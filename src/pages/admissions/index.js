@@ -4,7 +4,7 @@ export { QuizzesDataset, QuizForm, QuestionForm } from './tests';
 export { InterviewSlotsDataset, InterviewSlotForm } from './interviews';
 export { EnrollmentsDataset, EnrollmentDetail } from './enrollments';
 export { TemplatesDataset, TemplateForm } from './templates';
-export { CandidateSignup, CandidatePortal, CandidateProfile } from './candidates';
+export { CandidateSignup, CandidateProfile } from './candidates';
 
 // Re-export pipeline components for convenience
 export * from './pipeline/components';
