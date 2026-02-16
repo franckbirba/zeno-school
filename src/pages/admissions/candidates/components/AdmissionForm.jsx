@@ -8,12 +8,13 @@ import {
   Stack,
   Center,
   Muted,
+  Stepper,
 } from '../../../../components/ui';
 import { FORM_STEPS } from './admissionFormConstants';
 import useAdmissionForm from './useAdmissionForm';
 import { IdentityStep, EducationStep, ProjectStep, GuardiansStep } from './AdmissionFormSteps';
 
-const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, initialData, onComplete, onStepChange }, ref) {
+const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, initialData, onComplete, onStepChange, embedded = true }, ref) {
   const {
     formData,
     availableCursus,
@@ -61,6 +62,73 @@ const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, ini
     setCurrentStep(currentStep - 1);
   };
 
+  // Embedded mode: render content only (used in CandidatePortal)
+  if (embedded) {
+    return (
+      <form onSubmit={(e) => { e.preventDefault(); handleNext(); }}>
+        <Stack gap={6}>
+          {/* Stepper - progress indicator */}
+          {FORM_STEPS.length > 1 && (
+            <div className="pb-2">
+              <Stepper
+                steps={FORM_STEPS}
+                currentStep={currentStep}
+                completedSteps={completedSteps}
+              />
+            </div>
+          )}
+
+          {errors.submit && (
+            <Alert variant="error" className="mb-4">
+              {errors.submit}
+            </Alert>
+          )}
+
+          {/* Step content */}
+          <div onKeyDown={handleKeyDown}>
+            {currentStep === 0 && (
+              <IdentityStep
+                formData={formData}
+                errors={errors}
+                handleChange={handleChange}
+                isMajor={isMajor}
+                userEmail={userEmail}
+              />
+            )}
+
+            {currentStep === 1 && (
+              <EducationStep
+                formData={formData}
+                errors={errors}
+                handleChange={handleChange}
+              />
+            )}
+
+            {currentStep === 2 && (
+              <ProjectStep
+                formData={formData}
+                errors={errors}
+                handleChange={handleChange}
+                availableCursus={availableCursus}
+                loadingCursus={loadingCursus}
+              />
+            )}
+
+            {currentStep === 3 && (
+              <GuardiansStep
+                formData={formData}
+                errors={errors}
+                handleChange={handleChange}
+                isMajor={isMajor}
+              />
+            )}
+          </div>
+        </Stack>
+      </form>
+    );
+  }
+
+  // Full page mode: render with MultiStepFormLayout wrapper
   return (
     <MultiStepFormLayout
       title="Formulaire de preinscription"
