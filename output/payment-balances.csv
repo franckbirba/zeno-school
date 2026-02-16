@@ -1,0 +1,1460 @@
+studentName,program,promotion,academicYear,scholarshipStatus,scholarshipProvider,totalDue,totalPaid,balance,pcOption,studentClass,notes
+ASSOGBA Ulrich Jasper Christ,coding,OCTOBRE 2020,2020-2021,non_boursier,,1450000,1450000,0,,,Inscrit
+Nicolas HUMBERT,coding,OCTOBRE 2020,2020-2021,non_boursier,,1450000,1450000,0,,,Inscrit
+OGOUBIYI Yannick,coding,OCTOBRE 2020,2020-2021,non_boursier,,1450000,1330000,120000,,,Inscrit
+KIKI Justin,coding,OCTOBRE 2020,2020-2021,abandoned,,1450000,725000,725000,,,Abandon
+CHODATON Kévin,coding,OCTOBRE 2020,2020-2021,abandoned,,1450000,725000,725000,,,Abandon
+LOKONON Bignon Murielle Souvenir,coding,FEVRIER 2022,2021-2022,boursier_100,Epitech Bénin,0,0,0,,,Boursier Epitech Bénin 100%
+DJAHO Kafu Donation Renaud,coding,FEVRIER 2022,2021-2022,boursier_100,Epitech Bénin,0,0,0,,,Boursier Epitech Bénin 100%
+HOUNSIHOUE Komlanvi,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+DEDO Caleb Evrard,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+KPOSSOU Immaculé Oluwatobi,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+AGBLONON Pissano,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+TOKO Océane Urielle,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+OLOU Mohamed Issa Fadele,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+TANIMOMO FRANCK A. GILLES,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+HELOUSSATO GEORGES,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+ADECHOKAN AK Rame,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+LOKONON Huriel Rhode,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+AGO KOUCOU Eliezer,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,1600000,0,,,Inscrit
+GBOVI Emeric Tobi,coding,FEVRIER 2022,2021-2022,non_boursier,,1600000,0,1600000,,,Paiement après embauche
+SEDOGBO Elliot Dotou,coding,JUIN 2023,2022-2023,non_boursier,,1600000,1600000,0,,,Non boursier
+HELOUSSATO Yves Wilfried,coding,JUIN 2023,2022-2023,non_boursier,,1600000,1600000,0,,,Non boursier
+KOUDEBI Alfredito Nikos,coding,JUIN 2023,2022-2023,non_boursier,,1600000,1600000,0,,,Non boursier
+AFOUTOU Haryis,coding,JUIN 2023,2022-2023,boursier_100,,1600000,1600000,0,,,Boursier FASFOX 100%
+TANIMOMO Franck Gilles,coding,JUIN 2023,2022-2023,non_boursier,,1600000,0,0,,,Exonéré
+YARO Fatima,coding,JUIN 2023,2022-2023,non_boursier,,1600000,1600000,0,,,Non boursier
+METOHOU Jean,coding,JUIN 2023,2022-2023,non_boursier,,1600000,1600000,0,,,Non boursier
+SODJINOU Ariel Kevin,coding,JUIN 2023,2022-2023,non_boursier,Epitech Bénin,800000,800000,0,,,Cofinancement Epitech Bénin
+TCHANHOUN Vigninou Focas,coding,JUIN 2023,2022-2023,non_boursier,Epitech Bénin,800000,550000,250000,,,Cofinancement Epitech Bénin
+ASSINOU Pascal Elisée Vodjo,coding,JUIN 2023,2022-2023,non_boursier,Epitech Bénin,800000,0,800000,,,Cofinancement Epitech Bénin
+HOUNNOUVI Sétondé Stanlay,coding,JUIN 2023,2022-2023,non_boursier,Epitech Bénin,800000,0,800000,,,Cofinancement Epitech Bénin
+DJIBRILA Lawane,coding,JUIN 2023,2022-2023,non_boursier,Epitech Bénin,800000,0,800000,,,Cofinancement Epitech Bénin
+DIMON Oloni Oloushola Espérat,coding,JUIN 2023,2022-2023,non_boursier,Epitech Bénin,800000,0,800000,,,Cofinancement Epitech Bénin
+GOSSOUBAH ROMEO,coding,JUIN 2024,2023-2024,non_boursier,,1600000,1600000,0,,,Non boursier
+ALI-YEMIMA Naomie,coding,JUIN 2024,2023-2024,non_boursier,,1600000,1600000,0,,,Non boursier
+ANANI EVRARD,coding,JUIN 2024,2023-2024,non_boursier,,1600000,1000000,600000,,,Non boursier
+ADJIBOLA ALAIN ARIYO,coding,JUIN 2024,2023-2024,abandoned,,1600000,800000,800000,,,Abandon
+HOUNSINOU Oswald,coding,JUIN 2024,2023-2024,non_boursier,,1600000,500000,1100000,,,Non boursier
+AGOÏNON Félicité,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+DJEGUI Carmel,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+OGOUN Vivien,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+VLAVONOU Lauviah,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+AGUEMON Stella,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+FIAGNIGBE Bonkey,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+AHETAN Mohamed Saïd,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+QUENUM Melvyn,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+YESSOUFOU Ollaniyi,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+AMOUSSOU Gaffan,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+ODOUNHITAN Raymond,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+KPODEKON Josue,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,192000,0,,,Boursier
+SOGLO Holane,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,102000,90000,,,Boursier
+ADJANA Cherifou,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,100000,92000,,,Boursier
+GBESSEMEHLAN James,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,64000,128000,,,Boursier
+AHOLOU Florette,coding,Talent4startups 2024,2023-2024,boursier_100,,192000,30000,162000,,,Boursier
+TOGNI Léonnel,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+ADOI Farid,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+AFEDJOU Stone,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+AGBALO Scoress,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+AGOUNKPE Marinos,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+AHOUANGAN Doudedji,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+ALI Nazim,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+AMOUSSOUVI Toussaint,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+ASSOGBA Ulrich,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+ATI Richard,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+AYENI Georges,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+AZANKPO Mawuli,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+AZONDJEDO Dolores,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+BAKPE Loïc,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+BAKPE Yelian,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+BATTAH Mozaire,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+BELLO YESSOUFOU Karim,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+DAGA Gracias,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+de SOUZA Felicia,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+DOHOU Martin,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+GODE Justin,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+HOUNDEGNON DENAKPO Aurdhas,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+KOMAVO Fayrouz,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+KOUAWOU Alex-Russel,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+KOUHOUENOU Ted,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+KOUHOUENOU Eddy,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+KPOMACHI Edem,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+LIASU Sarat,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+MEDEHOU Daniel,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+NOUHOU Salem,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+PADONOU Rophen,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+SAÏZONOU Syntyche,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+TCHOUGBO Alain,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+TETE Félix,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+YONLONFIN Ronaldo,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+YOVO Vianney,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+ZIDOL Maxime,coding,Talent4startups 2024,2023-2024,boursier_100,,0,0,192000,,,Boursier
+SAGBO Michael,coding,JUILLET 2025,2024-2025,non_boursier,,1600000,1600000,0,,,Non boursier
+DAH LOKONON Romanuis,coding,JUILLET 2025,2024-2025,boursier_50,,800000,800000,0,,,Boursier 50%
+DEGUENON Wilfried,coding,JUILLET 2025,2024-2025,non_boursier,,1600000,1600000,0,,,Non boursier
+KOUGLENOU Sebastien,coding,JUILLET 2025,2024-2025,non_boursier,,1600000,1600000,0,,,Non boursier
+ADJALALA Kévin Ebenior,coding,JUILLET 2025,2024-2025,non_boursier,,1600000,1600000,0,,,Non boursier
+BAMIBOTCHE Olayidé Théodore,coding,JUILLET 2025,2024-2025,non_boursier,,1600000,800000,800000,,,Non boursier
+DEGUE Prosper,coding,JUILLET 2025,2024-2025,non_boursier,,1600000,1600000,0,,,Non boursier
+HOUNKANLIN Hermès Gédéon,coding,JUILLET 2025,2024-2025,boursier_100,,1250000,1250000,0,,,Boursier ENSET
+AHOGNISSE Mankandjou Ariel Carmen,coding,JUILLET 2025,2024-2025,boursier_100,,1250000,1250000,0,,,Boursier ENSET
+ACLASSATO Florian Djidjoho Asad,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+ADJOHOU Rupinie Elysée Abado,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+ADOSSOU Kévin Caris-Ange Sonagnon,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+AGBODJALOU Dona Arnella Elielle,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+AGO Enagnon Gloria Constantine Ahouéffa,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+AHISSOU Elvis Gilchrist Kpessou,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+AHOUISSOU Baï Clémence Espérance,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+AHYI Amakoé Lupicin Clément,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+ANIAMBOSSOU Marie-Conceptia Yvanice Sêmin,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+ARIKAMA CHABI Orou Bassarè Saïd,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+AWADEME Finanfa Ronaldo,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+AYOYIDE Aimé Aurel Tchègoun Olabodé,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+Chacha Lauret Kryst-Sasler,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+DEGLA Sèdjlo Pascal,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+Djoi Ozias Sèmèdéton,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+DODAHO Orlando Vianney Sèdami,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+DOHA Cadnel Toussaint,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+DOTOU Sèkplon Mirabel,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+FANDOHAN Olive Marthe,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+GABIAM Dédé Honorine,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+GBADAMASSI Hamzath Oluwakemi Ayinla,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+GBOLOGANGBE Akoua Robertine Jasmine,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+GODEME Sadok Esli,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+HAGBE Zohade Juppé-styve,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+HOUESSOU Nonkouhoue Carmel,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+HOUINSAVI Joël Gautier,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+HOUINSOU Badélé Rock Rodrigue,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+INDA MOUSSA Moustakim,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+Kakatsi Beaudoigts Koffi Leroi,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+KANTE Merveil Gilchrist,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+KONNON Mègnissè Ulrich Waren,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+KORA ZAKI Asmaa Merveille,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+MVOGO Bandolo Samira Anais,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+SAGBO Labi Dieudonné Marie-Christ,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+SESSOU Koffi Maougnon Gaël,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+SOGLO Kerry Ryan Tanguy,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+TOSSI Mitokpè Olga Jocelyne Bénisse,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+ZANOU Sèlonou Lucette Princesse,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+ABALLO Teddy Aaron,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+ADAMAZE Toundé Isidore Landry,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+AGBOTON Carine Charlite Hayatt,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+AHISSOU Brice,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+AHOGNONVI Gbènan Bill Osée,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+ANANI Coffi Charly Kenneth,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+BAWAH Raïnatou,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+BIDOUZO Juste Baudouin,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+DOKPONOU Regina Emmanuella Sewanou,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+DOUMATE osu,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+GODONOU Gédéon Daryl Mawutodji,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+HOUNDENOU Josue Salomon,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+KOMEDJA Codjo Fred Beauvoir,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+MENSAH Sèna Emmanuella Prémicia,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+MOUSTAPHA Kamal-Dine,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+ODOUNBOUROU Ibidoun Prudencio Valence,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+OKE Sèna Charaphath Kristen Farelle,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+SAHOSSI Croissin Audry Bidossèssi,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+THOSSOU Mawulé Milaine Vinia,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+TONON Marie-Orens Arnaud Sètondji,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+TOSSAVI Vinadou Emery Jayson,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+YACOUBOU YACOUBOU,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+GANTIN Bénédicte,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+HOUNDETE Seth Bignon Gidvensvic,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+BANIDJE Ayéyèmi Christ Carlos,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+HOUNDJE Mystica Persévérence Kpèdétin,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+KOUSSOUALI Jésugnon Aimé Ulysse,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+LAWANI Oriadé Ginique,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+EHAHOUN-AGOSSOU Christnelle Alvyne Dona,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,100,,,Boursier
+AKOYESSOU Kenneth Cristal Essenam,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+DAGNON Jean Eudes Renaud Mahouton,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,75000,,,Boursier
+HOUNKANRIN Medesse Bignon Imelda Sita,coding,Talent4startups 2025,2024-2025,boursier_100,,0,0,0,,,Boursier
+LANDJELI Réginald,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,Aucun/3
+AHOYO Sharonse,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,1
+BIOKOU Yan-Néris,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,
+VITOU Kilian,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,N
+VITOU Jordan,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,N
+BOSSOU Jervis,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,2
+BOURAÏMA Djoumla,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,3
+SOVI Allan,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,2
+ADAM Soulé Ismael,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,2
+SAMA Camelia,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,
+KPOAHOUN Brad,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,2
+AGBODJI Florian,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,Accord
+Moufidath ASSIKIDANA,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,2
+AKPOVO Roland,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,3
+DAHISSIHO Sean,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,3
+AGBO Yoann,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,
+GBESSEMEHLAN Irys,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,
+GOSSAN Guy,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,2
+AGBONON Camel,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,
+KOUASSI Edwin,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,
+GBAGUIDI Kendall,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,2
+PROMO 2023 - TEK 2 - ANNEE ACADEMIQUE : 2019-2020,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,
+Nom et Prénoms de l'étudiant,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,Statut
+HOUA Guy,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,Non Boursier
+PROMO 2023 - TEK 3 - ANNEE ACADEMIQUE : 2020-2021,bachelor,PROMO 2023,2022-2023,non_boursier,,0,0,0,,,
+AZO'O Jacques G. S.,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+FACIA Fèmi Steve,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+ODELOUI Boladji,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,2650000,0,,,Non Boursier
+BEHANZIN Laurencia,bachelor,PROMO 2024,2023-2024,boursier_50,Sèmè City,2650000,2650000,0,,,Boursier Sèmè City 50%
+CLOUBOU Brassens,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+LAWSON Stephen Late Bradley,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+DOSSOU Abdou Wahab,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+ADELABOU Imdad,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+HOUNTONDJI Allan,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+ISSA Mouhamed Moubarak,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,2650000,0,,,Non Boursier
+AKOGBETO Géodine Armande,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+SODOGA Thierry K.,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+LADJOUAN Nimrod,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+ADIKPETO Bernado Sven Samuelo,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,2650000,0,,,Non Boursier
+MEDEHOU Elekem,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,2650000,0,,,Non Boursier
+KORA ZAKI Jabbar,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,2650000,0,,,Non Boursier
+AVLESSI Siegfried,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+HOUSSOU Josué,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+TOM'OVOLO MBAMVE Clark R.,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,2650000,0,,,Non Boursier
+AHOYO Sharonse (Redoublant),bachelor,PROMO 2024,2023-2024,non_boursier,,2250000,2250000,0,,,Non Boursier
+TOUDOGUIN Gérard,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,2650000,0,,,Non Boursier
+HINVI Etienne,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,2650000,0,,,Renvoi
+MAZU Mohamed,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+ADJOVI AGBOGBO Chancel,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+TOMEHO Basilia,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,2650000,0,,,Non Boursier
+TOTO Hillary,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Renvoi
+CAMARA Sourayath,bachelor,PROMO 2024,2023-2024,abandoned,,2650000,1000000,1650000,,,Abandon
+ANGO Shalom (Renvoi),bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,1750000,900000,,,Renvoi
+VODOUHE Luc Charmeel,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+DRAMANE Abdul AZIZ,bachelor,PROMO 2024,2023-2024,abandoned,,2650000,1000000,1650000,,,Abandon
+HONFO Lesly,bachelor,PROMO 2024,2023-2024,boursier_100,Sèmè City,2650000,2650000,0,,,Boursier Sèmè City 100%
+SALIFOU Mohamed,bachelor,PROMO 2024,2023-2024,boursier_100,Epitech Bénin,0,0,0,,,Boursier Epitech Bénin 100%
+GOUNOUKPEROU Sergino,bachelor,PROMO 2024,2023-2024,boursier_100,Sèmè City,2650000,2650000,0,,,Boursier Sèmè City 100%
+VIGAN Hans Arnold,bachelor,PROMO 2024,2023-2024,boursier_100,,1987500,1987500,0,,,Boursier SM 50% & EB 25%
+TOBOSSI Damia,bachelor,PROMO 2024,2023-2024,boursier_100,,2800000,2800000,0,,,Boursier MTN 100%
+ATTINDEHOU Francesca,bachelor,PROMO 2024,2023-2024,boursier_100,Sèmè City,2650000,2650000,0,,,Boursier Sèmè City 100%
+KASSA Marie-Amour P.,bachelor,PROMO 2024,2023-2024,abandoned,,2650000,1100000,1550000,,,Abandon
+TESSILIMI Hamidou,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+LANDJELI Reginald (Redoublant),bachelor,PROMO 2024,2023-2024,non_boursier,,2250000,2250000,0,,,Non Boursier
+KPANOU HOUNGBO David,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+MIYIGBENA Prince,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,2650000,0,,,Non Boursier
+AGBONON Camel,bachelor,PROMO 2024,2023-2024,boursier_100,Epitech Bénin,0,0,0,,,Boursier Epitech Bénin 100%
+AGBODJI Florian (Redoublant),bachelor,PROMO 2024,2023-2024,non_boursier,,2250000,2250000,0,,,Non Boursier
+HOUMBADJI Georges,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+PROMO 2024 - TEK 2 - ANNEE ACADEMIQUE : 2020-2021,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,0,0,,,
+Nom et Prénoms de l'étudiant,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,0,0,,,Statut
+AKUESSON Dodji,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+ISSA Moubarak,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+AHOYO Sharonse,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+GBAGUIDI Kendall (Redoublant),bachelor,PROMO 2024,2023-2024,non_boursier,,2300000,2300000,0,,,Non Boursier
+TOM'OVOLO MBAMVE Clark Randall,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+KORA ZAKI Abdul Jabbar,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+LANDJELI Reginald,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+AGBODJI Florian,bachelor,PROMO 2024,2023-2024,non_boursier,,2300000,2300000,0,,,Non Boursier
+MEDEHOU Elikem Junior,bachelor,PROMO 2024,2023-2024,non_boursier,,2300000,2250000,50000,,,Non Boursier
+Démissionnaire BEHANZIN Laurencia,bachelor,PROMO 2024,2023-2024,boursier_50,Sèmè City,2300000,500000,1800000,,,Boursier Sèmè City 50%
+PROMO 2024 - TEK 3 - ANNEE ACADEMIQUE : 2021-2022,bachelor,PROMO 2024,2023-2024,non_boursier,,2650000,0,0,,,
+AGBODJI Florient,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,3000000,-200000,,,Non Boursier
+GBAGUIDI Kendall,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+ODELOUI Boladji Uriel,bachelor,PROMO 2024,2023-2024,non_boursier,,2800000,2800000,0,,,Non Boursier
+CODO Soraya,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+FASSINOU Adebayo Précieux,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2850133,-50133,,,Non Boursier
+MOUNIROU Fawaze,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+POFAGI Harry Akpé,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+ADIKPETO Ronaldo Pinhero H.,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+OTCHOUMARE Kadoukpe Kenneth,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+QUENUM Mael Fahil,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+Redoublant BAHINI Kévin,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+ATANNON Chris-Loan,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+KOUCHOELO Martial Hyacinthe,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+NASSARA Kévin,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2799900,100,,,Non Boursier
+MOUSSA YARI Hanim Nassara,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+AHOTONDJI Roléo,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+SANOU Murielle,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+DIMADO Pluris,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+TOSSOGBE Spéro Orphéric Sègnon,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+AVOCANH Ashley Tracy,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+PADONOU Sossou Julio,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non boursier
+OUEDRAOGO Gabin Joris,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+GBAGUIDI Elisée Junior,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+Redoublant KOJOK TARRAF Malcom,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+MEHOU Florian,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+GUENDEHOU Farena Marie-Michelle,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+AKPLOGAN Oloufèmy,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+ZINSOU Pierre Mael Mike,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+SAROUKOU Nimatoulaï Barbara,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+AMOUSSA Mourad Ishola,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+QUENUM Théophile,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+NAKA Ashley Aline,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+BACHABI Rochdyath,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+BACHABI Rochdy,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+GUEDEGBE Herodiane,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+HOUNSA Best,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+AKAN AKIN Ola Halim Alban,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+YOBO Marcel Dylan Arnaud,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+HOUSSOU Jean Daniel,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+BIAOU Abdoul Fadel Sabi,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+BINGA Hillary,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+DAGBA Gloria,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+AKOHA Jordan,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+ANGO Shalom,bachelor,PROMO 2025,2024-2025,non_boursier,,2300000,2300000,0,,,Non Boursier
+DAGA Héritier,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+AFFAGNON Jehovany Mouwafack,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+AYENON Christobal,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Renvoi
+HAZOUME Guy Ariel,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+ADONON Alex,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+DOUSSO Prunella,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+ABDOU IMOROU Neïlah,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+AHOUANSOU Jean Marc,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+HOUNGNIBO Asic Obinna,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+KEREKOU Hillary Winny Eboka,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+TOSSOU Loïc Fidèle,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+DAHISSIHO Gabriel Emrick,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+LALEYE Freud Kerry,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+Redoublant AMZAT Idrissou,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+OCKEY Sedjro Exaucet Ogefrec,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+DANSOU Jaurio,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2850000,-50000,,,Non Boursier
+QUENUM Mary-Ange Fides Cocou,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+AHOSSI Anaïs Gifty,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+SAINT AUGUSTE Mahesh,bachelor,PROMO 2025,2024-2025,abandoned,,2650000,2636988,13012,,,Abandon
+Redoublant BROU Guy,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+SOUNTON Famous,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+KLOUE Fabrice,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+DISTEL Céphax,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+METOGNINOU Ted Christophe R.,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+TAÏROU Zihada,bachelor,PROMO 2025,2024-2025,boursier_50,Sèmè City,2800000,1400400,1399600,,,Boursier Sèmè City 50%
+AGBODJOGBE Henok Kayode,bachelor,PROMO 2025,2024-2025,boursier_50,Sèmè City,2800000,1400000,1400000,,,Boursier Sèmè City 50%
+Démissionnaire TOSSA Enrique Junior,bachelor,PROMO 2025,2024-2025,abandoned,,2650000,1300000,1350000,,,Abandon
+SOVIGUIDI Elwis Romells,bachelor,PROMO 2025,2024-2025,boursier_50,Sèmè City,2800000,1375000,1425000,,,Boursier Sèmè City 50%
+Démissionnaire YETO Mahoutin Sidney,bachelor,PROMO 2025,2024-2025,abandoned,,2650000,1250000,1400000,,,Abandon
+Démissionnaire RUBANDA Chris,bachelor,PROMO 2025,2024-2025,abandoned,,2650000,1000000,1650000,,,Abandon
+GNAHOUI Warren,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,2650000,0,,,Non Boursier
+Démissionnaire AWEHA Nicolas,bachelor,PROMO 2025,2024-2025,abandoned,,2650000,500000,2150000,,,Abandon
+Démissionnaire HOUANOU Médrich Prince,bachelor,PROMO 2025,2024-2025,abandoned,,2650000,100000,2550000,,,Abandon
+GNONLONFOUN Sègnon Nick Priscil,bachelor,PROMO 2025,2024-2025,boursier_100,Sèmè City,0,0,2650000,,,Boursier Sèmè City 100%
+GAIGBE TOGBE Précieux,bachelor,PROMO 2025,2024-2025,boursier_100,Sèmè City,0,0,2650000,,,Boursier Sèmè City 100%
+BAMENOU Sylvère Alban Joël,bachelor,PROMO 2025,2024-2025,boursier_50,Epitech Bénin,1325000,0,1325000,,,Boursier Epitech Bénin 50%
+HOUNDETE Seth Bignon Gidvensic,bachelor,PROMO 2025,2024-2025,boursier_100,Sèmè City,0,0,2650000,,,Boursier Sèmè City 100%
+GANGNI Merveilles Prisca Vinanso,bachelor,PROMO 2025,2024-2025,boursier_100,Sèmè City,0,0,2650000,,,Boursier Sèmè City 100%
+GBESSEMEHLAN Sèdjro Christian Georges,bachelor,PROMO 2025,2024-2025,boursier_100,Epitech Bénin,0,0,0,,,Boursier Epitech Bénin 100%
+KASSA Marie-Amour Peace,bachelor,PROMO 2025,2024-2025,boursier_100,Sèmè City,0,0,2650000,,,Boursier Sèmè City 100%
+OGOUDEDJI Michel-Cliff Tunde Otolorin,bachelor,PROMO 2025,2024-2025,boursier_100,Sèmè City,0,0,2650000,,,Boursier Sèmè City 100%
+Démissionnaire ADAGBENON Mahudjro Maryline,bachelor,PROMO 2025,2024-2025,boursier_100,Sèmè City,0,0,2650000,,,Boursier Sèmè City 100%
+AGBANGLA Yémalin Modeste,bachelor,PROMO 2025,2024-2025,boursier_100,Sèmè City,0,0,2650000,,,Boursier Sèmè City 100%
+PROMO 2025 - TEK 2 - ANNEE ACADEMIQUE : 2021-2022,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,0,0,,,
+Nom et Prénoms de l'étudiant,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,0,0,,,Statut
+GUEDEGBE Herodiane Prunelle,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800100,-100,,,Non Boursier
+ADIKPETO Bernado Sven Samuelo,bachelor,PROMO 2025,2024-2025,non_boursier,,2800000,2800000,0,,,Non Boursier
+TOUDOGUIN Gérard,bachelor,PROMO 2025,2024-2025,non_boursier,,2300000,2300000,0,,,Non Boursier
+PROMO 2025 - TEK 3 - ANNEE ACADEMIQUE : 2022-2023,bachelor,PROMO 2025,2024-2025,non_boursier,,2650000,0,0,,,
+GBAGUIDI Kendall,bachelor,PROMO 2025,2024-2025,boursier_100,Epitech Bénin,1700000,1700000,0,,,Boursier Epitech Bénin (Forfait)
+DAKAOU DOSSA YANN,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2675000,-25000,,,Non boursier
+MIGAN FIFAME NEOMIE AUDREY,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+AKAKPO Kafui,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650850,-850,,,Non boursier
+LAOUROU B. Marc-Aurel,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650050,-50,,,Non boursier
+AGBOCOU Bill Bijoux,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000.1399999997,-0.13999999966472387,,,Non boursier
+GBAGUIDI Juvens Odon,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+LIADI BILAL OMO-NIYI,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+DAGBA Précieux Soussouni Sena,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+LOKOSSOU Geordy,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+AHO Axel,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ATCHOU Le Grand Prince Oloye,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+DJIDONOU Justin,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+YARO HABIB,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+ALIDJINOU SHIV SENA,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+LAOUROU Olaniyi Loïck-Joy,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non Boursier
+MENDA Aman Ilaidama,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ADJALLALA Franck Omer,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+WHANNOU DE BRAVO Ornel SENEGUE,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+CAPO CHICHI Romaric,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+TCHECOUNNOU Linerol,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+KEKE Yannick,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+IDRISSOU Kerene Serena,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+HOUMEY Sheila,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+KAKPO Imhotep,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+BAH N'GOBI IDRISSOU,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+AGBOWAI Marshall O.,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+MOUSSA YARI Hanim Nassara (Redoublant),bachelor,PROMO 2026,2025-2026,non_boursier,,2300000,2300000,0,,,Non Boursier
+YEBENI KOUAGOU Marc-Aurel M. Y.,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+CHOKR Nagib Jaad,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+AHOYO Jean-Luc,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+DANGBEGNON RUBEN,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+MAHOUSSI Alberic,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+FELIHO Cirine Yanissa,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+EPAMINONDAS Erick,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+HOUNKPE ORENS CANDIDE,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+AGNILA SOFOURATH,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+AKPO Togni Caleb,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+TOSSOU Lauriano Fred,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+DEMBA DIALLO Rawdath,bachelor,PROMO 2026,2025-2026,boursier_100,Epitech Bénin,1800000,1800000,0,,,Boursier Epitech Bénin (Forfait)
+MESSANVI Marc Aurel,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+ADJOVI MAUREL CADNEL BIEN AIME,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+AMADOU Enora Maille,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+HOUINATO JEAN CHARLES,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+CODJIA Lucia,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+BOSSEDE MEDESSE,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+LIMA Leobasthene Rogelin,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+GNAHO MEMONSE Dorianne Felicie,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+LALEYE Gilchrist Steven,bachelor,PROMO 2026,2025-2026,non_boursier,,2300000,2800000,-500000,,,Non boursier
+DODOO Marc-Yanel,bachelor,PROMO 2026,2025-2026,abandoned,,850000,850000,0,,,Abandon
+METINHOUE Edem Jules César,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+HOUNNOUVI Cokou Ange,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ANAGO Mikael,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+GUELLY NELLY,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non Boursier
+N'DA Agnon Aymeric,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+KOJOK TARRAF Malcom (Redoublant),bachelor,PROMO 2026,2025-2026,abandoned,,1325000,1325000,0,,,Abandon
+KODJOGBE ZAIDANE,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+SALANON BRIAN LOICK,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ADJAHO Monboladji Mouamar,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+AHOUNOU SCHEKINA,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+AREMOU ISHOLA MOUSSILIOU,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ADJAHO ODIS AIMERY Eliel,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+AHOMLANTO Maria Gracia Metogbe,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+BADOU Crédo,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+AZON Aurel Credo Sessi,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+ADECHIAN Fitzgérald Maurille,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+AGBADJAGAN STELLA EUSTASE,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+DOSSOU Charbel,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ZOUMENOU ROYCE,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+TAZI Harley,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+KLOUE Fabrice (Redoublant),bachelor,PROMO 2026,2025-2026,non_boursier,,2300000,2300000,0,,,Non Boursier
+PATINVOH DEO GRATIAS MANUELO,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ZATO ALI NAZIR,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+AKOUAKOU Elom Marie-Raphael,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+AGBAMATE HANSLY FAYSAL BIGNON,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+BOURAIMA BEN ANIS,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+HOUNDONOUGBO Kriss Yoann,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+BADAROU Ziane,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+ZOSSOUNGBO Mardochée,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+TOSSAVI Herman Audrey,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+BLAGOGIE Ziad,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+GBAHOUNGBA Carreena,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+KOUCHOELO Kevin Servias,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ASSE AKAKPO Anaïs Venus Modukpe,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+HOUNTONDJI Raynelle Marie Quirin,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+ABDOULAYE ALFA OROU CHYHAB DINE,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+ONIFADE MOHAMED HALIDE,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+TOGLOGBESSE Lionel,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+ABIBOU FARDIATH,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+AHOUANSOU Jean Luc,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ADETONA ELIE,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+BOUSSARI HAMID,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+KIKISSAGBE Godlyn Boris,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+GBENOU Nicaise Kevin,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+AYITCHEHOU SHALOM,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+BAMENOU Jean David,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+MIAN Loïck G.,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2650000,0,,,Non boursier
+KOUKPONOU Kades Gaius,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+SOWAKOUDE FIDELIA,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ATINDOKPO Laurence kemi,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+KINSEY Harry,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2600000,50000,,,Non boursier
+BINAZON Wilfrid,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2350000,300000,,,Non Boursier
+GOMINA FAWAZ DEEN,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2150000,500000,,,Non boursier
+ABALLO Lyndsay Océane,bachelor,PROMO 2026,2025-2026,abandoned,,2650000,2000000,650000,,,Abandon
+SODOKIN Ashley,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,2000000,650000,,,Non boursier
+METOGNINOU Ted Christophe R. (Redoublant),bachelor,PROMO 2026,2025-2026,abandoned,,2650000,1825000,825000,,,Abandon
+BROU Guy (Redoublant),bachelor,PROMO 2026,2025-2026,abandoned,,2300000,983500,1316500,,,Abandon
+DAMALA KOSSIM,bachelor,PROMO 2026,2025-2026,abandoned,,2650000,1325000,1325000,,,Abandon
+PROMO 2026 - TEK 2 - ANNEE ACADEMIQUE : 2022-2023,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,0,0,,,
+Nom et Prénoms de l'étudiant,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,0,0,,,Statut
+MOUSSA YARI Hanim Nassara,bachelor,PROMO 2026,2025-2026,non_boursier,,2300000,2300000,0,,,Non boursier
+KLOUE Fabrice,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+PROMO 2026 - TEK 3 - ANNEE ACADEMIQUE : 2023-2024,bachelor,PROMO 2026,2025-2026,non_boursier,,2650000,0,0,,,
+FASSINOU Adebayo Précieux (Redoublant),bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2824216,-24216,,,Non boursier
+AHOUANSOU Jean Marc (Redoublant),bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+HOUSSOU Jean Daniel (Redoublant),bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+MOUSSA YARI Hanim,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ADIKPETO Bernado Sven Samuelo (Redoublant),bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+AYENON Christobal(Renvoi Pro2025),bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+HOUNSA Best (Redoublant),bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+ADJAHO Momboladji Mouamar,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+MOUNIROU Fawaze (Redoublant),bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+BADOU Olouwatchegoun Crédo,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+BOUSSARI Hamid,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non boursier
+DANSOU Jaurio,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,2800000,0,,,Non Boursier
+KIKISSAGBE Godlyn,bachelor,PROMO 2026,2025-2026,non_boursier,,2800000,0,2800000,,,Non boursier
+ANTONIO Colette Noemie Yabo,bachelor,PROMO 2027,2026-2027,non_boursier,,3134075,3135000,-925,Modèle 1,,Non Boursier
+ABOUDOU Michkath,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+ADECHOKAN AM-LAKE,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ADEHOSSI Adébiyi Jaurès Ladislas,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non boursier
+ADJAHOUNGBETA JUPITER,bachelor,PROMO 2027,2026-2027,non_boursier,,3350000,3350000,0,Modèle 2,,Non boursier
+ADONON Gracia Loïs Exaucée,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+AGOLI-AGBO Djitchéon Frijidia Espoir,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+AGOSSOU Jaurès Kodjo Gbokanlé,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+AMOKI Azareel Chardone oluwafumi,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non boursier
+ASSAVEDO Pawel Kanlogni Fleuriel,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+ASSOUMA ABDOUL AFISSOU,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+AVIMADJE Cokou Charbel Ferréol,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+AVOGNON JEAN PATRICK,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+BANGBOLA Hodavia Bérénice Oladékpé,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+BEWA Jehovany Godwin Fernando,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+BONI Kotchoni Ichola Sylvanus,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+BOUKARY Wanrado Orou-Yô Ramdane,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+BOULKASSOUM Boubacar,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non boursier
+DEDO Josué Omer Sènan,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+DEGBELO Hanniel Josias Dona,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+DOFONNOU Christen,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non boursier
+DOSSEH Shalom Dyson Sesime,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+DOSSOU Ange-Marie,bachelor,PROMO 2027,2026-2027,boursier_100,Epitech Bénin,675000,675000,0,Modèle 1,,Boursier Epitech Bénin 100%
+ELEGBE Katia,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+FATOLOU TELE HARRY JOSEPH EXAUCE,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non boursier
+GAGNON Hermann,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+GANFON Florentin Petitfis Senou,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+GBEKAN Mickael,bachelor,PROMO 2027,2026-2027,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+GBOGBLENOU Jonate,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+GNONLONFOU Cédric Jordy Mahouna,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non boursier
+GOUDALO Ange Marie Julia H.,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+HOUNKANRIN Aquilas Guigome Anaüel,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+HOUNKANRIN Gilles-Christ,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+HOUNKPATIN Kafui Terry Chris,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+HOUNNANKAN Ayifa Loïc Arthur,bachelor,PROMO 2027,2026-2027,non_boursier,,3350000,3350000,0,Modèle 2,,Non boursier
+IDANI Piénikoua Soumaïla,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+KIKI Landry Djidjoho,bachelor,PROMO 2027,2026-2027,non_boursier,,3350000,3350000,0,Modèle 2,,Non boursier
+KOUASSI José Maurel,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non boursier
+KOUGBLA GEORGES GBEANAGO,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+LIADI Bilal Omo-Niyi (Redoublant),bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+MAMA Maessarath Mondjissola,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+N'DA Agnon Aymeric (Redoublant),bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+SAVI Joseph,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+SEHLIN Kinho Divin Triomphant,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+SOGLOHOUN Samuel Ataéna Murphy,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non boursier
+TOUDONOU Femi omolacho Lawrence,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+VIBOU Youvel,bachelor,PROMO 2027,2026-2027,non_boursier,,2400000,2400000,0,NON,,Non Boursier
+WHANNOU DE BRAVO Ornel SENEGUE (Redoublant),bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+ZOHOUN Clerck Jao Jédiel Mahouéna,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ZOMAHOUN DORIANE JESSICA OLAOLE,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+ALAWENON JOEL,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+SAMBIENI BRYAN,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+FAYEMI Abiola Roland,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ATIGNON Omaël Izgrev Ariel,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+DOSSOU-KOKO Ted-Thibaut Mahuton,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+ADJATAN Ezéchiel Aurel Bidossessi,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+HOUNKPATIN Ronel Alban-Marie,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+ALLOSSOHOUN PERAULT LENOIR AMEN,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+JOHN AHYEE Joffrey,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ADIOS Ilham,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+GBAHOUNGBA Jésugnon Godwin,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+KADJA Esaïe Omael Vignon,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+KAKPO Nandjidath,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+KELANI ROCKIB,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+OSSENI Kossim,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+TESSILIMI Ahouéfa Zéïnab,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non boursier
+HEDIHON KASSA Roy-Ronald Mègnissè,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+MAMA GAO Houcham,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+LANIGNAN Akankê Amidath,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+FATIGBA Espere Wolfferye Tossédè,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+MEGNASSAN Mawunam Lesly Paule-Marie,bachelor,PROMO 2027,2026-2027,non_boursier,,2459075,2459075,0,NON,,Non Boursier
+GBECRI Désiré Houénagnon,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non boursier
+SETONDJI Caryl Mindenou Schallum,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+AMOUSSA Faïrouz Adoukê oyinlola,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ADETONAN Ryan Obalola Ulrich,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2449900,100,NON,,Non Boursier
+DJENONTIN Vidimi Précieux Dêfodji Seth,bachelor,PROMO 2027,2026-2027,boursier_100,,2450000,2445000,5000,NON,,Boursier UEMOA 100%
+KPANOU AQUILAS MERVEDIE,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,2400000,50000,NON,,Non Boursier
+ADAMOU Marcel Isaac,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,2820000,305000,Modèle 1,,Non Boursier
+GOUCLOUNON Teddy,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,2525000,600000,Modèle 1,,Non Boursier
+TROUKOU OSWALD FAUST,bachelor,PROMO 2027,2026-2027,non_boursier,,3125000,2510000,615000,Modèle 1,,Non boursier
+HOUNKPE ORENS CANDIDE (Redoublant),bachelor,PROMO 2027,2026-2027,abandoned,,2450000,1625000,825000,NON,,Abandon
+HOUNVENOU Mahugnon Max Benjamin,bachelor,PROMO 2027,2026-2027,abandoned,,2450000,800000,1650000,NON,,Abandon
+PARAÏSO Saadi Marc-Alexandre Bissola,bachelor,PROMO 2027,2026-2027,abandoned,,2450000,800000,1650000,NON,,Abandon
+SAGBOHAN Rasha Houéfa Johannita,bachelor,PROMO 2027,2026-2027,abandoned,,2450000,800000,1650000,NON,,Abandon
+SALIOU Foloruncho Ziyad,bachelor,PROMO 2027,2026-2027,abandoned,,2450000,800000,1650000,NON,,Abandon
+LAWANI Ahmad Tontowy,bachelor,PROMO 2027,2026-2027,abandoned,,2450000,450000,2000000,NON,,Abandon
+PROMO 2027 - TEK 2 - ANNEE ACADEMIQUE : 2023-2024,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,,,
+Nom et Prénoms de l'étudiant,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,2450000,Versement 1,,Statut
+GBESSEMEHLAN David,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1000000,,Non Boursier
+YABI Sayane Junior,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1000000,,Non Boursier
+GNONLONFOUN Cédric Jordy Mahouna,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,2450000,,Non boursier
+SOSSOU Yann-Méric,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,2450000,,Non Boursier
+DOSSOU-YOVO Yoann Aldric Mahugnon,bachelor,PROMO 2027,2026-2027,boursier_100,,0,0,0,2450000,,Boursier UEMOA 100%
+BOCO ASSONGBA Aneric,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1225000,,Non Boursier
+NINKO Eddy,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1225000,,Non Boursier
+da SILVA DOMINGO Jordan Allan Madelein,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,450000,,Non Boursier
+WHANNOU DE DRAVO Ornel SENEGUE (Redoublant),bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1225000,,Non boursier
+AIHUNZOUN Gbèdodjitché Owens Espoir,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1837500,,Non Boursier
+SINTONDJI Ange Bignon,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1235000,,Non Boursier
+Da TRINIDADE Ness Jorès Assa,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,800000,,Non Boursier
+RADJI SAOBAN,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1225000,,Non Boursier
+MORA YERIMA Isdeen,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1000000,,Non Boursier
+ZINSOU Sènan Anne-Marie Cynthia,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1950000,,Non Boursier
+AKPACA Théodoric Jayrus,bachelor,PROMO 2027,2026-2027,non_boursier,,700000,700000,0,500000,,Non Boursier
+NOUGBODOHOUE Bovalus Nestor,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,2050000,,Non boursier
+MARCOS F. Akorede Wilfried,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,620000,,Non Boursier
+DAHISSIHO Ulrich Reinhardt Sedjro,bachelor,PROMO 2027,2026-2027,non_boursier,,612500,612500,0,1225000,,Non Boursier
+AKADIRI ALAO Amir,bachelor,PROMO 2027,2026-2027,abandoned,,1960000,1960000,0,490000,,Abandon
+PROMO 2027 - TEK 3 - ANNEE ACADEMIQUE : 2024-2025,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,,,
+AGBOKOU Bill Bijoux,bachelor,PROMO 2027,2026-2027,non_boursier,,-3.96100000012666,-3.96100000012666,0,980656,,Non Boursier
+LIADI Bilal Omo-Niyi,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1000000,,Non boursier
+WHANNOU DE DRAVO Ornel SENEGUE,bachelor,PROMO 2027,2026-2027,non_boursier,,2450000,0,0,1000000,,Non boursier
+Da TRINIDADE Ness Jorès Assa,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+MORA YERIMA Isdeen,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+SOSSOU Yann-Méric,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,3350000,3350000,0,Modèle 2,,Non Boursier
+GBEMETONOU Chabda Dynamique,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non boursier
+SINTONDJI Ange Bignon,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+NINKO Eddy,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+AIHUNZOUN Gbèdodjitché Owens Espoir,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+AKPACA Théodoric Jayrus,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+DOSSOU-YOVO Yoann Aldric Mahugnon,bachelor,PROMO 2027_PSO,2026-2027,boursier_100,,2450000,2450000,0,NON,,Boursier UEMOA 100%
+HOUESSOU ALLAH WILSON,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+ZINSOU Sènan Anne-Marie Cynthia,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+MARCOS F. Akorede Wilfried,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+da SILVA DOMINGO Jordan Allan Madelein,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+RADJI SAOBAN,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+YABI Sayane Junior,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+VIGNON Renaud-Marie,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+BOCO ASSONGBA Aneric,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+BOKOSSA AMOUSSOU E. Constant,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+DAHISSIHO Ulrich Reinhardt Sedjro,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+GBESSEMEHLAN David,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+DOSSOU-YOVO Emmanuel Oladé,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+NOUGBODOHOUE Bovalus Nestor,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+BEHANZIN Joseph Marie Précieux M.,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+AKADIRI ALAO Amir,bachelor,PROMO 2027_PSO,2026-2027,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+CAPO ILONA EMEFA,bachelor,PROMO 2027_PSO,2026-2027,abandoned,,2450000,1625000,825000,NON,,Abandon
+GARBA ALFARI Abdoul-Rahim,bachelor,PROMO 2027_PSO,2026-2027,abandoned,,2450000,1625000,825000,NON,,Abandon
+MELHEM ABDOU SALEH,bachelor,PROMO 2027_PSO,2026-2027,abandoned,,2450000,800000,1650000,NON,,Abandon
+KOTY Cyr Ange-Hubert Senan,bachelor,PROMO 2028,2027-2028,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non boursier
+MAFORIKAN Degnon Johann-Andre,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SEIDOU Haidarath,bachelor,PROMO 2028,2027-2028,non_boursier,,3350000,3350000,0,Modèle 2,PSE,Non boursier
+KOTTIN Guigonon Jean-Marc,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2475000,-25000,NON,PSE,Non Boursier
+DANDJI Germain,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2451043.4,-1043.3999999999069,NON,PSE,Non boursier
+ALASSANE Aïmane,bachelor,PROMO 2028,2027-2028,boursier_100,Epitech Bénin,0,0,0,NON,PSE,Boursier Epitech Bénin 100%
+OGOUCHI BIOKOU AXEL LEVI,bachelor,PROMO 2028,2027-2028,boursier_100,Epitech Bénin,0,0,0,NON,PSE,Boursier Epitech Bénin 100%
+TOFFA Arie Noah Sèdjro,bachelor,PROMO 2028,2027-2028,boursier_100,Epitech Bénin,0,0,0,Modèle 1,PSE,Boursier Epitech Bénin 100%
+SODOKIN Lionel Jordy Domanou,bachelor,PROMO 2028,2027-2028,boursier_100,Epitech Bénin,0,0,0,NON,PSE,Boursier Epitech Bénin 100%
+GBEKAN Michaël (Redoublant),bachelor,PROMO 2028,2027-2028,boursier_100,Epitech Bénin,0,0,0,NON,PSE,Boursier Epitech Bénin 100%
+DOGO Tempè Agnès,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+HOUNNOU Yélian Elias Glodieu,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HOUNGUE Ouriel Jesuton Dieudonné,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+TCHIAKPE Kocou Mayeul Aaron,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ABOTCHI Coffi Albéric,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KOUTON O'Neil Fabrice,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SOGBOSSI Göttin Herlance,bachelor,PROMO 2028,2027-2028,non_boursier,,3350000,3350000,0,Modèle 2,PSE,Non Boursier
+BONI GOMINA Brouhane,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+YACOUBOU Adébayo Oloumidé Fahad,bachelor,PROMO 2028,2027-2028,non_boursier,,3350000,3350000,0,Modèle 2,PSE,Non Boursier
+AGBANI Ryan Kenzo Kayodé Vignon,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ADIKPETO Alexandre Martial Sèdjro,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GNONLONFOUN Roosevelt Térance,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KARIMOU Wakil,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+HOUNKANRIN-BESSAN Jean-Daniel kpadonou,bachelor,PROMO 2028,2027-2028,abandoned,,2450000,2450000,0,NON,PSE,Abandon
+AGOSSADOU Vinanblo Prince Juvenal,bachelor,PROMO 2028,2027-2028,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+AMOUSSOU MAHOUGNON FLOREL KEVIN ALVINIO,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SEDJRO Akpédjé Sètchèmé Mariane,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KINHOUANDE Yanis Ivan Vignon,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+TCHOGBE Légérol Akpé Rosam,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+OLYMPIO Marien Donatien,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GNANDI Nikabou Kossi Salem,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GNAHOUI Yann,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DASSI Sêyigbénan Ronnel Oswald,bachelor,PROMO 2028,2027-2028,non_boursier,,3350000,3350000,0,Modèle 2,PSE,Non Boursier
+BONOU Abraham,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ZOCLI Hilary Marie-Pentecôte Pricilia Ahouéfa,bachelor,PROMO 2028,2027-2028,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non boursier
+NENONENE Gotthold benaya,bachelor,PROMO 2028,2027-2028,non_boursier,,3350000,3350000,0,Modèle 2,PSE,Non Boursier
+AKOTENOU Ablo Vignilé Candide Christiany,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KOUASSI José Morel(Redoublant),bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+AMOUSSOU Hans Péniel Randy,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DAHOU Mètogbè Julio Jocktane,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SAGBO Andy Yannick Dagbédji,bachelor,PROMO 2028,2027-2028,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+OUINDOU Ayeyemi Pharel Aaron Marc-Aurel,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AGANI Hermès Joâo,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KOUTON Spynel Précieux,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AMEGAH Emeric Augustin Boris Mawuna,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ABIALA Emmanuel Christian,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+TOSSOU Téofan Chance kuassi,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AGLA Albéric Feller Junior,bachelor,PROMO 2028,2027-2028,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+ATIOUKPE Daré Modeste Aurel,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AKINDES Sabimas,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+BONOU ZINSOU PRÉCIEUX ANNTAL,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+VIOSSI Jean-Baptiste Vatianos,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ASSAVEDO Pawel Kanlogni Fleuriel (Redoublant),bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ZINSOU Christian Donan,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AGOSSOU Chrisnaud,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ZIME Yarou Evans Emmanuel,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ZATO Nisrine,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+AMOUSSOU Codjo Méryl Babatundé,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+NOUKPO EDWIN DIREN REGIS MAHUGNON,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SONOU AGOSSOU Halim Djidjoho,bachelor,PROMO 2028,2027-2028,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+KORA Tossounon Raoufi Sälem,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+WATCHINOU Omonlola Stessy Marie-Claret,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+OKANLA Omar Farouk Adébola,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+PEDE Loric,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DOSSOU Yoann yanis johiho,bachelor,PROMO 2028,2027-2028,non_boursier,,4700000,2800000,1900000,,PSE,Non Boursier
+LAOUROU DIMBA Olatoundji Hoell,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HONFIN Jock Orace Exaucé,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AZANDE King Yoann Placide Uchena,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+FAFOUMI Olabissi Devis Loick,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AÏFA Sèdomèdji Juao Aurland,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SAVI Joseph (Redoublant),bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+HOUNSA Sedjro Darren Lorenzo,bachelor,PROMO 2028,2027-2028,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+YESSOUFOU Ayédesso Kévin,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HOUNDETE Kenneth Sedjro Johannes,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GBODJEYDO Oluwafemi Florel Marvel,bachelor,PROMO 2028,2027-2028,non_boursier,,3350000,3350000,0,Modèle 2,PSE,Non Boursier
+DANDJINOU Akhénaton Christopher Olatundé,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ALABI OLUWADAMILARE SAMUEL,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ADOKO Samuel John Ross Sèdami,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GBETCHEDJI James Elie Stachys Micaël,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KLOBO Eben-Ezer,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ABIODOUN Akandé Philippe,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SOSSOU Antoine Aimé Ronel,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SOBABE A.T. Abd Rakib,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+MONDOTE Ayodé Deschanel,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AVOGNON Jean Patrick,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+MELHEM ABDOU SALEH (Redoublant),bachelor,PROMO 2028,2027-2028,abandoned,,2450000,0,0,NON,PSE,Abandon
+MALAN Kablan Axel,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DOSSOU KOHI Faith Aurel,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+TODEDJI Mahoutondji Exhaussée Emmanuela Victoria,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+TCHIAKPE Marc-Aurel Laurencio Junior Kékély,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AMOUZOUN Fadhil Jordan,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SEWANOU Maël Lucas Adehoumie sèivè,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DAGBE Patrice,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HOUNKPE Kenzo O'bryan Mahouto,bachelor,PROMO 2028,2027-2028,boursier_50,Epitech Bénin,1225000,1225000,0,NON,PSE,Boursier Epitech Bénin 50%
+MALICK Abdul rafick,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DJAHOUI YVES JUNIOR FABRICE SENAN,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+MEGNASSAN Mawunam Lesly Paule-Marie (Redoublant),bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GBEOU Harrys,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+LOHOUNME Géro Andoche,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+BEKPON Lionel Mètogbé Billy,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+ADJINDA Fania ifèdé,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+LOKO Crastus Jean de Dieu,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SEZAN Anne,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+OSSENI Abdel Bassith Mobolade Alani Sotiman,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ASSOGBA Junior Shab kpèssou,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AMOUSSOU Solène Prune Fabiola,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GUIDI Amour Ornel,bachelor,PROMO 2028,2027-2028,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+GBENOU Oscar Ange-Marie Oluwakèmi,bachelor,PROMO 2028,2027-2028,non_boursier,,3350000,3350000,0,Modèle 2,PSE,Non Boursier
+AHOUANDJINOU Fabrice Martin Gbènoukpo,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KOUADINOU Tundé Zacharie,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+BADREDDINE Rayana,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AHOTON Enagnon Onésime Mérèce,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ADIMI Princesse,bachelor,PROMO 2028,2027-2028,abandoned,,2450000,1625000,825000,NON,PSE,Abandon
+KOKOU Kafui Pavel,bachelor,PROMO 2028,2027-2028,non_boursier,,4700000,2800000,1900000,,PSE,Non boursier
+GUIDIBI Audrey Iman Omotola Miwassin,bachelor,PROMO 2028,2027-2028,abandoned,,3350000,2350000,1000000,Modèle 2,PSE,Abandon
+ALLOSSOHOUN Hermas,bachelor,PROMO 2028,2027-2028,abandoned,,2450000,1050000,1400000,NON,PSE,Abandon
+ALLOSSOHOUN Pérault Lenoir Amen (Redoublant),bachelor,PROMO 2028,2027-2028,abandoned,,2450000,1050000,1400000,NON,PSE,Abandon
+ZINSALO Oscar Jérôme,bachelor,PROMO 2028,2027-2028,abandoned,,2450000,1000000,1450000,NON,PSE,Abandon
+DAKOU Sotiré Armel,bachelor,PROMO 2028,2027-2028,abandoned,,3125000,1675000,1450000,Modèle 1,PSE,Abandon
+LOKO Audric Isaac Olayimika,bachelor,PROMO 2028,2027-2028,abandoned,,2450000,800000,1650000,NON,PSE,Abandon
+ALI Bishola Mouminath,bachelor,PROMO 2028,2027-2028,abandoned,,2450000,800000,1650000,NON,PSE,Abandon
+HOUNGBONON Mahutin Ronel Meryl,bachelor,PROMO 2028,2027-2028,abandoned,,3125000,1475000,1650000,Modèle 1,PSE,Abandon
+ALLADATIN Jeffrey josias,bachelor,PROMO 2028,2027-2028,abandoned,,2450000,800000,1650000,NON,PSE,Abandon
+LIAMIDI Saobane Adjadi Akambi,bachelor,PROMO 2028,2027-2028,abandoned,,2450000,800000,1650000,NON,PSE,Abandon
+AWU Godwin Dylan,bachelor,PROMO 2028,2027-2028,abandoned,,2450000,149000,2301000,NON,PSE,Abandon
+PROMO 2028 - TEK 2 - ANNEE ACADEMIQUE : 2024-2025,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,0,,,
+Nom et Prénoms de l'étudiant,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,2450000,Versement 1,Classe,Statut
+ADJAGBONI Bill Mahutondji Jean-Vianney,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSO,Non boursier
+AGONGBONON Gbèdonouwan Tobi Prince,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,0,800000,PSO,Non boursier
+AHOUANGBE Octalin Florian Sèdomindji,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSO,Non boursier
+ASSIROU Alaba A.A. Cherifou,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSO,Non boursier
+BOKOVE Vanessa,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSO,Non boursier
+CAPO-CHICHI Alex,bachelor,PROMO 2028,2027-2028,boursier_100,Epitech Bénin,0,0,0,,PSO,Boursier Epitech Bénin 100%
+CHAOU Jonas,bachelor,PROMO 2028,2027-2028,non_boursier,,1700000,1300000,400000,1000000,PSO,Non boursier
+DEGA Romaric,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSO,Non boursier
+DJIBRIL MORIBA Iyad,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSO,Non boursier
+DJIGBEGNONHOU Mahussi Evra,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSO,Non boursier
+DOVONOU Kadmiel Henoc Ifè,bachelor,PROMO 2028,2027-2028,non_boursier,,150000,150000,0,1000000,PSO,Non boursier
+GBEKAN Michaël,bachelor,PROMO 2028,2027-2028,boursier_100,Epitech Bénin,0,0,0,,PSE,Boursier Epitech Bénin 100%
+GBOGBLENOU Jonate,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,0,1225000,PSE,Non boursier
+KAKPO Emmanuelle Akpédjé,bachelor,PROMO 2028,2027-2028,boursier_100,Epitech Bénin,0,0,0,,PSO,Boursier Epitech Bénin 100%
+KALAMBO Daniel Dany,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSO,Non boursier
+KODJELA Adégnandjou Houéfa Océane Irmeline,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,0,1225000,PSO,Non boursier
+KOUASSI José Morel,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSE,Non boursier
+MEHOU HOUNSOU Erwin Jil-méric Ola Oluwa,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,0,1225000,PSO,Non boursier
+MOUSSOUGAN Houefa Aude Jessica,bachelor,PROMO 2028,2027-2028,boursier_100,,4700000,2800000,1900000,,PSO,Boursier UEMOA 100%
+NOUHOUAYI Kévin Alex Donan,bachelor,PROMO 2028,2027-2028,boursier_100,,4700000,2800000,1900000,,PSO,Boursier UEMOA 100%
+OGOUYOMI Moubarak Ramdon Oladade Mister-money,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,0,1225000,PSO,Non boursier
+OHOUNVIDE Retys Benito Noël Tayo,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSO,Non boursier
+OKE Julcinia,bachelor,PROMO 2028,2027-2028,boursier_50,Epitech Bénin,2450000,0,0,1225000,PSO,Boursier Epitech Bénin 50%
+PLIYA Sèdjro Aurel Perceval,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,0,1225000,PSO,Non boursier
+SOTINKON Otniel Comblé Mahulomin,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,0,1500000,PSO,Non boursier
+TOBOSSI Maïté Lucila,bachelor,PROMO 2028,2027-2028,boursier_100,Epitech Bénin,0,0,0,,PSO,Boursier Epitech Bénin 100%
+TOFFA Melkissedek Isaac,bachelor,PROMO 2028,2027-2028,non_boursier,,572000,572000,0,1000000,PSO,Non boursier
+VIGNON Renaud-Marie,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSO,Non boursier
+YABI Ithiel Bryann,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,328000,PSO,Non boursier
+ZAKARI Ramziath,bachelor,PROMO 2028,2027-2028,boursier_100,Epitech Bénin,0,0,0,,PSO,Boursier Epitech Bénin 100%
+SESSOU Comlan Albert Bérenger,bachelor,PROMO 2028,2027-2028,non_boursier,,2100000,1500000,600000,500000,PSO,Non boursier
+SAVI Joseph,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSE,Non boursier
+GOUDAYI Jaïrius Prince,bachelor,PROMO 2028,2027-2028,non_boursier,,200000,200000,0,1000000,PSO,Non boursier
+AVAGBO Alexandre max-Romain m.,bachelor,PROMO 2028,2027-2028,non_boursier,,3200000,2050000,1150000,500000,PSO,Non boursier
+BEHANZIN Joseph Marie Précieux M.,bachelor,PROMO 2028,2027-2028,non_boursier,,2700000,1800000,900000,1000000,PSO,Non boursier
+KAKPO Edem Asaph-Paul Pascal,bachelor,PROMO 2028,2027-2028,non_boursier,,800000,800000,0,1000000,PSO,Non boursier
+MALICK Abdul-rafick,bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,400000,PSE,Non Boursier
+SOUSSIA Salomon Fabio Manvi,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,0,700000,PSO,Non boursier
+ABLOU Nuri,bachelor,PROMO 2028,2027-2028,non_boursier,,1900000,1400000,500000,1000000,PSO,Non boursier
+MEGNASSAN Mawunam Lesly Paule-Marie,bachelor,PROMO 2028,2027-2028,abandoned,,1000000,1000000,0,500000,PSE,Abandon
+GBEDJI Messline Pétou Féryel,bachelor,PROMO 2028,2027-2028,non_boursier,,4700000,2800000,1900000,,PSO,Non boursier
+SOW Raby,bachelor,PROMO 2028,2027-2028,non_boursier,,4700000,2800000,1900000,,PSO,Non boursier
+MORA YERIMA Isdeen,bachelor,PROMO 2028,2027-2028,non_boursier,,450000,450000,0,1000000,PSE,Non boursier
+PROMO 2028 - TEK 3 - ANNEE ACADEMIQUE : 2025-2026,bachelor,PROMO 2028,2027-2028,non_boursier,,2450000,0,0,,,
+TESSILIMI Ahouéfa Zéïnab (Redoublant),bachelor,PROMO 2028,2027-2028,non_boursier,,900000,900000,0,1000000,PSE,Non Boursier
+BATCHO Rychie Emmanuel,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450700,-700,NON,,Non boursier
+ADJAGBONI Bill Mahutondji Jean-Vianney,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+AKODA Yaminou,bachelor,PROMO 2028_PSO,2027-2028,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+BOKOVE Vanessa,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+CAPO-CHICHI Alex,bachelor,PROMO 2028_PSO,2027-2028,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+CAPO-CHICHI OSE MAUREL,bachelor,PROMO 2028_PSO,2027-2028,abandoned,,100000,100000,0,NON,,Abandon
+KAKPO Emmanuelle Akpédjé,bachelor,PROMO 2028_PSO,2027-2028,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+KODJELA Adégnandjou Houéfa Océane Irmeline,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non boursier
+MEHOU HOUNSOU Erwin Jil-méric Ola Oluwa,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+MOUSSOUGAN Houefa Aude Jessica,bachelor,PROMO 2028_PSO,2027-2028,boursier_100,,2450000,2450000,0,NON,,Boursier UEMOA 100%
+NOUHOUAYI Kévin Alex Donan,bachelor,PROMO 2028_PSO,2027-2028,boursier_100,,2450000,2450000,0,NON,,Boursier UEMOA 100%
+OKE Julcinia,bachelor,PROMO 2028_PSO,2027-2028,boursier_50,Epitech Bénin,1225000,1225000,0,NON,,Boursier Epitech Bénin 50%
+TOBOSSI Maïté Lucila,bachelor,PROMO 2028_PSO,2027-2028,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+ZAKARI Ramziath,bachelor,PROMO 2028_PSO,2027-2028,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+KAKPO Edem Asaph-Paul Pascal,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+SOUSSIA Salomon Fabio Manvi,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+PLIYA Sèdjro Aurel Perceval,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+YABI Ithiel Bryann,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non boursier
+DJIBRIL MORIBA Iyad,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,3350000,3350000,0,Modèle 2,,Non Boursier
+VIGNON Renaud-Marie,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non boursier
+SESSOU Comlan Albert Bérenger,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+OTINDO JEROBEL LEBRUN,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+DJIGBEGNONHOU Mahussi Evra,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+DOVONOU Kadmiel Henoc Ifè,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ASSIROU Alaba A.A. Cherifou,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+OHOUNVIDE Retys Benito Noël Tayo,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+SOTINKON Otniel Comblé Mahulomin,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+DEGA Romaric,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+AGONGBONON Gbèdonouwan Tobi Prince,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+AHOKPE Nounagnon Wassiath,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+CHAOU Jonas,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+TOFFA Melkissedek Isaac,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+KALAMBO Daniel Dany,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,3350000,3350000,0,Modèle 2,,Non Boursier
+OGOUYOMI Moubarak Ramdon Oladade Mister-money,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+SOW Raby,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ABLOU Nuri,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+GOUDAYI Jaïrius Prince,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+AHOUANGBE Octalin Florian Sèdomindji,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+BEHANZIN Joseph Marie Précieux M.,bachelor,PROMO 2028_PSO,2027-2028,boursier_100,,2450000,2450000,0,NON,,Boursier SM 50% & EB 25%
+AVAGBO Alexandre max-Romain m.,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+GBEDJI Messline Pétou Féryel,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,2450000,0,NON,,Non boursier
+REY Léa Ornellia Had,bachelor,PROMO 2028_PSO,2027-2028,non_boursier,,2450000,1950000,500000,NON,,Non boursier
+TOZO Priscille Kéren Happuc,bachelor,PROMO 2028_PSO,2027-2028,abandoned,,2450000,800000,1650000,NON,,Abandon
+d'ALMEIDA Thérence,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2525000,-75000,NON,PSE,Non Boursier
+ABALLO Godsave Aurelio Anderson,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ADANDE Tobi Roland,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ADANTCHEDE AGOSSOU Ange Ghislino,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+ADEDJOUMA Sitirath Abayomi Olouwachéyi Moréyikè,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ADINSI Eros-Inis Godfried Mahuna,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+ADJAMASSOUHON Ronel Sèdolo,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ADJOVI Jean-Eudes Amy Wéziza,bachelor,PROMO 2029,2028-2029,non_boursier,,3350000,3350000,0,Modèle 2,PSE,Non Boursier
+ADJOVI Miranice Mahuna Benedicta,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ADONON Joakh Shealthiel,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AGBECI Kouassi Prince David,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AHISSOU Kpessou Enock Steven,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AHLONSOU Billy Dave Mahouna,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AHODI Fifamè Manuella Anirelle,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AHOUANOUGAN Coretti Dimitri Olamide,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AHOUANVOEBLA Sèdogbo Sangenis Shalom,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AKODANDE AGOSSA David Précieu X,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+AKPATA Mahougnon Aurel,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+AKPOVO Hunéric Sèmèvi Olaréwadjou,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ALASSANE Mohamed Adnan,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+AMADOU Fumilayo Fifamin Yousra,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AMADOU Rokib,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AMOUSSOU Hans Péniel Randy (Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+AMOUSSOUKPEVI Ariola,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+ASARE Shaddy,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ASSOGBA Essè Charlet Alexis Akingni,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+AZANMASSO Sèdjro Divine Océane,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+BACHABI Allaby Rayann,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+BEKPON Lionel Mètogbé Billy (Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+BELLO Jalwan Wills Ola,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+BIAOU Espoir,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+BOKO Ariel Romane Béni,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+BONOU Yetongnon Dayane Theophore,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+BRUN Jean-Victor Dylan,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+CHABI AGUE Rotimi Néhémie Olympe,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+CHAKRAN Amyrath Folabi,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DAH GUEDENON Delor,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DAH-ZOUNDJI Darel Othniel Sègnon Akpénin,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DAKO Kenneth koffi karl,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DEGNON Kimberly Eldie Olaoïtan,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DELLE François Hector,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DIE Yves Bernard Joël,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+DJOSSOU Sylvestre Osnel Jex,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+FAGBEHOURO Amal Christelle Chelsea,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+FOURN Keaton Bledji,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GADO Chamsiath Folachadé,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GBAGUIDI Aïtchégnon Duranus Stella,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GBAGUIDI Gbedonou Hélios Lorès Yasid,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GBAGUIDI Jordy Kristofer Ahowanou,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GBAGUIDI Sandy Emery Fifamè,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+GBEMETONOU Chabda Dynamique,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GBEMETONOU Méric Sèdjro Nestor,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GOEH-AKUE Adouayi Akoètè Joachim,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GOSSOU BAH Eunice,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GOSSOU Estelle,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GOUGBE Chris-Maël,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+GUERGUISSE Romziath,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+GUIDIBI Christopher Valentino Sèlidji,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HOUNGA Georgino,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HOUNHOUEDO Justice Dreyfus Yessuhoume Dedohoue,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HOUNKPEVI Mahougnon Olympe,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HOUNSOU Harry Sègnon,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HOUNSOU Vinougnon Axel Bryan Jonathan,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HOUNYE Sourou Cindy Idvaresse,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+HOUSSOU Segnisso Brandon Stephen,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+IDOHOU Joed Djijoho Dieu Beni Olaotan,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KAKPO Akpé Emmanuel Foster,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KANGNI Ahouélété Jean-Daniel Maxwell,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KARIM Nabil Ishola Tounde,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+KINHOUANDE Allan Kurtis,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KOM'KO Warren Parfait Ayi,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KOUDEDJI Paule Inda Ayemouwa,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KOUKOUBOU Roxane Laurèle Neckma,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+KOULETIO Aleck Fèmi Joanel,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+KPODOHOUN Juste,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+LOKOSSA Yanis,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+MADY Christian,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+MISSIKPODE Djidjoho Kpessou Midel Nerry,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+NICO Kayodé Ridwane,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+NOUMONVI Darryl Fructueux,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+OGOUDEDJI Eyitayo Ariane,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+OKORIE Emmanuel Chibuzor,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non boursier
+ONAMBELE Charly-Luck,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ONILOUDE Monrènikè Annaelle Shanya,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+OROUNLA Sèdjro Franck-Alain Tchayé,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+OSSENI Abdel Bassith Mobolade Alani Sotiman(Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+PHILIPPE imane abiola abeke,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+RAMANOU Aïchath,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SATIGNON Fresnel Samuel Mahuéna,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SODJI Bethsaleele Bénie Mawupémon,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SODOKIN Enock,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SOGLOHOUN Sulivan Harys Vignon,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+SOKPIN Mahougnon Frédrich,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+SOUMAILA Hamdane Karyom Omonlola,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+TCHALLA Rubene Abide,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+TCHEGNIMONHAN David Prince Phinées,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+TCHIAKPE Will-david,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+TOGBE Gbètoho Naofal,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+TONAWA Sessi Huziane,bachelor,PROMO 2029,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,PSE,Non Boursier
+VIDJANNAGNI Ayé Reine Fawziyath Folakemi,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+VITOU Erwan Phil-Pascal Sourou,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+VODOUNNON Moktar Oluwafèmi,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+WILLIAM Néhémie,bachelor,PROMO 2029,2028-2029,non_boursier,,3350000,3350000,0,Modèle 2,PSE,Non Boursier
+YACOUBOU Adébayo Oloumidé Fahad (Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+YOTTO Windékpè Conradia,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ZINSOU Darrell Vidogni Patient,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ZOHOUN Tognisso Eric Enio,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ZOMAHOUN Esterina karen ode Béatrice,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ZOMAHOUN Foumilayo Yannick Ange-Michel Thierry,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+ATEMENOU Emmanuel Mischaël Jesudjro,bachelor,PROMO 2029,2028-2029,non_boursier,,3350000,3350000,0,Modèle 2,PSE,Non Boursier
+PRINCE AGBODJAN Sewa Senami Raoul Christus Juvelas,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+DOSSOU-LOKO Michel Yanis Mouléro,bachelor,PROMO 2029,2028-2029,non_boursier,,3350000,3350100,-100,Modèle 2,PSE,Non Boursier
+ADILEHOU Marc-Olivier Ifèdé Elie,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+FANOU Brayane Marie Islop Akpédjé,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,2450000,0,NON,PSE,Non Boursier
+BIO OURE Faiq,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,1725000,725000,NON,PSE,Non Boursier
+HOUNKANRIN Ange Marie Romuald Oladélé,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,1725000,725000,NON,PSE,Non Boursier
+FANOU Angelo Coffi,bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSE,Non Boursier
+ALAO Olaife,bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSE,Non Boursier
+GOSSOU BAH Kérhen Francia,bachelor,PROMO 2029,2028-2029,abandoned,,2450000,1000000,1450000,NON,PSE,Abandon
+PROMO 2029 - TEK 2 - ANNEE ACADEMIQUE : 2025-2026,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,0,0,,,
+Nom et Prénoms de l'étudiant,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,0,2450000,Versement 1,Classe,Statut
+ADJANON Giscard Miracle Ornel,bachelor,PROMO 2029,2028-2029,boursier_100,Epitech Bénin,0,0,0,,PSO,Boursier Epitech Bénin 100%
+AGBODJALOU Noubinagnon Exaucé Gaston,bachelor,PROMO 2029,2028-2029,boursier_100,Epitech Bénin,0,0,0,,PSO,Boursier Epitech Bénin 100%
+AMAMION Florent Lionel,bachelor,PROMO 2029,2028-2029,boursier_100,Epitech Bénin,0,0,0,,PSO,Boursier Epitech Bénin 100%
+DOSSA Hilarie-Noah Huéfa,bachelor,PROMO 2029,2028-2029,boursier_100,Epitech Bénin,0,0,0,,PSO,Boursier Epitech Bénin 100%
+FANGNON Akoofio Promis,bachelor,PROMO 2029,2028-2029,boursier_100,Epitech Bénin,0,0,0,,PSO,Boursier Epitech Bénin 100%
+HOUNDJO Oluwafêmi Ange-Marie Épiphane Doriano,bachelor,PROMO 2029,2028-2029,boursier_100,Epitech Bénin,0,0,0,,PSO,Boursier Epitech Bénin 100%
+GBODJEYDO Oluwafemi Florel Marvel,bachelor,PROMO 2029,2028-2029,non_boursier,,2450000,0,0,1400000,PSE,Non Boursier
+ZOSSOUNGBO Yannis,bachelor,PROMO 2029,2028-2029,non_boursier,,950000,950000,0,500000,PSO,Non Boursier
+SOTINKON Otniel Comblé Mahulomin (Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,950000,950000,0,1500000,PSO,Non Boursier
+AKOTENOU Ablo Vignilé Candide Christiany(Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,1150000,1150000,0,1300000,PSE,Non Boursier
+BACHABI Jimmy Ismael Femy,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+KPATINKPO Yonan Marc Teddy,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+AKLE Asher Trésor Akohan,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+d'OLIVEIRA Jean-Sébastien Denzel,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+AHOUSSINOU Pacôme Yaébec,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+CHALLA Marc-Sylvio,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+GAMAVO Oluwayomi Magnipher Trésor,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+ZATO Nisrine (Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non boursier
+AKOFFON Helena,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+BANKOLE Ketsia Yèmissi Fifa,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+KPOSSOU Caleb,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1200000,PSO,Non Boursier
+TSIKA MAMBANI ARESSY Yves Nathanaël,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+HOSSOU Axelle,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+AGBAMATE Cyndi,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+AIZOUN Kpessou Rachelle Monique,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+MENSAH Fabrice,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1000000,PSO,Non Boursier
+BOSSOULI Yoran J'life,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+ELEGBEDE Morayo Bachirath,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+YESSOUFOU Ayédesso Kévin (Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+AKOTO Yannick,bachelor,PROMO 2029,2028-2029,non_boursier,,1560000,1392500,167500,857500,PSO,Non Boursier
+ISSIFOU Mouhtar,bachelor,PROMO 2029,2028-2029,non_boursier,,1675000,1450000,225000,1000000,PSO,Non Boursier
+ADIGBE Houegnon Faze Auriol,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1000000,PSO,Non Boursier
+GOVOECHAN Sètondji Jérôme Moïse,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,330000,PSO,Non Boursier
+De SOUZA Alvira,bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSO,Non Boursier
+MORA YERIMA Isdeen(Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSE,Non Boursier
+GBEYATIN Japhet Aryl,bachelor,PROMO 2029,2028-2029,boursier_100,,3675000,2450000,1225000,,PSO,Boursier UEMOA 100%
+ABOUDOU MAMA TAROUWERE ABDUL MURCHID,bachelor,PROMO 2029,2028-2029,non_boursier,,1265000,1245000,20000,1205000,PSO,Non Boursier
+AHOUEYA Bénichrist Exaucé Todékon,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+AKPI Mahugnon Jaurès,bachelor,PROMO 2029,2028-2029,non_boursier,,1225000,1225000,0,1225000,PSO,Non Boursier
+BOKO WUISSOU Nancy,bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,",",PSO,Non Boursier
+BOURAIMA Marco,bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSO,Non Boursier
+CHIKALY KANODI MARTYHE PRISCILLA,bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSO,Non Boursier
+DOVONON Guigonou Lucrece Geralda,bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSO,Non Boursier
+GBEOU Harrys,bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSO,Non Boursier
+KPANOU Mervedie Aquilas,bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSO,Non Boursier
+OLAOFE Fatih,bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSO,Non Boursier
+ADJINDA Fania ifèdé (Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSO,Non Boursier
+SOUSSIA Salomon Fabio Manvi (Redoublant),bachelor,PROMO 2029,2028-2029,non_boursier,,3675000,2450000,1225000,,PSO,Non boursier
+CHIKALY KANODI MARTYHE PRISCILLA,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2500000,-50000,Non,,Non Boursier
+ABOUDOU MAMA TAROUWERE ABDUL MURCHID,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+ADIGBE Houegnon Faze Auriol,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+ADJANON Giscard Miracle Ornel,bachelor,PROMO 2029_PSO,2028-2029,boursier_100,Epitech Bénin,0,0,0,Non,,Boursier Epitech Bénin 100%
+AGBAMATE Cyndi,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+AGBODJALOU Noubinagnon Exaucé Gaston,bachelor,PROMO 2029_PSO,2028-2029,boursier_100,Epitech Bénin,0,0,0,Non,,Boursier Epitech Bénin 100%
+AGUNBIADE Boluwatife Elvis,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+AHOUEYA Bénichrist Exaucé Todékon,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+AHOUSSINOU Pacôme Yaébec,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+AIZOUN Kpessou Rachelle Monique,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+AKLE Asher Trésor Akohan,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+AKOFFON Helena,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,3350000,3350000,0,Modèle 2,,Non Boursier
+AKOTO Yannick,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+AKPI Mahugnon Jaurès,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,3125000,3125000,0,Modèle 1,,Non Boursier
+AMAMION Florent Lionel,bachelor,PROMO 2029_PSO,2028-2029,boursier_100,Epitech Bénin,0,0,0,Non,,Boursier Epitech Bénin 100%
+BACHABI Jimmy Ismael Femy,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+BANKOLE Ketsia Yèmissi Fifa,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+BOKO WUISSOU Nancy,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+BOSSOULI Yoran J'life,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+CHALLA Marc-Sylvio,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+d'OLIVEIRA Jean-Sébastien Denzel,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+DOSSA Hilarie-Noah Huéfa,bachelor,PROMO 2029_PSO,2028-2029,boursier_100,Epitech Bénin,0,0,0,Non,,Boursier Epitech Bénin 100%
+DOVONON Guigonou Lucrece Geralda,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+ELEGBEDE Morayo Bachirath,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+FANGNON Akoofio Promis,bachelor,PROMO 2029_PSO,2028-2029,boursier_100,Epitech Bénin,0,0,0,Non,,Boursier Epitech Bénin 100%
+GAMAVO Oluwayomi Magnipher Trésor,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+GBEYATIN Japhet Aryl,bachelor,PROMO 2029_PSO,2028-2029,boursier_100,,2450000,2450000,0,Non,,Boursier UEMOA 100%
+GOVOECHAN Sètondji Jérôme Moïse,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+HOSSOU Axelle,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,3350000,3350000,0,Modèle 2,,Non Boursier
+HOUNDJO Oluwafêmi Ange-Marie Épiphane Doriano,bachelor,PROMO 2029_PSO,2028-2029,boursier_100,Epitech Bénin,0,0,0,Non,,Boursier Epitech Bénin 100%
+HOUNSOU Keyra Safiath,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+KPANOU Mervedie Aquilas,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+KPATINKPO Yonan Marc Teddy,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+KPOSSOU Caleb,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+MAMA Il-haam Houda,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+MENSAH Fabrice,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+TSIKA MAMBANI ARESSY Yves Nathanaël,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+ZINSOU Rahael Mikael Kpessou Abissola,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+ZOSSOUNGBO Yannis,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+OLAOFE Fatih,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+ISSIFOU Mouhtar,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+GBEOU Harry (Redoublant),bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2450100,-100,Non,,Non Boursier
+De SOUZA Alvira,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,2025000,425000,Non,,Non Boursier
+AVIME Johncena,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+BOURAIMA Marco,bachelor,PROMO 2029_PSO,2028-2029,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+AHOUISSOU Luc Hervé,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+AVANDE Kaël,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ELEGBEDE MANOEL KENNY,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+KALAM Idayath,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ADOGOUN Romaric,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+KOUARFATE Berodak,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+FADONOUGBO HOUNGNISSO Sèdami Festus,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+KOHOUN Bryan,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+SODJI Samuella,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ALLADASSI Marc-Aurel,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+YAI O'nhel,bachelor,PROMO 2030,2029-2030,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+KOUGBADI Flavio,bachelor,PROMO 2030,2029-2030,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+SAMBEINI Ipamma Marcellin,bachelor,PROMO 2030,2029-2030,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+AGANI Laurince,bachelor,PROMO 2030,2029-2030,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+ADECHIAN Laurène,bachelor,PROMO 2030,2029-2030,abandoned,,2450000,0,0,NON,,Abandon
+CHATIGRE Frieda,bachelor,PROMO 2030,2029-2030,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+GAGNON Marie-Paule,bachelor,PROMO 2030,2029-2030,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+GBATOCHI Héléna,bachelor,PROMO 2030,2029-2030,boursier_100,Epitech Bénin,0,0,0,NON,,Boursier Epitech Bénin 100%
+AHIDAZAN Tresor,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+TETE ANDERSON Seyigbenan Onias,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+TIGRI Theronne,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+GOGAN Anthony,bachelor,PROMO 2030,2029-2030,boursier_50,Epitech Bénin,1225000,1225000,0,NON,,Boursier Epitech Bénin 50%
+AGBAYAHOUN Perside,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2000000,450000,NON,,Non Boursier
+GBEHO Stanley,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2000000,450000,NON,,Non Boursier
+KPANGON Bonrace,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2000000,450000,NON,,Non Boursier
+ADOKO Mathis,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2000000,450000,NON,,Non Boursier
+ASSOGBA Romano,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2000000,450000,NON,,Non Boursier
+ASSIMA Mathis-Maël Obubé,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2000000,450000,NON,,Non Boursier
+SORO Noraline,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2000000,450000,NON,,Non Boursier
+KOUDEBI Alfredito Nikos Junior Vidjinnangni,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2000000,450000,NON,,Non Boursier
+EDAH Falonne,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1930000,520000,NON,,Non Boursier
+AKPOLOU Cyr,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1850000,600000,NON,,Non Boursier
+DJOSSOU Sèna Justin,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1825000,625000,NON,,Non Boursier
+AGOGNON Giovanni,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1800000,650000,NON,,Non Boursier
+NAKOUTSA Olivia,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1750000,700000,NON,,Non Boursier
+YAYI Péniel,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1750000,700000,NON,,Non Boursier
+HOUNHOZOUNKOU Corneille,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1750000,700000,NON,,Non Boursier
+GNONLONFOUN Gbenato Cédric Conrad,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1750000,700000,NON,,Non Boursier
+SOSSOU Oscar,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1750000,700000,NON,,Non Boursier
+ASSONGBA Ima,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+HOUEDJI KOUNOU James,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+TOUPE Fabiola,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+KPADONOU Arole,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+MISSIKPODE Imanol,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+MATHYS Is-dine,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+BAGUIDI Firas,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+BORI BATTA Rayane,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+AHOYO Olayemi Elyse Delphine,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+OKETOKOUN Haris,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+TINHOUITIN Carmel,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ZANNOU Toussaint,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ADJIBODE Shegun Othniel,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+KINHA Roxane,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+FAGLA Alakè,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+YESSOUFOU Afdal,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+TALIBOU Majidath,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ZANTCHEDJI Prophétie,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+MOUDA Mourad,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+IKEWEZE David,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+IKEWEZE Jonathan,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ADEOSSI Jériel Elishama,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+NANTEKOUA Ariane,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+KPOKPOYA Haniel,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ADJE Harry,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ADOMAHOU Brice Brayane,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+GBONSOU Jean Michel,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+BOUKARI Ramziath,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,2450000,0,NON,,Non Boursier
+ATEGBO HOUNSINOU Désiré,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ODE Temiladé Maxence,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+HOUNHOUI Honorat,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+MOMBO NZONG Kira,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+MENSAH Bryan,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+HOUNYO Giani,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ADOKO Maxwell,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+GBEHOUNDJI HOUNDEFO Godwin Fulgence,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+BOUKO CHABI Houzéïfi,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+CHITOU Ikimath,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+KIKI Christin,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+HOUESSOU Alexandre,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ASSOGBA Cakpo Widédji,bachelor,PROMO 2030,2029-2030,non_boursier,,3350000,2625000,725000,Modèlé 2,,Non Boursier
+FALADE Astrid,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+GBENOU Stella Colombe Assiki,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+BAGOUDOU Rianatou,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+VIDEGLA Darren,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+CAPO-CHICHI David,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ODJO DOHOU Uriel,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+VODOUNON SOGNON Yann,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+AMEDENOU Chris,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+BALOGOUN Prince,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ADINSI Eros-Inis Godfried Mahuna (Redoublant),bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+SOMONNOU Maureen,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+HAZOUME Aris,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+AHOUANGBE Mariella Térance,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+AHOUISSOUSSI Wilfried,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+AKOGBETO Sydney,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+KOUSSE Korédé,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+MOUSSE WADOUD Darène,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+DAKO Marcel,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+KALAMBO Lydiana,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+GBAGUIDI Fructueux,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+SACCA Bakiri Darren,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+HOUSSOU Wilfried,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+AKAMBI Ryhanath,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+HOUETO Cadnel,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+TAYEWO Fahardine,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+DEGBE Harold,bachelor,PROMO 2030,2029-2030,abandoned,,2450000,0,2450000,NON,,Abandon
+LONMADON Précieux,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+DJIBRINE Gloria,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+AHOUANGONOU Emma,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ZIBO Marie Emmanuelle,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+SOSSOU Carlos Victorieux,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+HOUEGOUNOU Rosario Marie,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+COUAO-ZOTTI Augustino,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1700000,750000,NON,,Non Boursier
+SAMA Rayan,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1700000,750000,NON,,Non Boursier
+HOUNGUE Kévin,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1650000,800000,NON,,Non Boursier
+DOSSOUVI Jessica,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1725000,725000,NON,,Non Boursier
+ADJIBADE Adébayor Adédogni Anewar,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1450000,1000000,NON,,Non Boursier
+SANOGO Allassane,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1400000,1050000,NON,,Non Boursier
+AKOLBOUT Elna,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1400000,1050000,NON,,Non Boursier
+KORA SERO Chamack,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1500000,950000,NON,,Non Boursier
+ZINSOUDJE Samuel,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1000000,1450000,NON,,Non Boursier
+KPATENON Sètchémè Prince Marion,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1000000,1450000,NON,,Non Boursier
+TANGNI Béranger,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1000000,1450000,NON,,Non Boursier
+AMOUSSOU Tracy,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1000000,1450000,NON,,Non Boursier
+OGUWALE Folashadé,bachelor,PROMO 2030,2029-2030,abandoned,,2450000,0,2450000,NON,,Abandon
+AKINDES Fèmi,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1000000,1450000,NON,,Non Boursier
+MADI-RAMAZANI Bryan,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1000000,1450000,NON,,Non Boursier
+FAGBEMI Moucharaf Olawole,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1000000,1450000,NON,,Non Boursier
+FASSINOU Fabiano,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1000000,1450000,NON,,Non Boursier
+MOUSTAPHA Karel,bachelor,PROMO 2030,2029-2030,abandoned,,2450000,1000000,1450000,NON,,Abandon
+AFFOGOUN Regina,bachelor,PROMO 2030,2029-2030,abandoned,,2450000,0,2450000,NON,,Abandon
+DEGUENON Océanne,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1000000,1450000,NON,,Non Boursier
+LOMAMOLEKA Beni,bachelor,PROMO 2030,2029-2030,non_boursier,,2450000,1100000,1350000,NON,,Non Boursier
+ZOUNNON Lauryn,bachelor,PROMO 2030,2029-2030,abandoned,,2450000,0,2450000,NON,,Abandon
+GAZA Ikram,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+ADJOVI Georgina,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+MADODE Y. A.M Irène,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+SOGBOSSI Neurddy,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+AVOCE Ash,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+FIOGBE Ivann,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+SOVOEKE Josaphat,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+MICHODJEHOUN Yvanna,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+MARTIN-CORREA Auracio,bachelor,PROMO 2030_PSO,2029-2030,abandoned,,1225000,100000,1125000,Non,,Abandon
+ATROKPO Sylvie Joinaisse Miyiagbondji,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+GBAGUIDI Primaël,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+MAYABA Kader Trésor,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+AYIDJINOU Angelus,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+GOUTHON Okpeyemi Salim Elberich,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+HOUNKPADODE Nathan Schalom,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+GOHOUNGO Kévin,bachelor,PROMO 2030_PSO,2029-2030,abandoned,,2450000,100000,2350000,Non,,Abandon
+DOTO Ivane Barthélémy,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+TOHOUEGNON Dariano Meckiol,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1800000,650000,Non,,Non Boursier
+AKPLOGAN David,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+HOUNKPATIN Maël,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,2450000,0,Non,,Non Boursier
+CLEDJO Rejoice,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+HOUZANME Mahugnon Clivert Eliot,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+AGUNBIADE Boluwatife Elvis (Redoublant),bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+ABIOLA Hicham,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+AMUNIKORO Emmanuel,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+KOUDAFOKE Dieu-Exauce Emmanuel,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+HOUNSOU Vinougnon Axel Bryan Jonathan (Redoublant),bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+FACOUNDE Scofield,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+KOÏ Elisé,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+HOUNSOU Exaucé,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+AKPAN Prunelle,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+RODRIGUEZ Marie Rose,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+ALI Zeïmou Dine Oluwa Tobi,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+APLOGAN Ulric Allégra,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+LIHOUSSOU Justus,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+EBASSA Karl Gédéon,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+AHOUNOU Yomi Warren Regis,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+ALLOSSOHOUN Mystica Leslie,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,200000,2250000,Non,,Non Boursier
+ETEKA Bénédicte Patricia,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+AKPONNA Yanel-Bradley Ogo Etonam,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+AZANDE Yann,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+KPOIZOUN Emmanuel Isaac,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+AGUESSY Sènan François Benoît,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+BACHABI As-and Ayinla Olalékan Rèmilèkun,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+CAKPOSSE Donan Ketsia,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1000000,1450000,Non,,Non Boursier
+ADEGNANDJOU Adéyinka Lidwine,bachelor,PROMO 2030_PSO,2029-2030,non_boursier,,2450000,1500000,950000,Non,,Non Boursier
+GOSSAN Guy,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,2800000,0,,,Non Boursier
+BIOKOU Yan-Néris,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_75,Epitech Bénin,875000,400000,475000,,,Boursier Epitech Bénin 75%
+SOVI Allan,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,2200000,600000,,,Non Boursier
+BOSSOU Jervis,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,1900000,900000,,,Non Boursier
+VITOU Kilian,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,1900000,900000,,,Non Boursier
+VITOU Jordan,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,1900000,900000,,,Non Boursier
+DAHISSIHO Sean,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,900000,1900000,,,Non Boursier
+HOUA Guy,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,900000,1900000,,,Non Boursier
+KOUASSI Edwin,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,301000,2499000,,,Non Boursier
+AGBO Yoann,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,2800000,,,Boursier Sèmè City 100%
+GBESSEMEHLAN Irys,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,2800000,,,Boursier Sèmè City 100%
+SAMA Camelia,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,2800000,,,Boursier Sèmè City 100%
+KPOAHOUN Brad,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,2800000,,,Non Boursier
+PROMO 2024 - TEK 2 - ANNEE ACADEMIQUE : 2020-2021,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,
+Nom et Prénoms de l'étudiant,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2650000,2650000,0,,,Statut
+AKUESSON Dodji,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ISSA Moubarak,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AHOYO Sharonse,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+VODOUHE Luc Charmeel,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+TOTO Hillary,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+KPANOU HOUNGBO David,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+TESSILIMI Hamidou,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+CLOUBOU Brassens,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ADIKPETO Bernado Sven Samuelo,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+LAWSON Stephen Late Bradley,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+GBAGUIDI Kendall (Redoublant),bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ADJOVI Chancel,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+HOUMBADJI Georges,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AKOGBETO Géodine Armande,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+TOM'OVOLO MBAMVE Clark Randall,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+LADJOUAN Nimrod,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+KORA ZAKI Abdul Jabbar,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+MAZU Mohamed,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+TOUDOGUIN Gérard,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+SODOGA Thierry K.,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+TOMEHO Basilia,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_50,Sèmè City,2800000,0,0,,,Boursier Sèmè City 50%
+FACIA Fèmi Steve,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_50,Epitech Bénin,2800000,0,0,,,Boursier Epitech Bénin 50%
+AVLESSI Siegfried,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+DOSSOU Abdou Wahab,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+LANDJELI Reginald,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ADELABOU Imdad,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ODELOUI Boladji,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+HOUSSOU Josué,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AZO'O Jacques G. S.,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+MEDEHOU Elikem Junior,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AGBODJI Florian,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+HOUNTONDJI Allan,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AGBONON Camel,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Epitech Bénin,0,0,0,,,Boursier Epitech Bénin 100%
+ATTINDEHOU Francesca,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+BEHANZIN Laurencia,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_50,Sèmè City,2800000,0,0,,,Boursier Sèmè City 50%
+GOUNOUKPEROU Sergino,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+VIGAN Hans Arnold,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+HONFO Lesly,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+SALIFOU Mohamed,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Epitech Bénin,0,0,0,,,Boursier Epitech Bénin 100%
+TOBOSSI Damia,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,,0,0,0,,,Boursier MTN 100%
+PROMO 2025 - TEK 1 - ANNEE ACADEMIQUE : 2020-2021,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,
+CODO Soraya,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+FASSINOU Adebayo Précieux,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+MOUNIROU Fawaze,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+POFAGI Harry Akpé,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ADIKPETO Ronaldo Pinhero H.,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+OTCHOUMARE Kadoukpe Kenneth,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+QUENUM Mael Fahil,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+BAHINI Kévin,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ATANNON Chris-Loan,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+KOUTCHOELO Martial Hyacinthe,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+NASSARA Kévin,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+MOUSSA YARI Hanim Nassara,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AHOTONDJI Roléo,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+SANOU Murielle,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+DIMADO Pluris,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+TOSSOGBE Spéro Orphéric Sègnon,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AVOCANH Ashley Tracy,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+PADONOU Sossou Julio,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+OUEDRAOGO Gabin Joris,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+GBAGUIDI Elisée Junior,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+KOJOK TARRAF Malcom,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+MEHOU Florian,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+GUENDEHOU Farena Marie-Michelle,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AKPLOGAN Oloufèmy,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ZINSOU Pierre Mael Mike,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+SAROUKOU Nimatoulaï Barbara,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AMOUSSA Mourad Ishola,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+BACHABI Rochdyath,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+BACHABI Rochdy,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+GUEDEGBE Herodiane,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+SOUNTON Famous,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+QUENUM Théophile,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AKOHA Jordan,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AFFAGNON Jehovany Mouwafack,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+NAKA Ashley Aline,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ADONON Alex,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ANGO Shalom (Redoublant),bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+HOUSSOU Jean Daniel,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+OCKEY Sedjro Exaucet Ogefrec,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+BIAOU Abdoul Fadel Sabi,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AKAN AKIN Ola Halim Alban,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+BINGA Hillary,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+DOUSSO Prunella,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+HOUNSA Best,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+YOBO Marcel Dylan Arnaud,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+KEREKOU Hillary Winny Eboka,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+HOUNGNIBO Asic Obinna,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+HAZOUME Guy Ariel,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+KLOUE Fabrice,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+DISTEL Céphax,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+DAGBA Gloria,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AHOSSI Anaïs Gifty,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+QUENUM Mary-Ange Fides Cocou,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+DAGA Héritier,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+ABDOU IMOROU Neïnah,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+SAINT AUGUSTE Mahesh,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+METOGNINOU Ted Christophe R.,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AHOUANSOU Jean Marc,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+BROU Guy,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AGBODJOGBE Henok Kayode,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_50,Sèmè City,2800000,0,0,,,Boursier Sèmè City 50%
+TOSSOU Loïc Fidèle,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+TOSSA Enrique Junior,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+YETO Mahoutin Sidney,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AMZAT Idrissou,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+AYENON Christobal,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+DAHISSIHO Gabriel Emrick,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+DANSOU Jaurio,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+LALEYE Freud Kerry,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+SOVIGUIDI Elwis Romells,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_50,Sèmè City,2800000,0,0,,,Boursier Sèmè City 50%
+TAÏROU Zihada,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_50,Sèmè City,2800000,0,0,,,Boursier Sèmè City 50%
+AWEHA Nicolas,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+GNAHOUI Warren,bachelor,Récapitulatif au 18-02-2021,2020-2021,non_boursier,,2800000,0,0,,,Non Boursier
+GNONLONFOUN Sègnon Nick Priscil,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+GAIGBE TOGBE Précieux,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+BAMENOU Sylvère Alban Joël,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+HOUNDETE Seth Bignon Gidvensic,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+GANGNI Merveilles Prisca Vinanso,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+GBESSEMEHLAN Sèdjro Christian Georges,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+KASSA Marie-Amour Peace,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+OGOUDEDJI Michel-Cliff Tunde Otolorin,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+ADAGBENON Mahudjro Maryline,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+AGBANGLA Yémalin Modeste,bachelor,Récapitulatif au 18-02-2021,2020-2021,boursier_100,Sèmè City,0,0,0,,,Boursier Sèmè City 100%
+ZINSOUVI Harris,msc,Master 2023,2022-2023,abandoned,,1300000,1300000,0,,,Abandon
+DAHISSIHO Sean,msc,Master 2023,2022-2023,non_boursier,,3300000,3300000,0,,,Non boursier
+VITOU Kilian Senan,msc,Master 2023,2022-2023,non_boursier,,3300000,3300000,0,,,Non boursier
+VITOU Jordan Enagnon,msc,Master 2023,2022-2023,non_boursier,,3300000,3300000,0,,,Non boursier
+GOSSAN Guy,msc,Master 2023,2022-2023,non_boursier,,3300000,3300000,0,,,Compensation PIE
+BATCHO Oluwafemi Martin Harold,msc,Master 2023,2022-2023,non_boursier,,3300000,3300000,0,,,Non boursier
+MASTER 2023 - MSC 2 - ANNEE ACADEMIQUE : 2022-2023,msc,Master 2023,2022-2023,non_boursier,,3300000,0,0,,,
+Nom et Prénoms de l'étudiant,msc,Master 2023,2022-2023,non_boursier,,3300000,0,0,,,Statut
+KEDOTE Billy Fany,msc,Master 2024,2023-2024,non_boursier,,3300000,850000,2450000,,,Non boursier
+DOSSOU Abdou Wahab,msc,Master 2024,2023-2024,alternant,,3300000,0,0,,,Alternant
+da COSTA Kpèdé M. A. Harold,msc,Master 2024,2023-2024,non_boursier,,3300000,3300000,0,,,Non boursier
+HOUNNOU Sessi Cedric Hans,msc,Master 2024,2023-2024,alternant,,3300000,0,0,,,Alternant
+ALASSANE Nassym,msc,Master 2024,2023-2024,alternant,,3300000,0,0,,,Alternant
+GNANSOUNOU Mahougnon Serge Aguèmon,msc,Master 2024,2023-2024,alternant,,3300000,0,0,,,Alternant
+TOBOSSI Damia,msc,Master 2024,2023-2024,non_boursier,,3300000,3300000,0,,,Non Boursier
+WOZUFIA Uriel Harold,msc,Master 2024,2023-2024,non_boursier,,3300000,3300000,0,,,Non boursier
+LADJOUAN Nimrod,msc,Master 2024,2023-2024,non_boursier,,3300000,3300000,0,,,Non Boursier
+ADJOVI AGBOGBO Chancel,msc,Master 2024,2023-2024,non_boursier,,3300000,3300000,0,,,Non Boursier
+SODOGA Thierry,msc,Master 2024,2023-2024,non_boursier,,3300000,3300000,0,,,Non Boursier
+SAKOUVOGUI VINCENT POKPA,msc,Master 2024,2023-2024,non_boursier,,3300000,3300000,0,,,Non Boursier
+DOSSOU Sedegnon Stephane Monel,msc,Master 2024,2023-2024,non_boursier,,3300000,3300000,0,,,Non boursier
+GBOYOU GUILLAUME LEWIS,msc,Master 2024,2023-2024,non_boursier,,3300000,3300000,0,,,Non Boursier
+AGBONON Camel,msc,Master 2024,2023-2024,boursier_50,Epitech Bénin,1650000,0,1650000,,,Boursier Epitech Bénin 50%
+MASTER 2024 - MSC 2 - ANNEE ACADEMIQUE : 2023-2024,msc,Master 2024,2023-2024,non_boursier,,3300000,0,0,,,
+Nom et Prénoms de l'étudiant,msc,Master 2024,2023-2024,non_boursier,,3300000,0,0,,,Statut
+AWANTCHEDE Constantin Joval,msc,Master 2025,2024-2025,alternant,,3300000,0,0,,,Alternant AEIG
+KPATI Jeudida,msc,Master 2025,2024-2025,boursier_50,,1650000,1650000,0,,,Boursier 50%
+ADANKON Lionel,msc,Master 2025,2024-2025,boursier_50,,1650000,1650000,0,,,Boursier 50%
+ALLAGBE Josué,msc,Master 2025,2024-2025,alternant,,3300000,0,0,,,Alternant
+AMOUSSOU Gael,msc,Master 2025,2024-2025,alternant,,3300000,0,0,,,Alternant
+KORA GUERA Gounou Salim,msc,Master 2025,2024-2025,alternant,,3300000,0,0,,,Alternant
+LAWIN Kachokpè Joseph Giscard,msc,Master 2025,2024-2025,non_boursier,,1650000,1650000,0,,,Non boursier
+CODJO Cédric,msc,Master 2025,2024-2025,non_boursier,,3300000,3300000,0,,,Non boursier
+DETCHENOU REGIS OSWIN,msc,Master 2025,2024-2025,non_boursier,,3300000,3300000,0,,,Non boursier
+KPOSSOU Ronel Immaculé Oluwatobi Vignon,msc,Master 2025,2024-2025,non_boursier,,3300000,3300000,0,,,Non boursier
+WENDEOU Rama Zola-Zeric T. O.,msc,Master 2025,2024-2025,non_boursier,,3300000,3300000,0,,,Non boursier
+BIO WEDE Said,msc,Master 2025,2024-2025,non_boursier,,3300000,3300000,0,,,Non boursier
+ATCHAOUE Giovanni,msc,Master 2025,2024-2025,boursier_50,,1650000,1650000,0,,,Boursier 50%
+FANOU Franck Gires,msc,Master 2025,2024-2025,non_boursier,,3300000,3300000,0,,,Non boursier
+TOSSOU Vincent,msc,Master 2025,2024-2025,boursier_50,,1650000,1650000,0,,,Boursier 50%
+MASTER 2025 - MSC 2 - ANNEE ACADEMIQUE : 2024-2025,msc,Master 2025,2024-2025,non_boursier,,3300000,0,0,,,
+Nom et Prénoms de l'étudiant,msc,Master 2025,2024-2025,non_boursier,,3300000,0,0,,,Statut
+WOZUFIA Uriel Harold (Redoublant),msc,Master 2025,2024-2025,alternant,,3300000,0,0,,,Alternant
+da COSTA Kpèdé M. A. Harold(Redoublant),msc,Master 2025,2024-2025,alternant,,3300000,0,0,,,Alternant AEIG
+DOSSEH David Franck Duamel,msc,Master 2026,2025-2026,sponsored,Alpilink,3300000,3300000,0,,,Financé par Alpilink
+ADOKPO Peace Solange,msc,Master 2026,2025-2026,boursier_100,,0,0,0,,,Boursier
+BISSIRIOU Farhane Afolabi,msc,Master 2026,2025-2026,sponsored,SGB,3300000,3300000,0,,,Financé par SGB
+DETCHENOU Eck-son Parfait,msc,Master 2026,2025-2026,sponsored,SGB,3300000,3300000,0,,,Financé par SGB
+HOUNGBO Jesugnon Bernard,msc,Master 2026,2025-2026,alternant,,3300000,0,0,,,Alternant AEIG
+KANTA Mohamed Izzoudine,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+TOKOUDAGBA Oswald Fabrice Mahougnon,msc,Master 2026,2025-2026,sponsored,Code Concept,3300000,3300000,0,,,Financé par Code Concept
+ADANGNITODE Mahutondji Arius Cadem,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+HOUNFODJI Hospice Ruthus Todé,msc,Master 2026,2025-2026,sponsored,Code Concept,3300000,3300000,0,,,Financé par Code Concept
+DETCHENOU Joan Louise Mariella,msc,Master 2026,2025-2026,sponsored,Foxtech,3300000,3300000,0,,,Financé par Foxtech
+YESSOUFOU Mashoud Adé Shina,msc,Master 2026,2025-2026,sponsored,Alpilink,3300000,3300000,0,,,Financé par Alpilink
+DOHOU Martin,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+HODONOU Mahutonkpo Juste Modeste,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+LOTSU Aime-Rick Mael Mahulum,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+ABOUMON Jean-marc Armand Yayi,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+FOUSSENI Abdel Wallys Sètchéton Dourokouassimi,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+BOKPE Caleb,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+ODJO Alan Kévyn Fadil,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+HONKPEHEDJI Dona Stanley,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+AKOGBEKAN Gnanhou Zod Judicaël,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+AMIDOU Mohaman Taïrou Cissé,msc,Master 2026,2025-2026,non_boursier,,3300000,3300000,0,,,Non boursier
+MEHOBA Christopher,msc,Master 2026,2025-2026,non_boursier,,3300000,2650000,650000,,,Non boursier
+DOHOUKPEVI Ethéocle,msc,Master 2026,2025-2026,non_boursier,,3300000,1575000,1725000,,,Non boursier
+ASSOGBA Satirnino Mahule Cristobal,msc,Master 2026,2025-2026,non_boursier,,3300000,1805000,1495000,,,Non boursier
+TAWALIOU Maqsoud O. A. Okpèyèmi,msc,Master 2026,2025-2026,non_boursier,,3300000,1125000,2175000,,,Non boursier
+MASTER 2026 - MSC 2 - ANNEE ACADEMIQUE : 2025-2026,msc,Master 2026,2025-2026,non_boursier,,3300000,0,0,,,
+Nom et Prénoms de l'étudiant,msc,Master 2026,2025-2026,non_boursier,,3300000,0,0,,,Statut
+MAMA Maessarath Mondjissola,msc,Master 2027,2026-2027,non_boursier,,3300000,3000000,300000,,,Non boursier
+KOKOU Ruth Océane,msc,Master 2027,2026-2027,non_boursier,,3300000,1650000,1650000,,,Non boursier
+EGUE Delphin Jordan,msc,Master 2027,2026-2027,non_boursier,,3300000,2450000,850000,,,Non boursier
+AZA Ribigbe Expédit,msc,Master 2027,2026-2027,non_boursier,,3300000,1980000,1320000,,,Non boursier
+AFOUTOU Haryis,msc,Master 2027,2026-2027,sponsored,Foxtech,3300000,1650000,1650000,,,Financé par Foxtech
+MIGAN Fifame Néomie Audrey,msc,Master 2027,2026-2027,abandoned,,3300000,300000,3000000,,,Abandon
+ADEGNANDJOU Adeyinka Lidwine,msc,Master 2027,2026-2027,non_boursier,,3300000,0,3300000,,,Non boursier
+AKPOVI David Baruch Neriya,msc,Master 2027,2026-2027,alternant,,3300000,0,3300000,,,Alternant AEIG
+BITITI Fabrone Nathi Ciberland,msc,Master 2027,2026-2027,sponsored,DUKUREH,3300000,0,3300000,,,Financé par DUKUREH
+AÏGBA Franck Alain,msc,Master 2027,2026-2027,sponsored,Nyquist-Shannon,3300000,0,3300000,,,Financé par Nyquist-Shannon
+LOKO Aristofane Smith Femi,msc,Master 2027,2026-2027,sponsored,REPAT AFRICA,3300000,989996.54268,2310003.45732,,,Financé par REPAT AFRICA
+AMOUSSOU Mériadeck Chancel Mawuna,msc,Master 2027,2026-2027,alternant,,3300000,0,3300000,,,Alternant AEIG
+KOUASSI Edwin Franck,msc,Master 2027,2026-2027,alternant,,3300000,0,3300000,,,Alternant AEIG
+GNANSOUNOU Cédric Deo-Gracias,msc,Master 2027,2026-2027,alternant,,3300000,0,3300000,,,Alternant AEIG
+ACCLOMBESSI Bienvenu,msc,Master 2027,2026-2027,alternant,,3300000,0,3300000,,,Alternant GITS
+ABIMBOLA Dara Gaël,msc,Master 2027,2026-2027,alternant,,3300000,0,3300000,,,Alternant AEIG
+MENONGBE Merrick Jade Harley Sena,msc,Master 2027,2026-2027,alternant,,3300000,0,3300000,,,Alternant AEIG
+DAKPE Amos Benger,msc,Master 2027,2026-2027,alternant,,3300000,0,3300000,,,Alternant AEIG
+KEDOTE Billy Fany,premsc,PRE MSC 2021-2022,2020-2021,non_boursier,,2800000,2800000,0,,,Non boursier
+DOSSOU Sedegnon Stephane Monel,premsc,PRE MSC 2021-2022,2020-2021,non_boursier,,2800000,2800000,0,,,Non boursier
+da COSTA Kpèdé M. A. Harold,premsc,PRE MSC 2021-2022,2020-2021,non_boursier,,2800000,2800000,0,,,Non boursier
+WOZUFIA Uriel Harold,premsc,PRE MSC 2021-2022,2020-2021,non_boursier,,2800000,2800000,0,,,Non boursier
+HOUNNOU Sessi Cedric Hans,premsc,PRE MSC 2021-2022,2020-2021,non_boursier,,2800000,2800000,0,,,Non boursier
+NASSARA Mivenonfon Christelle,premsc,PRE MSC 2022-2023,2021-2022,non_boursier,,2800000,2800000,0,,,Non boursier
+THEO'S AUREOL,premsc,PRE MSC 2022-2023,2021-2022,non_boursier,,2800000,2300000,500000,,,Non boursier
+DETCHENOU REGIS OSWIN,premsc,PRE MSC 2022-2023,2021-2022,non_boursier,,2800000,2800000,0,,,Non boursier
+CODJO Cédric,premsc,PRE MSC 2022-2023,2021-2022,non_boursier,,2800000,2800000,0,,,Non boursier
+WENDEOU Rama Zola-Zeric T. O.,premsc,PRE MSC 2022-2023,2021-2022,non_boursier,,2800000,2800000,0,,,Non boursier
+FANOU Franck Gires,premsc,PRE MSC 2022-2023,2021-2022,non_boursier,,2800000,2800000,0,,,Non boursier
+ADOKPO Solange Peace,premsc,PRE MSC 2023-2024,2022-2023,alternant,,2800000,0,0,,,Alternant
+ODJO Alan Kévyn Fadil,premsc,PRE MSC 2023-2024,2022-2023,non_boursier,,2800000,2800000,0,,,Non boursier
+TAWALIOU Maqsoud O. A. Okpèyèmi,premsc,PRE MSC 2023-2024,2022-2023,non_boursier,,2800000,2800000,0,,,Non boursier

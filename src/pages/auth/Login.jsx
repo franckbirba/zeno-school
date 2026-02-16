@@ -87,7 +87,7 @@ export default function Login() {
               <Muted className="mb-2">
                 <Strong className="text-emerald-400">$</Strong> zeno --version
               </Muted>
-              <Strong className="text-white text-lg">Zeno v2.0.0 - School Management Platform</Strong>
+              <div className="text-white text-lg font-bold">Zeno v2.0.0 - School Management Platform</div>
             </div>
 
             {/* Command 2 */}
@@ -95,10 +95,10 @@ export default function Login() {
               <Muted className="mb-2">
                 <Strong className="text-emerald-400">$</Strong> zeno --info
               </Muted>
-              <div className="text-gray-200 space-y-2 ml-4">
-                <Text><Strong className="text-amber-400">Campus:</Strong> Epitech Africa - Abidjan</Text>
-                <Text><Strong className="text-amber-400">Status:</Strong> <Strong className="text-emerald-400">● Online</Strong></Text>
-                <Text><Strong className="text-amber-400">Uptime:</Strong> 99.9%</Text>
+              <div className="text-gray-200 space-y-2 ml-4 text-sm">
+                <div><Strong className="text-amber-400">Campus:</Strong> Epitech Africa - Abidjan</div>
+                <div><Strong className="text-amber-400">Status:</Strong> <Strong className="text-emerald-400">● Online</Strong></div>
+                <div><Strong className="text-amber-400">Uptime:</Strong> 99.9%</div>
               </div>
             </div>
 
@@ -107,19 +107,19 @@ export default function Login() {
               <Muted className="mb-2">
                 <Strong className="text-emerald-400">$</Strong> zeno --features
               </Muted>
-              <div className="text-gray-200 space-y-2 ml-4">
-                <Text><Text className="text-emerald-400 mr-2">✓</Text> Gestion des admissions et inscriptions</Text>
-                <Text><Text className="text-emerald-400 mr-2">✓</Text> Suivi pedagogique et notation</Text>
-                <Text><Text className="text-emerald-400 mr-2">✓</Text> Finance et reporting</Text>
-                <Text><Text className="text-emerald-400 mr-2">✓</Text> Planning et ressources</Text>
-                <Text><Text className="text-emerald-400 mr-2">✓</Text> Portails etudiants et parents</Text>
+              <div className="text-gray-200 space-y-2 ml-4 text-sm">
+                <div><Strong className="text-emerald-400 mr-2">✓</Strong> Gestion des admissions et inscriptions</div>
+                <div><Strong className="text-emerald-400 mr-2">✓</Strong> Suivi pedagogique et notation</div>
+                <div><Strong className="text-emerald-400 mr-2">✓</Strong> Finance et reporting</div>
+                <div><Strong className="text-emerald-400 mr-2">✓</Strong> Planning et ressources</div>
+                <div><Strong className="text-emerald-400 mr-2">✓</Strong> Portails etudiants et parents</div>
               </div>
             </div>
 
             {/* Command 4 - Blinking cursor */}
             <div>
               <Muted>
-                <Strong className="text-emerald-400">$</Strong> <Text className="animate-pulse text-white">_</Text>
+                <Strong className="text-emerald-400">$</Strong> <Strong className="animate-pulse text-white">_</Strong>
               </Muted>
             </div>
           </div>

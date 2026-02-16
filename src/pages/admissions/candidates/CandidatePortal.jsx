@@ -36,6 +36,7 @@ import {
 
 import AdmissionForm from './components/AdmissionForm';
 import CandidateQuizTaker from './components/CandidateQuizTaker';
+import StepContent from './components/StepContent';
 import DocumentUpload from '../../shared/DocumentUpload';
 import InterviewSlotBooking from '../interviews/components/InterviewSlotBooking';
 import useCandidatePortal from './useCandidatePortal';
@@ -332,64 +333,53 @@ export default function CandidatePortal() {
           <div className="flex-1 overflow-y-auto p-5">
             {/* Step 1: Admission Form */}
             {currentStep === 1 && (
-              <div className="flex flex-col h-full">
-                <div className="flex-shrink-0 mb-4">
-                  <Heading level={3}>
-                    Formulaire de preinscription
-                  </Heading>
-                  <Small muted>
-                    Remplissez le formulaire ci-dessous avec vos informations academiques et professionnelles.
-                  </Small>
-                </div>
-
-                <div className="flex-1 min-h-0">
-                  <AdmissionForm
-                    ref={formRef}
-                    userId={user?.id}
-                    userEmail={user?.email}
-                    initialData={candidateData}
-                    onComplete={handleFormComplete}
-                    onStepChange={setFormState}
-                  />
-                </div>
-              </div>
+              <StepContent
+                title="Formulaire de preinscription"
+                subtitle="Remplissez le formulaire ci-dessous avec vos informations academiques et professionnelles."
+              >
+                <AdmissionForm
+                  ref={formRef}
+                  userId={user?.id}
+                  userEmail={user?.email}
+                  initialData={candidateData}
+                  onComplete={handleFormComplete}
+                  onStepChange={setFormState}
+                />
+              </StepContent>
             )}
 
             {/* Step 2: English Quiz */}
             {currentStep === 2 && (
-              <div className="h-full flex flex-col">
+              <>
                 {candidateData?.stage === 'preregistered' ? (
-                  <div className="flex-1 flex items-center justify-center">
-                    <Stack gap={4} className="items-center text-center max-w-md">
-                      <Center className="w-20 h-20 bg-emerald-100 rounded-full">
-                        <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
-                      </Center>
-                      <Stack gap={2} className="items-center">
-                        <Heading level={2}>Test d'anglais complete</Heading>
-                        {candidateData.quizResults?.find(qr => qr.quizId === englishQuizId) && (
-                          <Stack gap={2} className="items-center">
-                            <Text variant="body" muted>
-                              {new Date(candidateData.quizResults.find(qr => qr.quizId === englishQuizId).completedAt).toLocaleDateString('fr-FR', {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                              {' '}&bull;{' '}
-                              {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === englishQuizId)))}
-                            </Text>
-                            <Badge variant="success" className="text-sm px-3 py-1">
-                              {candidateData.quizResults.find(qr => qr.quizId === englishQuizId).passed ? 'Reussi' : 'Complete'}
-                            </Badge>
-                          </Stack>
-                        )}
-                      </Stack>
+                  <StepContent centered>
+                    <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                      <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                    </Center>
+                    <Stack gap={2} className="items-center">
+                      <Heading level={2}>Test d'anglais complete</Heading>
+                      {candidateData.quizResults?.find(qr => qr.quizId === englishQuizId) && (
+                        <Stack gap={2} className="items-center">
+                          <Text variant="body" muted>
+                            {new Date(candidateData.quizResults.find(qr => qr.quizId === englishQuizId).completedAt).toLocaleDateString('fr-FR', {
+                              day: 'numeric',
+                              month: 'long',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                            {' '}&bull;{' '}
+                            {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === englishQuizId)))}
+                          </Text>
+                          <Badge variant="success" className="text-sm px-3 py-1">
+                            {candidateData.quizResults.find(qr => qr.quizId === englishQuizId).passed ? 'Reussi' : 'Complete'}
+                          </Badge>
+                        </Stack>
+                      )}
                     </Stack>
-                  </div>
+                  </StepContent>
                 ) : (
-                  <Stack gap={4}>
-                    <Heading level={3}>Test d'anglais</Heading>
+                  <StepContent title="Test d'anglais">
                     <Stack gap={4}>
                       <Description>
                         Passez le test d'anglais pour evaluer votre niveau. Ce test est obligatoire pour tous les candidats.
@@ -427,95 +417,86 @@ export default function CandidatePortal() {
                         </PageSection>
                       )}
                     </Stack>
-                  </Stack>
+                  </StepContent>
                 )}
-              </div>
+              </>
             )}
 
             {/* Step 3: Technical Quiz */}
             {currentStep === 3 && (
-              <div className="h-full flex flex-col">
+              <>
                 {candidateData?.stage === 'preregistered' ? (
-                  <div className="flex-1 flex items-center justify-center">
-                    <Stack gap={4} className="items-center text-center max-w-md">
-                      <Center className="w-20 h-20 bg-emerald-100 rounded-full">
-                        <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
-                      </Center>
-                      <Stack gap={2} className="items-center">
-                        <Heading level={2}>Test technique complete</Heading>
-                        {(() => {
-                          const result = candidateData.quizResults?.find(qr => qr.quizId === technicalQuizId);
-                          return result;
-                        })() && (
-                          <Stack gap={2} className="items-center">
-                            <Text variant="body" muted>{candidateData.program}</Text>
-                            <Text variant="body" muted>
-                              {new Date(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).completedAt).toLocaleDateString('fr-FR', {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
-                              {' '}&bull;{' '}
-                              {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId)))}
-                            </Text>
-                            <Badge variant="success" className="text-sm px-3 py-1">
-                              {candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).passed ? 'Reussi' : 'Complete'}
-                            </Badge>
-                          </Stack>
-                        )}
-                      </Stack>
+                  <StepContent centered>
+                    <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                      <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                    </Center>
+                    <Stack gap={2} className="items-center">
+                      <Heading level={2}>Test technique complete</Heading>
+                      {(() => {
+                        const result = candidateData.quizResults?.find(qr => qr.quizId === technicalQuizId);
+                        return result;
+                      })() && (
+                        <Stack gap={2} className="items-center">
+                          <Text variant="body" muted>{candidateData.program}</Text>
+                          <Text variant="body" muted>
+                            {new Date(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).completedAt).toLocaleDateString('fr-FR', {
+                              day: 'numeric',
+                              month: 'long',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                            {' '}&bull;{' '}
+                            {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId)))}
+                          </Text>
+                          <Badge variant="success" className="text-sm px-3 py-1">
+                            {candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).passed ? 'Reussi' : 'Complete'}
+                          </Badge>
+                        </Stack>
+                      )}
                     </Stack>
-                  </div>
+                  </StepContent>
                 ) : technicalQuizId ? (
-                  <Stack gap={4}>
-                    <Heading level={3}>Test technique</Heading>
-                    <Description>
-                      Passez le test technique correspondant a la specialite choisie : {candidateData?.program || 'Non defini'}.
-                    </Description>
-                    <Inline gap={4}>
-                      <InfoRow icon={Clock}>Duree : selon le test</InfoRow>
-                      <InfoRow icon={FileText}>Questions techniques</InfoRow>
-                    </Inline>
-                    <CandidateQuizTaker
-                      quizId={technicalQuizId}
-                      quizType="technical"
-                      onComplete={handleQuizComplete}
-                    />
-                  </Stack>
-                ) : (
-                  <div className="flex-1 flex items-center justify-center">
-                    <Stack gap={4} className="items-center text-center max-w-md">
-                      <Center className="w-20 h-20 bg-emerald-100 rounded-full">
-                        <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
-                      </Center>
-                      <Stack gap={2} className="items-center">
-                        <Heading level={2}>Aucun test technique requis</Heading>
-                        <Text variant="body" muted className="text-center">
-                          Votre specialite ({candidateData?.program}) ne necessite pas de test technique.
-                        </Text>
-                      </Stack>
+                  <StepContent title="Test technique">
+                    <Stack gap={4}>
+                      <Description>
+                        Passez le test technique correspondant a la specialite choisie : {candidateData?.program || 'Non defini'}.
+                      </Description>
+                      <Inline gap={4}>
+                        <InfoRow icon={Clock}>Duree : selon le test</InfoRow>
+                        <InfoRow icon={FileText}>Questions techniques</InfoRow>
+                      </Inline>
+                      <CandidateQuizTaker
+                        quizId={technicalQuizId}
+                        quizType="technical"
+                        onComplete={handleQuizComplete}
+                      />
                     </Stack>
-                  </div>
+                  </StepContent>
+                ) : (
+                  <StepContent centered>
+                    <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                      <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                    </Center>
+                    <Stack gap={2} className="items-center">
+                      <Heading level={2}>Aucun test technique requis</Heading>
+                      <Text variant="body" muted className="text-center">
+                        Votre specialite ({candidateData?.program}) ne necessite pas de test technique.
+                      </Text>
+                    </Stack>
+                  </StepContent>
                 )}
-              </div>
+              </>
             )}
 
             {/* Step 4: Documents */}
             {currentStep === 4 && (
-              <Stack gap={4}>
-                <Stack gap={1}>
-                  <Heading level={3}>
-                    Documents administratifs
-                  </Heading>
-                  <Small muted>
-                    {candidateData?.program && cursus.find(c => c.name === candidateData.program)?.requiredDiploma
-                      ? `Documents requis : carte d'identite et justificatif de diplome.`
-                      : 'Document requis : carte d\'identite uniquement.'}
-                  </Small>
-                </Stack>
-
+              <StepContent
+                title="Documents administratifs"
+                subtitle={candidateData?.program && cursus.find(c => c.name === candidateData.program)?.requiredDiploma
+                  ? `Documents requis : carte d'identite et justificatif de diplome.`
+                  : 'Document requis : carte d\'identite uniquement.'}
+              >
                 {candidateData && (
                   <DocumentUpload
                     entityId={candidateData._id}
@@ -527,7 +508,7 @@ export default function CandidatePortal() {
                     readOnly={['preregistered', 'interview', 'interviewed', 'accepted', 'enrolled'].includes(candidateData.stage)}
                   />
                 )}
-              </Stack>
+              </StepContent>
             )}
 
             {/* Step 5: Final Submission */}

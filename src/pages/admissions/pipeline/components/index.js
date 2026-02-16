@@ -12,7 +12,6 @@ export { default as PipelineColumn } from './PipelineColumn';
 export { default as ProcessTemplatesListModal } from './ProcessTemplatesListModal';
 export { default as ProcessTemplateModal } from './ProcessTemplateModal';
 export { default as AutomationConfigModal } from './AutomationConfigModal';
-export { default as CampaignModal } from './CampaignModal';
 export { default as AnalyticsDashboardModal } from './AnalyticsDashboardModal';
 export { default as ContractTemplateSelectModal } from './ContractTemplateSelectModal';
 
