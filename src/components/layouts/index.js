@@ -16,3 +16,4 @@
 export { DatasetLayout } from './DatasetLayout';
 export { DetailLayout, DetailSection } from './DetailLayout';
 export { FormLayout, FormSection } from './FormLayout';
+export { MultiStepFormLayout } from './MultiStepFormLayout';

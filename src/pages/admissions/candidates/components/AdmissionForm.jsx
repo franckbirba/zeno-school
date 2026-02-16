@@ -1,6 +1,6 @@
 import React, { useImperativeHandle, forwardRef } from 'react';
 import { CheckCircle } from 'lucide-react';
-import { FormLayout } from '../../../../components/layouts';
+import { MultiStepFormLayout } from '../../../../components/layouts';
 import {
   Card,
   CardTitle,
@@ -8,7 +8,6 @@ import {
   Stack,
   Center,
   Muted,
-  Stepper,
 } from '../../../../components/ui';
 import { FORM_STEPS } from './admissionFormConstants';
 import useAdmissionForm from './useAdmissionForm';
@@ -54,29 +53,28 @@ const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, ini
     );
   }
 
+  const handleNext = () => {
+    setCurrentStep(currentStep + 1);
+  };
+
+  const handleBack = () => {
+    setCurrentStep(currentStep - 1);
+  };
+
   return (
-    <FormLayout
+    <MultiStepFormLayout
       title="Formulaire de preinscription"
       subtitle="Remplissez vos informations academiques et professionnelles"
+      steps={FORM_STEPS}
+      currentStep={currentStep}
+      completedSteps={completedSteps}
+      onNext={handleNext}
+      onBack={handleBack}
       onSubmit={handleSubmit}
-      submitLabel={currentStep === FORM_STEPS.length - 1 ? 'Enregistrer et continuer' : 'Suivant'}
       isSubmitting={submitting}
       isValid={true}
+      canGoBack={currentStep > 0}
     >
-      {/* Stepper - cliquable pour naviguer entre les etapes completees */}
-      <div className="mb-4" onKeyDown={handleKeyDown}>
-        <Stepper
-          steps={FORM_STEPS}
-          currentStep={currentStep}
-          completedSteps={completedSteps}
-          onStepClick={(stepIndex) => {
-            if (completedSteps[stepIndex] || stepIndex < currentStep) {
-              setCurrentStep(stepIndex);
-            }
-          }}
-        />
-      </div>
-
       {errors.submit && (
         <Alert variant="error" className="mb-4">
           {errors.submit}
@@ -84,7 +82,7 @@ const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, ini
       )}
 
       {/* Step content */}
-      <div>
+      <div onKeyDown={handleKeyDown}>
         {currentStep === 0 && (
           <IdentityStep
             formData={formData}
@@ -122,7 +120,7 @@ const AdmissionForm = forwardRef(function AdmissionForm({ userId, userEmail, ini
           />
         )}
       </div>
-    </FormLayout>
+    </MultiStepFormLayout>
   );
 });
 
