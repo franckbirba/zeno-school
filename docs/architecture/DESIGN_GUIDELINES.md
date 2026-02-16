@@ -5,6 +5,21 @@
 
 ---
 
+## Design Philosophy
+
+> **One thing per page. Maximum space for content. Apple-style minimalism.**
+
+Every page in the application should focus on **one main purpose**. The layout is compact but full-tailored — every component earns its place. White space is not waste; it gives the main content room to breathe.
+
+**Principles:**
+- **Focus** — Each page has one primary task. A dataset page shows data. A detail page shows one entity. A form page captures one thing. Don't combine multiple purposes.
+- **Content-first** — The main content area gets maximum available space. Chrome (headers, sidebars, toolbars) stays minimal and compact. No unnecessary padding, borders, or decoration around the primary content.
+- **Compact controls** — Buttons, filters, tabs, and actions are small and tight. They serve the content, not the other way around. Use `size="sm"` for secondary actions. Group related actions in `<ActionsDropdown>`.
+- **Tailored components** — Every piece of UI is a purpose-built component from the library. No raw HTML, no generic divs with inline styles. If a component doesn't exist, create it — a well-made component used once is better than raw markup.
+- **Progressive disclosure** — Show the essential first. Use tabs, accordions, and detail pages to reveal more. Never overwhelm with everything at once.
+
+---
+
 ## Core Principles
 
 ### 1. Genericity First
@@ -23,6 +38,39 @@
 - All meaningful UI state is synced to URL query parameters.
 - The user should be able to copy the URL and share the exact same view (same tab, same search, same filters, same page).
 - Use `useURLState` hooks — never local `useState` for navigational state.
+
+### 4. Deep-Linking Everywhere
+Every piece of data that references another entity MUST be a clickable deep-link. The user should be able to navigate the entire data model by clicking through references.
+
+- **In tables/lists:** Any column showing a related entity (promotion name, teacher name, module name) MUST use `<EntityLink>` — never plain text.
+- **In detail pages:** Every reference to another entity (assigned teacher, linked promotion, parent cursus) MUST be an `<EntityLink>`.
+- **In cards/grid views:** Entity references in card content MUST be clickable `<EntityLink>` or `<EntityBadge>`.
+- **In dashboards/stats:** Entity names shown in charts legends, stat breakdowns, or activity feeds SHOULD link to the entity when practical.
+- **Never build links manually:** Use `<EntityLink type="student" id={id} label={name} />` — never `<a href={...}>` or `navigate(...)` for cross-references.
+
+```jsx
+// GOOD — every entity reference is a deep-link
+<ContentRow label="Promotion">
+  <EntityLink type="promotion" id={student.promotionId} label={student.promoName} />
+</ContentRow>
+
+// GOOD — in a table column render
+{ key: 'teacher', label: 'Enseignant', render: (row) => (
+  <EntityLink type="teacher" id={row.teacherId} label={row.teacherName} variant="subtle" />
+)}
+
+// BAD — plain text for entity reference
+<ContentRow label="Promotion">
+  <Text>{student.promoName}</Text>
+</ContentRow>
+
+// BAD — manual navigation
+<span className="cursor-pointer text-blue-500" onClick={() => navigate(`/promotions/${id}`)}>
+  {promoName}
+</span>
+```
+
+All entity types must be registered in `src/config/entities.js` for `<EntityLink>` to resolve paths correctly.
 
 ---
 
@@ -565,17 +613,68 @@ For sub-lists within a detail page:
 | `FormRow` | Horizontal grid for side-by-side fields |
 | `Input` | Text input |
 | `Textarea` | Multi-line text |
-| `Select` | Dropdown select |
-| `SearchableSelect` | Select with search/filter |
+| `SearchableSelect` | **Primary select** — searchable dropdown for selecting from existing data |
+| `ChipInput` | Multi-value input with creation — user can type new entries (tags, skills, etc.) |
+| `SkillsChipInput` | Specialized ChipInput for skills with auto-suggest |
 | `NumberInput` | Numeric input with min/max/step |
 | `DateInput` / `TimeInput` / `DateTimeInput` | Date/time pickers |
 | `Checkbox` / `CheckboxGroup` | Checkboxes |
 | `Radio` / `RadioGroup` | Radio buttons |
 | `Toggle` / `ToggleGroup` | Toggle switches |
 | `FileInput` / `FileDropzone` | File upload |
-| `ChipInput` / `SkillsChipInput` | Tag/chip inputs |
 | `ColorPicker` | Color selection |
 | `RichTextEditor` / `CodeEditor` | Rich text / code |
+
+### Select Component Choice
+
+Choosing the right select component is critical for UX:
+
+| Component | When to use | Example |
+|-----------|------------|---------|
+| `SearchableSelect` | Selecting **one value** from existing options, especially when the list is long (>10 items) | Promotion, Module, Teacher, Room |
+| `ChipInput` | Selecting **multiple values**, especially when the user can **create new entries** that become reusable data | Tags, Skills, Keywords, Categories |
+| `SkillsChipInput` | Same as ChipInput but with skill-specific auto-suggest | Competences, Technologies |
+| `Select` | **Only** for short enums (2-5 static options) where search is unnecessary | Status (Active/Inactive), Type (A/B/C), Gender |
+| `FilterSelect` | **Only** inside `<FilterBar>` for dataset filtering — never in forms | Dataset filters |
+
+```jsx
+// GOOD — SearchableSelect for entity selection
+<FormField label="Promotion">
+  <SearchableSelect
+    options={promotions.map(p => ({ value: p._id, label: p.name }))}
+    value={formData.promotionId}
+    onChange={(val) => setFormData(d => ({ ...d, promotionId: val }))}
+    placeholder="Rechercher une promotion..."
+  />
+</FormField>
+
+// GOOD — ChipInput for user-creatable multi-values
+<FormField label="Tags">
+  <ChipInput
+    value={formData.tags}
+    onChange={(tags) => setFormData(d => ({ ...d, tags }))}
+    placeholder="Ajouter des tags..."
+    suggestions={existingTags}
+    allowCreate
+  />
+</FormField>
+
+// GOOD — Select for short static enums
+<FormField label="Statut">
+  <Select value={formData.status} onChange={...}>
+    <option value="active">Actif</option>
+    <option value="inactive">Inactif</option>
+  </Select>
+</FormField>
+
+// BAD — Don't use Select for long lists
+<Select value={formData.promotionId}>
+  {promotions.map(p => <option key={p._id} value={p._id}>{p.name}</option>)}
+</Select>
+
+// BAD — Don't use FilterSelect in forms
+<FilterSelect options={promotions} value={...} onChange={...} />
+```
 
 ### Form Pattern
 ```jsx
@@ -853,6 +952,152 @@ src/
 
 ---
 
+## Row & Card Click Behavior
+
+### The whole element is the click target
+
+In list/table and grid/card views, **the entire row or card MUST be clickable** to navigate to the detail page. Users should never need to hunt for a small icon button to access details.
+
+```jsx
+// Dataset config — GOOD: detailPath makes rows clickable
+{
+  id: 'students',
+  detailPath: '/students/:id',  // Row click → navigate to detail
+  actions: {
+    row: [
+      { id: 'edit', icon: 'Edit2', navigateTo: '/students/:id/edit' },
+      { id: 'delete', icon: 'Trash2', confirm: true },
+    ],
+  },
+}
+
+// BAD: Eye/Pencil icon as the only way to access detail
+{
+  actions: {
+    row: [
+      { id: 'view', icon: 'Eye', navigateTo: '/students/:id' },  // Don't do this
+    ],
+  },
+}
+```
+
+**Rules:**
+1. Every dataset config with a detail page MUST have `detailPath` set — this makes rows/cards clickable automatically.
+2. Row action icons (`Edit2`, `Trash2`, etc.) are for **secondary actions** (edit, delete, duplicate) — never for viewing.
+3. **Never use `Eye` icon** as a row action to navigate to detail — that's what the row click does.
+4. Grid cards in `cardConfig` are automatically clickable via the same `detailPath` mechanism.
+5. For custom tables (non-Dataset), always pass `onRowClick` to `<DataTable>`.
+
+```jsx
+// Custom DataTable — always define onRowClick
+<DataTable
+  columns={columns}
+  data={items}
+  onRowClick={(row) => navigate(`/entity/${row._id}`)}
+/>
+```
+
+---
+
+## Responsive Design
+
+### Mobile-first principles
+
+The application MUST be usable on tablets (768px+) and degrade gracefully on mobile (320px+).
+
+**Layout rules:**
+1. Use `<Grid cols={...}>` with responsive breakpoints — never hardcode widths.
+2. Use `<FormRow cols={2}>` for side-by-side form fields — it auto-stacks on mobile.
+3. Dashboard stat grids should use `<StatsGrid>` which handles responsive automatically.
+4. Tables should use `<DataTable>` which handles horizontal scroll on narrow screens.
+5. Sidebars and multi-panel layouts should collapse on mobile (use Tailwind breakpoints).
+
+**What to avoid:**
+- Fixed pixel widths on containers (`width: 400px`) — use `max-w-*` or responsive classes
+- Side-by-side layouts that don't stack on mobile
+- Small click targets (< 44px) for touch
+- Horizontal scrolling except on data tables
+- Text truncation that hides critical information
+
+**Responsive patterns:**
+```jsx
+// GOOD — responsive grid
+<Grid cols={{ base: 1, md: 2, lg: 3 }} gap={4}>
+  <Card>...</Card>
+  <Card>...</Card>
+  <Card>...</Card>
+</Grid>
+
+// GOOD — FormRow auto-stacks on mobile
+<FormRow cols={2}>
+  <FormField label="Prenom"><Input ... /></FormField>
+  <FormField label="Nom"><Input ... /></FormField>
+</FormRow>
+
+// GOOD — responsive padding/sizing via Tailwind
+<div className="p-4 md:p-6 lg:p-8">
+
+// BAD — fixed width
+<div style={{ width: '600px' }}>
+```
+
+---
+
+## Page Complexity
+
+### Complexity Levels
+
+Pages are classified by complexity to guide development and review:
+
+| Level | Max Lines | Max useState | Max Nesting | Examples |
+|-------|-----------|-------------|-------------|----------|
+| **Simple** | < 200 | 0-3 | 1 | Dataset wrapper, simple form |
+| **Standard** | 200-500 | 3-8 | 2 | Detail page, standard form, dashboard |
+| **Complex** | 500-800 | 8-12 | 3 | Multi-tab detail, rich form, analytics |
+| **Critical** | 800+ | 12+ | 4+ | Needs review & decomposition |
+
+### When a page is too complex
+
+If a page exceeds **800 lines** or **12 useState hooks**, it MUST be decomposed:
+
+1. **Extract sub-components** into the page's `components/` directory
+2. **Extract custom hooks** for state logic (`useImportFlow`, `useTemplateEditor`, etc.)
+3. **Split tabs into separate files** — each tab panel can be its own component
+4. **Use URL routing** instead of local state for sub-views — each "mode" should be a route
+
+### Complex Page Patterns
+
+**Settings-style pages** (many independent sections):
+```
+settings/
+  Settings.jsx          ← 73 lines, just tab routing
+  components/
+    UsersTab.jsx         ← focused, ~150 lines
+    RolesTab.jsx         ← focused, ~400 lines
+    IntegrationsTab.jsx  ← focused, ~500 lines
+```
+This is the **ideal pattern** — the parent page is tiny, each tab is independent.
+
+**Builder/Editor pages** (TemplateBuilder, RetroPlanning):
+- These inherently need complex state for canvas/drag interactions
+- Extract rendering logic into sub-components (`PdfRenderer`, `FieldEditor`)
+- Extract state management into custom hooks (`useCanvasDrawing`, `usePlanningDrag`)
+- Keep the main page as an orchestrator (< 300 lines ideally)
+
+**Import/Export pages** (DataImport, ImportPaymentsPage):
+- Each entity type should be its own importer component
+- Shared CSV parsing logic should be in a hook or utility
+- Preview/validation flows should be separate components
+
+### Anti-patterns to avoid
+
+- **God components** (1000+ lines with 15+ useState) — always decompose
+- **Tabs-in-tabs** — if a tab has its own tabs, it should be a separate page
+- **Modal-in-modal** — never nest modals; use URL routing instead
+- **Inline sub-components** — extract any component defined inside another component's render
+
+---
+
 ## Checklist for New Features
 
 When adding a new entity/feature:
@@ -870,9 +1115,29 @@ When adding a new entity/feature:
 8. [ ] **Server** model + routes if backend-persisted
 
 ### Before Submitting
-- [ ] No raw HTML elements in page code
-- [ ] No `alert()`, `confirm()`, or modals for primary flows
-- [ ] All navigational state synced to URL
-- [ ] All entity references use `<EntityLink>`
-- [ ] Loading, empty, and error states handled
+
+**Design philosophy:**
+- [ ] Page focuses on ONE main thing — no multi-purpose pages
+- [ ] Main content gets maximum space — chrome is compact and minimal
+- [ ] Page is under 800 lines; if not, components are extracted
+
+**No raw HTML / browser APIs:**
+- [ ] No raw HTML elements in page code (`<button>`, `<label>`, `<h1>`, `<table>`, etc.)
+- [ ] No `alert()`, `confirm()`, or modals for primary create/edit flows
 - [ ] Components imported from barrel (`../components/ui`)
+
+**URL & deep-linking:**
+- [ ] All navigational state synced to URL (`useURLTab`, `useURLSearch`, `useURLPage`)
+- [ ] ALL entity references use `<EntityLink>` — tables, detail pages, cards, everywhere
+- [ ] Entity type registered in `src/config/entities.js`
+- [ ] Dataset configs have `detailPath` set — rows/cards are clickable
+
+**Components & UX:**
+- [ ] `SearchableSelect` for entity selection, `ChipInput` for tagging — not `Select` for long lists
+- [ ] `FilterSelect` only used inside `<FilterBar>` — never in forms
+- [ ] No `Eye` icon as row action for detail navigation — row click handles that
+- [ ] Loading, empty, and error states handled
+
+**Responsive & quality:**
+- [ ] Responsive: layouts use `<Grid>`, `<FormRow>`, `<StatsGrid>` — no fixed pixel widths
+- [ ] No fixed pixel widths on containers — use responsive utilities

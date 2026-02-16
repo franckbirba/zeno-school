@@ -1,21 +1,23 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAdmissionsStore } from '../../../../store/admissionsStore';
 import { useAppStore } from '../../../../store/appStore';
 import ProcessTemplateModal from './ProcessTemplateModal';
 import {
-  Modal,
+  Page,
+  PageHeader,
   Stack,
   Flex,
   Inline,
   Button,
   IconButton,
   Badge,
-  Avatar,
   EmptyState,
   Text,
-  Small,
   Strong,
   Card,
+  ConfirmDialog,
+  useConfirmDialog,
 } from '../../../../components/ui';
 import {
   Settings,
@@ -24,11 +26,13 @@ import {
   Trash2,
 } from 'lucide-react';
 
-function ProcessTemplatesListModal({ onClose }) {
+function ProcessTemplatesListModal() {
+  const navigate = useNavigate();
   const { admissionProcesses, addAdmissionProcess, updateAdmissionProcess, deleteAdmissionProcess } = useAdmissionsStore();
   const { promotions } = useAppStore();
   const [showEditor, setShowEditor] = useState(false);
   const [editingProcess, setEditingProcess] = useState(null);
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
 
   const handleCreate = () => {
     setEditingProcess(null);
@@ -58,9 +62,12 @@ function ProcessTemplatesListModal({ onClose }) {
   };
 
   const handleDelete = (processId) => {
-    if (confirm('Voulez-vous vraiment supprimer ce template ?')) {
-      deleteAdmissionProcess(processId);
-    }
+    showConfirm({
+      title: 'Supprimer',
+      message: 'Voulez-vous vraiment supprimer ce template ?',
+      variant: 'danger',
+      onConfirm: () => deleteAdmissionProcess(processId),
+    });
   };
 
   if (showEditor) {
@@ -68,27 +75,19 @@ function ProcessTemplatesListModal({ onClose }) {
   }
 
   return (
-    <Modal
-      isOpen={true}
-      onClose={onClose}
-      size="xl"
-      title={
-        <Flex gap={3} align="center">
-          <Avatar icon={Settings} className="bg-primary-100 text-primary-600" />
-          <Stack gap={0}>
-            <span>Templates de processus d'admission</span>
-            <Small muted>Gerez les differents workflows d'admission</Small>
-          </Stack>
-        </Flex>
-      }
-    >
-      <Stack gap={4} className="flex-1 overflow-y-auto">
-        <Flex justify="end">
+    <Page>
+      <PageHeader
+        title="Templates de processus"
+        subtitle="Gérez les différents workflows d'admission"
+        backAction={() => navigate('/admissions')}
+        actions={
           <Button variant="ghost" icon={Plus} onClick={handleCreate}>
             Nouveau template
           </Button>
-        </Flex>
+        }
+      />
 
+      <Stack gap={4} className="mt-4">
         {admissionProcesses.length === 0 ? (
           <EmptyState
             icon={Settings}
@@ -150,7 +149,8 @@ function ProcessTemplatesListModal({ onClose }) {
           </Stack>
         )}
       </Stack>
-    </Modal>
+      <ConfirmDialog {...dialogProps} />
+    </Page>
   );
 }
 

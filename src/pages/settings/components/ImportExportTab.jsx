@@ -9,12 +9,15 @@ import {
   CardContent,
   SectionHeader,
   FormField,
-  Select,
+  SearchableSelect,
   Button,
+  Label,
   Alert,
   LabelValue,
   Muted,
   LoadingSpinner,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 import {
   Database,
@@ -28,6 +31,7 @@ import { importCurriculumToAPI, exportCurriculumFromAPI, fetchAllCursus } from '
 import { exportAllData, importAllData, clearAllData } from '../../../utils/dataManager';
 
 export default function ImportExportTab() {
+  const { toastProps, showToast } = useToast();
   const fileInputRef = useRef(null);
   const dataImportRef = useRef(null);
   const [importing, setImporting] = useState(false);
@@ -52,12 +56,12 @@ export default function ImportExportTab() {
     try {
       await importAllData(file);
       setDataImportSuccess(true);
-      setTimeout(() => {
-        alert('Donnees importees avec succes ! La page va se recharger.');
-        window.location.reload();
-      }, 500);
+      showToast('Donnees importees avec succes !', 'success');
+      // Re-fetch cursus list to reflect imported data
+      const cursus = await fetchAllCursus();
+      setCursusList(cursus);
     } catch (error) {
-      alert(`Erreur d'import: ${error.message}`);
+      showToast(`Erreur d'import: ${error.message}`, 'error');
     }
   };
 
@@ -141,7 +145,7 @@ export default function ImportExportTab() {
                 Exporter toutes les donnees
               </Button>
 
-              <label>
+              <Label className="cursor-pointer">
                 <Button variant="secondary" icon={Upload} as="span">
                   Importer les donnees
                 </Button>
@@ -152,7 +156,7 @@ export default function ImportExportTab() {
                   onChange={handleDataImport}
                   className="hidden"
                 />
-              </label>
+              </Label>
 
               <Button variant="danger" icon={Trash2} onClick={clearAllData}>
                 Effacer toutes les donnees
@@ -209,7 +213,7 @@ export default function ImportExportTab() {
                 className="hidden"
                 id="curriculum-file-input"
               />
-              <label
+              <Label
                 htmlFor="curriculum-file-input"
                 className={`flex items-center justify-center gap-2 px-4 py-3 border border-dashed rounded-lg cursor-pointer transition-all ${
                   importing
@@ -228,7 +232,7 @@ export default function ImportExportTab() {
                     <Muted>Cliquez pour selectionner un fichier JSON</Muted>
                   </Flex>
                 )}
-              </label>
+              </Label>
             </FormField>
 
             {importResult && (
@@ -244,9 +248,9 @@ export default function ImportExportTab() {
                       ))}
                     </ul>
                   </Card>
-                  <p className="text-sm text-gray-600">
+                  <Muted className="text-sm">
                     Prochaine etape: Allez dans <strong>Modules</strong> pour assigner les pedagogues
-                  </p>
+                  </Muted>
                 </Stack>
               </Alert>
             )}
@@ -275,18 +279,17 @@ export default function ImportExportTab() {
         <CardContent>
           <Stack gap={3}>
             <FormField label="Selectionner un cursus a exporter">
-              <Select
+              <SearchableSelect
                 fullWidth
                 value={selectedCursusForExport}
-                onChange={(e) => setSelectedCursusForExport(e.target.value)}
-              >
-                <option value="">-- Choisir un cursus --</option>
-                {cursusList.map(c => (
-                  <option key={c._id} value={c._id}>
-                    {c.name} ({c.level || 'N/A'})
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => setSelectedCursusForExport(val)}
+                options={cursusList.map(c => ({
+                  value: c._id,
+                  label: `${c.name} (${c.level || 'N/A'})`,
+                }))}
+                placeholder="-- Choisir un cursus --"
+                searchPlaceholder="Rechercher un cursus..."
+              />
             </FormField>
 
             <Button
@@ -300,6 +303,7 @@ export default function ImportExportTab() {
           </Stack>
         </CardContent>
       </Card>
+      <Toast {...toastProps} />
     </Stack>
   );
 }

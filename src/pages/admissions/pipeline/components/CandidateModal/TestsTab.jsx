@@ -16,6 +16,8 @@ import {
   Small,
   Strong,
   Card,
+  Toast,
+  useToast,
 } from '../../../../../components/ui';
 import {
   Code,
@@ -25,6 +27,7 @@ import {
 
 function TestsTab({ candidate, onInviteToInterview }) {
   const { token } = useAuthStore();
+  const { toastProps, showToast } = useToast();
   const [testResults, setTestResults] = useState([]);
   const [loadingTests, setLoadingTests] = useState(true);
   const [selectedResult, setSelectedResult] = useState(null);
@@ -61,7 +64,7 @@ function TestsTab({ candidate, onInviteToInterview }) {
       setSelectedResult(result);
     } catch (error) {
       console.error('Error fetching detailed result:', error);
-      alert('Erreur lors du chargement des details du test');
+      showToast('Erreur lors du chargement des details du test', 'error');
     }
   };
 
@@ -279,6 +282,7 @@ function TestsTab({ candidate, onInviteToInterview }) {
         </Modal>
       )}
 
+      <Toast {...toastProps} />
     </Stack>
   );
 }

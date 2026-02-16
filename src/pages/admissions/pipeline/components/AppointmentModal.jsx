@@ -154,18 +154,20 @@ END:VCALENDAR`;
                 { value: 'cancelled', label: 'Annule', color: 'bg-gray-100 text-gray-700' },
                 { value: 'rescheduled', label: 'Reporte', color: 'bg-amber-100 text-amber-700' },
               ].map((status) => (
-                <button
+                <Button
                   key={status.value}
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setFormData({ ...formData, status: status.value })}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                  className={`rounded-lg ${
                     formData.status === status.value
                       ? status.color + ' ring-2 ring-offset-2 ring-indigo-500'
                       : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   {status.label}
-                </button>
+                </Button>
               ))}
             </Grid>
           </Stack>
@@ -193,18 +195,20 @@ END:VCALENDAR`;
                       { value: 'neutral', label: 'Neutre', color: 'bg-gray-100 text-gray-700' },
                       { value: 'negative', label: 'Negatif', color: 'bg-red-100 text-red-700' },
                     ].map((outcome) => (
-                      <button
+                      <Button
                         key={outcome.value}
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setFormData({ ...formData, outcome: outcome.value })}
-                        className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                        className={`rounded-lg ${
                           formData.outcome === outcome.value
                             ? outcome.color + ' ring-2 ring-offset-2 ring-indigo-500'
                             : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                         }`}
                       >
                         {outcome.label}
-                      </button>
+                      </Button>
                     ))}
                   </Grid>
                 </Stack>

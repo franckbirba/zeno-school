@@ -17,7 +17,10 @@ import {
   Flex,
   Inline,
   Center,
-  EmptyState
+  EmptyState,
+  Strong,
+  Muted,
+  Text
 } from '../../components/ui';
 
 const getDiplomaLabel = (type) => {
@@ -265,8 +268,8 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
                     )}
                   </Center>
                   <Stack gap={0} className="flex-1 min-w-0">
-                    <span className="text-sm font-medium text-gray-900 truncate">{selectedFile.name}</span>
-                    <span className="text-xs text-gray-500">{(selectedFile.size / 1024).toFixed(0)} KB</span>
+                    <Strong className="text-sm truncate">{selectedFile.name}</Strong>
+                    <Muted className="text-xs">{(selectedFile.size / 1024).toFixed(0)} KB</Muted>
                   </Stack>
                   <IconButton
                     icon={X}
@@ -284,10 +287,10 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
                     <Upload size={18} strokeWidth={1.5} className="text-gray-400" />
                   </Center>
                   <Stack gap={0}>
-                    <span className="text-sm text-gray-600">
-                      <span className="text-primary-600 font-medium">Cliquez</span> ou glissez-deposez
-                    </span>
-                    <span className="text-xs text-gray-400">JPG, PNG ou PDF (max. 10MB)</span>
+                    <Text className="text-sm text-gray-600">
+                      <Strong className="text-primary-600">Cliquez</Strong> ou glissez-deposez
+                    </Text>
+                    <Muted className="text-xs text-gray-400">JPG, PNG ou PDF (max. 10MB)</Muted>
                   </Stack>
                 </Flex>
               )}
@@ -297,20 +300,19 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
             <Stack gap={2} className="w-48 flex-shrink-0">
               <Select
                 value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
+                onChange={(val) => setSelectedType(val)}
                 fullWidth
-              >
-                <option value="">Type de document</option>
-                {documentTypes.map(type => {
-                  const status = getDocumentStatus(type.id);
-                  return (
-                    <option key={type.id} value={type.id}>
-                      {type.label} {type.required ? '*' : ''}
-                      {status ? ` (${STATUS_CONFIG[status].label})` : ''}
-                    </option>
-                  );
-                })}
-              </Select>
+                options={[
+                  { value: '', label: 'Type de document' },
+                  ...documentTypes.map(type => {
+                    const status = getDocumentStatus(type.id);
+                    return {
+                      value: type.id,
+                      label: `${type.label}${type.required ? ' *' : ''}${status ? ` (${STATUS_CONFIG[status].label})` : ''}`,
+                    };
+                  }),
+                ]}
+              />
               <Button
                 onClick={handleUpload}
                 disabled={!selectedType || !selectedFile}
@@ -336,7 +338,7 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
       {/* Documents List - Compact cards */}
       <div>
         <Flex justify="between" align="center" className="mb-3">
-          <span className="text-sm font-medium text-gray-700">Documents</span>
+          <Strong className="text-sm text-gray-700">Documents</Strong>
           {requiredCount > 0 && (
             <Badge variant={uploadedRequiredCount === requiredCount ? 'success' : 'warning'}>
               {uploadedRequiredCount}/{requiredCount} requis
@@ -401,27 +403,27 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
                   </Center>
 
                   <Stack gap={0} className="flex-1 min-w-0">
-                    <span className="text-sm font-medium text-gray-900 truncate">
+                    <Strong className="text-sm truncate">
                       {type.label}
-                      {type.required && !doc && <span className="text-red-500 ml-0.5">*</span>}
-                    </span>
+                      {type.required && !doc && <Text className="text-red-500 ml-0.5">*</Text>}
+                    </Strong>
                     {doc ? (
                       <Inline gap={1} align="center">
                         {StatusIcon && <StatusIcon size={11} strokeWidth={1.5} className={
                           status === 'approved' ? 'text-emerald-500' :
                           status === 'rejected' ? 'text-red-500' : 'text-amber-500'
                         } />}
-                        <span className={`text-xs ${
+                        <Muted className={`text-xs ${
                           status === 'approved' ? 'text-emerald-600' :
                           status === 'rejected' ? 'text-red-600' : 'text-amber-600'
                         }`}>
                           {STATUS_CONFIG[status]?.label}
-                        </span>
+                        </Muted>
                       </Inline>
                     ) : (
-                      <span className="text-xs text-gray-400">
+                      <Muted className="text-xs text-gray-400">
                         {type.required ? 'A fournir' : 'Optionnel'}
-                      </span>
+                      </Muted>
                     )}
                   </Stack>
 
@@ -441,7 +443,7 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
           return !allTypeIds.includes(doc.type) && !allAliases.includes(doc.type);
         }).length > 0 && (
           <div className="mt-3 pt-3 border-t border-gray-100">
-            <span className="text-xs text-gray-500 mb-2 block">Autres documents</span>
+            <Muted className="text-xs mb-2 block">Autres documents</Muted>
             <div className="space-y-2">
               {documents.filter(doc => {
                 const allTypeIds = documentTypes.map(t => t.id);
@@ -460,13 +462,13 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
                     onClick={() => handleViewDocument(doc)}
                   >
                     <FileText size={14} strokeWidth={1.5} className="text-gray-400" />
-                    <span className="text-sm text-gray-700 flex-1 truncate">{doc.name}</span>
+                    <Text className="text-sm text-gray-700 flex-1 truncate">{doc.name}</Text>
                     <Inline gap={1} align="center">
                       <StatusIcon size={12} strokeWidth={1.5} className={
                         status === 'approved' ? 'text-emerald-500' :
                         status === 'rejected' ? 'text-red-500' : 'text-amber-500'
                       } />
-                      <span className="text-xs text-gray-500">{STATUS_CONFIG[status]?.label}</span>
+                      <Muted className="text-xs">{STATUS_CONFIG[status]?.label}</Muted>
                     </Inline>
                     <Eye size={14} strokeWidth={1.5} className="text-gray-400 flex-shrink-0" />
                   </Flex>
@@ -493,9 +495,9 @@ export default function DocumentUpload({ entityId, entityType, documents = [], o
                 </Badge>
               )}
               {previewDoc?.status === 'rejected' && previewDoc?.rejectionReason && (
-                <span className="text-xs text-red-600">
+                <Text className="text-xs text-red-600">
                   Raison : {previewDoc.rejectionReason}
-                </span>
+                </Text>
               )}
             </div>
             {previewDoc?.signedUrl && (

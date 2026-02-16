@@ -8,6 +8,7 @@ import {
   CardContent,
   ActionBar,
   Button,
+  Text,
 } from '../../../components/ui';
 import { Mail, Bell, Save } from 'lucide-react';
 
@@ -28,9 +29,10 @@ export default function NotificationsTab() {
   };
 
   const Toggle = ({ checked, onChange }) => (
-    <button
+    <Button
+      variant="ghost"
       onClick={onChange}
-      className={`relative w-10 h-5 rounded-full transition-colors ${
+      className={`!p-0 relative w-10 h-5 rounded-full transition-colors ${
         checked ? 'bg-primary-600' : 'bg-gray-200'
       }`}
     >
@@ -39,7 +41,7 @@ export default function NotificationsTab() {
           checked ? 'translate-x-5' : 'translate-x-0.5'
         }`}
       />
-    </button>
+    </Button>
   );
 
   return (
@@ -60,7 +62,7 @@ export default function NotificationsTab() {
               { key: 'emailNewCandidate', label: 'Nouvelle candidature' },
             ].map(item => (
               <Flex key={item.key} justify="between">
-                <span className="text-sm text-gray-700">{item.label}</span>
+                <Text className="text-sm">{item.label}</Text>
                 <Toggle
                   checked={settings[item.key]}
                   onChange={() => toggleSetting(item.key)}
@@ -87,7 +89,7 @@ export default function NotificationsTab() {
               { key: 'pushDeadlines', label: 'Echeances a venir' },
             ].map(item => (
               <Flex key={item.key} justify="between">
-                <span className="text-sm text-gray-700">{item.label}</span>
+                <Text className="text-sm">{item.label}</Text>
                 <Toggle
                   checked={settings[item.key]}
                   onChange={() => toggleSetting(item.key)}

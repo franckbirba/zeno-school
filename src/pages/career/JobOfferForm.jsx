@@ -11,14 +11,16 @@ import {
   Textarea,
   SkillsChipInput,
   ChipInput,
+  Toast,
+  useToast,
 } from '../../components/ui';
 
-const JOB_TYPES = [
-  { id: 'internship', label: 'Stage' },
-  { id: 'alternance', label: 'Alternance' },
-  { id: 'cdi', label: 'CDI' },
-  { id: 'cdd', label: 'CDD' },
-  { id: 'freelance', label: 'Freelance' },
+const JOB_TYPE_OPTIONS = [
+  { value: 'internship', label: 'Stage' },
+  { value: 'alternance', label: 'Alternance' },
+  { value: 'cdi', label: 'CDI' },
+  { value: 'cdd', label: 'CDD' },
+  { value: 'freelance', label: 'Freelance' },
 ];
 
 /**
@@ -55,6 +57,7 @@ export default function JobOfferForm() {
   });
 
   const [submitting, setSubmitting] = useState(false);
+  const { toastProps, showToast } = useToast();
 
   // Load existing offer data in edit mode
   useEffect(() => {
@@ -100,7 +103,7 @@ export default function JobOfferForm() {
       navigate('/career');
     } catch (error) {
       console.error('Error saving job offer:', error);
-      alert('Erreur lors de l\'enregistrement');
+      showToast('Erreur lors de l\'enregistrement', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -149,12 +152,9 @@ export default function JobOfferForm() {
               <Select
                 required
                 value={formData.type}
-                onChange={(e) => handleChange('type', e.target.value)}
-              >
-                {JOB_TYPES.map(t => (
-                  <option key={t.id} value={t.id}>{t.label}</option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('type', val)}
+                options={JOB_TYPE_OPTIONS}
+              />
             </FormField>
             <FormField label="Secteur" required>
               <ChipInput
@@ -241,15 +241,18 @@ export default function JobOfferForm() {
   ];
 
   return (
-    <FormPage
-      title={isEdit ? 'Modifier l\'offre' : 'Nouvelle offre d\'emploi'}
-      subtitle={isEdit ? formData.title : 'Publiez une nouvelle opportunite pour les etudiants'}
-      icon={Briefcase}
-      backPath="/career"
-      onSubmit={handleSubmit}
-      submitLabel={isEdit ? 'Enregistrer' : 'Publier l\'offre'}
-      submitting={submitting}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEdit ? 'Modifier l\'offre' : 'Nouvelle offre d\'emploi'}
+        subtitle={isEdit ? formData.title : 'Publiez une nouvelle opportunite pour les etudiants'}
+        icon={Briefcase}
+        backPath="/career"
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Enregistrer' : 'Publier l\'offre'}
+        submitting={submitting}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

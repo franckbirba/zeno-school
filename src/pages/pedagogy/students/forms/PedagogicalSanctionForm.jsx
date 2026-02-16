@@ -11,14 +11,14 @@ import {
   LoadingState,
   Page,
 } from '../../../../components/ui';
-import { Input, Select, Textarea, Checkbox } from '../../../../components/ui';
+import { Input, Select, Textarea, Checkbox, Label } from '../../../../components/ui';
 
-const SANCTION_TYPES = [
-  { id: 'warning', label: 'Avertissement' },
-  { id: 'exclusion_temporary', label: 'Exclusion temporaire' },
-  { id: 'exclusion_definitive', label: 'Exclusion definitive' },
-  { id: 'work_service', label: 'Travail d\'interet general' },
-  { id: 'other', label: 'Autre' },
+const SANCTION_TYPE_OPTIONS = [
+  { value: 'warning', label: 'Avertissement' },
+  { value: 'exclusion_temporary', label: 'Exclusion temporaire' },
+  { value: 'exclusion_definitive', label: 'Exclusion definitive' },
+  { value: 'work_service', label: 'Travail d\'interet general' },
+  { value: 'other', label: 'Autre' },
 ];
 
 export default function PedagogicalSanctionForm() {
@@ -84,24 +84,17 @@ export default function PedagogicalSanctionForm() {
       content: (
         <FormRow>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Type de sanction <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Type de sanction</Label>
             <Select
               value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+              onChange={(val) => setFormData({ ...formData, type: val })}
+              options={SANCTION_TYPE_OPTIONS}
               fullWidth
               required
-            >
-              {SANCTION_TYPES.map(type => (
-                <option key={type.id} value={type.id}>{type.label}</option>
-              ))}
-            </Select>
+            />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Date de debut <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Date de debut</Label>
             <Input
               type="date"
               value={formData.startDate}
@@ -118,9 +111,7 @@ export default function PedagogicalSanctionForm() {
       content: (
         <>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Raison <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Raison</Label>
             <Input
               type="text"
               value={formData.reason}
@@ -130,9 +121,7 @@ export default function PedagogicalSanctionForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Description
-            </label>
+            <Label>Description</Label>
             <Textarea
               value={formData.description}
               onChange={(value) => setFormData({ ...formData, description: value })}
@@ -142,9 +131,7 @@ export default function PedagogicalSanctionForm() {
           </div>
           {formData.type === 'exclusion_temporary' && (
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Date de fin
-              </label>
+              <Label>Date de fin</Label>
               <Input
                 type="date"
                 value={formData.endDate}

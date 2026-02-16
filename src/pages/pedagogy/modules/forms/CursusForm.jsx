@@ -24,11 +24,16 @@ import {
   Card,
   Muted,
   Grid,
+  Button,
   IconButton,
   ColorPicker,
   Input,
   Select,
+  SearchableSelect,
   Textarea,
+  Toast,
+  useToast,
+  Label,
 } from '../../../../components/ui';
 
 const CURSUS_ICONS = [
@@ -41,19 +46,40 @@ const CURSUS_ICONS = [
 
 // Duration options in months
 const DURATION_OPTIONS = [
-  { value: 6, label: '6 mois' },
-  { value: 12, label: '1 an' },
-  { value: 18, label: '18 mois' },
-  { value: 24, label: '2 ans' },
-  { value: 36, label: '3 ans' },
-  { value: 48, label: '4 ans' },
-  { value: 60, label: '5 ans' },
+  { value: '6', label: '6 mois' },
+  { value: '12', label: '1 an' },
+  { value: '18', label: '18 mois' },
+  { value: '24', label: '2 ans' },
+  { value: '36', label: '3 ans' },
+  { value: '48', label: '4 ans' },
+  { value: '60', label: '5 ans' },
+];
+
+const LEVEL_OPTIONS = [
+  { value: 'Foundation', label: 'Foundation' },
+  { value: 'Undergraduate', label: 'Undergraduate' },
+  { value: 'Graduate', label: 'Graduate' },
+  { value: 'Postgraduate', label: 'Postgraduate' },
+];
+
+const DIPLOMA_OPTIONS = [
+  { value: '', label: 'Aucun (carte d\'identite uniquement)' },
+  { value: 'bac', label: 'Baccalaureat' },
+  { value: 'bachelor', label: 'Bachelor / Licence' },
+  { value: 'master', label: 'Master' },
+];
+
+const COMPETENCY_CATEGORY_OPTIONS = [
+  { value: 'technique', label: 'Technique' },
+  { value: 'transversal', label: 'Transversal' },
+  { value: 'soft-skills', label: 'Soft Skills' },
 ];
 
 export default function CursusForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { cursus, fetchCursus, addCursus, updateCursus } = useApiStore();
+  const { toastProps, showToast } = useToast();
   const isEditMode = !!id;
 
   const [loading, setLoading] = useState(isEditMode);
@@ -153,7 +179,7 @@ export default function CursusForm() {
             importedAt: new Date().toISOString(),
           });
         } catch {
-          alert('Erreur lors de la lecture du fichier JSON');
+          showToast('Erreur lors de la lecture du fichier JSON', 'error');
         }
       };
       reader.readAsText(file);
@@ -175,9 +201,7 @@ export default function CursusForm() {
       content: (
         <>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Nom du cursus <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Nom du cursus</Label>
             <Input
               type="text"
               value={formData.name}
@@ -187,9 +211,7 @@ export default function CursusForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Description <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Description</Label>
             <Textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -200,35 +222,24 @@ export default function CursusForm() {
           </div>
           <FormRow>
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Duree <span className="text-[var(--accent-error)]">*</span>
-              </label>
+              <Label required>Duree</Label>
               <Select
                 value={String(formData.durationMonths)}
-                onChange={(e) => setFormData({ ...formData, durationMonths: parseInt(e.target.value) })}
+                onChange={(val) => setFormData({ ...formData, durationMonths: parseInt(val) })}
+                options={DURATION_OPTIONS}
                 fullWidth
                 required
-              >
-                {DURATION_OPTIONS.map(opt => (
-                  <option key={opt.value} value={String(opt.value)}>{opt.label}</option>
-                ))}
-              </Select>
+              />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Niveau <span className="text-[var(--accent-error)]">*</span>
-              </label>
+              <Label required>Niveau</Label>
               <Select
                 value={formData.level}
-                onChange={(e) => setFormData({ ...formData, level: e.target.value })}
+                onChange={(val) => setFormData({ ...formData, level: val })}
+                options={LEVEL_OPTIONS}
                 fullWidth
                 required
-              >
-                <option value="Foundation">Foundation</option>
-                <option value="Undergraduate">Undergraduate</option>
-                <option value="Graduate">Graduate</option>
-                <option value="Postgraduate">Postgraduate</option>
-              </Select>
+              />
             </div>
           </FormRow>
         </>
@@ -240,37 +251,30 @@ export default function CursusForm() {
       content: (
         <>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Quiz technique d'admission
-            </label>
-            <Select
+            <Label>Quiz technique d'admission</Label>
+            <SearchableSelect
               value={formData.admissionQuizId}
-              onChange={(e) => setFormData({ ...formData, admissionQuizId: e.target.value })}
+              onChange={(val) => setFormData({ ...formData, admissionQuizId: val })}
+              options={[
+                { value: '', label: 'Aucun quiz' },
+                ...quizzes.map(quiz => ({
+                  value: quiz._id,
+                  label: `${quiz.name} (${quiz.questions?.length || 0} questions)`,
+                })),
+              ]}
+              placeholder="Aucun quiz"
               fullWidth
-            >
-              <option value="">Aucun quiz</option>
-              {quizzes.map(quiz => (
-                <option key={quiz._id} value={quiz._id}>
-                  {quiz.name} ({quiz.questions?.length || 0} questions)
-                </option>
-              ))}
-            </Select>
+            />
             <Muted className="mt-1 text-xs">Quiz technique presente aux candidats apres le test d'anglais</Muted>
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Diplome requis pour l'admission
-            </label>
+            <Label>Diplome requis pour l'admission</Label>
             <Select
               value={formData.requiredDiploma}
-              onChange={(e) => setFormData({ ...formData, requiredDiploma: e.target.value })}
+              onChange={(val) => setFormData({ ...formData, requiredDiploma: val })}
+              options={DIPLOMA_OPTIONS}
               fullWidth
-            >
-              <option value="">Aucun (carte d'identite uniquement)</option>
-              <option value="bac">Baccalaureat</option>
-              <option value="bachelor">Bachelor / Licence</option>
-              <option value="master">Master</option>
-            </Select>
+            />
             <Muted className="mt-1 text-xs">Document academique requis a l'etape administrative du portail candidat</Muted>
           </div>
         </>
@@ -318,17 +322,14 @@ export default function CursusForm() {
               <Select
                 fullWidth
                 value={comp.category || 'technique'}
-                onChange={(e) => {
+                onChange={(val) => {
                   const updated = [...formData.competencies];
-                  updated[index] = { ...updated[index], category: e.target.value };
+                  updated[index] = { ...updated[index], category: val };
                   setFormData({ ...formData, competencies: updated });
                 }}
+                options={COMPETENCY_CATEGORY_OPTIONS}
                 className="text-xs"
-              >
-                <option value="technique">Technique</option>
-                <option value="transversal">Transversal</option>
-                <option value="soft-skills">Soft Skills</option>
-              </Select>
+              />
               <Flex gap={1} align="center">
                 <Input
                   type="number"
@@ -357,9 +358,10 @@ export default function CursusForm() {
               />
             </div>
           ))}
-          <button
+          <Button
             type="button"
-            className="flex items-center justify-center gap-2 w-full py-2 rounded-lg border border-dashed border-[var(--border-secondary)] text-sm text-[var(--text-secondary)] hover:border-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            variant="ghost"
+            icon={Plus}
             onClick={() => {
               setFormData({
                 ...formData,
@@ -369,10 +371,10 @@ export default function CursusForm() {
                 ],
               });
             }}
+            className="w-full py-2 justify-center rounded-lg border border-dashed border-[var(--border-secondary)]"
           >
-            <Plus size={14} />
             Ajouter une competence
-          </button>
+          </Button>
         </Stack>
       ),
     },
@@ -382,18 +384,14 @@ export default function CursusForm() {
       content: (
         <>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Couleur
-            </label>
+            <Label>Couleur</Label>
             <ColorPicker
               value={formData.color}
               onChange={(color) => setFormData({ ...formData, color })}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Icone
-            </label>
+            <Label>Icone</Label>
             <Grid columns={5} gap={2}>
               {CURSUS_ICONS.map(iconData => {
                 const IconComponent = iconData.icon;
@@ -422,9 +420,7 @@ export default function CursusForm() {
       icon: FileText,
       content: (
         <div>
-          <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-            Fichier de structure (Epitech)
-          </label>
+          <Label>Fichier de structure (Epitech)</Label>
           <Stack gap={2}>
             {formData.structure ? (
               <Card className="p-3">
@@ -450,18 +446,21 @@ export default function CursusForm() {
   ];
 
   return (
-    <FormPage
-      title={isEditMode ? 'Modifier le cursus' : 'Nouveau cursus'}
-      subtitle={isEditMode && formData.name ? formData.name : undefined}
-      icon={FolderTree}
-      backPath="/modules"
-      onSubmit={handleSubmit}
-      submitLabel={isEditMode ? 'Enregistrer' : 'Creer le cursus'}
-      submitIcon={FolderTree}
-      submitVariant="primary-solid"
-      submitting={submitting}
-      submitDisabled={!formData.name || !formData.description || !formData.durationMonths}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEditMode ? 'Modifier le cursus' : 'Nouveau cursus'}
+        subtitle={isEditMode && formData.name ? formData.name : undefined}
+        icon={FolderTree}
+        backPath="/modules"
+        onSubmit={handleSubmit}
+        submitLabel={isEditMode ? 'Enregistrer' : 'Creer le cursus'}
+        submitIcon={FolderTree}
+        submitVariant="primary-solid"
+        submitting={submitting}
+        submitDisabled={!formData.name || !formData.description || !formData.durationMonths}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

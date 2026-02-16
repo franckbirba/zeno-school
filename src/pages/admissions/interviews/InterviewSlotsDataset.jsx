@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../../store/authStore';
 import { Calendar, Clock, User, MapPin, Plus, Trash2, CheckCircle, XCircle, Video } from 'lucide-react';
 import { InterviewSlotModal } from './components';
 import { getApiUrl } from '../../../config/api.js';
+import { useURLFilter } from '../../../hooks/useURLState';
 import {
   Page,
   PageHeader,
@@ -11,329 +13,42 @@ import {
   FilterBar,
   FilterSelect,
   DataTable,
-  Modal,
   Stack,
   Inline,
-  ContentGrid,
   Button,
   IconButton,
   Badge,
-  FormField,
-  Input,
-  Select,
   LoadingSpinner,
   Center,
-  ActionBar,
   Text,
   Caption,
   Small,
-  Strong,
+  Toast,
+  useToast,
+  ConfirmDialog,
+  useConfirmDialog,
 } from '../../../components/ui';
 
 const API_BASE = getApiUrl();
 
 // ============================================
-// Create Slots Modal
-// ============================================
-function CreateSlotsModal({
-  isOpen,
-  onClose,
-  sessions,
-  onSessionSelect,
-  formData,
-  setFormData,
-  onSubmit,
-}) {
-  const AVAILABLE_ROOMS = [
-    'Salle A',
-    'Salle B',
-    'Salle C',
-    'Salle Conference',
-    'Salle Reunion 1',
-    'Salle Reunion 2',
-    'Amphitheatre',
-    'Espace Coworking',
-    'Bureau Direction',
-  ];
-
-  const durationOptions = [
-    { value: 15, label: '15 minutes' },
-    { value: 20, label: '20 minutes' },
-    { value: 30, label: '30 minutes' },
-    { value: 45, label: '45 minutes' },
-    { value: 60, label: '60 minutes' },
-  ];
-
-  const handleAddDate = () => {
-    const dateInput = document.getElementById('date-picker');
-    if (dateInput.value && !formData.dates.includes(dateInput.value)) {
-      setFormData({
-        ...formData,
-        dates: [...formData.dates, dateInput.value],
-      });
-      dateInput.value = '';
-    }
-  };
-
-  const handleRemoveDate = (date) => {
-    setFormData({
-      ...formData,
-      dates: formData.dates.filter(d => d !== date),
-    });
-  };
-
-  const generateTimeSlots = () => {
-    if (!formData.startTime || !formData.endTime || !formData.duration) return 0;
-
-    const [startHour, startMin] = formData.startTime.split(':').map(Number);
-    const [endHour, endMin] = formData.endTime.split(':').map(Number);
-
-    const startMinutes = startHour * 60 + startMin;
-    const endMinutes = endHour * 60 + endMin;
-    const duration = parseInt(formData.duration);
-
-    const slotsCount = Math.floor((endMinutes - startMinutes) / duration);
-    return Math.max(0, slotsCount);
-  };
-
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Creer des creneaux d'entretien"
-      subtitle="Definissez les dates et plages horaires, le systeme generera automatiquement les creneaux"
-      size="lg"
-      footer={
-        <ActionBar>
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
-          <Button variant="primary" onClick={onSubmit}>
-            Creer les creneaux
-          </Button>
-        </ActionBar>
-      }
-    >
-      <form onSubmit={(e) => { e.preventDefault(); onSubmit(e); }}>
-        <Stack gap={5}>
-          <FormField label="Session existante (optionnel)">
-            <Select
-              value={formData.sessionId}
-              onChange={(e) => onSessionSelect(e.target.value)}
-              fullWidth
-            >
-              <option value="">Creer une nouvelle session</option>
-              {sessions.map(session => (
-                <option key={session._id} value={session._id}>
-                  {session.title} ({session.totalSlotsCreated} creneaux crees)
-                </option>
-              ))}
-            </Select>
-            <Small muted className="mt-2 block">
-              {formData.sessionId
-                ? "Ajouter de nouveaux creneaux a cette session existante"
-                : "Les parametres seront sauvegardes dans une nouvelle session"}
-            </Small>
-          </FormField>
-
-          <FormField label="Dates des entretiens">
-            <Inline gap={2} className="mb-3">
-              <Input
-                type="date"
-                id="date-picker"
-                min={new Date().toISOString().split('T')[0]}
-                className="flex-1"
-              />
-              <Button type="button" variant="secondary" onClick={handleAddDate}>
-                Ajouter
-              </Button>
-            </Inline>
-            <Inline gap={2} wrap>
-              {formData.dates.map(date => (
-                <Badge key={date} variant="info" className="px-3 py-1.5">
-                  <Inline gap={2}>
-                    <span>
-                      {new Date(date).toLocaleDateString('fr-FR', {
-                        weekday: 'short',
-                        day: 'numeric',
-                        month: 'short'
-                      })}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveDate(date)}
-                      className="text-primary-600 hover:text-primary-800"
-                    >
-                      <XCircle size={14} strokeWidth={1.5} />
-                    </button>
-                  </Inline>
-                </Badge>
-              ))}
-            </Inline>
-          </FormField>
-
-          <ContentGrid columns={2}>
-            <FormField label="Heure de debut" required>
-              <Input
-                type="time"
-                value={formData.startTime}
-                onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-                required
-              />
-            </FormField>
-            <FormField label="Heure de fin" required>
-              <Input
-                type="time"
-                value={formData.endTime}
-                onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
-                required
-              />
-            </FormField>
-          </ContentGrid>
-
-          <FormField label="Duree de chaque entretien (minutes)" required>
-            <Select
-              value={formData.duration}
-              onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) })}
-              fullWidth
-              required
-            >
-              {durationOptions.map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </Select>
-          </FormField>
-
-          <FormField label="Nom / Objectif de la session" required>
-            <Input
-              type="text"
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              placeholder="Ex: Entretien cohorte SN 5"
-              disabled={!!formData.sessionId}
-              required
-            />
-            <Small muted className="mt-2 block">
-              {formData.sessionId
-                ? "Titre de la session existante"
-                : "Les intervenants pedagogiques s'inscriront sur les creneaux apres leur creation"}
-            </Small>
-          </FormField>
-
-          <FormField label="Salle" required>
-            <Select
-              value={formData.location}
-              onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-              fullWidth
-              required
-            >
-              <option value="">Selectionner une salle</option>
-              {AVAILABLE_ROOMS.map(room => (
-                <option key={room} value={room}>{room}</option>
-              ))}
-            </Select>
-          </FormField>
-
-          {formData.dates.length > 0 && formData.startTime && formData.endTime && formData.duration && (
-            <Stack gap={1} className="bg-primary-50 rounded-xl p-4">
-              <Text variant="value" className="text-primary-900">Apercu</Text>
-              <Text variant="body" className="text-primary-700">
-                {generateTimeSlots()} creneaux par jour x {formData.dates.length} jour(s) = <Strong>{generateTimeSlots() * formData.dates.length} creneaux</Strong> au total
-              </Text>
-            </Stack>
-          )}
-
-          <FormField label="Lien de visioconference (optionnel)">
-            <Input
-              type="url"
-              value={formData.meetingLink}
-              onChange={(e) => setFormData({ ...formData, meetingLink: e.target.value })}
-              placeholder="https://meet.google.com/..."
-            />
-          </FormField>
-        </Stack>
-      </form>
-    </Modal>
-  );
-}
-
-// ============================================
 // Main InterviewSlotsDataset Component
 // ============================================
 export default function InterviewSlotsDataset() {
+  const navigate = useNavigate();
   const { token } = useAuthStore();
   const [slots, setSlots] = useState([]);
-  const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [filterStatus, setFilterStatus] = useState('');
-  const [filterType, setFilterType] = useState('');
+  const [filterStatus, setFilterStatus] = useURLFilter('status', '');
+  const [filterType, setFilterType] = useURLFilter('type', '');
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [showSlotModal, setShowSlotModal] = useState(false);
-
-  // Form state for bulk creation
-  const [formData, setFormData] = useState({
-    sessionId: '',
-    title: '',
-    dates: [],
-    startTime: '09:00',
-    endTime: '17:00',
-    duration: 30,
-    location: '',
-    type: 'motivation',
-    meetingLink: '',
-  });
+  const { showToast, toastProps } = useToast();
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
 
   useEffect(() => {
     fetchSlots();
-    fetchSessions();
   }, []);
-
-  const fetchSessions = async () => {
-    try {
-      const response = await fetch(`${API_BASE}/interview-sessions?isActive=true`, {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      const data = await response.json();
-      if (data.success) {
-        setSessions(data.sessions);
-      }
-    } catch (error) {
-      console.error('Error fetching sessions:', error);
-    }
-  };
-
-  const handleSessionSelect = (sessionId) => {
-    if (!sessionId) {
-      setFormData({
-        sessionId: '',
-        title: '',
-        dates: [],
-        startTime: '09:00',
-        endTime: '17:00',
-        duration: 30,
-        location: '',
-        type: 'motivation',
-        meetingLink: '',
-      });
-      return;
-    }
-
-    const session = sessions.find(s => s._id === sessionId);
-    if (session) {
-      setFormData({
-        sessionId: session._id,
-        title: session.title,
-        dates: [],
-        startTime: session.defaultTimeRange?.startTime || '09:00',
-        endTime: session.defaultTimeRange?.endTime || '17:00',
-        duration: session.defaultDuration || 30,
-        location: session.defaultLocation || '',
-        type: session.type || 'motivation',
-        meetingLink: '',
-      });
-    }
-  };
 
   const fetchSlots = async () => {
     try {
@@ -352,133 +67,63 @@ export default function InterviewSlotsDataset() {
     }
   };
 
-  const handleCreateSlots = async (e) => {
-    e.preventDefault();
-
-    if (formData.dates.length === 0) {
-      alert('Veuillez selectionner au moins une date');
-      return;
-    }
-
-    // Generate time slots
-    const startTimes = [];
-    const [startHour, startMin] = formData.startTime.split(':').map(Number);
-    const [endHour, endMin] = formData.endTime.split(':').map(Number);
-
-    const startMinutes = startHour * 60 + startMin;
-    const endMinutes = endHour * 60 + endMin;
-    const duration = parseInt(formData.duration);
-
-    let currentMinutes = startMinutes;
-    while (currentMinutes + duration <= endMinutes) {
-      const hours = Math.floor(currentMinutes / 60);
-      const mins = currentMinutes % 60;
-      startTimes.push(`${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`);
-      currentMinutes += duration;
-    }
-
-    if (startTimes.length === 0) {
-      alert('Aucun creneau ne peut etre genere avec ces parametres.');
-      return;
-    }
-
-    const payload = {
-      sessionId: formData.sessionId || undefined,
-      title: formData.title,
-      dates: formData.dates,
-      startTimes: startTimes,
-      startTime: formData.startTime,
-      endTime: formData.endTime,
-      duration: formData.duration,
-      location: formData.location,
-      type: formData.type,
-      meetingLink: formData.meetingLink || undefined,
-    };
-
-    try {
-      const response = await fetch(`${API_BASE}/interview-slots/bulk`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        alert(`${data.count} creneaux crees avec succes!`);
-        setShowCreateModal(false);
-        setFormData({
-          sessionId: '',
-          title: '',
-          dates: [],
-          startTime: '09:00',
-          endTime: '17:00',
-          duration: 30,
-          location: '',
-          type: 'motivation',
-          meetingLink: '',
-        });
-        fetchSlots();
-        fetchSessions();
-      } else {
-        alert(`Erreur: ${data.error}`);
-      }
-    } catch (error) {
-      console.error('Error creating slots:', error);
-      alert('Erreur lors de la creation des creneaux');
-    }
-  };
-
-  const handleDeleteSlot = async (slotId, slot) => {
+  const handleDeleteSlot = (slotId, slot) => {
     if (slot.status === 'booked') {
-      alert('Impossible de supprimer un creneau reserve.');
+      showToast('Impossible de supprimer un creneau reserve.', 'error');
       return;
     }
 
-    if (!confirm('Voulez-vous vraiment supprimer ce creneau ?')) return;
-
-    try {
-      const response = await fetch(`${API_BASE}/interview-slots/${slotId}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
-      const data = await response.json();
-      if (data.success) {
-        alert('Creneau supprime');
-        fetchSlots();
-      } else {
-        alert(`Erreur: ${data.error}`);
+    showConfirm({
+      title: 'Supprimer le creneau',
+      message: 'Voulez-vous vraiment supprimer ce creneau ?',
+      variant: 'danger',
+      onConfirm: async () => {
+        try {
+          const response = await fetch(`${API_BASE}/interview-slots/${slotId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` },
+          });
+          const data = await response.json();
+          if (data.success) {
+            showToast('Creneau supprime', 'success');
+            fetchSlots();
+          } else {
+            showToast(`Erreur: ${data.error}`, 'error');
+          }
+        } catch (error) {
+          console.error('Error deleting slot:', error);
+        }
       }
-    } catch (error) {
-      console.error('Error deleting slot:', error);
-    }
+    });
   };
 
-  const handleCancelBooking = async (slotId) => {
-    if (!confirm('Voulez-vous vraiment annuler cette reservation ?')) return;
-
-    try {
-      const response = await fetch(`${API_BASE}/interview-slots/${slotId}/cancel`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({}),
-      });
-      const data = await response.json();
-      if (data.success) {
-        alert('Reservation annulee');
-        fetchSlots();
-      } else {
-        alert(`Erreur: ${data.error}`);
+  const handleCancelBooking = (slotId) => {
+    showConfirm({
+      title: 'Annuler la reservation',
+      message: 'Voulez-vous vraiment annuler cette reservation ?',
+      variant: 'danger',
+      onConfirm: async () => {
+        try {
+          const response = await fetch(`${API_BASE}/interview-slots/${slotId}/cancel`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({}),
+          });
+          const data = await response.json();
+          if (data.success) {
+            showToast('Reservation annulee', 'success');
+            fetchSlots();
+          } else {
+            showToast(`Erreur: ${data.error}`, 'error');
+          }
+        } catch (error) {
+          console.error('Error canceling booking:', error);
+        }
       }
-    } catch (error) {
-      console.error('Error canceling booking:', error);
-    }
+    });
   };
 
   const filteredSlots = useMemo(() => {
@@ -636,7 +281,7 @@ export default function InterviewSlotsDataset() {
         title="Gestion des creneaux d'entretien"
         subtitle="Creez et gerez les creneaux disponibles pour les entretiens de motivation"
         actions={
-          <Button icon={Plus} onClick={() => setShowCreateModal(true)}>
+          <Button icon={Plus} onClick={() => navigate('/interview-slots/new')}>
             Creer des creneaux
           </Button>
         }
@@ -702,16 +347,6 @@ export default function InterviewSlotsDataset() {
         />
       )}
 
-      <CreateSlotsModal
-        isOpen={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
-        sessions={sessions}
-        onSessionSelect={handleSessionSelect}
-        formData={formData}
-        setFormData={setFormData}
-        onSubmit={handleCreateSlots}
-      />
-
       {showSlotModal && selectedSlot && (
         <InterviewSlotModal
           slot={selectedSlot}
@@ -727,6 +362,9 @@ export default function InterviewSlotsDataset() {
           token={token}
         />
       )}
+
+      <Toast {...toastProps} />
+      <ConfirmDialog {...dialogProps} />
     </Page>
   );
 }

@@ -11,8 +11,11 @@ import {
   FormRow,
   Input,
   Select,
+  SearchableSelect,
   Textarea,
   Checkbox,
+  Button,
+  Toggle,
   LoadingSpinner,
   Center,
   Stack,
@@ -23,15 +26,17 @@ import {
   Muted,
   Description,
   Badge,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 
-const EVENT_TYPES = [
-  { id: 'conference', label: 'Conference' },
-  { id: 'workshop', label: 'Workshop' },
-  { id: 'hackathon', label: 'Hackathon' },
-  { id: 'career', label: 'Career Fair' },
-  { id: 'social', label: 'Social' },
-  { id: 'meeting', label: 'Reunion' },
+const EVENT_TYPE_OPTIONS = [
+  { value: 'conference', label: 'Conference' },
+  { value: 'workshop', label: 'Workshop' },
+  { value: 'hackathon', label: 'Hackathon' },
+  { value: 'career', label: 'Career Fair' },
+  { value: 'social', label: 'Social' },
+  { value: 'meeting', label: 'Reunion' },
 ];
 
 /**
@@ -51,6 +56,7 @@ export default function EventForm() {
   const [useManualLocation, setUseManualLocation] = useState(false);
   const [checkingAvailability, setCheckingAvailability] = useState(false);
   const [availabilityStatus, setAvailabilityStatus] = useState(null);
+  const { toastProps, showToast } = useToast();
 
   const [formData, setFormData] = useState({
     title: '',
@@ -163,7 +169,7 @@ export default function EventForm() {
     e.preventDefault();
 
     if (formData.roomId && availabilityStatus && !availabilityStatus.available) {
-      alert('La salle selectionnee n\'est pas disponible pour ce creneau');
+      showToast('La salle selectionnee n\'est pas disponible pour ce creneau', 'warning');
       return;
     }
 
@@ -208,7 +214,7 @@ export default function EventForm() {
       navigate('/events');
     } catch (error) {
       console.error('Error saving event:', error);
-      alert(`Erreur: ${error.message}`);
+      showToast(`Erreur: ${error.message}`, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -264,12 +270,9 @@ export default function EventForm() {
                       fullWidth
                       required
                       value={formData.type}
-                      onChange={(e) => handleChange('type', e.target.value)}
-                    >
-                      {EVENT_TYPES.map(t => (
-                        <option key={t.id} value={t.id}>{t.label}</option>
-                      ))}
-                    </Select>
+                      onChange={(val) => handleChange('type', val)}
+                      options={EVENT_TYPE_OPTIONS}
+                    />
                   </FormField>
                   <FormField label="Capacite attendue">
                     <Input
@@ -333,53 +336,41 @@ export default function EventForm() {
                 <Flex justify="between" align="center">
                   <Text className="font-medium">Mode de selection</Text>
                   <Flex gap={2}>
-                    <button
+                    <Button
                       type="button"
+                      variant={!useManualLocation ? 'primary-solid' : 'ghost'}
+                      size="sm"
                       onClick={() => setUseManualLocation(false)}
-                      className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
-                        !useManualLocation
-                          ? 'bg-[var(--accent-primary)] text-white'
-                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'
-                      }`}
                     >
                       Salle du campus
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant={useManualLocation ? 'primary-solid' : 'ghost'}
+                      size="sm"
                       onClick={() => {
                         setUseManualLocation(true);
                         handleChange('roomId', '');
                       }}
-                      className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
-                        useManualLocation
-                          ? 'bg-[var(--accent-primary)] text-white'
-                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'
-                      }`}
                     >
                       Lieu externe
-                    </button>
+                    </Button>
                   </Flex>
                 </Flex>
 
                 {!useManualLocation ? (
                   <>
                     <FormField label="Salle">
-                      <Select
-                        fullWidth
+                      <SearchableSelect
                         value={formData.roomId}
-                        onChange={(e) => handleChange('roomId', e.target.value)}
-                      >
-                        <option value="">Selectionner une salle</option>
-                        {Object.entries(roomsByBuilding).map(([building, buildingRooms]) => (
-                          <optgroup key={building} label={building}>
-                            {buildingRooms.map(room => (
-                              <option key={room._id || room.id} value={room._id || room.id}>
-                                {room.name} (Capacite: {room.capacity})
-                              </option>
-                            ))}
-                          </optgroup>
-                        ))}
-                      </Select>
+                        onChange={(value) => handleChange('roomId', value)}
+                        options={(rooms || []).map(room => ({
+                          value: room._id || room.id,
+                          label: `${room.name} — ${room.buildingName || room.building || 'Autre'} (Capacite: ${room.capacity})`,
+                        }))}
+                        placeholder="Selectionner une salle"
+                        searchPlaceholder="Rechercher une salle..."
+                      />
                     </FormField>
 
                     {formData.roomId && formData.date && formData.startTime && formData.endTime && (
@@ -449,19 +440,11 @@ export default function EventForm() {
                     <Text className="font-medium">Inscription requise</Text>
                     <Muted className="text-xs">Les participants doivent s'inscrire pour participer</Muted>
                   </Stack>
-                  <button
-                    type="button"
-                    onClick={() => handleChange('registrationRequired', !formData.registrationRequired)}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      formData.registrationRequired ? 'bg-[var(--accent-primary)]' : 'bg-gray-300'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        formData.registrationRequired ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
-                  </button>
+                  <Toggle
+                    checked={formData.registrationRequired}
+                    onChange={(val) => handleChange('registrationRequired', val)}
+                    size="lg"
+                  />
                 </Flex>
 
                 {formData.registrationRequired && (
@@ -509,6 +492,7 @@ export default function EventForm() {
           },
         ]}
       />
+      <Toast {...toastProps} />
     </Page>
   );
 }

@@ -7,10 +7,12 @@ import {
   FormField,
   FormRow,
   Input,
-  Select,
   Textarea,
   Checkbox,
   SkillsChipInput,
+  SearchableSelect,
+  Toast,
+  useToast,
 } from '../../components/ui';
 import { formatPhone } from '../../utils/format';
 
@@ -111,6 +113,7 @@ export default function AlumniForm() {
   });
 
   const [submitting, setSubmitting] = useState(false);
+  const { toastProps, showToast } = useToast();
 
   // Load existing alumni data in edit mode
   useEffect(() => {
@@ -161,7 +164,7 @@ export default function AlumniForm() {
       navigate('/alumni');
     } catch (error) {
       console.error('Error saving alumni:', error);
-      alert('Erreur lors de l\'enregistrement');
+      showToast('Erreur lors de l\'enregistrement', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -229,22 +232,22 @@ export default function AlumniForm() {
       title: 'Formation',
       content: (
         <FormField label="Promotion" required hint={formData.promotion ? `Diplome: ${getGraduationYear(formData.promotion) || 'N/A'}` : null}>
-          <Select
+          <SearchableSelect
             required
             value={formData.promotion}
-            onChange={(e) => handleChange('promotion', e.target.value)}
-          >
-            <option value="">Selectionner une promotion</option>
-            {/* If stored value doesn't match any option, show it as an option */}
-            {formData.promotion && !promotionOptions.some(p => p.value === formData.promotion) && (
-              <option value={formData.promotion}>{formData.promotion} (non trouvée)</option>
-            )}
-            {promotionOptions.map(p => (
-              <option key={p.value} value={p.value}>
-                {p.label} {p.year ? `(${p.year})` : ''}
-              </option>
-            ))}
-          </Select>
+            onChange={(val) => handleChange('promotion', val)}
+            options={[
+              ...(formData.promotion && !promotionOptions.some(p => p.value === formData.promotion)
+                ? [{ value: formData.promotion, label: `${formData.promotion} (non trouvée)` }]
+                : []),
+              ...promotionOptions.map(p => ({
+                value: p.value,
+                label: `${p.label}${p.year ? ` (${p.year})` : ''}`,
+              })),
+            ]}
+            placeholder="Selectionner une promotion"
+            searchPlaceholder="Rechercher une promotion..."
+          />
         </FormField>
       ),
     },
@@ -280,15 +283,18 @@ export default function AlumniForm() {
   ];
 
   return (
-    <FormPage
-      title={isEdit ? 'Modifier l\'alumni' : 'Ajouter un alumni'}
-      subtitle={isEdit ? `${formData.firstName} ${formData.lastName}` : 'Ajoutez un nouveau membre au reseau alumni'}
-      icon={Users}
-      backPath="/alumni"
-      onSubmit={handleSubmit}
-      submitLabel={isEdit ? 'Enregistrer' : 'Ajouter l\'alumni'}
-      submitting={submitting}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEdit ? 'Modifier l\'alumni' : 'Ajouter un alumni'}
+        subtitle={isEdit ? `${formData.firstName} ${formData.lastName}` : 'Ajoutez un nouveau membre au reseau alumni'}
+        icon={Users}
+        backPath="/alumni"
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Enregistrer' : 'Ajouter l\'alumni'}
+        submitting={submitting}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

@@ -19,10 +19,14 @@ import {
   Description,
   Title,
   Muted,
+  Text,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 
 export default function CandidateSignup() {
   const { registerCandidate, isLoading, error, clearError } = useAuthStore();
+  const { toastProps, showToast } = useToast();
 
   // Token d'invitation depuis l'URL
   const searchParams = new URLSearchParams(window.location.search);
@@ -59,12 +63,12 @@ export default function CandidateSignup() {
 
     // Validation
     if (formData.password !== formData.confirmPassword) {
-      alert('Les mots de passe ne correspondent pas');
+      showToast('Les mots de passe ne correspondent pas', 'error');
       return;
     }
 
     if (formData.password.length < 8) {
-      alert('Le mot de passe doit contenir au moins 8 caracteres');
+      showToast('Le mot de passe doit contenir au moins 8 caracteres', 'error');
       return;
     }
 
@@ -130,7 +134,7 @@ export default function CandidateSignup() {
               <Card className="inline-flex">
                 <Inline gap={2} className="px-3 py-2 text-primary-600 text-sm">
                   <Mail size={14} strokeWidth={1.5} />
-                  <span>Invitation envoyee a : {invitationEmail}</span>
+                  <Text>Invitation envoyee a : {invitationEmail}</Text>
                 </Inline>
               </Card>
             </Center>
@@ -280,6 +284,7 @@ export default function CandidateSignup() {
           </Muted>
         </Center>
       </Stack>
+      <Toast {...toastProps} />
     </Page>
   );
 }

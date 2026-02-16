@@ -15,24 +15,28 @@ import {
   Center,
   Badge,
   Muted,
+  Text,
+  Strong,
   SearchableSelect,
   IconButton,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 
-const ROOM_TYPES = [
-  { id: 'classroom', label: 'Salle de cours' },
-  { id: 'amphitheater', label: 'Amphitheatre' },
-  { id: 'lab', label: 'Laboratoire' },
-  { id: 'meeting', label: 'Reunion' },
-  { id: 'coworking', label: 'Coworking' },
-  { id: 'other', label: 'Autre' },
+const ROOM_TYPE_OPTIONS = [
+  { value: 'classroom', label: 'Salle de cours' },
+  { value: 'amphitheater', label: 'Amphitheatre' },
+  { value: 'lab', label: 'Laboratoire' },
+  { value: 'meeting', label: 'Reunion' },
+  { value: 'coworking', label: 'Coworking' },
+  { value: 'other', label: 'Autre' },
 ];
 
-const ROOM_STATUS = [
-  { id: 'available', label: 'Disponible' },
-  { id: 'occupied', label: 'Occupee' },
-  { id: 'maintenance', label: 'Maintenance' },
-  { id: 'reserved', label: 'Reservee' },
+const ROOM_STATUS_OPTIONS = [
+  { value: 'available', label: 'Disponible' },
+  { value: 'occupied', label: 'Occupee' },
+  { value: 'maintenance', label: 'Maintenance' },
+  { value: 'reserved', label: 'Reservee' },
 ];
 
 /**
@@ -50,6 +54,7 @@ export default function RoomForm() {
   const [inventoryItems, setInventoryItems] = useState([]);
   const [assignedEquipment, setAssignedEquipment] = useState([]);
   const [errors, setErrors] = useState({});
+  const { toastProps, showToast } = useToast();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -198,7 +203,7 @@ export default function RoomForm() {
       navigate('/rooms');
     } catch (error) {
       console.error('Error saving room:', error);
-      alert(`Erreur: ${error.message}`);
+      showToast(`Erreur: ${error.message}`, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -244,23 +249,17 @@ export default function RoomForm() {
               <Select
                 fullWidth
                 value={formData.type}
-                onChange={(e) => handleChange('type', e.target.value)}
-              >
-                {ROOM_TYPES.map(t => (
-                  <option key={t.id} value={t.id}>{t.label}</option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('type', val)}
+                options={ROOM_TYPE_OPTIONS}
+              />
             </FormField>
             <FormField label="Statut">
               <Select
                 fullWidth
                 value={formData.status}
-                onChange={(e) => handleChange('status', e.target.value)}
-              >
-                {ROOM_STATUS.map(s => (
-                  <option key={s.id} value={s.id}>{s.label}</option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('status', val)}
+                options={ROOM_STATUS_OPTIONS}
+              />
             </FormField>
           </FormRow>
         </>
@@ -273,39 +272,38 @@ export default function RoomForm() {
         <>
           <FormRow cols={2}>
             <FormField label="Batiment">
-              <Select
-                fullWidth
+              <SearchableSelect
                 value={formData.buildingId}
-                onChange={(e) => handleChange('buildingId', e.target.value)}
-              >
-                <option value="">Selectionner un batiment</option>
-                {buildings.map(b => (
-                  <option key={b._id || b.id} value={b._id || b.id}>
-                    {b.name}{b.code ? ` (${b.code})` : ''}
-                  </option>
-                ))}
-              </Select>
+                onChange={(value) => handleChange('buildingId', value)}
+                options={buildings.map(b => ({
+                  value: b._id || b.id,
+                  label: `${b.name}${b.code ? ` (${b.code})` : ''}`,
+                }))}
+                placeholder="Selectionner un batiment"
+                searchPlaceholder="Rechercher un batiment..."
+              />
             </FormField>
             <FormField label="Etage">
-              <Select
+              <SearchableSelect
                 fullWidth
                 value={formData.floor}
-                onChange={(e) => handleChange('floor', e.target.value)}
+                onChange={(val) => handleChange('floor', val)}
                 disabled={!formData.buildingId || floors.length === 0}
-              >
-                <option value="">
-                  {!formData.buildingId
+                options={floors
+                  .sort((a, b) => (a.number || 0) - (b.number || 0))
+                  .map(f => ({
+                    value: f.name,
+                    label: f.name,
+                  }))}
+                placeholder={
+                  !formData.buildingId
                     ? 'Selectionnez d\'abord un batiment'
                     : floors.length === 0
                       ? 'Aucun etage configure'
-                      : 'Selectionner un etage'}
-                </option>
-                {floors
-                  .sort((a, b) => (a.number || 0) - (b.number || 0))
-                  .map(f => (
-                    <option key={f.id} value={f.name}>{f.name}</option>
-                  ))}
-              </Select>
+                      : 'Selectionner un etage'
+                }
+                searchPlaceholder="Rechercher un etage..."
+              />
             </FormField>
           </FormRow>
         </>
@@ -370,7 +368,7 @@ export default function RoomForm() {
                 const item = availableInventory.find(i => (i._id || i.id) === opt.value);
                 return (
                   <Stack gap={0}>
-                    <span className="text-sm">{opt.label}</span>
+                    <Text className="text-sm">{opt.label}</Text>
                     {item?.category && <Muted className="text-xs">{item.category}</Muted>}
                   </Stack>
                 );
@@ -391,7 +389,7 @@ export default function RoomForm() {
                     className="p-3"
                   >
                     <Stack gap={0}>
-                      <span className="font-medium">{eq.name}</span>
+                      <Strong>{eq.name}</Strong>
                       <Muted className="text-xs">
                         {eq.inventoryCode} • {eq.category}
                       </Muted>
@@ -417,7 +415,7 @@ export default function RoomForm() {
           {assignedEquipment.length === 0 && (
             <div className="text-center py-8 text-[var(--text-muted)]">
               <Package className="w-8 h-8 mx-auto mb-2 opacity-50" />
-              <p>Aucun equipement assigne</p>
+              <Muted>Aucun equipement assigne</Muted>
               <Muted className="text-xs">
                 Utilisez la recherche ci-dessus pour ajouter des equipements
               </Muted>
@@ -429,15 +427,18 @@ export default function RoomForm() {
   ];
 
   return (
-    <FormPage
-      title={isEdit ? 'Modifier la salle' : 'Nouvelle salle'}
-      subtitle={isEdit ? formData.name : 'Ajouter une nouvelle salle'}
-      icon={DoorOpen}
-      backPath="/rooms"
-      onSubmit={handleSubmit}
-      submitLabel={isEdit ? 'Enregistrer' : 'Creer la salle'}
-      submitting={submitting}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEdit ? 'Modifier la salle' : 'Nouvelle salle'}
+        subtitle={isEdit ? formData.name : 'Ajouter une nouvelle salle'}
+        icon={DoorOpen}
+        backPath="/rooms"
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Enregistrer' : 'Creer la salle'}
+        submitting={submitting}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

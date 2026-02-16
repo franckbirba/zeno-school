@@ -26,7 +26,7 @@ import {
   Users,
 } from 'lucide-react';
 import audienceService, { CONTACT_TYPES } from '../../../services/audienceService';
-import { Button, Checkbox, Input, SearchInput } from '../../../components/ui';
+import { Button, IconButton, Checkbox, Input, Label, SearchInput, Strong, Muted, Text, Inline } from '../../../components/ui';
 
 function AudienceSelector({
   audience,
@@ -277,35 +277,37 @@ function AudienceSelector({
     <div className="space-y-4">
       {/* Audience type selector */}
       <div>
-        <label className="block text-sm font-medium text-gray-900 mb-2">Cible</label>
+        <Label>Cible</Label>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={audienceType === 'everyone' ? Check : undefined}
             onClick={resetAll}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+            className={`rounded-full ${
               audienceType === 'everyone'
                 ? 'bg-primary-500/10 text-primary-600'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
-            {audienceType === 'everyone' && <Check size={14} strokeWidth={1.75} />}
             Tous
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={audienceType === 'custom' ? Check : undefined}
             onClick={() => {
               setAudienceType('custom');
               resetValidation();
             }}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+            className={`rounded-full ${
               audienceType === 'custom'
                 ? 'bg-primary-500/10 text-primary-600'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
-            {audienceType === 'custom' && <Check size={14} strokeWidth={1.75} />}
             Personnalise
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -313,51 +315,53 @@ function AudienceSelector({
       {audienceType === 'custom' && (
         <>
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <Label>
               Types de contacts
               {!compact && (
-                <span className="text-xs text-gray-500 ml-2">
+                <Muted className="text-xs ml-2">
                   (si promotions selectionnees: parents = parents des etudiants de ces promotions)
-                </span>
+                </Muted>
               )}
-            </label>
+            </Label>
             <div className="flex flex-wrap gap-2">
               {CONTACT_TYPES.map(type => (
-                <button
+                <Button
                   key={type.id}
-                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  icon={selectedTypes.includes(type.id) ? Check : undefined}
                   onClick={() => toggleType(type.id)}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                  className={`rounded-full ${
                     selectedTypes.includes(type.id)
                       ? getTypeStyle(type.id)
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
-                  {selectedTypes.includes(type.id) && <Check size={14} strokeWidth={1.75} />}
                   {type.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
           {promotions.length > 0 && (
             <div>
-              <label className="block text-sm font-medium text-gray-900 mb-2">Promotions</label>
+              <Label>Promotions</Label>
               <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto">
                 {promotions.map(promo => (
-                  <button
+                  <Button
                     key={promo._id || promo.id}
-                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    icon={selectedPromotions.includes(promo._id || promo.id) ? Check : undefined}
                     onClick={() => togglePromotion(promo._id || promo.id)}
-                    className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                    className={`rounded-full ${
                       selectedPromotions.includes(promo._id || promo.id)
                         ? 'bg-indigo-500/10 text-indigo-600'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                     }`}
                   >
-                    {selectedPromotions.includes(promo._id || promo.id) && <Check size={14} strokeWidth={1.75} />}
                     {promo.name}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -366,40 +370,41 @@ function AudienceSelector({
           {/* Selecteur de programmes candidats */}
           {selectedTypes.includes('candidate') && (
             <div>
-              <label className="block text-sm font-medium text-gray-900 mb-2">
+              <Label>
                 Programmes candidats
-                <span className="text-xs text-gray-500 ml-2">(filtre optionnel)</span>
-              </label>
+                <Muted className="text-xs ml-2">(filtre optionnel)</Muted>
+              </Label>
               {programsLoading ? (
                 <div className="flex items-center gap-2 text-sm text-gray-500">
                   <Loader2 size={16} strokeWidth={1.75} className="animate-spin" />
                   Chargement des programmes...
                 </div>
               ) : candidatePrograms.length === 0 ? (
-                <p className="text-sm text-gray-500">Aucun programme disponible</p>
+                <Muted>Aucun programme disponible</Muted>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {candidatePrograms.map(prog => (
-                    <button
+                    <Button
                       key={prog.id}
-                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      icon={selectedCandidatePrograms.includes(prog.id) ? Check : undefined}
                       onClick={() => toggleCandidateProgram(prog.id)}
-                      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                      className={`rounded-full ${
                         selectedCandidatePrograms.includes(prog.id)
                           ? 'bg-amber-500/10 text-amber-600'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
-                      {selectedCandidatePrograms.includes(prog.id) && <Check size={14} strokeWidth={1.75} />}
                       {prog.label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               )}
               {selectedCandidatePrograms.length === 0 && candidatePrograms.length > 0 && (
-                <p className="text-xs text-gray-500 mt-1">
+                <Muted className="text-xs mt-1">
                   Aucun programme selectionne = tous les candidats
-                </p>
+                </Muted>
               )}
             </div>
           )}
@@ -417,10 +422,10 @@ function AudienceSelector({
                 Previsualiser les contacts
               </Button>
               {validated && (
-                <span className="text-sm text-emerald-600 flex items-center gap-1.5">
+                <Inline gap={1.5} className="text-sm text-emerald-600">
                   <CheckCircle size={16} strokeWidth={1.75} />
                   Liste validee ({selectedCount} contacts)
-                </span>
+                </Inline>
               )}
             </div>
           )}
@@ -433,9 +438,9 @@ function AudienceSelector({
           {/* Header */}
           <div className="px-6 py-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <h4 className="font-semibold text-gray-900">
+              <Strong>
                 Contacts correspondants ({totalCount})
-              </h4>
+              </Strong>
               <div className="flex gap-2">
                 {Object.entries(statsByType).map(([type, count]) => (
                   <span key={type} className={`px-3 py-1 rounded-full text-xs font-medium ${getTypeStyle(type)}`}>
@@ -444,13 +449,12 @@ function AudienceSelector({
                 ))}
               </div>
             </div>
-            <button
-              type="button"
+            <IconButton
+              icon={X}
+              variant="ghost"
+              size="sm"
               onClick={() => setShowPreview(false)}
-              className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-200 transition-colors"
-            >
-              <X size={18} strokeWidth={1.75} />
-            </button>
+            />
           </div>
 
           {/* Barre d'actions */}
@@ -461,9 +465,9 @@ function AudienceSelector({
                 checked={previewContacts.length > 0 && previewContacts.every(c => c.selected)}
                 onChange={toggleSelectAll}
               />
-              <span className="text-sm text-gray-500">
+              <Muted>
                 {selectedCount} / {totalCount} selectionnes
-              </span>
+              </Muted>
             </div>
             <Button
               variant="primary"
@@ -494,11 +498,11 @@ function AudienceSelector({
             {showSearchResults && searchResults.length > 0 && (
               <div className="absolute left-6 right-6 top-full mt-1 bg-white rounded-xl overflow-hidden z-10 max-h-48 overflow-y-auto">
                 {searchResults.map(contact => (
-                  <button
+                  <Button
                     key={contact.email}
-                    type="button"
+                    variant="ghost"
                     onClick={() => addManualContact(contact)}
-                    className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center justify-between transition-colors"
+                    className="w-full px-4 py-3 text-left hover:bg-gray-50 flex items-center justify-between"
                   >
                     <div>
                       <div className="font-medium text-sm text-gray-900">
@@ -509,7 +513,7 @@ function AudienceSelector({
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${getTypeStyle(contact.type)}`}>
                       {audienceService.getTypeLabel(contact.type)}
                     </span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
@@ -537,9 +541,9 @@ function AudienceSelector({
                   />
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-sm text-gray-900">
+                      <Strong className="text-sm">
                         {contact.firstName} {contact.lastName}
-                      </span>
+                      </Strong>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeStyle(contact.type)}`}>
                         {audienceService.getTypeLabel(contact.type)}
                       </span>
@@ -549,22 +553,22 @@ function AudienceSelector({
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-gray-500 flex items-center gap-2">
-                      <span>{contact.email}</span>
+                    <Inline gap={2} className="text-xs text-gray-500">
+                      <Text>{contact.email}</Text>
                       {contact.studentName && (
-                        <span className="text-violet-600">Parent de {contact.studentName}</span>
+                        <Text className="text-violet-600">Parent de {contact.studentName}</Text>
                       )}
-                    </div>
+                    </Inline>
                   </div>
                 </div>
                 {contact.addedManually && (
-                  <button
-                    type="button"
+                  <IconButton
+                    icon={X}
+                    variant="ghost"
+                    size="sm"
                     onClick={() => removeManualContact(contact.email)}
-                    className="text-gray-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-500/10 transition-colors"
-                  >
-                    <X size={16} strokeWidth={1.75} />
-                  </button>
+                    className="hover:text-red-500 hover:bg-red-500/10"
+                  />
                 )}
               </div>
             ))}
@@ -574,19 +578,19 @@ function AudienceSelector({
 
       {/* Summary */}
       <div className={`p-4 rounded-xl text-sm ${validated ? 'bg-emerald-500/10' : 'bg-gray-50'}`}>
-        <span className="font-medium text-gray-900">Audience : </span>
-        {audienceType === 'everyone' && <span className="text-gray-600">Tous les contacts</span>}
+        <Strong>Audience : </Strong>
+        {audienceType === 'everyone' && <Text className="text-gray-600">Tous les contacts</Text>}
         {audienceType === 'custom' && (
           validated ? (
-            <span className="text-emerald-600">
+            <Text className="text-emerald-600">
               {selectedCount} contact(s) valide(s)
               {manualCount > 0 && ` (dont ${manualCount} ajoute(s) manuellement)`}
-            </span>
+            </Text>
           ) : (
-            <span className="text-amber-600">
+            <Text className="text-amber-600">
               {selectedTypes.length} type(s), {selectedPromotions.length} promotion(s) -
-              <span className="font-medium"> Cliquez sur "Previsualiser" pour voir et valider les contacts</span>
-            </span>
+              <Strong> Cliquez sur "Previsualiser" pour voir et valider les contacts</Strong>
+            </Text>
           )
         )}
       </div>

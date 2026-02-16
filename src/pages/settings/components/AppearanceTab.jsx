@@ -62,10 +62,11 @@ export default function AppearanceTab() {
         <CardContent>
           <Flex gap={2}>
             {colors.map(c => (
-              <button
+              <Button
                 key={c.id}
+                variant="ghost"
                 onClick={() => setPrimaryColor(c.id)}
-                className={`w-8 h-8 rounded-full ${c.color} transition-transform ${
+                className={`!p-0 w-8 h-8 rounded-full ${c.color} transition-transform ${
                   primaryColor === c.id ? 'ring-2 ring-offset-2 ring-primary-500 scale-110' : 'hover:scale-105'
                 }`}
               />

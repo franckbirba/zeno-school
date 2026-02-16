@@ -7,11 +7,18 @@ import {
   LoadingState,
   EmptyState,
   Input,
-  Select,
   DateInput,
   Textarea,
+  Select,
+  SearchableSelect,
+  Toast,
+  useToast,
+  FormPage,
+  FormPageField as FormField,
+  FormRow,
+  Muted,
+  Strong,
 } from '../../components/ui';
-import { FormPage, FormField, FormRow } from '../../components/ui/FormPage';
 
 // Payment method options
 const PAYMENT_METHODS = [
@@ -66,6 +73,7 @@ export default function PaymentForm() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [formErrors, setFormErrors] = useState({});
+  const { toastProps, showToast } = useToast();
 
   // Fetch data on mount
   useEffect(() => {
@@ -173,7 +181,7 @@ export default function PaymentForm() {
       navigate('/finance');
     } catch (error) {
       console.error('Error saving payment:', error);
-      alert(`Erreur lors de l'enregistrement: ${error.message}`);
+      showToast(`Erreur lors de l'enregistrement: ${error.message}`, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -231,33 +239,32 @@ export default function PaymentForm() {
             required
             error={formErrors.studentId}
           >
-            <Select
+            <SearchableSelect
               value={formData.studentId}
-              onChange={(e) => handleChange('studentId', e.target.value)}
-              options={[
-                { value: '', label: 'Selectionner un etudiant' },
-                ...studentOptions
-              ]}
+              onChange={(value) => handleChange('studentId', value)}
+              options={studentOptions}
+              placeholder="Selectionner un etudiant"
+              searchPlaceholder="Rechercher par nom ou matricule..."
             />
             {selectedStudent && (
               <div className="mt-2 p-3 bg-[var(--bg-secondary)] rounded-lg text-sm">
                 <div className="flex justify-between">
-                  <span className="text-[var(--text-secondary)]">Scolarite totale:</span>
-                  <span className="font-medium">
+                  <Muted>Scolarite totale:</Muted>
+                  <Strong>
                     {new Intl.NumberFormat('fr-FR').format(selectedStudent.tuitionTotal || 0)} FCFA
-                  </span>
+                  </Strong>
                 </div>
                 <div className="flex justify-between mt-1">
-                  <span className="text-[var(--text-secondary)]">Deja paye:</span>
-                  <span className="font-medium text-[var(--accent-success)]">
+                  <Muted>Deja paye:</Muted>
+                  <Strong className="text-[var(--accent-success)]">
                     {new Intl.NumberFormat('fr-FR').format(selectedStudent.tuitionPaid || 0)} FCFA
-                  </span>
+                  </Strong>
                 </div>
                 <div className="flex justify-between mt-1">
-                  <span className="text-[var(--text-secondary)]">Reste a payer:</span>
-                  <span className="font-medium text-[var(--accent-error)]">
+                  <Muted>Reste a payer:</Muted>
+                  <Strong className="text-[var(--accent-error)]">
                     {new Intl.NumberFormat('fr-FR').format(remainingAmount)} FCFA
-                  </span>
+                  </Strong>
                 </div>
               </div>
             )}
@@ -360,6 +367,7 @@ export default function PaymentForm() {
         submitting={submitting}
         sections={sections}
       />
+      <Toast {...toastProps} />
     </Page>
   );
 }

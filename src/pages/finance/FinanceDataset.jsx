@@ -2,7 +2,7 @@ import React, { useMemo, useEffect } from 'react';
 import { useURLTab } from '../../hooks';
 import {
   DollarSign, Receipt, Users, Download, Plus, BarChart3, PieChart,
-  CheckCircle, Clock, AlertTriangle, Bell, Upload, LineChart
+  CheckCircle, Clock, AlertTriangle, Upload, LineChart
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Dataset } from '../../components/dataset';
@@ -12,22 +12,14 @@ import {
   Page, PageHeader,
   StatCard, StatsGrid,
   Card, CardHeader, CardTitle, CardContent, CardFooter,
-  Modal, Stack, Flex, ContentGrid, LabelValue, ActionBar, InfoRow,
+  Stack, Flex, ContentGrid, LabelValue,
   Button, IconButton, Badge,
   ProgressBar, CircularProgress,
   Tabs, Tab,
   EmptyState, LoadingState,
-  Avatar, Divider, Muted,
-  Input, Select, DateInput, Textarea
+  Divider, Muted,
+  Toast, useToast
 } from '../../components/ui';
-
-// Payment method icons and labels
-const PAYMENT_METHODS = {
-  mobile_money: { label: 'Mobile Money' },
-  bank_transfer: { label: 'Virement' },
-  cash: { label: 'Especes' },
-  card: { label: 'Carte' },
-};
 
 // Format currency
 function formatCurrency(amount) {
@@ -38,103 +30,6 @@ function formatShortCurrency(amount) {
   if (amount >= 1000000) return (amount / 1000000).toFixed(1) + 'M';
   if (amount >= 1000) return (amount / 1000).toFixed(0) + 'K';
   return amount.toString();
-}
-
-/**
- * Add Payment Modal - Modal for adding a new payment
- */
-function AddPaymentModal({ isOpen, data: student, onClose, onSave }) {
-  const [formData, setFormData] = useState({
-    amount: '',
-    method: 'mobile_money',
-    reference: '',
-    date: new Date().toISOString().split('T')[0],
-    notes: '',
-  });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSave({
-      ...formData,
-      studentId: student?._id || student?.id,
-      amount: parseInt(formData.amount),
-      status: 'pending',
-    });
-  };
-
-  if (!student) return null;
-
-  const remaining = (student.tuitionTotal || 0) - (student.tuitionPaid || 0);
-
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Enregistrer un paiement"
-      size="md"
-      footer={
-        <ActionBar>
-          <Button variant="ghost" onClick={onClose}>Annuler</Button>
-          <Button variant="primary-solid" onClick={handleSubmit}>Enregistrer le paiement</Button>
-        </ActionBar>
-      }
-    >
-      <form onSubmit={handleSubmit}>
-        <Stack gap={4}>
-          <LabelValue
-            label="Etudiant"
-            value={`${student.firstName} ${student.lastName}`}
-          />
-
-          <Input
-            label="Montant (FCFA) *"
-            type="number"
-            required
-            value={formData.amount}
-            onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
-            placeholder="500000"
-            min="1"
-            hint={`Reste a payer: ${formatCurrency(remaining)}`}
-          />
-
-          <Select
-            label="Mode de paiement *"
-            required
-            value={formData.method}
-            onChange={(e) => setFormData(prev => ({ ...prev, method: e.target.value }))}
-            options={Object.entries(PAYMENT_METHODS).map(([key, method]) => ({
-              value: key,
-              label: method.label
-            }))}
-          />
-
-          <Input
-            label="Reference *"
-            type="text"
-            required
-            value={formData.reference}
-            onChange={(e) => setFormData(prev => ({ ...prev, reference: e.target.value }))}
-            placeholder="TXN123456789"
-          />
-
-          <DateInput
-            label="Date *"
-            required
-            value={formData.date}
-            onChange={(value) => setFormData(prev => ({ ...prev, date: value }))}
-          />
-
-          <Textarea
-            label="Notes"
-            value={formData.notes}
-            onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-            rows={2}
-            placeholder="Informations complementaires..."
-          />
-        </Stack>
-      </form>
-    </Modal>
-  );
 }
 
 /**
@@ -207,6 +102,7 @@ function PromoFinanceCard({ promo, students }) {
 export default function FinanceDataset() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useURLTab('overview');
+  const { toastProps } = useToast();
 
   // API Store - Primary data source
   const {
@@ -218,8 +114,6 @@ export default function FinanceDataset() {
     fetchStudents,
     fetchPromotions,
     fetchPayments,
-    addPayment: apiAddPayment,
-    updateStudent: apiUpdateStudent,
   } = useApiStore();
 
   // Fetch data on mount
@@ -229,30 +123,6 @@ export default function FinanceDataset() {
     fetchPayments();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Handle adding a payment (used by embedded components)
-  // eslint-disable-next-line no-unused-vars
-  const handleAddPayment = async (paymentData) => {
-    try {
-      await apiAddPayment(paymentData);
-      const student = students.find(s =>
-        String(s._id || s.id) === String(paymentData.studentId)
-      );
-      if (student) {
-        const newTuitionPaid = (student.tuitionPaid || 0) + paymentData.amount;
-        const newStatus =
-          newTuitionPaid >= (student.tuitionTotal || 0) ? 'paid' :
-          newTuitionPaid > 0 ? 'partial' : 'late';
-        await apiUpdateStudent(student._id || student.id, {
-          tuitionPaid: newTuitionPaid,
-          tuitionStatus: newStatus,
-        });
-      }
-    } catch (error) {
-      console.error('Error adding payment:', error);
-      alert(`Erreur lors de l'ajout du paiement: ${error.message}`);
-    }
-  };
 
   // Handle custom actions from Dataset
   const handleAction = async (action, payload) => {
@@ -515,9 +385,6 @@ export default function FinanceDataset() {
         <Dataset
           configId="studentTuition"
           embedded
-          modals={{
-            AddPaymentModal,
-          }}
           onAction={handleAction}
         />
       )}
@@ -583,6 +450,7 @@ export default function FinanceDataset() {
         </ContentGrid>
       )}
 
+      <Toast {...toastProps} />
     </Page>
   );
 }

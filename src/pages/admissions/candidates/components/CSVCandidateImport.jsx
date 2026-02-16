@@ -21,6 +21,9 @@ import {
   Title,
   Description,
   Muted,
+  Text,
+  Toast,
+  useToast,
 } from '../../../../components/ui';
 
 /**
@@ -37,6 +40,7 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
   const fileInputRef = useRef(null);
 
   const { addCandidate } = useAppStore();
+  const { toastProps, showToast } = useToast();
 
   // Format CSV attendu
   const CSV_FORMAT = [
@@ -145,7 +149,7 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
     if (!selectedFile) return;
 
     if (!selectedFile.name.endsWith('.csv')) {
-      alert('Veuillez selectionner un fichier CSV');
+      showToast('Veuillez selectionner un fichier CSV', 'error');
       return;
     }
 
@@ -240,7 +244,7 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
           <Center className="w-8 h-8 bg-primary-500/10 rounded-lg">
             <Upload size={16} strokeWidth={1.75} className="text-primary-600" />
           </Center>
-          <span>Import CSV Candidats</span>
+          <Text>Import CSV Candidats</Text>
         </Inline>
       }
       subtitle="Importez une base de prospects et envoyez automatiquement les tests d'admission"
@@ -463,6 +467,7 @@ export default function CSVCandidateImport({ onClose, onImportComplete }) {
           </Stack>
         )}
       </Stack>
+      <Toast {...toastProps} />
     </Modal>
   );
 }

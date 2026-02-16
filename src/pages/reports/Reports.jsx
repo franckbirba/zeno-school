@@ -44,7 +44,9 @@ import {
   LabelValue,
   ContentGrid,
   Muted,
-  Title
+  Title,
+  Strong,
+  Text
 } from '../../components/ui';
 
 function BarChartSimple({ data, height = 200 }) {
@@ -96,7 +98,7 @@ function PieChartSimple({ data, size = 160 }) {
           <Inline key={index} gap={2} className="text-sm">
             <Flex className="w-3 h-3 rounded" style={{ backgroundColor: slice.color }} />
             <Muted className="text-gray-600">{slice.label}</Muted>
-            <span className="font-medium text-gray-900">{slice.percent}%</span>
+            <Strong className="text-gray-900">{slice.percent}%</Strong>
           </Inline>
         ))}
       </Stack>
@@ -370,7 +372,7 @@ export default function Reports() {
               />
               <LabelValue
                 label="Montant collecte"
-                value={<span className="text-emerald-600">{totalCollected.toLocaleString()} FCFA</span>}
+                value={<Text className="text-emerald-600">{totalCollected.toLocaleString()} FCFA</Text>}
                 horizontal
               />
             </Stack>

@@ -10,6 +10,7 @@ import {
   FormField,
   Input,
   Select,
+  SearchableSelect,
   Button,
   Flex,
   Divider,
@@ -20,6 +21,7 @@ import {
   useToast,
   Alert,
   ChipInput,
+  Strong,
 } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
 import { AlertTriangle } from 'lucide-react';
@@ -37,6 +39,23 @@ const STATUS_OPTIONS = [
   { value: 'excluded', label: 'Exclu', variant: 'danger', description: 'Exclusion definitive' },
   { value: 'graduated', label: 'Diplome', variant: 'success', description: 'A termine avec succes' },
   { value: 'deferred', label: 'Report', variant: 'warning', description: 'Report d\'inscription' },
+];
+
+const GENDER_OPTIONS = [
+  { value: '', label: 'Non renseigne' },
+  { value: 'M', label: 'Masculin' },
+  { value: 'F', label: 'Feminin' },
+];
+
+const TUITION_STATUS_OPTIONS = [
+  { value: 'paid', label: 'Solde' },
+  { value: 'partial', label: 'Partiel' },
+  { value: 'late', label: 'En retard' },
+];
+
+const SCHOLARSHIP_OPTIONS = [
+  { value: 'no', label: 'Non' },
+  { value: 'yes', label: 'Oui' },
 ];
 
 // Predefined scholarship institutions
@@ -385,12 +404,9 @@ export default function StudentForm() {
                   <FormField label="Genre">
                     <Select
                       value={formData.gender}
-                      onChange={(e) => handleChange('gender', e.target.value)}
-                    >
-                      <option value="">Non renseigne</option>
-                      <option value="M">Masculin</option>
-                      <option value="F">Feminin</option>
-                    </Select>
+                      onChange={(val) => handleChange('gender', val)}
+                      options={GENDER_OPTIONS}
+                    />
                   </FormField>
                   <FormField label="Date de naissance">
                     <Input
@@ -430,18 +446,13 @@ export default function StudentForm() {
                     />
                   </FormField>
                   <FormField label="Promotion" required>
-                    <Select
+                    <SearchableSelect
                       required
                       value={formData.promotionId}
-                      onChange={(e) => handleChange('promotionId', e.target.value)}
-                    >
-                      <option value="">Selectionner une promotion</option>
-                      {promotions.map(p => (
-                        <option key={p._id || p.id} value={p._id || p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </Select>
+                      onChange={(val) => handleChange('promotionId', val)}
+                      options={promotions.map(p => ({ value: p._id || p.id, label: p.name }))}
+                      placeholder="Selectionner une promotion"
+                    />
                   </FormField>
                 </ContentGrid>
                 <FormField label="Adresse">
@@ -471,17 +482,12 @@ export default function StudentForm() {
                   <FormField label="Statut academique">
                     <Select
                       value={formData.status}
-                      onChange={(e) => {
-                        handleChange('status', e.target.value);
+                      onChange={(val) => {
+                        handleChange('status', val);
                         setStatusReason('');
                       }}
-                    >
-                      {STATUS_OPTIONS.map(opt => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </Select>
+                      options={STATUS_OPTIONS.map(opt => ({ value: opt.value, label: opt.label }))}
+                    />
                     {formData.status && (
                       <Muted className="text-xs mt-1">
                         {STATUS_OPTIONS.find(o => o.value === formData.status)?.description}
@@ -491,12 +497,9 @@ export default function StudentForm() {
                   <FormField label="Statut paiement">
                     <Select
                       value={formData.tuitionStatus}
-                      onChange={(e) => handleChange('tuitionStatus', e.target.value)}
-                    >
-                      <option value="paid">Solde</option>
-                      <option value="partial">Partiel</option>
-                      <option value="late">En retard</option>
-                    </Select>
+                      onChange={(val) => handleChange('tuitionStatus', val)}
+                      options={TUITION_STATUS_OPTIONS}
+                    />
                   </FormField>
                 </ContentGrid>
 
@@ -505,9 +508,9 @@ export default function StudentForm() {
                   <div className="p-4 rounded-lg border border-amber-500/30 bg-amber-500/5">
                     <Flex gap={2} className="mb-3">
                       <AlertTriangle size={18} className="text-amber-500" />
-                      <span className="font-medium text-amber-700">
+                      <Strong className="text-amber-700">
                         Changement de statut: {STATUS_OPTIONS.find(o => o.value === originalStatus)?.label} → {STATUS_OPTIONS.find(o => o.value === formData.status)?.label}
-                      </span>
+                      </Strong>
                     </Flex>
 
                     {formData.status !== 'active' && formData.status !== 'graduated' && (
@@ -585,14 +588,12 @@ export default function StudentForm() {
                   <FormField label="Boursier">
                     <Select
                       value={formData.scholarship?.hasScholarship ? 'yes' : 'no'}
-                      onChange={(e) => setFormData(prev => ({
+                      onChange={(val) => setFormData(prev => ({
                         ...prev,
-                        scholarship: { ...prev.scholarship, hasScholarship: e.target.value === 'yes' }
+                        scholarship: { ...prev.scholarship, hasScholarship: val === 'yes' }
                       }))}
-                    >
-                      <option value="no">Non</option>
-                      <option value="yes">Oui</option>
-                    </Select>
+                      options={SCHOLARSHIP_OPTIONS}
+                    />
                   </FormField>
                   <FormField label="Montant (FCFA)">
                     <Input

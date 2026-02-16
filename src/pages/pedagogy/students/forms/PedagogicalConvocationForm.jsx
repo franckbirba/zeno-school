@@ -10,14 +10,14 @@ import {
   LoadingState,
   Page,
 } from '../../../../components/ui';
-import { Input, Select, Textarea } from '../../../../components/ui';
+import { Input, Select, Textarea, Label } from '../../../../components/ui';
 
-const CONVOCATION_TYPES = [
-  { id: 'disciplinary', label: 'Disciplinaire' },
-  { id: 'academic', label: 'Academique' },
-  { id: 'administrative', label: 'Administratif' },
-  { id: 'orientation', label: 'Orientation' },
-  { id: 'other', label: 'Autre' },
+const CONVOCATION_TYPE_OPTIONS = [
+  { value: 'disciplinary', label: 'Disciplinaire' },
+  { value: 'academic', label: 'Academique' },
+  { value: 'administrative', label: 'Administratif' },
+  { value: 'orientation', label: 'Orientation' },
+  { value: 'other', label: 'Autre' },
 ];
 
 export default function PedagogicalConvocationForm() {
@@ -83,24 +83,17 @@ export default function PedagogicalConvocationForm() {
       content: (
         <>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Type de convocation <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Type de convocation</Label>
             <Select
               value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+              onChange={(val) => setFormData({ ...formData, type: val })}
+              options={CONVOCATION_TYPE_OPTIONS}
               fullWidth
               required
-            >
-              {CONVOCATION_TYPES.map(type => (
-                <option key={type.id} value={type.id}>{type.label}</option>
-              ))}
-            </Select>
+            />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Motif <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Motif</Label>
             <Input
               type="text"
               value={formData.reason}
@@ -119,9 +112,7 @@ export default function PedagogicalConvocationForm() {
         <>
           <FormRow>
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Date <span className="text-[var(--accent-error)]">*</span>
-              </label>
+              <Label required>Date</Label>
               <Input
                 type="date"
                 value={formData.date}
@@ -130,9 +121,7 @@ export default function PedagogicalConvocationForm() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Heure <span className="text-[var(--accent-error)]">*</span>
-              </label>
+              <Label required>Heure</Label>
               <Input
                 type="time"
                 value={formData.time}
@@ -142,9 +131,7 @@ export default function PedagogicalConvocationForm() {
             </div>
           </FormRow>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Lieu <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Lieu</Label>
             <Input
               type="text"
               value={formData.location}
@@ -162,9 +149,7 @@ export default function PedagogicalConvocationForm() {
       content: (
         <>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Participants
-            </label>
+            <Label>Participants</Label>
             <Input
               type="text"
               value={formData.attendees}
@@ -173,9 +158,7 @@ export default function PedagogicalConvocationForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Notes
-            </label>
+            <Label>Notes</Label>
             <Textarea
               value={formData.notes}
               onChange={(value) => setFormData({ ...formData, notes: value })}

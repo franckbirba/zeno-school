@@ -15,6 +15,10 @@ import {
   IconButton,
   LoadingSpinner,
   Center,
+  Text,
+  Muted,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 
 /**
@@ -47,6 +51,7 @@ export default function BuildingForm() {
   const [newFloorName, setNewFloorName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+  const { toastProps, showToast } = useToast();
 
   // Load buildings data
   useEffect(() => {
@@ -152,7 +157,7 @@ export default function BuildingForm() {
       navigate('/buildings');
     } catch (error) {
       console.error('Error saving building:', error);
-      alert('Erreur lors de l\'enregistrement');
+      showToast('Erreur lors de l\'enregistrement', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -196,11 +201,12 @@ export default function BuildingForm() {
           <FormField label="Statut">
             <Select
               value={formData.active ? 'true' : 'false'}
-              onChange={(e) => handleChange('active', e.target.value === 'true')}
-            >
-              <option value="true">Actif</option>
-              <option value="false">Inactif</option>
-            </Select>
+              onChange={(val) => handleChange('active', val === 'true')}
+              options={[
+                { value: 'true', label: 'Actif' },
+                { value: 'false', label: 'Inactif' },
+              ]}
+            />
           </FormField>
         </>
       ),
@@ -260,29 +266,28 @@ export default function BuildingForm() {
                         <span className="w-8 h-8 rounded-lg bg-[var(--bg-tertiary)] flex items-center justify-center text-sm font-medium">
                           {index}
                         </span>
-                        <span className="text-sm text-[var(--text-primary)]">
+                        <Text className="text-sm">
                           {floor.name}
-                        </span>
+                        </Text>
                       </div>
-                      <button
-                        type="button"
+                      <IconButton
+                        icon={X}
+                        variant="danger-ghost"
+                        size="sm"
                         onClick={() => removeFloor(floor.id)}
-                        className="p-1 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--accent-error)]"
-                      >
-                        <X size={16} />
-                      </button>
+                      />
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-[var(--text-secondary)] py-4 text-center border border-dashed border-[var(--border-primary)] rounded-lg">
+                <Muted className="text-sm py-4 text-center border border-dashed border-[var(--border-primary)] rounded-lg">
                   Aucun etage defini. Ajoutez des etages pour ce batiment.
-                </p>
+                </Muted>
               )}
 
-              <p className="text-xs text-[var(--text-secondary)]">
+              <Muted className="text-xs">
                 Conseil: Ajoutez les etages dans l'ordre (Rez-de-chaussee, Etage 1, Etage 2, etc.)
-              </p>
+              </Muted>
             </Stack>
           </FormField>
         </>
@@ -291,15 +296,18 @@ export default function BuildingForm() {
   ];
 
   return (
-    <FormPage
-      title={isEdit ? 'Modifier le batiment' : 'Nouveau batiment'}
-      subtitle={isEdit ? formData.name : 'Ajouter un nouveau batiment'}
-      icon={Building2}
-      backPath="/buildings"
-      onSubmit={handleSubmit}
-      submitLabel={isEdit ? 'Enregistrer' : 'Creer le batiment'}
-      submitting={submitting}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEdit ? 'Modifier le batiment' : 'Nouveau batiment'}
+        subtitle={isEdit ? formData.name : 'Ajouter un nouveau batiment'}
+        icon={Building2}
+        backPath="/buildings"
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Enregistrer' : 'Creer le batiment'}
+        submitting={submitting}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

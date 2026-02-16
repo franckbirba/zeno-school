@@ -25,6 +25,9 @@ import {
   Muted,
   Center,
   DataTable,
+  ConfirmDialog,
+  useConfirmDialog,
+  EntityLink,
 } from '../../../components/ui';
 
 const STATUS_MAP = {
@@ -41,6 +44,7 @@ export default function PlanningDetail() {
     dataKey: 'planningEvents',
     fetchAction: 'fetchPlanningEvents',
   });
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
   const {
     deletePlanningEvent,
     fetchPlanningEvents,
@@ -63,14 +67,20 @@ export default function PlanningDetail() {
   const deliveryMode = DELIVERY_MODES[event.deliveryMode];
   const status = STATUS_MAP[event.status] || STATUS_MAP.draft;
 
-  const handleDelete = async () => {
-    if (!confirm('Etes-vous sur de vouloir supprimer cet evenement ?')) return;
-    try {
-      await deletePlanningEvent(id);
-      navigate('/planning');
-    } catch (error) {
-      console.error('Error deleting event:', error);
-    }
+  const handleDelete = () => {
+    showConfirm({
+      title: 'Supprimer',
+      message: 'Etes-vous sur de vouloir supprimer cet evenement ?',
+      variant: 'danger',
+      onConfirm: async () => {
+        try {
+          await deletePlanningEvent(id);
+          navigate('/planning');
+        } catch (error) {
+          console.error('Error deleting event:', error);
+        }
+      }
+    });
   };
 
   const handleDuplicate = async () => {
@@ -154,11 +164,19 @@ export default function PlanningDetail() {
               </ContentGrid>
 
               {event.moduleCode && (
-                <LabelValue label="Module" value={`${event.moduleCode}${event.moduleName ? ` - ${event.moduleName}` : ''}`} />
+                <LabelValue label="Module" value={
+                  event.moduleId
+                    ? <EntityLink type="module" id={event.moduleId} label={`${event.moduleCode}${event.moduleName ? ` - ${event.moduleName}` : ''}`} />
+                    : `${event.moduleCode}${event.moduleName ? ` - ${event.moduleName}` : ''}`
+                } />
               )}
 
               {event.promotionName && (
-                <LabelValue label="Promotion" value={event.promotionName} />
+                <LabelValue label="Promotion" value={
+                  event.promotionId
+                    ? <EntityLink type="promotion" id={event.promotionId} label={event.promotionName} />
+                    : event.promotionName
+                } />
               )}
 
               {deliveryMode && (
@@ -168,7 +186,9 @@ export default function PlanningDetail() {
               {room && (
                 <Stack gap={1}>
                   <Muted>Salle</Muted>
-                  <InfoRow icon={MapPin}>{room.name} (Capacite: {room.capacity})</InfoRow>
+                  <InfoRow icon={MapPin}>
+                    <EntityLink type="room" id={room._id || room.id} label={room.name} /> (Capacite: {room.capacity})
+                  </InfoRow>
                 </Stack>
               )}
 
@@ -236,6 +256,7 @@ export default function PlanningDetail() {
           </Card>
         )}
       </ContentGrid>
+      <ConfirmDialog {...dialogProps} />
     </Page>
   );
 }

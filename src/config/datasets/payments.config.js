@@ -385,7 +385,7 @@ export const studentTuitionConfig = {
   actions: {
     header: [], // Header actions handled by wrapper page
     row: [
-      { id: 'addPayment', icon: 'Plus', modal: 'AddPaymentModal' },
+      { id: 'addPayment', icon: 'Plus', navigateTo: '/finance/payments/new' },
       { id: 'sendReminder', icon: 'Bell', handler: 'sendPaymentReminder', showIf: { field: 'tuitionStatus', value: 'late' } },
     ],
   },

@@ -10,15 +10,21 @@ import {
   LoadingState,
   Page,
 } from '../../../../components/ui';
-import { Select, Textarea } from '../../../../components/ui';
+import { Select, Textarea, Label } from '../../../../components/ui';
 
-const COMMENT_CATEGORIES = [
-  { id: 'general', label: 'General' },
-  { id: 'academic', label: 'Academique' },
-  { id: 'behavior', label: 'Comportement' },
-  { id: 'progress', label: 'Progres' },
-  { id: 'warning', label: 'Avertissement' },
-  { id: 'positive', label: 'Positif' },
+const COMMENT_CATEGORY_OPTIONS = [
+  { value: 'general', label: 'General' },
+  { value: 'academic', label: 'Academique' },
+  { value: 'behavior', label: 'Comportement' },
+  { value: 'progress', label: 'Progres' },
+  { value: 'warning', label: 'Avertissement' },
+  { value: 'positive', label: 'Positif' },
+];
+
+const VISIBILITY_OPTIONS = [
+  { value: 'staff', label: 'Personnel uniquement' },
+  { value: 'teachers', label: 'Enseignants' },
+  { value: 'all', label: 'Tous' },
 ];
 
 export default function PedagogicalCommentForm() {
@@ -80,32 +86,22 @@ export default function PedagogicalCommentForm() {
       content: (
         <FormRow>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Categorie
-            </label>
+            <Label>Categorie</Label>
             <Select
               value={formData.category}
-              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+              onChange={(val) => setFormData({ ...formData, category: val })}
+              options={COMMENT_CATEGORY_OPTIONS}
               fullWidth
-            >
-              {COMMENT_CATEGORIES.map(cat => (
-                <option key={cat.id} value={cat.id}>{cat.label}</option>
-              ))}
-            </Select>
+            />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Visibilite
-            </label>
+            <Label>Visibilite</Label>
             <Select
               value={formData.visibility}
-              onChange={(e) => setFormData({ ...formData, visibility: e.target.value })}
+              onChange={(val) => setFormData({ ...formData, visibility: val })}
+              options={VISIBILITY_OPTIONS}
               fullWidth
-            >
-              <option value="staff">Personnel uniquement</option>
-              <option value="teachers">Enseignants</option>
-              <option value="all">Tous</option>
-            </Select>
+            />
           </div>
         </FormRow>
       ),
@@ -115,9 +111,7 @@ export default function PedagogicalCommentForm() {
       icon: MessageSquare,
       content: (
         <div>
-          <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-            Contenu <span className="text-[var(--accent-error)]">*</span>
-          </label>
+          <Label required>Contenu</Label>
           <Textarea
             value={formData.content}
             onChange={(value) => setFormData({ ...formData, content: value })}

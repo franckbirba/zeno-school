@@ -22,6 +22,9 @@ import {
   Button,
   IconButton,
   ConfirmDialog,
+  Strong,
+  Muted,
+  Text,
 } from '../../../../components/ui';
 
 /**
@@ -241,16 +244,17 @@ export default function ContractsTracker() {
             <Filter size={16} strokeWidth={1.75} className="text-gray-400" />
             <Select
               value={statusFilter}
-              onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+              onChange={(val) => { setStatusFilter(val); setPage(1); }}
               className="w-auto"
-            >
-              <option value="all">Tous les statuts</option>
-              <option value="pending">En attente d'envoi</option>
-              <option value="sent">Envoyes</option>
-              <option value="partially_signed">En cours</option>
-              <option value="completed">Completes</option>
-              <option value="cancelled">Annules</option>
-            </Select>
+              options={[
+                { value: 'all', label: 'Tous les statuts' },
+                { value: 'pending', label: "En attente d'envoi" },
+                { value: 'sent', label: 'Envoyes' },
+                { value: 'partially_signed', label: 'En cours' },
+                { value: 'completed', label: 'Completes' },
+                { value: 'cancelled', label: 'Annules' },
+              ]}
+            />
           </div>
           <IconButton
             icon={RefreshCw}
@@ -299,20 +303,20 @@ export default function ContractsTracker() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <FileSignature size={16} strokeWidth={1.75} className="text-primary-600 flex-shrink-0" />
-                      <p className="font-medium text-gray-900 truncate">{contract.name}</p>
+                      <Strong className="truncate">{contract.name}</Strong>
                     </div>
-                    <p className="text-sm text-gray-500 mt-0.5">
+                    <Muted className="mt-0.5">
                       {contract.docuseal?.templateName}
-                    </p>
+                    </Muted>
                   </div>
 
                   {/* Primary association */}
                   {contract.primaryAssociation?.name && (
                     <div className="hidden md:flex items-center gap-2 text-sm text-gray-500">
                       <User size={16} strokeWidth={1.75} />
-                      <span className="truncate max-w-[150px]">
+                      <Text className="truncate max-w-[150px]">
                         {contract.primaryAssociation.name}
-                      </span>
+                      </Text>
                     </div>
                   )}
 
@@ -333,9 +337,9 @@ export default function ContractsTracker() {
                         </div>
                       ))}
                     </div>
-                    <span className="text-sm text-gray-500">
+                    <Muted className="text-sm">
                       {contract.completedCount}/{contract.totalSigners}
-                    </span>
+                    </Muted>
                   </div>
 
                   {/* Status badge */}
@@ -354,7 +358,7 @@ export default function ContractsTracker() {
                 {expandedId === contract._id && (
                   <div className="px-4 pb-4 bg-gray-50/50">
                     <div className="pt-4">
-                      <h4 className="text-sm font-medium text-gray-900 mb-3">Signataires</h4>
+                      <Strong className="text-sm block mb-3">Signataires</Strong>
                       <div className="space-y-2">
                         {contract.signers?.map((signer, idx) => (
                           <div
@@ -364,12 +368,12 @@ export default function ContractsTracker() {
                             <div className="flex items-center gap-3">
                               {getSignerStatusIcon(signer.status)}
                               <div>
-                                <p className="text-sm font-medium text-gray-900">
+                                <Strong className="text-sm">
                                   {signer.role}
-                                </p>
-                                <p className="text-xs text-gray-500">
+                                </Strong>
+                                <Muted className="text-xs">
                                   {signer.name || signer.email}
-                                </p>
+                                </Muted>
                               </div>
                             </div>
 
@@ -377,20 +381,20 @@ export default function ContractsTracker() {
                               {/* Status info */}
                               <div className="text-right text-xs">
                                 {signer.status === 'completed' && signer.completedAt && (
-                                  <p className="text-emerald-600">
+                                  <Text className="text-emerald-600 text-xs">
                                     Signe le {formatDate(signer.completedAt)}
-                                  </p>
+                                  </Text>
                                 )}
                                 {signer.status === 'opened' && signer.openedAt && (
-                                  <p className="text-primary-600">
+                                  <Text className="text-primary-600 text-xs">
                                     Ouvert le {formatDate(signer.openedAt)}
-                                  </p>
+                                  </Text>
                                 )}
                                 {signer.status === 'sent' && (
-                                  <p className="text-primary-500">Invitation envoyee</p>
+                                  <Text className="text-primary-500 text-xs">Invitation envoyee</Text>
                                 )}
                                 {signer.status === 'pending' && (
-                                  <p className="text-amber-500">En attente d'envoi</p>
+                                  <Text className="text-amber-500 text-xs">En attente d'envoi</Text>
                                 )}
                               </div>
 
@@ -455,20 +459,22 @@ export default function ContractsTracker() {
                       {/* Events timeline */}
                       {contract.events?.length > 0 && (
                         <div className="mt-4 pt-4">
-                          <button
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            icon={History}
                             onClick={(e) => e.stopPropagation()}
-                            className="flex items-center gap-2 text-sm text-gray-500 mb-2"
+                            className="mb-2"
                           >
-                            <History size={16} strokeWidth={1.75} />
                             Historique ({contract.events.length} evenements)
-                          </button>
+                          </Button>
                           <div className="space-y-1 max-h-40 overflow-y-auto">
                             {contract.events.slice(-5).reverse().map((event, idx) => (
                               <div key={idx} className="text-xs text-gray-500 flex items-center gap-2">
                                 <span className="w-2 h-2 bg-gray-300 rounded-full" />
-                                <span>{event.type}</span>
-                                {event.signerRole && <span className="text-gray-400">({event.signerRole})</span>}
-                                <span className="text-gray-400">{formatDate(event.timestamp)}</span>
+                                <Text>{event.type}</Text>
+                                {event.signerRole && <Text className="text-gray-400">({event.signerRole})</Text>}
+                                <Text className="text-gray-400">{formatDate(event.timestamp)}</Text>
                               </div>
                             ))}
                           </div>
@@ -486,9 +492,9 @@ export default function ContractsTracker() {
       {/* Pagination */}
       {pagination && pagination.totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-500">
+          <Muted>
             {pagination.total} contrat{pagination.total > 1 ? 's' : ''}
-          </p>
+          </Muted>
           <Pagination
             currentPage={page}
             totalPages={pagination.totalPages}

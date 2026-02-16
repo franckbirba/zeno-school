@@ -181,32 +181,23 @@ export default function TeacherForm() {
             <FormField label="Type de contrat">
               <Select
                 value={formData.contractType}
-                onChange={(e) => handleChange('contractType', e.target.value)}
-              >
-                {CONTRACT_TYPES.map(t => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('contractType', val)}
+                options={CONTRACT_TYPES}
+              />
             </FormField>
             <FormField label="Disponibilité">
               <Select
                 value={formData.availability}
-                onChange={(e) => handleChange('availability', e.target.value)}
-              >
-                {AVAILABILITY_OPTIONS.map(a => (
-                  <option key={a.value} value={a.value}>{a.label}</option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('availability', val)}
+                options={AVAILABILITY_OPTIONS}
+              />
             </FormField>
             <FormField label="Statut">
               <Select
                 value={formData.status}
-                onChange={(e) => handleChange('status', e.target.value)}
-              >
-                {STATUS_OPTIONS.map(s => (
-                  <option key={s.value} value={s.value}>{s.label}</option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('status', val)}
+                options={STATUS_OPTIONS}
+              />
             </FormField>
           </FormRow>
           <FormRow cols={2}>

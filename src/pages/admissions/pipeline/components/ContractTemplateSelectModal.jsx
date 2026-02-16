@@ -10,6 +10,7 @@ import {
   Avatar,
   EmptyState,
   ActionBar,
+  Text,
   Strong,
   Small,
   Caption,
@@ -63,7 +64,7 @@ function ContractTemplateSelectModal({ isOpen, onClose, onSelect }) {
         <Flex gap={3} align="center">
           <Avatar icon={FileSignature} className="bg-teal-100 text-teal-600" />
           <Stack gap={0}>
-            <span>Selectionner un template</span>
+            <Text>Selectionner un template</Text>
             <Small muted>Choisissez le modele de contrat a envoyer</Small>
           </Stack>
         </Flex>

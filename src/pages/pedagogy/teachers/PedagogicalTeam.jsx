@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../../../store/appStore';
+import { useURLSearch, useURLFilter } from '../../../hooks/useURLState';
 import {
-  Page, PageHeader, StatsGrid, StatCard, Modal, EmptyState, Badge, Avatar,
-  Button, IconButton, FormField, Input, Select, Checkbox,
+  Page, PageHeader, StatsGrid, StatCard, EmptyState, Badge, Avatar,
+  Button, IconButton,
   FilterBar, FilterSelect, Grid, Flex, Stack, Inline, Card, CardContent,
-  InfoRow, Title, Muted, ContentGrid, Divider
+  InfoRow, Title, Muted,
+  ConfirmDialog, useConfirmDialog
 } from '../../../components/ui';
 import {
   Users, Plus, Mail, Phone, BookOpen, Edit2, Trash2,
@@ -17,6 +20,13 @@ const ROLES = [
   { id: 'tutor', label: 'Tuteur', variant: 'success' },
   { id: 'supervisor', label: 'Superviseur', variant: 'warning' },
   { id: 'counselor', label: 'Conseiller pedagogique', variant: 'error' },
+];
+
+const ROLE_OPTIONS = ROLES.map(r => ({ value: r.id, label: r.label }));
+
+const STATUS_OPTIONS = [
+  { value: 'active', label: 'Actif' },
+  { value: 'inactive', label: 'Inactif' },
 ];
 
 function PedagoCard({ pedago, modules, onEdit, onDelete }) {
@@ -100,153 +110,12 @@ function PedagoCard({ pedago, modules, onEdit, onDelete }) {
   );
 }
 
-function AddEditPedagoModal({ pedago, modules, onClose, onSave }) {
-  const [formData, setFormData] = useState({
-    firstName: pedago?.firstName || '',
-    lastName: pedago?.lastName || '',
-    email: pedago?.email || '',
-    phone: pedago?.phone || '',
-    role: pedago?.role || 'teacher',
-    specialization: pedago?.specialization || '',
-    moduleIds: pedago?.moduleIds || [],
-    status: pedago?.status || 'active',
-  });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSave(formData);
-  };
-
-  const toggleModule = (moduleId) => {
-    setFormData(prev => ({
-      ...prev,
-      moduleIds: prev.moduleIds.includes(moduleId)
-        ? prev.moduleIds.filter(id => id !== moduleId)
-        : [...prev.moduleIds, moduleId]
-    }));
-  };
-
-  const footer = (
-    <>
-      <Button variant="secondary" onClick={onClose}>
-        Annuler
-      </Button>
-      <Button variant="primary-solid" onClick={handleSubmit}>
-        {pedago ? 'Enregistrer' : 'Ajouter'}
-      </Button>
-    </>
-  );
-
-  return (
-    <Modal
-      isOpen={true}
-      onClose={onClose}
-      title={pedago ? 'Modifier le membre' : 'Nouveau membre'}
-      size="lg"
-      footer={footer}
-    >
-      <form onSubmit={handleSubmit}>
-        <Stack gap={4}>
-          <ContentGrid columns={2}>
-            <FormField label="Prenom" required>
-              <Input
-                type="text"
-                required
-                value={formData.firstName}
-                onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-              />
-            </FormField>
-            <FormField label="Nom" required>
-              <Input
-                type="text"
-                required
-                value={formData.lastName}
-                onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-              />
-            </FormField>
-          </ContentGrid>
-
-          <ContentGrid columns={2}>
-            <FormField label="Email" required>
-              <Input
-                type="email"
-                required
-                value={formData.email}
-                onChange={(e) => setFormData({...formData, email: e.target.value})}
-              />
-            </FormField>
-            <FormField label="Telephone">
-              <Input
-                type="tel"
-                value={formData.phone}
-                onChange={(e) => setFormData({...formData, phone: e.target.value})}
-              />
-            </FormField>
-          </ContentGrid>
-
-          <ContentGrid columns={2}>
-            <FormField label="Role" required>
-              <Select
-                required
-                value={formData.role}
-                onChange={(e) => setFormData({...formData, role: e.target.value})}
-              >
-                {ROLES.map(role => (
-                  <option key={role.id} value={role.id}>{role.label}</option>
-                ))}
-              </Select>
-            </FormField>
-            <FormField label="Specialisation">
-              <Input
-                type="text"
-                value={formData.specialization}
-                onChange={(e) => setFormData({...formData, specialization: e.target.value})}
-                placeholder="Ex: Mathematiques, Informatique..."
-              />
-            </FormField>
-          </ContentGrid>
-
-          <FormField label="Modules assignes">
-            <Card className="max-h-48 overflow-y-auto">
-              {modules.length === 0 ? (
-                <Muted className="block text-center py-2">Aucun module disponible</Muted>
-              ) : (
-                <Stack gap={1}>
-                  {modules.map(module => (
-                    <Checkbox
-                      key={module.id}
-                      label={`${module.code} - ${module.name}`}
-                      checked={formData.moduleIds.includes(module.id)}
-                      onChange={() => toggleModule(module.id)}
-                    />
-                  ))}
-                </Stack>
-              )}
-            </Card>
-            <Muted className="mt-1">{formData.moduleIds.length} module(s) selectionne(s)</Muted>
-          </FormField>
-
-          <FormField label="Statut">
-            <Select
-              value={formData.status}
-              onChange={(e) => setFormData({...formData, status: e.target.value})}
-            >
-              <option value="active">Actif</option>
-              <option value="inactive">Inactif</option>
-            </Select>
-          </FormField>
-        </Stack>
-      </form>
-    </Modal>
-  );
-}
-
 export default function PedagogicalTeam() {
-  const { pedagogicalTeam, modules, addPedago, updatePedago, deletePedago } = useAppStore();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterRole, setFilterRole] = useState('all');
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [editingPedago, setEditingPedago] = useState(null);
+  const { pedagogicalTeam, modules, deletePedago } = useAppStore();
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
+  const [searchQuery, setSearchQuery] = useURLSearch();
+  const [filterRole, setFilterRole] = useURLFilter('role', 'all');
+  const navigate = useNavigate();
 
   const filteredTeam = pedagogicalTeam.filter(p => {
     const matchSearch = searchQuery === '' ||
@@ -255,25 +124,17 @@ export default function PedagogicalTeam() {
     return matchSearch && matchRole && p.status === 'active';
   });
 
-  const handleSave = (formData) => {
-    if (editingPedago) {
-      updatePedago(editingPedago.id, formData);
-    } else {
-      addPedago(formData);
-    }
-    setShowAddModal(false);
-    setEditingPedago(null);
-  };
-
-  const handleEdit = (pedago) => {
-    setEditingPedago(pedago);
-    setShowAddModal(true);
-  };
+  const handleEdit = (pedago) => navigate(`/pedagogical-team/${pedago.id}/edit`);
 
   const handleDelete = (id) => {
-    if (confirm('Etes-vous sur de vouloir supprimer ce membre de l\'equipe pedagogique ?')) {
-      deletePedago(id);
-    }
+    showConfirm({
+      title: 'Supprimer',
+      message: 'Etes-vous sur de vouloir supprimer ce membre de l\'equipe pedagogique ?',
+      variant: 'danger',
+      onConfirm: () => {
+        deletePedago(id);
+      }
+    });
   };
 
   const stats = {
@@ -292,7 +153,7 @@ export default function PedagogicalTeam() {
           <Button
             variant="primary"
             icon={Plus}
-            onClick={() => { setEditingPedago(null); setShowAddModal(true); }}
+            onClick={() => navigate('/pedagogical-team/new')}
           >
             Ajouter un membre
           </Button>
@@ -338,20 +199,13 @@ export default function PedagogicalTeam() {
           icon={Users}
           title="Aucun membre trouve"
           description="Commencez par ajouter des membres a votre equipe pedagogique."
-          action={() => { setEditingPedago(null); setShowAddModal(true); }}
+          action={() => navigate('/pedagogical-team/new')}
           actionLabel="Ajouter un membre"
           actionIcon={Plus}
         />
       )}
 
-      {showAddModal && (
-        <AddEditPedagoModal
-          pedago={editingPedago}
-          modules={modules}
-          onClose={() => { setShowAddModal(false); setEditingPedago(null); }}
-          onSave={handleSave}
-        />
-      )}
+      <ConfirmDialog {...dialogProps} />
     </Page>
   );
 }

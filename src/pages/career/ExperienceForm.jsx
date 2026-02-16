@@ -12,6 +12,8 @@ import {
   Checkbox,
   SkillsChipInput,
   ChipInput,
+  Toast,
+  useToast,
 } from '../../components/ui';
 
 const CONTRACT_TYPES = [
@@ -67,6 +69,7 @@ export default function ExperienceForm() {
   });
 
   const [submitting, setSubmitting] = useState(false);
+  const { toastProps, showToast } = useToast();
 
   // Load existing experience data in edit mode
   useEffect(() => {
@@ -113,7 +116,7 @@ export default function ExperienceForm() {
       navigate(`/alumni/${alumniId}`);
     } catch (error) {
       console.error('Error saving experience:', error);
-      alert('Erreur lors de l\'enregistrement');
+      showToast('Erreur lors de l\'enregistrement', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -156,12 +159,9 @@ export default function ExperienceForm() {
               <Select
                 required
                 value={formData.contractType}
-                onChange={(e) => handleChange('contractType', e.target.value)}
-              >
-                {CONTRACT_TYPES.map(t => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('contractType', val)}
+                options={CONTRACT_TYPES}
+              />
             </FormField>
           </FormRow>
 
@@ -261,15 +261,18 @@ export default function ExperienceForm() {
   ];
 
   return (
-    <FormPage
-      title={isEdit ? 'Modifier l\'experience' : 'Ajouter une experience'}
-      subtitle={`${alumni.firstName} ${alumni.lastName}`}
-      icon={Briefcase}
-      backPath={`/alumni/${alumniId}`}
-      onSubmit={handleSubmit}
-      submitLabel={isEdit ? 'Enregistrer' : 'Ajouter'}
-      submitting={submitting}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEdit ? 'Modifier l\'experience' : 'Ajouter une experience'}
+        subtitle={`${alumni.firstName} ${alumni.lastName}`}
+        icon={Briefcase}
+        backPath={`/alumni/${alumniId}`}
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Enregistrer' : 'Ajouter'}
+        submitting={submitting}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

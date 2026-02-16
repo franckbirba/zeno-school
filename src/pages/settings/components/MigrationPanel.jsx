@@ -1,17 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { Database, RefreshCw, CheckCircle, AlertCircle, ArrowRight } from 'lucide-react';
 import { migrationManager } from '../../../utils/migrationManager';
-import { Card, CardHeader, CardTitle, CardContent } from '../../../components/ui';
-import { Button } from '../../../components/ui';
-import { Badge } from '../../../components/ui';
-import { Alert } from '../../../components/ui';
-import { LoadingState, LoadingSpinner } from '../../../components/ui';
+import {
+  Card, CardHeader, CardTitle, CardContent,
+  Button,
+  Badge,
+  Alert,
+  LoadingState, LoadingSpinner,
+  Toast, useToast,
+  ConfirmDialog, useConfirmDialog,
+  Heading, Strong, Text, Muted,
+} from '../../../components/ui';
 
 export default function MigrationPanel() {
   const [migrationStatus, setMigrationStatus] = useState(null);
   const [migrationInProgress, setMigrationInProgress] = useState(false);
   const [migrationResults, setMigrationResults] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { toastProps, showToast } = useToast();
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
 
   useEffect(() => {
     loadStatus();
@@ -29,25 +36,28 @@ export default function MigrationPanel() {
     }
   };
 
-  const handleMigrate = async () => {
-    if (!confirm('Voulez-vous lancer la migration des donnees vers MongoDB?\n\nCela copiera toutes les donnees de localStorage vers la base de donnees.\nLes donnees localStorage ne seront PAS supprimees.')) {
-      return;
-    }
+  const handleMigrate = () => {
+    showConfirm({
+      title: 'Lancer la migration',
+      message: 'Voulez-vous lancer la migration des donnees vers MongoDB ?\n\nCela copiera toutes les donnees de localStorage vers la base de donnees.\nLes donnees localStorage ne seront PAS supprimees.',
+      variant: 'danger',
+      onConfirm: async () => {
+        setMigrationInProgress(true);
+        setMigrationResults(null);
 
-    setMigrationInProgress(true);
-    setMigrationResults(null);
-
-    try {
-      const results = await migrationManager.migrateAll();
-      setMigrationResults(results);
-      await loadStatus();
-      alert('Migration terminee avec succes !');
-    } catch (error) {
-      console.error('Erreur migration:', error);
-      alert(`Erreur pendant la migration: ${error.message}`);
-    } finally {
-      setMigrationInProgress(false);
-    }
+        try {
+          const results = await migrationManager.migrateAll();
+          setMigrationResults(results);
+          await loadStatus();
+          showToast('Migration terminee avec succes !', 'success');
+        } catch (error) {
+          console.error('Erreur migration:', error);
+          showToast(`Erreur pendant la migration: ${error.message}`, 'error');
+        } finally {
+          setMigrationInProgress(false);
+        }
+      },
+    });
   };
 
   if (loading) {
@@ -63,11 +73,11 @@ export default function MigrationPanel() {
             <Database size={28} strokeWidth={1.75} />
           </div>
           <div className="flex-1">
-            <h2 className="text-2xl font-bold text-white mb-2">Migration vers MongoDB</h2>
-            <p className="text-white/90">
+            <Heading level={2} className="text-white mb-2">Migration vers MongoDB</Heading>
+            <Text className="text-white/90">
               Copiez vos donnees depuis le localStorage du navigateur vers la base de donnees MongoDB.
               Les donnees localStorage seront conservees pour permettre un rollback si necessaire.
-            </p>
+            </Text>
           </div>
         </div>
       </Card>
@@ -85,7 +95,7 @@ export default function MigrationPanel() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Candidats */}
               <div className="space-y-3">
-                <h4 className="font-medium text-gray-900">Candidats</h4>
+                <Strong className="block">Candidats</Strong>
                 <div className="flex items-center justify-between p-4 bg-primary-500/10 rounded-xl">
                   <div>
                     <div className="text-xs text-gray-500 mb-1">localStorage</div>
@@ -101,7 +111,7 @@ export default function MigrationPanel() {
 
               {/* Formulaires */}
               <div className="space-y-3">
-                <h4 className="font-medium text-gray-900">Formulaires</h4>
+                <Strong className="block">Formulaires</Strong>
                 <div className="flex items-center justify-between p-4 bg-violet-500/10 rounded-xl">
                   <div>
                     <div className="text-xs text-gray-500 mb-1">localStorage</div>
@@ -117,7 +127,7 @@ export default function MigrationPanel() {
 
               {/* Integrations */}
               <div className="space-y-3">
-                <h4 className="font-medium text-gray-900">Integrations</h4>
+                <Strong className="block">Integrations</Strong>
                 <div className="flex items-center justify-between p-4 bg-amber-500/10 rounded-xl">
                   <div>
                     <div className="text-xs text-gray-500 mb-1">localStorage</div>
@@ -179,7 +189,7 @@ export default function MigrationPanel() {
               {/* Candidats */}
               <div className="p-4 bg-gray-50 rounded-xl">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-medium text-gray-900">Candidats</h4>
+                  <Strong className="block">Candidats</Strong>
                   <div className="flex items-center gap-4 text-sm">
                     <Badge variant="success" size="lg">
                       <CheckCircle size={14} strokeWidth={1.75} className="mr-1" />
@@ -208,7 +218,7 @@ export default function MigrationPanel() {
                           ) : (
                             <AlertCircle size={14} strokeWidth={1.75} className="text-red-600" />
                           )}
-                          <span className="text-gray-500">{detail.email} - {detail.status} {detail.reason && `(${detail.reason})`}</span>
+                          <Muted>{detail.email} - {detail.status} {detail.reason && `(${detail.reason})`}</Muted>
                         </div>
                       ))}
                     </div>
@@ -219,7 +229,7 @@ export default function MigrationPanel() {
               {/* Formulaires */}
               <div className="p-4 bg-gray-50 rounded-xl">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-medium text-gray-900">Formulaires</h4>
+                  <Strong className="block">Formulaires</Strong>
                   <div className="flex items-center gap-4 text-sm">
                     <Badge variant="success" size="lg">
                       <CheckCircle size={14} strokeWidth={1.75} className="mr-1" />
@@ -238,7 +248,7 @@ export default function MigrationPanel() {
               {/* Integrations */}
               <div className="p-4 bg-gray-50 rounded-xl">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-medium text-gray-900">Integrations</h4>
+                  <Strong className="block">Integrations</Strong>
                   <div className="flex items-center gap-4 text-sm">
                     <Badge variant="success" size="lg">
                       <CheckCircle size={14} strokeWidth={1.75} className="mr-1" />
@@ -267,6 +277,9 @@ export default function MigrationPanel() {
           <li>Apres une migration reussie, l'application utilisera MongoDB par defaut</li>
         </ul>
       </Alert>
+
+      <Toast {...toastProps} />
+      <ConfirmDialog {...dialogProps} />
     </div>
   );
 }

@@ -10,6 +10,8 @@ import {
   ActionBar,
   Button,
   Text,
+  TextLink,
+  Strong,
   Caption,
   Input,
   Select,
@@ -174,15 +176,15 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
               <Stack gap={1}>
                 <Inline gap={2}>
                   <Mail size={14} strokeWidth={1.5} />
-                  <a href={`mailto:${candidate.email}`} className="text-sm text-gray-700 hover:text-primary-600 transition-colors">
+                  <TextLink href={`mailto:${candidate.email}`} external>
                     {candidate.email}
-                  </a>
+                  </TextLink>
                 </Inline>
                 <Inline gap={2}>
                   <Phone size={14} strokeWidth={1.5} />
-                  <a href={`tel:${formatPhone(candidate.phone).replace(/\s/g, '')}`} className="text-sm text-gray-700 hover:text-primary-600 transition-colors">
+                  <TextLink href={`tel:${formatPhone(candidate.phone).replace(/\s/g, '')}`} external>
                     {formatPhone(candidate.phone)}
-                  </a>
+                  </TextLink>
                 </Inline>
                 {candidate.phone && onSendWhatsApp && (
                   <Button variant="ghost" size="sm" icon={MessageCircle} onClick={() => onSendWhatsApp(candidate)}>
@@ -213,7 +215,7 @@ function InfoTab({ candidate, isEditing, onChange, onSave, onCancel, onSendWhats
           {candidate.testScore && (
             <LabelValue
               label="Score du test"
-              value={<span className="font-medium text-primary-600">{candidate.testScore}%</span>}
+              value={<Strong className="text-primary-600">{candidate.testScore}%</Strong>}
             />
           )}
         </Stack>

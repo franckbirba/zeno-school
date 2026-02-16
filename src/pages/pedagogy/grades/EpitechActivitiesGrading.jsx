@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { EpitechGradingModal } from './components';
 import { apiService } from '../../../services/apiService';
+import { useURLSearch, useURLFilter } from '../../../hooks/useURLState';
 import {
   Page,
   PageHeader,
@@ -19,19 +20,23 @@ import {
   FilterBar,
   FilterSelect,
   DataList,
-  Modal,
   Badge,
   Avatar,
   LoadingSpinner,
   Button,
   Muted,
-  InfoRow
+  Strong,
+  Text,
+  InfoRow,
+  Toast,
+  useToast
 } from '../../../components/ui';
 
 /**
  * Page de gestion des activites et notation Epitech
  */
 function EpitechActivitiesGrading() {
+  const { toastProps, showToast } = useToast();
   const [students, setStudents] = useState([]);
   const [modules, setModules] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,8 +44,8 @@ function EpitechActivitiesGrading() {
   const [selectedModule, setSelectedModule] = useState(null);
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [selectedStudent, setSelectedStudent] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState('all');
+  const [searchQuery, setSearchQuery] = useURLSearch();
+  const [filterType, setFilterType] = useURLFilter('type', 'all');
 
   // Modules avec gradingSchema Epitech
   const epitechModules = useMemo(() => {
@@ -117,7 +122,7 @@ function EpitechActivitiesGrading() {
       setSelectedActivity(null);
     } catch (error) {
       console.error('Error saving grade:', error);
-      alert('Erreur lors de l\'enregistrement de la note');
+      showToast('Erreur lors de l\'enregistrement de la note', 'error');
     }
   };
 
@@ -202,7 +207,7 @@ function EpitechActivitiesGrading() {
                         <BookOpen size={14} strokeWidth={1.5} className="text-primary-600" />
                       </Center>
                       <Stack gap={1}>
-                        <span className="font-medium text-gray-900 text-sm">{module.name}</span>
+                        <Strong className="text-gray-900 text-sm">{module.name}</Strong>
                         <Inline gap={3}>
                           <Muted>{module.code}</Muted>
                           <Badge variant="info" size="sm">{module.credits} ECTS</Badge>
@@ -218,9 +223,9 @@ function EpitechActivitiesGrading() {
                       </Stack>
                     </Inline>
                     <Inline gap={4}>
-                      <span className="text-sm text-gray-900">
+                      <Text className="text-sm text-gray-900">
                         {activitiesWithSchema.length} activites
-                      </span>
+                      </Text>
                       <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
                     </Inline>
                   </Flex>
@@ -286,7 +291,7 @@ function EpitechActivitiesGrading() {
                   <Flex justify="between" align="start">
                     <Stack gap={2} className="flex-1">
                       <Inline gap={3}>
-                        <span className="font-medium text-gray-900 text-sm">{activity.name}</span>
+                        <Strong className="text-gray-900 text-sm">{activity.name}</Strong>
                         {hasMoulinette && (
                           <Inline gap={1}>
                             <Cpu size={10} strokeWidth={1.5} className="text-purple-600" />
@@ -371,9 +376,9 @@ function EpitechActivitiesGrading() {
                       shape="square"
                     />
                     <Stack gap={0}>
-                      <span className="font-medium text-gray-900 text-sm">
+                      <Strong className="text-gray-900 text-sm">
                         {student.firstName} {student.lastName}
-                      </span>
+                      </Strong>
                       <Muted>{student.matricule}</Muted>
                     </Stack>
                   </Inline>
@@ -385,25 +390,18 @@ function EpitechActivitiesGrading() {
         </Card>
       </Stack>
 
-      {/* Modal de notation */}
-      <Modal
-        isOpen={!!selectedStudent}
-        onClose={() => setSelectedStudent(null)}
-        title={`Noter ${selectedStudent?.firstName} ${selectedStudent?.lastName}`}
-        subtitle={selectedActivity.name}
-        size="xl"
-      >
-        {selectedStudent && (
-          <EpitechGradingModal
-            activity={selectedActivity}
-            student={selectedStudent}
-            gradingSchema={selectedActivity.gradingSchema}
-            onClose={() => setSelectedStudent(null)}
-            onSave={handleGradeSave}
-            existingGrade={null}
-          />
-        )}
-      </Modal>
+      <Toast {...toastProps} />
+
+      {selectedStudent && (
+        <EpitechGradingModal
+          activity={selectedActivity}
+          student={selectedStudent}
+          gradingSchema={selectedActivity.gradingSchema}
+          onClose={() => setSelectedStudent(null)}
+          onSave={handleGradeSave}
+          existingGrade={null}
+        />
+      )}
     </Page>
   );
 }

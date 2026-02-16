@@ -12,7 +12,7 @@ import { useApiStore } from '../../store/apiStore';
 import apiService from '../../services/apiService';
 import DocumentUpload from '../shared/DocumentUpload';
 import { getApiUrl } from '../../config/api';
-import { Text, Heading, Caption, Small, Strong, Label } from '../../components/ui';
+import { Text, Heading, Caption, Small, Strong, Label, Toast, useToast, EntityLink } from '../../components/ui';
 import {
   Page,
   PageHeader,
@@ -279,6 +279,7 @@ export default function StudentPortal() {
   const [studentData, setStudentData] = useState(null);
   const [portalEvents, setPortalEvents] = useState([]);
   const [eventLoading, setEventLoading] = useState(null);
+  const { toastProps, showToast } = useToast();
 
   // Load all data from API on mount
   useEffect(() => {
@@ -344,7 +345,7 @@ export default function StudentPortal() {
       await fetchPortalEvents();
     } catch (error) {
       console.error('Error registering:', error);
-      alert(error.message || 'Erreur lors de l\'inscription');
+      showToast(error.message || 'Erreur lors de l\'inscription', 'error');
     } finally {
       setEventLoading(null);
     }
@@ -359,7 +360,7 @@ export default function StudentPortal() {
       await fetchPortalEvents();
     } catch (error) {
       console.error('Error unregistering:', error);
-      alert(error.message || 'Erreur lors de la desinscription');
+      showToast(error.message || 'Erreur lors de la desinscription', 'error');
     } finally {
       setEventLoading(null);
     }
@@ -442,7 +443,7 @@ export default function StudentPortal() {
               <Inline gap={3} className="pl-3 border-l border-white/20">
                 <Stack gap={0} className="text-right hidden sm:block">
                   <Text variant="value" className="text-white">{student.firstName} {student.lastName}</Text>
-                  <Caption className="text-primary-200">{student.promoName}</Caption>
+                  <EntityLink type="promotion" id={student.promotionId} label={student.promoName} variant="subtle" className="text-primary-200 hover:text-white" />
                 </Stack>
                 <Avatar
                   firstName={student.firstName}
@@ -643,12 +644,12 @@ export default function StudentPortal() {
                 <LabelValue
                   label="Modules valides"
                   value={
-                    <span className="text-emerald-600">
+                    <Text className="text-emerald-600">
                       <Text variant="stat" className="text-emerald-600">
                         {studentGrades.filter(g => g.grade >= 10).length}
                       </Text>
                       <Caption className="ml-1">sur {studentGrades.length}</Caption>
-                    </span>
+                    </Text>
                   }
                 />
               </Card>
@@ -656,12 +657,12 @@ export default function StudentPortal() {
                 <LabelValue
                   label="Credits obtenus"
                   value={
-                    <span className="text-primary-600">
+                    <Text className="text-primary-600">
                       <Text variant="stat" className="text-primary-600">
                         {student.credits}
                       </Text>
                       <Caption className="ml-1">ECTS</Caption>
-                    </span>
+                    </Text>
                   }
                 />
               </Card>
@@ -964,6 +965,7 @@ export default function StudentPortal() {
           <Muted>2026 Epitech Africa - Campus Abidjan | Portail Etudiant</Muted>
         </Center>
       </Card>
+      <Toast {...toastProps} />
     </Page>
   );
 }

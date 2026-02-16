@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
 import {
   Send, Mail, Loader2, Globe, FileText, Users, ChevronDown, Info
 } from 'lucide-react';
-import { apiService } from '../../../../services/apiService';
-import { Modal, Alert, Button, Badge, FormField, Input, Select, Textarea, Checkbox } from '../../../../components/ui';
+import { Modal, Alert, Button, Badge, FormField, Input, Select, Textarea, Checkbox, Title, Text, Strong, Muted } from '../../../../components/ui';
+import useInvitationSending from './useInvitationSending';
 
 /**
  * SendInvitationModal - Modal for sending contract signing invitations via Resend
@@ -20,167 +19,44 @@ export default function SendInvitationModal({
   contract,
   onSuccess,
 }) {
-  const [loading, setLoading] = useState(false);
-  const [loadingDomains, setLoadingDomains] = useState(false);
-  const [loadingTemplates, setLoadingTemplates] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(false);
-
-  // Resend domains
-  const [domains, setDomains] = useState([]);
-  const [selectedDomain, setSelectedDomain] = useState('');
-
-  // Email settings
-  const [fromEmail, setFromEmail] = useState('');
-  const [fromName, setFromName] = useState('');
-
-  // Email templates (category: contract)
-  const [templates, setTemplates] = useState([]);
-  const [selectedTemplate, setSelectedTemplate] = useState('');
-  const [useTemplate, setUseTemplate] = useState(false);
-
-  // Custom message
-  const [customMessage, setCustomMessage] = useState('');
-  const [customSubject, setCustomSubject] = useState('');
-
-  // Selected signers to send to
-  const [selectedSigners, setSelectedSigners] = useState([]);
-
-  // Load domains and templates on mount
-  useEffect(() => {
-    if (isOpen) {
-      loadDomains();
-      loadTemplates();
-      // Select all pending signers by default
-      if (contract?.signers) {
-        const pendingSigners = contract.signers
-          .filter(s => s.status === 'pending')
-          .map(s => s.submitterId);
-        setSelectedSigners(pendingSigners);
-      }
-    }
-  }, [isOpen, contract]);
-
-  const loadDomains = async () => {
-    setLoadingDomains(true);
-    try {
-      const result = await apiService.get('/resend/domains');
-      if (result.domains) {
-        setDomains(result.domains.filter(d => d.status === 'verified'));
-        // Select first verified domain by default
-        const verified = result.domains.find(d => d.status === 'verified');
-        if (verified) {
-          setSelectedDomain(verified.name);
-          setFromEmail(`noreply@${verified.name}`);
-        }
-      }
-    } catch (err) {
-      console.error('Error loading domains:', err);
-    } finally {
-      setLoadingDomains(false);
-    }
-  };
-
-  const loadTemplates = async () => {
-    setLoadingTemplates(true);
-    try {
-      const result = await apiService.get('/message-templates?category=contract&type=email');
-      if (result.templates) {
-        setTemplates(result.templates.filter(t => t.active));
-      }
-    } catch (err) {
-      console.error('Error loading templates:', err);
-    } finally {
-      setLoadingTemplates(false);
-    }
-  };
-
-  const handleDomainChange = (domainName) => {
-    setSelectedDomain(domainName);
-    // Update from email to match domain
-    const currentPrefix = fromEmail.split('@')[0] || 'noreply';
-    setFromEmail(`${currentPrefix}@${domainName}`);
-  };
-
-  const toggleSigner = (submitterId) => {
-    if (selectedSigners.includes(submitterId)) {
-      setSelectedSigners(selectedSigners.filter(id => id !== submitterId));
-    } else {
-      setSelectedSigners([...selectedSigners, submitterId]);
-    }
-  };
-
-  const selectAllSigners = () => {
-    const pendingIds = contract.signers
-      .filter(s => s.status === 'pending')
-      .map(s => s.submitterId);
-    setSelectedSigners(pendingIds);
-  };
-
-  const deselectAllSigners = () => {
-    setSelectedSigners([]);
-  };
-
-  const handleSubmit = async () => {
-    setError(null);
-
-    if (selectedSigners.length === 0) {
-      setError('Veuillez selectionner au moins un signataire');
-      return;
-    }
-
-    if (!fromEmail || !fromEmail.includes('@')) {
-      setError('Email d\'expedition invalide');
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const payload = {
-        signerIds: selectedSigners,
-        from: fromEmail,
-        fromName: fromName || 'Epitech Africa',
-        customSubject: customSubject || undefined,
-        customMessage: customMessage || undefined,
-      };
-
-      if (useTemplate && selectedTemplate) {
-        payload.templateId = selectedTemplate;
-      }
-
-      const result = await apiService.post(`/contracts/${contract._id}/send-invitation`, payload);
-
-      if (result.success) {
-        setSuccess(true);
-        setTimeout(() => {
-          onSuccess?.();
-          onClose();
-          // Reset state
-          setSuccess(false);
-          setError(null);
-        }, 1500);
-      } else {
-        setError(result.error || 'Erreur lors de l\'envoi');
-      }
-    } catch (err) {
-      console.error('Error sending invitations:', err);
-      setError(err.message || 'Erreur lors de l\'envoi des invitations');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    loading,
+    loadingDomains,
+    loadingTemplates,
+    error,
+    success,
+    domains,
+    selectedDomain,
+    handleDomainChange,
+    fromEmail,
+    setFromEmail,
+    fromName,
+    setFromName,
+    templates,
+    selectedTemplate,
+    setSelectedTemplate,
+    useTemplate,
+    setUseTemplate,
+    customMessage,
+    setCustomMessage,
+    customSubject,
+    setCustomSubject,
+    selectedSigners,
+    toggleSigner,
+    selectAllSigners,
+    deselectAllSigners,
+    pendingSigners,
+    sentSigners,
+    handleSubmit,
+  } = useInvitationSending({ isOpen, contract, onClose, onSuccess });
 
   if (!isOpen) return null;
 
-  const pendingSigners = contract?.signers?.filter(s => s.status === 'pending') || [];
-  const sentSigners = contract?.signers?.filter(s => s.status === 'sent') || [];
-
   const modalFooter = !success && (
     <div className="flex items-center justify-between w-full">
-      <p className="text-sm text-gray-500">
+      <Muted className="text-sm">
         {selectedSigners.length} signataire(s) selectionne(s)
-      </p>
+      </Muted>
       <div className="flex gap-3">
         <Button
           variant="secondary"
@@ -231,24 +107,26 @@ export default function SendInvitationModal({
             {/* Signers selection */}
             <div className="bg-gray-50 rounded-2xl p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                <Title className="flex items-center gap-2">
                   <Users size={18} strokeWidth={1.75} className="text-primary-600" />
                   Signataires a notifier
-                </h3>
+                </Title>
                 <div className="flex gap-2">
-                  <button
+                  <Button
+                    variant="primary"
+                    size="sm"
                     onClick={selectAllSigners}
-                    className="text-xs text-primary-600 hover:text-primary-700 font-medium"
                   >
                     Tout selectionner
-                  </button>
-                  <span className="text-gray-300">|</span>
-                  <button
+                  </Button>
+                  <Text className="text-gray-300">|</Text>
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={deselectAllSigners}
-                    className="text-xs text-gray-500 hover:text-gray-700 font-medium"
                   >
                     Tout deselectionner
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -273,10 +151,10 @@ export default function SendInvitationModal({
                         onChange={() => toggleSigner(signer.submitterId)}
                       />
                       <div className="flex-1">
-                        <p className="font-medium text-gray-900">{signer.role}</p>
-                        <p className="text-sm text-gray-500">
+                        <Strong>{signer.role}</Strong>
+                        <Muted className="text-sm">
                           {signer.name || signer.email}
-                        </p>
+                        </Muted>
                       </div>
                       <Badge variant="warning" size="lg">
                         En attente
@@ -288,18 +166,18 @@ export default function SendInvitationModal({
 
               {/* Already sent signers info */}
               {sentSigners.length > 0 && (
-                <p className="mt-3 text-xs text-gray-500">
+                <Muted className="mt-3 text-xs">
                   {sentSigners.length} signataire(s) deja notifie(s)
-                </p>
+                </Muted>
               )}
             </div>
 
             {/* Email Configuration */}
             <div className="bg-gray-50 rounded-2xl p-6">
-              <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <Title className="mb-4 flex items-center gap-2">
                 <Mail size={18} strokeWidth={1.75} className="text-primary-600" />
                 Configuration email
-              </h3>
+              </Title>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Domain selection */}
@@ -349,33 +227,35 @@ export default function SendInvitationModal({
 
             {/* Template or Custom */}
             <div className="bg-gray-50 rounded-2xl p-6">
-              <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <Title className="mb-4 flex items-center gap-2">
                 <FileText size={18} strokeWidth={1.75} className="text-primary-600" />
                 Contenu de l'email
-              </h3>
+              </Title>
 
               {/* Toggle template vs custom */}
               <div className="flex gap-3 mb-4">
-                <button
+                <Button
+                  variant="ghost"
                   onClick={() => setUseTemplate(false)}
-                  className={`flex-1 p-3 rounded-xl text-sm font-medium transition-colors ${
+                  className={`flex-1 p-3 rounded-xl ${
                     !useTemplate
                       ? 'bg-primary-500/10 text-primary-700 ring-2 ring-primary-500/30'
                       : 'bg-white text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   Email par defaut
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
                   onClick={() => setUseTemplate(true)}
-                  className={`flex-1 p-3 rounded-xl text-sm font-medium transition-colors ${
+                  className={`flex-1 p-3 rounded-xl ${
                     useTemplate
                       ? 'bg-primary-500/10 text-primary-700 ring-2 ring-primary-500/30'
                       : 'bg-white text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   Utiliser un template
-                </button>
+                </Button>
               </div>
 
               {useTemplate ? (
@@ -405,9 +285,9 @@ export default function SendInvitationModal({
                   </FormField>
 
                   {/* Template variables info */}
-                  <p className="mt-3 text-xs text-gray-500">
+                  <Muted className="mt-3 text-xs">
                     Variables disponibles: {'{'}signerName{'}'}, {'{'}contractName{'}'}, {'{'}signingUrl{'}'}, {'{'}signerRole{'}'}
-                  </p>
+                  </Muted>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -433,19 +313,19 @@ export default function SendInvitationModal({
 
                   {/* Preview */}
                   <div className="bg-white rounded-xl p-4">
-                    <p className="text-xs font-medium text-gray-500 mb-2">Apercu de l'email:</p>
+                    <Muted className="text-xs mb-2">Apercu de l'email:</Muted>
                     <div className="text-sm text-gray-700">
-                      <p className="font-medium">Bonjour [Nom du signataire],</p>
-                      <p className="mt-2">Vous etes invite(e) a signer le document suivant :</p>
-                      <p className="font-medium mt-1">{contract?.name}</p>
+                      <Strong>Bonjour [Nom du signataire],</Strong>
+                      <Text className="mt-2">Vous etes invite(e) a signer le document suivant :</Text>
+                      <Strong className="mt-1">{contract?.name}</Strong>
                       {customMessage && (
-                        <p className="mt-2 text-gray-500 italic">{customMessage}</p>
+                        <Muted className="mt-2 italic">{customMessage}</Muted>
                       )}
-                      <p className="mt-3">
+                      <Text className="mt-3">
                         <span className="inline-block bg-primary-600 text-white px-4 py-2 rounded-xl text-xs font-medium">
                           Signer le document
                         </span>
-                      </p>
+                      </Text>
                     </div>
                   </div>
                 </div>

@@ -1,27 +1,17 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ClipboardList, User, FileText, CreditCard, Shield, Users,
-  CheckCircle2, RefreshCw, MessageSquare, PlayCircle, ChevronRight,
+  ClipboardList, RefreshCw, PlayCircle, ChevronRight,
 } from 'lucide-react';
 import useEnrollmentStore from '../../../store/enrollmentStore';
+import { useURLSearch, useURLFilter } from '../../../hooks/useURLState';
 import {
   Page, PageHeader, StatsGrid, StatCard, FilterBar, FilterSelect,
-  DataTable, Modal, Stack, Flex, Inline, Divider,
-  Badge, ProgressBar, Button, IconButton, Input, SubHeader, Muted,
-  LoadingSpinner, EmptyState,
+  DataTable, Stack, Flex, Inline,
+  Badge, ProgressBar, Button, SubHeader, Muted,
+  LoadingSpinner, EmptyState, Toast, useToast, ConfirmDialog, useConfirmDialog,
 } from '../../../components/ui';
 import { ENROLLMENT_STEP_ORDER, ENROLLMENT_STEP_LABELS } from '../../../constants/admissionStatus';
-
-const STEP_ICONS = {
-  personal_info: User,
-  documents: FileText,
-  legal_guardian: Shield,
-  financial_guardian: Users,
-  first_payment: CreditCard,
-  contract: ClipboardList,
-  final_validation: CheckCircle2,
-};
 
 const STATUS_CONFIG = {
   pending: { label: 'En attente', variant: 'default' },
@@ -30,15 +20,6 @@ const STATUS_CONFIG = {
   abandoned: { label: 'Abandonne', variant: 'error' },
   cancelled: { label: 'Annule', variant: 'default' },
   admitted: { label: 'Admis', variant: 'warning' },
-};
-
-const STEP_STATUS_VARIANTS = {
-  pending: 'default',
-  in_progress: 'info',
-  completed: 'success',
-  skipped: 'default',
-  sent: 'warning',
-  partially_signed: 'warning',
 };
 
 const STATUS_OPTIONS = [
@@ -50,198 +31,25 @@ const STATUS_OPTIONS = [
 ];
 
 // ============================================
-// Enrollment Detail Modal
-// ============================================
-function EnrollmentDetailModal({
-  enrollment,
-  onClose,
-  onCompleteStep,
-  onFinalize,
-  onAbandon,
-  onAddNote,
-}) {
-  const [noteText, setNoteText] = useState('');
-
-  const getProgress = (e) => {
-    if (!e?.config?.steps) return 0;
-    const requiredSteps = ENROLLMENT_STEP_ORDER.filter(key => {
-      const sc = e.config.steps[key];
-      return sc && sc.required !== false;
-    });
-    if (requiredSteps.length === 0) return 100;
-    const done = requiredSteps.filter(key => {
-      const s = e.steps?.[key]?.status;
-      return s === 'completed' || s === 'skipped';
-    });
-    return Math.round((done.length / requiredSteps.length) * 100);
-  };
-
-  const handleAddNote = () => {
-    if (!noteText.trim()) return;
-    onAddNote(noteText.trim());
-    setNoteText('');
-  };
-
-  if (!enrollment) return null;
-
-  return (
-    <Modal
-      isOpen={!!enrollment}
-      onClose={onClose}
-      title={`${enrollment.candidateSnapshot?.firstName || ''} ${enrollment.candidateSnapshot?.lastName || ''}`}
-      subtitle={enrollment.candidateSnapshot?.email}
-      size="lg"
-      footer={
-        enrollment.status === 'in_progress' && (
-          <Inline gap={4}>
-            <Button variant="danger" size="sm" onClick={onAbandon}>
-              Abandonner
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={getProgress(enrollment) < 100}
-              onClick={onFinalize}
-            >
-              Finaliser l'inscription
-            </Button>
-          </Inline>
-        )
-      }
-    >
-      <Stack gap={6}>
-        <Flex justify="between">
-          <Badge
-            variant={(STATUS_CONFIG[enrollment.status] || STATUS_CONFIG.pending).variant}
-            dot
-          >
-            {(STATUS_CONFIG[enrollment.status] || STATUS_CONFIG.pending).label}
-          </Badge>
-          <Muted>{getProgress(enrollment)}% complete</Muted>
-        </Flex>
-
-        <Stack gap={0}>
-          <SubHeader>Etapes d'inscription</SubHeader>
-          {ENROLLMENT_STEP_ORDER.map(stepKey => {
-            const stepConfig = enrollment.config?.steps?.[stepKey];
-            const stepData = enrollment.steps?.[stepKey] || {};
-            const StepIcon = STEP_ICONS[stepKey] || FileText;
-            const isRequired = stepConfig?.required !== false;
-            const statusVariant = STEP_STATUS_VARIANTS[stepData.status] || 'default';
-
-            if (!stepConfig) return null;
-
-            return (
-              <Stack key={stepKey} gap={1} className="py-4 border-b border-gray-100 last:border-0">
-                <Flex justify="between">
-                  <Inline gap={3}>
-                    <StepIcon
-                      size={14}
-                      strokeWidth={1.5}
-                      className={
-                        stepData.status === 'completed'
-                          ? 'text-emerald-500'
-                          : stepData.status === 'skipped'
-                          ? 'text-gray-400'
-                          : 'text-gray-600'
-                      }
-                    />
-                    <Stack gap={0}>
-                      <span className="font-medium text-gray-900 text-sm">
-                        {ENROLLMENT_STEP_LABELS[stepKey] || stepKey}
-                      </span>
-                      {!isRequired && <Muted>Optionnel</Muted>}
-                      {stepData.skipReason && <Muted className="italic">{stepData.skipReason}</Muted>}
-                    </Stack>
-                  </Inline>
-                  <Inline gap={2}>
-                    <Badge variant={statusVariant} size="sm">
-                      {stepData.status === 'completed' ? 'Fait' : stepData.status === 'skipped' ? 'Ignore' : stepData.status === 'in_progress' ? 'En cours' : 'En attente'}
-                    </Badge>
-                    {stepData.status === 'pending' && isRequired && enrollment.status === 'in_progress' && stepKey !== 'final_validation' && (
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => onCompleteStep(stepKey)}
-                      >
-                        Valider
-                      </Button>
-                    )}
-                  </Inline>
-                </Flex>
-                {stepData.completedAt && (
-                  <Muted className="ml-7">
-                    Complete le {new Date(stepData.completedAt).toLocaleDateString('fr-FR')}
-                  </Muted>
-                )}
-              </Stack>
-            );
-          })}
-        </Stack>
-
-        <Divider />
-
-        <Stack gap={3}>
-          <SubHeader>Notes</SubHeader>
-          <Inline gap={2}>
-            <Input
-              type="text"
-              placeholder="Ajouter une note..."
-              value={noteText}
-              onChange={e => setNoteText(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handleAddNote()}
-              className="flex-1"
-            />
-            <IconButton
-              icon={MessageSquare}
-              variant="primary"
-              onClick={handleAddNote}
-              disabled={!noteText.trim()}
-            />
-          </Inline>
-          <Stack gap={0}>
-            {enrollment.notes?.map((note, i) => (
-              <Stack key={i} gap={1} className="py-3 border-b border-gray-100 last:border-0">
-                <span className="text-sm text-gray-700">{note.content}</span>
-                <Muted>{new Date(note.createdAt).toLocaleDateString('fr-FR')}</Muted>
-              </Stack>
-            ))}
-          </Stack>
-        </Stack>
-      </Stack>
-    </Modal>
-  );
-}
-
-// ============================================
 // Main EnrollmentsDataset Component
 // ============================================
 export default function EnrollmentsDataset() {
   const navigate = useNavigate();
   const {
     enrollments, admittedCandidates, stats, loading,
-    fetchEnrollments, fetchStats, fetchEnrollment, createEnrollment,
-    currentEnrollment, updateStep, finalizeEnrollment,
-    abandonEnrollment, addNote, clearCurrent,
+    fetchEnrollments, fetchStats, createEnrollment,
   } = useEnrollmentStore();
 
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [selectedId, setSelectedId] = useState(null);
-  const [showDetail, setShowDetail] = useState(false);
+  const [search, setSearch] = useURLSearch();
+  const [statusFilter, setStatusFilter] = useURLFilter('status', '');
   const [creatingFor, setCreatingFor] = useState(null);
+  const { showToast, toastProps } = useToast();
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
 
   useEffect(() => {
     fetchEnrollments();
     fetchStats();
   }, []);
-
-  useEffect(() => {
-    if (selectedId) {
-      fetchEnrollment(selectedId);
-      setShowDetail(true);
-    }
-  }, [selectedId]);
 
   // Calculate progress for an enrollment
   const getProgress = useCallback((enrollment) => {
@@ -340,68 +148,18 @@ export default function EnrollmentsDataset() {
       await fetchEnrollments();
       fetchStats();
       if (enrollment?._id) {
-        setSelectedId(enrollment._id);
+        navigate(`/enrollments/${enrollment._id}`);
       }
     } catch (err) {
-      alert(`Erreur: ${err.message}`);
+      showToast(`Erreur: ${err.message}`, 'error');
     } finally {
       setCreatingFor(null);
     }
   };
 
-  const handleCompleteStep = async (step) => {
-    if (!currentEnrollment) return;
-    try {
-      await updateStep(currentEnrollment._id, step, null, 'completed');
-      fetchEnrollment(currentEnrollment._id);
-    } catch (err) {
-      console.error('Error completing step:', err);
-    }
-  };
-
-  const handleFinalize = async () => {
-    if (!currentEnrollment) return;
-    if (!confirm('Finaliser l\'inscription ? Un compte etudiant et un compte utilisateur seront crees.')) return;
-    try {
-      await finalizeEnrollment(currentEnrollment._id);
-      fetchEnrollments();
-      fetchStats();
-    } catch (err) {
-      alert(`Erreur: ${err.message}`);
-    }
-  };
-
-  const handleAbandon = async () => {
-    if (!currentEnrollment) return;
-    const reason = prompt('Raison de l\'abandon:');
-    if (!reason) return;
-    try {
-      await abandonEnrollment(currentEnrollment._id, reason);
-      fetchEnrollments();
-      fetchStats();
-    } catch (err) {
-      alert(`Erreur: ${err.message}`);
-    }
-  };
-
-  const handleAddNote = async (noteText) => {
-    if (!currentEnrollment) return;
-    try {
-      await addNote(currentEnrollment._id, noteText);
-    } catch (err) {
-      console.error('Error adding note:', err);
-    }
-  };
-
-  const handleCloseDetail = () => {
-    setShowDetail(false);
-    setSelectedId(null);
-    clearCurrent();
-  };
-
   const handleRowClick = (row) => {
     if (row.type !== 'candidate') {
-      setSelectedId(row._id);
+      navigate(`/enrollments/${row._id}`);
     }
   };
 
@@ -419,9 +177,9 @@ export default function EnrollmentsDataset() {
         const snap = row.candidateSnapshot || {};
         return (
           <Stack gap={0}>
-            <span className="font-medium text-gray-900">
+            <SubHeader>
               {snap.firstName} {snap.lastName}
-            </span>
+            </SubHeader>
             <Muted>{snap.email}</Muted>
           </Stack>
         );
@@ -563,14 +321,8 @@ export default function EnrollmentsDataset() {
         />
       )}
 
-      <EnrollmentDetailModal
-        enrollment={showDetail ? currentEnrollment : null}
-        onClose={handleCloseDetail}
-        onCompleteStep={handleCompleteStep}
-        onFinalize={handleFinalize}
-        onAbandon={handleAbandon}
-        onAddNote={handleAddNote}
-      />
+      <Toast {...toastProps} />
+      <ConfirmDialog {...dialogProps} />
     </Page>
   );
 }

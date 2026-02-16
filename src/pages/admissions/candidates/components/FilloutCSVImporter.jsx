@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Upload, AlertCircle, CheckCircle, FileText, Users, ChevronRight, ArrowRight } from 'lucide-react';
 import { useCrmStore } from '../../../../store/crmStore';
-import { Modal, Button, Card, Alert, Badge, FormField, FilterSelect, DataTable, LoadingSpinner, ProgressBar, Stack, Flex, Inline, Grid, Center, Muted } from '../../../../components/ui';
+import { Modal, Button, Card, Alert, Badge, FormField, Select, DataTable, LoadingSpinner, ProgressBar, Stack, Flex, Inline, Grid, Center, Muted, Toast, useToast, Title, Strong, Text } from '../../../../components/ui';
 
 /**
  * FilloutCSVImporter - Importateur CSV pour les formulaires Fillout
@@ -20,6 +20,7 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
   const fileInputRef = useRef(null);
 
   const { addContact } = useCrmStore();
+  const { toastProps, showToast } = useToast();
 
   // Stages disponibles dans le pipeline d'admissions
   const ADMISSION_STAGES = [
@@ -199,7 +200,7 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
     if (!selectedFile) return;
 
     if (!selectedFile.name.endsWith('.csv')) {
-      alert('Veuillez selectionner un fichier CSV');
+      showToast('Veuillez selectionner un fichier CSV', 'error');
       return;
     }
 
@@ -354,11 +355,11 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
                   }`}>
                     {s.num}
                   </Center>
-                  <span className={`text-sm font-medium ${
+                  <Strong className={`text-sm ${
                     step >= s.num ? 'text-gray-900' : 'text-gray-500'
                   }`}>
                     {s.label}
-                  </span>
+                  </Strong>
                 </Inline>
                 {idx < 3 && (
                   <ChevronRight size={18} strokeWidth={1.75} className={`mx-2 ${
@@ -379,12 +380,12 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
               className="p-12 text-center border-2 border-dashed border-gray-300 hover:border-primary-400 cursor-pointer"
             >
               <Upload size={48} strokeWidth={1.75} className="text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              <Title className="mb-2">
                 Selectionnez un fichier CSV
-              </h3>
-              <p className="text-sm text-gray-500 mb-4">
+              </Title>
+              <Muted className="text-sm mb-4">
                 Fichier d'export du formulaire Fillout Inscription PGE CIV
-              </p>
+              </Muted>
               <Button
                 onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click(); }}
               >
@@ -413,25 +414,25 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
               title={`${parseResult.contacts.length} contacts detectes`}
             >
               {parseResult.errors.length > 0 && (
-                <span>{parseResult.errors.length} erreur(s) detectee(s)</span>
+                <Text>{parseResult.errors.length} erreur(s) detectee(s)</Text>
               )}
             </Alert>
 
             <Stack gap={4}>
               <FormField label="Statut dans le pipeline d'admissions">
-                <FilterSelect
+                <Select
                   value={selectedStage}
                   onChange={(val) => setSelectedStage(val)}
                   options={ADMISSION_STAGES}
                   placeholder="Selectionner une etape..."
                 />
-                <p className="text-sm text-gray-500 mt-1.5">
+                <Muted className="text-sm mt-1.5">
                   Les contacts importes seront assignes a cette etape du pipeline
-                </p>
+                </Muted>
               </FormField>
 
               <FormField label="Type de contact">
-                <FilterSelect
+                <Select
                   value={selectedType}
                   onChange={(val) => setSelectedType(val)}
                   options={CONTACT_TYPES}
@@ -444,7 +445,7 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
               <Alert variant="error" title="Erreurs detectees">
                 <Stack gap={1} className="max-h-40 overflow-y-auto mt-2">
                   {parseResult.errors.map((error, idx) => (
-                    <span key={idx} className="text-sm">- {error}</span>
+                    <Text key={idx} className="text-sm">- {error}</Text>
                   ))}
                 </Stack>
               </Alert>
@@ -456,11 +457,11 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
         {step === 3 && parseResult && (
           <Stack gap={4}>
             <Card className="p-4">
-              <h4 className="font-semibold text-gray-900 mb-3">Apercu de l'import</h4>
+              <Strong className="block mb-3">Apercu de l'import</Strong>
               <Grid columns={2} gap={4} className="text-sm">
                 <Inline gap={2}>
                   <Muted className="text-gray-500">Nombre de contacts:</Muted>
-                  <span className="font-semibold text-gray-900">{parseResult.contacts.length}</span>
+                  <Strong>{parseResult.contacts.length}</Strong>
                 </Inline>
                 <Inline gap={2}>
                   <Muted className="text-gray-500">Statut:</Muted>
@@ -475,7 +476,7 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
 
             <DataTable
               columns={[
-                { key: 'lastName', label: 'Nom', render: (val) => <span className="text-gray-900 font-medium">{val}</span> },
+                { key: 'lastName', label: 'Nom', render: (val) => <Strong>{val}</Strong> },
                 { key: 'firstName', label: 'Prenom' },
                 { key: 'email', label: 'Email' },
                 { key: 'phone', label: 'Telephone' },
@@ -503,7 +504,7 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
                   <Center>
                     <LoadingSpinner size="lg" />
                   </Center>
-                  <p className="text-lg font-semibold text-gray-900">Import en cours...</p>
+                  <Strong className="text-lg">Import en cours...</Strong>
                   <Muted className="text-sm text-gray-500">
                     {importResult.imported.length} / {parseResult.contacts.length} contacts importes
                   </Muted>
@@ -521,9 +522,9 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
               <Stack gap={4}>
                 <Card className="p-6 text-center">
                   <CheckCircle size={48} strokeWidth={1.75} className="text-emerald-500 mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                  <Title className="mb-3">
                     Import termine avec succes
-                  </h3>
+                  </Title>
                   <Flex justify="center" gap={6}>
                     <Inline gap={2}>
                       <Muted className="text-gray-500">Importes:</Muted>
@@ -542,7 +543,7 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
                   <Alert variant="error" title="Echecs d'import">
                     <Stack gap={1} className="mt-2">
                       {importResult.failed.map((fail, idx) => (
-                        <span key={idx} className="text-sm">- {fail.contact.email}: {fail.error}</span>
+                        <Text key={idx} className="text-sm">- {fail.contact.email}: {fail.error}</Text>
                       ))}
                     </Stack>
                   </Alert>
@@ -552,6 +553,7 @@ export default function FilloutCSVImporter({ onClose, onImportComplete }) {
           </Stack>
         )}
       </Stack>
+      <Toast {...toastProps} />
     </Modal>
   );
 }

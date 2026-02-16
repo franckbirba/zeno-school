@@ -37,7 +37,12 @@ import {
   Title,
   Description,
   Muted,
+  Text,
+  TextLink,
+  Toast,
+  useToast,
 } from '../../../components/ui';
+import { useURLTab } from '../../../hooks/useURLState';
 
 export default function IntegrationsSettings() {
   const {
@@ -52,7 +57,8 @@ export default function IntegrationsSettings() {
     getIntegrationsStatus,
   } = useIntegrationsStore();
 
-  const [activeSection, setActiveSection] = useState('airtable');
+  const { toastProps, showToast } = useToast();
+  const [activeSection, setActiveSection] = useURLTab('airtable');
   const [showTokens, setShowTokens] = useState({});
   const [savedMessage, setSavedMessage] = useState('');
   const [testResult, setTestResult] = useState(null);
@@ -174,7 +180,7 @@ export default function IntegrationsSettings() {
               ) : (
                 <AlertCircle size={16} strokeWidth={1.75} />
               )}
-              <span>{integrationStatus.totalConfigured}/{sections.length} configurees</span>
+              <Text>{integrationStatus.totalConfigured}/{sections.length} configurees</Text>
             </Inline>
           </Badge>
         </Flex>
@@ -214,7 +220,7 @@ export default function IntegrationsSettings() {
           {sections.map(section => (
             <Tab key={section.id} value={section.id} icon={section.icon}>
               <Inline gap={1}>
-                <span>{section.label}</span>
+                <Text>{section.label}</Text>
                 {section.configured && activeSection !== section.id && (
                   <Check size={14} strokeWidth={1.75} className="text-emerald-600" />
                 )}
@@ -233,7 +239,7 @@ export default function IntegrationsSettings() {
               <CardTitle>
                 <Inline gap={2}>
                   <Database className="text-orange-600" size={24} strokeWidth={1.75} />
-                  <span>Airtable</span>
+                  <Text>Airtable</Text>
                 </Inline>
               </CardTitle>
               <CardDescription>
@@ -269,7 +275,7 @@ export default function IntegrationsSettings() {
                     placeholder="patXXXXXXXXXXXXXX"
                   />
                   <Muted className="mt-1 block">
-                    Creez un token sur <a href="https://airtable.com/create/tokens" target="_blank" className="text-primary-600 hover:underline">airtable.com/create/tokens</a>
+                    Creez un token sur <TextLink href="https://airtable.com/create/tokens" external>airtable.com/create/tokens</TextLink>
                   </Muted>
                 </FormField>
 
@@ -340,7 +346,7 @@ export default function IntegrationsSettings() {
               <CardTitle>
                 <Inline gap={2}>
                   <FileSignature className="text-green-600" size={24} strokeWidth={1.75} />
-                  <span>DocuSeal</span>
+                  <Text>DocuSeal</Text>
                 </Inline>
               </CardTitle>
               <CardDescription>
@@ -388,7 +394,7 @@ export default function IntegrationsSettings() {
               <CardTitle>
                 <Inline gap={2}>
                   <Mail className="text-yellow-600" size={24} strokeWidth={1.75} />
-                  <span>Mailchimp</span>
+                  <Text>Mailchimp</Text>
                 </Inline>
               </CardTitle>
               <CardDescription>
@@ -400,7 +406,7 @@ export default function IntegrationsSettings() {
               <Stack gap={1}>
                 <Title>Comment obtenir vos credentials:</Title>
                 <Description>
-                  1. Connectez-vous a <a href="https://mailchimp.com" target="_blank" rel="noopener noreferrer" className="underline">mailchimp.com</a>
+                  1. Connectez-vous a <TextLink href="https://mailchimp.com" external>mailchimp.com</TextLink>
                 </Description>
                 <Description>2. Allez dans Profile - Extras - API Keys</Description>
                 <Description>3. Creez une nouvelle API Key</Description>
@@ -467,7 +473,7 @@ export default function IntegrationsSettings() {
               <CardTitle>
                 <Inline gap={2}>
                   <Mail className="text-purple-600" size={24} strokeWidth={1.75} />
-                  <span>Resend</span>
+                  <Text>Resend</Text>
                 </Inline>
               </CardTitle>
               <CardDescription>
@@ -479,7 +485,7 @@ export default function IntegrationsSettings() {
               <Stack gap={1}>
                 <Title>Comment obtenir votre API Key:</Title>
                 <Description>
-                  1. Connectez-vous a <a href="https://resend.com" target="_blank" rel="noopener noreferrer" className="underline">resend.com</a>
+                  1. Connectez-vous a <TextLink href="https://resend.com" external>resend.com</TextLink>
                 </Description>
                 <Description>2. Allez dans API Keys dans le menu de gauche</Description>
                 <Description>3. Creez une nouvelle API Key</Description>
@@ -513,7 +519,7 @@ export default function IntegrationsSettings() {
                     variant="primary"
                     onClick={async () => {
                       if (!resend.apiKey) {
-                        alert('Veuillez entrer une API Key');
+                        showToast('Veuillez entrer une API Key', 'warning');
                         return;
                       }
                       setIsTesting(true);
@@ -562,6 +568,8 @@ export default function IntegrationsSettings() {
           </Stack>
         </TabPanel>
       </Card>
+
+      <Toast {...toastProps} />
     </Stack>
   );
 }

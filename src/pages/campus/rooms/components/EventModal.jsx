@@ -8,12 +8,16 @@ import {
   FormField,
   Input,
   Select,
+  SearchableSelect,
   Textarea,
   ContentGrid,
+  ConfirmDialog,
+  useConfirmDialog,
 } from '../../../../components/ui';
 import { EVENT_TYPES } from './constants';
 
 export default function EventModal({ event, rooms, onClose, onSave, onDelete }) {
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
   const [formData, setFormData] = useState(() => {
     const defaultData = {
       title: '',
@@ -49,9 +53,12 @@ export default function EventModal({ event, rooms, onClose, onSave, onDelete }) 
               variant="danger"
               icon={Trash2}
               onClick={() => {
-                if (confirm('Etes-vous sur de vouloir supprimer cet evenement ?')) {
-                  onDelete();
-                }
+                showConfirm({
+                  title: 'Supprimer l\'evenement',
+                  message: 'Etes-vous sur de vouloir supprimer cet evenement ?',
+                  variant: 'danger',
+                  onConfirm: onDelete,
+                });
               }}
             >
               Supprimer
@@ -79,13 +86,10 @@ export default function EventModal({ event, rooms, onClose, onSave, onDelete }) 
         <FormField label="Type d'evenement">
           <Select
             value={formData.type}
-            onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+            onChange={(val) => setFormData({ ...formData, type: val })}
             fullWidth
-          >
-            {Object.entries(EVENT_TYPES).map(([key, val]) => (
-              <option key={key} value={key}>{val.label}</option>
-            ))}
-          </Select>
+            options={Object.entries(EVENT_TYPES).map(([key, val]) => ({ value: key, label: val.label }))}
+          />
         </FormField>
 
         <ContentGrid columns={2}>
@@ -98,18 +102,17 @@ export default function EventModal({ event, rooms, onClose, onSave, onDelete }) 
             />
           </FormField>
           <FormField label="Salle" required>
-            <Select
+            <SearchableSelect
               value={formData.roomId}
-              onChange={(e) => setFormData({ ...formData, roomId: e.target.value })}
+              onChange={(val) => setFormData({ ...formData, roomId: val })}
               fullWidth
-              required
-            >
-              {rooms.map(room => (
-                <option key={room.id} value={room.id}>
-                  {room.name} ({room.capacity} places)
-                </option>
-              ))}
-            </Select>
+              options={rooms.map(room => ({
+                value: room.id,
+                label: `${room.name} (${room.capacity} places)`,
+              }))}
+              placeholder="Selectionner une salle"
+              searchPlaceholder="Rechercher une salle..."
+            />
           </FormField>
         </ContentGrid>
 
@@ -150,6 +153,7 @@ export default function EventModal({ event, rooms, onClose, onSave, onDelete }) 
           />
         </FormField>
       </Stack>
+      <ConfirmDialog {...dialogProps} />
     </Modal>
   );
 }

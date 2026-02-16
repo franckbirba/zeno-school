@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Mail, Phone, Edit2, Calendar, DollarSign, Star, FileText, Clock,
   Plus, BookOpen, Briefcase, Trash2,
 } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
+import { useURLTab } from '../../../hooks/useURLState';
 import { useEntityDetail } from '../../../hooks';
 import { formatPhone } from '../../../utils/format';
 import {
@@ -18,6 +19,7 @@ import {
   ContentGrid,
   InfoRow,
   Muted,
+  Strong,
   Badge,
   Button,
   IconButton,
@@ -29,12 +31,6 @@ import {
   TabPanel,
   DataTable,
   EmptyState,
-  Modal,
-  FormField,
-  FormRow,
-  Input,
-  Select,
-  Textarea,
 } from '../../../components/ui';
 
 const CONTRACT_CONFIG = {
@@ -69,17 +65,12 @@ export default function TeacherDetail() {
     fetchAction: 'fetchTeachers',
   });
   const {
-    addTeacherIntervention,
     updateTeacherIntervention,
     deleteTeacherIntervention,
-    addTeacherEvaluation,
-    addTeacherDocument,
     deleteTeacherDocument,
   } = useApiStore();
 
-  const [activeTab, setActiveTab] = useState('info');
-  const [showInterventionModal, setShowInterventionModal] = useState(false);
-  const [showEvaluationModal, setShowEvaluationModal] = useState(false);
+  const [activeTab, setActiveTab] = useURLTab('info');
 
   if (loading || !teacher) {
     return (
@@ -136,7 +127,7 @@ export default function TeacherDetail() {
                 <stat.icon size={18} strokeWidth={1.75} className={`text-${stat.color}-600`} />
               </div>
               <Stack gap={0}>
-                <span className="text-lg font-semibold text-[var(--text-primary)]">{stat.value}</span>
+                <Strong className="text-lg">{stat.value}</Strong>
                 <Muted className="text-xs">{stat.label}</Muted>
               </Stack>
             </Flex>
@@ -190,9 +181,9 @@ export default function TeacherDetail() {
                 <CardTitle>Notes</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-[var(--text-secondary)] whitespace-pre-line">
+                <Muted className="text-sm whitespace-pre-line">
                   {teacher.notes}
-                </p>
+                </Muted>
               </CardContent>
             </Card>
           )}
@@ -209,7 +200,7 @@ export default function TeacherDetail() {
                 variant="secondary"
                 icon={Plus}
                 size="sm"
-                onClick={() => setShowInterventionModal(true)}
+                onClick={() => navigate(`/teachers/${id}/interventions/new`)}
               >
                 Ajouter
               </Button>
@@ -285,7 +276,7 @@ export default function TeacherDetail() {
                 variant="secondary"
                 icon={Plus}
                 size="sm"
-                onClick={() => setShowEvaluationModal(true)}
+                onClick={() => navigate(`/teachers/${id}/evaluations/new`)}
               >
                 Ajouter
               </Button>
@@ -299,13 +290,13 @@ export default function TeacherDetail() {
                     <Flex justify="between" align="start">
                       <Stack gap={1}>
                         <Flex gap={2} align="center">
-                          <span className="text-sm font-medium text-[var(--text-primary)]">
+                          <Strong className="text-sm">
                             {evaluation.evaluatorName || 'Évaluateur anonyme'}
-                          </span>
+                          </Strong>
                           <Muted className="text-xs">{evaluation.date}</Muted>
                         </Flex>
                         {evaluation.comment && (
-                          <p className="text-sm text-[var(--text-secondary)]">{evaluation.comment}</p>
+                          <Muted className="text-sm">{evaluation.comment}</Muted>
                         )}
                       </Stack>
                       <Badge variant="warning" size="lg">
@@ -366,153 +357,6 @@ export default function TeacherDetail() {
         </Card>
       </TabPanel>
 
-      {/* Intervention Modal */}
-      {showInterventionModal && (
-        <InterventionModal
-          onClose={() => setShowInterventionModal(false)}
-          onSubmit={(data) => {
-            addTeacherIntervention(id, data);
-            setShowInterventionModal(false);
-          }}
-        />
-      )}
-
-      {/* Evaluation Modal */}
-      {showEvaluationModal && (
-        <EvaluationModal
-          onClose={() => setShowEvaluationModal(false)}
-          onSubmit={(data) => {
-            addTeacherEvaluation(id, data);
-            setShowEvaluationModal(false);
-          }}
-        />
-      )}
     </Page>
-  );
-}
-
-function InterventionModal({ onClose, onSubmit }) {
-  const [form, setForm] = useState({
-    moduleName: '',
-    type: 'cours',
-    date: '',
-    hours: '',
-    notes: '',
-  });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!form.moduleName || !form.date || !form.hours) return;
-    onSubmit({ ...form, hours: Number(form.hours), status: 'planned' });
-  };
-
-  return (
-    <Modal isOpen onClose={onClose} title="Nouvelle intervention" size="md">
-      <form onSubmit={handleSubmit}>
-        <Stack gap={4}>
-          <FormField label="Module / Matière" required>
-            <Input
-              value={form.moduleName}
-              onChange={(e) => setForm(p => ({ ...p, moduleName: e.target.value }))}
-              placeholder="Ex: Algorithmique avancée"
-            />
-          </FormField>
-          <FormRow cols={2}>
-            <FormField label="Type">
-              <Select value={form.type} onChange={(e) => setForm(p => ({ ...p, type: e.target.value }))}>
-                <option value="cours">Cours</option>
-                <option value="td">TD</option>
-                <option value="tp">TP</option>
-                <option value="projet">Projet</option>
-                <option value="soutenance">Soutenance</option>
-                <option value="autre">Autre</option>
-              </Select>
-            </FormField>
-            <FormField label="Date" required>
-              <Input
-                type="date"
-                value={form.date}
-                onChange={(e) => setForm(p => ({ ...p, date: e.target.value }))}
-              />
-            </FormField>
-          </FormRow>
-          <FormRow cols={2}>
-            <FormField label="Heures" required>
-              <Input
-                type="number"
-                min="0.5"
-                step="0.5"
-                value={form.hours}
-                onChange={(e) => setForm(p => ({ ...p, hours: e.target.value }))}
-                placeholder="Ex: 3"
-              />
-            </FormField>
-          </FormRow>
-          <FormField label="Notes">
-            <Textarea
-              value={form.notes}
-              onChange={(val) => setForm(p => ({ ...p, notes: val }))}
-              rows={2}
-              placeholder="Notes additionnelles..."
-            />
-          </FormField>
-          <Flex justify="end" gap={2}>
-            <Button type="button" variant="ghost" onClick={onClose}>Annuler</Button>
-            <Button type="submit" variant="primary-solid">Ajouter</Button>
-          </Flex>
-        </Stack>
-      </form>
-    </Modal>
-  );
-}
-
-function EvaluationModal({ onClose, onSubmit }) {
-  const [form, setForm] = useState({
-    evaluatorName: '',
-    rating: '4',
-    comment: '',
-  });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!form.rating) return;
-    onSubmit({ ...form, rating: Number(form.rating) });
-  };
-
-  return (
-    <Modal isOpen onClose={onClose} title="Nouvelle évaluation" size="md">
-      <form onSubmit={handleSubmit}>
-        <Stack gap={4}>
-          <FormField label="Évaluateur">
-            <Input
-              value={form.evaluatorName}
-              onChange={(e) => setForm(p => ({ ...p, evaluatorName: e.target.value }))}
-              placeholder="Nom de l'évaluateur"
-            />
-          </FormField>
-          <FormField label="Note" required>
-            <Select value={form.rating} onChange={(e) => setForm(p => ({ ...p, rating: e.target.value }))}>
-              <option value="5">5 — Excellent</option>
-              <option value="4">4 — Très bien</option>
-              <option value="3">3 — Bien</option>
-              <option value="2">2 — Moyen</option>
-              <option value="1">1 — Insuffisant</option>
-            </Select>
-          </FormField>
-          <FormField label="Commentaire">
-            <Textarea
-              value={form.comment}
-              onChange={(val) => setForm(p => ({ ...p, comment: val }))}
-              rows={3}
-              placeholder="Commentaires sur la prestation..."
-            />
-          </FormField>
-          <Flex justify="end" gap={2}>
-            <Button type="button" variant="ghost" onClick={onClose}>Annuler</Button>
-            <Button type="submit" variant="primary-solid">Ajouter</Button>
-          </Flex>
-        </Stack>
-      </form>
-    </Modal>
   );
 }

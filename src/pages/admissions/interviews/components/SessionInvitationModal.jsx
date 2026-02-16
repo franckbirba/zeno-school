@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Send, Mail, User } from 'lucide-react';
 import apiService from '../../../../services/apiService';
-import { Modal, Alert, Button, FormField, Select, Input, LoadingSpinner } from '../../../../components/ui';
+import { Modal, Alert, Button, FormField, Select, SearchableSelect, Input, LoadingSpinner, Toast, useToast, Strong, Muted } from '../../../../components/ui';
 
 export default function SessionInvitationModal({ candidates, onClose, onSuccess }) {
   const [sessions, setSessions] = useState([]);
@@ -13,6 +13,7 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
   const [resendDomains, setResendDomains] = useState([]);
   const [selectedFromEmail, setSelectedFromEmail] = useState('');
   const [fromName, setFromName] = useState('Epitech Africa');
+  const { toastProps, showToast } = useToast();
 
   useEffect(() => {
     fetchSessions();
@@ -71,7 +72,7 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
     e.preventDefault();
 
     if (!selectedSessionId) {
-      alert('Veuillez selectionner une session');
+      showToast('Veuillez selectionner une session', 'warning');
       return;
     }
 
@@ -98,7 +99,7 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
       }
     } catch (error) {
       console.error('Error inviting candidates:', error);
-      alert('Erreur lors de l\'invitation');
+      showToast('Erreur lors de l\'invitation', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -141,68 +142,65 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
           {loading ? (
             <div className="flex items-center justify-center py-6">
               <LoadingSpinner size="sm" />
-              <span className="ml-3 text-sm text-gray-500">Chargement des sessions...</span>
+              <Muted className="ml-3">Chargement des sessions...</Muted>
             </div>
           ) : sessions.length === 0 ? (
             <Alert variant="warning">
               Aucune session disponible. Creez d'abord des creneaux d'entretien depuis le module "Creneaux d'entretien".
             </Alert>
           ) : (
-            <Select
+            <SearchableSelect
               required
               value={selectedSessionId}
-              onChange={(e) => setSelectedSessionId(e.target.value)}
-            >
-              <option value="">Selectionner une session</option>
-              {sessions.map(session => (
-                <option key={session._id} value={session._id}>
-                  {session.title} ({session.totalSlotsCreated} creneaux crees)
-                </option>
-              ))}
-            </Select>
+              onChange={(val) => setSelectedSessionId(val)}
+              options={[
+                { value: '', label: 'Selectionner une session' },
+                ...sessions.map(session => ({
+                  value: session._id,
+                  label: `${session.title} (${session.totalSlotsCreated} creneaux crees)`,
+                })),
+              ]}
+            />
           )}
-          <p className="text-xs text-gray-500 mt-2">
+          <Muted className="text-xs mt-2">
             Les candidats recevront un email les invitant a choisir un creneau disponible
-          </p>
+          </Muted>
         </FormField>
 
         {emailTemplates.length > 0 && (
           <FormField label="Template d'email" required>
-            <Select
+            <SearchableSelect
               required
               value={selectedEmailTemplate}
-              onChange={(e) => setSelectedEmailTemplate(e.target.value)}
-            >
-              <option value="">Selectionner un template</option>
-              {emailTemplates.map(template => (
-                <option key={template._id} value={template._id}>
-                  {template.name}
-                </option>
-              ))}
-            </Select>
+              onChange={(val) => setSelectedEmailTemplate(val)}
+              options={[
+                { value: '', label: 'Selectionner un template' },
+                ...emailTemplates.map(template => ({
+                  value: template._id,
+                  label: template.name,
+                })),
+              ]}
+            />
           </FormField>
         )}
 
         {selectedEmailTemplate && resendDomains.length > 0 && (
           <div className="bg-gray-50 rounded-2xl p-6">
-            <h4 className="text-sm font-medium text-gray-900 mb-4 flex items-center gap-2">
+            <Strong className="text-sm mb-4 flex items-center gap-2">
               <Mail size={16} strokeWidth={1.75} className="text-gray-500" />
               Options d'envoi
-            </h4>
+            </Strong>
             <div className="grid grid-cols-2 gap-4">
               <FormField label="Email d'envoi">
-                <Select
+                <SearchableSelect
                   value={selectedFromEmail}
-                  onChange={(e) => setSelectedFromEmail(e.target.value)}
-                >
-                  {resendDomains.map(domain => (
-                    <optgroup key={domain.name} label={domain.name}>
-                      <option value={`noreply@${domain.name}`}>noreply@{domain.name}</option>
-                      <option value={`admissions@${domain.name}`}>admissions@{domain.name}</option>
-                      <option value={`contact@${domain.name}`}>contact@{domain.name}</option>
-                    </optgroup>
-                  ))}
-                </Select>
+                  onChange={(val) => setSelectedFromEmail(val)}
+                  options={resendDomains.flatMap(domain => [
+                    { value: `noreply@${domain.name}`, label: `noreply@${domain.name}` },
+                    { value: `admissions@${domain.name}`, label: `admissions@${domain.name}` },
+                    { value: `contact@${domain.name}`, label: `contact@${domain.name}` },
+                  ])}
+                />
               </FormField>
               <FormField label="Nom de l'expediteur">
                 <div className="relative">
@@ -220,6 +218,7 @@ export default function SessionInvitationModal({ candidates, onClose, onSuccess 
           </div>
         )}
       </form>
+      <Toast {...toastProps} />
     </Modal>
   );
 }

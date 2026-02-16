@@ -10,15 +10,15 @@ import {
   LoadingState,
   Page,
 } from '../../../../components/ui';
-import { Input, Select, Textarea } from '../../../../components/ui';
+import { Input, Select, Textarea, Label } from '../../../../components/ui';
 
-const TRACKING_TYPES = [
-  { id: 'meeting', label: 'Reunion' },
-  { id: 'tutoring', label: 'Tutorat' },
-  { id: 'counseling', label: 'Accompagnement' },
-  { id: 'mentoring', label: 'Mentorat' },
-  { id: 'workshop', label: 'Atelier' },
-  { id: 'other', label: 'Autre' },
+const TRACKING_TYPE_OPTIONS = [
+  { value: 'meeting', label: 'Reunion' },
+  { value: 'tutoring', label: 'Tutorat' },
+  { value: 'counseling', label: 'Accompagnement' },
+  { value: 'mentoring', label: 'Mentorat' },
+  { value: 'workshop', label: 'Atelier' },
+  { value: 'other', label: 'Autre' },
 ];
 
 export default function PedagogicalTrackingForm() {
@@ -85,24 +85,17 @@ export default function PedagogicalTrackingForm() {
         <>
           <FormRow>
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Type <span className="text-[var(--accent-error)]">*</span>
-              </label>
+              <Label required>Type</Label>
               <Select
                 value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                onChange={(val) => setFormData({ ...formData, type: val })}
+                options={TRACKING_TYPE_OPTIONS}
                 fullWidth
                 required
-              >
-                {TRACKING_TYPES.map(type => (
-                  <option key={type.id} value={type.id}>{type.label}</option>
-                ))}
-              </Select>
+              />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Date <span className="text-[var(--accent-error)]">*</span>
-              </label>
+              <Label required>Date</Label>
               <Input
                 type="date"
                 value={formData.date}
@@ -113,9 +106,7 @@ export default function PedagogicalTrackingForm() {
           </FormRow>
           <FormRow>
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Duree
-              </label>
+              <Label>Duree</Label>
               <Input
                 type="text"
                 value={formData.duration}
@@ -124,9 +115,7 @@ export default function PedagogicalTrackingForm() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Participants
-              </label>
+              <Label>Participants</Label>
               <Input
                 type="text"
                 value={formData.participants}
@@ -143,9 +132,7 @@ export default function PedagogicalTrackingForm() {
       icon: FileText,
       content: (
         <div>
-          <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-            Description <span className="text-[var(--accent-error)]">*</span>
-          </label>
+          <Label required>Description</Label>
           <Textarea
             value={formData.description}
             onChange={(value) => setFormData({ ...formData, description: value })}
@@ -162,9 +149,7 @@ export default function PedagogicalTrackingForm() {
       content: (
         <>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Resultats / Points cles
-            </label>
+            <Label>Resultats / Points cles</Label>
             <Textarea
               value={formData.outcomes}
               onChange={(value) => setFormData({ ...formData, outcomes: value })}
@@ -173,9 +158,7 @@ export default function PedagogicalTrackingForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Prochaines etapes
-            </label>
+            <Label>Prochaines etapes</Label>
             <Textarea
               value={formData.nextSteps}
               onChange={(value) => setFormData({ ...formData, nextSteps: value })}

@@ -7,7 +7,7 @@ import {
 import apiService from '../../services/apiService';
 import {
   Badge, Button, Alert, LoadingSpinner, EmptyState, Tabs, Tab,
-  Card, Stack, Flex, Inline, Grid, Title, Muted, Center
+  Card, Stack, Flex, Inline, Grid, Title, Muted, Center, Strong, Text
 } from '../../components/ui';
 
 // Equipment icons mapping
@@ -260,7 +260,7 @@ export default function RoomBookingSelector({
             <Stack gap={2} className="flex-1">
               <Inline gap={2}>
                 <Building2 size={16} strokeWidth={1.75} className={isAvailable ? 'text-primary-600' : 'text-gray-400'} />
-                <span className="font-medium text-gray-900">{room.name}</span>
+                <Strong>{room.name}</Strong>
                 {room.code && (
                   <Muted>({room.code})</Muted>
                 )}
@@ -269,11 +269,11 @@ export default function RoomBookingSelector({
               <Inline gap={4} className="text-sm text-gray-500">
                 <Inline gap={1}>
                   <MapPin size={14} strokeWidth={1.75} />
-                  <span>{room.building}{room.floor && `, ${room.floor}`}</span>
+                  <Text>{room.building}{room.floor && `, ${room.floor}`}</Text>
                 </Inline>
                 <Inline gap={1}>
                   <Users size={14} strokeWidth={1.75} />
-                  <span>{room.capacity} places</span>
+                  <Text>{room.capacity} places</Text>
                 </Inline>
                 {room.type && (
                   <Badge variant="default" size="sm">
@@ -319,17 +319,18 @@ export default function RoomBookingSelector({
               )}
 
               {!isAvailable && (
-                <button
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={Clock}
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleRoomExpansion(room._id);
                   }}
-                  className="flex items-center gap-1 text-sm text-primary-600 hover:text-primary-700 transition-colors"
                 >
-                  <Clock size={14} strokeWidth={1.75} />
                   Voir creneaux
                   {isExpanded ? <ChevronDown size={14} strokeWidth={1.75} /> : <ChevronRight size={14} strokeWidth={1.75} />}
-                </button>
+                </Button>
               )}
             </Stack>
           </Flex>
@@ -337,7 +338,7 @@ export default function RoomBookingSelector({
           {reason && !isAvailable && (
             <Inline gap={1} className="text-sm text-gray-500 mt-3">
               <Info size={14} strokeWidth={1.75} />
-              <span>{reason}</span>
+              <Text>{reason}</Text>
             </Inline>
           )}
         </Stack>
@@ -349,8 +350,10 @@ export default function RoomBookingSelector({
             {roomSlots[room._id].length > 0 ? (
               <Flex wrap gap={2}>
                 {roomSlots[room._id].map((slot, idx) => (
-                  <button
+                  <Button
                     key={idx}
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       handleSelectRoom(room, slot);
                       if (onSlotChange) {
@@ -361,10 +364,9 @@ export default function RoomBookingSelector({
                         });
                       }
                     }}
-                    className="btn-secondary text-sm"
                   >
                     {slot.startTime} - {slot.endTime}
-                  </button>
+                  </Button>
                 ))}
               </Flex>
             ) : (
@@ -383,19 +385,19 @@ export default function RoomBookingSelector({
       <Flex justify="between">
         <Inline gap={2} className="text-sm text-gray-500">
           <Calendar size={16} strokeWidth={1.75} />
-          <span>{date ? new Date(date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Date non definie'}</span>
+          <Text>{date ? new Date(date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : 'Date non definie'}</Text>
           {startTime && endTime && (
             <>
-              <span className="text-gray-300">|</span>
+              <Text className="text-gray-300">|</Text>
               <Clock size={16} strokeWidth={1.75} />
-              <span>{startTime} - {endTime}</span>
+              <Text>{startTime} - {endTime}</Text>
             </>
           )}
           {minCapacity > 0 && (
             <>
-              <span className="text-gray-300">|</span>
+              <Text className="text-gray-300">|</Text>
               <Users size={16} strokeWidth={1.75} />
-              <span>{minCapacity}+ places</span>
+              <Text>{minCapacity}+ places</Text>
             </>
           )}
         </Inline>
@@ -475,7 +477,7 @@ export default function RoomBookingSelector({
             <Stack gap={3}>
               <Inline gap={2} className="text-sm font-medium text-gray-900">
                 <Building2 size={16} strokeWidth={1.75} />
-                <span>Autres salles disponibles au meme moment</span>
+                <Text>Autres salles disponibles au meme moment</Text>
               </Inline>
               <Stack gap={2}>
                 {suggestions.sameDateTime.map((sug, idx) => (
@@ -486,7 +488,7 @@ export default function RoomBookingSelector({
                   >
                     <Flex justify="between">
                       <Inline gap={2}>
-                        <span className="font-medium text-gray-900">{sug.room.name}</span>
+                        <Strong>{sug.room.name}</Strong>
                         <Muted className="text-sm">({sug.room.capacity} places)</Muted>
                       </Inline>
                       <Badge variant="info" size="lg">
@@ -504,7 +506,7 @@ export default function RoomBookingSelector({
             <Stack gap={3}>
               <Inline gap={2} className="text-sm font-medium text-gray-900">
                 <Clock size={16} strokeWidth={1.75} />
-                <span>Autres creneaux le meme jour</span>
+                <Text>Autres creneaux le meme jour</Text>
               </Inline>
               <Flex wrap gap={2}>
                 {suggestions.sameDayOtherTimes.map((sug, idx) => (
@@ -514,9 +516,9 @@ export default function RoomBookingSelector({
                     className="bg-gray-50 rounded-xl px-4 py-3 hover:bg-gray-100/80 transition-colors cursor-pointer"
                   >
                     <Stack gap={0}>
-                      <span className="text-sm font-medium text-gray-900">
+                      <Strong className="text-sm">
                         {sug.startTime} - {sug.endTime}
-                      </span>
+                      </Strong>
                       <Muted>{sug.room.name}</Muted>
                     </Stack>
                   </Card>
@@ -530,7 +532,7 @@ export default function RoomBookingSelector({
             <Stack gap={3}>
               <Inline gap={2} className="text-sm font-medium text-gray-900">
                 <Calendar size={16} strokeWidth={1.75} />
-                <span>Autres jours disponibles</span>
+                <Text>Autres jours disponibles</Text>
               </Inline>
               <Grid columns={2} gap={2} className="sm:grid-cols-3">
                 {suggestions.otherDays.slice(0, 6).map((sug, idx) => (
@@ -540,9 +542,9 @@ export default function RoomBookingSelector({
                     className="bg-gray-50 rounded-xl p-4 hover:bg-gray-100/80 transition-colors text-left cursor-pointer"
                   >
                     <Stack gap={1}>
-                      <span className="text-sm font-medium text-gray-900">
+                      <Strong className="text-sm">
                         {new Date(sug.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}
-                      </span>
+                      </Strong>
                       <Muted>{sug.startTime} - {sug.endTime}</Muted>
                       <Muted className="mt-1">{sug.room.name}</Muted>
                     </Stack>

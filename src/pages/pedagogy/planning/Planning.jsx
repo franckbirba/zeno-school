@@ -4,6 +4,7 @@ import { Dataset } from '../../../components/dataset/Dataset';
 import { useApiStore } from '../../../store/apiStore';
 import apiService from '../../../services/apiService';
 import BulkShiftModal from './components/BulkShiftModal';
+import { Toast, useToast } from '../../../components/ui';
 
 /**
  * Planning page — uses Dataset with custom views (week, day, month, gantt)
@@ -17,11 +18,12 @@ export default function Planning() {
   const deletePlanningEvent = useApiStore((s) => s.deletePlanningEvent);
   const fetchPlanningEvents = useApiStore((s) => s.fetchPlanningEvents);
 
+  const { toastProps, showToast } = useToast();
   const [showBulkShiftModal, setShowBulkShiftModal] = useState(false);
 
   const handleDeleteEvent = useCallback(async (id) => {
     if (typeof id === 'string' && (id.startsWith('campaign-') || id.startsWith('interview-'))) {
-      alert('Les evenements d\'admission ne peuvent pas etre supprimes depuis cette page.');
+      showToast('Les evenements d\'admission ne peuvent pas etre supprimes depuis cette page.', 'warning');
       return;
     }
     try {
@@ -39,7 +41,7 @@ export default function Planning() {
         await apiService.shiftPlanningEvents(selectedPromo, days);
         fetchPlanningEvents();
       } else {
-        alert('Veuillez selectionner une promotion pour decaler le planning');
+        showToast('Veuillez selectionner une promotion pour decaler le planning', 'warning');
       }
     } catch (error) {
       console.error('Erreur lors du decalage:', error);
@@ -109,6 +111,7 @@ export default function Planning() {
           onShift={handleShiftPlanning}
         />
       )}
+      <Toast {...toastProps} />
     </>
   );
 }

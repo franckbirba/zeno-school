@@ -22,6 +22,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import apiService from '../../../services/apiService';
+import { useURLTab } from '../../../hooks/useURLState';
 import {
   Card,
   CardContent,
@@ -30,12 +31,16 @@ import {
   Badge,
   Button,
   Muted,
+  Text,
+  Strong,
   Title,
   LoadingState,
   ProgressBar,
   ContentGrid,
   LabelValue,
   MiniDatasetSection,
+  EntityLink,
+  IconButton,
 } from '../../../components/ui';
 
 // === CONSTANTS ===
@@ -136,16 +141,19 @@ function GradesSection({ grades }) {
   const renderGrade = (grade) => (
     <Flex justify="between" align="center">
       <Stack gap={1}>
-        <Title className="text-sm">{grade.moduleName || grade.moduleCode}</Title>
+        {grade.moduleId
+          ? <EntityLink type="module" id={grade.moduleId} label={grade.moduleName || grade.moduleCode} variant="plain" className="text-sm font-medium" />
+          : <Title className="text-sm">{grade.moduleName || grade.moduleCode}</Title>
+        }
         <Muted className="text-xs">{grade.moduleCode} - {grade.instance}</Muted>
       </Stack>
       <Flex gap={3} align="center">
         {grade.finalGrade && (
           <Muted className="font-mono text-xs">{parseFloat(grade.finalGrade).toFixed(2)}/20</Muted>
         )}
-        <span className={`font-semibold ${gradeColors[grade.letterGrade] || gradeColors['Echec']}`}>
+        <Strong className={gradeColors[grade.letterGrade] || gradeColors['Echec']}>
           {grade.letterGrade}
-        </span>
+        </Strong>
       </Flex>
     </Flex>
   );
@@ -197,7 +205,7 @@ function CommentsSection({ comments, studentId }) {
           </Flex>
           <Muted className="text-xs">{comment.author}</Muted>
         </Flex>
-        <p className="text-sm text-[var(--text-primary)]">{comment.content}</p>
+        <Text className="text-sm">{comment.content}</Text>
       </Stack>
     );
   };
@@ -232,7 +240,7 @@ function SanctionsSection({ sanctions, studentId }) {
           </Stack>
         </Flex>
         {sanction.description && (
-          <p className="text-sm text-[var(--text-secondary)]">{sanction.description}</p>
+          <Muted className="text-sm">{sanction.description}</Muted>
         )}
         <Flex gap={4}>
           <Muted className="text-xs flex items-center gap-1">
@@ -334,7 +342,7 @@ function TIGSection({ tigs, studentId, tigTypes, onStartTIG, onCompleteTIG }) {
                   ) : (
                     <Clock size={12} className="text-[var(--accent-warning)]" />
                   )}
-                  <span>{activity.description}</span>
+                  <Text>{activity.description}</Text>
                 </Flex>
                 <Muted>{activity.hoursWorked}h - {new Date(activity.date).toLocaleDateString('fr-FR')}</Muted>
               </Flex>
@@ -431,7 +439,7 @@ function DecisionsSection({ decisions }) {
               </Flex>
 
               {decision.details && (
-                <p className="text-sm text-[var(--text-secondary)]">{decision.details}</p>
+                <Muted className="text-sm">{decision.details}</Muted>
               )}
 
               {decision.conditions && decision.conditions.length > 0 && (
@@ -445,8 +453,8 @@ function DecisionsSection({ decisions }) {
 
               {decision.votingResult && (
                 <Flex gap={4} className="text-xs">
-                  <span className="text-[var(--accent-success)]">Pour: {decision.votingResult.for}</span>
-                  <span className="text-[var(--accent-error)]">Contre: {decision.votingResult.against}</span>
+                  <Text className="text-[var(--accent-success)]">Pour: {decision.votingResult.for}</Text>
+                  <Text className="text-[var(--accent-error)]">Contre: {decision.votingResult.against}</Text>
                   <Muted>Abstentions: {decision.votingResult.abstain}</Muted>
                 </Flex>
               )}
@@ -593,7 +601,7 @@ function AlertsSection({ alerts, studentId, onUpdateStatus }) {
                 <Badge variant={status.variant} dot>{status.label}</Badge>
                 <Badge variant={type.variant}>{type.label}</Badge>
               </Flex>
-              <p className="text-sm text-[var(--text-secondary)]">{alert.description}</p>
+              <Muted className="text-sm">{alert.description}</Muted>
               {alert.actionRequired && (
                 <Stack gap={1} className="pt-2">
                   <Muted className="text-xs font-medium">Action requise:</Muted>
@@ -657,7 +665,7 @@ function TrackingSection({ tracking, studentId }) {
           </Muted>
           {track.duration && <Muted className="text-xs">- {track.duration}</Muted>}
         </Flex>
-        <p className="text-sm text-[var(--text-primary)]">{track.description}</p>
+        <Text className="text-sm">{track.description}</Text>
 
         {track.participants && (
           <Muted className="text-xs flex items-center gap-1">
@@ -707,7 +715,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
   const navigate = useNavigate();
   const [record, setRecord] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('comments');
+  const [activeTab, setActiveTab] = useURLTab('comments');
   const [grades, setGrades] = useState([]);
   const [tigTypes, setTigTypes] = useState([]);
 
@@ -812,19 +820,20 @@ export default function PedagogicalRecord({ studentId, studentName }) {
               const count = tabCounts[tab.id];
 
               return (
-                <button
+                <Button
                   key={tab.id}
+                  variant={isActive ? 'primary' : 'ghost'}
+                  size="sm"
+                  icon={Icon}
                   onClick={() => setActiveTab(tab.id)}
                   className={`
-                    flex items-center gap-2 px-4 py-3 text-sm whitespace-nowrap transition-all
-                    border-b-2 -mb-px
+                    whitespace-nowrap border-b-2 -mb-px rounded-none
                     ${isActive
-                      ? 'border-[var(--text-primary)] text-[var(--text-primary)]'
-                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      ? 'border-[var(--text-primary)]'
+                      : 'border-transparent'
                     }
                   `}
                 >
-                  <Icon size={14} />
                   {tab.label}
                   {count > 0 && (
                     <span className={`
@@ -834,7 +843,7 @@ export default function PedagogicalRecord({ studentId, studentName }) {
                       {count}
                     </span>
                   )}
-                </button>
+                </Button>
               );
             })}
           </Flex>

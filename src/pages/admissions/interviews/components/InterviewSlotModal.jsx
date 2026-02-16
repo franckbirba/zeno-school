@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { X, MapPin, Video, User, CheckCircle } from 'lucide-react';
 import { getApiUrl } from '../../../../config/api.js';
 import { useAuthStore } from '../../../../store/authStore';
-import { Badge, Button, Card, FormField, Input, Select, Textarea } from '../../../../components/ui';
+import { Badge, Button, IconButton, Card, FormField, Input, Label, Select, Textarea, Toast, useToast, Title, Muted, Text, Strong } from '../../../../components/ui';
 
 /**
  * Modal for viewing and editing interview slot details
@@ -11,6 +11,7 @@ import { Badge, Button, Card, FormField, Input, Select, Textarea } from '../../.
 export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tokenProp }) {
   const { token: storeToken } = useAuthStore();
   const token = tokenProp || storeToken;
+  const { toastProps, showToast } = useToast();
   const notes = slot.interviewNotes || {};
   const [notesForm, setNotesForm] = useState({
     motivation: notes.motivation || { comments: '', score: '' },
@@ -40,11 +41,11 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
       if (data.success) {
         onUpdate();
       } else {
-        alert(`Erreur: ${data.error}`);
+        showToast(`Erreur: ${data.error}`, 'error');
       }
     } catch (error) {
       console.error('Error saving notes:', error);
-      alert('Erreur lors de la sauvegarde');
+      showToast('Erreur lors de la sauvegarde', 'error');
     } finally {
       setSaving(false);
     }
@@ -52,7 +53,7 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
 
   const handleCancelBooking = async () => {
     if (!cancelReason.trim()) {
-      alert('Veuillez saisir un motif d\'annulation');
+      showToast('Veuillez saisir un motif d\'annulation', 'warning');
       return;
     }
 
@@ -75,11 +76,11 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
       if (data.success) {
         onUpdate();
       } else {
-        alert(`Erreur: ${data.error}`);
+        showToast(`Erreur: ${data.error}`, 'error');
       }
     } catch (error) {
       console.error('Error canceling booking:', error);
-      alert('Erreur lors de l\'annulation');
+      showToast('Erreur lors de l\'annulation', 'error');
     } finally {
       setSaving(false);
     }
@@ -102,11 +103,11 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
       if (data.success) {
         onUpdate();
       } else {
-        alert(`Erreur: ${data.error}`);
+        showToast(`Erreur: ${data.error}`, 'error');
       }
     } catch (error) {
       console.error('Error marking completed:', error);
-      alert('Erreur lors de la mise a jour');
+      showToast('Erreur lors de la mise a jour', 'error');
     } finally {
       setSaving(false);
     }
@@ -129,22 +130,22 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
         {/* Header */}
         <div className="p-6 flex items-start justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">{slot.title}</h2>
-            <p className="text-sm text-gray-500 mt-1">
+            <Title>{slot.title}</Title>
+            <Muted className="mt-1">
               {new Date(slot.date).toLocaleDateString('fr-FR', {
                 weekday: 'long',
                 day: 'numeric',
                 month: 'long',
                 year: 'numeric'
               })} - {slot.startTime} - {slot.endTime}
-            </p>
+            </Muted>
           </div>
-          <button
+          <IconButton
+            icon={X}
+            variant="ghost"
+            size="lg"
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
-          >
-            <X size={20} strokeWidth={1.75} className="text-gray-500" />
-          </button>
+          />
         </div>
 
         {/* Content */}
@@ -174,26 +175,26 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
                 ) : (
                   <>
                     <MapPin size={16} strokeWidth={1.75} className="text-gray-400" />
-                    <span className="text-sm text-gray-900">{slot.location}</span>
+                    <Text className="text-sm">{slot.location}</Text>
                   </>
                 )}
               </div>
             </FormField>
 
             <FormField label="Type">
-              <p className="text-sm text-gray-900 capitalize">{slot.type?.replace('_', ' ')}</p>
+              <Text className="text-sm capitalize">{slot.type?.replace('_', ' ')}</Text>
             </FormField>
           </div>
 
           {/* Candidate */}
           {slot.candidateName && (
             <Card className="p-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Candidat</label>
+              <Label>Candidat</Label>
               <div className="flex items-center gap-3">
                 <User size={20} strokeWidth={1.75} className="text-gray-400" />
                 <div>
-                  <p className="font-medium text-gray-900">{slot.candidateName}</p>
-                  <p className="text-sm text-gray-500">{slot.candidateEmail}</p>
+                  <Strong>{slot.candidateName}</Strong>
+                  <Muted>{slot.candidateEmail}</Muted>
                 </div>
               </div>
             </Card>
@@ -206,7 +207,7 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
                 {slot.interviewers.map((interviewer, idx) => (
                   <div key={idx} className="flex items-center gap-2">
                     <User size={16} strokeWidth={1.75} className="text-gray-400" />
-                    <span className="text-sm text-gray-900">{interviewer.name || interviewer.email}</span>
+                    <Text className="text-sm">{interviewer.name || interviewer.email}</Text>
                   </div>
                 ))}
               </div>
@@ -216,13 +217,13 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
           {/* Interview Notes - Structured format with scoring */}
           {(slot.status === 'booked' || slot.status === 'completed') && (
             <Card className="space-y-4">
-              <h3 className="font-semibold text-gray-900">Saisie des notes d'entretien</h3>
+              <Title>Saisie des notes d'entretien</Title>
 
               {/* Motivation / 7 */}
               <div className="border-l-4 border-primary-500 pl-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Motivation <span className="text-primary-600 font-semibold">/7</span>
-                </label>
+                <Label>
+                  Motivation <Strong className="text-primary-600">/7</Strong>
+                </Label>
                 <div className="flex gap-2 mb-2">
                   <Input
                     type="number"
@@ -234,7 +235,7 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
                     className="w-24"
                     placeholder="0"
                   />
-                  <span className="flex items-center text-gray-500 text-sm">/ 7</span>
+                  <Text className="flex items-center text-gray-500 text-sm">/ 7</Text>
                 </div>
                 <Textarea
                   value={notesForm.motivation.comments}
@@ -246,9 +247,9 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
 
               {/* Presentation / 3 */}
               <div className="border-l-4 border-emerald-500 pl-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Presentation <span className="text-emerald-600 font-semibold">/3</span>
-                </label>
+                <Label>
+                  Presentation <Strong className="text-emerald-600">/3</Strong>
+                </Label>
                 <div className="flex gap-2 mb-2">
                   <Input
                     type="number"
@@ -260,7 +261,7 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
                     className="w-24"
                     placeholder="0"
                   />
-                  <span className="flex items-center text-gray-500 text-sm">/ 3</span>
+                  <Text className="flex items-center text-gray-500 text-sm">/ 3</Text>
                 </div>
                 <Textarea
                   value={notesForm.presentation.comments}
@@ -272,9 +273,9 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
 
               {/* Soft Skills / 10 */}
               <div className="border-l-4 border-violet-500 pl-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Soft Skills <span className="text-violet-600 font-semibold">/10</span>
-                </label>
+                <Label>
+                  Soft Skills <Strong className="text-violet-600">/10</Strong>
+                </Label>
                 <div className="flex gap-2 mb-2">
                   <Input
                     type="number"
@@ -286,7 +287,7 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
                     className="w-24"
                     placeholder="0"
                   />
-                  <span className="flex items-center text-gray-500 text-sm">/ 10</span>
+                  <Text className="flex items-center text-gray-500 text-sm">/ 10</Text>
                 </div>
                 <Textarea
                   value={notesForm.softSkills.comments}
@@ -298,21 +299,22 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
 
               {/* Total Score */}
               <div className="bg-white rounded-xl p-4">
-                <p className="text-sm font-medium text-gray-500">Score total</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {(parseFloat(notesForm.motivation.score || 0) + parseFloat(notesForm.presentation.score || 0) + parseFloat(notesForm.softSkills.score || 0)).toFixed(1)} <span className="text-lg text-gray-500">/ 20</span>
-                </p>
+                <Muted className="text-sm font-medium">Score total</Muted>
+                <Strong className="text-2xl">
+                  {(parseFloat(notesForm.motivation.score || 0) + parseFloat(notesForm.presentation.score || 0) + parseFloat(notesForm.softSkills.score || 0)).toFixed(1)} <Text className="text-lg text-gray-500">/ 20</Text>
+                </Strong>
               </div>
 
               <FormField label="Decision">
                 <Select
                   value={notesForm.decision}
-                  onChange={(e) => setNotesForm({...notesForm, decision: e.target.value})}
-                >
-                  <option value="pending">En attente</option>
-                  <option value="accepted">Accepte</option>
-                  <option value="rejected">Refuse</option>
-                </Select>
+                  onChange={(val) => setNotesForm({...notesForm, decision: val})}
+                  options={[
+                    { value: 'pending', label: 'En attente' },
+                    { value: 'accepted', label: 'Accepte' },
+                    { value: 'rejected', label: 'Refuse' },
+                  ]}
+                />
               </FormField>
 
               <FormField label="Commentaires">
@@ -401,6 +403,7 @@ export default function InterviewSlotModal({ slot, onClose, onUpdate, token: tok
           </Button>
         </div>
       </div>
+      <Toast {...toastProps} />
     </div>
   );
 }

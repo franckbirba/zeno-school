@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { FileText, Plus, Edit2, Trash2, Eye, EyeOff, Save, ExternalLink } from 'lucide-react';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FileText, Plus, Edit2, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useFormsStore } from '../../store/formsStore';
 // UI Components
 import {
@@ -10,45 +11,27 @@ import {
   Flex,
   Inline,
   Center,
-  ContentGrid,
   CardTitle,
-  Modal,
   Button,
   IconButton,
-  FormField,
-  Input,
-  Select,
-  Textarea,
-  Checkbox,
   Badge,
   Alert,
   DataList,
   Muted,
-  ActionBar,
-  Divider
+  Divider,
+  ConfirmDialog,
+  useConfirmDialog,
 } from '../../components/ui';
 
 export default function FormsManager() {
+  const navigate = useNavigate();
   const {
     forms,
-    addForm,
-    updateForm,
     deleteForm,
     toggleFormActive,
   } = useFormsStore();
 
-  const [editingForm, setEditingForm] = useState(null);
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [formData, setFormData] = useState({
-    surveyId: '',
-    title: '',
-    description: '',
-    context: 'admission',
-    targetRole: 'candidate',
-    active: true,
-    order: 1,
-    required: false,
-  });
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
 
   const contexts = [
     { value: 'admission', label: 'Preinscription' },
@@ -67,55 +50,13 @@ export default function FormsManager() {
     { value: 'staff', label: 'Personnel' },
   ];
 
-  const handleEdit = (form) => {
-    setEditingForm(form.id);
-    setFormData({
-      surveyId: form.surveyId,
-      title: form.title,
-      description: form.description,
-      context: form.context,
-      targetRole: form.targetRole,
-      active: form.active,
-      order: form.order,
-      required: form.required,
-    });
-    setShowAddForm(true);
-  };
-
-  const handleSave = () => {
-    if (editingForm) {
-      updateForm(editingForm, formData);
-      setEditingForm(null);
-    } else {
-      addForm(formData);
-    }
-    setShowAddForm(false);
-    resetFormData();
-  };
-
-  const handleCancel = () => {
-    setEditingForm(null);
-    setShowAddForm(false);
-    resetFormData();
-  };
-
-  const resetFormData = () => {
-    setFormData({
-      surveyId: '',
-      title: '',
-      description: '',
-      context: 'admission',
-      targetRole: 'candidate',
-      active: true,
-      order: 1,
-      required: false,
-    });
-  };
-
   const handleDelete = (formId) => {
-    if (window.confirm('Etes-vous sur de vouloir supprimer ce formulaire ?')) {
-      deleteForm(formId);
-    }
+    showConfirm({
+      title: 'Supprimer le formulaire',
+      message: 'Etes-vous sur de vouloir supprimer ce formulaire ?',
+      variant: 'danger',
+      onConfirm: () => deleteForm(formId),
+    });
   };
 
   const groupedForms = forms.reduce((acc, form) => {
@@ -167,7 +108,7 @@ export default function FormsManager() {
         <IconButton
           icon={Edit2}
           variant="primary"
-          onClick={() => handleEdit(form)}
+          onClick={() => navigate(`/forms-manager/${form.id}/edit`)}
           title="Modifier"
         />
         <IconButton
@@ -186,7 +127,7 @@ export default function FormsManager() {
         title="Gestion des formulaires"
         subtitle="Configurez les formulaires pour chaque profil utilisateur"
         actions={
-          <Button icon={Plus} onClick={() => setShowAddForm(true)}>
+          <Button icon={Plus} onClick={() => navigate('/forms-manager/new')}>
             Nouveau formulaire
           </Button>
         }
@@ -229,107 +170,7 @@ export default function FormsManager() {
         })}
       </Stack>
 
-      {/* Add/Edit Modal */}
-      <Modal
-        isOpen={showAddForm}
-        onClose={handleCancel}
-        title={editingForm ? 'Modifier le formulaire' : 'Nouveau formulaire'}
-        size="lg"
-        footer={
-          <ActionBar>
-            <Button variant="ghost" onClick={handleCancel}>
-              Annuler
-            </Button>
-            <Button
-              variant="primary-solid"
-              icon={Save}
-              onClick={handleSave}
-              disabled={!formData.title || !formData.surveyId}
-            >
-              Enregistrer
-            </Button>
-          </ActionBar>
-        }
-      >
-        <Stack gap={4}>
-          <FormField label="Titre du formulaire" required>
-            <Input
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              placeholder="Ex: Formulaire de preinscription"
-            />
-          </FormField>
-
-          <FormField label="Survey ID" required>
-            <Input
-              value={formData.surveyId}
-              onChange={(e) => setFormData({ ...formData, surveyId: e.target.value })}
-              placeholder="ID du formulaire externe"
-              className="flex-1 font-mono text-sm"
-            />
-          </FormField>
-
-          <FormField label="Description">
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Description du formulaire"
-              rows={2}
-            />
-          </FormField>
-
-          <ContentGrid columns={2}>
-            <FormField label="Contexte" required>
-              <Select
-                value={formData.context}
-                onChange={(e) => setFormData({ ...formData, context: e.target.value })}
-                fullWidth
-              >
-                {contexts.map(ctx => (
-                  <option key={ctx.value} value={ctx.value}>{ctx.label}</option>
-                ))}
-              </Select>
-            </FormField>
-
-            <FormField label="Profil cible" required>
-              <Select
-                value={formData.targetRole}
-                onChange={(e) => setFormData({ ...formData, targetRole: e.target.value })}
-                fullWidth
-              >
-                {roles.map(role => (
-                  <option key={role.value} value={role.value}>{role.label}</option>
-                ))}
-              </Select>
-            </FormField>
-          </ContentGrid>
-
-          <ContentGrid columns={2}>
-            <FormField label="Ordre d'affichage">
-              <Input
-                type="number"
-                value={formData.order}
-                onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) })}
-                min="1"
-              />
-            </FormField>
-
-            <Stack gap={2} className="pt-6">
-              <Checkbox
-                label="Actif"
-                checked={formData.active}
-                onChange={(e) => setFormData({ ...formData, active: e.target.checked })}
-              />
-              <Checkbox
-                label="Obligatoire"
-                checked={formData.required}
-                onChange={(e) => setFormData({ ...formData, required: e.target.checked })}
-              />
-            </Stack>
-          </ContentGrid>
-        </Stack>
-      </Modal>
-
+      <ConfirmDialog {...dialogProps} />
     </Page>
   );
 }

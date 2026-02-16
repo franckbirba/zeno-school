@@ -6,6 +6,8 @@ import {
   Flex,
   TabList,
   TabItem,
+  Heading,
+  Muted,
 } from '../../../components/ui';
 import { FolderTree, BookOpen } from 'lucide-react';
 
@@ -26,12 +28,12 @@ export default function ModulesDataset() {
         <div className="flex-shrink-0">
           <Flex justify="between" align="center">
             <Flex gap={3} align="baseline">
-              <h1 className="text-xl font-semibold text-gray-900">
+              <Heading level={1}>
                 Modules & Cursus
-              </h1>
-              <span className="text-sm text-gray-500">
+              </Heading>
+              <Muted className="text-sm">
                 Programmes de formation et modules pedagogiques
-              </span>
+              </Muted>
             </Flex>
             <TabList value={activeTab} onChange={setActiveTab}>
               <TabItem value="cursus" icon={FolderTree}>

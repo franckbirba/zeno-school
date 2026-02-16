@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import { LogOut, CheckCircle, Clock, FileText, GraduationCap, Send, Calendar, CalendarDays, MapPin, UserPlus, X, Mail, UserCheck, ArrowRight, ChevronLeft, ChevronRight, Save } from 'lucide-react';
 
 // UI Components
@@ -29,16 +29,16 @@ import {
   Caption,
   Small,
   Strong,
+  TextLink,
   ZenoLogo,
+  Toast,
 } from '../../../components/ui';
 
-import { useAuthStore } from '../../../store/authStore';
 import AdmissionForm from './components/AdmissionForm';
 import CandidateQuizTaker from './components/CandidateQuizTaker';
 import DocumentUpload from '../../shared/DocumentUpload';
 import InterviewSlotBooking from '../interviews/components/InterviewSlotBooking';
-import apiService from '../../../services/apiService';
-import { apiUrl } from '../../../config/api';
+import useCandidatePortal from './useCandidatePortal';
 
 // Icon size constants for terminal-like design
 const ICON_SIZE = 14;
@@ -74,399 +74,56 @@ const getTimeSpent = (quizResult) => {
 };
 
 export default function CandidatePortal() {
-  const { user, logout, token } = useAuthStore();
+  const {
+    // Auth
+    user,
+    logout,
+    token,
 
-  // Etat de progression du candidat
-  const [currentStep, setCurrentStep] = useState(1);
-  const [completedSteps, setCompletedSteps] = useState({
-    1: false, // Formulaire de preinscription
-    2: false, // Test d'anglais
-    3: false, // Test technique
-    4: false, // Documents administratifs
-    5: false, // Soumission finale
-    6: false, // Reservation d'entretien
-  });
-  const [candidateData, setCandidateData] = useState(null);
-  const [englishQuizId, setEnglishQuizId] = useState(null);
-  const [technicalQuizId, setTechnicalQuizId] = useState(null);
-  const [appSettings, setAppSettings] = useState(null);
-  const [cursus, setCursus] = useState([]);
-  const [hasRedirected, setHasRedirected] = useState(false);
-  const [interviewBooking, setInterviewBooking] = useState(null);
-  const [candidateEvents, setCandidateEvents] = useState([]);
-  const [eventLoading, setEventLoading] = useState(null);
+    // Toast
+    toastProps,
 
-  // Form ref and state for controlling AdmissionForm from portal footer
-  const formRef = useRef(null);
-  const [formState, setFormState] = useState({
-    currentStep: 0,
-    totalSteps: 4,
-    isFirstStep: true,
-    isLastStep: false,
-    submitting: false,
-  });
+    // Step state
+    currentStep,
+    setCurrentStep,
+    completedSteps,
+    setCompletedSteps,
 
-  useEffect(() => {
-    fetchSettings();
-    fetchCursus();
-    fetchCandidateEvents();
-  }, []);
+    // Data state
+    candidateData,
+    englishQuizId,
+    technicalQuizId,
+    cursus,
+    interviewBooking,
+    setInterviewBooking,
+    candidateEvents,
+    eventLoading,
 
-  useEffect(() => {
-    if (user?.email) {
-      fetchCandidateData();
-    }
-  }, [user]);
+    // Form state
+    formRef,
+    formState,
+    setFormState,
 
-  useEffect(() => {
-    if (appSettings) {
-      // Charger le quiz d'anglais depuis les settings
-      if (appSettings.admission?.englishQuizId) {
-        const quizId = appSettings.admission.englishQuizId._id || appSettings.admission.englishQuizId;
-        // Convertir en string si c'est un objet
-        const quizIdString = typeof quizId === 'object' ? quizId.toString() : quizId;
-        setEnglishQuizId(quizIdString);
-      }
-    }
-  }, [appSettings]);
+    // Submit state
+    submitting,
+    submitSuccess,
 
-  useEffect(() => {
-    if (candidateData && cursus.length > 0) {
-      // Charger le quiz technique depuis le cursus choisi
-      if (candidateData.program) {
-        const selectedCursus = cursus.find(c => c.name === candidateData.program);
-        if (selectedCursus && selectedCursus.admissionQuizId) {
-          const quizId = selectedCursus.admissionQuizId._id || selectedCursus.admissionQuizId;
-          // Convertir en string si c'est un objet
-          const quizIdString = typeof quizId === 'object' ? quizId.toString() : quizId;
-          setTechnicalQuizId(quizIdString);
-        } else {
-          setTechnicalQuizId(null);
-        }
-      }
-    }
-  }, [candidateData, cursus]);
+    // Derived
+    steps,
+    completedCount,
 
-  // Detecter les etapes completees et rediriger vers la premiere incomplete
-  useEffect(() => {
-    if (!candidateData || !appSettings || cursus.length === 0) return;
-
-    const newCompletedSteps = { ...completedSteps };
-
-    // Etape 1: Formulaire complete si des donnees essentielles sont presentes
-    if (candidateData.firstName && candidateData.lastName && candidateData.program) {
-      newCompletedSteps[1] = true;
-    }
-
-    // Etape 2: Test d'anglais complete
-    const englishQuizId = appSettings.admission?.englishQuizId?._id || appSettings.admission?.englishQuizId;
-    const englishQuizCompleted = candidateData.quizResults?.some(qr => qr.quizId === englishQuizId);
-    if (englishQuizCompleted) {
-      newCompletedSteps[2] = true;
-    }
-
-    // Etape 3: Test technique complete
-    // Si aucun quiz technique n'est configure pour le cursus, l'etape est consideree complete
-    const selectedCursus = cursus.find(c => c.name === candidateData.program);
-    const technicalQuizId = selectedCursus?.admissionQuizId?._id || selectedCursus?.admissionQuizId;
-    if (!technicalQuizId) {
-      // Pas de quiz configure pour ce cursus -> etape automatiquement complete
-      newCompletedSteps[3] = true;
-    } else {
-      const technicalQuizCompleted = candidateData.quizResults?.some(qr => qr.quizId === technicalQuizId);
-      if (technicalQuizCompleted) {
-        newCompletedSteps[3] = true;
-      }
-    }
-
-    // Etape 4 et 5: Si le dossier est preinscrit OU en phase d'entretien, marquer documents et validation comme completes
-    if (candidateData.stage === 'preregistered' || candidateData.stage === 'interview' || candidateData.stage === 'interviewed') {
-      newCompletedSteps[4] = true; // Documents uploaded
-      newCompletedSteps[5] = true; // Final submission completed
-    }
-
-    // Etape 6: Entretien complete si le candidat a un entretien de type motivation
-    const hasMotivationInterview = candidateData.interviews?.some(interview => interview.type === 'motivation');
-    if (hasMotivationInterview) {
-      newCompletedSteps[6] = true;
-    }
-
-    setCompletedSteps(newCompletedSteps);
-    // Redirection : uniquement au premier chargement
-    if (!hasRedirected) {
-      // Si l'entretien est deja passe (etape 6 completee), afficher l'etape 6 avec le statut
-      if (hasMotivationInterview) {
-        setCurrentStep(6);
-        setHasRedirected(true);
-      } else if (candidateData.stage === 'preregistered') {
-        // Si le dossier est preinscrit et invite aux entretiens, aller a l'etape 6
-        if (candidateData.interviewSlotsAvailable) {
-          setCurrentStep(6);
-          setHasRedirected(true);
-        } else {
-          // Sinon rester sur l'etape 5 (validation)
-          setCurrentStep(5);
-          setHasRedirected(true);
-        }
-      } else {
-        // Rediriger vers la premiere etape non completee pour les dossiers en cours
-        const availableSteps = candidateData.interviewSlotsAvailable ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
-        const firstIncompleteStep = availableSteps.find(stepId => !newCompletedSteps[stepId]);
-        if (firstIncompleteStep && currentStep !== firstIncompleteStep) {
-          setCurrentStep(firstIncompleteStep);
-          setHasRedirected(true);
-        }
-      }
-    }
-  }, [candidateData, appSettings, cursus]);
-
-  const fetchCandidateData = async () => {
-    try {
-      // Chercher par email car le user.id peut ne pas correspondre au _id du candidat
-      const response = await fetch(apiUrl(`candidates?search=${user.email}`), {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (response.ok) {
-        const candidates = await response.json();
-        if (candidates.length > 0) {
-          const data = candidates[0];
-          setCandidateData(data);
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching candidate:', error);
-    }
-  };
-
-  const fetchCursus = async () => {
-    try {
-      const response = await fetch(apiUrl('cursus/public'));
-      if (response.ok) {
-        const data = await response.json();
-        setCursus(data);
-      }
-    } catch (error) {
-      console.error('Error fetching cursus:', error);
-    }
-  };
-
-  const fetchSettings = async () => {
-    try {
-      const response = await fetch(apiUrl('settings'));
-      if (response.ok) {
-        const settings = await response.json();
-        setAppSettings(settings);
-      }
-    } catch (error) {
-      console.error('Error fetching settings:', error);
-    }
-  };
-
-  const fetchCandidateEvents = async () => {
-    try {
-      const eventsData = await apiService.get('/events/portal/available', {
-        contactType: 'candidate',
-        email: user?.email,
-      });
-      setCandidateEvents(eventsData || []);
-    } catch (error) {
-      console.error('Error fetching candidate events:', error);
-    }
-  };
-
-  const handleEventRegister = async (event) => {
-    setEventLoading(event._id);
-    try {
-      await apiService.post(`/events/${event._id}/portal-register`, {
-        email: user?.email,
-        firstName: user?.firstName || candidateData?.firstName,
-        lastName: user?.lastName || candidateData?.lastName,
-        phone: user?.phone || candidateData?.phone,
-        contactType: 'candidate',
-      });
-      await fetchCandidateEvents();
-    } catch (error) {
-      console.error('Error registering:', error);
-      alert(error.message || 'Erreur lors de l\'inscription');
-    } finally {
-      setEventLoading(null);
-    }
-  };
-
-  const handleEventUnregister = async (event) => {
-    setEventLoading(event._id);
-    try {
-      await apiService.post(`/events/${event._id}/unregister`, {
-        email: user?.email,
-      });
-      await fetchCandidateEvents();
-    } catch (error) {
-      console.error('Error unregistering:', error);
-      alert(error.message || 'Erreur lors de la desinscription');
-    } finally {
-      setEventLoading(null);
-    }
-  };
-
-  // Filtrer les etapes selon l'etat du candidat
-  const getVisibleSteps = () => {
-    const baseSteps = [
-      {
-        id: 1,
-        title: 'Formulaire',
-        fullTitle: 'Formulaire de preinscription',
-        description: 'Completez votre dossier de candidature',
-        icon: FileText,
-        component: 'form',
-      },
-      {
-        id: 2,
-        title: 'Anglais',
-        fullTitle: 'Test d\'anglais',
-        description: 'Evaluez votre niveau d\'anglais',
-        icon: GraduationCap,
-        component: 'english-quiz',
-      },
-      {
-        id: 3,
-        title: 'Technique',
-        fullTitle: 'Test technique',
-        description: 'Evaluez vos competences techniques',
-        icon: GraduationCap,
-        component: 'technical-quiz',
-      },
-      {
-        id: 4,
-        title: 'Documents',
-        fullTitle: 'Documents',
-        description: 'Televersez vos pieces justificatives',
-        icon: FileText,
-        component: 'documents',
-      },
-      {
-        id: 5,
-        title: 'Validation',
-        fullTitle: 'Validation',
-        description: 'Soumettez votre candidature',
-        icon: Send,
-        component: 'validation',
-      },
-    ];
-
-    // N'ajouter l'etape 6 que si le candidat est invite OU a deja un entretien
-    const hasInterview = candidateData?.interviews?.some(interview => interview.type === 'motivation');
-    if (candidateData?.interviewSlotsAvailable || hasInterview) {
-      baseSteps.push({
-        id: 6,
-        title: 'Entretien',
-        fullTitle: 'Entretien',
-        description: hasInterview ? 'Statut de votre entretien' : 'Reservez votre creneau d\'entretien',
-        icon: Calendar,
-        component: 'interview',
-      });
-    }
-
-    return baseSteps;
-  };
-
-  const steps = getVisibleSteps();
-
-  const handleFormComplete = (response) => {
-    setCompletedSteps(prev => ({ ...prev, 1: true }));
-    // Recharger les donnees du candidat
-    fetchCandidateData();
-    // Auto-passage a l'etape suivante apres 2 secondes
-    setTimeout(() => {
-      setCurrentStep(2);
-    }, 2000);
-  };
-
-  const handleQuizComplete = (data) => {
-    const { quizType } = data;
-
-    if (quizType === 'english') {
-      setCompletedSteps(prev => ({ ...prev, 2: true }));
-      // Recharger les donnees du candidat pour mettre a jour le stage
-      fetchCandidateData();
-      setTimeout(() => {
-        setCurrentStep(3); // Passer au test technique
-      }, 3000);
-    } else if (quizType === 'technical') {
-      setCompletedSteps(prev => ({ ...prev, 3: true }));
-      // Recharger les donnees du candidat
-      fetchCandidateData();
-      setTimeout(() => {
-        setCurrentStep(4); // Passer aux documents
-      }, 3000);
-    }
-  };
-
-  const handleDocumentsComplete = () => {
-    setCompletedSteps(prev => ({ ...prev, 4: true }));
-    setTimeout(() => {
-      setCurrentStep(5);
-    }, 1000);
-  };
-
-  const [submitting, setSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
-
-  const handleFinalSubmit = async () => {
-    setSubmitting(true);
-
-    try {
-      const response = await fetch(apiUrl(`candidates/${candidateData._id}/submit`), {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Erreur lors de la soumission');
-      }
-
-      setCompletedSteps(prev => ({ ...prev, 5: true }));
-      setSubmitSuccess(true);
-
-      // Refresh candidate data to get updated stage
-      fetchCandidateData();
-
-    } catch (error) {
-      console.error('Error submitting application:', error);
-      alert('Erreur lors de la soumission de votre candidature. Veuillez reessayer.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const getStepStatus = (stepId) => {
-    if (completedSteps[stepId]) return 'completed';
-    if (currentStep === stepId) return 'current';
-    if (currentStep > stepId) return 'completed';
-    return 'pending';
-  };
-
-  const canAccessStep = (stepId) => {
-    if (stepId === 1) return true;
-    if (stepId === 2) return completedSteps[1];
-    if (stepId === 3) return completedSteps[1] && completedSteps[2];
-    if (stepId === 4) return completedSteps[1] && completedSteps[2] && completedSteps[3];
-    if (stepId === 5) return completedSteps[1] && completedSteps[2] && completedSteps[3] && completedSteps[4];
-    if (stepId === 6) return completedSteps[5]; // Acces uniquement apres soumission
-    return false;
-  };
-
-  const handleInterviewBooked = (slot) => {
-    setCompletedSteps(prev => ({ ...prev, 6: true }));
-    // Recharger les donnees du candidat
-    fetchCandidateData();
-  };
-
-  const completedCount = Object.values(completedSteps).filter(Boolean).length;
+    // Handlers
+    handleEventRegister,
+    handleEventUnregister,
+    handleFormComplete,
+    handleQuizComplete,
+    handleDocumentsComplete,
+    handleFinalSubmit,
+    getStepStatus,
+    canAccessStep,
+    handleInterviewBooked,
+    fetchCandidateData,
+  } = useCandidatePortal();
 
   return (
     <Page className="min-h-screen bg-gray-50">
@@ -478,10 +135,10 @@ export default function CandidatePortal() {
             <ZenoLogo size={64} />
             <Stack gap={0}>
               <Heading level={5} className="whitespace-nowrap">Espace Candidat</Heading>
-              <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
+              <Muted className="inline-flex items-center gap-1 text-[11px]">
                 <Mail size={11} strokeWidth={ICON_STROKE} className="text-gray-400" />
                 {user?.email}
-              </span>
+              </Muted>
             </Stack>
           </Inline>
 
@@ -572,7 +229,7 @@ export default function CandidatePortal() {
                 title={
                   <Inline gap={2}>
                     <CalendarDays size={ICON_SIZE} strokeWidth={ICON_STROKE} className="text-amber-600" />
-                    <span>Evenements a venir</span>
+                    <Text>Evenements a venir</Text>
                   </Inline>
                 }
                 actions={
@@ -601,7 +258,7 @@ export default function CandidatePortal() {
                                 <Badge variant={regStatus.color === 'emerald' ? 'success' : regStatus.color === 'amber' ? 'warning' : 'info'}>
                                   <Inline gap={1}>
                                     {RegIcon && <RegIcon size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                                    <span>{regStatus.label}</span>
+                                    <Text>{regStatus.label}</Text>
                                   </Inline>
                                 </Badge>
                               )}
@@ -1145,7 +802,7 @@ export default function CandidatePortal() {
                   </Button>
                 ) : (
                   <Caption className="hidden sm:block">
-                    © 2026 AEIG · <a href="mailto:support@aeig.ci" className="text-primary-600 hover:underline">support@aeig.ci</a>
+                    © 2026 AEIG · <TextLink href="mailto:support@aeig.ci" external>support@aeig.ci</TextLink>
                   </Caption>
                 )}
               </div>
@@ -1245,6 +902,7 @@ export default function CandidatePortal() {
           </div>
         </div>
       </PageContent>
+      <Toast {...toastProps} />
     </Page>
   );
 }

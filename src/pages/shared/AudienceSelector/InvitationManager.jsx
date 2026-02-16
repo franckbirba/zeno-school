@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import audienceService from '../../../services/audienceService';
 import { getTemplatePreview } from '../../../utils/templateUtils';
-import { Button, Select, Input, FormField, Inline, Stack, Flex, Muted } from '../../../components/ui';
+import { Button, IconButton, Select, Input, FormField, Inline, Label, Stack, Flex, Muted, Strong, Text } from '../../../components/ui';
 
 // Configuration des modes
 const MODE_CONFIG = {
@@ -394,12 +394,12 @@ function InvitationManager({
             <ModeIcon size={20} strokeWidth={1.75} className={modeColors.text} />
           </div>
           <div>
-            <p className={`font-semibold text-gray-900`}>
+            <Strong>
               {modeConfig.title}
-            </p>
-            <p className={`text-sm text-gray-500`}>
+            </Strong>
+            <Muted>
               {modeConfig.description}
-            </p>
+            </Muted>
           </div>
         </div>
       </div>
@@ -407,7 +407,7 @@ function InvitationManager({
       {/* Target group selector (for reminder/communication modes) */}
       {mode !== 'invitation' && (
         <div>
-          <label className="block text-sm font-medium text-gray-900 mb-2">Destinataires cibles</label>
+          <Label>Destinataires cibles</Label>
           <div className="grid grid-cols-2 gap-2">
             {(mode === 'communication' ? COMMUNICATION_TARGET_GROUPS : TARGET_GROUPS).map(group => {
               // Desactiver les options de registrations s'il n'y en a pas
@@ -416,29 +416,30 @@ function InvitationManager({
               const isSelected = formData.targetGroup === group.id;
 
               return (
-                <button
+                <Button
                   key={group.id}
-                  type="button"
+                  variant="ghost"
+                  size="sm"
                   disabled={isDisabled}
                   onClick={() => !isDisabled && setFormData(prev => ({ ...prev, targetGroup: group.id }))}
-                  className={`px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  className={`rounded-xl ${
                     isSelected
                       ? 'bg-primary-500/10 text-primary-600'
                       : isDisabled
-                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                        ? 'bg-gray-100 text-gray-400'
                         : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   {group.label}
                   {isDisabled && ' (0)'}
-                </button>
+                </Button>
               );
             })}
           </div>
           {mode === 'communication' && formData.targetGroup === 'audience' && (
-            <p className="text-xs text-gray-500 mt-2 bg-gray-50 p-3 rounded-xl">
+            <Muted className="text-xs mt-2 bg-gray-50 p-3 rounded-xl">
               Envoi a l'audience complete definie pour cet evenement, sans creer d'inscriptions.
-            </p>
+            </Muted>
           )}
         </div>
       )}
@@ -446,7 +447,7 @@ function InvitationManager({
       {/* Communication type selector (for communication mode only) */}
       {mode === 'communication' && (
         <div>
-          <label className="block text-sm font-medium text-gray-900 mb-2">Type de communication</label>
+          <Label>Type de communication</Label>
           <div className="flex flex-wrap gap-2">
             {COMMUNICATION_TYPES.map(type => {
               const TypeIcon = type.icon;
@@ -459,19 +460,20 @@ function InvitationManager({
                 gray: isSelected ? 'bg-gray-500/10 text-gray-600' : '',
               };
               return (
-                <button
+                <Button
                   key={type.id}
-                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  icon={TypeIcon}
                   onClick={() => setFormData(prev => ({ ...prev, communicationType: type.id }))}
-                  className={`px-3 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-2 ${
+                  className={`rounded-xl ${
                     isSelected
                       ? colorClasses[type.color]
                       : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
-                  <TypeIcon size={16} strokeWidth={1.75} />
                   {type.label}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -486,7 +488,7 @@ function InvitationManager({
               <Users size={20} strokeWidth={1.75} className={event?.audience?.validated ? 'text-emerald-600' : 'text-gray-600'} />
             </div>
             <div>
-              <p className="text-sm text-gray-500 flex items-center gap-2">
+              <Inline gap={2} className="text-sm text-gray-500">
                 {mode === 'invitation' ? 'Destinataires' : `Destinataires (${(mode === 'communication' ? COMMUNICATION_TARGET_GROUPS : TARGET_GROUPS).find(g => g.id === formData.targetGroup)?.label})`}
                 {event?.audience?.validated && mode === 'invitation' && (
                   <span className="inline-flex items-center gap-1 bg-emerald-500/10 text-emerald-600 rounded-full px-3 py-1 text-xs font-medium">
@@ -494,10 +496,10 @@ function InvitationManager({
                     Liste validee
                   </span>
                 )}
-              </p>
-              <p className="text-xl font-bold text-gray-900">
+              </Inline>
+              <Strong className="text-xl">
                 {previewLoading ? '...' : mode === 'invitation' ? recipients.length : targetRecipientCount} contact(s)
-              </p>
+              </Strong>
             </div>
           </div>
         </div>
@@ -505,43 +507,45 @@ function InvitationManager({
 
       {/* Template selector with category filter */}
       <div>
-        <label className="block text-sm font-medium text-gray-900 mb-2">Template</label>
+        <Label>Template</Label>
 
         {/* Warning if no templates loaded */}
         {!loading && templates.length === 0 && (
           <div className="mb-2 p-3 rounded-xl bg-amber-500/10 text-amber-700 text-sm flex items-center gap-2">
             <AlertCircle size={16} strokeWidth={1.5} />
-            <span>Aucun template charge. Verifiez la configuration dans Admissions &gt; Templates.</span>
+            <Text>Aucun template charge. Verifiez la configuration dans Admissions &gt; Templates.</Text>
           </div>
         )}
 
         {/* Category filter buttons */}
         {templates.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-2">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setCategoryFilter('')}
-              className={`px-3 py-1 text-xs rounded-full font-medium transition-colors ${
+              className={`rounded-full text-xs ${
                 !categoryFilter
                   ? 'bg-primary-500/10 text-primary-600'
                   : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
               }`}
             >
               Tous
-            </button>
+            </Button>
             {templateCategories.map(cat => (
-              <button
+              <Button
                 key={cat}
-                type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setCategoryFilter(cat)}
-                className={`px-3 py-1 text-xs rounded-full font-medium capitalize transition-colors ${
+                className={`rounded-full text-xs capitalize ${
                   categoryFilter === cat
                     ? 'bg-primary-500/10 text-primary-600'
                     : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                 }`}
               >
                 {cat}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -566,7 +570,7 @@ function InvitationManager({
           <div className="px-6 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Eye size={16} strokeWidth={1.75} className="text-gray-500" />
-              <span className="text-sm font-medium text-gray-900">Apercu du message</span>
+              <Strong className="text-sm">Apercu du message</Strong>
             </div>
 
             {/* Contact selector for preview */}
@@ -586,11 +590,11 @@ function InvitationManager({
           </div>
           <div className="p-6 pt-0 space-y-3">
             <div>
-              <p className="text-xs text-gray-500 mb-1">Sujet:</p>
-              <p className="text-sm font-medium text-gray-900">{preview.subject || '(Pas de sujet)'}</p>
+              <Muted className="text-xs mb-1">Sujet:</Muted>
+              <Strong className="text-sm">{preview.subject || '(Pas de sujet)'}</Strong>
             </div>
             <div>
-              <p className="text-xs text-gray-500 mb-1">Corps:</p>
+              <Muted className="text-xs mb-1">Corps:</Muted>
               <div
                 className="text-sm text-gray-700 bg-white rounded-xl p-4 max-h-40 overflow-y-auto"
                 dangerouslySetInnerHTML={{ __html: preview.body || '(Pas de contenu)' }}
@@ -603,33 +607,34 @@ function InvitationManager({
       {/* Test contacts selector */}
       {recipients.length > 0 && (
         <div>
-          <label className="block text-sm font-medium text-gray-900 mb-2">
+          <Label>
             Contacts de test (selectionner pour envoyer un test)
-          </label>
+          </Label>
           <div className="flex flex-wrap gap-2 max-h-24 overflow-y-auto p-4 bg-gray-50 rounded-2xl">
             {recipients.slice(0, 20).map(contact => {
               const isSelected = testContacts.some(c => c.email === contact.email);
               return (
-                <button
+                <Button
                   key={contact.email}
-                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  icon={isSelected ? CheckCircle : undefined}
                   onClick={() => toggleTestContact(contact)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${
+                  className={`rounded-full text-xs ${
                     isSelected
                       ? 'bg-primary-500/10 text-primary-600'
                       : 'bg-white text-gray-600 hover:bg-gray-100'
                   }`}
                 >
-                  {isSelected && <CheckCircle size={12} strokeWidth={1.75} />}
                   {contact.firstName} {contact.lastName}
-                </button>
+                </Button>
               );
             })}
           </div>
           {testContacts.length > 0 && (
-            <p className="text-xs text-gray-500 mt-2">
+            <Muted className="text-xs mt-2">
               {testContacts.length} contact(s) selectionne(s) pour le test
-            </p>
+            </Muted>
           )}
         </div>
       )}
@@ -711,26 +716,24 @@ function InvitationManager({
           ) : (
             <AlertCircle size={18} strokeWidth={1.75} />
           )}
-          <span className="text-sm flex-1">{feedback.message}</span>
-          <button
-            type="button"
+          <Text className="text-sm flex-1">{feedback.message}</Text>
+          <IconButton
+            icon={X}
+            variant="ghost"
+            size="sm"
             onClick={() => setFeedback(null)}
-            className="p-1 hover:opacity-70 transition-opacity rounded-lg"
-          >
-            <X size={16} strokeWidth={1.75} />
-          </button>
+          />
         </div>
       )}
 
       {/* Actions */}
       <div className="flex items-center justify-between pt-4">
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           onClick={onClose}
-          className="px-4 py-2 text-gray-500 hover:text-gray-900 transition-colors"
         >
           Annuler
-        </button>
+        </Button>
         <div className="flex gap-3">
           <Button
             variant="secondary"

@@ -14,6 +14,7 @@ import {
   Button, Badge,
   LoadingState, EmptyState,
   Avatar, Divider, Muted, EntityLink,
+  Strong, Text,
 } from '../../components/ui';
 
 const PAYMENT_METHODS = {
@@ -87,12 +88,12 @@ export default function PaymentDetail() {
         subtitle={
           <Flex gap={2} align="center">
             <Badge variant={statusConfig.variant} dot>{statusConfig.label}</Badge>
-            <span>-</span>
-            <span>{new Date(payment.date).toLocaleDateString('fr-FR', {
+            <Text>-</Text>
+            <Text>{new Date(payment.date).toLocaleDateString('fr-FR', {
               day: 'numeric',
               month: 'long',
               year: 'numeric',
-            })}</span>
+            })}</Text>
           </Flex>
         }
         backAction={() => navigate('/finance')}
@@ -110,9 +111,9 @@ export default function PaymentDetail() {
             {/* Amount Display */}
             <Stack gap={2} className="text-center px-6 py-4 bg-emerald-50 rounded-xl">
               <DollarSign size={32} className="text-emerald-600 mx-auto" />
-              <span className="text-3xl font-bold text-emerald-700">
+              <Strong className="text-3xl text-emerald-700">
                 {formatCurrency(payment.amount)}
-              </span>
+              </Strong>
               <Badge variant="success" size="lg">Montant recu</Badge>
             </Stack>
 
@@ -122,7 +123,7 @@ export default function PaymentDetail() {
                 <LabelValue
                   label="Reference"
                   value={
-                    <span className="font-mono text-sm">{payment.reference}</span>
+                    <Text className="font-mono text-sm">{payment.reference}</Text>
                   }
                 />
                 <LabelValue
@@ -139,7 +140,7 @@ export default function PaymentDetail() {
                   value={
                     <Flex gap={2} align="center">
                       <MethodIcon size={16} className="text-[var(--text-muted)]" />
-                      <span>{methodConfig.label}</span>
+                      <Text>{methodConfig.label}</Text>
                     </Flex>
                   }
                 />
@@ -237,7 +238,11 @@ export default function PaymentDetail() {
                 />
 
                 {promotion.cursusName && (
-                  <LabelValue horizontal label="Cursus" value={promotion.cursusName} />
+                  <LabelValue horizontal label="Cursus" value={
+                    promotion.cursusId
+                      ? <EntityLink type="cursus" id={promotion.cursusId} label={promotion.cursusName} />
+                      : promotion.cursusName
+                  } />
                 )}
 
                 {promotion.year && (

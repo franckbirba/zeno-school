@@ -13,11 +13,12 @@ import {
   FormField,
   Input,
   Select,
+  SearchableSelect,
   Modal,
   LabelValue,
   Title,
   Muted,
-  Description,
+  Description, Text,
 } from '../../../../components/ui';
 
 export default function SendDocumentModal({ contact, templates, onClose, onSend }) {
@@ -121,34 +122,35 @@ export default function SendDocumentModal({ contact, templates, onClose, onSend 
 
         {/* Template Selection */}
         <FormField label="Template de Document">
-          <Select
+          <SearchableSelect
             value={selectedTemplate}
-            onChange={(e) => setSelectedTemplate(e.target.value)}
+            onChange={(val) => setSelectedTemplate(val)}
+            options={templates.map(t => ({
+              value: t.id,
+              label: `${t.name} (ID: ${t.id})`,
+            }))}
+            placeholder="Selectionner un template..."
+            searchPlaceholder="Rechercher un template..."
             fullWidth
-          >
-            <option value="">Selectionner un template...</option>
-            {templates.map(t => (
-              <option key={t.id} value={t.id}>
-                {t.name} (ID: {t.id})
-              </option>
-            ))}
-          </Select>
+          />
         </FormField>
 
         {/* Email Template Selection */}
         <FormField label="Template d'Email d'Invitation">
-          <Select
+          <SearchableSelect
             value={selectedEmailTemplate}
-            onChange={(e) => setSelectedEmailTemplate(e.target.value)}
+            onChange={(val) => setSelectedEmailTemplate(val)}
+            options={[
+              { value: '', label: 'Ne pas envoyer d\'email' },
+              ...emailTemplates.map(tmpl => ({
+                value: tmpl.id,
+                label: tmpl.name,
+              })),
+            ]}
+            placeholder="Selectionner un template..."
+            searchPlaceholder="Rechercher un template..."
             fullWidth
-          >
-            <option value="">Ne pas envoyer d'email</option>
-            {emailTemplates.map(tmpl => (
-              <option key={tmpl.id} value={tmpl.id}>
-                {tmpl.name}
-              </option>
-            ))}
-          </Select>
+          />
           <Muted>
             {emailTemplates.length === 0 ?
               'Chargement des templates...' :
@@ -163,15 +165,13 @@ export default function SendDocumentModal({ contact, templates, onClose, onSend 
             <FormField label="Email d'envoi">
               <Select
                 value={selectedFromEmail}
-                onChange={(e) => setSelectedFromEmail(e.target.value)}
+                onChange={(val) => setSelectedFromEmail(val)}
+                options={resendDomains.map(domain => ({
+                  value: `noreply@${domain.name}`,
+                  label: `noreply@${domain.name}`,
+                }))}
                 fullWidth
-              >
-                {resendDomains.map(domain => (
-                  <option key={domain.id} value={`noreply@${domain.name}`}>
-                    noreply@{domain.name}
-                  </option>
-                ))}
-              </Select>
+              />
             </FormField>
             <FormField label="Nom d'affichage">
               <Input
@@ -200,7 +200,7 @@ export default function SendDocumentModal({ contact, templates, onClose, onSend 
                     key={idx}
                     label={
                       <Inline gap={2}>
-                        <span>{field.name}</span>
+                        <Text>{field.name}</Text>
                         {field.required && <Badge variant="error" size="sm">*</Badge>}
                         {isAutoFilled && <Badge variant="success" size="sm">Auto-rempli</Badge>}
                       </Inline>

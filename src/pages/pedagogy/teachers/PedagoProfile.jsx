@@ -18,6 +18,7 @@ import {
   ContentGrid,
   InfoRow,
   Muted,
+  Strong,
   Badge,
   Button,
   Avatar,
@@ -142,9 +143,9 @@ export default function PedagoProfile() {
                 <CardTitle icon={Briefcase}>Biographie</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-[var(--text-secondary)] whitespace-pre-line">
+                <Muted className="text-sm whitespace-pre-line">
                   {member.bio}
-                </p>
+                </Muted>
               </CardContent>
             </Card>
           )}
@@ -168,9 +169,9 @@ export default function PedagoProfile() {
                     className="py-3 border-b border-[var(--border-subtle)] last:border-0"
                   >
                     <Stack gap={0}>
-                      <span className="text-sm font-medium text-[var(--text-primary)]">
+                      <Strong className="text-sm">
                         {module.name}
-                      </span>
+                      </Strong>
                       {module.code && (
                         <Muted className="text-xs font-mono">{module.code}</Muted>
                       )}

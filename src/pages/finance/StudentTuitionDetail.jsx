@@ -14,7 +14,7 @@ import {
   ProgressBar,
   LoadingState, EmptyState,
   Avatar, Divider, Muted, EntityLink,
-  MiniDatasetSection,
+  MiniDatasetSection, Text, Strong,
 } from '../../components/ui';
 
 const PAYMENT_METHODS = {
@@ -95,8 +95,8 @@ export default function StudentTuitionDetail() {
         title={`${student.firstName} ${student.lastName}`}
         subtitle={
           <Flex gap={2} align="center">
-            <span className="font-mono">{student.matricule}</span>
-            <span>-</span>
+            <Text className="font-mono">{student.matricule}</Text>
+            <Text>-</Text>
             <EntityLink
               type="promotion"
               id={student.promotionId}
@@ -206,9 +206,9 @@ export default function StudentTuitionDetail() {
                     <MethodIcon size={16} className="text-[var(--text-muted)]" />
                   </div>
                   <Stack gap={0}>
-                    <span className="text-sm font-medium">
+                    <Strong className="text-sm">
                       {PAYMENT_METHODS[payment.method]?.label || payment.method}
-                    </span>
+                    </Strong>
                     <Muted className="text-xs">{payment.reference}</Muted>
                   </Stack>
                 </Flex>

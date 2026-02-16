@@ -14,8 +14,11 @@ import {
   Textarea,
   Badge,
   IconButton,
+  Muted,
   ChipInput,
   SearchableSelect,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 
 const ROLES = [
@@ -47,6 +50,7 @@ export default function PedagogicalTeamForm() {
   // Get modules from apiStore (where they're actually loaded)
   const { modules, fetchModules } = useApiStore();
 
+  const { toastProps, showToast } = useToast();
   const isEdit = Boolean(id);
   const existingMember = isEdit ? getPedagoById(id) : null;
 
@@ -167,7 +171,7 @@ export default function PedagogicalTeamForm() {
       navigate('/pedagogical-team');
     } catch (error) {
       console.error('Error saving team member:', error);
-      alert('Erreur lors de l\'enregistrement');
+      showToast('Erreur lors de l\'enregistrement', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -239,26 +243,16 @@ export default function PedagogicalTeamForm() {
             <FormField label="Role" required>
               <Select
                 value={formData.role}
-                onChange={(e) => handleChange('role', e.target.value)}
-              >
-                {ROLES.map(role => (
-                  <option key={role.value} value={role.value}>
-                    {role.label}
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('role', val)}
+                options={ROLES}
+              />
             </FormField>
             <FormField label="Statut" required>
               <Select
                 value={formData.status}
-                onChange={(e) => handleChange('status', e.target.value)}
-              >
-                {STATUS_OPTIONS.map(status => (
-                  <option key={status.value} value={status.value}>
-                    {status.label}
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('status', val)}
+                options={STATUS_OPTIONS}
+              />
             </FormField>
           </FormRow>
 
@@ -308,21 +302,21 @@ export default function PedagogicalTeamForm() {
                   {formData.moduleIds.map((moduleId) => (
                     <Badge key={moduleId} variant="info" className="inline-flex items-center gap-1">
                       {getModuleName(moduleId)}
-                      <button
-                        type="button"
+                      <IconButton
+                        icon={X}
+                        size="sm"
+                        variant="ghost"
                         onClick={() => removeModule(moduleId)}
-                        className="ml-1 hover:text-primary-800"
-                      >
-                        <X size={12} strokeWidth={1.5} />
-                      </button>
+                        className="ml-1"
+                      />
                     </Badge>
                   ))}
                 </Inline>
               )}
               {formData.moduleIds.length === 0 && (
-                <p className="text-sm text-[var(--text-secondary)]">
+                <Muted className="text-sm">
                   Aucun module assigne
-                </p>
+                </Muted>
               )}
             </Stack>
           </FormField>
@@ -332,15 +326,18 @@ export default function PedagogicalTeamForm() {
   ];
 
   return (
-    <FormPage
-      title={isEdit ? 'Modifier le membre' : 'Nouveau membre'}
-      subtitle={isEdit ? `${formData.firstName} ${formData.lastName}` : 'Ajouter un membre a l\'equipe pedagogique'}
-      icon={UserCheck}
-      backPath="/pedagogical-team"
-      onSubmit={handleSubmit}
-      submitLabel={isEdit ? 'Enregistrer' : 'Ajouter le membre'}
-      submitting={submitting}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEdit ? 'Modifier le membre' : 'Nouveau membre'}
+        subtitle={isEdit ? `${formData.firstName} ${formData.lastName}` : 'Ajouter un membre a l\'equipe pedagogique'}
+        icon={UserCheck}
+        backPath="/pedagogical-team"
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Enregistrer' : 'Ajouter le membre'}
+        submitting={submitting}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

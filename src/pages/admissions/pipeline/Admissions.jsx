@@ -1,41 +1,26 @@
 import { useState, useCallback, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Toast, useToast } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
-import { useAdmissionsStore } from '../../../store/admissionsStore';
 import { Dataset } from '../../../components/dataset/Dataset';
 
 // Modal components
-import AddCandidateModal from './components/AddCandidateModal';
 import PlanningView from './components/PlanningView';
-import ProcessTemplatesListModal from './components/ProcessTemplatesListModal';
-import CampaignModal from './components/CampaignModal';
-import AnalyticsDashboardModal from './components/AnalyticsDashboardModal';
 import CSVCandidateImport from '../candidates/components/CSVCandidateImport';
 
 export default function Admissions() {
+  const navigate = useNavigate();
+
   // === STORES ===
   const {
-    candidates: apiCandidates,
     fetchCandidates,
-    addCandidate: addCandidateApi,
     updateCandidate: updateCandidateApi,
   } = useApiStore();
 
-  const {
-    addCampaign,
-    getConversionRateByStage,
-    getAverageTimePerStage,
-    getStatsBySource,
-    getPredictedAcceptances,
-  } = useAdmissionsStore();
-
-  const candidates = apiCandidates;
+  const { toastProps, showToast } = useToast();
 
   // === MODAL STATE ===
-  const [showAddModal, setShowAddModal] = useState(false);
   const [showCSVImport, setShowCSVImport] = useState(false);
-  const [showCampaignModal, setShowCampaignModal] = useState(false);
-  const [showProcessModal, setShowProcessModal] = useState(false);
-  const [showAnalyticsDashboard, setShowAnalyticsDashboard] = useState(false);
   const [syncLoading, setSyncLoading] = useState(false);
 
   // === AIRTABLE SYNC LOGIC ===
@@ -56,7 +41,7 @@ export default function Admissions() {
       const missing = [];
       if (!integrationsStore.airtable.baseId) missing.push('Base ID');
       if (!integrationsStore.airtable.apiKey) missing.push('Personal Access Token');
-      alert(`Configuration Airtable incomplete.\n\nManquant : ${missing.join(', ')}\n\nAllez dans Parametres > Integrations > Airtable pour configurer la connexion.`);
+      showToast(`Configuration Airtable incomplete. Manquant : ${missing.join(', ')}. Allez dans Parametres > Integrations > Airtable pour configurer la connexion.`, 'warning');
       return;
     }
 
@@ -230,9 +215,9 @@ export default function Admissions() {
       }
 
       await fetchCandidates();
-      alert(`Synchronisation reussie !\n\n${totalCandidates} candidat(s) importe(s) depuis Airtable\n${totalSynced} nouveau(x) candidat(s) ajoute(s)\n${totalUpdated} candidat(s) mis a jour`);
+      showToast(`Synchronisation reussie ! ${totalCandidates} candidat(s) importe(s) depuis Airtable, ${totalSynced} nouveau(x) ajoute(s), ${totalUpdated} mis a jour`, 'success');
     } catch (error) {
-      alert(`Erreur de synchronisation :\n\n${error.message}`);
+      showToast(`Erreur de synchronisation : ${error.message}`, 'error');
     } finally {
       setSyncLoading(false);
     }
@@ -247,7 +232,7 @@ export default function Admissions() {
   const handleAction = useCallback((actionId, payload) => {
     switch (actionId) {
       case 'addCandidate':
-        setShowAddModal(true);
+        navigate('/admissions/candidates/new');
         break;
       case 'importCSV':
         setShowCSVImport(true);
@@ -256,10 +241,10 @@ export default function Admissions() {
         handleSyncAirtable();
         break;
       case 'showAnalytics':
-        setShowAnalyticsDashboard(true);
+        navigate('/admissions/analytics');
         break;
       case 'showSettings':
-        setShowProcessModal(true);
+        navigate('/admissions/process-templates');
         break;
       case 'updateField':
         // Drag-and-drop stage change from KanbanView
@@ -282,13 +267,6 @@ export default function Admissions() {
       />
 
       {/* === MODALS === */}
-      {showAddModal && (
-        <AddCandidateModal
-          onClose={() => setShowAddModal(false)}
-          onAdd={addCandidateApi}
-        />
-      )}
-
       {showCSVImport && (
         <CSVCandidateImport
           onClose={() => setShowCSVImport(false)}
@@ -296,33 +274,7 @@ export default function Admissions() {
         />
       )}
 
-      {showCampaignModal && (
-        <CampaignModal
-          onClose={() => setShowCampaignModal(false)}
-          onSave={(campaignData) => {
-            addCampaign(campaignData);
-            setShowCampaignModal(false);
-          }}
-        />
-      )}
-
-      {showProcessModal && (
-        <ProcessTemplatesListModal
-          onClose={() => setShowProcessModal(false)}
-        />
-      )}
-
-      {showAnalyticsDashboard && (
-        <AnalyticsDashboardModal
-          onClose={() => setShowAnalyticsDashboard(false)}
-          getConversionRateByStage={getConversionRateByStage}
-          getAverageTimePerStage={getAverageTimePerStage}
-          getStatsBySource={getStatsBySource}
-          getPredictedAcceptances={getPredictedAcceptances}
-          candidates={candidates}
-        />
-      )}
-
+      <Toast {...toastProps} />
     </>
   );
 }

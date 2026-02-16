@@ -34,6 +34,8 @@ import {
   CardContent,
   ActionBar,
   Title,
+  Text,
+  Strong,
   Muted,
   Description,
   EmptyState,
@@ -43,7 +45,12 @@ import {
   IconButton,
   MiniDatasetSection,
   EntityLink,
+  TextLink,
   Toggle,
+  Toast,
+  useToast,
+  ConfirmDialog,
+  useConfirmDialog,
 } from '../../components/ui';
 
 // Country config for display
@@ -119,7 +126,7 @@ function InfoRow({ icon: Icon, label, children }) {
       <Icon size={16} strokeWidth={1.5} className="text-[var(--text-muted)] mt-0.5 flex-shrink-0" />
       <Stack gap={0}>
         {label && <Muted className="text-xs">{label}</Muted>}
-        <span className="text-sm text-[var(--text-primary)]">{children}</span>
+        <Text className="text-sm">{children}</Text>
       </Stack>
     </Flex>
   );
@@ -147,6 +154,8 @@ export default function AlumniDetail() {
     fetchPromotions,
   } = useApiStore();
 
+  const { toastProps, showToast } = useToast();
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -173,16 +182,21 @@ export default function AlumniDetail() {
       window.location.href = `mailto:${alumni.email}?subject=Contact via Epitech Alumni Network`;
     }
   };
-  const handleDelete = async () => {
-    if (window.confirm(`Supprimer ${alumni.firstName} ${alumni.lastName} du reseau alumni ?`)) {
-      try {
-        await deleteAlumni(id);
-        navigate('/alumni');
-      } catch (error) {
-        console.error('Error deleting alumni:', error);
-        alert('Erreur lors de la suppression');
-      }
-    }
+  const handleDelete = () => {
+    showConfirm({
+      title: 'Supprimer',
+      message: `Supprimer ${alumni.firstName} ${alumni.lastName} du reseau alumni ?`,
+      variant: 'danger',
+      onConfirm: async () => {
+        try {
+          await deleteAlumni(id);
+          navigate('/alumni');
+        } catch (error) {
+          console.error('Error deleting alumni:', error);
+          showToast('Erreur lors de la suppression', 'error');
+        }
+      },
+    });
   };
 
   // Toggle job search status
@@ -196,9 +210,14 @@ export default function AlumniDetail() {
 
   // Experience handlers
   const handleDeleteExperience = (experienceId) => {
-    if (window.confirm('Supprimer cette experience ?')) {
-      deleteAlumniExperience(id, experienceId);
-    }
+    showConfirm({
+      title: 'Supprimer',
+      message: 'Supprimer cette experience ?',
+      variant: 'danger',
+      onConfirm: () => {
+        deleteAlumniExperience(id, experienceId);
+      },
+    });
   };
 
   // Close/complete an experience
@@ -228,7 +247,7 @@ export default function AlumniDetail() {
         const csvText = event.target.result;
         const lines = csvText.split('\n').filter(line => line.trim());
         if (lines.length < 2) {
-          alert('Le fichier CSV doit contenir un en-tete et au moins une ligne de donnees');
+          showToast('Le fichier CSV doit contenir un en-tete et au moins une ligne de donnees', 'warning');
           return;
         }
 
@@ -237,7 +256,7 @@ export default function AlumniDetail() {
         const requiredFields = ['position', 'company'];
         const hasRequired = requiredFields.every(f => headers.includes(f));
         if (!hasRequired) {
-          alert('Le CSV doit contenir au minimum les colonnes: position, company');
+          showToast('Le CSV doit contenir au minimum les colonnes: position, company', 'warning');
           return;
         }
 
@@ -279,11 +298,11 @@ export default function AlumniDetail() {
               console.error('Error importing experience:', error);
             }
           }
-          alert(`${importedCount} experience(s) importee(s) avec succes`);
+          showToast(`${importedCount} experience(s) importee(s) avec succes`, 'success');
         }
       } catch (error) {
         console.error('Error parsing CSV:', error);
-        alert('Erreur lors de l\'import du fichier CSV');
+        showToast('Erreur lors de l\'import du fichier CSV', 'error');
       }
     };
     reader.readAsText(file);
@@ -415,9 +434,9 @@ export default function AlumniDetail() {
                   <Stack gap={0}>
                     <Inline gap={2} align="center">
                       <Search size={14} strokeWidth={1.5} className="text-[var(--text-muted)]" />
-                      <span className="text-sm font-medium text-[var(--text-primary)]">
+                      <Strong className="text-sm">
                         En recherche d'emploi
-                      </span>
+                      </Strong>
                     </Inline>
                     <Muted className="text-xs ml-5">Visible par les recruteurs</Muted>
                   </Stack>
@@ -441,27 +460,25 @@ export default function AlumniDetail() {
                 <Divider />
                 <Stack gap={3}>
                   <InfoRow icon={Mail} label="Email">
-                    <a href={`mailto:${alumni.email}`} className="hover:text-[var(--accent-primary)] transition-colors">
+                    <TextLink href={`mailto:${alumni.email}`} external>
                       {alumni.email}
-                    </a>
+                    </TextLink>
                   </InfoRow>
                   {alumni.phone && (
                     <InfoRow icon={Phone} label="Telephone">
-                      <a href={`tel:${formatPhone(alumni.phone).replace(/\s/g, '')}`} className="hover:text-[var(--accent-primary)] transition-colors">
+                      <TextLink href={`tel:${formatPhone(alumni.phone).replace(/\s/g, '')}`} external>
                         {formatPhone(alumni.phone)}
-                      </a>
+                      </TextLink>
                     </InfoRow>
                   )}
                   {alumni.linkedin && (
                     <InfoRow icon={Linkedin} label="LinkedIn">
-                      <a
+                      <TextLink
                         href={alumni.linkedin.startsWith('http') ? alumni.linkedin : `https://${alumni.linkedin}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-[var(--accent-primary)] transition-colors"
+                        external
                       >
                         {alumni.linkedin}
-                      </a>
+                      </TextLink>
                     </InfoRow>
                   )}
                 </Stack>
@@ -503,7 +520,7 @@ export default function AlumniDetail() {
                         style={{ color: cursusColor || undefined }}
                       />
                     ) : (
-                      <span style={{ color: cursusColor || undefined }}>{cursusName}</span>
+                      <Text style={{ color: cursusColor || undefined }}>{cursusName}</Text>
                     )}
                   </InfoRow>
                 )}
@@ -548,7 +565,7 @@ export default function AlumniDetail() {
                   {alumni.achievements.map((achievement, i) => (
                     <Inline key={i} gap={2} className="p-3 bg-amber-50 rounded-lg">
                       <Award size={14} strokeWidth={1.5} className="text-amber-600" />
-                      <span className="text-sm text-amber-700">{achievement}</span>
+                      <Text className="text-sm text-amber-700">{achievement}</Text>
                     </Inline>
                   ))}
                 </Stack>
@@ -629,9 +646,12 @@ export default function AlumniDetail() {
                         title="Clôturer ce poste"
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (window.confirm('Marquer ce poste comme terminé ?')) {
-                            handleCloseExperience(exp.id);
-                          }
+                          showConfirm({
+                            title: 'Clôturer',
+                            message: 'Marquer ce poste comme terminé ?',
+                            variant: 'danger',
+                            onConfirm: () => handleCloseExperience(exp.id),
+                          });
                         }}
                       />
                     )}
@@ -681,6 +701,8 @@ export default function AlumniDetail() {
           </Card>
         )}
       </Stack>
+      <Toast {...toastProps} />
+      <ConfirmDialog {...dialogProps} />
     </Page>
   );
 }

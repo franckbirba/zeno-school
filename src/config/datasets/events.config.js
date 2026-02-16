@@ -11,8 +11,7 @@ export const eventsConfig = {
 
   // === ROUTES ===
   basePath: '/events',
-  // Use modal for detail view instead of navigation
-  detailModal: 'EventDetailModal',
+  detailPath: '/events/:id',
   createPath: '/events/new',
   editPath: '/events/:id/edit',
 
@@ -205,8 +204,7 @@ export const eventsConfig = {
       },
     ],
     row: [
-      { id: 'view', icon: 'Eye', modal: 'EventDetailModal' },
-      { id: 'edit', icon: 'Edit2', modal: 'EventModal' },
+      { id: 'edit', icon: 'Edit2', navigateTo: '/events/:id/edit' },
       { id: 'delete', icon: 'Trash2', handler: 'delete' },
     ],
   },

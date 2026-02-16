@@ -180,11 +180,11 @@ export const roomsConfig = {
         label: 'Nouvelle salle',
         icon: 'Plus',
         variant: 'primary-solid',
-        modal: 'RoomModal',
+        navigateTo: '/rooms/new',
       },
     ],
     row: [
-      { id: 'edit', icon: 'Edit2', modal: 'RoomModal' },
+      { id: 'edit', icon: 'Edit2', navigateTo: '/rooms/:id/edit' },
       { id: 'delete', icon: 'Trash2', handler: 'delete' },
     ],
   },

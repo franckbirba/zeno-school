@@ -39,13 +39,20 @@ export function SearchInput({ value, onChange, placeholder = 'Rechercher...', cl
   );
 }
 
-export function Select({ children, options, className = '', fullWidth = false, ...props }) {
+export function Select({ children, options, onChange, className = '', fullWidth = false, ...props }) {
   // Support both children (native <option> elements) and options array
   const renderOptions = options ? options.map((opt, idx) => (
-    <option key={opt.value || idx} value={opt.value}>
+    <option key={opt.value ?? idx} value={opt.value}>
       {opt.label}
     </option>
   )) : children;
+
+  // When using options prop, onChange receives value directly; otherwise native event
+  const handleChange = onChange
+    ? (options
+        ? (e) => onChange(e.target.value)
+        : onChange)
+    : undefined;
 
   return (
     <select
@@ -57,6 +64,7 @@ export function Select({ children, options, className = '', fullWidth = false, .
         backgroundRepeat: 'no-repeat',
         paddingRight: '2rem'
       }}
+      onChange={handleChange}
       {...props}
     >
       {renderOptions}

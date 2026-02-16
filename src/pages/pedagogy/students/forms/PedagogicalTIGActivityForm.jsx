@@ -12,14 +12,16 @@ import {
   Stack,
   Flex,
   Button,
+  IconButton,
   LoadingState,
   Muted,
+  Text,
   ProgressBar,
   Title,
   Page,
   Divider,
 } from '../../../../components/ui';
-import { Input, Textarea } from '../../../../components/ui';
+import { Input, Textarea, Label } from '../../../../components/ui';
 
 export default function PedagogicalTIGActivityForm() {
   const { id, tigId } = useParams();
@@ -98,12 +100,11 @@ export default function PedagogicalTIGActivityForm() {
     <div className="max-w-3xl mx-auto">
       {/* Header */}
       <Flex gap={4} align="center" className="mb-6">
-        <button
+        <IconButton
+          icon={ArrowLeft}
+          variant="ghost"
           onClick={handleBack}
-          className="p-2 rounded-lg border border-[var(--border-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
-        >
-          <ArrowLeft size={16} className="text-[var(--text-secondary)]" />
-        </button>
+        />
         <Stack gap={1}>
           <Flex gap={2} align="center">
             <Timer size={18} className="text-[var(--text-secondary)]" />
@@ -121,7 +122,7 @@ export default function PedagogicalTIGActivityForm() {
               <Flex justify="between" align="start">
                 <Stack gap={1}>
                   <Muted className="text-xs uppercase tracking-wide">TIG en cours</Muted>
-                  <p className="text-sm text-[var(--text-primary)]">{tig.reason}</p>
+                  <Text className="text-sm">{tig.reason}</Text>
                 </Stack>
                 <Muted className="text-xs font-mono">
                   Restant: {remainingHours}h
@@ -153,15 +154,13 @@ export default function PedagogicalTIGActivityForm() {
             <div className="p-5">
               <Flex gap={2} align="center" className="mb-4">
                 <Calendar size={14} className="text-[var(--text-secondary)]" />
-                <span className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide">
+                <Muted className="text-sm uppercase tracking-wide">
                   Date & Heures
-                </span>
+                </Muted>
               </Flex>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                    Date <span className="text-[var(--accent-error)]">*</span>
-                  </label>
+                  <Label required>Date</Label>
                   <Input
                     type="date"
                     value={formData.date}
@@ -170,9 +169,7 @@ export default function PedagogicalTIGActivityForm() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                    Heures effectuees <span className="text-[var(--accent-error)]">*</span>
-                  </label>
+                  <Label required>Heures effectuees</Label>
                   <Input
                     type="number"
                     min="0.5"
@@ -192,14 +189,12 @@ export default function PedagogicalTIGActivityForm() {
             <div className="p-5">
               <Flex gap={2} align="center" className="mb-4">
                 <FileText size={14} className="text-[var(--text-secondary)]" />
-                <span className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide">
+                <Muted className="text-sm uppercase tracking-wide">
                   Description
-                </span>
+                </Muted>
               </Flex>
               <div>
-                <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                  Description de l'activite <span className="text-[var(--accent-error)]">*</span>
-                </label>
+                <Label required>Description de l'activite</Label>
                 <Textarea
                   value={formData.description}
                   onChange={(value) => setFormData({ ...formData, description: value })}

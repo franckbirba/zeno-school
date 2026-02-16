@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useURLTab } from '../../../hooks/useURLState';
 import {
   Stack,
   Flex,
@@ -15,6 +16,7 @@ import {
   IconButton,
   Divider,
   Muted,
+  Text,
   Title,
   Description,
   Alert,
@@ -39,7 +41,7 @@ export default function RolesTab() {
   const roles = rawRoles.map(r => ({ ...r, id: r._id || r.id }));
   const [selectedRole, setSelectedRole] = useState(null);
   const [rolePermissions, setRolePermissions] = useState(DEFAULT_ROLE_PERMISSIONS);
-  const [viewMode, setViewMode] = useState('cards');
+  const [viewMode, setViewMode] = useURLTab('cards');
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saveMessage, setSaveMessage] = useState(null);
@@ -312,7 +314,7 @@ export default function RolesTab() {
                                 key={perm.id}
                                 label={
                                   <Stack gap={0}>
-                                    <span className="text-sm text-gray-900">{perm.label}</span>
+                                    <Text className="text-sm">{perm.label}</Text>
                                     <Muted>{perm.description}</Muted>
                                   </Stack>
                                 }
@@ -343,7 +345,7 @@ export default function RolesTab() {
                     <Title>{row.label}</Title>
                   </Flex>
                 ) : (
-                  <span className="pl-6 text-sm text-gray-500">{row.label}</span>
+                  <Muted className="pl-6 text-sm">{row.label}</Muted>
                 ),
               },
               ...roles.filter(r => r.id !== 'student').map(role => ({

@@ -1,6 +1,5 @@
 // Tab components
 export { default as UserCard } from './UserCard';
-export { default as UserModal } from './UserModal';
 export { default as UsersTab } from './UsersTab';
 export { default as RolesTab } from './RolesTab';
 export { default as NotificationsTab } from './NotificationsTab';

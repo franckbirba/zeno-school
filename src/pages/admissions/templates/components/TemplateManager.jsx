@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Mail,
   MessageCircle,
@@ -6,9 +7,6 @@ import {
   Edit2,
   Trash2,
   Copy,
-  Eye,
-  Save,
-  AtSign,
 } from 'lucide-react';
 import { useAuthStore } from '../../../../store/authStore';
 import { getApiUrl } from '../../../../config/api.js';
@@ -17,27 +15,21 @@ import {
   Button,
   IconButton,
   Badge,
-  FormField,
-  Input,
   SearchInput,
   Select,
-  Textarea,
+  SearchableSelect,
   EmptyState,
-  RadioGroup,
-  RichTextEditor,
   Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
   Stack,
   Flex,
   Grid,
   Muted,
   Title,
   Divider,
-  Modal,
-  ActionBar,
-  Alert,
+  Toast,
+  useToast,
+  ConfirmDialog,
+  useConfirmDialog,
 } from '../../../../components/ui';
 
 // Categories for templates - synchronized with backend MessageTemplate model
@@ -65,44 +57,12 @@ const categoryVariantMap = {
 };
 
 export default function TemplateManager({ templates, onSave, onDelete, onDuplicate }) {
-  const { token } = useAuthStore();
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
-  const [editingTemplate, setEditingTemplate] = useState(null); // null = closed, 'new' = create, {template} = edit
-  const [showPreview, setShowPreview] = useState(false);
-  const [templateVariables, setTemplateVariables] = useState([]);
-  const [lastFocusedField, setLastFocusedField] = useState('message');
-  const [saving, setSaving] = useState(false);
-  const [errorMsg, setErrorMsg] = useState(null);
-
-  const [formData, setFormData] = useState({
-    name: '',
-    type: 'whatsapp',
-    category: 'general',
-    subject: '',
-    message: '',
-  });
-
-  // Load available variables from API
-  useEffect(() => {
-    const loadVariables = async () => {
-      try {
-        const response = await fetch(`${getApiUrl()}/message-templates/variables`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (response.ok) {
-          const data = await response.json();
-          if (data.success && data.variables) {
-            setTemplateVariables(data.variables);
-          }
-        }
-      } catch (error) {
-        console.error('Error loading template variables:', error);
-      }
-    };
-    if (token) loadVariables();
-  }, [token]);
+  const { toastProps, showToast } = useToast();
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
 
   // Filter templates
   const filteredTemplates = templates.filter((template) => {
@@ -114,107 +74,33 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
     return matchesSearch && matchesCategory && matchesType;
   });
 
-  const handleCreateNew = () => {
-    setEditingTemplate('new');
-    setFormData({ name: '', type: 'whatsapp', category: 'general', subject: '', message: '' });
-    setShowPreview(false);
-    setErrorMsg(null);
-  };
-
-  const handleEdit = (template) => {
-    setEditingTemplate(template);
-    setFormData({
-      name: template.name,
-      type: template.type || 'whatsapp',
-      category: template.category || 'general',
-      subject: template.subject || '',
-      message: template.body || template.message || '',
-    });
-    setShowPreview(false);
-    setErrorMsg(null);
-  };
-
-  const handleSave = async () => {
-    const isEdit = editingTemplate && editingTemplate !== 'new';
-    const templateData = {
-      ...formData,
-      body: formData.message,
-      id: isEdit ? editingTemplate.id : `template_${Date.now()}`,
-      updatedAt: new Date().toISOString(),
-    };
-
-    setSaving(true);
-    setErrorMsg(null);
-    try {
-      await onSave(templateData, isEdit ? editingTemplate.id : null);
-      setEditingTemplate(null);
-    } catch (err) {
-      setErrorMsg(err.message || 'Erreur lors de la sauvegarde');
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const handleDeleteTemplate = async (template) => {
-    if (!confirm(`Supprimer le template "${template.name}" ?`)) return;
-    try {
-      await onDelete(template.id);
-    } catch (err) {
-      alert(err.message || 'Erreur lors de la suppression');
-    }
+    showConfirm({
+      title: 'Supprimer',
+      message: `Supprimer le template "${template.name}" ?`,
+      variant: 'danger',
+      onConfirm: async () => {
+        try {
+          await onDelete(template.id);
+        } catch (err) {
+          showToast(err.message || 'Erreur lors de la suppression', 'error');
+        }
+      },
+    });
   };
 
   const handleDuplicateTemplate = async (template) => {
     try {
       await onDuplicate(template);
     } catch (err) {
-      alert(err.message || 'Erreur lors de la duplication');
+      showToast(err.message || 'Erreur lors de la duplication', 'error');
     }
-  };
-
-  // Insert variable into message or subject
-  const insertVariable = (variable) => {
-    const field = lastFocusedField;
-
-    if (field === 'subject') {
-      const input = document.getElementById('template-subject');
-      const cursorPos = input?.selectionStart || formData.subject.length;
-      const textBefore = formData.subject.substring(0, cursorPos);
-      const textAfter = formData.subject.substring(cursorPos);
-      setFormData(prev => ({ ...prev, subject: textBefore + variable + textAfter }));
-      setTimeout(() => {
-        input?.focus();
-        input?.setSelectionRange(cursorPos + variable.length, cursorPos + variable.length);
-      }, 0);
-    } else {
-      const textareaId = formData.type === 'email' ? 'rich-editor-textarea' : 'template-message';
-      const textarea = document.getElementById(textareaId);
-      const cursorPos = textarea?.selectionStart || formData.message.length;
-      const textBefore = formData.message.substring(0, cursorPos);
-      const textAfter = formData.message.substring(cursorPos);
-      setFormData(prev => ({ ...prev, message: textBefore + variable + textAfter }));
-      setTimeout(() => {
-        textarea?.focus();
-        textarea?.setSelectionRange(cursorPos + variable.length, cursorPos + variable.length);
-      }, 0);
-    }
-  };
-
-  const previewTemplate = () => {
-    let preview = formData.message;
-    templateVariables.forEach(variable => {
-      preview = preview.replaceAll(variable.id, variable.label);
-    });
-    return preview;
   };
 
   const getCategoryVariant = (categoryId) => {
     const category = TEMPLATE_CATEGORIES.find(c => c.id === categoryId);
     return categoryVariantMap[category?.color] || 'default';
   };
-
-  const isFormValid = formData.name && formData.message && (formData.type !== 'email' || formData.subject);
-  const isEdit = editingTemplate && editingTemplate !== 'new';
 
   return (
     <Stack gap={4}>
@@ -223,7 +109,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
         title="Templates"
         subtitle="Gestion des modeles de messages WhatsApp et Email"
         actions={
-          <Button variant="primary" icon={Plus} onClick={handleCreateNew}>
+          <Button variant="primary" icon={Plus} onClick={() => navigate('/templates/new')}>
             Nouveau template
           </Button>
         }
@@ -239,22 +125,21 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
         />
         <Select
           value={selectedType}
-          onChange={(e) => setSelectedType(e.target.value)}
-        >
-          <option value="all">Tous les types</option>
-          <option value="whatsapp">WhatsApp</option>
-          <option value="email">Email</option>
-        </Select>
-        <Select
+          onChange={(val) => setSelectedType(val)}
+          options={[
+            { value: 'all', label: 'Tous les types' },
+            { value: 'whatsapp', label: 'WhatsApp' },
+            { value: 'email', label: 'Email' },
+          ]}
+        />
+        <SearchableSelect
           value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-        >
-          {TEMPLATE_CATEGORIES.map(category => (
-            <option key={category.id} value={category.id}>
-              {category.label}
-            </option>
-          ))}
-        </Select>
+          onChange={(val) => setSelectedCategory(val)}
+          options={TEMPLATE_CATEGORIES.map(category => ({
+            value: category.id,
+            label: category.label,
+          }))}
+        />
       </Flex>
 
       {/* Template List */}
@@ -263,14 +148,14 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
           icon={MessageCircle}
           title="Aucun template trouve"
           description="Creez votre premier template pour commencer"
-          action={handleCreateNew}
+          action={() => navigate('/templates/new')}
           actionLabel="Creer un template"
           actionIcon={Plus}
         />
       ) : (
         <Grid columns={2} gap={3}>
           {filteredTemplates.map((template) => (
-            <Card key={template.id} bordered hover onClick={() => handleEdit(template)}>
+            <Card key={template.id} bordered hover onClick={() => navigate(`/templates/${template.id}/edit`)}>
               <Flex justify="between" align="start">
                 <Stack gap={2} className="flex-1 min-w-0">
                   <Flex gap={2} align="center">
@@ -295,7 +180,7 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
                     icon={Edit2}
                     variant="ghost"
                     size="sm"
-                    onClick={(e) => { e.stopPropagation(); handleEdit(template); }}
+                    onClick={(e) => { e.stopPropagation(); navigate(`/templates/${template.id}/edit`); }}
                   />
                   <IconButton
                     icon={Copy}
@@ -344,183 +229,8 @@ export default function TemplateManager({ templates, onSave, onDelete, onDuplica
         </Grid>
       )}
 
-      {/* Editor Modal */}
-      <Modal
-        isOpen={editingTemplate !== null}
-        onClose={() => setEditingTemplate(null)}
-        title={isEdit ? 'Modifier le template' : 'Nouveau template'}
-        subtitle={isEdit ? editingTemplate?.name : null}
-        size="lg"
-        footer={
-          <ActionBar>
-            <Button variant="ghost" onClick={() => setEditingTemplate(null)}>
-              Annuler
-            </Button>
-            <Button
-              variant="primary"
-              icon={Save}
-              loading={saving}
-              disabled={!isFormValid}
-              onClick={handleSave}
-            >
-              {isEdit ? 'Mettre a jour' : 'Enregistrer'}
-            </Button>
-          </ActionBar>
-        }
-      >
-        <Stack gap={4}>
-          {errorMsg && <Alert variant="error">{errorMsg}</Alert>}
-
-          {/* Template Name */}
-          <FormField label="Nom du template" required>
-            <Input
-              type="text"
-              value={formData.name}
-              onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-              placeholder="Ex: Relance - Test en attente"
-            />
-          </FormField>
-
-          {/* Type & Category */}
-          <Grid columns={2} gap={4}>
-            <FormField label="Type" required>
-              <RadioGroup
-                value={formData.type}
-                onChange={(value) => setFormData(prev => ({ ...prev, type: value }))}
-                options={[
-                  { value: 'whatsapp', label: 'WhatsApp' },
-                  { value: 'email', label: 'Email' },
-                ]}
-                className="flex gap-4"
-              />
-            </FormField>
-
-            <FormField label="Categorie" required>
-              <Select
-                value={formData.category}
-                onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-              >
-                {TEMPLATE_CATEGORIES.filter(c => c.id !== 'all').map(category => (
-                  <option key={category.id} value={category.id}>
-                    {category.label}
-                  </option>
-                ))}
-              </Select>
-            </FormField>
-          </Grid>
-
-          {/* Email Subject */}
-          {formData.type === 'email' && (
-            <FormField label="Objet de l'email" required>
-              <Input
-                id="template-subject"
-                type="text"
-                value={formData.subject}
-                onChange={(e) => setFormData(prev => ({ ...prev, subject: e.target.value }))}
-                onFocus={() => setLastFocusedField('subject')}
-                placeholder="Ex: Finalisez votre inscription - Epitech Africa"
-              />
-            </FormField>
-          )}
-
-          {/* Variables Helper */}
-          {templateVariables.length > 0 && (
-            <Card bordered>
-              <Flex gap={2} align="center" className="mb-3">
-                <AtSign size={14} className="text-[var(--accent-primary)]" />
-                <Title className="text-sm">Variables disponibles ({templateVariables.length})</Title>
-                <Muted className="text-xs ml-auto">Cliquez pour inserer</Muted>
-              </Flex>
-
-              <Stack gap={3}>
-                {Object.entries(
-                  templateVariables.reduce((acc, variable) => {
-                    const cat = variable.category || 'Autre';
-                    if (!acc[cat]) acc[cat] = [];
-                    acc[cat].push(variable);
-                    return acc;
-                  }, {})
-                ).map(([category, variables]) => (
-                  <Stack key={category} gap={1}>
-                    <Muted className="text-xs font-semibold">{category}</Muted>
-                    <Flex wrap gap={1}>
-                      {variables.map(variable => (
-                        <button
-                          key={variable.id}
-                          onClick={() => insertVariable(variable.id)}
-                          className="px-2.5 py-1 rounded-full text-xs text-[var(--accent-primary)] bg-[var(--accent-primary)]/5 hover:bg-[var(--accent-primary)]/10 transition-colors"
-                          title={`Insere: ${variable.id}`}
-                        >
-                          {variable.label}
-                        </button>
-                      ))}
-                    </Flex>
-                  </Stack>
-                ))}
-              </Stack>
-            </Card>
-          )}
-
-          {/* Message Content */}
-          <FormField label="Message" required>
-            {formData.type === 'email' ? (
-              <RichTextEditor
-                value={formData.message}
-                onChange={(value) => setFormData(prev => ({ ...prev, message: value }))}
-                placeholder="Tapez votre message ici. Utilisez les variables ci-dessus pour personnaliser."
-                minHeight={280}
-                showWordCount={true}
-              />
-            ) : (
-              <Textarea
-                id="template-message"
-                value={formData.message}
-                onChange={(e) => setFormData(prev => ({ ...prev, message: e.target.value }))}
-                onFocus={() => setLastFocusedField('message')}
-                placeholder="Tapez votre message ici. Utilisez les variables ci-dessus pour personnaliser."
-                rows={10}
-                className="font-mono text-sm"
-              />
-            )}
-            <Flex justify="between" className="mt-2">
-              <Muted className="text-xs">
-                {formData.message.length} caracteres
-                {formData.type === 'email' && ' | mode: markdown'}
-              </Muted>
-              <button
-                onClick={() => setShowPreview(!showPreview)}
-                className="flex items-center gap-1 text-xs text-[var(--accent-primary)] hover:opacity-80"
-              >
-                <Eye size={12} />
-                {showPreview ? 'Masquer' : 'Voir'} l&apos;apercu
-              </button>
-            </Flex>
-          </FormField>
-
-          {/* Preview */}
-          {showPreview && (
-            <Card bordered>
-              <CardHeader>
-                <CardTitle className="text-sm">Apercu avec donnees exemple</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {formData.type === 'email' && formData.subject && (
-                  <>
-                    <Muted className="text-xs">Objet:</Muted>
-                    <Title className="text-sm mb-3">
-                      {templateVariables.reduce((text, v) => text.replaceAll(v.id, v.label), formData.subject)}
-                    </Title>
-                    <Divider className="mb-3" />
-                  </>
-                )}
-                <div className="text-sm text-[var(--text-primary)] whitespace-pre-wrap">
-                  {previewTemplate()}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </Stack>
-      </Modal>
+      <Toast {...toastProps} />
+      <ConfirmDialog {...dialogProps} />
     </Stack>
   );
 }

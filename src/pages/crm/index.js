@@ -1,4 +1,4 @@
 // CRM Module exports
-export { CRM } from './contacts';
-export { Documents, FileExplorer, DocumentValidation } from './documents';
+export { CRM, ContactDetail, ContactForm } from './contacts';
+export { Documents, FileExplorer, DocumentValidation, TemplateConfigForm } from './documents';
 export { TemplateBuilder } from './templates';

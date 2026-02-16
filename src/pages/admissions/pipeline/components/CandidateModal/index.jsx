@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuthStore } from '../../../../../store/authStore';
 import { useTranslation } from '../../../../../i18n';
+import { useURLTab } from '../../../../../hooks/useURLState';
 import { PROGRAMS } from '../../../../../constants/admissionsConstants';
 import { apiUrl } from '../../../../../config/api';
 import {
@@ -11,6 +12,7 @@ import {
   IconButton,
   Badge,
   Avatar,
+  Text,
   Tabs,
   Tab,
   TabPanel,
@@ -37,7 +39,7 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
   const [isEditing, setIsEditing] = useState(false);
   const [editedCandidate, setEditedCandidate] = useState(candidate);
   const [currentCandidate, setCurrentCandidate] = useState(candidate);
-  const [activeTab, setActiveTab] = useState('info');
+  const [activeTab, setActiveTab] = useURLTab('info', 'cmtab');
 
   // Fonction pour rafraichir les donnees du candidat
   const refreshCandidate = async () => {
@@ -80,7 +82,7 @@ function CandidateModal({ candidate, onClose, onUpdate, onDelete, onSendTest, on
         <Flex gap={3} align="center">
           <Avatar firstName={candidate.firstName} lastName={candidate.lastName} size="md" shape="square" />
           <Stack gap={1}>
-            <span>{candidate.firstName} {candidate.lastName}</span>
+            <Text>{candidate.firstName} {candidate.lastName}</Text>
             <Badge variant={stage.color?.includes('emerald') ? 'success' : stage.color?.includes('red') ? 'error' : 'info'} dot>
               {stage.label}
             </Badge>

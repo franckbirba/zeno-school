@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { usePlanningStore } from '../../../store/planningStore';
 import { PLANNING_TEMPLATES, STATUS_OPTIONS, PRIORITY_OPTIONS, LEAD_OPTIONS } from '../../../config/planning';
-import { GanttChart, KanbanBoard, TaskModal } from './components';
+import { useURLSearch } from '../../../hooks/useURLState';
+import { GanttChart, KanbanBoard } from './components';
 import {
   PageHeader,
   StatCard,
   StatsGrid,
   Button,
+  IconButton,
+  SearchInput,
   Text,
   Heading,
   Caption,
@@ -26,6 +30,7 @@ import {
   ToolbarRight,
   Input,
   Select,
+  SearchableSelect,
 } from '../../../components/ui';
 import {
   Plus,
@@ -34,7 +39,6 @@ import {
   List,
   LayoutGrid,
   GanttChartSquare,
-  Search,
   ChevronDown,
   Clock,
   AlertCircle,
@@ -48,6 +52,13 @@ import {
   ListTodo,
   TrendingUp,
 } from 'lucide-react';
+
+const PERIOD_FILTER_OPTIONS = [
+  { value: '', label: 'Toutes' },
+  { value: 'upcoming', label: '7 prochains jours' },
+  { value: 'month', label: 'Ce mois' },
+  { value: 'overdue', label: 'En retard' },
+];
 
 export default function RetroPlanning() {
   const {
@@ -64,10 +75,10 @@ export default function RetroPlanning() {
     getFilteredTasks,
   } = usePlanningStore();
 
+  const navigate = useNavigate();
   const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTask, setSelectedTask] = useState(null);
+  const [searchQuery, setSearchQuery] = useURLSearch();
 
   // Load templates on mount
   useEffect(() => {
@@ -173,17 +184,16 @@ export default function RetroPlanning() {
         {/* Project Selector & Stats */}
         {currentProject && (
           <Stack gap={4}>
-            <Select
+            <SearchableSelect
               value={selectedProject || ''}
-              onChange={(e) => setSelectedProject(e.target.value)}
+              onChange={(val) => setSelectedProject(val)}
               className="w-64"
-            >
-              {projects.map(project => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-            </Select>
+              options={projects.map(project => ({
+                value: project.id,
+                label: project.name,
+              }))}
+              placeholder="Selectionner un projet..."
+            />
 
             {stats && (
               <StatsGrid columns={5}>
@@ -228,59 +238,55 @@ export default function RetroPlanning() {
         <Toolbar>
           <ToolbarLeft>
             {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={14} strokeWidth={1.5} />
-              <Input
-                type="text"
-                placeholder="Rechercher une tache..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 w-72"
-              />
-            </div>
+            <SearchInput
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Rechercher une tache..."
+              className="w-72"
+            />
 
             {/* Filters */}
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={Filter}
               onClick={() => setShowFilters(!showFilters)}
-              className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2"
             >
-              <Filter size={14} strokeWidth={1.5} />
-              <Text variant="small" className="text-primary-600">Filtres</Text>
-              <ChevronDown size={14} strokeWidth={1.5} className={`transition-transform ${showFilters ? 'rotate-180' : ''}`} />
-            </button>
+              Filtres
+            </Button>
           </ToolbarLeft>
 
           {/* View Mode */}
           <ToolbarRight>
             <Inline gap={1}>
-              <button
+              <IconButton
+                icon={List}
+                variant={viewMode === 'list' ? 'primary' : 'ghost'}
+                size="sm"
                 onClick={() => setViewMode('list')}
-                className={`p-2 transition-colors ${viewMode === 'list' ? 'text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
                 title="Vue Liste"
-              >
-                <List size={14} strokeWidth={1.5} />
-              </button>
-              <button
+              />
+              <IconButton
+                icon={GanttChartSquare}
+                variant={viewMode === 'gantt' ? 'primary' : 'ghost'}
+                size="sm"
                 onClick={() => setViewMode('gantt')}
-                className={`p-2 transition-colors ${viewMode === 'gantt' ? 'text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
                 title="Vue Gantt"
-              >
-                <GanttChartSquare size={14} strokeWidth={1.5} />
-              </button>
-              <button
+              />
+              <IconButton
+                icon={LayoutGrid}
+                variant={viewMode === 'kanban' ? 'primary' : 'ghost'}
+                size="sm"
                 onClick={() => setViewMode('kanban')}
-                className={`p-2 transition-colors ${viewMode === 'kanban' ? 'text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
                 title="Vue Kanban"
-              >
-                <LayoutGrid size={14} strokeWidth={1.5} />
-              </button>
-              <button
+              />
+              <IconButton
+                icon={Calendar}
+                variant={viewMode === 'calendar' ? 'primary' : 'ghost'}
+                size="sm"
                 onClick={() => setViewMode('calendar')}
-                className={`p-2 transition-colors ${viewMode === 'calendar' ? 'text-primary-600' : 'text-gray-500 hover:text-gray-700'}`}
                 title="Vue Calendrier"
-              >
-                <Calendar size={14} strokeWidth={1.5} />
-              </button>
+              />
             </Inline>
           </ToolbarRight>
         </Toolbar>
@@ -291,39 +297,41 @@ export default function RetroPlanning() {
             <Grid columns={4} gap={4}>
               <Stack gap={2}>
                 <Text variant="label">Statut</Text>
-                <Select className="w-full">
-                  <option value="">Tous</option>
-                  {STATUS_OPTIONS.map(status => (
-                    <option key={status.value} value={status.value}>{status.label}</option>
-                  ))}
-                </Select>
+                <Select
+                  className="w-full"
+                  options={[
+                    { value: '', label: 'Tous' },
+                    ...STATUS_OPTIONS,
+                  ]}
+                />
               </Stack>
               <Stack gap={2}>
                 <Text variant="label">Responsable</Text>
-                <Select className="w-full">
-                  <option value="">Tous</option>
-                  {LEAD_OPTIONS.map(lead => (
-                    <option key={lead} value={lead}>{lead}</option>
-                  ))}
-                </Select>
+                <SearchableSelect
+                  className="w-full"
+                  options={[
+                    { value: '', label: 'Tous' },
+                    ...LEAD_OPTIONS.map(lead => ({ value: lead, label: lead })),
+                  ]}
+                  placeholder="Tous"
+                />
               </Stack>
               <Stack gap={2}>
                 <Text variant="label">Priorite</Text>
-                <Select className="w-full">
-                  <option value="">Toutes</option>
-                  {PRIORITY_OPTIONS.map(priority => (
-                    <option key={priority.value} value={priority.value}>{priority.label}</option>
-                  ))}
-                </Select>
+                <Select
+                  className="w-full"
+                  options={[
+                    { value: '', label: 'Toutes' },
+                    ...PRIORITY_OPTIONS,
+                  ]}
+                />
               </Stack>
               <Stack gap={2}>
                 <Text variant="label">Periode</Text>
-                <Select className="w-full">
-                  <option value="">Toutes</option>
-                  <option value="upcoming">7 prochains jours</option>
-                  <option value="month">Ce mois</option>
-                  <option value="overdue">En retard</option>
-                </Select>
+                <Select
+                  className="w-full"
+                  options={PERIOD_FILTER_OPTIONS}
+                />
               </Stack>
             </Grid>
           </Card>
@@ -338,13 +346,13 @@ export default function RetroPlanning() {
               <BarChart3 size={14} strokeWidth={1.5} className="mx-auto mb-4 text-gray-400" />
               <Heading level={2} className="mb-2">Aucun projet selectionne</Heading>
               <Text variant="body" muted className="mb-6">Creez un nouveau projet depuis un template pour commencer</Text>
-              <button
+              <Button
+                variant="primary"
+                icon={Plus}
                 onClick={() => setShowTemplateModal(true)}
-                className="text-sm text-primary-600 hover:text-primary-700 flex items-center gap-2 mx-auto"
               >
-                <Plus size={14} strokeWidth={1.5} />
-                <Text variant="small" className="text-primary-600">Creer un projet</Text>
-              </button>
+                Creer un projet
+              </Button>
             </Card>
           </Center>
         ) : (
@@ -379,13 +387,14 @@ export default function RetroPlanning() {
                                 <Small className={`px-2.5 py-1 rounded-lg font-medium ${getPriorityColor(task.priority)}`}>
                                   {PRIORITY_OPTIONS.find(p => p.value === task.priority)?.label}
                                 </Small>
-                                <button
-                                  onClick={() => setSelectedTask(task)}
-                                  className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto p-2 text-primary-600 hover:text-primary-700"
+                                <IconButton
+                                  icon={Edit}
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => navigate(`/retro-planning/tasks/${task.id}/edit`)}
                                   title="Modifier"
-                                >
-                                  <Edit size={14} strokeWidth={1.5} />
-                                </button>
+                                  className="opacity-0 group-hover:opacity-100 transition-opacity ml-auto"
+                                />
                               </Inline>
                               {task.description && (
                                 <Text variant="body" muted>{task.description}</Text>
@@ -493,13 +502,6 @@ export default function RetroPlanning() {
         </Grid>
       </Modal>
 
-      {/* Task Edit Modal */}
-      {selectedTask && (
-        <TaskModal
-          task={selectedTask}
-          onClose={() => setSelectedTask(null)}
-        />
-      )}
     </Flex>
   );
 }

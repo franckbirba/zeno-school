@@ -4,10 +4,11 @@ import { EMAIL_TEMPLATES } from '../../../../constants/emailTemplates';
 import { PROGRAMS } from '../../../../constants/admissionsConstants';
 import { useIntegrationsStore } from '../../../../store/integrationsStore';
 import { getApiUrl } from '../../../../config/api';
-import { Modal, Button, FormField, Input, Select, Textarea, Alert } from '../../../../components/ui';
+import { Modal, Button, FormField, Input, Select, SearchableSelect, Textarea, Alert, Text, Muted, Toast, useToast } from '../../../../components/ui';
 
 export default function SendEmailModal({ candidate, onClose, onSend }) {
   const { mailchimp } = useIntegrationsStore();
+  const { toastProps, showToast } = useToast();
   const [selectedTemplate, setSelectedTemplate] = useState(EMAIL_TEMPLATES[0]);
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
@@ -52,12 +53,12 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
 
   const handleSendEmail = async () => {
     if (!mailchimp.configured) {
-      alert('Mailchimp n\'est pas configure. Veuillez configurer Mailchimp dans les parametres d\'integration.');
+      showToast('Mailchimp n\'est pas configure. Veuillez configurer Mailchimp dans les parametres d\'integration.', 'warning');
       return;
     }
 
     if (!candidate.email) {
-      alert('Le candidat n\'a pas d\'adresse email.');
+      showToast('Le candidat n\'a pas d\'adresse email.', 'error');
       return;
     }
 
@@ -97,11 +98,11 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
         });
       }
 
-      alert('Email envoye avec succes !');
+      showToast('Email envoye avec succes !', 'success');
       onClose();
     } catch (error) {
       console.error('[SendEmail] Error:', error);
-      alert(`Erreur lors de l'envoi de l'email: ${error.message}`);
+      showToast(`Erreur lors de l'envoi de l'email: ${error.message}`, 'error');
     } finally {
       setSending(false);
     }
@@ -140,7 +141,7 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
           <div className="w-10 h-10 bg-primary-500 rounded-xl flex items-center justify-center">
             <Mail className="text-white" size={20} strokeWidth={1.75} />
           </div>
-          <span>Envoyer un email</span>
+          <Text>Envoyer un email</Text>
         </div>
       }
       subtitle={`${candidate.firstName} ${candidate.lastName} - ${candidate.email || 'Email manquant'}`}
@@ -154,16 +155,14 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
         )}
 
         <FormField label="Template">
-          <Select
+          <SearchableSelect
             value={selectedTemplate.id}
-            onChange={(e) => handleTemplateChange(e.target.value)}
-          >
-            {EMAIL_TEMPLATES.map(template => (
-              <option key={template.id} value={template.id}>
-                {template.name}
-              </option>
-            ))}
-          </Select>
+            onChange={(val) => handleTemplateChange(val)}
+            options={EMAIL_TEMPLATES.map(template => ({
+              value: template.id,
+              label: template.name,
+            }))}
+          />
         </FormField>
 
         <FormField label="Objet">
@@ -183,15 +182,16 @@ export default function SendEmailModal({ candidate, onClose, onSend }) {
             className="font-mono text-sm"
             placeholder="Corps de l'email..."
           />
-          <p className="text-xs text-gray-500 mt-2">
+          <Muted className="text-xs mt-2">
             {body.length} caracteres
-          </p>
+          </Muted>
         </FormField>
 
         <Alert variant="info" title="Variables disponibles">
           {'{firstName}'}, {'{lastName}'}, {'{program}'}, {'{testScore}'}, {'{testDeadline}'}, etc.
         </Alert>
       </div>
+      <Toast {...toastProps} />
     </Modal>
   );
 }

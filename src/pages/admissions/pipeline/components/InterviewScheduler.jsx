@@ -80,11 +80,12 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
               ].map(type => {
                 const Icon = type.icon;
                 return (
-                <button
+                <Button
                   key={type.id}
                   type="button"
+                  variant="ghost"
                   onClick={() => setInterviewType(type.id)}
-                  className={`p-3 rounded-lg transition-all border ${
+                  className={`p-3 rounded-lg border flex-col ${
                     interviewType === type.id
                       ? 'border-primary-500 bg-primary-50'
                       : 'border-gray-100 hover:border-gray-200'
@@ -92,7 +93,7 @@ function InterviewScheduler({ candidate, onClose, onSchedule }) {
                 >
                   <Icon size={14} strokeWidth={1.5} className={interviewType === type.id ? 'text-primary-600 mx-auto mb-1.5' : 'text-gray-500 mx-auto mb-1.5'} />
                   <Text variant="small" className={interviewType === type.id ? 'text-primary-600' : 'text-gray-600'}>{type.label}</Text>
-                </button>
+                </Button>
               )})}
             </Grid>
           </Stack>

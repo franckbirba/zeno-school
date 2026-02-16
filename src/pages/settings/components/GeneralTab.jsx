@@ -10,7 +10,7 @@ import {
   FormField,
   Input,
   ChipInput,
-  FilterSelect,
+  Select,
   ActionBar,
   Button,
 } from '../../../components/ui';
@@ -100,7 +100,7 @@ export default function GeneralTab() {
               />
             </FormField>
             <FormField label="Fuseau horaire">
-              <FilterSelect
+              <Select
                 value={settings.timezone}
                 onChange={(val) => setSettings({...settings, timezone: val})}
                 options={[

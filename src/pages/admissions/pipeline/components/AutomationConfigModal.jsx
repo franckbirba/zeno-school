@@ -53,7 +53,7 @@ function AutomationConfigModal({ onClose, onSave }) {
         <Flex gap={3} align="center">
           <Avatar icon={Zap} className="bg-amber-100 text-amber-600" />
           <Stack gap={0}>
-            <span>Nouvelle automatisation</span>
+            <Text>Nouvelle automatisation</Text>
             <Small muted>Configurer une action automatique</Small>
           </Stack>
         </Flex>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useURLTab } from '../../../hooks/useURLState';
 import { useApiStore } from '../../../store/apiStore';
 import { useAdmissionsStore } from '../../../store/admissionsStore';
 import { useAuthStore } from '../../../store/authStore';
@@ -22,6 +23,8 @@ import {
   Tabs,
   Tab,
   TabPanel,
+  Text,
+  Strong,
 } from '../../../components/ui';
 import {
   Edit2,
@@ -62,7 +65,7 @@ export default function CandidateProfile() {
   const [candidate, setCandidate] = useState(null);
   const [editedCandidate, setEditedCandidate] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [activeTab, setActiveTab] = useState('info');
+  const [activeTab, setActiveTab] = useURLTab('info');
 
   // Modal state
   const [whatsappCandidate, setWhatsappCandidate] = useState(null);
@@ -164,11 +167,11 @@ export default function CandidateProfile() {
         title={`${candidate.firstName} ${candidate.lastName}`}
         subtitle={
           <Flex gap={2} align="center">
-            <span>{candidate.email}</span>
+            <Text>{candidate.email}</Text>
             {candidate.phone && (
               <>
-                <span>·</span>
-                <span>{formatPhone(candidate.phone)}</span>
+                <Text>·</Text>
+                <Text>{formatPhone(candidate.phone)}</Text>
               </>
             )}
           </Flex>
@@ -214,7 +217,7 @@ export default function CandidateProfile() {
                 {candidate.testScore && (
                   <LabelValue
                     label="Score test"
-                    value={<span className="font-medium text-primary-600">{candidate.testScore}%</span>}
+                    value={<Strong className="text-primary-600">{candidate.testScore}%</Strong>}
                   />
                 )}
               </Flex>

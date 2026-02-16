@@ -14,52 +14,19 @@ import {
   Badge,
   Card,
   CardContent,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 import apiService from '../../../services/apiService';
-import RoomModal from './components/RoomModal';
 import EventModal from './components/EventModal';
 import { EVENT_TYPES } from './components/constants';
-
-/**
- * RoomModalWrapper - Adapts the existing RoomModal for Dataset pattern
- */
-function RoomModalWrapper({ isOpen, data: room, onClose, onSave }) {
-  const [buildings, setBuildings] = useState([]);
-
-  useEffect(() => {
-    const fetchBuildings = async () => {
-      try {
-        const settings = await apiService.getSettings();
-        if (settings?.buildings && Array.isArray(settings.buildings)) {
-          setBuildings(settings.buildings);
-        }
-      } catch (error) {
-        console.error('Error fetching buildings:', error);
-      }
-    };
-    fetchBuildings();
-  }, []);
-
-  const handleSave = async (roomData) => {
-    await onSave(roomData);
-    onClose();
-  };
-
-  return (
-    <RoomModal
-      room={room}
-      buildings={buildings}
-      onClose={onClose}
-      onSave={handleSave}
-    />
-  );
-}
 
 /**
  * EventModalWrapper - Adapts EventModal for planning view interactions
  */
 function EventModalWrapper({ isOpen, data: event, onClose, onRefresh }) {
   const [rooms, setRooms] = useState([]);
+  const { showToast, toastProps } = useToast();
 
   useEffect(() => {
     const fetchRooms = async () => {
@@ -97,11 +64,11 @@ function EventModalWrapper({ isOpen, data: event, onClose, onRefresh }) {
         const conflicts = error.response?.data?.conflicts || error.conflicts || [];
         let message = 'La salle n\'est pas disponible pour ce creneau.';
         if (conflicts.length > 0) {
-          message += '\n\nCreneaux en conflit:\n' + conflicts.map(c => `- ${c.title}: ${c.startTime} - ${c.endTime}`).join('\n');
+          message += ' Creneaux en conflit: ' + conflicts.map(c => `${c.title}: ${c.startTime} - ${c.endTime}`).join(', ');
         }
-        alert(message);
+        showToast(message, 'error');
       } else {
-        alert(error.message || error.error || 'Erreur lors de l\'enregistrement');
+        showToast(error.message || error.error || 'Erreur lors de l\'enregistrement', 'error');
       }
     }
   };
@@ -114,7 +81,7 @@ function EventModalWrapper({ isOpen, data: event, onClose, onRefresh }) {
       onClose();
     } catch (error) {
       console.error('Error deleting event:', error);
-      alert('Erreur lors de la suppression');
+      showToast('Erreur lors de la suppression', 'error');
     }
   };
 
@@ -123,13 +90,16 @@ function EventModalWrapper({ isOpen, data: event, onClose, onRefresh }) {
   }
 
   return (
-    <EventModal
-      event={event}
-      rooms={rooms}
-      onClose={onClose}
-      onSave={handleSave}
-      onDelete={event?._id ? handleDelete : null}
-    />
+    <>
+      <EventModal
+        event={event}
+        rooms={rooms}
+        onClose={onClose}
+        onSave={handleSave}
+        onDelete={event?._id ? handleDelete : null}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }
 
@@ -211,7 +181,6 @@ export default function RoomsDataset() {
     <Dataset
       configId="rooms"
       modals={{
-        RoomModal: RoomModalWrapper,
         EventModal: EventModalWrapper,
         EventDetailModal: EventDetailModal,
       }}

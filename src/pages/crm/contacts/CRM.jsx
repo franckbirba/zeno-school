@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCrmStore } from '../../../store/crmStore';
+import { useURLSearch, useURLFilter, useURLPage } from '../../../hooks/useURLState';
 import FilloutCSVImporter from '../../admissions/candidates/components/FilloutCSVImporter';
 import {
   Page,
@@ -21,40 +23,35 @@ import {
 } from 'lucide-react';
 import {
   ContactsTab,
-  ContactModal,
   SendDocumentModal,
-  AddContactModal,
 } from './components';
 
 export default function CRM() {
   const {
     contacts,
     templates,
-    addContact,
     updateContact,
     sendDocument,
     syncTemplates,
     syncDocumentsFromDocuSeal,
     getDocumentsByContact,
-    getCommunicationsByContact,
     getCrmStats,
     searchContacts,
     loadUnifiedContacts,
   } = useCrmStore();
 
+  const navigate = useNavigate();
   const [selectedContact, setSelectedContact] = useState(null);
-  const [showContactModal, setShowContactModal] = useState(false);
   const [showSendDocModal, setShowSendDocModal] = useState(false);
-  const [showAddContactModal, setShowAddContactModal] = useState(false);
   const [showCSVImporter, setShowCSVImporter] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState('all');
+  const [searchQuery, setSearchQuery] = useURLSearch();
+  const [filterType, setFilterType] = useURLFilter('type', 'all');
   const [syncing, setSyncing] = useState(false);
   const [syncConflicts, setSyncConflicts] = useState([]);
   const [showConflictsModal, setShowConflictsModal] = useState(false);
 
   // Pagination
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useURLPage();
   const [itemsPerPage, setItemsPerPage] = useState(50);
 
   const stats = getCrmStats();
@@ -223,7 +220,7 @@ export default function CRM() {
             <Button
               variant="ghost"
               icon={UserPlus}
-              onClick={() => setShowAddContactModal(true)}
+              onClick={() => navigate('/crm/new')}
               size="sm"
             >
               Ajouter un Contact
@@ -282,8 +279,7 @@ export default function CRM() {
             filterType={filterType}
             setFilterType={setFilterType}
             onSelectContact={(contact) => {
-              setSelectedContact(contact);
-              setShowContactModal(true);
+              navigate(`/crm/${contact.id || contact._id}`);
             }}
             onSendDocument={(contact) => {
               setSelectedContact(contact);
@@ -300,25 +296,6 @@ export default function CRM() {
           />
         </CardContent>
       </Card>
-
-      {/* Contact Detail Modal */}
-      {showContactModal && selectedContact && (
-        <ContactModal
-          contact={selectedContact}
-          documents={getDocumentsByContact(selectedContact.id)}
-          communications={getCommunicationsByContact(selectedContact.id)}
-          onClose={() => {
-            setShowContactModal(false);
-            setSelectedContact(null);
-          }}
-          onSendDocument={() => {
-            setShowContactModal(false);
-            setShowSendDocModal(true);
-          }}
-          getStatusColor={getStatusColor}
-          getStatusIcon={getStatusIcon}
-        />
-      )}
 
       {/* Send Document Modal */}
       {showSendDocModal && selectedContact && (
@@ -348,17 +325,6 @@ export default function CRM() {
         />
       )}
 
-      {/* Add Contact Modal */}
-      {showAddContactModal && (
-        <AddContactModal
-          onClose={() => setShowAddContactModal(false)}
-          onSave={(newContact) => {
-            addContact(newContact);
-            setShowAddContactModal(false);
-          }}
-        />
-      )}
-
       {/* CSV Importer Modal */}
       {showCSVImporter && (
         <FilloutCSVImporter
@@ -366,9 +332,7 @@ export default function CRM() {
           onImportComplete={(result) => {
             setShowCSVImporter(false);
             // Rafraichir la liste des contacts
-            setTimeout(() => {
-              window.location.reload();
-            }, 500);
+            handleRefreshContacts();
           }}
         />
       )}

@@ -48,7 +48,9 @@ import {
   Muted,
   Description,
   LoadingSpinner,
-  Divider
+  Divider,
+  Toast,
+  useToast
 } from '../../components/ui';
 
 // RSVP Status config
@@ -262,6 +264,7 @@ export default function ParentPortal() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [eventLoading, setEventLoading] = useState(null);
+  const { toastProps, showToast } = useToast();
 
   // Parent info from user
   const parentName = user?.firstName && user?.lastName
@@ -315,7 +318,7 @@ export default function ParentPortal() {
       setEvents(eventsResponse || []);
     } catch (error) {
       console.error('Error registering:', error);
-      alert(error.message || 'Erreur lors de l\'inscription');
+      showToast(error.message || 'Erreur lors de l\'inscription', 'error');
     } finally {
       setEventLoading(null);
     }
@@ -335,7 +338,7 @@ export default function ParentPortal() {
       setEvents(eventsResponse || []);
     } catch (error) {
       console.error('Error unregistering:', error);
-      alert(error.message || 'Erreur lors de la desinscription');
+      showToast(error.message || 'Erreur lors de la desinscription', 'error');
     } finally {
       setEventLoading(null);
     }
@@ -610,6 +613,7 @@ export default function ParentPortal() {
           <Muted>Epitech Africa - Campus Abidjan | Portail Parents</Muted>
         </Center>
       </Card>
+      <Toast {...toastProps} />
     </Page>
   );
 }

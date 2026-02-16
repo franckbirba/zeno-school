@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { usePlanningStore } from '../../../../store/planningStore';
 import { STATUS_OPTIONS } from '../../../../config/planning';
 import { Clock, Users, Calendar, AlertCircle, GripVertical } from 'lucide-react';
-import { Badge, ProgressBar } from '../../../../components/ui';
+import { Badge, ProgressBar, Title, Strong, Muted, Text } from '../../../../components/ui';
 
 export default function KanbanBoard({ tasks }) {
   const { updateTask } = usePlanningStore();
@@ -100,9 +100,9 @@ export default function KanbanBoard({ tasks }) {
           {/* Column Header */}
           <div className={`rounded-t-2xl ${getColumnHeaderColor(column.value)} px-4 py-3`}>
             <div className="flex items-center justify-between">
-              <h3 className={`font-semibold ${getColumnTextColor(column.value)}`}>
+              <Title className={getColumnTextColor(column.value)}>
                 {column.label}
-              </h3>
+              </Title>
               <span className={`px-3 py-1 bg-white/80 rounded-full text-sm font-medium ${getColumnTextColor(column.value)}`}>
                 {column.tasks.length}
               </span>
@@ -136,13 +136,13 @@ export default function KanbanBoard({ tasks }) {
                 </div>
 
                 {/* Task Title */}
-                <h4 className="font-semibold text-gray-900 mb-2">{task.title}</h4>
+                <Strong className="block mb-2">{task.title}</Strong>
 
                 {/* Description */}
                 {task.description && (
-                  <p className="text-sm text-gray-500 mb-3 line-clamp-2">
+                  <Muted className="text-sm mb-3 line-clamp-2">
                     {task.description}
-                  </p>
+                  </Muted>
                 )}
 
                 {/* Progress Bar */}
@@ -161,21 +161,21 @@ export default function KanbanBoard({ tasks }) {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-gray-500">
                     <Users size={16} strokeWidth={1.75} />
-                    <span>{task.lead}</span>
+                    <Text>{task.lead}</Text>
                   </div>
 
                   <div className="flex items-center gap-2 text-sm text-gray-500">
                     <Calendar size={16} strokeWidth={1.75} />
-                    <span>
+                    <Text>
                       {new Date(task.startDate).toLocaleDateString('fr-FR')} -{' '}
                       {new Date(task.endDate).toLocaleDateString('fr-FR')}
-                    </span>
+                    </Text>
                   </div>
 
                   {task.estimatedHours && (
                     <div className="flex items-center gap-2 text-sm text-gray-500">
                       <Clock size={16} strokeWidth={1.75} />
-                      <span>{task.estimatedHours}h estimees</span>
+                      <Text>{task.estimatedHours}h estimees</Text>
                     </div>
                   )}
                 </div>
@@ -193,7 +193,7 @@ export default function KanbanBoard({ tasks }) {
                 {task.status !== 'termine' && new Date(task.endDate) < new Date() && (
                   <div className="mt-3 flex items-center gap-2 bg-red-500/10 text-red-600 rounded-full px-3 py-1.5">
                     <AlertCircle size={16} strokeWidth={1.75} />
-                    <span className="text-sm font-medium">En retard</span>
+                    <Strong className="text-sm">En retard</Strong>
                   </div>
                 )}
               </div>
@@ -201,7 +201,7 @@ export default function KanbanBoard({ tasks }) {
 
             {column.tasks.length === 0 && (
               <div className="text-center text-gray-400 py-12">
-                <p className="text-sm">Aucune tache</p>
+                <Muted className="text-sm">Aucune tache</Muted>
               </div>
             )}
           </div>

@@ -10,7 +10,7 @@ import {
   LoadingState,
   Page,
 } from '../../../../components/ui';
-import { Input, Select, Textarea } from '../../../../components/ui';
+import { Input, Select, SearchableSelect, Textarea, Label } from '../../../../components/ui';
 
 export default function PedagogicalTIGForm() {
   const { id } = useParams();
@@ -84,9 +84,7 @@ export default function PedagogicalTIGForm() {
       icon: FileText,
       content: (
         <div>
-          <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-            Motif du TIG <span className="text-[var(--accent-error)]">*</span>
-          </label>
+          <Label required>Motif du TIG</Label>
           <Input
             type="text"
             value={formData.reason}
@@ -104,24 +102,17 @@ export default function PedagogicalTIGForm() {
         <>
           <FormRow>
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Type de TIG
-              </label>
-              <Select
+              <Label>Type de TIG</Label>
+              <SearchableSelect
                 value={formData.tigType}
-                onChange={(e) => setFormData({ ...formData, tigType: e.target.value })}
+                onChange={(val) => setFormData({ ...formData, tigType: val })}
+                options={tigTypes.map(type => ({ value: type.id, label: type.label }))}
+                placeholder="Selectionner un type"
                 fullWidth
-              >
-                <option value="">Selectionner un type</option>
-                {tigTypes.map(type => (
-                  <option key={type.id} value={type.id}>{type.label}</option>
-                ))}
-              </Select>
+              />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-                Heures requises <span className="text-[var(--accent-error)]">*</span>
-              </label>
+              <Label required>Heures requises</Label>
               <Input
                 type="number"
                 min="1"
@@ -133,9 +124,7 @@ export default function PedagogicalTIGForm() {
             </div>
           </FormRow>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Date limite
-            </label>
+            <Label>Date limite</Label>
             <Input
               type="date"
               value={formData.deadline}
@@ -150,9 +139,7 @@ export default function PedagogicalTIGForm() {
       icon: ClipboardCheck,
       content: (
         <div>
-          <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-            Notes & Instructions
-          </label>
+          <Label>Notes & Instructions</Label>
           <Textarea
             value={formData.notes}
             onChange={(value) => setFormData({ ...formData, notes: value })}

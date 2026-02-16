@@ -15,6 +15,9 @@ import {
   StudentForm,
   Attendance,
   Grades,
+  StudentGradesPage,
+  GradeEntryPage,
+  CompetencyGradeEntryPage,
   EpitechActivitiesGrading,
   Finance,
   FinancialDashboard,
@@ -23,11 +26,17 @@ import {
   StudentTuitionDetail,
   ImportPaymentsPage,
   InstallmentSchedule,
+  InstallmentForm,
   StudentPortal,
   ParentPortal,
   Admissions,
+  AddCandidateModal,
+  AnalyticsDashboardModal,
   EnrollmentsDataset,
+  EnrollmentDetail,
   InterviewSlotsDataset,
+  InterviewSlotForm,
+  CampaignForm,
   CandidateSignup,
   CandidatePortal,
   CandidateProfile,
@@ -40,10 +49,16 @@ import {
   PlanningDetail,
   PlanningForm,
   RetroPlanning,
+  TaskForm,
   TeamDashboard,
   TemplateEditor,
   TemplatesDataset,
+  TemplateForm,
+  QuizForm,
+  QuestionForm,
   CRM,
+  ContactDetail,
+  ContactForm,
   Documents,
   TemplateBuilder,
   ProjectsDataset,
@@ -62,13 +77,20 @@ import {
   ExperienceForm,
   DataImport,
   FormsManager,
+  FormManagerForm,
   DocumentValidation,
+  TemplateConfigForm,
   PedagogicalAnalytics,
   QuizzesDataset,
   TIGDataset,
   TIGTypeForm,
+  TIGAssignForm,
   ClassCouncilsDataset,
+  ClassCouncilForm,
   DisciplinaryCouncilsDataset,
+  IncidentForm,
+  InterventionForm,
+  EvaluationForm,
   BuildingsDataset,
   BuildingForm,
   EventsDataset,
@@ -93,7 +115,9 @@ import {
   CursusDetail,
   CursusForm,
   ModuleForm,
-  FileExplorer
+  FileExplorer,
+  ProcessTemplatesListModal,
+  UserForm
 } from './pages';
 
 function MainApp() {
@@ -212,6 +236,9 @@ function MainApp() {
             <Route path="projects/:id" element={<ProjectForm />} />
             <Route path="projects/:id/edit" element={<ProjectForm />} />
             <Route path="grades" element={<Grades />} />
+            <Route path="grades/students/:studentId" element={<StudentGradesPage />} />
+            <Route path="grades/modules/:moduleId/entry" element={<GradeEntryPage />} />
+            <Route path="grades/modules/:moduleId/competency-entry" element={<CompetencyGradeEntryPage />} />
             <Route path="epitech-grading" element={<EpitechActivitiesGrading />} />
             <Route path="attendance" element={<Attendance />} />
             <Route path="pedagogical-team" element={<PedagogicalTeamDataset />} />
@@ -222,30 +249,52 @@ function MainApp() {
             <Route path="teachers/new" element={<TeacherForm />} />
             <Route path="teachers/:id" element={<TeacherDetail />} />
             <Route path="teachers/:id/edit" element={<TeacherForm />} />
+            <Route path="teachers/:id/interventions/new" element={<InterventionForm />} />
+            <Route path="teachers/:id/evaluations/new" element={<EvaluationForm />} />
             <Route path="planning" element={<Planning />} />
             <Route path="planning/new" element={<PlanningForm />} />
             <Route path="planning/:id" element={<PlanningDetail />} />
             <Route path="planning/:id/edit" element={<PlanningForm />} />
             <Route path="retro-planning" element={<RetroPlanning />} />
+            <Route path="retro-planning/tasks/:taskId/edit" element={<TaskForm />} />
             <Route path="team-dashboard" element={<TeamDashboard />} />
             <Route path="template-editor" element={<TemplateEditor />} />
             <Route path="tig-management" element={<TIGDataset />} />
+            <Route path="tig-management/new" element={<TIGAssignForm />} />
             <Route path="tig-management/types/new" element={<TIGTypeForm />} />
             <Route path="tig-management/types/:id" element={<TIGTypeForm />} />
             <Route path="class-councils" element={<ClassCouncilsDataset />} />
+            <Route path="class-councils/new" element={<ClassCouncilForm />} />
             <Route path="disciplinary-councils" element={<DisciplinaryCouncilsDataset />} />
+            <Route path="disciplinary-councils/new" element={<IncidentForm />} />
 
             {/* Admissions */}
             <Route path="admissions" element={<Admissions />} />
+            <Route path="admissions/campaigns/new" element={<CampaignForm />} />
+            <Route path="admissions/candidates/new" element={<AddCandidateModal />} />
             <Route path="admissions/candidates/:id" element={<CandidateProfile />} />
+            <Route path="admissions/process-templates" element={<ProcessTemplatesListModal />} />
+            <Route path="admissions/analytics" element={<AnalyticsDashboardModal />} />
             <Route path="enrollments" element={<EnrollmentsDataset />} />
+            <Route path="enrollments/:id" element={<EnrollmentDetail />} />
             <Route path="interview-slots" element={<InterviewSlotsDataset />} />
+            <Route path="interview-slots/new" element={<InterviewSlotForm />} />
             <Route path="quiz-management" element={<QuizzesDataset />} />
+            <Route path="quiz-management/quizzes/new" element={<QuizForm />} />
+            <Route path="quiz-management/quizzes/:id/edit" element={<QuizForm />} />
+            <Route path="quiz-management/questions/new" element={<QuestionForm />} />
+            <Route path="quiz-management/questions/:id/edit" element={<QuestionForm />} />
             <Route path="templates" element={<TemplatesDataset />} />
+            <Route path="templates/new" element={<TemplateForm />} />
+            <Route path="templates/:id/edit" element={<TemplateForm />} />
 
             {/* CRM */}
             <Route path="crm" element={<CRM />} />
+            <Route path="crm/new" element={<ContactForm />} />
+            <Route path="crm/:id" element={<ContactDetail />} />
+            <Route path="crm/:id/edit" element={<ContactForm />} />
             <Route path="documents" element={<Documents />} />
+            <Route path="documents/templates/:templateId/config" element={<TemplateConfigForm />} />
             <Route path="file-explorer" element={<FileExplorer />} />
             <Route path="template-builder" element={<TemplateBuilder />} />
             <Route path="document-validation" element={<DocumentValidation />} />
@@ -290,6 +339,8 @@ function MainApp() {
             <Route path="finance/import" element={<ImportPaymentsPage />} />
             <Route path="finance/import/:importType" element={<ImportPaymentsPage />} />
             <Route path="finance/schedule" element={<InstallmentSchedule />} />
+            <Route path="finance/installments/new" element={<InstallmentForm />} />
+            <Route path="finance/installments/:id" element={<InstallmentForm />} />
             <Route path="finance/analytics" element={<FinancialDashboard />} />
             <Route path="finance/students/:id" element={<StudentTuitionDetail />} />
             <Route path="finance/payments" element={<Finance />} />
@@ -302,7 +353,11 @@ function MainApp() {
             {/* Settings */}
             <Route path="data-import" element={<DataImport />} />
             <Route path="forms-manager" element={<FormsManager />} />
+            <Route path="forms-manager/new" element={<FormManagerForm />} />
+            <Route path="forms-manager/:id/edit" element={<FormManagerForm />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="settings/users/new" element={<UserForm />} />
+            <Route path="settings/users/:id/edit" element={<UserForm />} />
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />

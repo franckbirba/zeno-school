@@ -10,23 +10,23 @@ import {
   LoadingState,
   Page,
 } from '../../../../components/ui';
-import { Select, Textarea, Input } from '../../../../components/ui';
+import { Select, Textarea, Input, Label } from '../../../../components/ui';
 
-const ALERT_TYPES = [
-  { id: 'attendance', label: 'Assiduite' },
-  { id: 'grades', label: 'Notes' },
-  { id: 'behavior', label: 'Comportement' },
-  { id: 'health', label: 'Sante' },
-  { id: 'financial', label: 'Financier' },
-  { id: 'social', label: 'Social' },
-  { id: 'other', label: 'Autre' },
+const ALERT_TYPE_OPTIONS = [
+  { value: 'attendance', label: 'Assiduite' },
+  { value: 'grades', label: 'Notes' },
+  { value: 'behavior', label: 'Comportement' },
+  { value: 'health', label: 'Sante' },
+  { value: 'financial', label: 'Financier' },
+  { value: 'social', label: 'Social' },
+  { value: 'other', label: 'Autre' },
 ];
 
-const SEVERITY_LEVELS = [
-  { id: 'low', label: 'Faible' },
-  { id: 'medium', label: 'Moyenne' },
-  { id: 'high', label: 'Elevee' },
-  { id: 'critical', label: 'Critique' },
+const SEVERITY_OPTIONS = [
+  { value: 'low', label: 'Faible' },
+  { value: 'medium', label: 'Moyenne' },
+  { value: 'high', label: 'Elevee' },
+  { value: 'critical', label: 'Critique' },
 ];
 
 export default function PedagogicalAlertForm() {
@@ -90,34 +90,24 @@ export default function PedagogicalAlertForm() {
       content: (
         <FormRow>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Type d'alerte <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Type d'alerte</Label>
             <Select
               value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+              onChange={(val) => setFormData({ ...formData, type: val })}
+              options={ALERT_TYPE_OPTIONS}
               fullWidth
               required
-            >
-              {ALERT_TYPES.map(type => (
-                <option key={type.id} value={type.id}>{type.label}</option>
-              ))}
-            </Select>
+            />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Gravite <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Gravite</Label>
             <Select
               value={formData.severity}
-              onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
+              onChange={(val) => setFormData({ ...formData, severity: val })}
+              options={SEVERITY_OPTIONS}
               fullWidth
               required
-            >
-              {SEVERITY_LEVELS.map(level => (
-                <option key={level.id} value={level.id}>{level.label}</option>
-              ))}
-            </Select>
+            />
           </div>
         </FormRow>
       ),
@@ -128,9 +118,7 @@ export default function PedagogicalAlertForm() {
       content: (
         <>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Titre <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Titre</Label>
             <Input
               type="text"
               value={formData.title}
@@ -140,9 +128,7 @@ export default function PedagogicalAlertForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-              Description <span className="text-[var(--accent-error)]">*</span>
-            </label>
+            <Label required>Description</Label>
             <Textarea
               value={formData.description}
               onChange={(value) => setFormData({ ...formData, description: value })}
@@ -159,9 +145,7 @@ export default function PedagogicalAlertForm() {
       icon: Zap,
       content: (
         <div>
-          <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-            Action requise
-          </label>
+          <Label>Action requise</Label>
           <Textarea
             value={formData.actionRequired}
             onChange={(value) => setFormData({ ...formData, actionRequired: value })}

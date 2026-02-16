@@ -12,6 +12,7 @@ import {
   ContentGrid,
   FormField,
   Select,
+  SearchableSelect,
   Input,
   Button,
   IconButton,
@@ -20,6 +21,8 @@ import {
   ActionBar,
   Title,
   Muted,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 import {
   Settings as SettingsIcon,
@@ -45,6 +48,7 @@ export default function AdmissionTab() {
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const { token } = useAuthStore();
+  const { toastProps, showToast } = useToast();
 
   useEffect(() => {
     loadQuizzes();
@@ -145,11 +149,11 @@ export default function AdmissionTab() {
         setTimeout(() => setSaveSuccess(false), 3000);
         await loadSettings();
       } else {
-        alert('Erreur lors de la sauvegarde');
+        showToast('Erreur lors de la sauvegarde', 'error');
       }
     } catch (error) {
       console.error('Error saving:', error);
-      alert('Erreur lors de la sauvegarde');
+      showToast('Erreur lors de la sauvegarde', 'error');
     } finally {
       setSaving(false);
     }
@@ -179,11 +183,11 @@ export default function AdmissionTab() {
         setTimeout(() => setSaveSuccess(false), 3000);
         await loadSettings();
       } else {
-        alert('Erreur lors de la sauvegarde');
+        showToast('Erreur lors de la sauvegarde', 'error');
       }
     } catch (error) {
       console.error('Error saving:', error);
-      alert('Erreur lors de la sauvegarde');
+      showToast('Erreur lors de la sauvegarde', 'error');
     } finally {
       setSaving(false);
     }
@@ -206,7 +210,7 @@ export default function AdmissionTab() {
   const handleSaveTechnicalQuiz = async (index) => {
     const quiz = technicalQuizzes[index];
     if (!quiz.program || !quiz.quizId) {
-      alert('Veuillez selectionner un programme et un quiz');
+      showToast('Veuillez selectionner un programme et un quiz', 'warning');
       return;
     }
 
@@ -226,11 +230,11 @@ export default function AdmissionTab() {
         setTimeout(() => setSaveSuccess(false), 3000);
         await loadSettings();
       } else {
-        alert('Erreur lors de la sauvegarde');
+        showToast('Erreur lors de la sauvegarde', 'error');
       }
     } catch (error) {
       console.error('Error saving:', error);
-      alert('Erreur lors de la sauvegarde');
+      showToast('Erreur lors de la sauvegarde', 'error');
     } finally {
       setSaving(false);
     }
@@ -257,11 +261,11 @@ export default function AdmissionTab() {
         setTimeout(() => setSaveSuccess(false), 3000);
         await loadSettings();
       } else {
-        alert('Erreur lors de la sauvegarde de certains templates');
+        showToast('Erreur lors de la sauvegarde de certains templates', 'error');
       }
     } catch (error) {
       console.error('Error saving:', error);
-      alert('Erreur lors de la sauvegarde');
+      showToast('Erreur lors de la sauvegarde', 'error');
     } finally {
       setSaving(false);
     }
@@ -288,18 +292,14 @@ export default function AdmissionTab() {
         <CardContent>
           <Stack gap={3}>
             <FormField label="Selectionner le quiz d'anglais">
-              <Select
-                fullWidth
+              <SearchableSelect
+                className="w-full"
                 value={englishQuizId}
-                onChange={(e) => setEnglishQuizId(e.target.value)}
-              >
-                <option value="">-- Aucun quiz selectionne --</option>
-                {publishedQuizzes.map(q => (
-                  <option key={q._id} value={q._id}>
-                    {q.name} ({q.type}) - {q.questionCount || 0} questions
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => setEnglishQuizId(val)}
+                options={publishedQuizzes.map(q => ({ value: q._id, label: `${q.name} (${q.type}) - ${q.questionCount || 0} questions` }))}
+                placeholder="-- Aucun quiz selectionne --"
+                searchPlaceholder="Rechercher un quiz..."
+              />
             </FormField>
 
             <Button
@@ -328,18 +328,14 @@ export default function AdmissionTab() {
         <CardContent>
           <Stack gap={3}>
             <FormField label="Selectionner le template email">
-              <Select
-                fullWidth
+              <SearchableSelect
+                className="w-full"
                 value={submissionEmailTemplateId}
-                onChange={(e) => setSubmissionEmailTemplateId(e.target.value)}
-              >
-                <option value="">-- Aucun template selectionne --</option>
-                {emailTemplates.map(t => (
-                  <option key={t._id} value={t._id}>
-                    {t.name} {t.subject ? `- ${t.subject}` : ''}
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => setSubmissionEmailTemplateId(val)}
+                options={emailTemplates.map(t => ({ value: t._id, label: `${t.name}${t.subject ? ` - ${t.subject}` : ''}` }))}
+                placeholder="-- Aucun template selectionne --"
+                searchPlaceholder="Rechercher un template..."
+              />
             </FormField>
 
             <FormField label="Email d'expediteur (From)">
@@ -357,19 +353,16 @@ export default function AdmissionTab() {
                 />
                 <Select
                   value={resendFromEmail?.split('@')[1] || ''}
-                  onChange={(e) => {
+                  onChange={(val) => {
                     const localPart = resendFromEmail?.split('@')[0] || 'admission';
-                    setResendFromEmail(localPart + '@' + e.target.value);
+                    setResendFromEmail(localPart + '@' + val);
                   }}
+                  options={[
+                    { value: '', label: '-- Selectionner un domaine --' },
+                    ...resendDomains.map(domain => ({ value: domain.name, label: domain.name })),
+                  ]}
                   className="w-1/2"
-                >
-                  <option value="">-- Selectionner un domaine --</option>
-                  {resendDomains.map(domain => (
-                    <option key={domain.id} value={domain.name}>
-                      {domain.name}
-                    </option>
-                  ))}
-                </Select>
+                />
               </Flex>
               <Muted>Email d'expediteur pour les emails d'admission</Muted>
             </FormField>
@@ -409,30 +402,24 @@ export default function AdmissionTab() {
                 <Flex gap={3}>
                   <ContentGrid columns={2} className="flex-1">
                     <FormField label="Programme">
-                      <Select
-                        fullWidth
+                      <SearchableSelect
+                        className="w-full"
                         value={tq.program}
-                        onChange={(e) => handleUpdateTechnicalQuiz(index, 'program', e.target.value)}
-                      >
-                        <option value="">-- Selectionner --</option>
-                        {cursus.map(c => (
-                          <option key={c._id} value={c.name}>{c.name}</option>
-                        ))}
-                      </Select>
+                        onChange={(val) => handleUpdateTechnicalQuiz(index, 'program', val)}
+                        options={cursus.map(c => ({ value: c.name, label: c.name }))}
+                        placeholder="-- Selectionner --"
+                        searchPlaceholder="Rechercher un programme..."
+                      />
                     </FormField>
                     <FormField label="Quiz">
-                      <Select
-                        fullWidth
+                      <SearchableSelect
+                        className="w-full"
                         value={tq.quizId._id || tq.quizId || ''}
-                        onChange={(e) => handleUpdateTechnicalQuiz(index, 'quizId', e.target.value)}
-                      >
-                        <option value="">-- Selectionner --</option>
-                        {publishedQuizzes.map(q => (
-                          <option key={q._id} value={q._id}>
-                            {q.name} ({q.type})
-                          </option>
-                        ))}
-                      </Select>
+                        onChange={(val) => handleUpdateTechnicalQuiz(index, 'quizId', val)}
+                        options={publishedQuizzes.map(q => ({ value: q._id, label: `${q.name} (${q.type})` }))}
+                        placeholder="-- Selectionner --"
+                        searchPlaceholder="Rechercher un quiz..."
+                      />
                     </FormField>
                   </ContentGrid>
                   <Flex gap={2}>
@@ -480,18 +467,14 @@ export default function AdmissionTab() {
                   <Title>{stage.label}</Title>
                   <Muted>{stage.description}</Muted>
                 </Stack>
-                <Select
+                <SearchableSelect
                   value={pipelineEmailTemplates[stage.id] || ''}
-                  onChange={(e) => setPipelineEmailTemplates({...pipelineEmailTemplates, [stage.id]: e.target.value})}
+                  onChange={(val) => setPipelineEmailTemplates({...pipelineEmailTemplates, [stage.id]: val})}
                   className="min-w-[250px]"
-                >
-                  <option value="">-- Aucun template --</option>
-                  {emailTemplates.map(t => (
-                    <option key={t._id} value={t._id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </Select>
+                  options={emailTemplates.map(t => ({ value: t._id, label: t.name }))}
+                  placeholder="-- Aucun template --"
+                  searchPlaceholder="Rechercher un template..."
+                />
               </Flex>
             ))}
           </Stack>
@@ -508,6 +491,7 @@ export default function AdmissionTab() {
           </ActionBar>
         </CardContent>
       </Card>
+      <Toast {...toastProps} />
     </Stack>
   );
 }

@@ -11,6 +11,8 @@ import {
   Toggle,
   LoadingSpinner,
   Center,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 import { ClipboardCheck } from 'lucide-react';
 
@@ -21,6 +23,7 @@ export default function TIGTypeForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = id && id !== 'new';
+  const { toastProps, showToast } = useToast();
 
   const [loading, setLoading] = useState(isEdit);
   const [submitting, setSubmitting] = useState(false);
@@ -66,13 +69,13 @@ export default function TIGTypeForm() {
     e.preventDefault();
 
     if (!formData.id || !formData.label) {
-      alert('L\'identifiant et le libelle sont requis');
+      showToast('L\'identifiant et le libelle sont requis', 'warning');
       return;
     }
 
     // Check for duplicate ID (only for new types)
     if (!isEdit && tigTypes.some(t => t.id === formData.id)) {
-      alert('Cet identifiant existe deja');
+      showToast('Cet identifiant existe deja', 'warning');
       return;
     }
 
@@ -93,7 +96,7 @@ export default function TIGTypeForm() {
       navigate('/tig-management');
     } catch (error) {
       console.error('Error saving TIG type:', error);
-      alert('Erreur lors de la sauvegarde');
+      showToast('Erreur lors de la sauvegarde', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -187,6 +190,7 @@ export default function TIGTypeForm() {
           },
         ]}
       />
+      <Toast {...toastProps} />
     </Page>
   );
 }

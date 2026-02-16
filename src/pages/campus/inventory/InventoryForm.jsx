@@ -10,10 +10,13 @@ import {
   FormRow,
   Input,
   Select,
+  SearchableSelect,
   Textarea,
   DateInput,
   LoadingSpinner,
   Center,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 
 const CATEGORIES = [
@@ -88,6 +91,7 @@ export default function InventoryForm() {
 
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+  const { toastProps, showToast } = useToast();
 
   // Load dependencies
   useEffect(() => {
@@ -199,7 +203,7 @@ export default function InventoryForm() {
       navigate('/inventory');
     } catch (error) {
       console.error('Error saving inventory item:', error);
-      alert('Erreur lors de l\'enregistrement');
+      showToast('Erreur lors de l\'enregistrement', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -244,14 +248,9 @@ export default function InventoryForm() {
             <FormField label="Categorie" required>
               <Select
                 value={formData.category}
-                onChange={(e) => handleChange('category', e.target.value)}
-              >
-                {CATEGORIES.map(cat => (
-                  <option key={cat.value} value={cat.value}>
-                    {cat.label}
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('category', val)}
+                options={CATEGORIES}
+              />
             </FormField>
             <FormField label="Quantite" required error={errors.quantity}>
               <Input
@@ -300,43 +299,32 @@ export default function InventoryForm() {
         <>
           <FormRow cols={2}>
             <FormField label="Emplacement (salle)">
-              <Select
+              <SearchableSelect
                 value={formData.roomId}
-                onChange={(e) => handleChange('roomId', e.target.value)}
-              >
-                <option value="">Aucun emplacement</option>
-                {(rooms || []).map(room => (
-                  <option key={room._id || room.id} value={room._id || room.id}>
-                    {room.name}
-                  </option>
-                ))}
-              </Select>
+                onChange={(value) => handleChange('roomId', value)}
+                options={(rooms || []).map(room => ({
+                  value: room._id || room.id,
+                  label: room.name,
+                }))}
+                placeholder="Aucun emplacement"
+                searchPlaceholder="Rechercher une salle..."
+              />
             </FormField>
             <FormField label="Statut" required>
               <Select
                 value={formData.status}
-                onChange={(e) => handleChange('status', e.target.value)}
-              >
-                {STATUS_OPTIONS.map(status => (
-                  <option key={status.value} value={status.value}>
-                    {status.label}
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('status', val)}
+                options={STATUS_OPTIONS}
+              />
             </FormField>
           </FormRow>
 
           <FormField label="Condition" required>
             <Select
               value={formData.condition}
-              onChange={(e) => handleChange('condition', e.target.value)}
-            >
-              {CONDITION_OPTIONS.map(cond => (
-                <option key={cond.value} value={cond.value}>
-                  {cond.label}
-                </option>
-              ))}
-            </Select>
+              onChange={(val) => handleChange('condition', val)}
+              options={CONDITION_OPTIONS}
+            />
           </FormField>
         </>
       ),
@@ -400,15 +388,18 @@ export default function InventoryForm() {
   ];
 
   return (
-    <FormPage
-      title={isEdit ? 'Modifier l\'equipement' : 'Nouvel equipement'}
-      subtitle={isEdit ? formData.name : 'Ajouter un equipement a l\'inventaire'}
-      icon={Package}
-      backPath="/inventory"
-      onSubmit={handleSubmit}
-      submitLabel={isEdit ? 'Enregistrer' : 'Ajouter l\'equipement'}
-      submitting={submitting}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEdit ? 'Modifier l\'equipement' : 'Nouvel equipement'}
+        subtitle={isEdit ? formData.name : 'Ajouter un equipement a l\'inventaire'}
+        icon={Package}
+        backPath="/inventory"
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Enregistrer' : 'Ajouter l\'equipement'}
+        submitting={submitting}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

@@ -23,6 +23,7 @@ import {
   Muted,
   Badge,
   Button,
+  IconButton,
   Avatar,
   ProgressBar,
   LoadingState,
@@ -30,6 +31,7 @@ import {
   Divider,
   MiniDatasetSection,
   Strong,
+  Text,
   Inline,
 } from '../../../components/ui';
 
@@ -98,31 +100,32 @@ export default function StudentProfile() {
         title={`${student.firstName} ${student.lastName}`}
         subtitle={
           <Flex gap={2} align="center">
-            <span className="font-mono">{student.matricule}</span>
-            <span>·</span>
-            <span>{student.email}</span>
+            <Text className="font-mono">{student.matricule}</Text>
+            <Text>·</Text>
+            <Text>{student.email}</Text>
           </Flex>
         }
         backAction={() => navigate('/students')}
         actions={
           <Flex gap={2}>
             {isEpitech && (
-              <button
-                className="px-3 py-1.5 text-[var(--accent-primary)] font-bold text-sm rounded hover:bg-[var(--accent-primary)]/10 transition-colors"
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={() => window.open(`https://intra.epitech.eu/user/${student.matricule}/`, '_blank')}
                 title="Intranet Epitech"
               >
                 {'{E}'}
-              </button>
+              </Button>
             )}
             {isEpitech && isBachelor && (
-              <button
-                className="px-2 py-1.5 text-amber-600 rounded hover:bg-amber-100 transition-colors"
+              <IconButton
+                icon={Eye}
+                variant="ghost"
+                size="sm"
                 onClick={() => window.open(`https://sauron.epitest.eu/student/${student.matricule}`, '_blank')}
                 title="Sauron"
-              >
-                <Eye size={16} strokeWidth={2.5} />
-              </button>
+              />
             )}
             <Button
               variant="secondary"
@@ -380,9 +383,9 @@ export default function StudentProfile() {
                   horizontal
                   label="Reste a payer"
                   value={
-                    <span className={remainingTuition > 0 ? 'text-[var(--accent-error)]' : 'text-[var(--accent-success)]'}>
+                    <Text className={remainingTuition > 0 ? 'text-[var(--accent-error)]' : 'text-[var(--accent-success)]'}>
                       {formatCurrency(remainingTuition)}
-                    </span>
+                    </Text>
                   }
                 />
                 <ProgressBar

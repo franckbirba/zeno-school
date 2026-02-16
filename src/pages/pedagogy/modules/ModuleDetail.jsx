@@ -37,6 +37,7 @@ import {
   EntityLink,
   Description,
   Strong,
+  Text,
   ProgressBar,
 } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
@@ -149,17 +150,17 @@ export default function ModuleDetail() {
         title={module.name}
         subtitle={
           <Inline gap={2}>
-            <span className="font-mono">{module.code}</span>
+            <Text className="font-mono">{module.code}</Text>
             {category && (
               <>
-                <span>-</span>
+                <Text>-</Text>
                 <Badge variant="info">{category.label}</Badge>
               </>
             )}
             {semester && (
               <>
-                <span>-</span>
-                <span>{semester.label}</span>
+                <Text>-</Text>
+                <Text>{semester.label}</Text>
               </>
             )}
           </Inline>
@@ -243,7 +244,7 @@ export default function ModuleDetail() {
                       {module.objectives.map((obj, i) => (
                         <Inline key={i} gap={2} align="start">
                           <CheckCircle size={14} strokeWidth={1.5} className="text-emerald-500 mt-0.5 flex-shrink-0" />
-                          <span className="text-sm">{obj}</span>
+                          <Text className="text-sm">{obj}</Text>
                         </Inline>
                       ))}
                     </Stack>
@@ -265,12 +266,12 @@ export default function ModuleDetail() {
                         label={moduleCursus.name}
                       />
                     ) : (
-                      <span className="text-sm">Non defini</span>
+                      <Muted className="text-sm">Non defini</Muted>
                     )}
                   </Stack>
                   <Stack gap={1}>
                     <Muted>Responsable</Muted>
-                    <span className="text-sm">{module.instructor || 'N/A'}</span>
+                    <Text className="text-sm">{module.instructor || 'N/A'}</Text>
                   </Stack>
                 </ContentGrid>
               </CardContent>

@@ -18,6 +18,7 @@ import {
   Tabs, Tab,
   LoadingState,
   Divider, Muted, EntityLink,
+  Text,
 } from '../../components/ui';
 
 function formatCurrency(amount) {
@@ -88,7 +89,7 @@ function PromoFinanceCard({ promo, students, onClick }) {
       <Stack gap={2} className="mt-4 pt-3">
         <Flex justify="between">
           <Muted>Attendu</Muted>
-          <span>{formatShortCurrency(totalExpected)}</span>
+          <Text>{formatShortCurrency(totalExpected)}</Text>
         </Flex>
         <Flex justify="between">
           <Muted>Collecte</Muted>

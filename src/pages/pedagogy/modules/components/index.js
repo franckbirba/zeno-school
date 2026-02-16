@@ -1,7 +1,4 @@
 export { default as ModuleCard } from './ModuleCard';
-export { default as ModuleDetailModal } from './ModuleDetailModal';
-export { default as AddModuleModal } from './AddModuleModal';
-export { default as AddCursusModal } from './AddCursusModal';
 export { default as DuplicateModuleModal } from './DuplicateModuleModal';
 export {
   MODULE_CATEGORIES,

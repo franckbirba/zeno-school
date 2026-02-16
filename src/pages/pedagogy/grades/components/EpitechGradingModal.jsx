@@ -3,7 +3,7 @@ import {
   X, Check, Award, Target, Cpu,
   ChevronDown, ChevronUp, Info
 } from 'lucide-react';
-import { Button, Badge, Textarea, Checkbox, Input } from '../../../../components/ui';
+import { Button, IconButton, Badge, Textarea, Checkbox, Input, Label, Title, Strong, Muted } from '../../../../components/ui';
 
 /**
  * Badge de note Epitech (A, B, C, D, Echec)
@@ -163,10 +163,10 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
                 {student.firstName[0]}{student.lastName[0]}
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">
+                <Title>
                   {student.firstName} {student.lastName}
-                </h2>
-                <p className="text-sm text-gray-500 flex items-center gap-2">
+                </Title>
+                <Muted className="text-sm flex items-center gap-2">
                   {activity.name}
                   {gradingSchema.gradingSystem?.hasMoulinette && (
                     <Badge variant="purple" size="sm">
@@ -174,34 +174,35 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
                       Moulinette
                     </Badge>
                   )}
-                </p>
+                </Muted>
               </div>
             </div>
-            <button
+            <IconButton
+              icon={X}
+              variant="ghost"
+              size="md"
               onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
-            >
-              <X size={20} strokeWidth={1.75} className="text-gray-500" />
-            </button>
+              className="rounded-xl"
+            />
           </div>
 
           {/* Stats rapides */}
           <div className="grid grid-cols-4 gap-3">
             <div className="bg-white rounded-xl p-3 text-center">
-              <p className="text-xl font-bold text-gray-900">{stats.total}</p>
-              <p className="text-xs text-gray-500">Criteres</p>
+              <Strong className="text-xl text-gray-900">{stats.total}</Strong>
+              <Muted className="text-xs">Criteres</Muted>
             </div>
             <div className="bg-white rounded-xl p-3 text-center">
-              <p className="text-xl font-bold text-emerald-600">{stats.validated}</p>
-              <p className="text-xs text-gray-500">Valides</p>
+              <Strong className="text-xl text-emerald-600">{stats.validated}</Strong>
+              <Muted className="text-xs">Valides</Muted>
             </div>
             <div className="bg-white rounded-xl p-3 text-center">
-              <p className="text-xl font-bold text-primary-600">{stats.validationRate}%</p>
-              <p className="text-xs text-gray-500">Taux</p>
+              <Strong className="text-xl text-primary-600">{stats.validationRate}%</Strong>
+              <Muted className="text-xs">Taux</Muted>
             </div>
             <div className="bg-white rounded-xl p-3 text-center">
-              <p className="text-xl font-bold text-violet-600">{gradingSchema.skills.length}</p>
-              <p className="text-xs text-gray-500">Competences</p>
+              <Strong className="text-xl text-violet-600">{gradingSchema.skills.length}</Strong>
+              <Muted className="text-xs">Competences</Muted>
             </div>
           </div>
         </div>
@@ -211,15 +212,16 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
           {/* Criteres moulinette (si applicable) */}
           {moulinetteCriteria.length > 0 && (
             <div className="bg-violet-500/5 rounded-2xl overflow-hidden">
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => toggleSection('moulinette')}
                 className="w-full p-4 flex items-center justify-between hover:bg-violet-500/10 transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <Cpu size={18} strokeWidth={1.75} className="text-violet-600" />
                   <div className="text-left">
-                    <h3 className="font-semibold text-gray-900">Moulinette (Notation automatique)</h3>
-                    <p className="text-sm text-gray-500">{moulinetteCriteria.length} criteres verifies automatiquement</p>
+                    <Title>Moulinette (Notation automatique)</Title>
+                    <Muted className="text-sm">{moulinetteCriteria.length} criteres verifies automatiquement</Muted>
                   </div>
                 </div>
                 {expandedSections.moulinette ? (
@@ -227,7 +229,7 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
                 ) : (
                   <ChevronDown size={18} strokeWidth={1.75} className="text-gray-500" />
                 )}
-              </button>
+              </Button>
 
               {expandedSections.moulinette && (
                 <div className="p-4 pt-0 space-y-2">
@@ -247,20 +249,21 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
 
           {/* Criteres par categorie */}
           <div>
-            <button
+            <Button
+              variant="ghost"
               onClick={() => toggleSection('criteria')}
               className="w-full p-4 bg-gray-50 rounded-xl flex items-center justify-between hover:bg-gray-100 transition-colors mb-4"
             >
               <div className="flex items-center gap-3">
                 <Target size={18} strokeWidth={1.75} className="text-primary-600" />
-                <h3 className="font-semibold text-gray-900">Criteres d'evaluation</h3>
+                <Title>Criteres d'evaluation</Title>
               </div>
               {expandedSections.criteria ? (
                 <ChevronUp size={18} strokeWidth={1.75} className="text-gray-500" />
               ) : (
                 <ChevronDown size={18} strokeWidth={1.75} className="text-gray-500" />
               )}
-            </button>
+            </Button>
 
             {expandedSections.criteria && (
               <div className="space-y-4">
@@ -276,7 +279,7 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
                     <div key={category} className="bg-gray-50 rounded-2xl overflow-hidden">
                       <div className="p-4 flex items-center gap-2">
                         <CategoryBadge category={category} />
-                        <span className="text-sm text-gray-500">({filteredCriteria.length} criteres)</span>
+                        <Muted className="text-sm">({filteredCriteria.length} criteres)</Muted>
                       </div>
                       <div className="px-4 pb-4 space-y-2">
                         {filteredCriteria.map((criterion, idx) => (
@@ -298,15 +301,16 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
           {/* Competences */}
           {gradingSchema.skills.length > 0 && (
             <div className="bg-primary-500/5 rounded-2xl overflow-hidden">
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => toggleSection('skills')}
                 className="w-full p-4 flex items-center justify-between hover:bg-primary-500/10 transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <Award size={18} strokeWidth={1.75} className="text-primary-600" />
                   <div className="text-left">
-                    <h3 className="font-semibold text-gray-900">Competences acquises</h3>
-                    <p className="text-sm text-gray-500">Calculees automatiquement d'apres les criteres</p>
+                    <Title>Competences acquises</Title>
+                    <Muted className="text-sm">Calculees automatiquement d'apres les criteres</Muted>
                   </div>
                 </div>
                 {expandedSections.skills ? (
@@ -314,7 +318,7 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
                 ) : (
                   <ChevronDown size={18} strokeWidth={1.75} className="text-gray-500" />
                 )}
-              </button>
+              </Button>
 
               {expandedSections.skills && (
                 <div className="p-4 pt-0">
@@ -322,10 +326,10 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
                     {gradingSchema.skills.map((skill, idx) => (
                       <div key={idx} className="p-3 bg-white rounded-xl">
                         <div className="flex items-center justify-between">
-                          <span className="font-medium text-gray-900">{skill.name}</span>
-                          <span className="text-sm font-bold text-primary-600">
+                          <Strong className="text-gray-900">{skill.name}</Strong>
+                          <Strong className="text-sm text-primary-600">
                             {skillsScores[skill.name] || 0}
-                          </span>
+                          </Strong>
                         </div>
                       </div>
                     ))}
@@ -337,9 +341,9 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
 
           {/* Commentaires */}
           <div>
-            <label className="block text-sm font-medium text-gray-900 mb-2">
+            <Label>
               Commentaires et retours
-            </label>
+            </Label>
             <Textarea
               value={comments}
               onChange={(e) => setComments(e.target.value)}
@@ -354,13 +358,14 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
         <div className="p-6 bg-gray-50 space-y-4">
           {/* Note finale */}
           <div className="bg-white rounded-2xl p-4">
-            <label className="block text-sm font-medium text-gray-900 mb-3">
-              Note finale Epitech *
-            </label>
+            <Label required>
+              Note finale Epitech
+            </Label>
             <div className="flex gap-3">
               {['A', 'B', 'C', 'D', 'Echec'].map(grade => (
-                <button
+                <Button
                   key={grade}
+                  variant="ghost"
                   onClick={() => setFinalLetterGrade(grade)}
                   className={`flex-1 py-3 rounded-xl font-bold transition-all ${
                     finalLetterGrade === grade
@@ -369,13 +374,13 @@ export function EpitechGradingModal({ activity, student, gradingSchema, onClose,
                   }`}
                 >
                   {grade}
-                </button>
+                </Button>
               ))}
             </div>
-            <p className="mt-3 text-xs text-gray-500 flex items-center gap-1.5">
+            <Muted className="mt-3 text-xs flex items-center gap-1.5">
               <Info size={14} strokeWidth={1.75} />
               La note finale doit etre determinee selon le bareme Epitech
-            </p>
+            </Muted>
           </div>
 
           {/* Actions */}
@@ -424,9 +429,9 @@ function CriterionInput({ criterion, score, onChange, isMoulinette = false }) {
 
         {/* Nom du critere */}
         <div className="flex-1 min-w-0">
-          <p className="font-medium text-gray-900">{criterion.name}</p>
+          <Strong className="text-gray-900">{criterion.name}</Strong>
           {isMoulinette && (
-            <p className="text-xs text-gray-500 mt-0.5">Verifie automatiquement par la moulinette</p>
+            <Muted className="text-xs mt-0.5">Verifie automatiquement par la moulinette</Muted>
           )}
         </div>
 
@@ -443,7 +448,7 @@ function CriterionInput({ criterion, score, onChange, isMoulinette = false }) {
               className="w-20 text-center font-medium"
               placeholder="0.0"
             />
-            <span className="text-sm text-gray-500">/1</span>
+            <Muted className="text-sm">/1</Muted>
           </div>
         )}
 

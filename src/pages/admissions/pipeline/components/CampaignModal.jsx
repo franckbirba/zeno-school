@@ -119,7 +119,7 @@ function CampaignModal({ onClose, onSave }) {
         <Flex gap={3} align="center">
           <Avatar icon={Megaphone} className="bg-primary-100 text-primary-600" />
           <Stack gap={0}>
-            <span>Nouvelle campagne d'admission</span>
+            <Text>Nouvelle campagne d'admission</Text>
             <Small muted>Definissez les objectifs et canaux de communication</Small>
           </Stack>
         </Flex>

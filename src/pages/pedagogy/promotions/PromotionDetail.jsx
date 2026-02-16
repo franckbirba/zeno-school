@@ -33,6 +33,8 @@ import {
   ActionBar,
   Title,
   Muted,
+  Strong,
+  Text,
   FilterBar,
   FilterSelect,
   ResultsCount,
@@ -149,7 +151,7 @@ export default function PromotionDetail() {
       align: 'center',
       render: (val) => (
         <Inline gap={0} justify="center">
-          <span className="font-medium text-gray-900">{val || 0}</span>
+          <Strong className="text-gray-900">{val || 0}</Strong>
           <Muted>/{stats.totalCredits}</Muted>
         </Inline>
       ),
@@ -168,17 +170,17 @@ export default function PromotionDetail() {
         title={promotion.name}
         subtitle={
           <Inline gap={2}>
-            <span>Annee {promotion.year}</span>
+            <Text>Annee {promotion.year}</Text>
             {promotionCursus && (
               <>
-                <span>-</span>
+                <Text>-</Text>
                 <Badge variant="purple">{promotionCursus.name}</Badge>
               </>
             )}
             {promotion.startDate && (
               <>
-                <span>-</span>
-                <span>{promotion.startDate} - {promotion.endDate}</span>
+                <Text>-</Text>
+                <Text>{promotion.startDate} - {promotion.endDate}</Text>
               </>
             )}
           </Inline>
@@ -245,9 +247,9 @@ export default function PromotionDetail() {
                 <Stack gap={4}>
                   <Flex justify="between" align="center">
                     <Title>Progression Moyenne</Title>
-                    <span className="text-lg font-semibold text-[var(--accent-primary)]">
+                    <Strong className="text-lg text-[var(--accent-primary)]">
                       {progressPercent}%
-                    </span>
+                    </Strong>
                   </Flex>
                   <ProgressBar value={progressPercent} size="md" color="primary" />
                   <Muted>
@@ -281,15 +283,15 @@ export default function PromotionDetail() {
                       <Inline gap={6}>
                         <Inline gap={2}>
                           <span className="w-3 h-3 bg-emerald-500 rounded-full" />
-                          <span className="text-sm">Actifs ({stats.active})</span>
+                          <Text className="text-sm">Actifs ({stats.active})</Text>
                         </Inline>
                         <Inline gap={2}>
                           <span className="w-3 h-3 bg-amber-500 rounded-full" />
-                          <span className="text-sm">En alerte ({stats.warning})</span>
+                          <Text className="text-sm">En alerte ({stats.warning})</Text>
                         </Inline>
                         <Inline gap={2}>
                           <span className="w-3 h-3 bg-red-500 rounded-full" />
-                          <span className="text-sm">Suspendus ({stats.suspended})</span>
+                          <Text className="text-sm">Suspendus ({stats.suspended})</Text>
                         </Inline>
                       </Inline>
                     </>
@@ -313,18 +315,18 @@ export default function PromotionDetail() {
                         label={promotionCursus.name}
                       />
                     ) : (
-                      <span className="text-sm">Non defini</span>
+                      <Muted className="text-sm">Non defini</Muted>
                     )}
                   </Stack>
                   <Stack gap={1}>
                     <Muted>Periode</Muted>
-                    <span className="text-sm">
+                    <Text className="text-sm">
                       {promotion.startDate || 'N/A'} - {promotion.endDate || 'N/A'}
-                    </span>
+                    </Text>
                   </Stack>
                   <Stack gap={1}>
                     <Muted>Credits Requis</Muted>
-                    <span className="text-sm">{stats.totalCredits} ECTS</span>
+                    <Text className="text-sm">{stats.totalCredits} ECTS</Text>
                   </Stack>
                   <Stack gap={1}>
                     <Muted>Statut</Muted>

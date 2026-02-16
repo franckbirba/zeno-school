@@ -183,7 +183,7 @@ function ProcessTemplateModal({ onClose, onSave, process }) {
         <Flex gap={3} align="center">
           <Avatar icon={Settings} className="bg-primary-100 text-primary-600" />
           <Stack gap={0}>
-            <span>{isEditing ? 'Modifier le template' : 'Nouveau template de processus'}</span>
+            <Text>{isEditing ? 'Modifier le template' : 'Nouveau template de processus'}</Text>
             <Small muted>Definissez les etapes du parcours d'admission</Small>
           </Stack>
         </Flex>

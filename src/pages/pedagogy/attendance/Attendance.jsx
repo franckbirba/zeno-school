@@ -3,6 +3,7 @@ import {
   ChevronLeft, ChevronRight, Calendar as CalendarIcon, Check, X, Clock,
   AlertTriangle, CheckCircle, Download, BarChart3, FileText, Save, Users
 } from 'lucide-react';
+import { useURLTab, useURLSearch, useURLFilter, useURLState } from '../../../hooks/useURLState';
 import {
   Page,
   PageHeader,
@@ -12,6 +13,7 @@ import {
   StatCard,
   FilterBar,
   FilterSelect,
+  Select,
   DataList,
   Tabs,
   Tab,
@@ -21,6 +23,7 @@ import {
   Grid,
   Inline,
   Button,
+  IconButton,
   Avatar,
   EmptyState,
   LoadingState,
@@ -32,7 +35,9 @@ import {
   Caption,
   Small,
   Strong,
-  EntityLink
+  EntityLink,
+  Toast,
+  useToast
 } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
 
@@ -48,16 +53,17 @@ function StatusButton({ status, active, onClick, size = 'normal' }) {
   const sizeClasses = size === 'small' ? 'w-7 h-7 text-xs' : 'w-10 h-10 text-sm';
 
   return (
-    <button
+    <Button
+      variant="ghost"
       onClick={onClick}
-      className={`${sizeClasses} rounded-lg font-medium transition-all flex items-center justify-center ${
+      className={`${sizeClasses} rounded-lg font-medium transition-all flex items-center justify-center !p-0 ${
         active
           ? `${config.color} text-white`
           : 'bg-gray-100 text-gray-400 hover:bg-gray-200'
       }`}
     >
       {status}
-    </button>
+    </Button>
   );
 }
 
@@ -73,14 +79,15 @@ function CalendarCell({ status, day, isToday, isWeekend, onClick }) {
   }
 
   return (
-    <button
+    <Button
+      variant="ghost"
       onClick={onClick}
-      className={`w-7 h-7 rounded-lg font-medium text-xs transition-all hover:opacity-80 ${
+      className={`w-7 h-7 rounded-lg font-medium text-xs transition-all hover:opacity-80 !p-0 ${
         isToday ? 'ring-1 ring-primary-500 ring-offset-1' : ''
       } ${!status || status === '-' ? 'bg-gray-50 text-gray-300' : `${config?.color || 'bg-gray-200'} text-white`}`}
     >
       {!status || status === '-' ? day : status}
-    </button>
+    </Button>
   );
 }
 
@@ -234,13 +241,14 @@ export default function Attendance() {
     updateAttendance: apiUpdateAttendance,
   } = useApiStore();
 
-  const [activeView, setActiveView] = useState('call');
+  const [activeView, setActiveView] = useURLTab('call');
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
-  const [selectedPromo, setSelectedPromo] = useState(''); // Empty = must select a promo first
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-  const [statsPeriod, setStatsPeriod] = useState('month'); // week, month, year
+  const [selectedPromo, setSelectedPromo] = useURLFilter('promo', '');
+  const [searchTerm, setSearchTerm] = useURLSearch();
+  const [selectedMonth, setSelectedMonth] = useURLState('month', new Date().getMonth(), { parse: Number, serialize: String });
+  const [selectedYear, setSelectedYear] = useURLState('year', new Date().getFullYear(), { parse: Number, serialize: String });
+  const [statsPeriod, setStatsPeriod] = useURLState('period', 'month');
+  const { toastProps, showToast } = useToast();
   const [statsWeek, setStatsWeek] = useState(() => {
     // Get current week number
     const now = new Date();
@@ -322,7 +330,7 @@ export default function Attendance() {
       }
     } catch (error) {
       console.error('Error updating attendance:', error);
-      alert(`Erreur lors de la mise a jour: ${error.message}`);
+      showToast(`Erreur lors de la mise a jour: ${error.message}`, 'error');
     }
   };
 
@@ -466,7 +474,7 @@ export default function Attendance() {
             <Tabs value={activeView} onChange={setActiveView}>
               {views.map(view => (
                 <Tab key={view.id} value={view.id} icon={view.icon}>
-                  <span className="hidden md:inline">{view.label}</span>
+                  <Text className="hidden md:inline">{view.label}</Text>
                 </Tab>
               ))}
             </Tabs>
@@ -514,7 +522,7 @@ export default function Attendance() {
             {todayStats.total === filteredStudents.length && filteredStudents.length > 0 && (
               <Inline gap={2} className="mt-4 text-sm text-emerald-600">
                 <CheckCircle size={14} strokeWidth={1.5} />
-                <span>Appel complet</span>
+                <Text>Appel complet</Text>
               </Inline>
             )}
           </PageSection>
@@ -525,32 +533,32 @@ export default function Attendance() {
             searchPlaceholder="Rechercher un etudiant..."
           >
             <Inline gap={1}>
-              <button
+              <IconButton
+                icon={ChevronLeft}
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   const d = new Date(selectedDate);
                   d.setDate(d.getDate() - 1);
                   setSelectedDate(d.toISOString().split('T')[0]);
                 }}
-                className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <ChevronLeft size={14} strokeWidth={1.5} />
-              </button>
+              />
               <input
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
                 className="px-3 py-2 text-sm bg-gray-50 rounded-lg"
               />
-              <button
+              <IconButton
+                icon={ChevronRight}
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   const d = new Date(selectedDate);
                   d.setDate(d.getDate() + 1);
                   setSelectedDate(d.toISOString().split('T')[0]);
                 }}
-                className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <ChevronRight size={14} strokeWidth={1.5} />
-              </button>
+              />
             </Inline>
 
             <FilterSelect
@@ -595,7 +603,10 @@ export default function Attendance() {
 
           <PageSection bordered>
             <Inline gap={3}>
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={Check}
                 onClick={() => {
                   filteredStudents.forEach(s => {
                     const sId = s._id || s.id;
@@ -604,11 +615,10 @@ export default function Attendance() {
                     }
                   });
                 }}
-                className="flex items-center gap-1.5 text-sm text-emerald-600 hover:text-emerald-700 font-medium"
+                className="text-emerald-600 hover:text-emerald-700"
               >
-                <Check size={14} strokeWidth={1.5} />
                 Tous presents
-              </button>
+              </Button>
               <Button variant="primary-solid" icon={Save}>
                 Enregistrer
               </Button>
@@ -621,38 +631,38 @@ export default function Attendance() {
         <Stack gap={4}>
           <Flex justify="between">
             <Inline gap={3}>
-              <button
+              <IconButton
+                icon={ChevronLeft}
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   if (selectedMonth === 0) {
                     setSelectedMonth(11);
-                    setSelectedYear(y => y - 1);
+                    setSelectedYear(selectedYear - 1);
                   } else {
-                    setSelectedMonth(m => m - 1);
+                    setSelectedMonth(selectedMonth - 1);
                   }
                 }}
-                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <ChevronLeft size={14} strokeWidth={1.5} />
-              </button>
+              />
               <Heading level={3}>
                 {monthNames[selectedMonth]} {selectedYear}
               </Heading>
-              <button
+              <IconButton
+                icon={ChevronRight}
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   if (selectedMonth === 11) {
                     setSelectedMonth(0);
-                    setSelectedYear(y => y + 1);
+                    setSelectedYear(selectedYear + 1);
                   } else {
-                    setSelectedMonth(m => m + 1);
+                    setSelectedMonth(selectedMonth + 1);
                   }
                 }}
-                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <ChevronRight size={14} strokeWidth={1.5} />
-              </button>
+              />
             </Inline>
             <Inline gap={2}>
-              <FilterSelect
+              <Select
                 value={selectedPromo}
                 onChange={setSelectedPromo}
                 options={promotionOptions}
@@ -699,32 +709,32 @@ export default function Attendance() {
           {/* Filters */}
           <Flex justify="between" className="flex-wrap gap-3">
             <Inline gap={2}>
-              <FilterSelect
+              <Select
                 value={statsPeriod}
                 onChange={setStatsPeriod}
                 options={periodOptions}
               />
               {statsPeriod === 'week' && (
-                <FilterSelect
+                <Select
                   value={statsWeek}
                   onChange={(v) => setStatsWeek(parseInt(v))}
                   options={weekOptions}
                 />
               )}
               {statsPeriod === 'month' && (
-                <FilterSelect
+                <Select
                   value={selectedMonth}
                   onChange={(v) => setSelectedMonth(parseInt(v))}
                   options={monthNames.map((m, i) => ({ value: i, label: m }))}
                 />
               )}
-              <FilterSelect
+              <Select
                 value={selectedYear}
                 onChange={(v) => setSelectedYear(parseInt(v))}
                 options={yearOptions}
               />
             </Inline>
-            <FilterSelect
+            <Select
               value={selectedPromo}
               onChange={setSelectedPromo}
               options={promotionOptions}
@@ -773,7 +783,7 @@ export default function Attendance() {
                 title={
                   <Inline gap={2}>
                     <AlertTriangle size={14} strokeWidth={1.5} className="text-red-500" />
-                    <span>Alertes Assiduite ({filteredStudents.filter(s => s.attendanceRate < 70).length} etudiants)</span>
+                    <Text>Alertes Assiduite ({filteredStudents.filter(s => s.attendanceRate < 70).length} etudiants)</Text>
                   </Inline>
                 }
               />
@@ -802,9 +812,9 @@ export default function Attendance() {
                         </Strong>
                         <Muted>presence</Muted>
                       </Stack>
-                      <button className="text-sm text-primary-600 hover:text-primary-700 font-medium">
+                      <Button variant="ghost" size="sm">
                         Contacter
-                      </button>
+                      </Button>
                     </Inline>
                   </Flex>
                 )}
@@ -817,9 +827,9 @@ export default function Attendance() {
               title={
                 <Inline gap={2}>
                   <BarChart3 size={14} strokeWidth={1.5} className="text-primary-600" />
-                  <span>
+                  <Text>
                     Presence quotidienne - {statsPeriod === 'week' ? `Semaine ${statsWeek}` : statsPeriod === 'year' ? selectedYear : monthNames[selectedMonth]} {statsPeriod !== 'year' && selectedYear}
-                  </span>
+                  </Text>
                 </Inline>
               }
             />
@@ -896,6 +906,7 @@ export default function Attendance() {
           </PageSection>
         </Stack>
       </TabPanel>
+      <Toast {...toastProps} />
     </Page>
   );
 }

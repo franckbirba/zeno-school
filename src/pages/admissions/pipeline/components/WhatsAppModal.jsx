@@ -102,7 +102,7 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
         <Flex gap={3} align="center">
           <Avatar icon={MessageCircle} className="bg-emerald-100 text-emerald-600" />
           <Stack gap={0}>
-            <span>Envoyer un message WhatsApp</span>
+            <Text>Envoyer un message WhatsApp</Text>
             <Small muted>
               {candidate.firstName} {candidate.lastName} - {candidate.phone || 'Numero manquant'}
             </Small>

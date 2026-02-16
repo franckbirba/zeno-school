@@ -6,6 +6,7 @@ import {
   Badge,
   EmptyState,
   Text,
+  TextLink,
   Small,
   Card,
 } from '../../../../../components/ui';
@@ -55,10 +56,10 @@ function ContractsTab({ candidate, onSend }) {
                 <Small className="text-emerald-600 mt-0.5">Signe le {new Date(contract.signedAt).toLocaleDateString('fr-FR')}</Small>
               )}
               {contract.viewUrl && (
-                <a href={contract.viewUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary-600 hover:text-primary-700 mt-2 inline-flex items-center gap-1">
+                <TextLink href={contract.viewUrl} external className="mt-2 inline-flex items-center gap-1">
                   <Eye size={12} strokeWidth={1.5} />
                   Voir le contrat
-                </a>
+                </TextLink>
               )}
             </Card>
           );

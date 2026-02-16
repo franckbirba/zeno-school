@@ -1,9 +1,9 @@
 // Re-export all admissions module pages
-export { Admissions } from './pipeline';
-export { QuizzesDataset } from './tests';
-export { InterviewSlotsDataset } from './interviews';
-export { EnrollmentsDataset } from './enrollments';
-export { TemplatesDataset } from './templates';
+export { Admissions, CampaignForm } from './pipeline';
+export { QuizzesDataset, QuizForm, QuestionForm } from './tests';
+export { InterviewSlotsDataset, InterviewSlotForm } from './interviews';
+export { EnrollmentsDataset, EnrollmentDetail } from './enrollments';
+export { TemplatesDataset, TemplateForm } from './templates';
 export { CandidateSignup, CandidatePortal, CandidateProfile } from './candidates';
 
 // Re-export pipeline components for convenience

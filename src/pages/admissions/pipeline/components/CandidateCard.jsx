@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { ADMISSION_STATUS } from '../../../../constants/admissionStatus';
 import { PROGRAMS, SOURCES } from '../../../../constants/admissionsConstants';
-import { Badge, Avatar, IconButton, Button } from '../../../../components/ui';
+import { Badge, Avatar, IconButton, Button, Strong, Muted, Text } from '../../../../components/ui';
 
 // Map source IDs to Lucide icons (replacing emojis)
 const SOURCE_ICONS = {
@@ -86,10 +86,10 @@ export default function CandidateCard({ candidate, onClick, onDragStart, onSendT
             size="sm"
           />
           <div className="min-w-0 flex-1">
-            <h4 className="font-semibold text-sm text-gray-900 truncate">
+            <Strong className="text-sm block truncate">
               {candidate.firstName} {candidate.lastName}
-            </h4>
-            <p className="text-xs text-gray-500 truncate">{candidate.email}</p>
+            </Strong>
+            <Muted className="text-xs truncate">{candidate.email}</Muted>
           </div>
         </div>
         <span title={SOURCES.find(s => s.id === candidate.source)?.label}>
@@ -118,39 +118,41 @@ export default function CandidateCard({ candidate, onClick, onDragStart, onSendT
       {/* Program */}
       <div className="flex items-center gap-2 text-xs text-gray-500 mb-3">
         <GraduationCap size={14} strokeWidth={1.75} />
-        <span className="truncate">{PROGRAMS.find(p => p.id === candidate.program)?.label || candidate.program}</span>
+        <Text className="truncate">{PROGRAMS.find(p => p.id === candidate.program)?.label || candidate.program}</Text>
       </div>
 
       {/* Contextual actions - appear on hover */}
       <div className="flex gap-2 pt-3 opacity-0 group-hover:opacity-100 transition-opacity">
         {canSendContract() && onSendContract && (
-          <button
+          <Button
             onClick={(e) => { e.stopPropagation(); onSendContract(candidate); }}
-            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-500 text-white text-xs font-medium rounded-xl hover:bg-emerald-600 transition-colors"
+            variant="primary"
+            size="sm"
+            icon={FileSignature}
             title="Envoyer contrat"
+            className="flex-1"
           >
-            <FileSignature size={14} strokeWidth={1.75} />
             Contrat
-          </button>
+          </Button>
         )}
         {/* Email button - always visible */}
         {onSendEmail && candidate.email && (
-          <button
+          <IconButton
             onClick={(e) => { e.stopPropagation(); onSendEmail(candidate); }}
-            className="flex items-center justify-center gap-1.5 px-3 py-2 bg-primary-500 text-white text-xs font-medium rounded-xl hover:bg-primary-600 transition-colors"
+            icon={Send}
+            variant="primary"
+            size="sm"
             title="Envoyer un email"
-          >
-            <Send size={14} strokeWidth={1.75} />
-          </button>
+          />
         )}
         {/* Details button - always visible */}
-        <button
+        <IconButton
           onClick={(e) => { e.stopPropagation(); onClick(candidate); }}
-          className="flex items-center justify-center gap-1.5 px-3 py-2 bg-gray-200 text-gray-700 text-xs font-medium rounded-xl hover:bg-gray-300 transition-colors"
+          icon={Eye}
+          variant="ghost"
+          size="sm"
           title="Voir details"
-        >
-          <Eye size={14} strokeWidth={1.75} />
-        </button>
+        />
       </div>
     </div>
   );

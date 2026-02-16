@@ -1,28 +1,34 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useURLSearch, useURLFilter } from '../../../hooks/useURLState';
 import {
   Stack,
   Flex,
   Grid,
   SearchInput,
-  Select,
+  SearchableSelect,
   Button,
   LoadingState,
   EmptyState,
+  Toast,
+  useToast,
+  ConfirmDialog,
+  useConfirmDialog,
 } from '../../../components/ui';
 import { Plus, Users } from 'lucide-react';
 import apiService from '../../../services/apiService';
 import { useApiStore } from '../../../store/apiStore';
 import UserCard from './UserCard';
-import UserModal from './UserModal';
 
 export default function UsersTab() {
+  const navigate = useNavigate();
   const roles = useApiStore(s => s.roles);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterRole, setFilterRole] = useState('all');
-  // null = closed, 'new' = create, {user} = edit
-  const [modalUser, setModalUser] = useState(null);
+  const [searchQuery, setSearchQuery] = useURLSearch();
+  const [filterRole, setFilterRole] = useURLFilter('role', 'all');
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { toastProps, showToast } = useToast();
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
 
   useEffect(() => {
     loadUsers();
@@ -40,26 +46,20 @@ export default function UsersTab() {
     }
   };
 
-  const handleSaveUser = async (formData) => {
-    if (modalUser && modalUser !== 'new') {
-      // Edit mode — update existing user
-      await apiService.updateUser(modalUser._id, formData);
-    } else {
-      // Create mode
-      await apiService.createUser(formData);
-    }
-    await loadUsers();
-  };
-
-  const handleDeleteUser = async (userId) => {
-    if (!confirm('Etes-vous sur de vouloir supprimer cet utilisateur ?')) return;
-
-    try {
-      await apiService.deleteUser(userId);
-      await loadUsers();
-    } catch (error) {
-      alert(`Erreur: ${error.message}`);
-    }
+  const handleDeleteUser = (userId) => {
+    showConfirm({
+      title: 'Supprimer l\'utilisateur',
+      message: 'Etes-vous sur de vouloir supprimer cet utilisateur ?',
+      variant: 'danger',
+      onConfirm: async () => {
+        try {
+          await apiService.deleteUser(userId);
+          await loadUsers();
+        } catch (error) {
+          showToast(`Erreur: ${error.message}`, 'error');
+        }
+      },
+    });
   };
 
   const filteredUsers = users.filter(u => {
@@ -81,20 +81,24 @@ export default function UsersTab() {
             placeholder="Rechercher un utilisateur..."
             className="w-full md:w-72"
           />
-          <Select
+          <SearchableSelect
             value={filterRole}
-            onChange={(e) => setFilterRole(e.target.value)}
-          >
-            <option value="all">Tous les roles</option>
-            {roles.map(r => (
-              <option key={r._id || r.id} value={r._id || r.id}>{r.label || r.name}</option>
-            ))}
-          </Select>
+            onChange={(val) => setFilterRole(val)}
+            options={[
+              { value: 'all', label: 'Tous les roles' },
+              ...roles.map(r => ({
+                value: r._id || r.id,
+                label: r.label || r.name,
+              })),
+            ]}
+            placeholder="Tous les roles"
+            searchPlaceholder="Rechercher un role..."
+          />
         </Flex>
         <Button
           variant="primary"
           icon={Plus}
-          onClick={() => setModalUser('new')}
+          onClick={() => navigate('/settings/users/new')}
         >
           Nouvel utilisateur
         </Button>
@@ -109,7 +113,7 @@ export default function UsersTab() {
               <UserCard
                 key={user._id}
                 user={user}
-                onEdit={(u) => setModalUser(u)}
+                onEdit={(u) => navigate(`/settings/users/${u._id}/edit`)}
                 onDelete={handleDeleteUser}
               />
             ))}
@@ -125,13 +129,8 @@ export default function UsersTab() {
         </>
       )}
 
-      {modalUser && (
-        <UserModal
-          user={modalUser !== 'new' ? modalUser : null}
-          onClose={() => setModalUser(null)}
-          onSave={handleSaveUser}
-        />
-      )}
+      <Toast {...toastProps} />
+      <ConfirmDialog {...dialogProps} />
     </Stack>
   );
 }

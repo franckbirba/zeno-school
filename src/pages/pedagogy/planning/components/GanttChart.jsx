@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Calendar } from 'lucide-react';
-import { Card, EmptyState, Badge, Tooltip } from '../../../../components/ui';
+import { Card, EmptyState, Badge, Tooltip, Strong } from '../../../../components/ui';
 
 export default function GanttChart({ tasks, startDate, endDate }) {
   // Calculate timeline
@@ -179,9 +179,9 @@ export default function GanttChart({ tasks, startDate, endDate }) {
                             width: `${position.width}%`,
                           }}
                         >
-                          <span className="text-xs text-white font-medium truncate">
+                          <Strong className="text-xs text-white truncate">
                             {task.progress}%
-                          </span>
+                          </Strong>
                         </div>
                       </Tooltip>
                     </div>

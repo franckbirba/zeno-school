@@ -31,15 +31,19 @@ import {
   FormField,
   Input,
   Select,
+  SearchableSelect,
   Textarea,
   Button,
   IconButton,
   Badge,
   EmptyState,
+  useConfirmDialog,
+  ConfirmDialog,
 } from '../../../components/ui';
 
 export default function TemplateEditor() {
   const { templates, setTemplates } = usePlanningStore();
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
 
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -67,14 +71,19 @@ export default function TemplateEditor() {
   };
 
   const handleDeleteTemplate = (templateId) => {
-    if (confirm('Etes-vous sur de vouloir supprimer ce template ?')) {
-      const updated = templates.filter(t => t.id !== templateId);
-      setTemplates(updated);
-      if (selectedTemplate === templateId) {
-        setSelectedTemplate(null);
-        setIsEditing(false);
+    showConfirm({
+      title: 'Supprimer ce template',
+      message: 'Etes-vous sur de vouloir supprimer ce template ?',
+      variant: 'danger',
+      onConfirm: () => {
+        const updated = templates.filter(t => t.id !== templateId);
+        setTemplates(updated);
+        if (selectedTemplate === templateId) {
+          setSelectedTemplate(null);
+          setIsEditing(false);
+        }
       }
-    }
+    });
   };
 
   const handleDuplicateTemplate = (template) => {
@@ -408,15 +417,12 @@ export default function TemplateEditor() {
                                       placeholder="Description"
                                     />
                                     <Grid columns={5} gap={3}>
-                                      <Select
+                                      <SearchableSelect
                                         value={task.lead}
-                                        onChange={(e) => updateTask(catIndex, taskIndex, 'lead', e.target.value)}
-                                        fullWidth
-                                      >
-                                        {LEAD_OPTIONS.map(lead => (
-                                          <option key={lead} value={lead}>{lead}</option>
-                                        ))}
-                                      </Select>
+                                        onChange={(val) => updateTask(catIndex, taskIndex, 'lead', val)}
+                                        options={LEAD_OPTIONS.map(lead => ({ value: lead, label: lead }))}
+                                        placeholder="Responsable..."
+                                      />
                                       <Input
                                         value={task.startOffset}
                                         onChange={(e) => updateTask(catIndex, taskIndex, 'startOffset', e.target.value)}
@@ -429,15 +435,10 @@ export default function TemplateEditor() {
                                       />
                                       <Select
                                         value={task.priority}
-                                        onChange={(e) => updateTask(catIndex, taskIndex, 'priority', e.target.value)}
+                                        onChange={(val) => updateTask(catIndex, taskIndex, 'priority', val)}
                                         fullWidth
-                                      >
-                                        {PRIORITY_OPTIONS.map(priority => (
-                                          <option key={priority.value} value={priority.value}>
-                                            {priority.label}
-                                          </option>
-                                        ))}
-                                      </Select>
+                                        options={PRIORITY_OPTIONS}
+                                      />
                                       <Input
                                         type="number"
                                         value={task.estimatedHours}
@@ -522,6 +523,7 @@ export default function TemplateEditor() {
           )}
         </Stack>
       </Flex>
+      <ConfirmDialog {...dialogProps} />
     </Page>
   );
 }

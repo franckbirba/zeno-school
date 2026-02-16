@@ -1,15 +1,14 @@
-import { useState, useEffect } from 'react';
 import {
-  Download, Eye, FileText, File, Calendar,
+  Download, Eye, File,
   User, Users, RefreshCw,
   FolderOpen, Clock, HardDrive, AlertCircle, CheckCircle,
-  FileSignature, GraduationCap, CreditCard, ClipboardList, Filter, X
+  FileSignature, Filter, X
 } from 'lucide-react';
 import {
   Page,
   PageHeader,
   FilterBar,
-  FilterSelect,
+  Select,
   ActiveFilters,
   DataList,
   Modal,
@@ -23,7 +22,6 @@ import {
   Button,
   IconButton,
   Toast,
-  useToast,
   EmptyState,
   LoadingSpinner,
   Badge,
@@ -31,264 +29,66 @@ import {
   FormField,
   Input,
   Description,
-  Caption,
   Small,
   Text,
   Strong,
   Pagination
 } from '../../../components/ui';
-import apiService from '../../../services/apiService';
-
-// Document type icons and colors
-const documentTypeConfig = {
-  contract: { icon: FileSignature, color: 'text-purple-600', bg: 'bg-purple-500/10', label: 'Contrat' },
-  template: { icon: FileText, color: 'text-primary-600', bg: 'bg-primary-500/10', label: 'Template' },
-  identity: { icon: User, color: 'text-green-600', bg: 'bg-green-500/10', label: 'Identite' },
-  diploma: { icon: GraduationCap, color: 'text-yellow-600', bg: 'bg-yellow-500/10', label: 'Diplome' },
-  transcript: { icon: ClipboardList, color: 'text-indigo-600', bg: 'bg-indigo-500/10', label: 'Releve' },
-  invoice: { icon: CreditCard, color: 'text-red-600', bg: 'bg-red-500/10', label: 'Facture' },
-  receipt: { icon: CreditCard, color: 'text-emerald-600', bg: 'bg-emerald-500/10', label: 'Recu' },
-  attendance: { icon: Calendar, color: 'text-cyan-600', bg: 'bg-cyan-500/10', label: 'Presence' },
-  report: { icon: FileText, color: 'text-orange-600', bg: 'bg-orange-500/10', label: 'Rapport' },
-  other: { icon: File, color: 'text-gray-600', bg: 'bg-gray-500/10', label: 'Autre' },
-};
-
-// Status configuration
-const statusConfig = {
-  pending: { color: 'text-yellow-600', bg: 'bg-yellow-500/10', label: 'En attente', variant: 'warning' },
-  signed: { color: 'text-purple-600', bg: 'bg-purple-500/10', label: 'Signe', variant: 'purple' },
-  completed: { color: 'text-green-600', bg: 'bg-green-500/10', label: 'Complete', variant: 'success' },
-  archived: { color: 'text-gray-600', bg: 'bg-gray-500/10', label: 'Archive', variant: 'default' },
-  deleted: { color: 'text-red-600', bg: 'bg-red-500/10', label: 'Supprime', variant: 'error' },
-};
+import { documentTypeConfig, statusConfig } from './fileExplorerConstants';
+import useFileExplorer from './useFileExplorer';
 
 export default function FileExplorer() {
-  // State
-  const [documents, setDocuments] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [stats, setStats] = useState(null);
-  const [filters, setFilters] = useState(null);
+  const {
+    // Data
+    documents,
+    loading,
+    error,
+    stats,
+    pagination,
 
-  // Search and filter state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedType, setSelectedType] = useState('');
-  const [selectedPromotion, setSelectedPromotion] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [selectedTags, setSelectedTags] = useState([]);
+    // Filters
+    searchQuery, setSearchQuery,
+    selectedType, setSelectedType,
+    selectedPromotion, setSelectedPromotion,
+    selectedStatus, setSelectedStatus,
+    dateFrom, setDateFrom,
+    dateTo, setDateTo,
+    page, setPage,
 
-  // Pagination
-  const [page, setPage] = useState(1);
-  const [pagination, setPagination] = useState(null);
+    // UI state
+    showFilters, setShowFilters,
+    selectedDocument, setSelectedDocument,
+    viewUrl, setViewUrl,
+    syncing,
+    showSyncConfirm, setShowSyncConfirm,
 
-  // UI state
-  const [showFilters, setShowFilters] = useState(false);
-  const [selectedDocument, setSelectedDocument] = useState(null);
-  const [viewUrl, setViewUrl] = useState(null);
-  const [syncing, setSyncing] = useState(false);
-  const [showSyncConfirm, setShowSyncConfirm] = useState(false);
+    // Computed
+    hasActiveFilters,
+    activeFiltersList,
+    typeOptions,
+    promotionOptions,
+    statusOptions,
 
-  // Toast notifications
-  const { toast, showToast, hideToast, toastProps } = useToast();
+    // Actions
+    handleSync,
+    handleViewDocument,
+    handleDownloadDocument,
+    clearFilters,
+    handleRemoveFilter,
 
-  // Fetch filters on mount
-  useEffect(() => {
-    fetchFilters();
-    fetchStats();
-  }, []);
+    // Utils
+    formatFileSize,
+    formatDate,
 
-  // Fetch documents when filters change
-  useEffect(() => {
-    fetchDocuments();
-  }, [searchQuery, selectedType, selectedPromotion, selectedStatus, dateFrom, dateTo, selectedTags, page]);
-
-  const fetchFilters = async () => {
-    try {
-      const result = await apiService.get('/documents/explorer/filters');
-      if (result.success) {
-        setFilters(result.filters);
-      }
-    } catch (err) {
-      console.error('Error fetching filters:', err);
-    }
-  };
-
-  const fetchStats = async () => {
-    try {
-      const result = await apiService.get('/documents/explorer/stats');
-      if (result.success) {
-        setStats(result.stats);
-      }
-    } catch (err) {
-      console.error('Error fetching stats:', err);
-    }
-  };
-
-  const fetchDocuments = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const params = new URLSearchParams();
-      if (searchQuery) params.append('query', searchQuery);
-      if (selectedType) params.append('documentType', selectedType);
-      if (selectedPromotion) params.append('promotionId', selectedPromotion);
-      if (selectedStatus) params.append('status', selectedStatus);
-      if (dateFrom) params.append('dateFrom', dateFrom);
-      if (dateTo) params.append('dateTo', dateTo);
-      if (selectedTags.length > 0) params.append('tags', selectedTags.join(','));
-      params.append('page', page);
-      params.append('limit', 50);
-
-      const result = await apiService.get(`/documents/explorer?${params.toString()}`);
-
-      if (result.success) {
-        setDocuments(result.documents);
-        setPagination(result.pagination);
-      }
-    } catch (err) {
-      console.error('Error fetching documents:', err);
-      setError('Erreur lors du chargement des documents');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSync = async () => {
-    setShowSyncConfirm(false);
-    try {
-      setSyncing(true);
-      const result = await apiService.post('/documents/explorer/sync');
-
-      if (result.success) {
-        let details = `${result.syncedCount} documents synchronises, ${result.skippedCount} deja presents`;
-        if (result.docusealPending > 0) {
-          details += `. ${result.docusealPending} contrats DocuSeal en attente de signature`;
-        }
-        showToast(`Synchronisation terminee - ${details}`, 'success');
-        fetchDocuments();
-        fetchStats();
-      }
-    } catch (err) {
-      console.error('Error syncing documents:', err);
-      showToast(`Erreur lors de la synchronisation: ${err.message}`, 'error');
-    } finally {
-      setSyncing(false);
-    }
-  };
-
-  const handleViewDocument = async (doc) => {
-    try {
-      const result = await apiService.get(`/documents/explorer/${doc._id}/url`);
-      if (result.success) {
-        setViewUrl(result.url);
-        setSelectedDocument(doc);
-      }
-    } catch (err) {
-      console.error('Error getting view URL:', err);
-      showToast(`Erreur lors de la recuperation du document: ${err.message}`, 'error');
-    }
-  };
-
-  const handleDownloadDocument = async (doc) => {
-    try {
-      const result = await apiService.get(`/documents/explorer/${doc._id}/url?download=true`);
-      if (result.success) {
-        const link = document.createElement('a');
-        link.href = result.url;
-        link.download = result.filename || doc.originalFilename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }
-    } catch (err) {
-      console.error('Error downloading document:', err);
-      showToast(`Erreur lors du telechargement: ${err.message}`, 'error');
-    }
-  };
-
-  const clearFilters = () => {
-    setSearchQuery('');
-    setSelectedType('');
-    setSelectedPromotion('');
-    setSelectedStatus('');
-    setDateFrom('');
-    setDateTo('');
-    setSelectedTags([]);
-    setPage(1);
-  };
-
-  const formatFileSize = (bytes) => {
-    if (!bytes) return '-';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
-  const formatDate = (date) => {
-    if (!date) return '-';
-    return new Date(date).toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
+    // Toast
+    toastProps,
+  } = useFileExplorer();
 
   const getDocumentIcon = (doc) => {
     const config = documentTypeConfig[doc.documentType] || documentTypeConfig.other;
     const Icon = config.icon;
     return <Icon size={14} strokeWidth={1.5} className={config.color} />;
   };
-
-  const hasActiveFilters = searchQuery || selectedType || selectedPromotion || selectedStatus || dateFrom || dateTo || selectedTags.length > 0;
-
-  // Build active filters array for ActiveFilters component
-  const activeFiltersList = [];
-  if (searchQuery) {
-    activeFiltersList.push({ key: 'search', label: 'Recherche', value: `"${searchQuery}"` });
-  }
-  if (selectedType) {
-    activeFiltersList.push({ key: 'type', label: 'Type', value: documentTypeConfig[selectedType]?.label });
-  }
-  if (selectedPromotion) {
-    const promo = filters?.promotions?.find(p => p._id === selectedPromotion);
-    activeFiltersList.push({ key: 'promotion', label: 'Promotion', value: promo?.name });
-  }
-  if (selectedStatus) {
-    activeFiltersList.push({ key: 'status', label: 'Statut', value: statusConfig[selectedStatus]?.label });
-  }
-
-  const handleRemoveFilter = (filter) => {
-    switch (filter.key) {
-      case 'search': setSearchQuery(''); break;
-      case 'type': setSelectedType(''); break;
-      case 'promotion': setSelectedPromotion(''); break;
-      case 'status': setSelectedStatus(''); break;
-    }
-    setPage(1);
-  };
-
-  // Build document type options
-  const typeOptions = Object.entries(documentTypeConfig).map(([key, config]) => ({
-    value: key,
-    label: config.label
-  }));
-
-  // Build promotion options
-  const promotionOptions = (filters?.promotions || []).map((promo) => ({
-    value: promo._id,
-    label: promo.name || `${promo.programName} ${promo.startYear}`
-  }));
-
-  // Build status options
-  const statusOptions = Object.entries(statusConfig).map(([key, config]) => ({
-    value: key,
-    label: config.label
-  }));
 
   // Render document item for DataList
   const renderDocumentItem = (doc) => {
@@ -458,7 +258,7 @@ export default function FileExplorer() {
         {showFilters && (
           <ContentGrid columns={4} className="pt-3 border-t border-gray-100">
             <FormField label="Type de document">
-              <FilterSelect
+              <Select
                 value={selectedType}
                 onChange={(value) => { setSelectedType(value); setPage(1); }}
                 options={typeOptions}
@@ -468,7 +268,7 @@ export default function FileExplorer() {
             </FormField>
 
             <FormField label="Promotion">
-              <FilterSelect
+              <Select
                 value={selectedPromotion}
                 onChange={(value) => { setSelectedPromotion(value); setPage(1); }}
                 options={promotionOptions}
@@ -478,7 +278,7 @@ export default function FileExplorer() {
             </FormField>
 
             <FormField label="Statut">
-              <FilterSelect
+              <Select
                 value={selectedStatus}
                 onChange={(value) => { setSelectedStatus(value); setPage(1); }}
                 options={statusOptions}

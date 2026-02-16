@@ -11,10 +11,14 @@ import {
   Inline,
   Input,
   Select,
+  SearchableSelect,
   Textarea,
   Badge,
   IconButton,
   DateInput,
+  Toast,
+  useToast,
+  Muted,
 } from '../../../components/ui';
 
 const PROJECT_TYPES = [
@@ -42,6 +46,7 @@ export default function ProjectForm() {
   const { projects, addProject, updateProject, getProjectById } = useAppStore();
   const { promotions, students, fetchPromotions, fetchStudents } = useApiStore();
 
+  const { toastProps, showToast } = useToast();
   const isEdit = Boolean(id);
   const existingProject = isEdit ? getProjectById(id) : null;
 
@@ -167,7 +172,7 @@ export default function ProjectForm() {
       navigate('/projects');
     } catch (error) {
       console.error('Error saving project:', error);
-      alert('Erreur lors de l\'enregistrement');
+      showToast('Erreur lors de l\'enregistrement', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -214,42 +219,27 @@ export default function ProjectForm() {
             <FormField label="Type de projet" required>
               <Select
                 value={formData.type}
-                onChange={(e) => handleChange('type', e.target.value)}
-              >
-                {PROJECT_TYPES.map(type => (
-                  <option key={type.value} value={type.value}>
-                    {type.label}
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('type', val)}
+                options={PROJECT_TYPES}
+              />
             </FormField>
             <FormField label="Statut" required>
               <Select
                 value={formData.status}
-                onChange={(e) => handleChange('status', e.target.value)}
-              >
-                {PROJECT_STATUS.map(status => (
-                  <option key={status.value} value={status.value}>
-                    {status.label}
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('status', val)}
+                options={PROJECT_STATUS}
+              />
             </FormField>
           </FormRow>
 
           <FormRow cols={2}>
             <FormField label="Promotion" required error={errors.promotionId}>
-              <Select
+              <SearchableSelect
                 value={formData.promotionId}
-                onChange={(e) => handleChange('promotionId', e.target.value)}
-              >
-                <option value="">Selectionner une promotion</option>
-                {promotions.map(promo => (
-                  <option key={promo._id || promo.id} value={promo._id || promo.id}>
-                    {promo.name}
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('promotionId', val)}
+                options={promotions.map(promo => ({ value: promo._id || promo.id, label: promo.name }))}
+                placeholder="Selectionner une promotion"
+              />
             </FormField>
             <FormField label="Nom de l'equipe">
               <Input
@@ -286,48 +276,44 @@ export default function ProjectForm() {
           <FormField label="Ajouter des membres">
             <Stack gap={2}>
               <Inline gap={2}>
-                <Select
+                <SearchableSelect
                   className="flex-1"
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      addStudent(e.target.value);
-                      e.target.value = '';
+                  value=""
+                  onChange={(val) => {
+                    if (val) {
+                      addStudent(val);
                     }
                   }}
+                  options={availableStudents.map(student => ({
+                    value: student._id || student.id,
+                    label: `${student.firstName} ${student.lastName}`,
+                  }))}
+                  placeholder={formData.promotionId
+                    ? 'Selectionner un etudiant...'
+                    : 'Selectionnez d\'abord une promotion'}
                   disabled={!formData.promotionId}
-                >
-                  <option value="">
-                    {formData.promotionId
-                      ? 'Selectionner un etudiant...'
-                      : 'Selectionnez d\'abord une promotion'}
-                  </option>
-                  {availableStudents.map(student => (
-                    <option key={student._id || student.id} value={student._id || student.id}>
-                      {student.firstName} {student.lastName}
-                    </option>
-                  ))}
-                </Select>
+                />
               </Inline>
               {formData.students.length > 0 && (
                 <Inline gap={2} className="flex-wrap">
                   {formData.students.map((studentId) => (
                     <Badge key={studentId} variant="info" className="inline-flex items-center gap-1">
                       {getStudentName(studentId)}
-                      <button
-                        type="button"
+                      <IconButton
+                        icon={X}
+                        size="sm"
+                        variant="ghost"
                         onClick={() => removeStudent(studentId)}
-                        className="ml-1 hover:text-primary-800"
-                      >
-                        <X size={12} strokeWidth={1.5} />
-                      </button>
+                        className="ml-1"
+                      />
                     </Badge>
                   ))}
                 </Inline>
               )}
               {formData.students.length === 0 && (
-                <p className="text-sm text-[var(--text-secondary)]">
+                <Muted className="text-sm">
                   Aucun membre ajoute
-                </p>
+                </Muted>
               )}
             </Stack>
           </FormField>
@@ -366,21 +352,21 @@ export default function ProjectForm() {
                   {formData.technologies.map((tech, i) => (
                     <Badge key={i} variant="purple" className="inline-flex items-center gap-1">
                       {tech}
-                      <button
-                        type="button"
+                      <IconButton
+                        icon={X}
+                        size="sm"
+                        variant="ghost"
                         onClick={() => removeTechnology(tech)}
-                        className="ml-1 hover:text-primary-800"
-                      >
-                        <X size={12} strokeWidth={1.5} />
-                      </button>
+                        className="ml-1"
+                      />
                     </Badge>
                   ))}
                 </Inline>
               )}
               {formData.technologies.length === 0 && (
-                <p className="text-sm text-[var(--text-secondary)]">
+                <Muted className="text-sm">
                   Aucune technologie ajoutee
-                </p>
+                </Muted>
               )}
             </Stack>
           </FormField>
@@ -390,15 +376,18 @@ export default function ProjectForm() {
   ];
 
   return (
-    <FormPage
-      title={isEdit ? 'Modifier le projet' : 'Nouveau projet'}
-      subtitle={isEdit ? formData.name : 'Creer un nouveau projet etudiant'}
-      icon={Target}
-      backPath="/projects"
-      onSubmit={handleSubmit}
-      submitLabel={isEdit ? 'Enregistrer' : 'Creer le projet'}
-      submitting={submitting}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEdit ? 'Modifier le projet' : 'Nouveau projet'}
+        subtitle={isEdit ? formData.name : 'Creer un nouveau projet etudiant'}
+        icon={Target}
+        backPath="/projects"
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Enregistrer' : 'Creer le projet'}
+        submitting={submitting}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

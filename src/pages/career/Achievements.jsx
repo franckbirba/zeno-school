@@ -1,15 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useURLTab } from '../../hooks';
+import { useNavigate } from 'react-router-dom';
+import { useURLTab, useURLFilter, useURLSearch } from '../../hooks';
 import {
-  Trophy, Award, Target, Star, TrendingUp, Medal, Crown,
-  Plus, Search, Filter, X, Upload, Calendar, User, Zap,
-  ChevronRight, Sparkles, Gift, Users, BarChart3, Code,
-  FileCheck, Crosshair, CheckCircle
+  Trophy, Award, TrendingUp, Medal, Crown,
+  Plus, Zap, Sparkles,
 } from 'lucide-react';
 import { useApiStore } from '../../store/apiStore';
 import {
   Page,
-  PageHeader,
   StatsGrid,
   StatCard,
   Card,
@@ -18,33 +16,21 @@ import {
   Flex,
   Inline,
   Grid,
-  Divider,
   Center,
-  Modal,
   FilterBar,
   FilterSelect,
   Tabs,
   Tab,
   TabPanel,
   Button,
-  FormField,
-  Input,
-  Select,
-  Textarea,
   EmptyState,
   Description,
+  Strong,
   Muted,
-  LabelValue,
-  ContentRow,
+  Toast,
+  useToast,
+  EntityLink,
 } from '../../components/ui';
-
-const ACHIEVEMENT_TYPES = [
-  { id: 'HACKATHON', label: 'Hackathon', color: 'bg-purple-500', lightColor: 'bg-purple-500/10', textColor: 'text-purple-600', Icon: Code },
-  { id: 'COMPETITION', label: 'Competition', color: 'bg-orange-500', lightColor: 'bg-orange-500/10', textColor: 'text-orange-600', Icon: Trophy },
-  { id: 'CERTIFICATION', label: 'Certification', color: 'bg-blue-500', lightColor: 'bg-blue-500/10', textColor: 'text-blue-600', Icon: FileCheck },
-  { id: 'CHALLENGE', label: 'Challenge', color: 'bg-green-500', lightColor: 'bg-green-500/10', textColor: 'text-green-600', Icon: Crosshair },
-  { id: 'MILESTONE', label: 'Jalon', color: 'bg-yellow-500', lightColor: 'bg-yellow-500/10', textColor: 'text-yellow-600', Icon: Star },
-];
 
 const RARITY_STYLES = {
   common: { bg: 'bg-gray-500/10', text: 'text-gray-600', label: 'Commun' },
@@ -66,7 +52,7 @@ function BadgeCard({ badge, count = 0 }) {
         </Center>
         <Stack gap={1} className="flex-1">
           <Flex justify="between" align="center">
-            <span className="font-medium text-gray-900">{badge.name}</span>
+            <Strong>{badge.name}</Strong>
             {count > 1 && (
               <Muted className="text-primary-600 font-medium">x{count}</Muted>
             )}
@@ -79,7 +65,7 @@ function BadgeCard({ badge, count = 0 }) {
         <Muted>Recompense</Muted>
         <Inline gap={1}>
           <Zap size={14} strokeWidth={1.5} fill="currentColor" className="text-primary-600" />
-          <span className="text-sm font-medium text-primary-600">{badge.xp} XP</span>
+          <Strong className="text-sm text-primary-600">{badge.xp} XP</Strong>
         </Inline>
       </Flex>
     </Stack>
@@ -91,7 +77,7 @@ function LeaderboardRow({ student, index }) {
     if (index === 0) return <Crown className="text-yellow-500" size={14} strokeWidth={1.5} fill="currentColor" />;
     if (index === 1) return <Medal className="text-gray-400" size={14} strokeWidth={1.5} fill="currentColor" />;
     if (index === 2) return <Medal className="text-orange-600" size={14} strokeWidth={1.5} fill="currentColor" />;
-    return <span className="text-sm font-medium text-gray-400">#{index + 1}</span>;
+    return <Strong className="text-sm text-gray-400">#{index + 1}</Strong>;
   };
 
   return (
@@ -103,13 +89,16 @@ function LeaderboardRow({ student, index }) {
         {student.firstName?.[0]}{student.lastName?.[0]}
       </Center>
       <Stack gap={0} className="flex-1">
-        <span className="font-medium text-gray-900">{student.firstName} {student.lastName}</span>
-        <Muted>{student.promoName}</Muted>
+        <EntityLink type="student" id={student._id || student.id} label={`${student.firstName} ${student.lastName}`} variant="plain" className="font-medium" />
+        {student.promotionId
+          ? <EntityLink type="promotion" id={student.promotionId} label={student.promoName} variant="subtle" />
+          : <Muted>{student.promoName}</Muted>
+        }
       </Stack>
       <Stack gap={0} className="text-right">
         <Inline gap={1} className="justify-end">
           <Zap size={14} strokeWidth={1.5} fill="currentColor" className="text-primary-600" />
-          <span className="text-lg font-medium text-primary-600">{student.totalXP}</span>
+          <Strong className="text-lg text-primary-600">{student.totalXP}</Strong>
         </Inline>
         <Muted>{student.badgeCount} badges</Muted>
       </Stack>
@@ -117,163 +106,8 @@ function LeaderboardRow({ student, index }) {
   );
 }
 
-function AddAchievementModal({ isOpen, onClose, onAdd, students, badges }) {
-  const [formData, setFormData] = useState({
-    studentId: '',
-    badgeId: '',
-    type: 'HACKATHON',
-    title: '',
-    description: '',
-    result: '',
-    date: new Date().toISOString().split('T')[0],
-    proof: null,
-  });
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    await onAdd(formData);
-    onClose();
-    // Reset form
-    setFormData({
-      studentId: '',
-      badgeId: '',
-      type: 'HACKATHON',
-      title: '',
-      description: '',
-      result: '',
-      date: new Date().toISOString().split('T')[0],
-      proof: null,
-    });
-  };
-
-  const selectedBadge = badges.find(b => (b._id || b.id) === formData.badgeId);
-
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Enregistrer un achievement"
-      size="md"
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose}>Annuler</Button>
-          <Button icon={Award} onClick={handleSubmit}>Enregistrer l'achievement</Button>
-        </>
-      }
-    >
-      <form onSubmit={handleSubmit}>
-        <Stack gap={4}>
-          <FormField label="Etudiant" required>
-            <Select
-              fullWidth
-              required
-              value={formData.studentId}
-              onChange={(e) => setFormData({...formData, studentId: e.target.value})}
-            >
-              <option value="">Selectionner un etudiant</option>
-              {students.map(s => (
-                <option key={s._id || s.id} value={s._id || s.id}>
-                  {s.firstName} {s.lastName} - {s.promoName}
-                </option>
-              ))}
-            </Select>
-          </FormField>
-
-          <FormField label="Type d'evenement" required>
-            <Select
-              fullWidth
-              required
-              value={formData.type}
-              onChange={(e) => setFormData({...formData, type: e.target.value})}
-            >
-              {ACHIEVEMENT_TYPES.map(t => (
-                <option key={t.id} value={t.id}>{t.label}</option>
-              ))}
-            </Select>
-          </FormField>
-
-          <FormField label="Badge a attribuer" required>
-            <Select
-              fullWidth
-              required
-              value={formData.badgeId}
-              onChange={(e) => setFormData({...formData, badgeId: e.target.value})}
-            >
-              <option value="">Selectionner un badge</option>
-              {badges.map(b => (
-                <option key={b._id || b.id} value={b._id || b.id}>{b.name} (+{b.xp} XP)</option>
-              ))}
-            </Select>
-          </FormField>
-
-          {selectedBadge && (
-            <Card className="py-4">
-              <Flex gap={2} align="center" className="mb-2">
-                <Center className="w-8 h-8 rounded-lg bg-gray-50">
-                  <Award size={14} strokeWidth={1.5} className="text-primary-600" />
-                </Center>
-                <Stack gap={0}>
-                  <span className="font-medium text-gray-900">{selectedBadge.name}</span>
-                  <Muted className="text-primary-600">+{selectedBadge.xp} XP - {RARITY_STYLES[selectedBadge.rarity]?.label || 'Commun'}</Muted>
-                </Stack>
-              </Flex>
-              <Description>{selectedBadge.description}</Description>
-            </Card>
-          )}
-
-          <FormField label="Titre" required>
-            <Input
-              type="text"
-              required
-              value={formData.title}
-              onChange={(e) => setFormData({...formData, title: e.target.value})}
-              placeholder="Ex: Vainqueur Hackathon Orange Digital Center"
-            />
-          </FormField>
-
-          <FormField label="Description">
-            <Textarea
-              value={formData.description}
-              onChange={(e) => setFormData({...formData, description: e.target.value})}
-              rows={3}
-              placeholder="Details de l'achievement..."
-            />
-          </FormField>
-
-          <FormField label="Resultat / Classement">
-            <Input
-              type="text"
-              value={formData.result}
-              onChange={(e) => setFormData({...formData, result: e.target.value})}
-              placeholder="Ex: 1ere place, Finaliste..."
-            />
-          </FormField>
-
-          <FormField label="Date" required>
-            <Input
-              type="date"
-              required
-              value={formData.date}
-              onChange={(e) => setFormData({...formData, date: e.target.value})}
-            />
-          </FormField>
-
-          <FormField label="Justificatif">
-            <Center className="bg-gray-50 rounded-lg p-5 cursor-pointer hover:bg-gray-100 transition-colors border border-gray-100">
-              <Stack gap={2} className="text-center">
-                <Upload className="mx-auto text-gray-400" size={14} strokeWidth={1.5} />
-                <Description>Cliquez ou glissez une image</Description>
-                <Muted>(Photo, certificat, capture d'ecran)</Muted>
-              </Stack>
-            </Center>
-          </FormField>
-        </Stack>
-      </form>
-    </Modal>
-  );
-}
-
 export default function Achievements() {
+  const navigate = useNavigate();
   const {
     badges,
     achievements,
@@ -283,14 +117,13 @@ export default function Achievements() {
     fetchAchievements,
     fetchStudents,
     fetchPromotions,
-    addAchievement,
     getLeaderboard,
   } = useApiStore();
 
+  const { toastProps } = useToast();
   const [activeTab, setActiveTab] = useURLTab('leaderboard');
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [filterPromo, setFilterPromo] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [filterPromo, setFilterPromo] = useURLFilter('promo', 'all');
+  const [searchQuery, setSearchQuery] = useURLSearch();
   const [leaderboard, setLeaderboard] = useState([]);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(false);
 
@@ -329,19 +162,6 @@ export default function Achievements() {
     }).length;
     return { ...badge, count };
   });
-
-  const handleAddAchievement = async (formData) => {
-    try {
-      await addAchievement(formData);
-      setShowAddModal(false);
-      // Refresh leaderboard
-      const data = await getLeaderboard(filterPromo === 'all' ? null : filterPromo);
-      setLeaderboard(data || []);
-    } catch (error) {
-      console.error('Error adding achievement:', error);
-      alert('Erreur lors de l\'enregistrement');
-    }
-  };
 
   const stats = {
     totalAchievements: achievements.length,
@@ -398,7 +218,7 @@ export default function Achievements() {
               <Stack gap={4}>
                 <FilterBar
                   actions={
-                    <Button icon={Plus} onClick={() => setShowAddModal(true)}>
+                    <Button icon={Plus} onClick={() => navigate('/achievements/new')}>
                       Nouvel Achievement
                     </Button>
                   }
@@ -457,7 +277,7 @@ export default function Achievements() {
                 icon={Sparkles}
                 title="Hall of Fame"
                 description="Les meilleurs achievements par categorie"
-                action={() => setShowAddModal(true)}
+                action={() => navigate('/achievements/new')}
                 actionLabel="Nouvel Achievement"
                 actionIcon={Plus}
               />
@@ -466,13 +286,7 @@ export default function Achievements() {
         </CardContent>
       </Card>
 
-      <AddAchievementModal
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        onAdd={handleAddAchievement}
-        students={students}
-        badges={badges}
-      />
+      <Toast {...toastProps} />
     </Page>
   );
 }

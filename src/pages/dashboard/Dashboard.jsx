@@ -25,7 +25,8 @@ import {
   ProgressBar,
   Text,
   Caption,
-  Small
+  Small,
+  EntityLink,
 } from '../../components/ui';
 
 function QuickActionItem(props) {
@@ -84,8 +85,8 @@ function AlertItemContent({ student }) {
           {student.firstName[0]}{student.lastName[0]}
         </Flex>
         <Stack gap={0}>
-          <Text variant="value">{student.firstName} {student.lastName}</Text>
-          <Caption>{student.promoName}</Caption>
+          <EntityLink type="student" id={student._id || student.id} label={`${student.firstName} ${student.lastName}`} variant="plain" className="font-medium" />
+          <EntityLink type="promotion" id={student.promotionId} label={student.promoName} variant="subtle" />
         </Stack>
       </Inline>
       <Small className="text-red-500">{issues.join(' / ')}</Small>

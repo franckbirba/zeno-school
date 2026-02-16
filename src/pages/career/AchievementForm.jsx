@@ -13,18 +13,22 @@ import {
   Input,
   Select,
   Textarea,
+  Text,
+  Strong,
   Muted,
   Description,
   SearchableSelect,
   FileDropzone,
+  Toast,
+  useToast,
 } from '../../components/ui';
 
-const ACHIEVEMENT_TYPES = [
-  { id: 'HACKATHON', label: 'Hackathon' },
-  { id: 'COMPETITION', label: 'Competition' },
-  { id: 'CERTIFICATION', label: 'Certification' },
-  { id: 'CHALLENGE', label: 'Challenge' },
-  { id: 'MILESTONE', label: 'Jalon' },
+const ACHIEVEMENT_TYPE_OPTIONS = [
+  { value: 'HACKATHON', label: 'Hackathon' },
+  { value: 'COMPETITION', label: 'Competition' },
+  { value: 'CERTIFICATION', label: 'Certification' },
+  { value: 'CHALLENGE', label: 'Challenge' },
+  { value: 'MILESTONE', label: 'Jalon' },
 ];
 
 const RARITY_STYLES = {
@@ -75,6 +79,7 @@ export default function AchievementForm() {
   });
 
   const [submitting, setSubmitting] = useState(false);
+  const { toastProps, showToast } = useToast();
 
   // Load existing achievement data in edit mode
   useEffect(() => {
@@ -112,7 +117,7 @@ export default function AchievementForm() {
       navigate('/achievements');
     } catch (error) {
       console.error('Error saving achievement:', error);
-      alert('Erreur lors de l\'enregistrement');
+      showToast('Erreur lors de l\'enregistrement', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -138,8 +143,8 @@ export default function AchievementForm() {
               searchPlaceholder="Rechercher par nom..."
               renderOption={(opt) => (
                 <Stack gap={0}>
-                  <span className="text-sm text-[var(--text-primary)]">{opt.label}</span>
-                  <span className="text-xs text-[var(--text-muted)]">{opt.subtitle}</span>
+                  <Text className="text-sm">{opt.label}</Text>
+                  <Muted className="text-xs">{opt.subtitle}</Muted>
                 </Stack>
               )}
               getOptionLabel={(opt) => `${opt.label} - ${opt.subtitle}`}
@@ -152,24 +157,22 @@ export default function AchievementForm() {
               <Select
                 required
                 value={formData.type}
-                onChange={(e) => handleChange('type', e.target.value)}
-              >
-                {ACHIEVEMENT_TYPES.map(t => (
-                  <option key={t.id} value={t.id}>{t.label}</option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('type', val)}
+                options={ACHIEVEMENT_TYPE_OPTIONS}
+              />
             </FormField>
             <FormField label="Badge a attribuer" required>
-              <Select
+              <SearchableSelect
                 required
                 value={formData.badgeId}
-                onChange={(e) => handleChange('badgeId', e.target.value)}
-              >
-                <option value="">Selectionner un badge</option>
-                {badges.map(b => (
-                  <option key={b._id || b.id} value={b._id || b.id}>{b.name} (+{b.xp} XP)</option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('badgeId', val)}
+                options={badges.map(b => ({
+                  value: b._id || b.id,
+                  label: `${b.name} (+${b.xp} XP)`,
+                }))}
+                placeholder="Selectionner un badge"
+                searchPlaceholder="Rechercher un badge..."
+              />
             </FormField>
           </FormRow>
 
@@ -180,7 +183,7 @@ export default function AchievementForm() {
                   <Award size={18} className="text-primary-600" />
                 </Center>
                 <Stack gap={0}>
-                  <span className="font-medium text-gray-900">{selectedBadge.name}</span>
+                  <Strong>{selectedBadge.name}</Strong>
                   <Muted className="text-primary-600">
                     +{selectedBadge.xp} XP - {RARITY_STYLES[selectedBadge.rarity]?.label || 'Commun'}
                   </Muted>
@@ -251,15 +254,18 @@ export default function AchievementForm() {
   ];
 
   return (
-    <FormPage
-      title={isEdit ? 'Modifier l\'achievement' : 'Enregistrer un achievement'}
-      subtitle={isEdit ? formData.title : 'Attribuez un badge a un etudiant pour ses accomplissements'}
-      icon={Trophy}
-      backPath="/achievements"
-      onSubmit={handleSubmit}
-      submitLabel={isEdit ? 'Enregistrer' : 'Enregistrer l\'achievement'}
-      submitting={submitting}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEdit ? 'Modifier l\'achievement' : 'Enregistrer un achievement'}
+        subtitle={isEdit ? formData.title : 'Attribuez un badge a un etudiant pour ses accomplissements'}
+        icon={Trophy}
+        backPath="/achievements"
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Enregistrer' : 'Enregistrer l\'achievement'}
+        submitting={submitting}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

@@ -7,7 +7,7 @@ import {
   Button,
   Alert,
   FormField,
-  Select,
+  SearchableSelect,
 } from '../../../../components/ui';
 
 function DuplicateModuleModal({ module, cursus, currentCursusId, onClose, onDuplicate }) {
@@ -47,16 +47,13 @@ function DuplicateModuleModal({ module, cursus, currentCursusId, onClose, onDupl
         />
 
         <FormField label="Vers quel cursus dupliquer ?" required>
-          <Select
+          <SearchableSelect
             value={selectedCursusId}
-            onChange={(e) => setSelectedCursusId(e.target.value)}
+            onChange={(val) => setSelectedCursusId(val)}
+            options={availableCursus.map(c => ({ value: c.id, label: c.name }))}
+            placeholder="Selectionner un cursus"
             fullWidth
-          >
-            <option value="">Selectionner un cursus</option>
-            {availableCursus.map(c => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </Select>
+          />
         </FormField>
 
         {availableCursus.length === 0 && (

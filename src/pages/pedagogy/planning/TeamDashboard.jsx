@@ -15,7 +15,7 @@ import {
   StatCard,
   StatsGrid,
   EmptyState,
-  Select,
+  SearchableSelect,
   ProgressBar,
   Badge,
   Text,
@@ -114,14 +114,12 @@ export default function TeamDashboard() {
         title="Dashboard Equipe"
         subtitle="Suivi des taches et charge de travail par equipe"
         actions={
-          <Select
+          <SearchableSelect
             value={selectedTeam}
-            onChange={(e) => setSelectedTeam(e.target.value)}
-          >
-            {LEAD_OPTIONS.map(team => (
-              <option key={team} value={team}>{team}</option>
-            ))}
-          </Select>
+            onChange={(val) => setSelectedTeam(val)}
+            options={LEAD_OPTIONS.map(team => ({ value: team, label: team }))}
+            placeholder="Selectionner une equipe..."
+          />
         }
       />
 

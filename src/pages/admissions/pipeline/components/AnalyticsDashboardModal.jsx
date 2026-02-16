@@ -1,13 +1,11 @@
 import {
-  Modal,
+  Page,
+  PageHeader,
   Stack,
   Flex,
   Inline,
   Grid,
-  Button,
   Badge,
-  Avatar,
-  ActionBar,
   Text,
   Strong,
   Small,
@@ -23,33 +21,29 @@ import {
   Zap,
   AlertCircle,
 } from 'lucide-react';
+import { useAdmissionsStore } from '../../../../store/admissionsStore';
 
-// NOUVEAU COMPOSANT: Analytics Dashboard Modal
-function AnalyticsDashboardModal({ onClose, getConversionRateByStage, getAverageTimePerStage, getStatsBySource, getPredictedAcceptances, candidates }) {
+// Analytics Dashboard Page (previously a modal)
+function AnalyticsDashboardModal() {
+  const {
+    getConversionRateByStage,
+    getAverageTimePerStage,
+    getStatsBySource,
+    getPredictedAcceptances,
+  } = useAdmissionsStore();
+
   const conversionByStage = getConversionRateByStage();
   const averageTime = getAverageTimePerStage();
   const statsBySource = getStatsBySource();
 
-  // Prédictions pour dans 30 jours
+  // Predictions pour dans 30 jours
   const futureDate = new Date();
   futureDate.setDate(futureDate.getDate() + 30);
   const predictions = getPredictedAcceptances(futureDate.toISOString());
 
   return (
-    <Modal
-      isOpen={true}
-      onClose={onClose}
-      size="xl"
-      title={
-        <Flex gap={3} align="center">
-          <Avatar icon={BarChart2} className="bg-primary-100 text-primary-600" />
-          <Stack gap={0}>
-            <span>Analytics Dashboard</span>
-            <Small muted>Statistiques avancees et predictions</Small>
-          </Stack>
-        </Flex>
-      }
-    >
+    <Page>
+      <PageHeader title="Analytique Admissions" backPath="/admissions" />
       <Stack gap={6}>
         {/* Taux de conversion par étape */}
         <Stack gap={4}>
@@ -156,14 +150,8 @@ function AnalyticsDashboardModal({ onClose, getConversionRateByStage, getAverage
             </Flex>
           </Card>
         </Stack>
-
-        <ActionBar className="border-t border-gray-100 pt-4 bg-gray-50">
-          <Button onClick={onClose} variant="primary-solid" className="w-full">
-            Fermer
-          </Button>
-        </ActionBar>
       </Stack>
-    </Modal>
+    </Page>
   );
 }
 

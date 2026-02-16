@@ -23,7 +23,7 @@ import {
   Title,
   Muted,
   Description,
-  Divider,
+  Divider, Text,
 } from '../../../../components/ui';
 import { formatPhone } from '../../../../utils/format';
 import {
@@ -44,6 +44,13 @@ const filterTypeOptions = [
   { value: 'alumni', label: 'Alumni' },
   { value: 'staff', label: 'Staff' },
   { value: 'company', label: 'Entreprises' },
+];
+
+const PAGE_SIZE_OPTIONS = [
+  { value: 25, label: '25 par page' },
+  { value: 50, label: '50 par page' },
+  { value: 100, label: '100 par page' },
+  { value: 200, label: '200 par page' },
 ];
 
 export default function ContactsTab({
@@ -120,7 +127,7 @@ export default function ContactsTab({
                   <Stack gap={1}>
                     {contact.email && (
                       <InfoRow icon={Mail}>
-                        <span className="truncate">{contact.email}</span>
+                        <Text className="truncate">{contact.email}</Text>
                       </InfoRow>
                     )}
                     {contact.phone && (
@@ -292,13 +299,9 @@ export default function ContactsTab({
             </Muted>
             <Select
               value={itemsPerPage}
-              onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-            >
-              <option value={25}>25 par page</option>
-              <option value={50}>50 par page</option>
-              <option value={100}>100 par page</option>
-              <option value={200}>200 par page</option>
-            </Select>
+              onChange={(val) => onItemsPerPageChange(Number(val))}
+              options={PAGE_SIZE_OPTIONS}
+            />
           </Inline>
 
           <SimplePagination

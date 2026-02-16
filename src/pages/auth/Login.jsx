@@ -4,6 +4,8 @@ import { useAuthStore } from '../../store/authStore';
 import {
   Heading,
   Text,
+  Strong,
+  Muted,
   Stack,
   Flex,
   Inline,
@@ -54,7 +56,7 @@ export default function Login() {
               <div className="w-3 h-3 rounded-full bg-yellow-500" />
               <div className="w-3 h-3 rounded-full bg-green-500" />
             </div>
-            <span className="text-gray-400 text-xs font-mono ml-3">zeno@epitech-africa ~ </span>
+            <Text className="text-gray-400 text-xs font-mono ml-3">zeno@epitech-africa ~ </Text>
           </div>
 
           {/* Terminal Content */}
@@ -82,43 +84,43 @@ export default function Login() {
 
             {/* Command 1 */}
             <div className="mb-8">
-              <p className="text-gray-500 mb-2">
-                <span className="text-emerald-400 font-bold">$</span> zeno --version
-              </p>
-              <p className="text-white text-lg font-medium">Zeno v2.0.0 - School Management Platform</p>
+              <Muted className="mb-2">
+                <Strong className="text-emerald-400">$</Strong> zeno --version
+              </Muted>
+              <Strong className="text-white text-lg">Zeno v2.0.0 - School Management Platform</Strong>
             </div>
 
             {/* Command 2 */}
             <div className="mb-8">
-              <p className="text-gray-500 mb-2">
-                <span className="text-emerald-400 font-bold">$</span> zeno --info
-              </p>
+              <Muted className="mb-2">
+                <Strong className="text-emerald-400">$</Strong> zeno --info
+              </Muted>
               <div className="text-gray-200 space-y-2 ml-4">
-                <p><span className="text-amber-400 font-medium">Campus:</span> Epitech Africa - Abidjan</p>
-                <p><span className="text-amber-400 font-medium">Status:</span> <span className="text-emerald-400 font-medium">● Online</span></p>
-                <p><span className="text-amber-400 font-medium">Uptime:</span> 99.9%</p>
+                <Text><Strong className="text-amber-400">Campus:</Strong> Epitech Africa - Abidjan</Text>
+                <Text><Strong className="text-amber-400">Status:</Strong> <Strong className="text-emerald-400">● Online</Strong></Text>
+                <Text><Strong className="text-amber-400">Uptime:</Strong> 99.9%</Text>
               </div>
             </div>
 
             {/* Command 3 */}
             <div className="mb-8">
-              <p className="text-gray-500 mb-2">
-                <span className="text-emerald-400 font-bold">$</span> zeno --features
-              </p>
+              <Muted className="mb-2">
+                <Strong className="text-emerald-400">$</Strong> zeno --features
+              </Muted>
               <div className="text-gray-200 space-y-2 ml-4">
-                <p><span className="text-emerald-400 mr-2">✓</span> Gestion des admissions et inscriptions</p>
-                <p><span className="text-emerald-400 mr-2">✓</span> Suivi pedagogique et notation</p>
-                <p><span className="text-emerald-400 mr-2">✓</span> Finance et reporting</p>
-                <p><span className="text-emerald-400 mr-2">✓</span> Planning et ressources</p>
-                <p><span className="text-emerald-400 mr-2">✓</span> Portails etudiants et parents</p>
+                <Text><Text className="text-emerald-400 mr-2">✓</Text> Gestion des admissions et inscriptions</Text>
+                <Text><Text className="text-emerald-400 mr-2">✓</Text> Suivi pedagogique et notation</Text>
+                <Text><Text className="text-emerald-400 mr-2">✓</Text> Finance et reporting</Text>
+                <Text><Text className="text-emerald-400 mr-2">✓</Text> Planning et ressources</Text>
+                <Text><Text className="text-emerald-400 mr-2">✓</Text> Portails etudiants et parents</Text>
               </div>
             </div>
 
             {/* Command 4 - Blinking cursor */}
             <div>
-              <p className="text-gray-500">
-                <span className="text-emerald-400 font-bold">$</span> <span className="animate-pulse text-white">_</span>
-              </p>
+              <Muted>
+                <Strong className="text-emerald-400">$</Strong> <Text className="animate-pulse text-white">_</Text>
+              </Muted>
             </div>
           </div>
 
@@ -158,7 +160,7 @@ export default function Login() {
             >
               <Inline gap={3} justify="center">
                 <GoogleLogo />
-                <span>Continuer avec Google</span>
+                <Text>Continuer avec Google</Text>
               </Inline>
             </Button>
 
@@ -170,7 +172,7 @@ export default function Login() {
             >
               <Inline gap={3} justify="center">
                 <MicrosoftLogo />
-                <span>Continuer avec Microsoft 365</span>
+                <Text>Continuer avec Microsoft 365</Text>
               </Inline>
             </Button>
           </Stack>

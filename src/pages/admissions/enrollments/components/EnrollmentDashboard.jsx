@@ -24,7 +24,7 @@ import {
   IconButton,
   Alert,
   ProgressBar,
-  FilterSelect,
+  Select,
   Grid,
   Stack,
   Flex,
@@ -295,7 +295,7 @@ export default function EnrollmentDashboard({ enrollments, abandonments, onConta
             <Title className="text-lg">Suivi des inscriptions</Title>
             <Inline gap={3}>
               {/* Filtres */}
-              <FilterSelect
+              <Select
                 value={filter}
                 onChange={(val) => setFilter(val)}
                 options={[

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { ADMISSION_STATUS } from '../../../../constants/admissionStatus';
 import CandidateCard from './CandidateCard';
-import { Dropdown, DropdownItem, DropdownDivider, Badge } from '../../../../components/ui';
+import { Dropdown, DropdownItem, DropdownDivider, Badge, Strong, IconButton, Muted } from '../../../../components/ui';
 
 /**
  * Pipeline column component for admissions with bulk actions
@@ -196,7 +196,7 @@ export default function PipelineColumn({
       <div className="bg-gray-50 rounded-t-2xl px-4 py-3">
         <div className="flex items-center justify-between mb-1">
           <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-sm text-gray-900">{stage.label}</h3>
+            <Strong className="text-sm">{stage.label}</Strong>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant={getBadgeVariant()} size="md">
@@ -207,18 +207,18 @@ export default function PipelineColumn({
               <Dropdown
                 align="right"
                 trigger={
-                  <button
-                    className="p-1.5 hover:bg-gray-100 rounded-xl transition-colors text-gray-500"
+                  <IconButton
+                    icon={Zap}
+                    variant="ghost"
+                    size="md"
                     title="Actions de masse"
-                  >
-                    <Zap size={16} strokeWidth={1.75} />
-                  </button>
+                  />
                 }
               >
                 <div className="px-4 py-2">
-                  <p className="text-xs font-medium text-gray-500">
+                  <Muted className="text-xs">
                     Actions pour {candidates.length} candidat{candidates.length > 1 ? 's' : ''}
-                  </p>
+                  </Muted>
                 </div>
                 <DropdownDivider />
                 {columnActions.map((action) => (
@@ -234,7 +234,7 @@ export default function PipelineColumn({
             )}
           </div>
         </div>
-        <p className="text-xs text-gray-500">{stage.description}</p>
+        <Muted className="text-xs">{stage.description}</Muted>
       </div>
 
       {/* Candidates list */}
@@ -256,7 +256,7 @@ export default function PipelineColumn({
         ) : (
           <div className="flex flex-col items-center justify-center h-full py-8">
             <Users size={28} strokeWidth={1.75} className="text-gray-300 mb-2" />
-            <p className="text-xs text-gray-500">Aucun candidat</p>
+            <Muted className="text-xs">Aucun candidat</Muted>
           </div>
         )}
       </div>

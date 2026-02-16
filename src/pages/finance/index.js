@@ -4,6 +4,6 @@ export { default as FinancialDashboard } from './FinancialDashboard';
 export { default as PaymentForm } from './PaymentForm';
 export { default as PaymentDetail } from './PaymentDetail';
 export { default as StudentTuitionDetail } from './StudentTuitionDetail';
-export { default as ImportPaymentsModal } from './ImportPaymentsModal';
 export { default as ImportPaymentsPage } from './ImportPaymentsPage';
 export { default as InstallmentSchedule } from './InstallmentSchedule';
+export { default as InstallmentForm } from './InstallmentForm';

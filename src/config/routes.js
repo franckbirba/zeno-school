@@ -169,6 +169,24 @@ export const ROUTES = {
     label: 'Notation',
     breadcrumb: ['Pédagogie', 'Notation'],
   },
+  'student-grades': {
+    path: '/grades/students/:studentId',
+    label: 'Relevé de notes',
+    breadcrumb: ['Pédagogie', 'Notation', 'Relevé'],
+    parent: 'grades',
+  },
+  'grade-entry': {
+    path: '/grades/modules/:moduleId/entry',
+    label: 'Saisie de notes',
+    breadcrumb: ['Pédagogie', 'Notation', 'Saisie'],
+    parent: 'grades',
+  },
+  'competency-grade-entry': {
+    path: '/grades/modules/:moduleId/competency-entry',
+    label: 'Saisie compétences',
+    breadcrumb: ['Pédagogie', 'Notation', 'Compétences'],
+    parent: 'grades',
+  },
   'epitech-grading': {
     path: '/epitech-grading',
     label: 'Notation Epitech',
@@ -251,12 +269,50 @@ export const ROUTES = {
     label: 'Conseils de Discipline',
     breadcrumb: ['Pédagogie', 'Conseils de Discipline'],
   },
+  'disciplinary-council-new': {
+    path: '/disciplinary-councils/new',
+    label: 'Nouvel Incident',
+    breadcrumb: ['Pédagogie', 'Conseils de Discipline', 'Nouveau'],
+    parent: 'disciplinary-councils',
+  },
+  'class-council-new': {
+    path: '/class-councils/new',
+    label: 'Nouveau Conseil de Classe',
+    breadcrumb: ['Pédagogie', 'Conseils de Classe', 'Nouveau'],
+    parent: 'class-councils',
+  },
+  'tig-assign-new': {
+    path: '/tig-management/new',
+    label: 'Assigner un TIG',
+    breadcrumb: ['Pédagogie', 'Gestion TIG', 'Nouveau'],
+    parent: 'tig-management',
+  },
+  'teacher-intervention-new': {
+    path: '/teachers/:id/interventions/new',
+    label: 'Nouvelle Intervention',
+    breadcrumb: ['Pédagogie', 'Enseignants', 'Intervention'],
+    parent: 'teacher-detail',
+    entityType: 'teacher',
+  },
+  'teacher-evaluation-new': {
+    path: '/teachers/:id/evaluations/new',
+    label: 'Nouvelle Évaluation',
+    breadcrumb: ['Pédagogie', 'Enseignants', 'Évaluation'],
+    parent: 'teacher-detail',
+    entityType: 'teacher',
+  },
 
   // Admissions section
   admissions: {
     path: '/admissions',
     label: 'Pipeline Admissions',
     breadcrumb: ['Admissions', 'Pipeline'],
+  },
+  'candidate-new': {
+    path: '/admissions/candidates/new',
+    label: 'Nouveau Candidat',
+    breadcrumb: ['Admissions', 'Pipeline', 'Nouveau'],
+    parent: 'admissions',
   },
   'candidate-detail': {
     path: '/admissions/candidates/:id',
@@ -265,25 +321,91 @@ export const ROUTES = {
     parent: 'admissions',
     entityType: 'candidate',
   },
+  'admissions-process-templates': {
+    path: '/admissions/process-templates',
+    label: 'Templates de Processus',
+    breadcrumb: ['Admissions', 'Templates'],
+    parent: 'admissions',
+  },
+  'admissions-analytics': {
+    path: '/admissions/analytics',
+    label: 'Analytique Admissions',
+    breadcrumb: ['Admissions', 'Analytique'],
+    parent: 'admissions',
+  },
+  'campaign-new': {
+    path: '/admissions/campaigns/new',
+    label: 'Nouvelle Campagne',
+    breadcrumb: ['Admissions', 'Pipeline', 'Nouvelle Campagne'],
+    parent: 'admissions',
+  },
   enrollments: {
     path: '/enrollments',
     label: 'Inscriptions',
     breadcrumb: ['Admissions', 'Inscriptions'],
+  },
+  'enrollment-detail': {
+    path: '/enrollments/:id',
+    label: 'Détail Inscription',
+    breadcrumb: ['Admissions', 'Inscriptions', 'Détail'],
+    parent: 'enrollments',
   },
   'interview-slots': {
     path: '/interview-slots',
     label: 'Créneaux d\'entretien',
     breadcrumb: ['Admissions', 'Créneaux d\'entretien'],
   },
+  'interview-slot-new': {
+    path: '/interview-slots/new',
+    label: 'Nouveaux Créneaux',
+    breadcrumb: ['Admissions', 'Créneaux d\'entretien', 'Nouveau'],
+    parent: 'interview-slots',
+  },
   'quiz-management': {
     path: '/quiz-management',
     label: 'QCM & Tests',
     breadcrumb: ['Admissions', 'QCM & Tests'],
   },
+  'quiz-new': {
+    path: '/quiz-management/quizzes/new',
+    label: 'Nouveau Quiz',
+    breadcrumb: ['Admissions', 'QCM & Tests', 'Nouveau Quiz'],
+    parent: 'quiz-management',
+  },
+  'quiz-edit': {
+    path: '/quiz-management/quizzes/:id/edit',
+    label: 'Modifier Quiz',
+    breadcrumb: ['Admissions', 'QCM & Tests', 'Modifier'],
+    parent: 'quiz-management',
+  },
+  'question-new': {
+    path: '/quiz-management/questions/new',
+    label: 'Nouvelle Question',
+    breadcrumb: ['Admissions', 'QCM & Tests', 'Nouvelle Question'],
+    parent: 'quiz-management',
+  },
+  'question-edit': {
+    path: '/quiz-management/questions/:id/edit',
+    label: 'Modifier Question',
+    breadcrumb: ['Admissions', 'QCM & Tests', 'Modifier'],
+    parent: 'quiz-management',
+  },
   templates: {
     path: '/templates',
     label: 'Templates Messages',
     breadcrumb: ['Admissions', 'Templates Messages'],
+  },
+  'template-new': {
+    path: '/templates/new',
+    label: 'Nouveau Template',
+    breadcrumb: ['Admissions', 'Templates Messages', 'Nouveau'],
+    parent: 'templates',
+  },
+  'template-edit': {
+    path: '/templates/:id/edit',
+    label: 'Modifier Template',
+    breadcrumb: ['Admissions', 'Templates Messages', 'Modifier'],
+    parent: 'templates',
   },
 
   // CRM section
@@ -445,6 +567,18 @@ export const ROUTES = {
     label: 'Echeancier',
     breadcrumb: ['Finance', 'Echeancier'],
     parent: 'finance',
+  },
+  'installment-new': {
+    path: '/finance/installments/new',
+    label: 'Nouvelle Échéance',
+    breadcrumb: ['Finance', 'Echeancier', 'Nouvelle'],
+    parent: 'installment-schedule',
+  },
+  'installment-detail': {
+    path: '/finance/installments/:id',
+    label: 'Détail Échéance',
+    breadcrumb: ['Finance', 'Echeancier', 'Détail'],
+    parent: 'installment-schedule',
   },
   'finance-student': {
     path: '/finance/students/:id',

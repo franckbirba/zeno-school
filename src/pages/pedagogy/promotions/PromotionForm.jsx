@@ -9,21 +9,27 @@ import {
   FormRow,
   Input,
   Select,
+  SearchableSelect,
   Textarea,
   LoadingSpinner,
   Center,
+  Toast,
+  useToast,
 } from '../../../components/ui';
 
-const PROMOTION_STATUS = [
-  { id: 'planned', label: 'Planifiee' },
-  { id: 'active', label: 'En cours' },
-  { id: 'completed', label: 'Terminee' },
-  { id: 'archived', label: 'Archivee' },
+const PROMOTION_STATUS_OPTIONS = [
+  { value: 'planned', label: 'Planifiee' },
+  { value: 'active', label: 'En cours' },
+  { value: 'completed', label: 'Terminee' },
+  { value: 'archived', label: 'Archivee' },
 ];
 
 // Generate years dynamically
 const currentYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 10 }, (_, i) => currentYear + 2 - i);
+const YEAR_OPTIONS = Array.from({ length: 10 }, (_, i) => {
+  const y = currentYear + 2 - i;
+  return { value: String(y), label: String(y) };
+});
 
 /**
  * PromotionForm - Create/Edit promotion form page
@@ -43,6 +49,7 @@ export default function PromotionForm() {
     updatePromotion,
   } = useApiStore();
 
+  const { toastProps, showToast } = useToast();
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -143,7 +150,7 @@ export default function PromotionForm() {
       navigate('/promotions');
     } catch (error) {
       console.error('Error saving promotion:', error);
-      alert(`Erreur: ${error.message}`);
+      showToast(`Erreur: ${error.message}`, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -186,29 +193,21 @@ export default function PromotionForm() {
 
           <FormRow cols={2}>
             <FormField label="Cursus" required error={errors.cursusId}>
-              <Select
+              <SearchableSelect
                 fullWidth
                 value={formData.cursusId}
-                onChange={(e) => handleChange('cursusId', e.target.value)}
-              >
-                <option value="">Selectionner un cursus</option>
-                {cursus.map(c => (
-                  <option key={c._id || c.id} value={c._id || c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('cursusId', val)}
+                options={cursus.map(c => ({ value: c._id || c.id, label: c.name }))}
+                placeholder="Selectionner un cursus"
+              />
             </FormField>
             <FormField label="Annee">
               <Select
                 fullWidth
-                value={formData.year}
-                onChange={(e) => handleChange('year', e.target.value)}
-              >
-                {YEARS.map(year => (
-                  <option key={year} value={year}>{year}</option>
-                ))}
-              </Select>
+                value={String(formData.year)}
+                onChange={(val) => handleChange('year', val)}
+                options={YEAR_OPTIONS}
+              />
             </FormField>
           </FormRow>
         </>
@@ -241,12 +240,9 @@ export default function PromotionForm() {
               <Select
                 fullWidth
                 value={formData.status}
-                onChange={(e) => handleChange('status', e.target.value)}
-              >
-                {PROMOTION_STATUS.map(s => (
-                  <option key={s.id} value={s.id}>{s.label}</option>
-                ))}
-              </Select>
+                onChange={(val) => handleChange('status', val)}
+                options={PROMOTION_STATUS_OPTIONS}
+              />
             </FormField>
             <FormField label="Capacite (places)">
               <Input
@@ -290,15 +286,18 @@ export default function PromotionForm() {
   ];
 
   return (
-    <FormPage
-      title={isEdit ? 'Modifier la promotion' : 'Nouvelle promotion'}
-      subtitle={isEdit ? formData.name : 'Creer une nouvelle promotion'}
-      icon={GraduationCap}
-      backPath="/promotions"
-      onSubmit={handleSubmit}
-      submitLabel={isEdit ? 'Enregistrer' : 'Creer la promotion'}
-      submitting={submitting}
-      sections={sections}
-    />
+    <>
+      <FormPage
+        title={isEdit ? 'Modifier la promotion' : 'Nouvelle promotion'}
+        subtitle={isEdit ? formData.name : 'Creer une nouvelle promotion'}
+        icon={GraduationCap}
+        backPath="/promotions"
+        onSubmit={handleSubmit}
+        submitLabel={isEdit ? 'Enregistrer' : 'Creer la promotion'}
+        submitting={submitting}
+        sections={sections}
+      />
+      <Toast {...toastProps} />
+    </>
   );
 }

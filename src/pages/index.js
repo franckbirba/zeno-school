@@ -31,6 +31,9 @@ export {
   CursusForm,
   ModuleForm,
   Grades,
+  StudentGradesPage,
+  GradeEntryPage,
+  CompetencyGradeEntryPage,
   EpitechActivitiesGrading,
   Attendance,
   TeachersDataset,
@@ -41,12 +44,18 @@ export {
   PlanningDetail,
   PlanningForm,
   RetroPlanning,
+  TaskForm,
   TeamDashboard,
   TemplateEditor,
   ClassCouncilsDataset,
   DisciplinaryCouncilsDataset,
   TIGDataset,
   TIGTypeForm,
+  TIGAssignForm,
+  ClassCouncilForm,
+  IncidentForm,
+  InterventionForm,
+  EvaluationForm,
   ProjectsDataset,
   ProjectForm,
   PedagogicalTeamForm,
@@ -57,22 +66,34 @@ export {
 // Admissions (pipeline, tests, interviews, enrollments, templates, candidates)
 export {
   Admissions,
+  AddCandidateModal,
+  AnalyticsDashboardModal,
+  ProcessTemplatesListModal,
   QuizzesDataset,
+  QuizForm,
+  QuestionForm,
   InterviewSlotsDataset,
+  InterviewSlotForm,
   EnrollmentsDataset,
+  EnrollmentDetail,
   TemplatesDataset,
+  TemplateForm,
+  CampaignForm,
   CandidateSignup,
   CandidatePortal,
-  CandidateProfile
+  CandidateProfile,
 } from './admissions';
 
 // CRM (contacts, documents, templates)
 export {
   CRM,
+  ContactDetail,
+  ContactForm,
   Documents,
   FileExplorer,
   DocumentValidation,
-  TemplateBuilder
+  TemplateBuilder,
+  TemplateConfigForm
 } from './crm';
 
 // Campus (events, rooms, buildings, inventory)
@@ -81,7 +102,6 @@ export {
   EventForm,
   RoomsDataset,
   RoomForm,
-  BuildingsManagement,
   BuildingsDataset,
   BuildingForm,
   InventoryDataset,
@@ -109,14 +129,15 @@ export {
   PaymentDetail,
   StudentTuitionDetail,
   ImportPaymentsPage,
-  InstallmentSchedule
+  InstallmentSchedule,
+  InstallmentForm
 } from './finance';
 
 // Reports
 export { Reports } from './reports';
 
 // Settings
-export { Settings, DataImport, FormsManager } from './settings';
+export { Settings, DataImport, FormsManager, FormManagerForm, UserForm } from './settings';
 
 // Portals (student, parent)
 export { StudentPortal, ParentPortal } from './portals';

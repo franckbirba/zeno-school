@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../../../store/authStore';
 import { apiUrl } from '../../../config/api';
+import { useURLSearch, useURLFilter } from '../../../hooks/useURLState';
 import {
   Page,
   PageHeader,
@@ -41,7 +42,9 @@ import {
   LoadingSpinner,
   EmptyState,
   Card,
-  CardContent
+  CardContent,
+  Toast,
+  useToast
 } from '../../../components/ui';
 
 const STATUS_CONFIG = {
@@ -359,7 +362,7 @@ function CandidateDetailsModal({ candidate, document, token, onClose }) {
   );
 }
 
-function DocumentCard({ document, entity, entityType, onValidate, onReject, token, onViewCandidate }) {
+function DocumentCard({ document, entity, entityType, onValidate, onReject, token, onViewCandidate, showToast }) {
   const [showValidation, setShowValidation] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
 
@@ -372,7 +375,7 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
 
   const handleReject = async () => {
     if (!rejectionReason.trim()) {
-      alert('Veuillez saisir une raison de rejet');
+      showToast('Veuillez saisir une raison de rejet', 'error');
       return;
     }
     await onReject(entity._id || entity.id, document._id || document.id, 'rejected', rejectionReason);
@@ -396,7 +399,7 @@ function DocumentCard({ document, entity, entityType, onValidate, onReject, toke
       window.open(data.url, '_blank');
     } catch (error) {
       console.error('Error viewing document:', error);
-      alert('Erreur lors de l\'ouverture du document');
+      showToast('Erreur lors de l\'ouverture du document', 'error');
     }
   };
 
@@ -517,9 +520,10 @@ export default function DocumentValidation() {
   const { user, token } = useAuthStore();
   const [pendingDocuments, setPendingDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all');
-  const [typeFilter, setTypeFilter] = useState('all');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [filter, setFilter] = useURLFilter('status', 'all');
+  const [typeFilter, setTypeFilter] = useURLFilter('type', 'all');
+  const [searchTerm, setSearchTerm] = useURLSearch();
+  const { showToast, toastProps } = useToast();
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [selectedDocument, setSelectedDocument] = useState(null);
 
@@ -737,11 +741,13 @@ export default function DocumentValidation() {
                 onReject={handleReject}
                 token={token}
                 onViewCandidate={handleViewCandidate}
+                showToast={showToast}
               />
             ))}
           </Grid>
         )}
       </Stack>
+      <Toast {...toastProps} />
     </Page>
   );
 }

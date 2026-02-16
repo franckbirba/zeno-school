@@ -3,7 +3,7 @@
 # Docker Stack Management Makefile
 # ============================================
 
-.PHONY: help up down restart logs status build clean prune shell-api shell-app shell-mongo backup restore health setup-docuseal-webhook init-docuseal-webhook list-docuseal-webhooks shell-docuseal seed-reference-data seed-all
+.PHONY: help up down restart logs status build clean prune shell-api shell-app shell-mongo backup restore health setup-docuseal-webhook init-docuseal-webhook list-docuseal-webhooks shell-docuseal seed-reference-data seed-all audit-ux audit-ux-quick
 
 # Default target
 .DEFAULT_GOAL := help
@@ -205,10 +205,18 @@ dev-stop: ## Stop development infrastructure
 	@echo "$(YELLOW)Stopping dev infrastructure...$(NC)"
 	docker compose stop traefik mongodb redis minio postgres
 
-## ===== TESTING =====
+## ===== TESTING & QUALITY =====
 
 test-api: ## Run API tests
 	docker compose exec epitech-api npm test
+
+audit-ux: ## Deep UX audit via Claude CLI (SCOPE=module|file for targeted scan)
+	@echo "$(BLUE)Running deep UX audit via Claude Code...$(NC)"
+	@echo "$(YELLOW)Scope: $(or $(SCOPE),full codebase)$(NC)"
+	@claude --print "/audit-ux $(SCOPE)"
+
+audit-ux-quick: ## Fast regex-only UX check (SCOPE=module|file for targeted scan)
+	@bash scripts/audit-ux.sh $(SCOPE)
 
 ## ===== DATA SEEDING =====
 

@@ -13,7 +13,7 @@ import {
   Textarea,
   ChipInput,
   SearchableSelect,
-  FilterSelect,
+  Select,
   Inline,
   Stack,
   Flex,
@@ -388,14 +388,14 @@ export default function PlanningForm() {
               />
             </FormField>
             <FormField label="Debut" required>
-              <FilterSelect
+              <Select
                 value={formData.startTime}
                 onChange={(val) => handleTimeChange('startTime', val)}
                 options={TIME_SLOTS_30MIN.map(t => ({ value: t, label: t }))}
               />
             </FormField>
             <FormField label="Fin" required>
-              <FilterSelect
+              <Select
                 value={formData.endTime}
                 onChange={(val) => handleTimeChange('endTime', val)}
                 options={TIME_SLOTS_30MIN.map(t => ({ value: t, label: t }))}
@@ -512,7 +512,7 @@ export default function PlanningForm() {
               <Card key={slot.id} bordered className="p-3">
                 <Inline gap={2}>
                   <Muted className="w-8">{idx + 1}.</Muted>
-                  <FilterSelect
+                  <Select
                     value={slot.startTime}
                     onChange={(val) => {
                       const newSlots = [...formData.defenseSlots];
@@ -522,7 +522,7 @@ export default function PlanningForm() {
                     options={TIME_SLOTS_30MIN.map(t => ({ value: t, label: t }))}
                   />
                   <Muted>-</Muted>
-                  <FilterSelect
+                  <Select
                     value={slot.endTime}
                     onChange={(val) => {
                       const newSlots = [...formData.defenseSlots];

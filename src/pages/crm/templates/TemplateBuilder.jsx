@@ -1,1070 +1,33 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import {
-  Upload, Plus, Trash2, Check, FileText, Save, ZoomIn, ZoomOut,
-  ChevronLeft, ChevronRight, X, Search, AlertCircle, CheckCircle,
-  Layers, Move, MousePointer, Grid, Eye, Download,
-  Edit, Copy, ExternalLink, List
+  Upload, Trash2, Check, Save, ZoomIn, ZoomOut,
+  ChevronLeft, ChevronRight, List, Layers,
 } from 'lucide-react';
-import { apiService } from '../../../services/apiService';
-import useNavigationStore from '../../../store/navigationStore';
 import {
-  Page,
-  PageHeader,
-  Card,
-  CardContent,
-  Stack,
-  Flex,
-  Inline,
-  Center,
-  Divider,
-  FormField,
-  Input,
-  SearchInput,
-  Select,
-  Button,
-  IconButton,
-  Alert,
-  Badge,
-  EmptyState,
-  LoadingSpinner,
-  SubHeader,
-  Text,
-  Heading,
-  Caption,
-  Small,
-  Strong,
-  Label,
-  Muted,
+  Page, PageHeader, Card, CardContent, Stack, Flex, Inline, Center,
+  FormField, Input, SearchInput, Select,
+  Button, IconButton,
+  Alert, Badge, EmptyState,
+  SubHeader, Text, Heading, Caption, Small, Strong, Label, Muted,
+  ConfirmDialog,
 } from '../../../components/ui';
+import useTemplateBuilder from './useTemplateBuilder';
 
-/**
- * TemplateBuilder - PDF Template Editor for DocuSeal Integration
- *
- * This component allows users to:
- * 1. Upload PDF files
- * 2. Draw rectangles on PDF pages to define field positions
- * 3. Map rectangles to CRM fields (firstName, email, etc.)
- * 4. Send complete templates to DocuSeal API
- *
- * Technical approach:
- * - Uses native HTML5 Canvas for PDF rendering (no external PDF library needed)
- * - Calculates relative coordinates (0-1 range) for field positions
- * - Supports multi-page PDFs with page-specific field placement
- */
 export default function TemplateBuilder() {
-  // PDF State
-  const [pdfFile, setPdfFile] = useState(null);
-  const [pdfBase64, setPdfBase64] = useState(null);
-  const [pdfDataUrl, setPdfDataUrl] = useState(null);
-  const [pdfDoc, setPdfDoc] = useState(null);
-  const [numPages, setNumPages] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pdfDimensions, setPdfDimensions] = useState({ width: 0, height: 0 });
-
-  // Field Management State
-  const [crmFields, setCrmFields] = useState([]);
-  const [placedFields, setPlacedFields] = useState([]);
-  const [selectedCrmField, setSelectedCrmField] = useState(null);
-  const [hoveredField, setHoveredField] = useState(null);
-  const [selectedPlacedField, setSelectedPlacedField] = useState(null);
-
-  // Signataires State
-  const [signers, setSigners] = useState([
-    { id: 1, name: 'Etudiant', color: '#3b82f6', emailField: 'email' },
-    { id: 2, name: 'Representant Legal', color: '#10b981', emailField: 'legalGuardian.email' },
-    { id: 3, name: 'Representant Financier', color: '#f59e0b', emailField: 'financialGuardian.email' },
-    { id: 4, name: 'Directeur', color: '#8b5cf6', emailField: 'director.email' },
-    { id: 5, name: 'Partenaire', color: '#ec4899', emailField: 'partner.email' },
-  ]);
-  const [selectedSigner, setSelectedSigner] = useState(1);
-  const [showSignerModal, setShowSignerModal] = useState(false);
-
-  // Drawing State
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [drawStart, setDrawStart] = useState(null);
-  const [drawEnd, setDrawEnd] = useState(null);
-
-  // Drag and Resize State
-  const [isDragging, setIsDragging] = useState(false);
-  const [draggedField, setDraggedField] = useState(null);
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [isResizing, setIsResizing] = useState(false);
-  const [resizeField, setResizeField] = useState(null);
-  const [resizeHandle, setResizeHandle] = useState(null);
-  const [resizeStart, setResizeStart] = useState(null);
-
-  // UI State
-  const [zoom, setZoom] = useState(1);
-  const [templateName, setTemplateName] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
-  const [currentStep, setCurrentStep] = useState(1); // 1: Upload, 2: Add Fields, 3: Review, 4: Save
-
-  // Template Management State
-  const [showTemplateList, setShowTemplateList] = useState(false); // Hide by default - templates are in Documents module
-  const [editingTemplateId, setEditingTemplateId] = useState(null); // ID of template being edited
-
-  // Navigation Store for receiving template ID from Documents module
-  const { consumeParams, hasPendingParams } = useNavigationStore();
-
-  // Refs
-  const pdfCanvasRef = useRef(null);
-  const overlayCanvasRef = useRef(null);
-  const containerRef = useRef(null);
-  const renderTaskRef = useRef(null);
-  const hasCheckedNavParams = useRef(false);
-
-  /**
-   * Get signer by ID
-   */
-  const getSignerById = (signerId) => {
-    return signers.find(s => s.id === signerId) || signers[0];
-  };
-
-  /**
-   * Convert hex color to rgba
-   */
-  const hexToRgba = (hex, alpha) => {
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  };
-
-  // Load CRM fields on mount
-  useEffect(() => {
-    loadCrmFields();
-  }, []);
-
-  // Check for navigation params on mount (template to edit from Documents module)
-  useEffect(() => {
-    if (hasCheckedNavParams.current) return;
-    hasCheckedNavParams.current = true;
-
-    const params = consumeParams();
-    if (params.templateId) {
-      // Load the template for editing
-      const templateToEdit = params.template || { id: params.templateId, docusealId: params.templateId };
-      handleEditTemplate(templateToEdit);
-    }
-  }, []);
-
-  /**
-   * Load a template for editing
-   */
-  const handleEditTemplate = async (template) => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      // Fetch full template details with fields
-      const fullTemplate = await apiService.request(`/docuseal/templates/${template.id}`);
-      // Suggest versioned name
-      const versionMatch = fullTemplate.name.match(/v(\d+)$/);
-      const nextVersion = versionMatch ? parseInt(versionMatch[1]) + 1 : 2;
-      const suggestedName = versionMatch
-        ? fullTemplate.name.replace(/v\d+$/, `v${nextVersion}`)
-        : `${fullTemplate.name} v${nextVersion}`;
-
-      setTemplateName(suggestedName);
-      setEditingTemplateId(fullTemplate.id);
-
-      // Build submitter UUID to signer ID mapping
-      const submitterUuidToSignerId = {};
-
-      // Load signers if available
-      if (fullTemplate.submitters && fullTemplate.submitters.length > 0) {
-        const loadedSigners = fullTemplate.submitters.map((sub, idx) => {
-          const signerId = idx + 1;
-          submitterUuidToSignerId[sub.uuid] = signerId;
-          return {
-            id: signerId,
-            name: sub.name || `Signer ${idx + 1}`,
-            color: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'][idx % 5],
-            emailField: sub.email_field || 'email',
-            uuid: sub.uuid,
-          };
-        });
-        setSigners(loadedSigners);
-      }
-
-      // Load fields from template.fields (DocuSeal structure)
-      if (fullTemplate.fields && Array.isArray(fullTemplate.fields)) {
-        const loadedFields = fullTemplate.fields.map(field => {
-          // Get page number from first area
-          const area = field.areas?.[0] || {};
-          const pageNum = (area.page !== undefined ? area.page : 0) + 1; // DocuSeal uses 0-indexed pages
-
-          // Map submitter_uuid to our signer ID
-          const signerId = submitterUuidToSignerId[field.submitter_uuid] || 1;
-
-          return {
-            id: `field-${Date.now()}-${Math.random()}`,
-            crmFieldId: field.name,
-            name: field.name,  // Used for display in canvas overlay
-            type: field.type || 'text',
-            signerId,
-            page: pageNum,
-            x: area.x || 0,
-            y: area.y || 0,
-            w: area.w || 0.2,
-            h: area.h || 0.03,
-            required: field.required !== false,
-            docusealUuid: field.uuid,
-          };
-        });
-
-        setPlacedFields(loadedFields);
-      }
-
-      // Use storage info from enriched template
-      const hasStoredPdf = fullTemplate.hasStoredPdf;
-
-      // Check if template has stored PDF
-      if (hasStoredPdf) {
-        // Fetch PDF from MinIO
-        const pdfResponse = await apiService.request(`/docuseal/templates/${fullTemplate.id}/pdf`);
-
-        if (pdfResponse.success && pdfResponse.pdfBase64) {
-          // Convert base64 to data URL and load PDF
-          const dataUrl = `data:application/pdf;base64,${pdfResponse.pdfBase64}`;
-          setPdfDataUrl(dataUrl);
-          setPdfBase64(pdfResponse.pdfBase64);
-
-          // Create a fake file object for display
-          const fakeFile = {
-            name: pdfResponse.originalFilename || `${fullTemplate.name}.pdf`,
-            type: 'application/pdf',
-          };
-          setPdfFile(fakeFile);
-
-          // Load PDF with PDF.js
-          const pdfjsLib = window.pdfjsLib;
-          if (pdfjsLib) {
-            const pdfData = Uint8Array.from(atob(pdfResponse.pdfBase64), c => c.charCodeAt(0));
-            const loadingTask = pdfjsLib.getDocument({ data: pdfData });
-            const doc = await loadingTask.promise;
-
-            setPdfDoc(doc);
-            setNumPages(doc.numPages);
-            setCurrentStep(2);
-            setSuccess(`Template "${fullTemplate.name}" charge avec son PDF et ${fullTemplate.fields?.length || 0} champs. Modifiez les champs puis sauvegardez.`);
-          }
-        }
-      } else {
-        // No stored PDF, user needs to re-upload
-        setShowTemplateList(false);
-        setCurrentStep(1);
-        setSuccess(`Template "${fullTemplate.name}" charge. Ce template n'a pas de PDF stocke - uploadez le PDF original pour modifier les champs.`);
-      }
-
-      setShowTemplateList(false);
-
-    } catch (err) {
-      console.error('Error loading template for editing:', err);
-      setError(`Erreur lors du chargement: ${err.message}`);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /**
-   * Delete a template
-   */
-  const handleDeleteTemplate = async (template) => {
-    if (!confirm(`Etes-vous sur de vouloir supprimer le template "${template.name}" ?`)) return;
-
-    try {
-      await apiService.delete(`/docuseal/templates/${template.id}`);
-      setSuccess(`Template "${template.name}" supprime`);
-    } catch (err) {
-      console.error('Error deleting template:', err);
-      setError(`Erreur lors de la suppression: ${err.message}`);
-    }
-  };
-
-  // Render PDF when file changes
-  useEffect(() => {
-    if (pdfDoc && pdfCanvasRef.current) {
-      renderPdfPage();
-    }
-  }, [pdfDoc, currentPage, zoom]);
-
-  // Re-draw field overlays when placedFields or page changes
-  useEffect(() => {
-    if (overlayCanvasRef.current && pdfDimensions.width > 0) {
-      drawFieldOverlays();
-    }
-  }, [placedFields, currentPage, zoom, hoveredField, selectedPlacedField, isDrawing, drawStart, drawEnd, isDragging, draggedField, isResizing, resizeField, crmFields]);
-
-  // Sync overlay canvas dimensions with PDF canvas
-  useEffect(() => {
-    if (pdfCanvasRef.current && overlayCanvasRef.current) {
-      const pdfCanvas = pdfCanvasRef.current;
-      const overlayCanvas = overlayCanvasRef.current;
-      overlayCanvas.width = pdfCanvas.width;
-      overlayCanvas.height = pdfCanvas.height;
-      // Redraw overlays after resizing
-      drawFieldOverlays();
-    }
-  }, [pdfDimensions, zoom, currentPage]);
-
-  /**
-   * Load available CRM fields from API
-   */
-  const loadCrmFields = async () => {
-    try {
-      setLoading(true);
-
-      // Fetch real CRM fields from API
-      const response = await apiService.getContactFields();
-
-      if (response && response.fields) {
-        // Transform API fields to match component format
-        const transformedFields = response.fields.map(field => ({
-          id: field.name,
-          name: field.label,
-          category: field.category,
-          type: field.type === 'signature' ? 'signature' :
-                field.type === 'date' ? 'date' :
-                field.type === 'boolean' ? 'checkbox' : 'text',
-          required: false,
-        }));
-
-        // Add template-specific signature fields (managed by PDF builder, not CRM)
-        // Each signature field has a defaultSignerId for auto-mapping to the correct signer
-        const signatureFields = [
-          { id: 'signature_student', name: 'Signature Etudiant', category: 'signatures', type: 'signature', required: false, defaultSignerId: 1 },
-          { id: 'signature_legal_guardian', name: 'Signature Representant Legal', category: 'signatures', type: 'signature', required: false, defaultSignerId: 2 },
-          { id: 'signature_financial_guardian', name: 'Signature Representant Financier', category: 'signatures', type: 'signature', required: false, defaultSignerId: 3 },
-          { id: 'signature_director', name: 'Signature Directeur', category: 'signatures', type: 'signature', required: false, defaultSignerId: 4 },
-          { id: 'signature_partner', name: 'Signature Partenaire', category: 'signatures', type: 'signature', required: false, defaultSignerId: 5 },
-          { id: 'date_signature', name: 'Date de Signature', category: 'signatures', type: 'date', required: false },
-        ];
-
-        const allFields = [...transformedFields, ...signatureFields];
-        setCrmFields(allFields);
-      } else {
-        throw new Error('Invalid response format from API');
-      }
-    } catch (err) {
-      console.error('Error loading CRM fields:', err);
-      setError('Failed to load CRM fields from API');
-
-      // Fallback to minimal fields if API fails
-      const fallbackFields = [
-        { id: 'firstName', name: 'Prenom', category: 'base', type: 'text', required: true },
-        { id: 'lastName', name: 'Nom', category: 'base', type: 'text', required: true },
-        { id: 'email', name: 'Email', category: 'base', type: 'text', required: true },
-        { id: 'phone', name: 'Telephone', category: 'base', type: 'text', required: false },
-      ];
-      setCrmFields(fallbackFields);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /**
-   * Handle PDF file upload
-   */
-  const handleFileUpload = async (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    if (file.type !== 'application/pdf') {
-      setError('Please upload a PDF file');
-      return;
-    }
-
-    setPdfFile(file);
-    setError(null);
-    setLoading(true);
-
-    try {
-      // Read file as ArrayBuffer for PDF.js
-      const arrayBuffer = await file.arrayBuffer();
-
-      // Read file as base64 for DocuSeal submission
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const base64 = e.target.result.split(',')[1];
-        setPdfBase64(base64);
-        setPdfDataUrl(e.target.result);
-      };
-      reader.readAsDataURL(file);
-
-      // Load PDF with PDF.js
-      const pdfjsLib = window.pdfjsLib;
-      if (!pdfjsLib) {
-        throw new Error('PDF.js library not loaded');
-      }
-
-      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
-      const pdf = await loadingTask.promise;
-
-      setPdfDoc(pdf);
-      setNumPages(pdf.numPages);
-      setCurrentPage(1);
-      setCurrentStep(2);
-      setLoading(false);
-    } catch (err) {
-      console.error('Error loading PDF:', err);
-      setError('Failed to load PDF file: ' + err.message);
-      setLoading(false);
-    }
-  };
-
-  /**
-   * Render PDF page on canvas using PDF.js
-   */
-  const renderPdfPage = async () => {
-    const canvas = pdfCanvasRef.current;
-    if (!canvas || !pdfDoc) return;
-
-    try {
-      // Cancel any ongoing render task
-      if (renderTaskRef.current) {
-        renderTaskRef.current.cancel();
-        renderTaskRef.current = null;
-      }
-
-      // Get the page
-      const page = await pdfDoc.getPage(currentPage);
-
-      // Get viewport at default scale
-      const viewport = page.getViewport({ scale: 1.0 });
-
-      // Store original dimensions for coordinate calculation
-      setPdfDimensions({ width: viewport.width, height: viewport.height });
-
-      // Calculate scaled viewport
-      const scaledViewport = page.getViewport({ scale: zoom });
-
-      // Set canvas dimensions
-      canvas.width = scaledViewport.width;
-      canvas.height = scaledViewport.height;
-
-      // Render PDF page
-      const renderContext = {
-        canvasContext: canvas.getContext('2d'),
-        viewport: scaledViewport
-      };
-
-      renderTaskRef.current = page.render(renderContext);
-      await renderTaskRef.current.promise;
-      renderTaskRef.current = null;
-    } catch (err) {
-      // Ignore errors from cancelled renders
-      if (err.name === 'RenderingCancelledException') {
-        return;
-      }
-      console.error('Error rendering PDF page:', err);
-      setError('Failed to render PDF page: ' + err.message);
-    }
-  };
-
-  /**
-   * Get resize handle at position (if any)
-   */
-  const getResizeHandle = (field, x, y, canvas) => {
-    const handleSize = 8;
-    const fx = field.x * canvas.width;
-    const fy = field.y * canvas.height;
-    const fw = field.w * canvas.width;
-    const fh = field.h * canvas.height;
-
-    // Check corners
-    if (Math.abs(x - fx) < handleSize && Math.abs(y - fy) < handleSize) return 'nw';
-    if (Math.abs(x - (fx + fw)) < handleSize && Math.abs(y - fy) < handleSize) return 'ne';
-    if (Math.abs(x - fx) < handleSize && Math.abs(y - (fy + fh)) < handleSize) return 'sw';
-    if (Math.abs(x - (fx + fw)) < handleSize && Math.abs(y - (fy + fh)) < handleSize) return 'se';
-
-    // Check edges
-    if (Math.abs(x - fx) < handleSize && y > fy && y < fy + fh) return 'w';
-    if (Math.abs(x - (fx + fw)) < handleSize && y > fy && y < fy + fh) return 'e';
-    if (Math.abs(y - fy) < handleSize && x > fx && x < fx + fw) return 'n';
-    if (Math.abs(y - (fy + fh)) < handleSize && x > fx && x < fx + fw) return 's';
-
-    return null;
-  };
-
-  /**
-   * Get display label for a field - looks up CRM field label by ID
-   */
-  const getFieldDisplayLabel = (field) => {
-    // Try to find the CRM field by its ID (crmFieldId or name)
-    const fieldId = field.crmFieldId || field.name;
-    const crmField = crmFields.find(f => f.id === fieldId);
-    // Return the CRM label if found, otherwise use the raw name
-    return crmField?.name || field.name || fieldId || 'Unknown';
-  };
-
-  /**
-   * Draw field rectangles on overlay canvas
-   */
-  const drawFieldOverlays = () => {
-    const canvas = overlayCanvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Draw placed fields for current page
-    placedFields
-      .filter(field => field.page === currentPage)
-      .forEach(field => {
-        const isSelected = selectedPlacedField === field.id;
-        const isHovered = hoveredField === field.id;
-        const isDraggingThis = isDragging && draggedField?.id === field.id;
-
-        // Get signer color for this field
-        const signer = getSignerById(field.signerId);
-        const signerColor = signer?.color || '#3b82f6';
-
-        // Convert relative coordinates back to absolute canvas coordinates
-        const x = field.x * canvas.width;
-        const y = field.y * canvas.height;
-        const w = field.w * canvas.width;
-        const h = field.h * canvas.height;
-
-        // Draw rectangle with signer color, modified for states
-        if (isDraggingThis) {
-          ctx.strokeStyle = '#10b981'; // Green for dragging
-          ctx.lineWidth = 3;
-          ctx.setLineDash([5, 5]);
-        } else if (isSelected) {
-          ctx.strokeStyle = '#f59e0b'; // Orange for selected
-          ctx.lineWidth = 3;
-          ctx.setLineDash([]);
-        } else if (isHovered) {
-          ctx.strokeStyle = signerColor;
-          ctx.lineWidth = 3;
-          ctx.setLineDash([]);
-        } else {
-          ctx.strokeStyle = signerColor;
-          ctx.lineWidth = 2;
-          ctx.setLineDash([]);
-        }
-        ctx.strokeRect(x, y, w, h);
-
-        // Fill with signer color (semi-transparent)
-        if (isDraggingThis) {
-          ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
-        } else if (isSelected) {
-          ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
-        } else {
-          ctx.fillStyle = hexToRgba(signerColor, 0.15);
-        }
-        ctx.fillRect(x, y, w, h);
-
-        // Draw signer indicator badge (small colored circle)
-        const badgeRadius = 6;
-        const badgeX = x + w - badgeRadius - 3;
-        const badgeY = y + badgeRadius + 3;
-        ctx.beginPath();
-        ctx.arc(badgeX, badgeY, badgeRadius, 0, 2 * Math.PI);
-        ctx.fillStyle = signerColor;
-        ctx.fill();
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // Draw field label (use CRM label if available)
-        ctx.fillStyle = isDraggingThis ? '#047857' : isSelected ? '#92400e' : signerColor;
-        ctx.font = `bold ${Math.max(10, 12 * zoom)}px Inter, sans-serif`;
-        ctx.fillText(getFieldDisplayLabel(field), x + 5, y + 15);
-
-        // Draw signer name below field label (smaller)
-        ctx.font = `${Math.max(8, 10 * zoom)}px Inter, sans-serif`;
-        ctx.fillStyle = '#666';
-        ctx.fillText(`-> ${signer?.name || 'Non assigne'}`, x + 5, y + 28);
-
-        // Draw resize handles for selected field
-        if (isSelected && !isDragging) {
-          const handleSize = 8;
-          ctx.fillStyle = '#f59e0b';
-          ctx.strokeStyle = '#fff';
-          ctx.lineWidth = 2;
-
-          // Corner handles
-          [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].forEach(([hx, hy]) => {
-            ctx.fillRect(hx - handleSize/2, hy - handleSize/2, handleSize, handleSize);
-            ctx.strokeRect(hx - handleSize/2, hy - handleSize/2, handleSize, handleSize);
-          });
-
-          // Edge handles
-          [[x + w/2, y], [x + w/2, y + h], [x, y + h/2], [x + w, y + h/2]].forEach(([hx, hy]) => {
-            ctx.fillRect(hx - handleSize/2, hy - handleSize/2, handleSize, handleSize);
-            ctx.strokeRect(hx - handleSize/2, hy - handleSize/2, handleSize, handleSize);
-          });
-        }
-      });
-
-    // Draw current drawing rectangle
-    if (isDrawing && drawStart && drawEnd) {
-      const x = Math.min(drawStart.x, drawEnd.x);
-      const y = Math.min(drawStart.y, drawEnd.y);
-      const w = Math.abs(drawEnd.x - drawStart.x);
-      const h = Math.abs(drawEnd.y - drawStart.y);
-
-      ctx.strokeStyle = '#013AFB';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 5]);
-      ctx.strokeRect(x, y, w, h);
-      ctx.fillStyle = 'rgba(1, 58, 251, 0.1)';
-      ctx.fillRect(x, y, w, h);
-
-      // Show dimensions
-      ctx.fillStyle = '#013AFB';
-      ctx.font = `${Math.max(10, 11 * zoom)}px Inter, sans-serif`;
-      ctx.fillText(`${Math.round(w)}x${Math.round(h)}`, x + 5, y - 5);
-    }
-  };
-
-  /**
-   * Handle mouse down on canvas - resize, drag, select, or draw
-   */
-  const handleMouseDown = (e) => {
-    const canvas = overlayCanvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    // Check if clicking on selected field's resize handle
-    if (selectedPlacedField) {
-      const field = placedFields.find(f => f.id === selectedPlacedField && f.page === currentPage);
-      if (field) {
-        const handle = getResizeHandle(field, x, y, canvas);
-        if (handle) {
-          setIsResizing(true);
-          setResizeField(field);
-          setResizeHandle(handle);
-          setResizeStart({
-            x,
-            y,
-            fieldX: field.x,
-            fieldY: field.y,
-            fieldW: field.w,
-            fieldH: field.h
-          });
-          return;
-        }
-      }
-    }
-
-    // Check if clicking on an existing field
-    const clickedField = placedFields.find(field => {
-      if (field.page !== currentPage) return false;
-
-      const fx = field.x * canvas.width;
-      const fy = field.y * canvas.height;
-      const fw = field.w * canvas.width;
-      const fh = field.h * canvas.height;
-
-      return x >= fx && x <= fx + fw && y >= fy && y <= fy + fh;
-    });
-
-    if (clickedField) {
-      // Clicked on existing field - start drag or just select
-      setSelectedPlacedField(clickedField.id);
-      setSelectedCrmField(null);
-
-      // Start drag
-      const fx = clickedField.x * canvas.width;
-      const fy = clickedField.y * canvas.height;
-      setIsDragging(true);
-      setDraggedField(clickedField);
-      setDragOffset({ x: x - fx, y: y - fy });
-      return;
-    }
-
-    // No field clicked - start drawing if a CRM field is selected
-    if (!selectedCrmField) {
-      setError('Please select a field from the list first');
-      setSelectedPlacedField(null);
-      return;
-    }
-
-    setIsDrawing(true);
-    setDrawStart({ x, y });
-    setDrawEnd({ x, y });
-    setSelectedPlacedField(null);
-  };
-
-  /**
-   * Handle mouse move on canvas - update resize, drag, or drawing
-   */
-  const handleMouseMove = (e) => {
-    const canvas = overlayCanvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    // Handle resizing
-    if (isResizing && resizeField && resizeStart) {
-      const minSize = 0.02; // Minimum 2% of canvas size
-      const dx = (x - resizeStart.x) / canvas.width;
-      const dy = (y - resizeStart.y) / canvas.height;
-
-      let newX = resizeStart.fieldX;
-      let newY = resizeStart.fieldY;
-      let newW = resizeStart.fieldW;
-      let newH = resizeStart.fieldH;
-
-      // Update dimensions based on handle
-      switch (resizeHandle) {
-        case 'nw':
-          newX = resizeStart.fieldX + dx;
-          newY = resizeStart.fieldY + dy;
-          newW = resizeStart.fieldW - dx;
-          newH = resizeStart.fieldH - dy;
-          break;
-        case 'ne':
-          newY = resizeStart.fieldY + dy;
-          newW = resizeStart.fieldW + dx;
-          newH = resizeStart.fieldH - dy;
-          break;
-        case 'sw':
-          newX = resizeStart.fieldX + dx;
-          newW = resizeStart.fieldW - dx;
-          newH = resizeStart.fieldH + dy;
-          break;
-        case 'se':
-          newW = resizeStart.fieldW + dx;
-          newH = resizeStart.fieldH + dy;
-          break;
-        case 'n':
-          newY = resizeStart.fieldY + dy;
-          newH = resizeStart.fieldH - dy;
-          break;
-        case 's':
-          newH = resizeStart.fieldH + dy;
-          break;
-        case 'w':
-          newX = resizeStart.fieldX + dx;
-          newW = resizeStart.fieldW - dx;
-          break;
-        case 'e':
-          newW = resizeStart.fieldW + dx;
-          break;
-      }
-
-      // Enforce minimum size
-      if (newW >= minSize && newH >= minSize) {
-        setPlacedFields(placedFields.map(f =>
-          f.id === resizeField.id
-            ? { ...f, x: newX, y: newY, w: newW, h: newH }
-            : f
-        ));
-      }
-      return;
-    }
-
-    // Handle dragging
-    if (isDragging && draggedField) {
-      const newX = (x - dragOffset.x) / canvas.width;
-      const newY = (y - dragOffset.y) / canvas.height;
-
-      // Keep field within bounds
-      const clampedX = Math.max(0, Math.min(1 - draggedField.w, newX));
-      const clampedY = Math.max(0, Math.min(1 - draggedField.h, newY));
-
-      setPlacedFields(placedFields.map(f =>
-        f.id === draggedField.id
-          ? { ...f, x: clampedX, y: clampedY }
-          : f
-      ));
-      return;
-    }
-
-    // Handle drawing
-    if (isDrawing) {
-      setDrawEnd({ x, y });
-      return;
-    }
-
-    // Check if hovering over a field
-    const hoveredFieldId = placedFields.find(field => {
-      if (field.page !== currentPage) return false;
-
-      const fx = field.x * canvas.width;
-      const fy = field.y * canvas.height;
-      const fw = field.w * canvas.width;
-      const fh = field.h * canvas.height;
-
-      return x >= fx && x <= fx + fw && y >= fy && y <= fy + fh;
-    })?.id;
-
-    setHoveredField(hoveredFieldId || null);
-  };
-
-  /**
-   * Handle mouse up on canvas - finish resize, drag, or drawing
-   */
-  const handleMouseUp = (e) => {
-    // Handle resize end
-    if (isResizing) {
-      setIsResizing(false);
-      setResizeField(null);
-      setResizeHandle(null);
-      setResizeStart(null);
-      return;
-    }
-
-    // Handle drag end
-    if (isDragging) {
-      setIsDragging(false);
-      setDraggedField(null);
-      setDragOffset({ x: 0, y: 0 });
-      return;
-    }
-
-    // Handle drawing end
-    if (!isDrawing || !drawStart || !drawEnd) return;
-
-    const canvas = overlayCanvasRef.current;
-    const minWidth = 30;
-    const minHeight = 20;
-
-    const x = Math.min(drawStart.x, drawEnd.x);
-    const y = Math.min(drawStart.y, drawEnd.y);
-    const w = Math.abs(drawEnd.x - drawStart.x);
-    const h = Math.abs(drawEnd.y - drawStart.y);
-
-    // Validate minimum size
-    if (w < minWidth || h < minHeight) {
-      setError('Field area too small. Please draw a larger rectangle.');
-      setIsDrawing(false);
-      setDrawStart(null);
-      setDrawEnd(null);
-      return;
-    }
-
-    // Convert to relative coordinates (0-1 range)
-    const relativeX = x / canvas.width;
-    const relativeY = y / canvas.height;
-    const relativeW = w / canvas.width;
-    const relativeH = h / canvas.height;
-
-    // Determine the signer ID - auto-map signature fields to their corresponding signer
-    let fieldSignerId = selectedSigner;
-    if (selectedCrmField.defaultSignerId) {
-      // Use the default signer for signature fields
-      fieldSignerId = selectedCrmField.defaultSignerId;
-    }
-
-    // Add field to placed fields
-    const newField = {
-      id: `field-${Date.now()}`,
-      crmFieldId: selectedCrmField.id,
-      name: selectedCrmField.name,
-      type: selectedCrmField.type,
-      signerId: fieldSignerId,
-      page: currentPage,
-      x: relativeX,
-      y: relativeY,
-      w: relativeW,
-      h: relativeH,
-    };
-
-    setPlacedFields([...placedFields, newField]);
-    setSelectedCrmField(null);
-    setIsDrawing(false);
-    setDrawStart(null);
-    setDrawEnd(null);
-    setError(null);
-  };
-
-  /**
-   * Delete a placed field
-   */
-  const deleteField = (fieldId) => {
-    setPlacedFields(placedFields.filter(f => f.id !== fieldId));
-    setHoveredField(null);
-    setSelectedPlacedField(null);
-  };
-
-  /**
-   * Submit template to DocuSeal API
-   */
-  const handleSubmitTemplate = async () => {
-    if (!templateName.trim()) {
-      setError('Veuillez entrer un nom de template');
-      return;
-    }
-
-    if (placedFields.length === 0) {
-      setError('Veuillez ajouter au moins un champ au template');
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      // Si on modifie un template existant, le supprimer d'abord
-      if (editingTemplateId) {
-        try {
-          await apiService.delete(`/docuseal/templates/${editingTemplateId}`);
-        } catch (deleteErr) {
-          // Continue anyway - we'll create a new one
-        }
-      }
-
-      // Determiner quels signataires ont effectivement des champs assignes
-      const usedSignerIds = new Set(placedFields.map(f => f.signerId).filter(Boolean));
-
-      // Ne garder que les signataires utilises
-      const activeSigners = signers
-        .filter(signer => usedSignerIds.has(signer.id))
-        .map(signer => ({
-          id: signer.id,
-          name: signer.name,
-          emailField: signer.emailField,
-        }));
-
-      // Si aucun signataire n'est assigne, utiliser le premier par defaut
-      const finalSigners = activeSigners.length > 0 ? activeSigners : [{
-        id: signers[0].id,
-        name: signers[0].name,
-        emailField: signers[0].emailField,
-      }];
-
-      // Prepare template data for DocuSeal with signers
-      const templateData = {
-        name: templateName,
-        pdfBase64: pdfBase64,
-        signers: finalSigners,
-        fields: placedFields.map(field => ({
-          name: field.crmFieldId,
-          type: field.type === 'signature' ? 'signature' : 'text',
-          signerId: field.signerId || finalSigners[0].id, // Assigner au premier signataire si non defini
-          page: field.page - 1, // DocuSeal uses 0-indexed pages
-          x: field.x,
-          y: field.y,
-          w: field.w,
-          h: field.h,
-        })),
-        // Versioning: pass parentTemplateId if editing an existing template
-        parentTemplateId: editingTemplateId || null,
-        originalFilename: pdfFile?.name || 'template.pdf',
-      };
-
-      // Call API to create template
-      const response = await apiService.request('/docuseal/templates', {
-        method: 'POST',
-        body: JSON.stringify(templateData),
-      });
-
-      setSuccess(editingTemplateId
-        ? `Template "${templateName}" mis a jour avec succes!`
-        : `Template "${templateName}" cree avec succes!`
-      );
-      setCurrentStep(4);
-
-      // Reset form after 2 seconds
-      setTimeout(() => {
-        resetForm();
-      }, 2000);
-    } catch (err) {
-      console.error('Error creating template:', err);
-      setError(err.message || 'Echec de la creation du template');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /**
-   * Reset form to initial state
-   */
-  const resetForm = () => {
-    setPdfFile(null);
-    setPdfBase64(null);
-    setPdfDataUrl(null);
-    setPlacedFields([]);
-    setTemplateName('');
-    setCurrentStep(1);
-    setCurrentPage(1);
-    setSuccess(null);
-    setError(null);
-    setEditingTemplateId(null);
-    setShowTemplateList(true);
-    // Reset signers to default
-    setSigners([
-      { id: 1, name: 'Etudiant', color: '#3b82f6', emailField: 'email' },
-      { id: 2, name: 'Representant Legal', color: '#10b981', emailField: 'legalGuardian.email' },
-      { id: 3, name: 'Representant Financier', color: '#f59e0b', emailField: 'financialGuardian.email' },
-      { id: 4, name: 'Directeur', color: '#8b5cf6', emailField: 'director.email' },
-      { id: 5, name: 'Partenaire', color: '#ec4899', emailField: 'partner.email' },
-    ]);
-  };
-
-  // Filter CRM fields by search query
-  const filteredCrmFields = crmFields.filter(field =>
-    field.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    field.id.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  // Group fields by category
-  const groupedFields = filteredCrmFields.reduce((acc, field) => {
-    if (!acc[field.category]) {
-      acc[field.category] = [];
-    }
-    acc[field.category].push(field);
-    return acc;
-  }, {});
-
-  const categoryLabels = {
-    base: 'Base Contact',
-    personal: 'Personal Information',
-    address: 'Address',
-    guardian: 'Guardian Information',
-    academic: 'Academic',
-    signature: 'Signature',
-  };
-
-  // Step indicator component
-  const StepIndicator = () => (
-    <Inline gap={2}>
-      {[1, 2, 3].map((step) => (
-        <Inline key={step} gap={1}>
-          <Center
-            className={`w-8 h-8 rounded-full text-sm font-medium ${
-              currentStep >= step
-                ? 'bg-primary-500 text-white'
-                : 'bg-gray-100 text-gray-500'
-            }`}
-          >
-            {step}
-          </Center>
-          {step < 3 && (
-            <Flex
-              className={`w-12 h-1 rounded-full ${
-                currentStep > step ? 'bg-primary-500' : 'bg-gray-100'
-              }`}
-            />
-          )}
-        </Inline>
-      ))}
-    </Inline>
-  );
-
-  // Progress labels component
-  const ProgressLabels = () => (
-    <Inline gap={8} justify="end" className="mt-2">
-      <Text variant="small" className={currentStep >= 1 ? 'font-medium text-primary-600' : ''}>
-        Upload PDF
-      </Text>
-      <Text variant="small" className={currentStep >= 2 ? 'font-medium text-primary-600' : ''}>
-        Add Fields
-      </Text>
-      <Text variant="small" className={currentStep >= 3 ? 'font-medium text-primary-600' : ''}>
-        Save Template
-      </Text>
-    </Inline>
-  );
+  const {
+    pdfFile, numPages, currentPage, setCurrentPage,
+    placedFields, selectedCrmField, setSelectedCrmField,
+    hoveredField, setHoveredField, selectedPlacedField, setSelectedPlacedField,
+    signers, selectedSigner, setSelectedSigner, signerOptions,
+    isDrawing, isDragging, isResizing,
+    zoom, setZoom, templateName, setTemplateName, searchQuery, setSearchQuery,
+    loading, error, setError, success, currentStep, editingTemplateId,
+    pdfCanvasRef, overlayCanvasRef, containerRef,
+    groupedFields, categoryLabels, getSignerById, getFieldDisplayLabel,
+    dialogProps,
+    handleFileUpload, handleMouseDown, handleMouseMove, handleMouseUp,
+    deleteField, updateFieldSigner, handleSubmitTemplate, resetForm,
+  } = useTemplateBuilder();
 
   return (
     <Page className="h-screen bg-gray-50">
@@ -1077,318 +40,73 @@ export default function TemplateBuilder() {
               subtitle="Create DocuSeal templates by mapping CRM fields to PDF positions"
             />
           </Stack>
-          <StepIndicator />
+          <StepIndicator currentStep={currentStep} />
         </Flex>
-        <ProgressLabels />
+        <ProgressLabels currentStep={currentStep} />
       </Stack>
 
       {/* Alert Messages */}
       {error && (
         <Card className="mx-6 mt-4">
-          <Alert
-            variant="error"
-            title="Error"
-            dismissible
-            onDismiss={() => setError(null)}
-          >
-            {error}
-          </Alert>
+          <Alert variant="error" title="Error" dismissible onDismiss={() => setError(null)}>{error}</Alert>
         </Card>
       )}
-
       {success && (
         <Card className="mx-6 mt-4">
-          <Alert variant="success" title="Success">
-            {success}
-          </Alert>
+          <Alert variant="success" title="Success">{success}</Alert>
         </Card>
       )}
 
       {/* Main Content */}
       <Flex align="stretch" className="flex-1 overflow-hidden">
         {/* Left Sidebar - CRM Fields */}
-        <Stack gap={0} className="w-80 border-r border-gray-100">
-          <Stack gap={3} className="p-4">
-            <SubHeader>CRM Fields</SubHeader>
-
-            {/* Search */}
-            <SearchInput
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search fields..."
-            />
-
-            {selectedCrmField && (
-              <Card className="border-primary-200">
-                <CardContent>
-                  <Stack gap={2}>
-                    <Stack gap={1}>
-                      <Text variant="small" className="font-medium text-primary-900">Selected Field:</Text>
-                      <Text variant="body" className="font-semibold text-primary-700">{selectedCrmField.name}</Text>
-                    </Stack>
-
-                    {/* Signer selector for non-signature fields */}
-                    {!selectedCrmField.defaultSignerId && (
-                      <FormField label="Assigner a:">
-                        <Select
-                          value={selectedSigner}
-                          onChange={(e) => setSelectedSigner(parseInt(e.target.value))}
-                          fullWidth
-                        >
-                          {signers.map(s => (
-                            <option key={s.id} value={s.id}>{s.name}</option>
-                          ))}
-                        </Select>
-                      </FormField>
-                    )}
-
-                    {/* Auto-assign info for signature fields */}
-                    {selectedCrmField.defaultSignerId && (
-                      <Inline gap={2}>
-                        <span
-                          className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: getSignerById(selectedCrmField.defaultSignerId)?.color }}
-                        />
-                        <Small className="text-primary-700">
-                          Auto: {getSignerById(selectedCrmField.defaultSignerId)?.name}
-                        </Small>
-                      </Inline>
-                    )}
-
-                    <Small className="text-primary-600">
-                      Click and drag on the PDF to place this field
-                    </Small>
-                    <Button variant="ghost" size="sm" onClick={() => setSelectedCrmField(null)}>
-                      Cancel
-                    </Button>
-                  </Stack>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Signers Legend */}
-            {pdfFile && (
-              <Card>
-                <CardContent>
-                  <Stack gap={2}>
-                    <SubHeader>Signataires</SubHeader>
-                    <Stack gap={1}>
-                      {signers.map(signer => (
-                        <Inline key={signer.id} gap={2}>
-                          <span
-                            className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                            style={{ backgroundColor: signer.color }}
-                          />
-                          <Small>{signer.name}</Small>
-                        </Inline>
-                      ))}
-                    </Stack>
-                    <Small muted className="italic">
-                      Les champs signature sont auto-assignes au signataire correspondant.
-                    </Small>
-                  </Stack>
-                </CardContent>
-              </Card>
-            )}
-          </Stack>
-
-          {/* Fields List */}
-          <Stack gap={6} className="flex-1 overflow-y-auto p-4 pt-0">
-            {Object.entries(groupedFields).map(([category, fields]) => (
-              <Stack key={category} gap={2}>
-                <SubHeader>{categoryLabels[category] || category}</SubHeader>
-                <Stack gap={1}>
-                  {fields.map((field) => {
-                    const isPlaced = placedFields.some(f => f.crmFieldId === field.id);
-                    const isSelected = selectedCrmField?.id === field.id;
-
-                    return (
-                      <Card
-                        key={field.id}
-                        bordered
-                        hover={!!pdfFile}
-                        onClick={() => pdfFile && setSelectedCrmField(field)}
-                        className={`cursor-pointer ${
-                          isSelected
-                            ? 'border-primary-200 text-primary-900'
-                            : isPlaced
-                            ? 'border-emerald-200 text-emerald-900'
-                            : 'border-gray-100 text-gray-700'
-                        } ${!pdfFile ? 'opacity-50 cursor-not-allowed' : ''}`}
-                      >
-                        <CardContent>
-                          <Flex justify="between" align="center">
-                            <Text variant="value">{field.name}</Text>
-                            {isPlaced && <Check size={14} strokeWidth={1.5} className="text-emerald-600" />}
-                          </Flex>
-                          <Small muted>
-                            {field.type} {field.required && '(required)'}
-                          </Small>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-                </Stack>
-              </Stack>
-            ))}
-          </Stack>
-        </Stack>
+        <CrmFieldsSidebar
+          pdfFile={pdfFile}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          selectedCrmField={selectedCrmField}
+          setSelectedCrmField={setSelectedCrmField}
+          selectedSigner={selectedSigner}
+          setSelectedSigner={setSelectedSigner}
+          signerOptions={signerOptions}
+          signers={signers}
+          groupedFields={groupedFields}
+          categoryLabels={categoryLabels}
+          placedFields={placedFields}
+          getSignerById={getSignerById}
+        />
 
         {/* Center - PDF Viewer */}
         <Stack gap={0} className="flex-1 bg-gray-50">
           {!pdfFile ? (
-            // Upload Area + Existing Templates
-            <Stack gap={8} className="flex-1 overflow-y-auto p-8">
-              <Stack gap={8} className="max-w-4xl mx-auto">
-                {/* Upload New Template Section */}
-                <Card className="p-8 text-center">
-                  <CardContent>
-                    <Center className="w-12 h-12 mx-auto mb-4 border border-gray-100 rounded-lg">
-                      <Upload size={14} strokeWidth={1.5} className="text-primary-500" />
-                    </Center>
-                    <Stack gap={2} align="center">
-                      <Heading level={3}>
-                        {editingTemplateId ? 'Charger le PDF pour modifier' : 'Creer un nouveau template'}
-                      </Heading>
-                      <Text variant="body" muted>
-                        {editingTemplateId
-                          ? `Uploadez le PDF original de "${templateName}" pour modifier les champs`
-                          : 'Uploadez un fichier PDF pour commencer a creer votre template'
-                        }
-                      </Text>
-                      <Inline gap={3}>
-                        <Label className="text-primary-600 hover:text-primary-700 inline-flex items-center gap-2 cursor-pointer">
-                          <Upload size={14} strokeWidth={1.5} />
-                          Choisir un PDF
-                          <input
-                            type="file"
-                            accept="application/pdf"
-                            onChange={(e) => {
-                              handleFileUpload(e);
-                              setShowTemplateList(false);
-                            }}
-                            className="hidden"
-                          />
-                        </Label>
-                        {editingTemplateId && (
-                          <Button
-                            variant="ghost"
-                            onClick={() => {
-                              setEditingTemplateId(null);
-                              setTemplateName('');
-                              setPlacedFields([]);
-                              setSuccess(null);
-                            }}
-                          >
-                            Annuler
-                          </Button>
-                        )}
-                      </Inline>
-                    </Stack>
-                  </CardContent>
-                </Card>
-
-                {/* Info about editing existing templates */}
-                {!editingTemplateId && (
-                  <Card className="border-primary-200 p-4">
-                    <CardContent>
-                      <Inline gap={3} align="start">
-                        <Center className="w-8 h-8 border border-gray-100 rounded-lg flex-shrink-0">
-                          <List size={14} strokeWidth={1.5} className="text-primary-600" />
-                        </Center>
-                        <Stack gap={1}>
-                          <Strong className="text-primary-900">Modifier un template existant ?</Strong>
-                          <Text variant="body" className="text-primary-700">
-                            Pour modifier un template existant, rendez-vous dans le module{' '}
-                            <Strong>Documents & Templates</Strong> et cliquez sur l'icone de modification
-                            a cote du template souhaite.
-                          </Text>
-                        </Stack>
-                      </Inline>
-                    </CardContent>
-                  </Card>
-                )}
-              </Stack>
-            </Stack>
+            <UploadArea
+              editingTemplateId={editingTemplateId}
+              templateName={templateName}
+              onFileUpload={handleFileUpload}
+              onCancelEdit={() => {
+                resetForm();
+              }}
+            />
           ) : (
             <>
-              {/* PDF Toolbar */}
-              <Flex justify="between" align="center" className="px-4 py-3 border-b border-gray-100">
-                <Inline gap={4}>
-                  <Text variant="value">
-                    {pdfFile.name}
-                  </Text>
-                  <Button variant="danger-ghost" size="sm" onClick={resetForm}>
-                    Remove
-                  </Button>
-                </Inline>
-
-                <Inline gap={6}>
-                  {/* Page Navigation */}
-                  {numPages > 1 && (
-                    <Inline gap={2}>
-                      <IconButton
-                        icon={ChevronLeft}
-                        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                        disabled={currentPage === 1}
-                        title="Previous Page"
-                      />
-                      <Text variant="value" className="min-w-[80px] text-center">
-                        Page {currentPage} / {numPages}
-                      </Text>
-                      <IconButton
-                        icon={ChevronRight}
-                        onClick={() => setCurrentPage(Math.min(numPages, currentPage + 1))}
-                        disabled={currentPage === numPages}
-                        title="Next Page"
-                      />
-                    </Inline>
-                  )}
-
-                  {/* Zoom Controls */}
-                  <Inline gap={2}>
-                    <IconButton
-                      icon={ZoomOut}
-                      onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}
-                      title="Zoom Out"
-                    />
-                    <Text variant="value" className="w-16 text-center">
-                      {Math.round(zoom * 100)}%
-                    </Text>
-                    <IconButton
-                      icon={ZoomIn}
-                      onClick={() => setZoom(Math.min(2, zoom + 0.1))}
-                      title="Zoom In"
-                    />
-                  </Inline>
-                </Inline>
-              </Flex>
-
-              {/* PDF Canvas */}
-              <Flex
-                ref={containerRef}
-                align="start"
-                justify="center"
-                className="flex-1 overflow-auto p-8"
-              >
+              <PdfToolbar
+                pdfFile={pdfFile}
+                numPages={numPages}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                zoom={zoom}
+                setZoom={setZoom}
+                onRemove={resetForm}
+              />
+              <Flex ref={containerRef} align="start" justify="center" className="flex-1 overflow-auto p-8">
                 <Card className="bg-white shadow-lg rounded-lg relative" style={{ display: 'inline-block' }}>
-                  {/* PDF Layer (Static) */}
-                  <canvas
-                    ref={pdfCanvasRef}
-                    style={{ display: 'block', position: 'absolute', top: 0, left: 0 }}
-                  />
-                  {/* Overlay Layer (Interactive) */}
+                  <canvas ref={pdfCanvasRef} style={{ display: 'block', position: 'absolute', top: 0, left: 0 }} />
                   <canvas
                     ref={overlayCanvasRef}
                     onMouseDown={handleMouseDown}
                     onMouseMove={handleMouseMove}
                     onMouseUp={handleMouseUp}
-                    className={
-                      isResizing ? "cursor-nwse-resize" :
-                      isDragging ? "cursor-move" :
-                      selectedCrmField ? "cursor-crosshair" :
-                      "cursor-pointer"
-                    }
+                    className={isResizing ? "cursor-nwse-resize" : isDragging ? "cursor-move" : selectedCrmField ? "cursor-crosshair" : "cursor-pointer"}
                     style={{ display: 'block', position: 'relative' }}
                   />
                 </Card>
@@ -1398,177 +116,332 @@ export default function TemplateBuilder() {
         </Stack>
 
         {/* Right Sidebar - Placed Fields */}
-        <Stack gap={0} className="w-80 border-l border-gray-100">
-          <Stack gap={0} className="p-4">
-            <SubHeader>Placed Fields ({placedFields.length})</SubHeader>
-          </Stack>
-
-          {/* Placed Fields List */}
-          <Stack gap={0} className="flex-1 overflow-y-auto p-4 pt-0">
-            {placedFields.length === 0 ? (
-              <EmptyState
-                icon={Layers}
-                title="No fields placed yet"
-                description="Select a field and draw on the PDF"
-              />
-            ) : (
-              <Stack gap={4}>
-                {/* Group fields by page */}
-                {Array.from({ length: numPages }, (_, i) => i + 1).map(pageNum => {
-                  const pageFields = placedFields.filter(f => f.page === pageNum);
-                  if (pageFields.length === 0) return null;
-
-                  return (
-                    <Stack key={pageNum} gap={2}>
-                      <Flex justify="between" align="center" className="px-2">
-                        <SubHeader>Page {pageNum}</SubHeader>
-                        <Caption>
-                          {pageFields.length} field{pageFields.length !== 1 ? 's' : ''}
-                        </Caption>
-                      </Flex>
-
-                      <Stack gap={2}>
-                        {pageFields.map((field) => {
-                          const isSelected = selectedPlacedField === field.id;
-                          const isHovered = hoveredField === field.id;
-                          const isOnCurrentPage = field.page === currentPage;
-                          const fieldSigner = getSignerById(field.signerId);
-
-                          return (
-                            <Card
-                              key={field.id}
-                              bordered
-                              hover
-                              onClick={() => {
-                                setSelectedPlacedField(field.id);
-                                if (!isOnCurrentPage) {
-                                  setCurrentPage(field.page);
-                                }
-                              }}
-                              onMouseEnter={() => setHoveredField(field.id)}
-                              onMouseLeave={() => setHoveredField(null)}
-                              className={`cursor-pointer ${
-                                isSelected
-                                  ? 'border-amber-200'
-                                  : isHovered
-                                  ? 'border-gray-200'
-                                  : isOnCurrentPage
-                                  ? 'border-gray-100'
-                                  : 'border-gray-100 opacity-60'
-                              }`}
-                              style={{
-                                borderLeftWidth: '3px',
-                                borderLeftColor: isSelected ? '#f59e0b' : fieldSigner?.color || '#e5e7eb',
-                              }}
-                            >
-                              <CardContent>
-                                <Flex justify="between" align="start">
-                                  <Stack gap={1} className="flex-1">
-                                    <Inline gap={2}>
-                                      <Text variant="value" className={isSelected ? 'text-amber-900' : ''}>
-                                        {getFieldDisplayLabel(field)}
-                                      </Text>
-                                    </Inline>
-                                    <Small muted>
-                                      {field.type}
-                                      {!isOnCurrentPage && ' - Click to view'}
-                                    </Small>
-
-                                    {/* Signer Assignment */}
-                                    <FormField label="Signataire:" className="mt-2">
-                                      <Select
-                                        value={field.signerId}
-                                        onClick={(e) => e.stopPropagation()}
-                                        onChange={(e) => {
-                                          e.stopPropagation();
-                                          const newSignerId = parseInt(e.target.value);
-                                          setPlacedFields(placedFields.map(f =>
-                                            f.id === field.id ? { ...f, signerId: newSignerId } : f
-                                          ));
-                                        }}
-                                        fullWidth
-                                        style={{ borderLeft: `3px solid ${fieldSigner?.color}` }}
-                                      >
-                                        {signers.map(s => (
-                                          <option key={s.id} value={s.id}>
-                                            {s.name}
-                                          </option>
-                                        ))}
-                                      </Select>
-                                    </FormField>
-                                  </Stack>
-                                  <IconButton
-                                    icon={Trash2}
-                                    variant="danger-ghost"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      deleteField(field.id);
-                                    }}
-                                    title="Delete field"
-                                  />
-                                </Flex>
-                                {isSelected && (
-                                  <Stack className="mt-2 pt-2 border-t border-amber-200">
-                                    <Small className="text-amber-700 font-medium">
-                                      Selected - Drag to move, resize with handles
-                                    </Small>
-                                  </Stack>
-                                )}
-                              </CardContent>
-                            </Card>
-                          );
-                        })}
-                      </Stack>
-                    </Stack>
-                  );
-                })}
-              </Stack>
-            )}
-          </Stack>
-
-          {/* Save Template */}
-          {pdfFile && (
-            <Stack gap={3} className="p-4 border-t border-gray-100">
-              <FormField label="Nom du Template">
-                <Input
-                  type="text"
-                  value={templateName}
-                  onChange={(e) => setTemplateName(e.target.value)}
-                  placeholder="ex: Contrat d'inscription etudiant"
-                />
-              </FormField>
-
-              <Button
-                icon={Save}
-                onClick={handleSubmitTemplate}
-                loading={loading}
-                disabled={!templateName.trim() || placedFields.length === 0}
-                className="w-full"
-              >
-                {loading
-                  ? (editingTemplateId ? 'Mise a jour...' : 'Creation...')
-                  : (editingTemplateId ? 'Mettre a jour le template' : 'Creer le template')
-                }
-              </Button>
-
-              <Center>
-                <Small muted className="text-center">
-                  {editingTemplateId
-                    ? 'Un nouveau template sera cree (l\'ancien sera remplace)'
-                    : 'Ceci creera un nouveau template dans DocuSeal'
-                  }
-                </Small>
-              </Center>
-
-              {editingTemplateId && (
-                <Button variant="ghost" onClick={resetForm} className="w-full">
-                  Annuler la modification
-                </Button>
-              )}
-            </Stack>
-          )}
-        </Stack>
+        <PlacedFieldsSidebar
+          pdfFile={pdfFile}
+          placedFields={placedFields}
+          numPages={numPages}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          selectedPlacedField={selectedPlacedField}
+          setSelectedPlacedField={setSelectedPlacedField}
+          hoveredField={hoveredField}
+          setHoveredField={setHoveredField}
+          signerOptions={signerOptions}
+          getSignerById={getSignerById}
+          getFieldDisplayLabel={getFieldDisplayLabel}
+          deleteField={deleteField}
+          updateFieldSigner={updateFieldSigner}
+          templateName={templateName}
+          setTemplateName={setTemplateName}
+          editingTemplateId={editingTemplateId}
+          loading={loading}
+          onSubmit={handleSubmitTemplate}
+          onReset={resetForm}
+        />
       </Flex>
+      <ConfirmDialog {...dialogProps} />
     </Page>
+  );
+}
+
+// --- Sub-components ---
+
+function StepIndicator({ currentStep }) {
+  return (
+    <Inline gap={2}>
+      {[1, 2, 3].map((step) => (
+        <Inline key={step} gap={1}>
+          <Center className={`w-8 h-8 rounded-full text-sm font-medium ${currentStep >= step ? 'bg-primary-500 text-white' : 'bg-gray-100 text-gray-500'}`}>
+            {step}
+          </Center>
+          {step < 3 && <Flex className={`w-12 h-1 rounded-full ${currentStep > step ? 'bg-primary-500' : 'bg-gray-100'}`} />}
+        </Inline>
+      ))}
+    </Inline>
+  );
+}
+
+function ProgressLabels({ currentStep }) {
+  return (
+    <Inline gap={8} justify="end" className="mt-2">
+      <Text variant="small" className={currentStep >= 1 ? 'font-medium text-primary-600' : ''}>Upload PDF</Text>
+      <Text variant="small" className={currentStep >= 2 ? 'font-medium text-primary-600' : ''}>Add Fields</Text>
+      <Text variant="small" className={currentStep >= 3 ? 'font-medium text-primary-600' : ''}>Save Template</Text>
+    </Inline>
+  );
+}
+
+function CrmFieldsSidebar({
+  pdfFile, searchQuery, setSearchQuery,
+  selectedCrmField, setSelectedCrmField,
+  selectedSigner, setSelectedSigner, signerOptions,
+  signers, groupedFields, categoryLabels,
+  placedFields, getSignerById,
+}) {
+  return (
+    <Stack gap={0} className="w-80 border-r border-gray-100">
+      <Stack gap={3} className="p-4">
+        <SubHeader>CRM Fields</SubHeader>
+        <SearchInput value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search fields..." />
+
+        {selectedCrmField && (
+          <Card className="border-primary-200">
+            <CardContent>
+              <Stack gap={2}>
+                <Stack gap={1}>
+                  <Text variant="small" className="font-medium text-primary-900">Selected Field:</Text>
+                  <Text variant="body" className="font-semibold text-primary-700">{selectedCrmField.name}</Text>
+                </Stack>
+                {!selectedCrmField.defaultSignerId && (
+                  <FormField label="Assigner a:">
+                    <Select
+                      value={selectedSigner}
+                      onChange={(val) => setSelectedSigner(parseInt(val))}
+                      options={signerOptions}
+                      fullWidth
+                    />
+                  </FormField>
+                )}
+                {selectedCrmField.defaultSignerId && (
+                  <Inline gap={2}>
+                    <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: getSignerById(selectedCrmField.defaultSignerId)?.color }} />
+                    <Small className="text-primary-700">Auto: {getSignerById(selectedCrmField.defaultSignerId)?.name}</Small>
+                  </Inline>
+                )}
+                <Small className="text-primary-600">Click and drag on the PDF to place this field</Small>
+                <Button variant="ghost" size="sm" onClick={() => setSelectedCrmField(null)}>Cancel</Button>
+              </Stack>
+            </CardContent>
+          </Card>
+        )}
+
+        {pdfFile && (
+          <Card>
+            <CardContent>
+              <Stack gap={2}>
+                <SubHeader>Signataires</SubHeader>
+                <Stack gap={1}>
+                  {signers.map(signer => (
+                    <Inline key={signer.id} gap={2}>
+                      <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: signer.color }} />
+                      <Small>{signer.name}</Small>
+                    </Inline>
+                  ))}
+                </Stack>
+                <Small muted className="italic">Les champs signature sont auto-assignes au signataire correspondant.</Small>
+              </Stack>
+            </CardContent>
+          </Card>
+        )}
+      </Stack>
+
+      <Stack gap={6} className="flex-1 overflow-y-auto p-4 pt-0">
+        {Object.entries(groupedFields).map(([category, fields]) => (
+          <Stack key={category} gap={2}>
+            <SubHeader>{categoryLabels[category] || category}</SubHeader>
+            <Stack gap={1}>
+              {fields.map((field) => {
+                const isPlaced = placedFields.some(f => f.crmFieldId === field.id);
+                const isSelected = selectedCrmField?.id === field.id;
+                return (
+                  <Card
+                    key={field.id} bordered hover={!!pdfFile}
+                    onClick={() => pdfFile && setSelectedCrmField(field)}
+                    className={`cursor-pointer ${isSelected ? 'border-primary-200 text-primary-900' : isPlaced ? 'border-emerald-200 text-emerald-900' : 'border-gray-100 text-gray-700'} ${!pdfFile ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  >
+                    <CardContent>
+                      <Flex justify="between" align="center">
+                        <Text variant="value">{field.name}</Text>
+                        {isPlaced && <Check size={14} strokeWidth={1.5} className="text-emerald-600" />}
+                      </Flex>
+                      <Small muted>{field.type} {field.required && '(required)'}</Small>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </Stack>
+          </Stack>
+        ))}
+      </Stack>
+    </Stack>
+  );
+}
+
+function UploadArea({ editingTemplateId, templateName, onFileUpload, onCancelEdit }) {
+  return (
+    <Stack gap={8} className="flex-1 overflow-y-auto p-8">
+      <Stack gap={8} className="max-w-4xl mx-auto">
+        <Card className="p-8 text-center">
+          <CardContent>
+            <Center className="w-12 h-12 mx-auto mb-4 border border-gray-100 rounded-lg">
+              <Upload size={14} strokeWidth={1.5} className="text-primary-500" />
+            </Center>
+            <Stack gap={2} align="center">
+              <Heading level={3}>{editingTemplateId ? 'Charger le PDF pour modifier' : 'Creer un nouveau template'}</Heading>
+              <Text variant="body" muted>
+                {editingTemplateId
+                  ? `Uploadez le PDF original de "${templateName}" pour modifier les champs`
+                  : 'Uploadez un fichier PDF pour commencer a creer votre template'}
+              </Text>
+              <Inline gap={3}>
+                <Label className="text-primary-600 hover:text-primary-700 inline-flex items-center gap-2 cursor-pointer">
+                  <Upload size={14} strokeWidth={1.5} />
+                  Choisir un PDF
+                  <input type="file" accept="application/pdf" onChange={onFileUpload} className="hidden" />
+                </Label>
+                {editingTemplateId && <Button variant="ghost" onClick={onCancelEdit}>Annuler</Button>}
+              </Inline>
+            </Stack>
+          </CardContent>
+        </Card>
+
+        {!editingTemplateId && (
+          <Card className="border-primary-200 p-4">
+            <CardContent>
+              <Inline gap={3} align="start">
+                <Center className="w-8 h-8 border border-gray-100 rounded-lg flex-shrink-0">
+                  <List size={14} strokeWidth={1.5} className="text-primary-600" />
+                </Center>
+                <Stack gap={1}>
+                  <Strong className="text-primary-900">Modifier un template existant ?</Strong>
+                  <Text variant="body" className="text-primary-700">
+                    Pour modifier un template existant, rendez-vous dans le module{' '}
+                    <Strong>Documents & Templates</Strong> et cliquez sur l'icone de modification a cote du template souhaite.
+                  </Text>
+                </Stack>
+              </Inline>
+            </CardContent>
+          </Card>
+        )}
+      </Stack>
+    </Stack>
+  );
+}
+
+function PdfToolbar({ pdfFile, numPages, currentPage, setCurrentPage, zoom, setZoom, onRemove }) {
+  return (
+    <Flex justify="between" align="center" className="px-4 py-3 border-b border-gray-100">
+      <Inline gap={4}>
+        <Text variant="value">{pdfFile.name}</Text>
+        <Button variant="danger-ghost" size="sm" onClick={onRemove}>Remove</Button>
+      </Inline>
+      <Inline gap={6}>
+        {numPages > 1 && (
+          <Inline gap={2}>
+            <IconButton icon={ChevronLeft} onClick={() => setCurrentPage(Math.max(1, currentPage - 1))} disabled={currentPage === 1} title="Previous Page" />
+            <Text variant="value" className="min-w-[80px] text-center">Page {currentPage} / {numPages}</Text>
+            <IconButton icon={ChevronRight} onClick={() => setCurrentPage(Math.min(numPages, currentPage + 1))} disabled={currentPage === numPages} title="Next Page" />
+          </Inline>
+        )}
+        <Inline gap={2}>
+          <IconButton icon={ZoomOut} onClick={() => setZoom(Math.max(0.5, zoom - 0.1))} title="Zoom Out" />
+          <Text variant="value" className="w-16 text-center">{Math.round(zoom * 100)}%</Text>
+          <IconButton icon={ZoomIn} onClick={() => setZoom(Math.min(2, zoom + 0.1))} title="Zoom In" />
+        </Inline>
+      </Inline>
+    </Flex>
+  );
+}
+
+function PlacedFieldsSidebar({
+  pdfFile, placedFields, numPages, currentPage, setCurrentPage,
+  selectedPlacedField, setSelectedPlacedField,
+  hoveredField, setHoveredField,
+  signerOptions, getSignerById, getFieldDisplayLabel,
+  deleteField, updateFieldSigner,
+  templateName, setTemplateName, editingTemplateId,
+  loading, onSubmit, onReset,
+}) {
+  return (
+    <Stack gap={0} className="w-80 border-l border-gray-100">
+      <Stack gap={0} className="p-4">
+        <SubHeader>Placed Fields ({placedFields.length})</SubHeader>
+      </Stack>
+
+      <Stack gap={0} className="flex-1 overflow-y-auto p-4 pt-0">
+        {placedFields.length === 0 ? (
+          <EmptyState icon={Layers} title="No fields placed yet" description="Select a field and draw on the PDF" />
+        ) : (
+          <Stack gap={4}>
+            {Array.from({ length: numPages }, (_, i) => i + 1).map(pageNum => {
+              const pageFields = placedFields.filter(f => f.page === pageNum);
+              if (pageFields.length === 0) return null;
+
+              return (
+                <Stack key={pageNum} gap={2}>
+                  <Flex justify="between" align="center" className="px-2">
+                    <SubHeader>Page {pageNum}</SubHeader>
+                    <Caption>{pageFields.length} field{pageFields.length !== 1 ? 's' : ''}</Caption>
+                  </Flex>
+                  <Stack gap={2}>
+                    {pageFields.map((field) => {
+                      const isSelected = selectedPlacedField === field.id;
+                      const isHovered = hoveredField === field.id;
+                      const isOnCurrentPage = field.page === currentPage;
+                      const fieldSigner = getSignerById(field.signerId);
+
+                      return (
+                        <Card
+                          key={field.id} bordered hover
+                          onClick={() => { setSelectedPlacedField(field.id); if (!isOnCurrentPage) setCurrentPage(field.page); }}
+                          onMouseEnter={() => setHoveredField(field.id)}
+                          onMouseLeave={() => setHoveredField(null)}
+                          className={`cursor-pointer ${isSelected ? 'border-amber-200' : isHovered ? 'border-gray-200' : isOnCurrentPage ? 'border-gray-100' : 'border-gray-100 opacity-60'}`}
+                          style={{ borderLeftWidth: '3px', borderLeftColor: isSelected ? '#f59e0b' : fieldSigner?.color || '#e5e7eb' }}
+                        >
+                          <CardContent>
+                            <Flex justify="between" align="start">
+                              <Stack gap={1} className="flex-1">
+                                <Inline gap={2}>
+                                  <Text variant="value" className={isSelected ? 'text-amber-900' : ''}>{getFieldDisplayLabel(field)}</Text>
+                                </Inline>
+                                <Small muted>{field.type}{!isOnCurrentPage && ' - Click to view'}</Small>
+                                <FormField label="Signataire:" className="mt-2">
+                                  <Select
+                                    value={field.signerId}
+                                    onClick={(e) => e.stopPropagation()}
+                                    onChange={(val) => { updateFieldSigner(field.id, parseInt(val)); }}
+                                    options={signerOptions}
+                                    fullWidth
+                                    style={{ borderLeft: `3px solid ${fieldSigner?.color}` }}
+                                  />
+                                </FormField>
+                              </Stack>
+                              <IconButton icon={Trash2} variant="danger-ghost" onClick={(e) => { e.stopPropagation(); deleteField(field.id); }} title="Delete field" />
+                            </Flex>
+                            {isSelected && (
+                              <Stack className="mt-2 pt-2 border-t border-amber-200">
+                                <Small className="text-amber-700 font-medium">Selected - Drag to move, resize with handles</Small>
+                              </Stack>
+                            )}
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </Stack>
+                </Stack>
+              );
+            })}
+          </Stack>
+        )}
+      </Stack>
+
+      {pdfFile && (
+        <Stack gap={3} className="p-4 border-t border-gray-100">
+          <FormField label="Nom du Template">
+            <Input type="text" value={templateName} onChange={(e) => setTemplateName(e.target.value)} placeholder="ex: Contrat d'inscription etudiant" />
+          </FormField>
+          <Button icon={Save} onClick={onSubmit} loading={loading} disabled={!templateName.trim() || placedFields.length === 0} className="w-full">
+            {loading ? (editingTemplateId ? 'Mise a jour...' : 'Creation...') : (editingTemplateId ? 'Mettre a jour le template' : 'Creer le template')}
+          </Button>
+          <Center>
+            <Small muted className="text-center">
+              {editingTemplateId ? "Un nouveau template sera cree (l'ancien sera remplace)" : 'Ceci creera un nouveau template dans DocuSeal'}
+            </Small>
+          </Center>
+          {editingTemplateId && <Button variant="ghost" onClick={onReset} className="w-full">Annuler la modification</Button>}
+        </Stack>
+      )}
+    </Stack>
   );
 }

@@ -30,12 +30,17 @@ import {
   IconButton,
   Title,
   Muted,
+  Text,
   Description,
   EmptyState,
   LoadingState,
   Alert,
   EntityLink,
   MiniDatasetSection,
+  Toast,
+  useToast,
+  ConfirmDialog,
+  useConfirmDialog,
 } from '../../../components/ui';
 import {
   MODULE_CATEGORIES,
@@ -58,6 +63,8 @@ export default function CursusDetail() {
     dataKey: 'cursus',
     fetchAction: 'fetchCursus',
   });
+  const { toastProps, showToast } = useToast();
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
   const { modules, fetchModules, updateModule: apiUpdateModule, deleteModule: apiDeleteModule } = useApiStore();
 
   useEffect(() => {
@@ -68,15 +75,20 @@ export default function CursusDetail() {
     .filter(m => m.cursusId === cursusId)
     .sort((a, b) => (a.moduleOrder ?? 999) - (b.moduleOrder ?? 999));
 
-  const handleDeleteModule = async (id) => {
-    if (confirm('Etes-vous sur de vouloir supprimer ce module ?')) {
-      try {
-        await apiDeleteModule(id);
-      } catch (error) {
-        console.error('Error deleting module:', error);
-        alert(`Erreur: ${error.message}`);
+  const handleDeleteModule = (id) => {
+    showConfirm({
+      title: 'Supprimer',
+      message: 'Etes-vous sur de vouloir supprimer ce module ?',
+      variant: 'danger',
+      onConfirm: async () => {
+        try {
+          await apiDeleteModule(id);
+        } catch (error) {
+          console.error('Error deleting module:', error);
+          showToast(`Erreur: ${error.message}`, 'error');
+        }
       }
-    }
+    });
   };
 
   const handleModuleDrop = async (dragIndex, dropIndex) => {
@@ -197,15 +209,15 @@ export default function CursusDetail() {
     <Page>
       <PageHeader
         title={
-          <span style={{ color: cursusColor || undefined }}>
+          <Text style={{ color: cursusColor || undefined }}>
             {currentCursus.name}
-          </span>
+          </Text>
         }
         subtitle={
           <Inline gap={2}>
             <Badge variant="info">{currentCursus.level}</Badge>
-            <span>-</span>
-            <span>{formatDuration(currentCursus.durationMonths, currentCursus.duration)}</span>
+            <Text>-</Text>
+            <Text>{formatDuration(currentCursus.durationMonths, currentCursus.duration)}</Text>
           </Inline>
         }
         backAction={() => navigate('/modules')}
@@ -324,6 +336,8 @@ export default function CursusDetail() {
           onReorder={handleModuleDrop}
         />
       </div>
+      <Toast {...toastProps} />
+      <ConfirmDialog {...dialogProps} />
     </Page>
   );
 }

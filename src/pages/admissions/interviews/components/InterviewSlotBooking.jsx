@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, User, MapPin, Video, CheckCircle, XCircle, ChevronRight } from 'lucide-react';
-import { Card, CardTitle, Button, Alert, EmptyState, LoadingSpinner } from '../../../../components/ui';
+import { Card, CardTitle, Button, Alert, EmptyState, LoadingSpinner, ConfirmDialog, useConfirmDialog, Title, Strong, Text, Muted } from '../../../../components/ui';
 import { apiUrl } from '../../../../config/api';
 
 export default function InterviewSlotBooking({ candidateEmail, token, onBooked, onBookingStatusChange }) {
@@ -12,6 +12,7 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   const [myBooking, setMyBooking] = useState(null);
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
 
   useEffect(() => {
     fetchAvailableSlots();
@@ -109,39 +110,44 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
     }
   };
 
-  const handleCancelBooking = async () => {
-    if (!myBooking || !window.confirm('Etes-vous sur de vouloir annuler ce creneau ?')) {
-      return;
-    }
+  const handleCancelBooking = () => {
+    if (!myBooking) return;
 
-    try {
-      setBooking(true);
-      setError(null);
+    showConfirm({
+      title: 'Annuler le creneau',
+      message: 'Etes-vous sur de vouloir annuler ce creneau ?',
+      variant: 'danger',
+      onConfirm: async () => {
+        try {
+          setBooking(true);
+          setError(null);
 
-      const response = await fetch(apiUrl(`api/interview-slots/${myBooking._id}/cancel`), {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ candidateEmail }),
-      });
+          const response = await fetch(apiUrl(`api/interview-slots/${myBooking._id}/cancel`), {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ candidateEmail }),
+          });
 
-      const data = await response.json();
+          const data = await response.json();
 
-      if (data.success) {
-        setMyBooking(null);
-        setSuccess(true);
-        await fetchAvailableSlots();
-      } else {
-        setError(data.error || 'Erreur lors de l\'annulation');
-      }
-    } catch (err) {
-      console.error('Error canceling booking:', err);
-      setError('Erreur de connexion');
-    } finally {
-      setBooking(false);
-    }
+          if (data.success) {
+            setMyBooking(null);
+            setSuccess(true);
+            await fetchAvailableSlots();
+          } else {
+            setError(data.error || 'Erreur lors de l\'annulation');
+          }
+        } catch (err) {
+          console.error('Error canceling booking:', err);
+          setError('Erreur de connexion');
+        } finally {
+          setBooking(false);
+        }
+      },
+    });
   };
 
   const formatDate = (dateString) => {
@@ -194,16 +200,16 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
                 )}
               </div>
               <div className="flex-1">
-                <h3 className={`text-lg font-semibold mb-2 ${
+                <Title className={
                   decision === 'accepted' ? 'text-emerald-600' :
                   decision === 'rejected' ? 'text-red-600' :
                   'text-primary-600'
-                }`}>
+                }>
                   {decision === 'accepted' ? 'Felicitations ! Vous etes accepte(e)' :
                    decision === 'rejected' ? 'Decision defavorable' :
                    'Entretien effectue - En attente de decision'}
-                </h3>
-                <p className={`text-sm mb-4 ${
+                </Title>
+                <Text className={`text-sm mb-4 ${
                   decision === 'accepted' ? 'text-emerald-600' :
                   decision === 'rejected' ? 'text-red-600' :
                   'text-primary-600'
@@ -211,7 +217,7 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
                   {decision === 'accepted' ? 'Votre candidature a ete retenue. Vous recevrez prochainement un email avec les prochaines etapes.' :
                    decision === 'rejected' ? 'Malheureusement, votre candidature n\'a pas ete retenue pour cette session. Nous vous encourageons a retenter votre chance lors d\'une prochaine session.' :
                    'Votre entretien de motivation a bien eu lieu. Notre equipe etudie actuellement votre dossier et vous communiquera sa decision dans les meilleurs delais.'}
-                </p>
+                </Text>
 
                 <div className="space-y-2 text-sm">
                   <div className={`flex items-center gap-2 ${
@@ -220,7 +226,7 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
                     'text-primary-600'
                   }`}>
                     <Calendar size={16} strokeWidth={1.75} />
-                    <span>Entretien du {formatDate(myBooking.date)}</span>
+                    <Text>Entretien du {formatDate(myBooking.date)}</Text>
                   </div>
                   <div className={`flex items-center gap-2 ${
                     decision === 'accepted' ? 'text-emerald-600' :
@@ -228,7 +234,7 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
                     'text-primary-600'
                   }`}>
                     <Clock size={16} strokeWidth={1.75} />
-                    <span>{formatTime(myBooking.startTime)} - {formatTime(myBooking.endTime)}</span>
+                    <Text>{formatTime(myBooking.startTime)} - {formatTime(myBooking.endTime)}</Text>
                   </div>
                 </div>
               </div>
@@ -247,30 +253,30 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
               <CheckCircle size={20} strokeWidth={1.75} className="text-emerald-600" />
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              <Title className="mb-4">
                 Creneau d'entretien reserve
-              </h3>
+              </Title>
 
               <div className="space-y-3">
                 <div className="flex items-center gap-3 text-gray-900">
                   <Calendar size={18} strokeWidth={1.75} className="text-emerald-600" />
-                  <span className="font-medium">{formatDate(myBooking.date)}</span>
+                  <Strong>{formatDate(myBooking.date)}</Strong>
                 </div>
 
                 <div className="flex items-center gap-3 text-gray-900">
                   <Clock size={18} strokeWidth={1.75} className="text-emerald-600" />
-                  <span>{formatTime(myBooking.startTime)} - {formatTime(myBooking.endTime)}</span>
+                  <Text>{formatTime(myBooking.startTime)} - {formatTime(myBooking.endTime)}</Text>
                 </div>
 
                 <div className="flex items-center gap-3 text-gray-900">
                   <User size={18} strokeWidth={1.75} className="text-emerald-600" />
-                  <span>{myBooking.interviewer}</span>
+                  <Text>{myBooking.interviewer}</Text>
                 </div>
 
                 {myBooking.location && (
                   <div className="flex items-center gap-3 text-gray-900">
                     <MapPin size={18} strokeWidth={1.75} className="text-emerald-600" />
-                    <span>{myBooking.location}</span>
+                    <Text>{myBooking.location}</Text>
                   </div>
                 )}
 
@@ -303,6 +309,7 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
             </div>
           </div>
         </Card>
+        <ConfirmDialog {...dialogProps} />
       </div>
     );
   }
@@ -337,32 +344,33 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
           <div className="space-y-6">
             {Object.entries(slotsByDate).map(([date, dateSlots]) => (
               <div key={date}>
-                <h4 className="font-medium text-gray-900 mb-3">
+                <Strong className="block mb-3">
                   {formatDate(date)}
-                </h4>
+                </Strong>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {dateSlots.map((slot) => (
-                    <button
+                    <Button
                       key={slot._id}
+                      variant="ghost"
                       onClick={() => setSelectedSlot(slot)}
-                      className="text-left p-4 bg-white rounded-xl hover:bg-gray-100 transition-all"
+                      className="!text-left !justify-start w-full p-4 bg-white rounded-xl hover:bg-gray-100"
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-3">
                           <Clock size={18} strokeWidth={1.75} className="text-gray-500" />
                           <div>
-                            <p className="font-medium text-gray-900">
+                            <Strong>
                               {formatTime(slot.startTime)} - {formatTime(slot.endTime)}
-                            </p>
-                            <p className="text-sm text-gray-500 mt-1">
+                            </Strong>
+                            <Muted className="mt-1">
                               {slot.interviewer}
-                            </p>
+                            </Muted>
                           </div>
                         </div>
                         <ChevronRight size={18} strokeWidth={1.75} className="text-primary-600" />
                       </div>
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -382,23 +390,23 @@ export default function InterviewSlotBooking({ candidateEmail, token, onBooked, 
             <div className="space-y-3 mb-6">
               <div className="flex items-center gap-3 text-gray-900">
                 <Calendar size={18} strokeWidth={1.75} className="text-gray-500" />
-                <span>{formatDate(selectedSlot.date)}</span>
+                <Text>{formatDate(selectedSlot.date)}</Text>
               </div>
 
               <div className="flex items-center gap-3 text-gray-900">
                 <Clock size={18} strokeWidth={1.75} className="text-gray-500" />
-                <span>{formatTime(selectedSlot.startTime)} - {formatTime(selectedSlot.endTime)}</span>
+                <Text>{formatTime(selectedSlot.startTime)} - {formatTime(selectedSlot.endTime)}</Text>
               </div>
 
               <div className="flex items-center gap-3 text-gray-900">
                 <User size={18} strokeWidth={1.75} className="text-gray-500" />
-                <span>{selectedSlot.interviewer}</span>
+                <Text>{selectedSlot.interviewer}</Text>
               </div>
 
               {selectedSlot.location && (
                 <div className="flex items-center gap-3 text-gray-900">
                   <MapPin size={18} strokeWidth={1.75} className="text-gray-500" />
-                  <span>{selectedSlot.location}</span>
+                  <Text>{selectedSlot.location}</Text>
                 </div>
               )}
             </div>

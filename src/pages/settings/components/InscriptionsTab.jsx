@@ -12,9 +12,10 @@ import {
   ContentGrid,
   FormField,
   Input,
-  Select,
+  SearchableSelect,
   Textarea,
   Button,
+  IconButton,
   Badge,
   Alert,
   ActionBar,
@@ -23,6 +24,7 @@ import {
   Title,
   Description,
   Muted,
+  Text,
 } from '../../../components/ui';
 import {
   ClipboardCheck,
@@ -221,16 +223,18 @@ export default function InscriptionsTab() {
         </CardHeader>
         <CardContent>
           <Flex gap={3}>
-            <Select
+            <SearchableSelect
               fullWidth
               value={selectedCursusId}
-              onChange={(e) => setSelectedCursusId(e.target.value)}
+              onChange={(val) => setSelectedCursusId(val)}
+              options={cursusList.map(c => ({
+                value: c._id,
+                label: `${c.name} (${c.level})`,
+              }))}
+              placeholder="Selectionner un cursus"
+              searchPlaceholder="Rechercher un cursus..."
               className="flex-1"
-            >
-              {cursusList.map(c => (
-                <option key={c._id} value={c._id}>{c.name} ({c.level})</option>
-              ))}
-            </Select>
+            />
             {isCustom && <Badge variant="warning">Personnalise</Badge>}
             {!isCustom && config && <Badge variant="default">Par defaut</Badge>}
           </Flex>
@@ -426,7 +430,7 @@ export default function InscriptionsTab() {
                         {config.payment.schedule.map((installment, idx) => (
                           <Flex key={idx} gap={2}>
                             <Badge variant="default">{idx + 1}</Badge>
-                            <span className="flex-1 text-sm text-gray-700">{installment.label}</span>
+                            <Text className="flex-1 text-sm">{installment.label}</Text>
                             <Muted>{installment.percentage}%</Muted>
                             <Muted>J+{installment.deadline_offset_days}</Muted>
                           </Flex>
@@ -476,15 +480,12 @@ export default function InscriptionsTab() {
                   </Flex>
                 </FormField>
                 <Flex gap={2}>
-                  <button
+                  <IconButton
+                    icon={config.auth?.disableGoogleOnMicrosoftLink ? ToggleRight : ToggleLeft}
+                    variant="ghost"
                     onClick={() => updateAuthField('disableGoogleOnMicrosoftLink', !config.auth?.disableGoogleOnMicrosoftLink)}
-                    className="text-gray-400"
-                  >
-                    {config.auth?.disableGoogleOnMicrosoftLink ?
-                      <ToggleRight size={20} className="text-primary-600" /> :
-                      <ToggleLeft size={20} />
-                    }
-                  </button>
+                    className={config.auth?.disableGoogleOnMicrosoftLink ? 'text-primary-600' : 'text-gray-400'}
+                  />
                   <Stack gap={0}>
                     <Title>Desactiver Gmail apres liaison Microsoft</Title>
                     <Muted>Quand un compte Microsoft est lie, l'acces Gmail est coupe</Muted>
