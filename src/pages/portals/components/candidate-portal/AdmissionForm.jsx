@@ -1,6 +1,6 @@
 import React, { useImperativeHandle, forwardRef } from 'react';
 import { CheckCircle } from 'lucide-react';
-import { MultiStepFormLayout } from '../../../components/layouts';
+import { MultiStepFormLayout } from '../../../../components/layouts';
 import {
   Card,
   CardTitle,
@@ -9,7 +9,7 @@ import {
   Center,
   Muted,
   Stepper,
-} from '../../../components/ui';
+} from '../../../../components/ui';
 import { FORM_STEPS } from './admissionFormConstants';
 import useAdmissionForm from './useAdmissionForm';
 import { IdentityStep, EducationStep, ProjectStep, GuardiansStep } from './AdmissionFormSteps';

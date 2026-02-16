@@ -1,5 +1,5 @@
 import React from 'react';
-import { Stack } from '../../../components/ui';
+import { Stack } from '../../../../components/ui';
 
 /**
  * StepContent - Wrapper component for CandidatePortal step content
