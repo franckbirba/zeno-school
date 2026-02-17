@@ -113,14 +113,14 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
     setDevRole(entry.role, teamSlugs, rights);
     setShowUserMenu(false);
     setShowDevRoles(false);
-    navigate(_ROLE_REDIRECT[entry.role] || '/');
+    window.location.href = _ROLE_REDIRECT[entry.role] || '/';
   };
 
   const handleDevReset = () => {
     clearDevRole();
     setShowUserMenu(false);
     setShowDevRoles(false);
-    navigate('/');
+    window.location.href = '/';
   };
   const [expandedMobileSection, setExpandedMobileSection] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -472,7 +472,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
                 </div>
 
                 {/* ── DEV: Switch Role section ─────────────────────── */}
-                {(isDevEnv || ['admin', 'director'].includes(user?.role)) && (
+                {(isDevEnv || user?.__devMode || ['admin', 'director'].includes(user?.role)) && (
                   <div style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     {/* Toggle row */}
                     <button
