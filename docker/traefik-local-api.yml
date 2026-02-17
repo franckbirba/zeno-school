@@ -1,8 +1,16 @@
 # Traefik Dynamic Configuration for Local Development
-# Routes /api requests to local backend running on host
+# Routes /api requests and Socket.io WebSocket connections to local backend
 
 http:
   routers:
+    # Route Socket.io requests to local backend
+    local-socketio:
+      rule: "PathPrefix(`/socket.io`)"
+      service: local-api-service
+      entrypoints:
+        - web
+      priority: 200
+
     # Route API requests to local backend
     local-api:
       rule: "PathPrefix(`/api`)"
@@ -18,3 +26,4 @@ http:
       loadBalancer:
         servers:
           - url: http://host.docker.internal:3002
+        passHostHeader: true
