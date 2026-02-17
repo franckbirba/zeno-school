@@ -251,8 +251,11 @@ function MainApp() {
     return <Navigate to="/parent-portal" replace />;
   }
 
+  // Key forces full remount when role/teams change (role switcher support)
+  const layoutKey = `${user?.role}-${(user?.teams || []).join(',')}`;
+
   return (
-    <div className="h-screen flex overflow-hidden bg-white">
+    <div key={layoutKey} className="h-screen flex overflow-hidden bg-white">
       <Sidebar
         isOpen={sidebarOpen}
         expandedSections={expandedSections}

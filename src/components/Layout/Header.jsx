@@ -113,14 +113,14 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
     setDevRole(entry.role, teamSlugs, rights);
     setShowUserMenu(false);
     setShowDevRoles(false);
-    window.location.href = _ROLE_REDIRECT[entry.role] || '/';
+    navigate(_ROLE_REDIRECT[entry.role] || '/');
   };
 
   const handleDevReset = () => {
     clearDevRole();
     setShowUserMenu(false);
     setShowDevRoles(false);
-    window.location.href = '/';
+    navigate('/');
   };
   const [expandedMobileSection, setExpandedMobileSection] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
