@@ -1022,6 +1022,203 @@ export const CARD_RENDERERS = {
   ),
 
   /**
+   * Document Template card for grid view (DocuSeal templates)
+   */
+  documentTemplateCard: ({ data, config, onClick, onAction }) => {
+    const categoryConfig = {
+      contract: { label: 'Contrat', variant: 'info' },
+      convention: { label: 'Convention', variant: 'purple' },
+      certificate: { label: 'Certificat', variant: 'success' },
+      invoice: { label: 'Facture', variant: 'warning' },
+      other: { label: 'Autre', variant: 'default' },
+    };
+    const category = categoryConfig[data.category] || categoryConfig.other;
+
+    return (
+      <Card hover onClick={onClick} className="group">
+        <CardHeader>
+          <Stack gap={1} className="flex-1 min-w-0">
+            <Flex justify="between" align="start">
+              <Title className="line-clamp-1">{data.name}</Title>
+              <CardActions data={data} config={config} onAction={onAction} />
+            </Flex>
+            <Badge variant={category.variant}>{category.label}</Badge>
+          </Stack>
+        </CardHeader>
+
+        <Divider />
+
+        <CardContent className="pt-3">
+          <Stack gap={2}>
+            <Flex justify="between" align="center">
+              <Muted className="text-xs">Utilisations</Muted>
+              <span className="text-sm font-medium">{data.usageCount || 0}</span>
+            </Flex>
+            {data.automation?.enabled && (
+              <Flex justify="between" align="center">
+                <Muted className="text-xs">Automatisation</Muted>
+                <Badge variant="success" size="sm">Activée</Badge>
+              </Flex>
+            )}
+          </Stack>
+        </CardContent>
+
+        <CardFooter>
+          <Flex gap={2} justify="between" align="center" className="w-full">
+            <Badge variant={data.isActive ? 'success' : 'default'}>
+              {data.isActive ? 'Actif' : 'Inactif'}
+            </Badge>
+            {data.createdAt && (
+              <Muted className="text-xs">
+                {new Date(data.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+              </Muted>
+            )}
+          </Flex>
+        </CardFooter>
+      </Card>
+    );
+  },
+
+  /**
+   * Planning Template card for grid view
+   */
+  planningTemplateCard: ({ data, config, onClick, onAction }) => {
+    const categoriesCount = (data.categories || []).length;
+    const tasksCount = (data.categories || []).reduce((sum, cat) => sum + (cat.tasks || []).length, 0);
+
+    return (
+      <Card hover onClick={onClick} className="group">
+        <CardHeader>
+          <Stack gap={1} className="flex-1 min-w-0">
+            <Flex justify="between" align="start">
+              <Flex gap={2} align="center">
+                <span className="text-2xl">{data.icon || '📋'}</span>
+                <Title className="line-clamp-1">{data.name}</Title>
+              </Flex>
+              <CardActions data={data} config={config} onAction={onAction} />
+            </Flex>
+            {data.description && (
+              <Muted className="text-sm line-clamp-2">{data.description}</Muted>
+            )}
+          </Stack>
+        </CardHeader>
+
+        <Divider />
+
+        <CardContent className="pt-3">
+          <Stack gap={2}>
+            <Flex justify="between" align="center">
+              <Muted className="text-xs">Durée</Muted>
+              <Flex gap={1} align="center">
+                <Clock size={14} className="text-gray-400" />
+                <span className="text-sm font-medium">{data.duration || '—'}</span>
+              </Flex>
+            </Flex>
+            <Flex justify="between" align="center">
+              <Muted className="text-xs">Phases</Muted>
+              <Flex gap={1} align="center">
+                <Layers size={14} className="text-gray-400" />
+                <span className="text-sm font-medium">{categoriesCount}</span>
+              </Flex>
+            </Flex>
+            <Flex justify="between" align="center">
+              <Muted className="text-xs">Tâches</Muted>
+              <span className="text-sm font-medium">{tasksCount}</span>
+            </Flex>
+            <Flex justify="between" align="center">
+              <Muted className="text-xs">Utilisations</Muted>
+              <span className="text-sm font-medium">{data.usageCount || 0}</span>
+            </Flex>
+          </Stack>
+        </CardContent>
+
+        <CardFooter>
+          <Flex gap={2} justify="between" align="center" className="w-full">
+            <Badge variant={data.isActive ? 'success' : 'default'}>
+              {data.isActive ? 'Actif' : 'Inactif'}
+            </Badge>
+            {data.color && (
+              <div
+                className="w-6 h-6 rounded"
+                style={{ backgroundColor: data.color }}
+                title={data.color}
+              />
+            )}
+          </Flex>
+        </CardFooter>
+      </Card>
+    );
+  },
+
+  /**
+   * Message Template card for grid view
+   */
+  messageTemplateCard: ({ data, config, onClick, onAction }) => {
+    const typeConfig = {
+      email: { label: 'Email', variant: 'info' },
+      sms: { label: 'SMS', variant: 'warning' },
+      whatsapp: { label: 'WhatsApp', variant: 'success' },
+    };
+    const type = typeConfig[data.type] || typeConfig.email;
+
+    const variableCount = (data.variables || []).length;
+
+    return (
+      <Card hover onClick={onClick} className="group">
+        <CardHeader>
+          <Stack gap={1} className="flex-1 min-w-0">
+            <Flex justify="between" align="start">
+              <Title className="line-clamp-1">{data.name}</Title>
+              <CardActions data={data} config={config} onAction={onAction} />
+            </Flex>
+            {data.subject && (
+              <Muted className="text-sm line-clamp-1">{data.subject}</Muted>
+            )}
+          </Stack>
+        </CardHeader>
+
+        <Divider />
+
+        <CardContent className="pt-3">
+          <Stack gap={2}>
+            {/* Message preview */}
+            <Muted className="text-sm line-clamp-3">
+              {data.body || data.message || 'Aucun contenu'}
+            </Muted>
+
+            {/* Categories */}
+            {data.categories && data.categories.length > 0 && (
+              <Flex gap={1} className="flex-wrap">
+                {data.categories.map((cat, idx) => (
+                  <Badge key={idx} variant="default" size="sm">
+                    {cat}
+                  </Badge>
+                ))}
+              </Flex>
+            )}
+          </Stack>
+        </CardContent>
+
+        <CardFooter>
+          <Flex gap={2} justify="between" align="center" className="w-full">
+            <Flex gap={2}>
+              <Badge variant={type.variant}>{type.label}</Badge>
+              {variableCount > 0 && (
+                <Muted className="text-xs">{variableCount} variable{variableCount > 1 ? 's' : ''}</Muted>
+              )}
+            </Flex>
+            {data.updatedAt && (
+              <Muted className="text-xs">
+                {new Date(data.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+              </Muted>
+            )}
+          </Flex>
+        </CardFooter>
+      </Card>
+    );
+  },
+
+  /**
    * Generic card - fallback for unconfigured datasets
    */
   genericCard: ({ data, config, onClick }) => {

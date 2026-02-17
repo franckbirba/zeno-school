@@ -12,6 +12,13 @@ export const ROUTES = {
     breadcrumb: ['Tableau de bord'],
   },
 
+  // Messages (unified for all teams)
+  messages: {
+    path: '/messages',
+    label: 'Messages',
+    breadcrumb: ['Messages'],
+  },
+
   // Pedagogy section
   students: {
     path: '/students',

@@ -5,6 +5,50 @@ import apiService from '../services/apiService';
  * API-backed store - Remplace progressivement localStorage
  * Ce store gère les données en les synchronisant avec l'API backend
  */
+// Normalize legacy label-based module strings to system module IDs
+// Old seeds stored page-level labels (e.g. "Pipeline Admissions") or system labels (e.g. "Admissions")
+// This maps all known variants to the canonical system module ID
+const MODULE_LABEL_TO_ID = {
+  // System-level labels
+  'Pédagogie':              'pedagogy',
+  'Carrière':               'career',
+  'Vie Campus':             'campus',
+  'Admissions':             'admissions',
+  'Finance':                'finance',
+  'CRM & Documents':        'crm',
+  'Rapports & Analytics':   'reports',
+  'Import / Export':        'import-export',
+  'Gestion de Projets':     'project-mgmt',
+  'Paramètres':             'settings',
+
+  // Page-level labels (admission team old seed)
+  'Pipeline Admissions':    'admissions',
+  'Inscriptions':           'admissions',
+  'Entretiens':             'admissions',
+  'QCM & Tests':            'admissions',
+
+  // Page-level labels (career team old seed)
+  'Career Center':          'career',
+  'Alumni':                 'career',
+  'Achievements':           'career',
+
+  // Page-level labels (campus team old seed)
+  'Événements':             'campus',
+  'Salles':                 'campus',
+  'Bâtiments':              'campus',
+  'Inventaire':             'campus',
+
+  // Page-level labels (finance team old seed)
+  'Paiements':              'finance',
+  'Échéancier':             'finance',
+  'Import Données':         'finance',
+};
+const normalizeTeamModules = (team) => ({
+  ...team,
+  // Map labels → IDs and deduplicate (multiple pages map to same module ID)
+  modules: [...new Set((team.modules || []).map(m => MODULE_LABEL_TO_ID[m] || m))],
+});
+
 export const useApiStore = create((set, get) => ({
   // Loading states
   loading: {
@@ -32,7 +76,9 @@ export const useApiStore = create((set, get) => ({
     teachers: false,
     pedagogicalTeam: false,
     planningEvents: false,
+    planningTemplates: false,
     contacts: false,
+    messageTemplates: false,
   },
 
   // Errors
@@ -61,7 +107,9 @@ export const useApiStore = create((set, get) => ({
     teachers: null,
     pedagogicalTeam: null,
     planningEvents: null,
+    planningTemplates: null,
     contacts: null,
+    messageTemplates: null,
   },
 
   // Data
@@ -89,8 +137,11 @@ export const useApiStore = create((set, get) => ({
   teachers: [],
   pedagogicalTeam: [],
   planningEvents: [],
+  planningTemplates: [],
   contacts: [],
+  messageTemplates: [],
   roles: [],
+  teams: [],
 
   // Generic loading state setter
   setLoading: (entity, isLoading) =>
@@ -123,6 +174,43 @@ export const useApiStore = create((set, get) => ({
     return role
       ? { label: role.label || role.name, color: role.color || 'bg-gray-100 text-gray-700' }
       : { label: roleId, color: 'bg-gray-100 text-gray-700' };
+  },
+
+  // ========== TEAMS ==========
+  fetchTeams: async () => {
+    try {
+      const data = await apiService.request('/teams');
+      const raw = Array.isArray(data) ? data : [];
+      const teams = raw.map(normalizeTeamModules);
+      set({ teams });
+      return teams;
+    } catch (error) {
+      console.error('Error fetching teams:', error);
+      return [];
+    }
+  },
+
+  createTeam: async (teamData) => {
+    const team = await apiService.request('/teams', {
+      method: 'POST',
+      body: JSON.stringify(teamData),
+    });
+    set(state => ({ teams: [...state.teams, normalizeTeamModules(team)] }));
+    return team;
+  },
+
+  updateTeam: async (id, teamData) => {
+    const team = await apiService.request(`/teams/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(teamData),
+    });
+    set(state => ({ teams: state.teams.map(t => t._id === id ? normalizeTeamModules(team) : t) }));
+    return team;
+  },
+
+  deleteTeam: async (id) => {
+    await apiService.request(`/teams/${id}`, { method: 'DELETE' });
+    set(state => ({ teams: state.teams.filter(t => t._id !== id) }));
   },
 
   // ========== STUDENTS ==========
@@ -1020,6 +1108,78 @@ export const useApiStore = create((set, get) => ({
       }));
     } catch (error) {
       console.error('Error deleting planning event:', error);
+      throw error;
+    }
+  },
+
+  // ========== PLANNING TEMPLATES ==========
+  fetchPlanningTemplates: async () => {
+    const { setLoading, setError } = get();
+    setLoading('planningTemplates', true);
+    setError('planningTemplates', null);
+    try {
+      const templates = await apiService.getPlanningTemplates();
+      set({ planningTemplates: templates });
+      return templates;
+    } catch (error) {
+      setError('planningTemplates', error.message);
+      console.error('Error fetching planning templates:', error);
+      throw error;
+    } finally {
+      setLoading('planningTemplates', false);
+    }
+  },
+
+  getPlanningTemplateById: (id) => {
+    const { planningTemplates } = get();
+    return planningTemplates.find((t) => (t._id || t.id) === id);
+  },
+
+  createPlanningTemplate: async (templateData) => {
+    try {
+      const newTemplate = await apiService.createPlanningTemplate(templateData);
+      set((state) => ({ planningTemplates: [...state.planningTemplates, newTemplate] }));
+      return newTemplate;
+    } catch (error) {
+      console.error('Error creating planning template:', error);
+      throw error;
+    }
+  },
+
+  updatePlanningTemplate: async (id, updates) => {
+    try {
+      const updated = await apiService.updatePlanningTemplate(id, updates);
+      set((state) => ({
+        planningTemplates: state.planningTemplates.map((t) =>
+          (t._id || t.id) === id ? { ...t, ...updated } : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating planning template:', error);
+      throw error;
+    }
+  },
+
+  deletePlanningTemplate: async (id) => {
+    try {
+      await apiService.deletePlanningTemplate(id);
+      set((state) => ({
+        planningTemplates: state.planningTemplates.filter((t) => t._id !== id && t.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting planning template:', error);
+      throw error;
+    }
+  },
+
+  duplicatePlanningTemplate: async (id) => {
+    try {
+      const duplicated = await apiService.duplicatePlanningTemplate(id);
+      set((state) => ({ planningTemplates: [...state.planningTemplates, duplicated] }));
+      return duplicated;
+    } catch (error) {
+      console.error('Error duplicating planning template:', error);
       throw error;
     }
   },
@@ -1937,6 +2097,83 @@ export const useApiStore = create((set, get) => ({
       }));
     } catch (error) {
       console.error('Error deleting pedagogical team member:', error);
+      throw error;
+    }
+  },
+
+  // ========== MESSAGE TEMPLATES ==========
+  fetchMessageTemplates: async (params) => {
+    const { setLoading, setError } = get();
+    setLoading('messageTemplates', true);
+    setError('messageTemplates', null);
+
+    try {
+      const response = await apiService.getMessageTemplates(params);
+      const messageTemplates = response.templates || response || [];
+      set({ messageTemplates });
+      return messageTemplates;
+    } catch (error) {
+      setError('messageTemplates', error.message);
+      console.error('Error fetching message templates:', error);
+      throw error;
+    } finally {
+      setLoading('messageTemplates', false);
+    }
+  },
+
+  getMessageTemplateById: (id) => {
+    const { messageTemplates } = get();
+    return messageTemplates.find((t) => (t._id || t.id) === id);
+  },
+
+  addMessageTemplate: async (templateData) => {
+    try {
+      const response = await apiService.createMessageTemplate(templateData);
+      const newTemplate = response.template || response;
+      set((state) => ({ messageTemplates: [...state.messageTemplates, newTemplate] }));
+      return newTemplate;
+    } catch (error) {
+      console.error('Error adding message template:', error);
+      throw error;
+    }
+  },
+
+  updateMessageTemplate: async (id, updates) => {
+    try {
+      const response = await apiService.updateMessageTemplate(id, updates);
+      const updated = response.template || response;
+      set((state) => ({
+        messageTemplates: state.messageTemplates.map((t) =>
+          (t._id || t.id) === id ? { ...t, ...updated } : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating message template:', error);
+      throw error;
+    }
+  },
+
+  deleteMessageTemplate: async (id) => {
+    try {
+      await apiService.deleteMessageTemplate(id);
+      set((state) => ({
+        messageTemplates: state.messageTemplates.filter((t) => (t._id || t.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting message template:', error);
+      throw error;
+    }
+  },
+
+  duplicateMessageTemplate: async (id) => {
+    try {
+      const response = await apiService.duplicateMessageTemplate(id);
+      const duplicate = response.template || response;
+      set((state) => ({ messageTemplates: [...state.messageTemplates, duplicate] }));
+      return duplicate;
+    } catch (error) {
+      console.error('Error duplicating message template:', error);
       throw error;
     }
   },

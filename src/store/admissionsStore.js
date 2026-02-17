@@ -638,7 +638,7 @@ export const useAdmissionsStore = create(
         { id: 'lead', label: 'Lead', required: true },
         { id: 'contacted', label: 'Contacté', required: true },
         { id: 'test_technical', label: 'Test technique', required: true, platform: 'coderbyte' },
-        { id: 'test_english', label: 'Test anglais', required: false, platform: 'moodle' },
+        { id: 'test_english', label: 'Test anglais', required: false, platform: 'coderbyte' },
         { id: 'interview', label: 'Entretien', required: true },
         { id: 'decision', label: 'Décision', required: true },
       ],

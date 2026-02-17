@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useCallback } from 'react';
 import { useApiStore } from '../../../store/apiStore';
 import { useAppStore } from '../../../store/appStore';
+import { useCrmStore } from '../../../store/crmStore';
 
 // Global cache to track which datasets have been fetched in this session
 // This prevents multiple Dataset components from triggering the same fetch
@@ -31,6 +32,8 @@ const FETCH_ACTION_MAP = {
   achievements: 'fetchAchievements',
   pedagogicalTeam: 'fetchPedagogicalTeam',
   planningEvents: 'fetchPlanningEvents',
+  planningTemplates: 'fetchPlanningTemplates',
+  messageTemplates: 'fetchMessageTemplates',
 };
 
 /**
@@ -52,9 +55,10 @@ export function useDatasetData(config, options = {}) {
   const storeType = config?.dataSource?.store || 'apiStore';
   const configId = config?.id;
 
-  // Get the entire apiStore state - we'll access specific keys dynamically
+  // Get the entire store states - we'll access specific keys dynamically
   const apiStoreState = useApiStore();
   const appStoreState = useAppStore();
+  const crmStoreState = useCrmStore();
 
   // Get loading and error states
   const apiLoading = apiStoreState.loading;
@@ -62,9 +66,11 @@ export function useDatasetData(config, options = {}) {
 
   // Get store data dynamically by key
   const getStoreData = useCallback((key, type = storeType) => {
-    const store = type === 'appStore' ? appStoreState : apiStoreState;
+    const store = type === 'appStore' ? appStoreState :
+                  type === 'crmStore' ? crmStoreState :
+                  apiStoreState;
     return store[key] || [];
-  }, [storeType, apiStoreState, appStoreState]);
+  }, [storeType, apiStoreState, appStoreState, crmStoreState]);
 
   // Get fetch action dynamically by key
   const getFetchAction = useCallback((key) => {
@@ -182,6 +188,7 @@ export function useFilterOptions(optionsSource) {
   // Get the entire store state - we'll access specific keys dynamically
   const apiStoreState = useApiStore();
   const appStoreState = useAppStore();
+  const crmStoreState = useCrmStore();
 
   const storeType = optionsSource?.store || 'apiStore';
   const dataKey = optionsSource?.dataKey;
@@ -192,9 +199,11 @@ export function useFilterOptions(optionsSource) {
   const data = useMemo(() => {
     if (!optionsSource || !dataKey) return [];
 
-    const store = storeType === 'appStore' ? appStoreState : apiStoreState;
+    const store = storeType === 'appStore' ? appStoreState :
+                  storeType === 'crmStore' ? crmStoreState :
+                  apiStoreState;
     return store[dataKey] || [];
-  }, [optionsSource, dataKey, storeType, apiStoreState, appStoreState]);
+  }, [optionsSource, dataKey, storeType, apiStoreState, appStoreState, crmStoreState]);
 
   // Memoize the options array to prevent unnecessary re-renders
   const options = useMemo(() => {
@@ -245,12 +254,24 @@ export function useFilterOptions(optionsSource) {
 export function extractUniqueOptions(data, field, labelMap = {}, allLabel = 'Tous') {
   if (!data || !Array.isArray(data) || !field) return [];
 
-  // Extract unique non-null values
-  const uniqueValues = [...new Set(
-    data
-      .map(item => item[field])
-      .filter(value => value !== null && value !== undefined && value !== '')
-  )].sort();
+  // Extract unique non-null values (handle both arrays and single values)
+  const allValues = new Set();
+  data.forEach(item => {
+    const value = item[field];
+    if (Array.isArray(value)) {
+      // If field is an array, add each element
+      value.forEach(v => {
+        if (v !== null && v !== undefined && v !== '') {
+          allValues.add(v);
+        }
+      });
+    } else if (value !== null && value !== undefined && value !== '') {
+      // If field is a single value
+      allValues.add(value);
+    }
+  });
+
+  const uniqueValues = [...allValues].sort();
 
   // Build options array
   return [

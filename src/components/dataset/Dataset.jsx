@@ -224,6 +224,18 @@ export function Dataset({
 
           const itemValue = item[filterConfig.field];
 
+          // Handle arrayIncludes filter (filter arrays to see if they contain a value)
+          if (filterConfig.filterType === 'arrayIncludes') {
+            if (Array.isArray(itemValue)) {
+              if (!itemValue.includes(filterValue)) {
+                return false;
+              }
+            } else {
+              return false;
+            }
+            continue;
+          }
+
           // Handle different filter types
           switch (filterConfig.type) {
             case 'select':

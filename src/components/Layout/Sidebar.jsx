@@ -7,17 +7,44 @@ import {
   Users2, Network, BarChart3, UserCheck, CalendarClock,
   GanttChartSquare, Target, FileEdit, FileText, MessageSquare,
   Trophy, UserCog, Database, CheckCircle, Cpu, ClipboardList,
-  Gavel, Scale, Layers, FolderOpen, Wallet, Upload, TrendingUp, Receipt
+  Gavel, Scale, Layers, FolderOpen, Wallet, Upload, TrendingUp, Receipt,
+  LayoutTemplate, Award, Clock, CalendarCheck
 } from 'lucide-react';
 import { ZenoLogo } from '../ui/ZenoLogo';
+import { useAuthStore } from '../../store/authStore';
+import { useApiStore } from '../../store/apiStore';
+
+// Maps old coarse group IDs → individual page IDs (backward compat with old DB data)
+const GROUP_TO_PAGES = {
+  'pedagogy':     ['students', 'promotions', 'modules', 'projects', 'grades', 'epitech-grading', 'attendance', 'pedagogical-team', 'teachers', 'tig-management', 'class-councils', 'disciplinary-councils', 'pedagogical-analytics'],
+  'project-mgmt': ['planning', 'retro-planning', 'team-dashboard', 'planning-templates'],
+  'admissions':   ['admissions-pipeline', 'enrollments', 'interview-slots', 'quiz-management'],
+  'crm':          ['crm-contacts', 'templates', 'documents', 'file-explorer', 'template-builder', 'document-validation'],
+  'campus':       ['events', 'rooms', 'buildings', 'inventory'],
+  'career':       ['career-center', 'alumni', 'achievements'],
+  'finance':      ['finance-dashboard', 'finance-payments', 'finance-schedule', 'finance-import'],
+  'reports':      ['reports-analytics'],
+  'import-export':['data-import'],
+};
+
+// These items are always visible regardless of team membership
+const UNRESTRICTED_IDS = new Set(['dashboard', 'messages', 'settings']);
 
 // Module configuration with paths for URL-based routing
+// adminOnly: visible only to admin/director
+// All other items need team access (checked via page IDs in team.modules)
 const MODULES = [
   {
     id: 'dashboard',
     label: 'Tableau de bord',
     icon: Home,
     path: '/',
+  },
+  {
+    id: 'messages',
+    label: 'Messages',
+    icon: MessageSquare,
+    path: '/messages',
   },
   {
     id: 'academic',
@@ -33,13 +60,20 @@ const MODULES = [
       { id: 'attendance', label: 'Assiduité', icon: Calendar, path: '/attendance' },
       { id: 'pedagogical-team', label: 'Équipe Pédagogique', icon: UserCheck, path: '/pedagogical-team' },
       { id: 'teachers', label: 'Enseignants / RH', icon: UserCog, path: '/teachers' },
-      { id: 'planning', label: 'Planning', icon: CalendarClock, path: '/planning' },
-      { id: 'retro-planning', label: 'Rétro Planning', icon: GanttChartSquare, path: '/retro-planning' },
-      { id: 'team-dashboard', label: 'Dashboard Équipe', icon: Target, path: '/team-dashboard' },
-      { id: 'template-editor', label: 'Templates Rétro Planning', icon: FileEdit, path: '/template-editor' },
       { id: 'tig-management', label: 'Gestion TIG', icon: ClipboardCheck, path: '/tig-management' },
       { id: 'class-councils', label: 'Conseils de Classe', icon: Scale, path: '/class-councils' },
       { id: 'disciplinary-councils', label: 'Conseils de Discipline', icon: Gavel, path: '/disciplinary-councils' },
+    ]
+  },
+  {
+    id: 'project-management-section',
+    label: 'Gestion de Projets',
+    icon: GanttChartSquare,
+    children: [
+      { id: 'planning', label: 'Planning', icon: CalendarClock, path: '/planning' },
+      { id: 'retro-planning', label: 'Rétro Planning', icon: GanttChartSquare, path: '/retro-planning' },
+      { id: 'team-dashboard', label: 'Dashboard Équipe', icon: Target, path: '/team-dashboard' },
+      { id: 'planning-templates', label: 'Modèles de Rétro-Planning', icon: LayoutTemplate, path: '/planning-templates' },
     ]
   },
   {
@@ -47,11 +81,10 @@ const MODULES = [
     label: 'Admissions',
     icon: UserCircle,
     children: [
-      { id: 'admissions', label: 'Pipeline Admissions', icon: UserCircle, path: '/admissions' },
+      { id: 'admissions-pipeline', label: 'Pipeline Admissions', icon: UserCircle, path: '/admissions' },
       { id: 'enrollments', label: 'Inscriptions', icon: ClipboardCheck, path: '/enrollments' },
       { id: 'interview-slots', label: 'Créneaux d\'entretien', icon: Calendar, path: '/interview-slots' },
       { id: 'quiz-management', label: 'QCM & Tests', icon: ClipboardList, path: '/quiz-management' },
-      { id: 'templates', label: 'Templates Messages', icon: MessageSquare, path: '/templates' },
     ]
   },
   {
@@ -59,7 +92,8 @@ const MODULES = [
     label: 'CRM & Documents',
     icon: FileText,
     children: [
-      { id: 'crm', label: 'Contacts', icon: Users, path: '/crm' },
+      { id: 'crm-contacts', label: 'Contacts', icon: Users, path: '/crm' },
+      { id: 'templates', label: 'Templates Messages', icon: MessageSquare, path: '/templates' },
       { id: 'documents', label: 'Documents & Templates', icon: FileText, path: '/documents' },
       { id: 'file-explorer', label: 'Explorateur Fichiers', icon: FolderOpen, path: '/file-explorer' },
       { id: 'template-builder', label: 'PDF Template Builder', icon: FileEdit, path: '/template-builder' },
@@ -99,7 +133,7 @@ const MODULES = [
     ]
   },
   {
-    id: 'reports',
+    id: 'reports-analytics',
     label: 'Rapports',
     icon: BarChart3,
     path: '/reports',
@@ -120,6 +154,7 @@ const MODULES = [
     id: 'forms-manager',
     label: 'Formulaires',
     icon: FileText,
+    adminOnly: true,
     path: '/forms-manager',
   },
   {
@@ -130,10 +165,78 @@ const MODULES = [
   },
 ];
 
+// Student Portal Menu Configuration
+const STUDENT_PORTAL_MODULES = [
+  { id: 'overview', label: 'Accueil', icon: Home, path: '/student/overview' },
+  { id: 'messages', label: 'Messages', icon: MessageSquare, path: '/student/messages' },
+  { id: 'modules', label: 'Mes Modules', icon: BookOpen, path: '/student/modules' },
+  { id: 'grades', label: 'Mes Notes', icon: Award, path: '/student/grades' },
+  { id: 'attendance', label: 'Assiduité', icon: Clock, path: '/student/attendance' },
+  { id: 'schedule', label: 'Emploi du temps', icon: CalendarCheck, path: '/student/schedule' },
+  { id: 'events', label: 'Événements', icon: Heart, path: '/student/events' },
+  { id: 'documents', label: 'Mes Documents', icon: FileText, path: '/student/documents' },
+  { id: 'finance', label: 'Paiements', icon: DollarSign, path: '/student/finance' },
+];
+
+// Parent Portal Menu Configuration
+const PARENT_PORTAL_MODULES = [
+  { id: 'dashboard', label: 'Accueil', icon: Home, path: '/parent-portal/dashboard' },
+  { id: 'messages', label: 'Messages', icon: MessageSquare, path: '/parent-portal/messages' },
+  { id: 'grades', label: 'Notes', icon: Award, path: '/parent-portal/grades' },
+  { id: 'attendance', label: 'Assiduité', icon: Clock, path: '/parent-portal/attendance' },
+  { id: 'schedule', label: 'Emploi du temps', icon: CalendarCheck, path: '/parent-portal/schedule' },
+  { id: 'documents', label: 'Documents', icon: FileText, path: '/parent-portal/documents' },
+  { id: 'payments', label: 'Paiements', icon: DollarSign, path: '/parent-portal/payments' },
+  { id: 'meetings', label: 'Rendez-vous', icon: Calendar, path: '/parent-portal/meetings' },
+  { id: 'events', label: 'Événements', icon: Heart, path: '/parent-portal/events' },
+];
+
 export default function Sidebar({ isOpen, expandedSections, toggleSection, onClose }) {
   const location = useLocation();
+  const { user } = useAuthStore();
   const [popupMenu, setPopupMenu] = useState(null); // { moduleId, top }
   const popupRef = useRef(null);
+
+  const allTeams = useApiStore(s => s.teams);
+
+  // Determine which menu to show based on user role
+  const isAdmin = user?.role === 'admin' || user?.role === 'director';
+
+  // Get the teams the current user belongs to (objects from store)
+  const userTeamObjects = allTeams.filter(t => user?.teams?.includes(t.slug));
+  // Flat set of all page IDs the current user can access
+  const userModuleIds = new Set(userTeamObjects.flatMap(t => t.modules || []));
+
+  // Check if a specific page ID is accessible (direct match or backward compat via group ID)
+  const isPageAccessible = (pageId) => {
+    if (userModuleIds.has(pageId)) return true;
+    for (const [group, pages] of Object.entries(GROUP_TO_PAGES)) {
+      if (userModuleIds.has(group) && pages.includes(pageId)) return true;
+    }
+    return false;
+  };
+
+  const isModuleVisible = (mod) => {
+    if (isAdmin) return true;
+    if (mod.adminOnly) return false;
+    if (UNRESTRICTED_IDS.has(mod.id)) return true;
+    // Section with children: visible if at least one child is accessible
+    if (mod.children) return mod.children.some(child => isPageAccessible(child.id));
+    // Direct path item: check its own ID
+    return isPageAccessible(mod.id);
+  };
+
+  const rawModules = user?.role === 'student' ? STUDENT_PORTAL_MODULES :
+                     user?.role === 'parent' ? PARENT_PORTAL_MODULES :
+                     MODULES;
+
+  const modules = user?.role === 'student' || user?.role === 'parent'
+    ? rawModules
+    : rawModules.filter(isModuleVisible).map(mod => {
+        // Filter children to only show accessible pages
+        if (!mod.children || isAdmin) return mod;
+        return { ...mod, children: mod.children.filter(child => isPageAccessible(child.id)) };
+      });
 
   // Close popup when clicking outside
   useEffect(() => {
@@ -221,7 +324,7 @@ export default function Sidebar({ isOpen, expandedSections, toggleSection, onClo
 
       {/* Navigation */}
       <nav className={`flex-1 py-2 space-y-0.5 overflow-x-hidden overflow-y-auto scrollbar-minimal transition-[padding] duration-300 ${isOpen ? 'px-3' : 'px-[18px]'}`}>
-        {MODULES.map(module => {
+        {modules.map(module => {
           const hasActiveChild = module.children ? isModuleActive(module) : false;
           const isExpanded = expandedSections.includes(module.id);
           const isPopupOpen = effectivePopupMenu?.moduleId === module.id;
@@ -233,15 +336,13 @@ export default function Sidebar({ isOpen, expandedSections, toggleSection, onClo
                   <button
                     onClick={(e) => isOpen ? toggleSection(module.id) : handleCollapsedMenuClick(e, module)}
                     className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded text-sm whitespace-nowrap transition-colors duration-150 ${
-                      hasActiveChild
-                        ? 'text-[var(--accent-secondary)] font-medium'
-                        : isExpanded || isPopupOpen
-                          ? 'text-[var(--text-primary)] bg-[var(--bg-elevated)]'
-                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+                      isExpanded || isPopupOpen
+                        ? 'text-[var(--text-primary)] bg-[var(--bg-elevated)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                     }`}
                     title={!isOpen ? module.label : undefined}
                   >
-                    <module.icon size={20} strokeWidth={hasActiveChild ? 2 : 1.75} className="flex-shrink-0" />
+                    <module.icon size={20} strokeWidth={1.75} className="flex-shrink-0" />
                     <span className={`flex-1 text-left font-medium transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>{module.label}</span>
                     <ChevronDown
                       size={16}

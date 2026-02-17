@@ -337,5 +337,3 @@ export function ChipInput({
     </div>
   );
 }
-
-export default ChipInput;

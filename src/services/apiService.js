@@ -1127,6 +1127,42 @@ class ApiService {
     return this.request(`/planning/stats/overview${query ? `?${query}` : ''}`);
   }
 
+  // Planning Templates
+  async getPlanningTemplates(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/planning-templates${query ? `?${query}` : ''}`);
+  }
+
+  async getPlanningTemplate(id) {
+    return this.request(`/planning-templates/${id}`);
+  }
+
+  async createPlanningTemplate(data) {
+    return this.request('/planning-templates', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updatePlanningTemplate(id, data) {
+    return this.request(`/planning-templates/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deletePlanningTemplate(id) {
+    return this.request(`/planning-templates/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async duplicatePlanningTemplate(id) {
+    return this.request(`/planning-templates/${id}/duplicate`, {
+      method: 'POST',
+    });
+  }
+
   // Alumni
   async getAlumni(params = {}) {
     const query = new URLSearchParams(params).toString();
@@ -1531,6 +1567,41 @@ class ApiService {
     return this.request('/installments/reconcile', {
       method: 'POST',
       body: JSON.stringify({ studentId, balance, createPayments }),
+    });
+  }
+
+  // Message Templates
+  async getMessageTemplates(params = {}) {
+    return this.get('/message-templates', params);
+  }
+
+  async getMessageTemplate(id) {
+    return this.get(`/message-templates/${id}`);
+  }
+
+  async createMessageTemplate(data) {
+    return this.request('/message-templates', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateMessageTemplate(id, data) {
+    return this.request(`/message-templates/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteMessageTemplate(id) {
+    return this.request(`/message-templates/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async duplicateMessageTemplate(id) {
+    return this.request(`/message-templates/${id}/duplicate`, {
+      method: 'POST',
     });
   }
 }

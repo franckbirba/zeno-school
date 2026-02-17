@@ -62,6 +62,29 @@ export const CELL_RENDERERS = {
   },
 
   /**
+   * Badges for array values (tags/categories)
+   */
+  badges: (value, row, config) => {
+    // Handle undefined/null/empty values
+    if (!value || (Array.isArray(value) && value.length === 0)) {
+      return <span className="text-[var(--text-muted)]">{config?.emptyText || '—'}</span>;
+    }
+
+    const items = Array.isArray(value) ? value : [value];
+    const variant = config?.variant || 'default';
+
+    return (
+      <Flex gap={1} wrap>
+        {items.map((item, idx) => (
+          <Badge key={idx} variant={variant} size="sm">
+            {item}
+          </Badge>
+        ))}
+      </Flex>
+    );
+  },
+
+  /**
    * Percentage with color coding
    */
   percent: (value) => {
