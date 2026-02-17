@@ -7,8 +7,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, UserPlus } from 'lucide-react';
-import { useAuthStore } from '../../store/authStore';
-import apiService from '../../services/apiService';
+import { useAuthStore } from '../../../store/authStore';
+import apiService from '../../../services/apiService';
 import {
   Page,
   PageHeader,
@@ -27,7 +27,7 @@ import {
   Toast,
   useToast,
   Center,
-} from '../../components/ui';
+} from '../../../components/ui';
 
 const MEETING_REASONS = [
   { value: 'academic', label: 'Académique - Suivi pédagogique' },

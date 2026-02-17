@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { FileText, GraduationCap, Send, Calendar } from 'lucide-react';
-import { useToast } from '../../../components/ui';
-import { useAuthStore } from '../../../store/authStore';
-import apiService from '../../../services/apiService';
-import { apiUrl } from '../../../config/api';
+import { useToast } from '../../components/ui';
+import { useAuthStore } from '../../store/authStore';
+import apiService from '../../services/apiService';
+import { apiUrl } from '../../config/api';
 
 export default function useCandidatePortal() {
   const { user, logout, token } = useAuthStore();
@@ -115,9 +115,19 @@ export default function useCandidatePortal() {
       }
     }
 
-    // Etape 4 et 5: Si le dossier est preinscrit OU en phase d'entretien, marquer documents et validation comme completes
-    if (candidateData.stage === 'preregistered' || candidateData.stage === 'interview' || candidateData.stage === 'interviewed') {
-      newCompletedSteps[4] = true; // Documents uploaded
+    // Etape 4: Documents completes si au moins une piece d'identite est uploadee
+    const hasIdCard = candidateData.documents?.some(doc => doc.type === 'id_card');
+    // Si le cursus necessite un diplome, verifier qu'il est present
+    const requiresDiploma = selectedCursus?.requiredDiploma;
+    const hasDiploma = candidateData.documents?.some(doc => doc.type === 'diploma');
+    const documentsComplete = hasIdCard && (requiresDiploma ? hasDiploma : true);
+
+    if (documentsComplete) {
+      newCompletedSteps[4] = true;
+    }
+
+    // Etape 5: Validation complete si le dossier est soumis (stage >= preregistered)
+    if (candidateData.stage === 'preregistered' || candidateData.stage === 'interview' || candidateData.stage === 'interviewed' || candidateData.stage === 'accepted' || candidateData.stage === 'enrolled') {
       newCompletedSteps[5] = true; // Final submission completed
     }
 

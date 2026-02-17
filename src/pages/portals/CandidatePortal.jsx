@@ -40,6 +40,7 @@ import StepContent from './components/candidate-portal/StepContent';
 import DocumentUpload from '../shared/DocumentUpload';
 import InterviewSlotBooking from '../admissions/interviews/components/InterviewSlotBooking';
 import useCandidatePortal from './useCandidatePortal';
+import { ChatWidget } from '../../components/chat';
 
 // Icon size constants for terminal-like design
 const ICON_SIZE = 14;
@@ -129,12 +130,13 @@ export default function CandidatePortal() {
   return (
     <Page className="min-h-screen bg-gray-50">
       {/* Unified Header - Logo, Welcome, Steps, User Info */}
-      <div className="bg-white shadow-sm mx-6 mt-3 rounded-xl px-6 py-3">
-        <Flex justify="between" align="center" gap={6}>
+      <div className="bg-white shadow-sm mx-3 sm:mx-6 mt-3 rounded-xl px-3 sm:px-6 py-3">
+        {/* Top row: Logo + User info */}
+        <Flex justify="between" align="center" className="mb-3 sm:mb-0">
           {/* Left: Logo + Welcome */}
-          <Inline gap={3} align="center" className="flex-shrink-0">
-            <ZenoLogo size={64} />
-            <Stack gap={0}>
+          <Inline gap={2} sm:gap={3} align="center" className="flex-shrink-0">
+            <ZenoLogo size={48} className="sm:w-16 sm:h-16" />
+            <Stack gap={0} className="hidden sm:flex">
               <Heading level={5} className="whitespace-nowrap">Espace Candidat</Heading>
               <Muted className="inline-flex items-center gap-1 text-[11px]">
                 <Mail size={11} strokeWidth={ICON_STROKE} className="text-gray-400" />
@@ -143,8 +145,27 @@ export default function CandidatePortal() {
             </Stack>
           </Inline>
 
-          {/* Center: Steps Progress - Inline + Progress circle */}
-          <div className="flex-1 flex items-center justify-center gap-1.5 px-6">
+          {/* Right: Progress + Logout */}
+          <Inline gap={2} align="center" className="flex-shrink-0">
+            <CircularProgress
+              value={completedCount}
+              max={steps.length}
+              size={40}
+              strokeWidth={3}
+              color="primary"
+              showValue
+            />
+            <Button
+              variant="ghost"
+              icon={LogOut}
+              size="sm"
+              onClick={logout}
+            />
+          </Inline>
+        </Flex>
+
+        {/* Bottom row: Steps (horizontal scroll on mobile) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:pb-0 sm:justify-center scrollbar-hide">
             {steps.map((step, index) => {
               const status = getStepStatus(step.id);
               const isActive = currentStep === step.id;
@@ -194,34 +215,10 @@ export default function CandidatePortal() {
                 </React.Fragment>
               );
             })}
-
-            {/* Progress circle - right after steps */}
-            <div className="ml-3">
-              <CircularProgress
-                value={completedCount}
-                max={steps.length}
-                size={40}
-                strokeWidth={3}
-                color="primary"
-                showValue
-              />
-            </div>
-          </div>
-
-          {/* Right: User + Logout */}
-          <Inline gap={2} align="center" className="flex-shrink-0">
-            <Text variant="value" className="text-sm hidden sm:block">{user?.firstName}</Text>
-            <Button
-              variant="ghost"
-              icon={LogOut}
-              size="sm"
-              onClick={logout}
-            />
-          </Inline>
-        </Flex>
+        </div>
       </div>
 
-      <PageContent className="max-w-7xl mx-auto px-6 py-2">
+      <PageContent className="max-w-7xl mx-auto px-3 sm:px-6 py-2">
 
         {/* Events Section - Show if there are upcoming events for candidates */}
         {candidateEvents.filter(e => new Date(e.startDate || e.date) >= new Date()).length > 0 && (
@@ -330,7 +327,7 @@ export default function CandidatePortal() {
           )}
 
           {/* Scrollable Content Area */}
-          <div className="flex-1 overflow-y-auto p-5">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-5">
             {/* Step 1: Admission Form */}
             {currentStep === 1 && (
               <StepContent
@@ -352,38 +349,45 @@ export default function CandidatePortal() {
             {currentStep === 2 && (
               <>
                 {candidateData?.stage === 'preregistered' ? (
-                  <StepContent centered>
-                    <Center className="w-20 h-20 bg-emerald-100 rounded-full">
-                      <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
-                    </Center>
-                    <Stack gap={2} className="items-center">
-                      <Heading level={2}>Test d'anglais complete</Heading>
-                      {candidateData.quizResults?.find(qr => qr.quizId === englishQuizId) && (
+                  <StepContent
+                    title="Test d'anglais"
+                    subtitle="Vous avez deja complete cette etape avec succes."
+                  >
+                    <Center className="py-8">
+                      <Stack gap={4} className="items-center text-center max-w-md">
+                        <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                          <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                        </Center>
                         <Stack gap={2} className="items-center">
-                          <Text variant="body" muted>
-                            {new Date(candidateData.quizResults.find(qr => qr.quizId === englishQuizId).completedAt).toLocaleDateString('fr-FR', {
-                              day: 'numeric',
-                              month: 'long',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                            {' '}&bull;{' '}
-                            {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === englishQuizId)))}
-                          </Text>
-                          <Badge variant="success" className="text-sm px-3 py-1">
-                            {candidateData.quizResults.find(qr => qr.quizId === englishQuizId).passed ? 'Reussi' : 'Complete'}
-                          </Badge>
+                          <Heading level={3}>Test d'anglais complete</Heading>
+                          {candidateData.quizResults?.find(qr => qr.quizId === englishQuizId) && (
+                            <Stack gap={2} className="items-center">
+                              <Text variant="body" muted>
+                                {new Date(candidateData.quizResults.find(qr => qr.quizId === englishQuizId).completedAt).toLocaleDateString('fr-FR', {
+                                  day: 'numeric',
+                                  month: 'long',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                                {' '}&bull;{' '}
+                                {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === englishQuizId)))}
+                              </Text>
+                              <Badge variant="success" className="text-sm px-3 py-1">
+                                {candidateData.quizResults.find(qr => qr.quizId === englishQuizId).passed ? 'Reussi' : 'Complete'}
+                              </Badge>
+                            </Stack>
+                          )}
                         </Stack>
-                      )}
-                    </Stack>
+                      </Stack>
+                    </Center>
                   </StepContent>
                 ) : (
-                  <StepContent title="Test d'anglais">
+                  <StepContent
+                    title="Test d'anglais"
+                    subtitle="Passez le test d'anglais pour evaluer votre niveau. Ce test est obligatoire pour tous les candidats."
+                  >
                     <Stack gap={4}>
-                      <Description>
-                        Passez le test d'anglais pour evaluer votre niveau. Ce test est obligatoire pour tous les candidats.
-                      </Description>
                       <Inline gap={4}>
                         <InfoRow icon={Clock}>
                           Duree : 15 minutes
@@ -426,42 +430,49 @@ export default function CandidatePortal() {
             {currentStep === 3 && (
               <>
                 {candidateData?.stage === 'preregistered' ? (
-                  <StepContent centered>
-                    <Center className="w-20 h-20 bg-emerald-100 rounded-full">
-                      <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
-                    </Center>
-                    <Stack gap={2} className="items-center">
-                      <Heading level={2}>Test technique complete</Heading>
-                      {(() => {
-                        const result = candidateData.quizResults?.find(qr => qr.quizId === technicalQuizId);
-                        return result;
-                      })() && (
+                  <StepContent
+                    title="Test technique"
+                    subtitle="Vous avez deja complete cette etape avec succes."
+                  >
+                    <Center className="py-8">
+                      <Stack gap={4} className="items-center text-center max-w-md">
+                        <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                          <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                        </Center>
                         <Stack gap={2} className="items-center">
-                          <Text variant="body" muted>{candidateData.program}</Text>
-                          <Text variant="body" muted>
-                            {new Date(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).completedAt).toLocaleDateString('fr-FR', {
-                              day: 'numeric',
-                              month: 'long',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                            {' '}&bull;{' '}
-                            {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId)))}
-                          </Text>
-                          <Badge variant="success" className="text-sm px-3 py-1">
-                            {candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).passed ? 'Reussi' : 'Complete'}
-                          </Badge>
+                          <Heading level={3}>Test technique complete</Heading>
+                          {(() => {
+                            const result = candidateData.quizResults?.find(qr => qr.quizId === technicalQuizId);
+                            return result;
+                          })() && (
+                            <Stack gap={2} className="items-center">
+                              <Text variant="body" muted>{candidateData.program}</Text>
+                              <Text variant="body" muted>
+                                {new Date(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).completedAt).toLocaleDateString('fr-FR', {
+                                  day: 'numeric',
+                                  month: 'long',
+                                  year: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit'
+                                })}
+                                {' '}&bull;{' '}
+                                {formatTimeSpent(getTimeSpent(candidateData.quizResults.find(qr => qr.quizId === technicalQuizId)))}
+                              </Text>
+                              <Badge variant="success" className="text-sm px-3 py-1">
+                                {candidateData.quizResults.find(qr => qr.quizId === technicalQuizId).passed ? 'Reussi' : 'Complete'}
+                              </Badge>
+                            </Stack>
+                          )}
                         </Stack>
-                      )}
-                    </Stack>
+                      </Stack>
+                    </Center>
                   </StepContent>
                 ) : technicalQuizId ? (
-                  <StepContent title="Test technique">
+                  <StepContent
+                    title="Test technique"
+                    subtitle={`Passez le test technique correspondant a la specialite choisie : ${candidateData?.program || 'Non defini'}.`}
+                  >
                     <Stack gap={4}>
-                      <Description>
-                        Passez le test technique correspondant a la specialite choisie : {candidateData?.program || 'Non defini'}.
-                      </Description>
                       <Inline gap={4}>
                         <InfoRow icon={Clock}>Duree : selon le test</InfoRow>
                         <InfoRow icon={FileText}>Questions techniques</InfoRow>
@@ -474,16 +485,23 @@ export default function CandidatePortal() {
                     </Stack>
                   </StepContent>
                 ) : (
-                  <StepContent centered>
-                    <Center className="w-20 h-20 bg-emerald-100 rounded-full">
-                      <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                  <StepContent
+                    title="Test technique"
+                    subtitle={`Votre specialite (${candidateData?.program}) ne necessite pas de test technique.`}
+                  >
+                    <Center className="py-8">
+                      <Stack gap={4} className="items-center text-center max-w-md">
+                        <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                          <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                        </Center>
+                        <Stack gap={2} className="items-center">
+                          <Heading level={3}>Aucun test technique requis</Heading>
+                          <Text variant="body" muted className="text-center">
+                            Vous pouvez passer a l'etape suivante.
+                          </Text>
+                        </Stack>
+                      </Stack>
                     </Center>
-                    <Stack gap={2} className="items-center">
-                      <Heading level={2}>Aucun test technique requis</Heading>
-                      <Text variant="body" muted className="text-center">
-                        Votre specialite ({candidateData?.program}) ne necessite pas de test technique.
-                      </Text>
-                    </Stack>
                   </StepContent>
                 )}
               </>
@@ -513,247 +531,173 @@ export default function CandidatePortal() {
 
             {/* Step 5: Final Submission */}
             {currentStep === 5 && (
-              <div className="h-full flex flex-col">
+              <>
                 {candidateData && ['preregistered', 'interview', 'interviewed', 'accepted', 'enrolled'].includes(candidateData.stage) ? (
-                  <div className="flex-1 flex items-center justify-center">
-                    <Stack gap={4} className="items-center text-center max-w-md">
-                      <Center className="w-20 h-20 bg-emerald-100 rounded-full">
-                        <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
-                      </Center>
-                      <Stack gap={2} className="items-center">
-                        <Heading level={2}>Candidature deja soumise</Heading>
-                        <Text variant="body" muted className="text-center">
-                          {candidateData.submittedAt
-                            ? `Votre dossier a ete soumis le ${new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Notre equipe l'examine actuellement.`
-                            : 'Votre dossier a ete soumis. Notre equipe l\'examine actuellement.'}
-                        </Text>
-                      </Stack>
-                    </Stack>
-                  </div>
-                ) : !submitSuccess ? (
-                  <Stack gap={6} className="text-center items-center max-w-2xl">
-                    <Center className="w-16 h-16 bg-primary-50 rounded-lg">
-                      <Send className="text-primary-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                    </Center>
-                    <Heading level={2}>
-                      Pret a soumettre votre candidature ?
-                    </Heading>
-                    <Text variant="body" muted>
-                      Vous avez complete toutes les etapes requises. En soumettant votre candidature, vous confirmez que
-                      toutes les informations fournies sont exactes et completes.
-                    </Text>
-
-                    <div className="bg-gray-50 rounded-xl p-6 w-full">
-                      <Heading level={3} className="mb-3">Recapitulatif</Heading>
-                      <Stack gap={0}>
-                        <LabelValue
-                          horizontal
-                          label="Formulaire de preinscription"
-                          value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                        />
-                        <LabelValue
-                          horizontal
-                          label="Test d'anglais"
-                          value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                        />
-                        <LabelValue
-                          horizontal
-                          label="Test technique"
-                          value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                        />
-                        <LabelValue
-                          horizontal
-                          label="Documents administratifs"
-                          value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
-                          className="border-b-0"
-                        />
-                      </Stack>
-                    </div>
-                  </Stack>
-                ) : (
-                  <Stack gap={6} className="text-center items-center max-w-2xl">
-                    <Center className="w-16 h-16 bg-emerald-50 rounded-lg">
-                      <CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />
-                    </Center>
-                    <Heading level={2}>
-                      Candidature soumise avec succes
-                    </Heading>
-                    <Text variant="body" muted>
-                      Votre dossier de candidature a ete transmis a notre equipe d'admission. Vous recevrez un email de
-                      confirmation dans les prochaines minutes.
-                    </Text>
-
-                    <Card className="p-6 w-full">
-                      <CardContent>
-                        <Heading level={3} className="mb-2">Prochaines etapes</Heading>
-                        <Stack gap={2} className="text-left">
-                          <InfoRow icon={CheckCircle} className="text-emerald-600">
-                            Verifiez votre boite email pour la confirmation
-                          </InfoRow>
-                          {candidateData?.interviewSlotsAvailable ? (
-                            <>
-                              <InfoRow icon={Calendar} className="text-primary-600">
-                                Reservez votre creneau d'entretien de motivation
-                              </InfoRow>
-                              <InfoRow icon={FileText} className="text-primary-600">
-                                Preparez vos documents (CV, diplomes, etc.)
-                              </InfoRow>
-                              <InfoRow icon={Clock} className="text-primary-600">
-                                Soyez present a l'heure pour votre entretien
-                              </InfoRow>
-                            </>
+                  <StepContent
+                    title="Validation de votre candidature"
+                    subtitle="Votre candidature a deja ete soumise avec succes."
+                  >
+                    <Center className="py-8">
+                      <Stack gap={4} className="items-center text-center max-w-md">
+                        <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                          <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                        </Center>
+                        <Stack gap={2} className="items-center">
+                          <Heading level={3}>Candidature deja soumise</Heading>
+                          {candidateData.submittedAt ? (
+                            <Text variant="body" muted className="text-center">
+                              Soumis le {new Date(candidateData.submittedAt).toLocaleDateString('fr-FR', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric'
+                              })} à {new Date(candidateData.submittedAt).toLocaleTimeString('fr-FR', {
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </Text>
                           ) : (
-                            <>
-                              <InfoRow icon={Clock} className="text-primary-600">
-                                Notre equipe vous contactera sous 48-72h
-                              </InfoRow>
-                              <InfoRow icon={Calendar} className="text-primary-600">
-                                Un entretien sera programme si votre profil correspond
-                              </InfoRow>
-                              <InfoRow icon={FileText} className="text-primary-600">
-                                Preparez vos documents (CV, diplomes, etc.)
-                              </InfoRow>
-                            </>
+                            <Text variant="body" muted className="text-center">
+                              Votre dossier a ete soumis avec succes.
+                            </Text>
+                          )}
+                          <Text variant="body" muted className="text-center">
+                            Notre equipe examine actuellement votre dossier.
+                          </Text>
+                          <Badge variant="info" className="text-sm px-3 py-1">
+                            En cours d'examen
+                          </Badge>
+                        </Stack>
+                      </Stack>
+                    </Center>
+                  </StepContent>
+                ) : !submitSuccess ? (
+                  <StepContent
+                    title="Validation de votre candidature"
+                    subtitle="Verifiez que toutes les informations sont completes avant de soumettre votre dossier."
+                  >
+                    <Stack gap={6} className="max-w-2xl mx-auto">
+                      <div className="bg-gray-50 rounded-xl p-6">
+                        <Heading level={3} className="mb-4">Recapitulatif des etapes</Heading>
+                        <Stack gap={0}>
+                          <LabelValue
+                            horizontal
+                            label="Formulaire de preinscription"
+                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                          />
+                          <LabelValue
+                            horizontal
+                            label="Test d'anglais"
+                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                          />
+                          <LabelValue
+                            horizontal
+                            label="Test technique"
+                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                          />
+                          <LabelValue
+                            horizontal
+                            label="Documents administratifs"
+                            value={<CheckCircle className="text-emerald-600" size={ICON_SIZE} strokeWidth={ICON_STROKE} />}
+                            className="border-b-0"
+                          />
+                        </Stack>
+                      </div>
+
+                      <Text variant="body" muted className="text-center">
+                        En soumettant votre candidature, vous confirmez que toutes les informations fournies sont exactes et completes.
+                      </Text>
+                    </Stack>
+                  </StepContent>
+                ) : (
+                  <StepContent
+                    title="Validation de votre candidature"
+                    subtitle="Votre candidature a ete soumise avec succes."
+                  >
+                    <Center className="py-8">
+                      <Stack gap={4} className="items-center text-center max-w-md">
+                        <Center className="w-20 h-20 bg-emerald-100 rounded-full">
+                          <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                        </Center>
+                        <Stack gap={2} className="items-center">
+                          <Heading level={3}>Candidature soumise avec succes</Heading>
+                          <Text variant="body" muted className="text-center">
+                            Votre dossier de candidature a ete transmis a notre equipe d'admission. Vous recevrez un email de confirmation dans les prochaines minutes.
+                          </Text>
+                          {candidateData?.interviewSlotsAvailable && (
+                            <Badge variant="info" className="mt-2">
+                              Prochaine etape : Reservez votre entretien
+                            </Badge>
                           )}
                         </Stack>
-                      </CardContent>
-                    </Card>
-                  </Stack>
+                      </Stack>
+                    </Center>
+                  </StepContent>
                 )}
-              </div>
+              </>
             )}
 
             {/* Step 6: Interview Slot Booking */}
             {currentStep === 6 && (
-              <div className="h-full flex flex-col">
+              <>
                 {/* Si l'entretien existe deja, afficher le statut */}
                 {candidateData?.interviews?.some(interview => interview.type === 'motivation') ? (
-                  <div className="flex-1 flex items-center justify-center">
-                    {(() => {
-                      const motivationInterview = candidateData.interviews.find(interview => interview.type === 'motivation');
-                      const isCompleted = motivationInterview?.status === 'completed' || motivationInterview?.status === 'attended';
+                  (() => {
+                    const motivationInterview = candidateData.interviews.find(interview => interview.type === 'motivation');
+                    const isCompleted = motivationInterview?.status === 'completed' || motivationInterview?.status === 'attended';
 
-                      return (
-                        <Stack gap={4} className="items-center text-center max-w-md">
-                          <Center className={`w-20 h-20 rounded-full ${
-                            isCompleted ? 'bg-emerald-100' : 'bg-blue-100'
-                          }`}>
-                            {isCompleted ? (
-                              <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
-                            ) : (
-                              <Calendar size={40} strokeWidth={1.5} className="text-blue-600" />
-                            )}
-                          </Center>
+                    return (
+                      <StepContent
+                        title="Entretien de motivation"
+                        subtitle={isCompleted ? 'Votre entretien a ete realise avec succes.' : 'Votre creneau d\'entretien a ete reserve.'}
+                      >
+                        <Center className="py-8">
+                          <Stack gap={4} className="items-center text-center max-w-md">
+                            <Center className={`w-20 h-20 rounded-full ${
+                              isCompleted ? 'bg-emerald-100' : 'bg-blue-100'
+                            }`}>
+                              {isCompleted ? (
+                                <CheckCircle size={40} strokeWidth={1.5} className="text-emerald-600" />
+                              ) : (
+                                <Calendar size={40} strokeWidth={1.5} className="text-blue-600" />
+                              )}
+                            </Center>
 
-                          <Stack gap={2} className="items-center">
-                            <Heading level={2}>
-                              {isCompleted ? 'Entretien realise' : 'Entretien planifie'}
-                            </Heading>
+                            <Stack gap={2} className="items-center">
+                              <Heading level={3}>
+                                {isCompleted ? 'Entretien realise' : 'Entretien planifie'}
+                              </Heading>
+                              {motivationInterview?.date && (
+                                <Text variant="body" muted className="text-center">
+                                  {new Date(motivationInterview.date).toLocaleDateString('fr-FR', {
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric',
+                                  })}
+                                  {motivationInterview?.time && ` à ${motivationInterview.time}`}
+                                  {motivationInterview?.location && ` - ${motivationInterview.location}`}
+                                </Text>
+                              )}
+                              <Badge variant={isCompleted ? 'success' : 'info'}>
+                                {motivationInterview?.status === 'completed' ? 'Complete' :
+                                 motivationInterview?.status === 'attended' ? 'Realise' :
+                                 motivationInterview?.status === 'scheduled' ? 'Planifie' :
+                                 motivationInterview?.status === 'confirmed' ? 'Confirme' :
+                                 'Reserve'}
+                              </Badge>
+                            </Stack>
                           </Stack>
-
-                          <Card className="p-6 w-full">
-                            <CardContent>
-                              <Stack gap={0}>
-                                <LabelValue
-                                  horizontal
-                                  label="Type"
-                                  value="Entretien de motivation"
-                                />
-                                {motivationInterview?.date && (
-                                  <LabelValue
-                                    horizontal
-                                    label="Date"
-                                    value={new Date(motivationInterview.date).toLocaleDateString('fr-FR', {
-                                      day: 'numeric',
-                                      month: 'long',
-                                      year: 'numeric',
-                                    })}
-                                  />
-                                )}
-                                {motivationInterview?.time && (
-                                  <LabelValue
-                                    horizontal
-                                    label="Heure"
-                                    value={motivationInterview.time}
-                                  />
-                                )}
-                                {motivationInterview?.location && (
-                                  <LabelValue
-                                    horizontal
-                                    label="Lieu"
-                                    value={motivationInterview.location}
-                                  />
-                                )}
-                                <LabelValue
-                                  horizontal
-                                  label="Statut"
-                                  value={
-                                    <Badge variant={isCompleted ? 'success' : 'info'}>
-                                      {motivationInterview?.status === 'completed' ? 'Complete' :
-                                       motivationInterview?.status === 'attended' ? 'Realise' :
-                                       motivationInterview?.status === 'scheduled' ? 'Planifie' :
-                                       motivationInterview?.status === 'confirmed' ? 'Confirme' :
-                                       'Reserve'}
-                                    </Badge>
-                                  }
-                                  className="border-b-0"
-                                />
-                              </Stack>
-                            </CardContent>
-                          </Card>
-
-                          {isCompleted ? (
-                            <Card className="p-4 w-full">
-                              <CardContent>
-                                <Stack gap={2}>
-                                  <Text variant="value">En attente de decision</Text>
-                                  <Text variant="body" muted>
-                                    Votre entretien de motivation a ete realise avec succes. Notre equipe d'admission evalue actuellement votre candidature.
-                                    Vous recevrez une reponse par email dans les prochains jours.
-                                  </Text>
-                                </Stack>
-                              </CardContent>
-                            </Card>
-                          ) : (
-                            <Card className="p-6 w-full">
-                              <CardContent>
-                                <Heading level={3} className="mb-2">Prochaines etapes</Heading>
-                                <Stack gap={2} className="text-left">
-                                  <InfoRow icon={CheckCircle} className="text-emerald-600">
-                                    Verifiez votre email pour la confirmation de l'entretien
-                                  </InfoRow>
-                                  <InfoRow icon={FileText} className="text-primary-600">
-                                    Preparez votre CV et vos questions sur le programme
-                                  </InfoRow>
-                                  <InfoRow icon={Clock} className="text-primary-600">
-                                    Soyez present a l'heure au lieu indique
-                                  </InfoRow>
-                                  <InfoRow icon={GraduationCap} className="text-primary-600">
-                                    Preparez-vous a parler de votre motivation et de vos projets
-                                  </InfoRow>
-                                </Stack>
-                              </CardContent>
-                            </Card>
-                          )}
-                        </Stack>
-                      );
-                    })()}
-                  </div>
+                        </Center>
+                      </StepContent>
+                    );
+                  })()
                 ) : (
                   // Pas d'entretien reserve -> afficher le formulaire de reservation
-                  <Stack gap={4} className="flex-1">
-                    <Stack gap={1}>
-                      <Heading level={3}>
-                        {interviewBooking ? 'Votre creneau d\'entretien' : 'Reservez votre creneau d\'entretien'}
-                      </Heading>
-                      <Small muted>
-                        {interviewBooking
-                          ? 'Votre creneau d\'entretien de motivation a bien ete reserve.'
-                          : 'Veuillez reserver un creneau pour votre entretien de motivation.'
-                        }
-                      </Small>
-                    </Stack>
-
+                  <StepContent
+                    title={interviewBooking ? 'Votre creneau d\'entretien' : 'Reservez votre creneau d\'entretien'}
+                    subtitle={interviewBooking
+                      ? 'Votre creneau d\'entretien de motivation a bien ete reserve.'
+                      : 'Veuillez reserver un creneau pour votre entretien de motivation.'}
+                  >
                     {candidateData && (
                       <InterviewSlotBooking
                         candidateEmail={candidateData.email}
@@ -762,14 +706,14 @@ export default function CandidatePortal() {
                         onBookingStatusChange={setInterviewBooking}
                       />
                     )}
-                  </Stack>
+                  </StepContent>
                 )}
-              </div>
+              </>
             )}
           </div>
 
           {/* Fixed Action Footer */}
-          <div className="flex-shrink-0 border-t border-[var(--border-subtle)] px-5 py-3">
+          <div className="flex-shrink-0 border-t border-[var(--border-subtle)] px-3 sm:px-5 py-3">
             <Flex justify="between" align="center">
               {/* Left side - Previous button or copyright */}
               <div>
@@ -884,6 +828,7 @@ export default function CandidatePortal() {
         </div>
       </PageContent>
       <Toast {...toastProps} />
+      <ChatWidget category="admission" contactType="candidate" />
     </Page>
   );
 }

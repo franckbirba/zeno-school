@@ -1,0 +1,9 @@
+export { default as Dashboard } from './Dashboard';
+export { default as Grades } from './Grades';
+export { default as Attendance } from './Attendance';
+export { default as Schedule } from './Schedule';
+export { default as Documents } from './Documents';
+export { default as Payments } from './Payments';
+export { default as Meetings } from './Meetings';
+export { default as MeetingRequestForm } from './MeetingRequestForm';
+export { default as Events } from './Events';
