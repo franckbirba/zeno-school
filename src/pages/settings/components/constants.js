@@ -226,6 +226,9 @@ export const REQUIRED_OPTIONS = [
   { value: 'if_minor', label: 'Si mineur' },
 ];
 
+// Note: TEAMS, RIGHTS, DEFAULT_ROLE_TEAMS, DEFAULT_ROLE_RIGHTS are now stored in MongoDB.
+// Fetch via apiStore.fetchTeams() → apiStore.teams
+
 export const PIPELINE_STAGES = [
   { id: 'lead', label: 'Lead', description: 'Email de premiere prise de contact' },
   { id: 'preregistered', label: 'Pre-inscrit', description: 'Confirmation de pre-inscription' },

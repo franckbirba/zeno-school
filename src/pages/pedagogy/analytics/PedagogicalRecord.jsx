@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import apiService from '../../../services/apiService';
 import { useURLTab } from '../../../hooks/useURLState';
+import StudentChatHistory from '../students/components/StudentChatHistory';
 import {
   Card,
   CardContent,
@@ -113,6 +114,7 @@ const COUNCIL_DECISIONS = {
 const TABS = [
   { id: 'grades', label: 'Notes', icon: Award },
   { id: 'comments', label: 'Commentaires', icon: MessageSquare },
+  { id: 'communication', label: 'Communication', icon: MessageSquare },
   { id: 'sanctions', label: 'Sanctions', icon: UserX },
   { id: 'tig', label: 'TIG', icon: ClipboardCheck },
   { id: 'decisions', label: 'Decisions', icon: Scale },
@@ -891,6 +893,9 @@ export default function PedagogicalRecord({ studentId, studentName }) {
             studentId={studentId}
             onUpdateStatus={handleUpdateAlertStatus}
           />
+        )}
+        {activeTab === 'communication' && (
+          <StudentChatHistory studentId={studentId} />
         )}
         {activeTab === 'tracking' && (
           <TrackingSection

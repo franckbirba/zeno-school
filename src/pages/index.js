@@ -40,13 +40,12 @@ export {
   TeacherDetail,
   TeacherForm,
   PedagogicalTeamDataset,
-  Planning,
   PlanningDetail,
   PlanningForm,
-  RetroPlanning,
+  PlanningTemplateEditor,
+  PlanningTemplateForm,
+  PlanningTemplatesDataset,
   TaskForm,
-  TeamDashboard,
-  TemplateEditor,
   ClassCouncilsDataset,
   DisciplinaryCouncilsDataset,
   TIGDataset,
@@ -62,6 +61,14 @@ export {
   PedagoProfile,
   PedagogicalAnalytics
 } from './pedagogy';
+
+// Project Management (standalone module — for all staff)
+export {
+  Planning,
+  RetroPlanning,
+  TeamDashboard,
+  TemplateEditor,
+} from './project-management';
 
 // Admissions (pipeline, tests, interviews, enrollments, candidates)
 export {
@@ -81,8 +88,8 @@ export {
   CandidateProfile,
 } from './admissions';
 
-// Chat
-export { default as AdmissionsChat } from './AdmissionsChat';
+// Chat (Unified for all teams)
+export { default as Messages } from './shared/Messages';
 
 // CRM (contacts, documents, templates)
 export {
@@ -143,4 +150,4 @@ export { Reports } from './reports';
 export { Settings, DataImport, FormsManager, FormManagerForm, UserForm } from './settings';
 
 // Portals (student, parent, candidate)
-export { StudentPortal, ParentPortal, CandidatePortal, MeetingRequestForm } from './portals';
+export { StudentPortal, ParentPortal, CandidatePortal } from './portals';

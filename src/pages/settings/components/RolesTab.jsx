@@ -1,414 +1,528 @@
-import React, { useState, useEffect } from 'react';
-import { useURLTab } from '../../../hooks/useURLState';
+import React, { useState } from 'react';
 import {
   Stack,
   Flex,
   Grid,
   Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
   CardContent,
-  ContentGrid,
   SectionHeader,
   Badge,
-  Button,
-  IconButton,
-  Divider,
   Muted,
   Text,
-  Title,
-  Description,
-  Alert,
+  Button,
+  Modal,
+  FormField,
+  Input,
+  Textarea,
   EmptyState,
-  LoadingState,
-  Checkbox,
-  DataTable,
+  Toast,
+  useToast,
+  ConfirmDialog,
+  useConfirmDialog,
 } from '../../../components/ui';
-import {
-  Save,
-  RefreshCw,
-  X,
-  Check,
-  Lock,
-} from 'lucide-react';
-import { apiService } from '../../../services/apiService';
+import { Plus, Edit2, Trash2, Shield, Lock, Check } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
-import { PERMISSION_MODULES, DEFAULT_ROLE_PERMISSIONS } from './constants';
+
+/**
+ * All navigable pages grouped by section.
+ * Teams grant access to individual pages, not coarse modules.
+ */
+const ALL_NAV_GROUPS = [
+  {
+    id: 'pedagogy', group: 'Pédagogie',
+    pages: [
+      { id: 'students',               label: 'Étudiants' },
+      { id: 'promotions',             label: 'Promotions' },
+      { id: 'modules',                label: 'Modules & Cursus' },
+      { id: 'projects',               label: 'Projets Étudiants' },
+      { id: 'grades',                 label: 'Notation' },
+      { id: 'epitech-grading',        label: 'Notation Epitech' },
+      { id: 'attendance',             label: 'Assiduité' },
+      { id: 'pedagogical-team',       label: 'Équipe Pédagogique' },
+      { id: 'teachers',               label: 'Enseignants / RH' },
+      { id: 'tig-management',         label: 'Gestion TIG' },
+      { id: 'class-councils',         label: 'Conseils de Classe' },
+      { id: 'disciplinary-councils',  label: 'Conseils de Discipline' },
+      { id: 'pedagogical-analytics',  label: 'Analytics Pédago' },
+    ],
+  },
+  {
+    id: 'project-mgmt', group: 'Gestion de Projets',
+    pages: [
+      { id: 'planning',           label: 'Planning' },
+      { id: 'retro-planning',     label: 'Rétro Planning' },
+      { id: 'team-dashboard',     label: 'Dashboard Équipe' },
+      { id: 'planning-templates', label: 'Modèles de Rétro-Planning' },
+    ],
+  },
+  {
+    id: 'admissions', group: 'Admissions',
+    pages: [
+      { id: 'admissions-pipeline', label: 'Pipeline Admissions' },
+      { id: 'enrollments',         label: 'Inscriptions' },
+      { id: 'interview-slots',     label: "Créneaux d'entretien" },
+      { id: 'quiz-management',     label: 'QCM & Tests' },
+    ],
+  },
+  {
+    id: 'crm', group: 'CRM & Documents',
+    pages: [
+      { id: 'crm-contacts',         label: 'Contacts CRM' },
+      { id: 'templates',            label: 'Templates Messages' },
+      { id: 'documents',            label: 'Documents & Templates' },
+      { id: 'file-explorer',        label: 'Explorateur Fichiers' },
+      { id: 'template-builder',     label: 'PDF Template Builder' },
+      { id: 'document-validation',  label: 'Validation Documents' },
+    ],
+  },
+  {
+    id: 'campus', group: 'Vie Campus',
+    pages: [
+      { id: 'events',    label: 'Événements' },
+      { id: 'rooms',     label: 'Salles' },
+      { id: 'buildings', label: 'Bâtiments' },
+      { id: 'inventory', label: 'Inventaire' },
+    ],
+  },
+  {
+    id: 'career', group: 'Carrière',
+    pages: [
+      { id: 'career-center', label: 'Career Center' },
+      { id: 'alumni',        label: 'Réseau Alumni' },
+      { id: 'achievements',  label: 'Achievements & Badges' },
+    ],
+  },
+  {
+    id: 'finance', group: 'Finance',
+    pages: [
+      { id: 'finance-dashboard', label: 'Dashboard Finance' },
+      { id: 'finance-payments',  label: 'Paiements' },
+      { id: 'finance-schedule',  label: 'Échéancier' },
+      { id: 'finance-import',    label: 'Import Données' },
+    ],
+  },
+  {
+    id: 'tools', group: 'Outils',
+    pages: [
+      { id: 'reports-analytics', label: 'Rapports & Analytics' },
+      { id: 'data-import',       label: 'Import / Export' },
+    ],
+  },
+];
+
+const ALL_PAGE_IDS = new Set(ALL_NAV_GROUPS.flatMap(g => g.pages.map(p => p.id)));
+const ALL_PAGES_FLAT = ALL_NAV_GROUPS.flatMap(g => g.pages);
+
+// Maps old coarse group IDs → individual page IDs (backward compat when loading old teams)
+const GROUP_TO_PAGES = {
+  'pedagogy':     ['students', 'promotions', 'modules', 'projects', 'grades', 'epitech-grading', 'attendance', 'pedagogical-team', 'teachers', 'tig-management', 'class-councils', 'disciplinary-councils', 'pedagogical-analytics'],
+  'project-mgmt': ['planning', 'retro-planning', 'team-dashboard', 'planning-templates'],
+  'admissions':   ['admissions-pipeline', 'enrollments', 'interview-slots', 'quiz-management'],
+  'crm':          ['crm-contacts', 'templates', 'documents', 'file-explorer', 'template-builder', 'document-validation'],
+  'campus':       ['events', 'rooms', 'buildings', 'inventory'],
+  'career':       ['career-center', 'alumni', 'achievements'],
+  'finance':      ['finance-dashboard', 'finance-payments', 'finance-schedule', 'finance-import'],
+  'reports':      ['reports-analytics'],
+  'import-export':['data-import'],
+};
+
+// Expand any old group IDs to page IDs, keep known page IDs as-is
+const expandToPageIds = (modules) => {
+  const expanded = (modules || []).flatMap(m =>
+    GROUP_TO_PAGES[m] || (ALL_PAGE_IDS.has(m) ? [m] : [])
+  );
+  return [...new Set(expanded)];
+};
+
+// Color palette options for teams
+const COLOR_OPTIONS = [
+  { color: 'text-blue-600',   bg: 'bg-blue-50',   label: 'Bleu' },
+  { color: 'text-purple-600', bg: 'bg-purple-50', label: 'Violet' },
+  { color: 'text-green-600',  bg: 'bg-green-50',  label: 'Vert' },
+  { color: 'text-orange-600', bg: 'bg-orange-50', label: 'Orange' },
+  { color: 'text-red-600',    bg: 'bg-red-50',    label: 'Rouge' },
+  { color: 'text-teal-600',   bg: 'bg-teal-50',   label: 'Sarcelle' },
+  { color: 'text-pink-600',   bg: 'bg-pink-50',   label: 'Rose' },
+  { color: 'text-yellow-600', bg: 'bg-yellow-50', label: 'Jaune' },
+  { color: 'text-gray-600',   bg: 'bg-gray-50',   label: 'Gris' },
+];
+
+const EMPTY_FORM = {
+  label: '',
+  slug: '',
+  description: '',
+  color: 'text-blue-600',
+  bg: 'bg-blue-50',
+  modules: [],   // array of page IDs
+};
 
 export default function RolesTab() {
-  const rawRoles = useApiStore(s => s.roles);
-  const roles = rawRoles.map(r => ({ ...r, id: r._id || r.id }));
-  const [selectedRole, setSelectedRole] = useState(null);
-  const [rolePermissions, setRolePermissions] = useState(DEFAULT_ROLE_PERMISSIONS);
-  const [viewMode, setViewMode] = useURLTab('cards');
-  const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [saveMessage, setSaveMessage] = useState(null);
+  const teams = useApiStore(s => s.teams);
+  const createTeam = useApiStore(s => s.createTeam);
+  const updateTeam = useApiStore(s => s.updateTeam);
+  const deleteTeam = useApiStore(s => s.deleteTeam);
 
-  useEffect(() => {
-    loadPermissions();
-  }, []);
+  const [showModal, setShowModal] = useState(false);
+  const [editingTeam, setEditingTeam] = useState(null); // null = create mode
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
 
-  const loadPermissions = async () => {
-    setLoading(true);
-    try {
-      const response = await apiService.get('/permissions');
-      if (response.data) {
-        const permsMap = {};
-        response.data.forEach(rp => {
-          permsMap[rp.role] = rp.permissions || [];
-        });
-        setRolePermissions({ ...DEFAULT_ROLE_PERMISSIONS, ...permsMap });
-      }
-    } catch (error) {
-      console.error('Error loading permissions:', error);
-      setRolePermissions(DEFAULT_ROLE_PERMISSIONS);
-    } finally {
-      setLoading(false);
-    }
+  const { toastProps, showToast } = useToast();
+  const { dialogProps, confirm: showConfirm } = useConfirmDialog();
+
+  const openCreate = () => {
+    setEditingTeam(null);
+    setFormData(EMPTY_FORM);
+    setErrors({});
+    setShowModal(true);
   };
 
-  const hasPermission = (roleId, permissionId) => {
-    const perms = rolePermissions[roleId] || [];
-    return perms.includes('all') || perms.includes(permissionId);
-  };
-
-  const hasModuleAccess = (roleId, moduleId) => {
-    const perms = rolePermissions[roleId] || [];
-    if (perms.includes('all')) return true;
-    return perms.some(p => p.startsWith(`${moduleId}.`));
-  };
-
-  const countModulePermissions = (roleId, moduleId) => {
-    const perms = rolePermissions[roleId] || [];
-    if (perms.includes('all')) {
-      const module = PERMISSION_MODULES.find(m => m.id === moduleId);
-      return module ? module.permissions.length : 0;
-    }
-    return perms.filter(p => p.startsWith(`${moduleId}.`)).length;
-  };
-
-  const togglePermission = (roleId, permissionId) => {
-    if (roleId === 'admin' || roleId === 'director') return;
-
-    setRolePermissions(prev => {
-      const current = prev[roleId] || [];
-      const newPerms = current.includes(permissionId)
-        ? current.filter(p => p !== permissionId)
-        : [...current, permissionId];
-      return { ...prev, [roleId]: newPerms };
+  const openEdit = (team) => {
+    setEditingTeam(team);
+    // Expand old group IDs (or legacy labels already normalized by apiStore) to page IDs
+    setFormData({
+      label: team.label,
+      slug: team.slug,
+      description: team.description || '',
+      color: team.color || 'text-blue-600',
+      bg: team.bg || 'bg-blue-50',
+      modules: expandToPageIds(team.modules),
     });
+    setErrors({});
+    setShowModal(true);
   };
 
-  const toggleModulePermissions = (roleId, moduleId) => {
-    if (roleId === 'admin' || roleId === 'director') return;
+  const toggleModule = (moduleId) => {
+    setFormData(prev => ({
+      ...prev,
+      modules: prev.modules.includes(moduleId)
+        ? prev.modules.filter(m => m !== moduleId)
+        : [...prev.modules, moduleId],
+    }));
+  };
 
-    const module = PERMISSION_MODULES.find(m => m.id === moduleId);
-    if (!module) return;
+  const handleColorSelect = (option) => {
+    setFormData(prev => ({ ...prev, color: option.color, bg: option.bg }));
+  };
 
-    const allModulePerms = module.permissions.map(p => p.id);
-    const currentPerms = rolePermissions[roleId] || [];
-    const hasAll = allModulePerms.every(p => currentPerms.includes(p));
+  const validate = () => {
+    const errs = {};
+    if (!formData.label.trim()) errs.label = 'Le nom est requis';
+    if (!editingTeam && !formData.slug.trim()) errs.slug = "L'identifiant est requis";
+    if (!editingTeam && !/^[a-z0-9_-]+$/.test(formData.slug)) {
+      errs.slug = 'Uniquement des lettres minuscules, chiffres, _ ou -';
+    }
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
 
-    setRolePermissions(prev => {
-      const current = prev[roleId] || [];
-      let newPerms;
-      if (hasAll) {
-        newPerms = current.filter(p => !p.startsWith(`${moduleId}.`));
+  const handleSubmit = async () => {
+    if (!validate()) return;
+    setSubmitting(true);
+    try {
+      const payload = {
+        label: formData.label.trim(),
+        description: formData.description.trim(),
+        color: formData.color,
+        bg: formData.bg,
+        modules: formData.modules, // page IDs stored directly
+      };
+
+      if (editingTeam) {
+        await updateTeam(editingTeam._id, payload);
+        showToast('Équipe mise à jour', 'success');
       } else {
-        const withoutModule = current.filter(p => !p.startsWith(`${moduleId}.`));
-        newPerms = [...withoutModule, ...allModulePerms];
+        await createTeam({ ...payload, slug: formData.slug.trim() });
+        showToast('Équipe créée', 'success');
       }
-      return { ...prev, [roleId]: newPerms };
-    });
-  };
-
-  const savePermissions = async () => {
-    setSaving(true);
-    setSaveMessage(null);
-    try {
-      const rolesToSave = roles.filter(r => !r.isSystem).map(r => r._id || r.id);
-      for (const role of rolesToSave) {
-        await apiService.put(`/permissions/${role}`, {
-          permissions: rolePermissions[role] || []
-        });
-      }
-      setSaveMessage({ type: 'success', text: 'Permissions sauvegardees' });
-      setTimeout(() => setSaveMessage(null), 3000);
+      setShowModal(false);
     } catch (error) {
-      console.error('Error saving permissions:', error);
-      setSaveMessage({ type: 'error', text: 'Erreur lors de la sauvegarde' });
+      showToast(`Erreur: ${error.message}`, 'error');
     } finally {
-      setSaving(false);
+      setSubmitting(false);
     }
   };
 
-  const resetPermissions = () => {
-    setRolePermissions(DEFAULT_ROLE_PERMISSIONS);
-    setSelectedRole(null);
+  const handleDelete = (team) => {
+    if (team.isDefault) {
+      showToast("Les équipes intégrées ne peuvent pas être supprimées", 'error');
+      return;
+    }
+    showConfirm({
+      title: "Supprimer l'équipe",
+      message: `Êtes-vous sûr de vouloir supprimer l'équipe "${team.label}" ? Les utilisateurs assignés à cette équipe perdront cet accès.`,
+      variant: 'danger',
+      onConfirm: async () => {
+        try {
+          await deleteTeam(team._id);
+          showToast('Équipe supprimée', 'success');
+        } catch (error) {
+          showToast(`Erreur: ${error.message}`, 'error');
+        }
+      },
+    });
   };
-
-  if (loading) {
-    return <LoadingState message="Chargement des permissions..." />;
-  }
 
   return (
     <Stack gap={6}>
-      {saveMessage && (
-        <Alert variant={saveMessage.type === 'success' ? 'success' : 'error'}>
-          {saveMessage.text}
-        </Alert>
-      )}
+      {/* Header */}
+      <Flex justify="between" align="center">
+        <SectionHeader
+          title="Équipes"
+          subtitle="Gérez les équipes et leurs droits d'accès. Chaque utilisateur peut appartenir à une ou plusieurs équipes."
+        />
+        <Button variant="primary" icon={Plus} onClick={openCreate}>
+          Nouvelle équipe
+        </Button>
+      </Flex>
 
-      <SectionHeader
-        title="Gestion des Roles et Permissions"
-        subtitle="Configurez les acces pour chaque role"
-        actions={
-          <Flex gap={4}>
-            <Flex gap={2}>
-              <Button
-                variant={viewMode === 'cards' ? 'primary' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('cards')}
-              >
-                Cartes
-              </Button>
-              <Button
-                variant={viewMode === 'matrix' ? 'primary' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('matrix')}
-              >
-                Matrice
-              </Button>
-            </Flex>
-            <IconButton
-              icon={RefreshCw}
-              variant="ghost"
-              onClick={resetPermissions}
-            />
-            <Button
-              variant="primary"
-              icon={Save}
-              loading={saving}
-              onClick={savePermissions}
-            >
-              Sauvegarder
-            </Button>
-          </Flex>
-        }
-      />
-
-      {viewMode === 'cards' ? (
-        <>
-          <Grid columns={3} gap={3}>
-            {roles.map(role => {
-              const isSystemRole = role.id === 'admin' || role.id === 'director';
-              const permCount = rolePermissions[role.id]?.includes('all')
-                ? 'Toutes'
-                : rolePermissions[role.id]?.length || 0;
-
-              return (
-                <Card
-                  key={role.id}
-                  bordered
-                  hover
-                  onClick={() => setSelectedRole(selectedRole === role.id ? null : role.id)}
-                  className={selectedRole === role.id ? 'ring-2 ring-primary-500' : ''}
-                >
-                  <Stack gap={3}>
-                    <Flex justify="between" align="start">
-                      <Stack gap={2}>
-                        <Flex gap={2}>
-                          <Badge className={role.color}>{role.label}</Badge>
-                          {isSystemRole && (
-                            <Badge variant="warning">Systeme</Badge>
+      {/* Teams grid */}
+      {teams.length === 0 ? (
+        <EmptyState
+          icon={Shield}
+          title="Aucune équipe"
+          description="Créez votre première équipe pour commencer à gérer les accès."
+        />
+      ) : (
+        <Grid columns={2} gap={4}>
+          {teams.map(team => (
+            <Card key={team._id} bordered>
+              <CardContent>
+                <Stack gap={3}>
+                  {/* Team header */}
+                  <Flex justify="between" align="start">
+                    <Flex gap={3} align="center">
+                      <div className={`p-2 rounded-lg ${team.bg} flex-shrink-0`}>
+                        <Shield size={16} className={team.color} />
+                      </div>
+                      <Stack gap={0}>
+                        <Flex gap={2} align="center">
+                          <Text className="font-semibold">{team.label}</Text>
+                          {team.isDefault && (
+                            <Badge variant="default" size="sm">
+                              <Lock size={10} className="mr-1" />
+                              Intégrée
+                            </Badge>
                           )}
                         </Flex>
-                        <Description>{role.description}</Description>
+                        <Muted className="text-xs font-mono">{team.slug}</Muted>
                       </Stack>
                     </Flex>
+                    <Flex gap={1}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        icon={Edit2}
+                        onClick={() => openEdit(team)}
+                        title="Modifier"
+                      />
+                      {!team.isDefault && (
+                        <Button
+                          variant="danger-ghost"
+                          size="sm"
+                          icon={Trash2}
+                          onClick={() => handleDelete(team)}
+                          title="Supprimer"
+                        />
+                      )}
+                    </Flex>
+                  </Flex>
 
-                    <Divider />
+                  {/* Description */}
+                  {team.description && (
+                    <Muted className="text-xs">{team.description}</Muted>
+                  )}
 
-                    <Stack gap={2}>
-                      <Flex justify="between">
-                        <Muted>Permissions</Muted>
-                        <Badge variant="info">{permCount}</Badge>
-                      </Flex>
+                  {/* Pages */}
+                  {team.modules?.length > 0 ? (
+                    <div>
+                      <Muted className="text-xs uppercase tracking-wide mb-1">
+                        Pages accessibles ({expandToPageIds(team.modules).length})
+                      </Muted>
                       <Flex wrap gap={1}>
-                        {PERMISSION_MODULES.map(module => (
-                          hasModuleAccess(role.id, module.id) && (
-                            <Badge key={module.id} variant="default">
-                              {module.label}
+                        {expandToPageIds(team.modules).slice(0, 6).map(pageId => {
+                          const page = ALL_PAGES_FLAT.find(p => p.id === pageId);
+                          return (
+                            <Badge key={pageId} variant="default" size="sm">
+                              {page?.label || pageId}
                             </Badge>
-                          )
-                        ))}
+                          );
+                        })}
+                        {expandToPageIds(team.modules).length > 6 && (
+                          <Badge variant="default" size="sm">
+                            +{expandToPageIds(team.modules).length - 6}
+                          </Badge>
+                        )}
                       </Flex>
-                    </Stack>
-                  </Stack>
-                </Card>
-              );
-            })}
-          </Grid>
-
-          {selectedRole && (
-            <Card>
-              <CardHeader className={roles.find(r => r.id === selectedRole)?.color}>
-                <Flex justify="between">
-                  <Stack gap={1}>
-                    <CardTitle>{roles.find(r => r.id === selectedRole)?.label}</CardTitle>
-                    <CardDescription>{roles.find(r => r.id === selectedRole)?.description}</CardDescription>
-                  </Stack>
-                  <IconButton
-                    icon={X}
-                    variant="ghost"
-                    onClick={() => setSelectedRole(null)}
-                  />
-                </Flex>
-              </CardHeader>
-
-              <CardContent className="pt-4">
-                {(selectedRole === 'admin' || selectedRole === 'director') ? (
-                  <EmptyState
-                    icon={Lock}
-                    title="Role systeme"
-                    description="Ce role systeme dispose de toutes les permissions. Les permissions ne peuvent pas etre modifiees."
-                  />
-                ) : (
-                  <Stack gap={4}>
-                    {PERMISSION_MODULES.map(module => {
-                      const ModuleIcon = module.icon;
-                      const modulePerms = module.permissions;
-                      const grantedCount = modulePerms.filter(p => hasPermission(selectedRole, p.id)).length;
-                      const allGranted = grantedCount === modulePerms.length;
-
-                      return (
-                        <Card key={module.id} bordered>
-                          <Flex
-                            justify="between"
-                            className="p-3 bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
-                            onClick={() => toggleModulePermissions(selectedRole, module.id)}
-                          >
-                            <Flex gap={2}>
-                              <ModuleIcon size={16} className="text-gray-500" />
-                              <Stack gap={0}>
-                                <Title>{module.label}</Title>
-                                <Muted>{grantedCount}/{modulePerms.length} permissions</Muted>
-                              </Stack>
-                            </Flex>
-                            <Flex
-                              align="center"
-                              justify="center"
-                              className={`w-5 h-5 rounded ${
-                                allGranted ? 'bg-primary-600 text-white' : grantedCount > 0 ? 'bg-primary-200' : 'bg-gray-200'
-                              }`}
-                            >
-                              {allGranted && <Check size={12} />}
-                            </Flex>
-                          </Flex>
-
-                          <ContentGrid columns={4} className="p-3">
-                            {modulePerms.map(perm => (
-                              <Checkbox
-                                key={perm.id}
-                                label={
-                                  <Stack gap={0}>
-                                    <Text className="text-sm">{perm.label}</Text>
-                                    <Muted>{perm.description}</Muted>
-                                  </Stack>
-                                }
-                                checked={hasPermission(selectedRole, perm.id)}
-                                onChange={() => togglePermission(selectedRole, perm.id)}
-                              />
-                            ))}
-                          </ContentGrid>
-                        </Card>
-                      );
-                    })}
-                  </Stack>
-                )}
+                    </div>
+                  ) : (
+                    <Muted className="text-xs">Aucune page configurée</Muted>
+                  )}
+                </Stack>
               </CardContent>
             </Card>
-          )}
-        </>
-      ) : (
-        <Card>
-          <DataTable
-            columns={[
-              {
-                key: 'label',
-                label: 'Module / Permission',
-                render: (_, row) => row.type === 'module' ? (
-                  <Flex gap={2}>
-                    <row.icon size={14} className="text-gray-500" />
-                    <Title>{row.label}</Title>
-                  </Flex>
-                ) : (
-                  <Muted className="pl-6 text-sm">{row.label}</Muted>
-                ),
-              },
-              ...roles.filter(r => r.id !== 'student').map(role => ({
-                key: `role_${role.id}`,
-                label: <Badge className={role.color}>{role.label}</Badge>,
-                align: 'center',
-                render: (_, row) => {
-                  const isSystemRole = role.id === 'admin' || role.id === 'director';
-                  if (row.type === 'module') {
-                    const grantedCount = countModulePermissions(role.id, row.moduleId);
-                    const totalCount = row.permCount;
-                    const allGranted = grantedCount === totalCount;
-                    return isSystemRole ? (
-                      <Check size={14} className="text-green-600 mx-auto" />
-                    ) : (
-                      <Button
-                        variant={allGranted ? 'primary-solid' : grantedCount > 0 ? 'secondary' : 'ghost'}
-                        size="sm"
-                        onClick={() => toggleModulePermissions(role.id, row.moduleId)}
-                      >
-                        {allGranted ? <Check size={12} /> : grantedCount > 0 ? grantedCount : ''}
-                      </Button>
-                    );
-                  }
-                  const granted = hasPermission(role.id, row.permId);
-                  return isSystemRole ? (
-                    <Check size={14} className="text-green-600 mx-auto" />
-                  ) : (
-                    <Checkbox
-                      checked={granted}
-                      onChange={() => togglePermission(role.id, row.permId)}
-                    />
-                  );
-                },
-              })),
-            ]}
-            data={PERMISSION_MODULES.flatMap((module) => [
-              { id: `module_${module.id}`, type: 'module', label: module.label, icon: module.icon, moduleId: module.id, permCount: module.permissions.length },
-              ...module.permissions.map(perm => (
-                { id: `perm_${perm.id}`, type: 'permission', label: perm.label, permId: perm.id, moduleId: module.id }
-              )),
-            ])}
-            pageSize={999}
-            hoverable={false}
-          />
-
-          <Flex gap={4} className="p-3 bg-gray-50 border-t border-gray-100">
-            <Muted>Legende:</Muted>
-            <Flex gap={1}>
-              <Badge variant="success-solid"><Check size={10} /></Badge>
-              <Muted>Toutes permissions</Muted>
-            </Flex>
-            <Flex gap={1}>
-              <Badge variant="warning-solid">2</Badge>
-              <Muted>Permissions partielles</Muted>
-            </Flex>
-            <Flex gap={1}>
-              <Badge variant="default">-</Badge>
-              <Muted>Aucune permission</Muted>
-            </Flex>
-          </Flex>
-        </Card>
+          ))}
+        </Grid>
       )}
+
+      {/* Create / Edit Modal */}
+      <Modal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        size="lg"
+        title={editingTeam ? `Modifier — ${editingTeam.label}` : 'Nouvelle équipe'}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setShowModal(false)}>
+              Annuler
+            </Button>
+            <Button onClick={handleSubmit} disabled={submitting}>
+              {submitting ? 'Enregistrement...' : editingTeam ? 'Mettre à jour' : 'Créer'}
+            </Button>
+          </>
+        }
+      >
+        <Stack gap={4}>
+          {/* Label */}
+          <FormField label="Nom de l'équipe" required error={errors.label}>
+            <Input
+              value={formData.label}
+              onChange={e => {
+                const val = e.target.value;
+                setFormData(prev => ({
+                  ...prev,
+                  label: val,
+                  // Auto-generate slug only in create mode
+                  ...(editingTeam ? {} : {
+                    slug: val.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_-]/g, ''),
+                  }),
+                }));
+                if (errors.label) setErrors(prev => ({ ...prev, label: null }));
+              }}
+              placeholder="Ex: Pédagogie"
+            />
+          </FormField>
+
+          {/* Slug — only editable on create */}
+          {!editingTeam && (
+            <FormField label="Identifiant (slug)" required error={errors.slug}>
+              <Input
+                value={formData.slug}
+                onChange={e => {
+                  setFormData(prev => ({ ...prev, slug: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, '') }));
+                  if (errors.slug) setErrors(prev => ({ ...prev, slug: null }));
+                }}
+                placeholder="Ex: pedagogy"
+              />
+              <Muted className="mt-1 text-xs">Identifiant unique, non modifiable après création (lettres minuscules, chiffres, _ ou -)</Muted>
+            </FormField>
+          )}
+
+          {/* Description */}
+          <FormField label="Description">
+            <Textarea
+              value={formData.description}
+              onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
+              placeholder="Décrivez le périmètre de cette équipe..."
+              rows={2}
+            />
+          </FormField>
+
+          {/* Color */}
+          <FormField label="Couleur">
+            <Flex wrap gap={2}>
+              {COLOR_OPTIONS.map(option => (
+                <button
+                  key={option.color}
+                  type="button"
+                  onClick={() => handleColorSelect(option)}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs transition-all ${
+                    formData.color === option.color
+                      ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]'
+                      : 'border-[var(--border-subtle)] hover:border-[var(--border-default)]'
+                  } ${option.bg}`}
+                >
+                  <span className={`font-medium ${option.color}`}>{option.label}</span>
+                </button>
+              ))}
+            </Flex>
+          </FormField>
+
+          {/* Pages accessibles — grouped by section */}
+          <FormField label={`Pages accessibles (${formData.modules.length} sélectionnées)`}>
+            <Stack gap={2}>
+              {ALL_NAV_GROUPS.map(group => {
+                const groupPageIds = group.pages.map(p => p.id);
+                const checkedCount = groupPageIds.filter(id => formData.modules.includes(id)).length;
+                const allChecked = checkedCount === groupPageIds.length;
+                const someChecked = checkedCount > 0 && !allChecked;
+
+                const toggleGroup = () => {
+                  if (allChecked) {
+                    setFormData(prev => ({ ...prev, modules: prev.modules.filter(m => !groupPageIds.includes(m)) }));
+                  } else {
+                    setFormData(prev => ({ ...prev, modules: [...new Set([...prev.modules, ...groupPageIds])] }));
+                  }
+                };
+
+                return (
+                  <div key={group.id} className="border border-[var(--border-subtle)] rounded-lg overflow-hidden">
+                    {/* Group header — click to toggle all */}
+                    <button
+                      type="button"
+                      onClick={toggleGroup}
+                      className="w-full px-3 py-2 bg-[var(--bg-elevated)] flex items-center justify-between hover:bg-[var(--bg-elevated)] transition-colors"
+                    >
+                      <Flex gap={2} align="center">
+                        <div className={`w-4 h-4 rounded-sm flex-shrink-0 flex items-center justify-center border transition-colors ${
+                          allChecked ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)]'
+                          : someChecked ? 'bg-[var(--accent-primary)]/40 border-[var(--accent-primary)]'
+                          : 'border-[var(--border-default)] bg-white'
+                        }`}>
+                          {(allChecked || someChecked) && <Check size={9} strokeWidth={3} className="text-white" />}
+                        </div>
+                        <span className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wide">
+                          {group.group}
+                        </span>
+                      </Flex>
+                      <span className="text-xs text-[var(--text-tertiary)]">{checkedCount}/{groupPageIds.length}</span>
+                    </button>
+                    {/* Individual pages */}
+                    <div className="p-2 grid grid-cols-2 gap-1">
+                      {group.pages.map(page => {
+                        const isChecked = formData.modules.includes(page.id);
+                        return (
+                          <button
+                            key={page.id}
+                            type="button"
+                            onClick={() => toggleModule(page.id)}
+                            className={`flex items-center gap-2 px-2 py-1.5 rounded text-left text-xs transition-colors ${
+                              isChecked
+                                ? 'bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]'
+                                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+                            }`}
+                          >
+                            <div className={`w-3.5 h-3.5 rounded-sm flex-shrink-0 flex items-center justify-center border transition-colors ${
+                              isChecked ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)]' : 'border-[var(--border-default)]'
+                            }`}>
+                              {isChecked && <Check size={8} strokeWidth={3} className="text-white" />}
+                            </div>
+                            {page.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </Stack>
+          </FormField>
+        </Stack>
+      </Modal>
+
+      <Toast {...toastProps} />
+      <ConfirmDialog {...dialogProps} />
     </Stack>
   );
 }

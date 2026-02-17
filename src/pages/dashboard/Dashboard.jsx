@@ -95,9 +95,10 @@ function AlertItemContent({ student }) {
 }
 
 export default function Dashboard() {
-  const { user } = useAuthStore();
+  const { user, getUserTeams, hasTeam } = useAuthStore();
   const { students, promotions, fetchStudents, fetchPromotions } = useApiStore();
   const { setActiveModule } = useAppStore();
+  const userTeams = getUserTeams();
 
   useEffect(() => {
     fetchStudents();
@@ -112,11 +113,21 @@ export default function Dashboard() {
     : 0;
   const studentsAtRisk = students.filter(s => s.attendanceRate < 80 || s.gpa < 2.5);
 
-  const quickActions = [
-    { label: 'Nouvelle admission', icon: Users, onClick: () => setActiveModule('admissions') },
-    { label: 'Saisir les notes', icon: GraduationCap, onClick: () => setActiveModule('grades') },
-    { label: 'Pointer la presence', icon: Calendar, onClick: () => setActiveModule('attendance') },
-  ];
+  // Team-based quick actions
+  const quickActions = [];
+  if (hasTeam('admission')) {
+    quickActions.push({ label: 'Nouvelle admission', icon: Users, onClick: () => setActiveModule('admissions') });
+  }
+  if (hasTeam('pedagogy')) {
+    quickActions.push({ label: 'Saisir les notes', icon: GraduationCap, onClick: () => setActiveModule('grades') });
+    quickActions.push({ label: 'Pointer la presence', icon: Calendar, onClick: () => setActiveModule('attendance') });
+  }
+  if (hasTeam('career')) {
+    quickActions.push({ label: 'Offres d\'emploi', icon: TrendingUp, onClick: () => setActiveModule('career-center') });
+  }
+  if (hasTeam('campus')) {
+    quickActions.push({ label: 'Nouvel evenement', icon: Calendar, onClick: () => setActiveModule('events') });
+  }
 
   // Prepare promotions data for DataList
   const promotionsData = promotions.slice(0, 4).map(promo => ({
@@ -133,36 +144,69 @@ export default function Dashboard() {
         className="pt-2"
       />
 
-      {/* Metrics */}
+      {/* Metrics - Team-based visibility */}
       <StatsGrid columns={4} className="py-4">
-        <StatCard
-          icon={Users}
-          label="Etudiants actifs"
-          value={activeStudents}
-          subValue={`sur ${totalStudents} inscrits`}
-          color="blue"
-        />
-        <StatCard
-          icon={TrendingUp}
-          label="Taux de presence"
-          value={`${avgAttendance}%`}
-          trend={avgAttendance >= 85 ? '+2%' : '-3%'}
-          color={avgAttendance >= 85 ? 'green' : 'red'}
-        />
-        <StatCard
-          icon={GraduationCap}
-          label="Promotions"
-          value={promotions.length}
-          subValue="actives"
-          color="purple"
-        />
-        <StatCard
-          icon={AlertCircle}
-          label="A surveiller"
-          value={studentsAtRisk.length}
-          subValue="etudiants"
-          color="red"
-        />
+        {(hasTeam('pedagogy') || hasTeam('admission')) && (
+          <StatCard
+            icon={Users}
+            label="Etudiants actifs"
+            value={activeStudents}
+            subValue={`sur ${totalStudents} inscrits`}
+            color="blue"
+          />
+        )}
+        {hasTeam('pedagogy') && (
+          <>
+            <StatCard
+              icon={TrendingUp}
+              label="Taux de presence"
+              value={`${avgAttendance}%`}
+              trend={avgAttendance >= 85 ? '+2%' : '-3%'}
+              color={avgAttendance >= 85 ? 'green' : 'red'}
+            />
+            <StatCard
+              icon={GraduationCap}
+              label="Promotions"
+              value={promotions.length}
+              subValue="actives"
+              color="purple"
+            />
+            <StatCard
+              icon={AlertCircle}
+              label="A surveiller"
+              value={studentsAtRisk.length}
+              subValue="etudiants"
+              color="red"
+            />
+          </>
+        )}
+        {hasTeam('admission') && !hasTeam('pedagogy') && (
+          <StatCard
+            icon={Users}
+            label="Candidats"
+            value="--"
+            subValue="en cours"
+            color="purple"
+          />
+        )}
+        {hasTeam('career') && (
+          <StatCard
+            icon={TrendingUp}
+            label="Offres actives"
+            value="--"
+            subValue="offres d'emploi"
+            color="green"
+          />
+        )}
+        {hasTeam('campus') && (
+          <StatCard
+            icon={Calendar}
+            label="Evenements"
+            value="--"
+            subValue="a venir"
+            color="blue"
+          />
+        )}
       </StatsGrid>
 
       <Divider />
@@ -170,7 +214,8 @@ export default function Dashboard() {
       <Grid columns={3} gap={8}>
         {/* Left column - Promotions & Alerts */}
         <Stack gap={8} className="col-span-2">
-          {/* Promotions Section */}
+          {/* Promotions Section - Pedagogy team only */}
+          {hasTeam('pedagogy') && (
           <Card>
             <SectionHeader
               title="Promotions"
@@ -218,8 +263,10 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Alerts Section */}
-          {studentsAtRisk.length > 0 && (
+          )}
+
+          {/* Alerts Section - Pedagogy team only */}
+          {hasTeam('pedagogy') && studentsAtRisk.length > 0 && (
             <Card>
               <SectionHeader
                 title="Etudiants a surveiller"
@@ -252,16 +299,18 @@ export default function Dashboard() {
         </Stack>
 
         {/* Right column - Quick Actions */}
-        <Card>
-          <SectionHeader title="Actions rapides" className="mb-4" />
-          <CardContent>
-            <Stack gap={0}>
-              {quickActions.map((action, i) => (
-                <QuickActionItem key={i} {...action} />
-              ))}
-            </Stack>
-          </CardContent>
-        </Card>
+        {quickActions.length > 0 && (
+          <Card>
+            <SectionHeader title="Actions rapides" className="mb-4" />
+            <CardContent>
+              <Stack gap={0}>
+                {quickActions.map((action, i) => (
+                  <QuickActionItem key={i} {...action} />
+                ))}
+              </Stack>
+            </CardContent>
+          </Card>
+        )}
       </Grid>
     </Page>
   );
