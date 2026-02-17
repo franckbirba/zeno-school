@@ -7,5 +7,5 @@ export * from './grades';
 export * from './teachers';
 export * from './planning';
 export * from './councils';
-export * from './projects';
+export * from './student-projects';
 export * from './analytics';
