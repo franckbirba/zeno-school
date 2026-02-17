@@ -8,6 +8,9 @@ import { Sidebar, Header } from './components/Layout';
 import { configureIntegrations } from './services/integrations';
 import { ChatProvider } from './contexts/ChatContext';
 import './utils/migrateLocalStorage';
+
+// DEV ONLY - Role Switcher
+import { RoleSwitcher } from './components/dev';
 import {
   Login,
   AuthCallback,
@@ -54,6 +57,8 @@ import {
   RetroPlanning,
   TaskForm,
   TeamDashboard,
+  PlanningTemplateEditor,
+  PlanningTemplateForm,
   TemplateEditor,
   TemplatesDataset,
   TemplateForm,
@@ -124,13 +129,20 @@ import {
 } from './pages';
 
 function MainApp() {
-  const { user } = useAuthStore();
+  const { user, restoreDevRole } = useAuthStore();
   const store = useAppStore();
   // Use Zustand store for sidebar state - persists across navigation
   const sidebarOpen = useAppStore((state) => state.sidebarOpen);
   const setSidebarOpen = useAppStore((state) => state.setSidebarOpen);
   const [expandedSections, setExpandedSections] = useState(['academic', 'admissions-section']);
   const [initialResizeDone, setInitialResizeDone] = useState(false);
+
+  // DEV MODE: Restore dev role override on page load
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      restoreDevRole();
+    }
+  }, [restoreDevRole]);
 
   // Handle window resize - collapse sidebar on smaller screens
   useEffect(() => {
@@ -261,9 +273,9 @@ function MainApp() {
             <Route path="retro-planning" element={<RetroPlanning />} />
             <Route path="retro-planning/tasks/:taskId/edit" element={<TaskForm />} />
             <Route path="team-dashboard" element={<TeamDashboard />} />
-            <Route path="templates" element={<TemplateEditor />} />
-            <Route path="templates/new" element={<TemplateForm />} />
-            <Route path="templates/:id/edit" element={<TemplateForm />} />
+            <Route path="templates" element={<PlanningTemplateEditor />} />
+            <Route path="templates/new" element={<PlanningTemplateForm />} />
+            <Route path="templates/:id/edit" element={<PlanningTemplateForm />} />
             <Route path="tig-management" element={<TIGDataset />} />
             <Route path="tig-management/new" element={<TIGAssignForm />} />
             <Route path="tig-management/types/new" element={<TIGTypeForm />} />
@@ -391,10 +403,20 @@ function ProtectedRoute({ children, allowedRoles }) {
 }
 
 function App() {
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, restoreDevRole } = useAuthStore();
+
+  // DEV MODE: Restore dev role override on app mount
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      restoreDevRole();
+    }
+  }, [restoreDevRole]);
 
   return (
     <ChatProvider>
+      {/* DEV MODE: Role Switcher - visible on all pages */}
+      {import.meta.env.DEV && isAuthenticated && <RoleSwitcher />}
+
       <Routes>
       {/* Public routes */}
       <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" replace />} />

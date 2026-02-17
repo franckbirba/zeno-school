@@ -245,12 +245,90 @@ export const useAuthStore = create(
           }
         }
 
+        // Clear dev role override on logout
+        localStorage.removeItem('devRoleOverride');
+        localStorage.removeItem('devOriginalRole');
+
         set({
           user: null,
           token: null,
           isAuthenticated: false,
           error: null,
         });
+      },
+
+      // ==================== DEV MODE - ROLE SWITCHING ====================
+      // DEV ONLY: Permet de switcher entre rôles pour tester les portails
+      setDevRole: (role) => {
+        // Only allow in development mode
+        if (import.meta.env.DEV) {
+          const currentUser = get().user;
+          if (!currentUser) return;
+
+          // Store original role on first switch
+          const originalRole = localStorage.getItem('devOriginalRole') || currentUser.role;
+          if (!localStorage.getItem('devOriginalRole')) {
+            localStorage.setItem('devOriginalRole', originalRole);
+          }
+
+          // Update user with new role
+          set({
+            user: {
+              ...currentUser,
+              role: role,
+              roleInfo: getRoleInfo(role),
+              __devMode: true,
+              __originalRole: originalRole,
+            }
+          });
+
+          // Store dev role override
+          localStorage.setItem('devRoleOverride', role);
+        }
+      },
+
+      clearDevRole: () => {
+        if (import.meta.env.DEV) {
+          const currentUser = get().user;
+          if (!currentUser) return;
+
+          const originalRole = localStorage.getItem('devOriginalRole') || currentUser.__originalRole || 'admin';
+
+          set({
+            user: {
+              ...currentUser,
+              role: originalRole,
+              roleInfo: getRoleInfo(originalRole),
+              __devMode: false,
+              __originalRole: undefined,
+            }
+          });
+
+          localStorage.removeItem('devRoleOverride');
+          localStorage.removeItem('devOriginalRole');
+        }
+      },
+
+      // Restore dev role on page load if exists
+      restoreDevRole: () => {
+        if (import.meta.env.DEV) {
+          const devRole = localStorage.getItem('devRoleOverride');
+          const currentUser = get().user;
+
+          if (devRole && currentUser && currentUser.role !== devRole) {
+            const originalRole = localStorage.getItem('devOriginalRole') || currentUser.role;
+
+            set({
+              user: {
+                ...currentUser,
+                role: devRole,
+                roleInfo: getRoleInfo(devRole),
+                __devMode: true,
+                __originalRole: originalRole,
+              }
+            });
+          }
+        }
       },
 
       // ==================== TOKEN MANAGEMENT ====================
