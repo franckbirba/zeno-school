@@ -18,10 +18,14 @@ const GROUP_TO_PAGES = {
   'import-export':['data-import'],
 };
 
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  console.error('❌ FATAL: JWT_SECRET environment variable is not set. Refusing to start.');
-  process.exit(1);
+// Lazy getter — evaluated at first call (after dotenv.config() has run in index.js)
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    console.error('❌ FATAL: JWT_SECRET environment variable is not set. Refusing to start.');
+    process.exit(1);
+  }
+  return secret;
 }
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
@@ -35,7 +39,7 @@ export function generateToken(user) {
       type: user.type || 'user', // user, student, candidate, parent, partner
       teams: user.teams || [],   // team slugs for page-level access control
     },
-    JWT_SECRET,
+    getJwtSecret(),
     { expiresIn: JWT_EXPIRES_IN }
   );
 }
@@ -50,7 +54,7 @@ export async function authenticateToken(req, res, next) {
       return res.status(401).json({ error: 'Token d\'authentification requis' });
     }
 
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, getJwtSecret());
 
     // Attach user info to request
     req.user = decoded;
@@ -288,7 +292,7 @@ export async function optionalAuth(req, res, next) {
     const token = authHeader && authHeader.split(' ')[1];
 
     if (token) {
-      const decoded = jwt.verify(token, JWT_SECRET);
+      const decoded = jwt.verify(token, getJwtSecret());
       req.user = decoded;
     }
 
