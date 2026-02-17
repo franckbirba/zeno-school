@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MessageCircle, User, Clock, Mail } from 'lucide-react';
 import { useAuthStore } from '../../../../store/authStore';
+import { getApiUrl } from '../../../../config/api';
 import {
   Card,
   CardContent,
@@ -29,7 +30,7 @@ export default function StudentChatHistory({ studentId }) {
       try {
         setLoading(true);
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads?studentId=${studentId}`,
+          `${getApiUrl()}/chat/threads?studentId=${studentId}`,
           {
             headers: { 'Authorization': `Bearer ${token}` },
           }

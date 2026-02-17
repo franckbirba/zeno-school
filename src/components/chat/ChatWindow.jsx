@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Send, Loader } from 'lucide-react';
 import { useChat } from '../../contexts/ChatContext';
 import { useAuthStore } from '../../store/authStore';
+import { getApiUrl } from '../../config/api';
 
 /**
  * ChatWindow - Main chat interface
@@ -78,7 +79,7 @@ export default function ChatWindow({ category, contactType, onClose }) {
   const loadMessages = async (threadId) => {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${threadId}/messages`,
+        `${getApiUrl()}/chat/threads/${threadId}/messages`,
         {
           headers: { 'Authorization': `Bearer ${token}` },
         }
@@ -90,7 +91,7 @@ export default function ChatWindow({ category, contactType, onClose }) {
 
         // Mark as read
         await fetch(
-          `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${threadId}/read`,
+          `${getApiUrl()}/chat/threads/${threadId}/read`,
           {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${token}` },
@@ -136,7 +137,7 @@ export default function ChatWindow({ category, contactType, onClose }) {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${currentThread._id}/messages`,
+        `${getApiUrl()}/chat/threads/${currentThread._id}/messages`,
         {
           method: 'POST',
           headers: {

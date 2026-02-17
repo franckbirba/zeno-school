@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MessageCircle, Send, Loader, User, Clock, CheckCheck, Search } from 'lucide-react';
 import { useChat } from '../../contexts/ChatContext';
 import { useAuthStore } from '../../store/authStore';
+import { getApiUrl } from '../../config/api';
 import { Page, PageHeader, Card, EmptyState, Button, Input, Text, Muted, Flex, Stack, Tabs, TabList, Tab } from '../../components/ui';
 import { useURLTab } from '../../hooks/useURLState';
 
@@ -33,7 +34,7 @@ export default function Messages() {
     if (!token) return;
 
     try {
-      let url = `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads`;
+      let url = `${getApiUrl()}/chat/threads`;
 
       // Add status filter based on tab
       if (tab === 'archived') {
@@ -76,7 +77,7 @@ export default function Messages() {
     setLoading(true);
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${threadId}/messages`,
+        `${getApiUrl()}/chat/threads/${threadId}/messages`,
         {
           headers: { 'Authorization': `Bearer ${token}` },
         }
@@ -88,7 +89,7 @@ export default function Messages() {
 
         // Mark as read
         await fetch(
-          `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${threadId}/read`,
+          `${getApiUrl()}/chat/threads/${threadId}/read`,
           {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${token}` },
@@ -141,7 +142,7 @@ export default function Messages() {
 
         // Auto-mark as read since staff is viewing
         fetch(
-          `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${selectedThread._id}/read`,
+          `${getApiUrl()}/chat/threads/${selectedThread._id}/read`,
           {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${token}` },
@@ -164,7 +165,7 @@ export default function Messages() {
 
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads/${selectedThread._id}/messages`,
+        `${getApiUrl()}/chat/threads/${selectedThread._id}/messages`,
         {
           method: 'POST',
           headers: {

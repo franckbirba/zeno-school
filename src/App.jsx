@@ -512,7 +512,7 @@ function App() {
 
       {/* Default redirect based on role */}
       <Route
-        path="/"
+        path="*"
         element={
           isAuthenticated ? (
             user?.role === 'candidate' ? (

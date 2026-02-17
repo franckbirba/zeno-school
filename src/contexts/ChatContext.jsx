@@ -1,6 +1,13 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { io } from 'socket.io-client';
 import { useAuthStore } from '../store/authStore';
+import { getApiUrl } from '../config/api';
+
+// Socket connects to the origin (not /api) — Traefik routes /socket.io to backend
+const getSocketOrigin = () => {
+  const apiUrl = getApiUrl(); // e.g. https://zeno.epitools.bj/api
+  return apiUrl.replace(/\/api$/, '');  // strip trailing /api
+};
 
 const ChatContext = createContext(null);
 
@@ -16,7 +23,7 @@ export function ChatProvider({ children }) {
     if (!token) return;
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads`, {
+      const response = await fetch(`${getApiUrl()}/chat/threads`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -43,7 +50,7 @@ export function ChatProvider({ children }) {
   useEffect(() => {
     if (!token || !user) return;
 
-    const socketInstance = io(import.meta.env.VITE_API_URL || 'http://localhost:9000', {
+    const socketInstance = io(getSocketOrigin(), {
       auth: { token },
       transports: ['websocket', 'polling'],
     });
@@ -96,7 +103,7 @@ export function ChatProvider({ children }) {
       const payload = { participants, subject, category };
       console.log('[Chat] Creating thread with payload:', payload);
 
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:9000'}/api/chat/threads`, {
+      const response = await fetch(`${getApiUrl()}/chat/threads`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
