@@ -1,5 +1,5 @@
 import express from 'express';
-import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess, requirePageAccessOrSelf } from '../middleware/auth.js';
 import Quiz from '../models/Quiz.js';
 import Question from '../models/Question.js';
 import TestSession from '../models/TestSession.js';
@@ -9,7 +9,7 @@ import { importQuestionsFromCSV, exportQuestionsToCSV } from '../services/questi
 
 const router = express.Router();
 router.use(authenticateToken);
-router.use(requirePageAccess('quiz-management'));
+router.use(requirePageAccessOrSelf('quiz-management'));
 
 // ==================== QUIZ MANAGEMENT (Admin) ====================
 

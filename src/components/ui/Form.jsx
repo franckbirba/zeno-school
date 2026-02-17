@@ -15,7 +15,7 @@ export function FormField({ label, required, error, children, className = '' }) 
   );
 }
 
-export function Input({ className = '', ...props }) {
+export function Input({ className = '', leftIcon, rightIcon, ...props }) {
   return (
     <input
       className={`w-full px-3 py-2 text-sm text-[var(--text-primary)] bg-[var(--bg-surface)] border border-[var(--border-default)] rounded placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:bg-[var(--bg-elevated)] focus:outline-none transition-colors ${className}`}

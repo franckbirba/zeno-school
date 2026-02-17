@@ -32,9 +32,16 @@ export default function AuthCallback() {
 
         setStatus('success');
 
-        // Redirect to dashboard after short delay
+        // Redirect to the correct portal based on role
+        const roleRedirects = {
+          candidate: '/candidate',
+          student: '/student',
+          parent: '/parent-portal',
+        };
+        const redirectPath = roleRedirects[user.role] || '/';
+
         setTimeout(() => {
-          navigate('/');
+          navigate(redirectPath);
         }, 1500);
       } catch (error) {
         console.error('OAuth callback error:', error);

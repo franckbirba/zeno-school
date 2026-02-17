@@ -185,7 +185,6 @@ app.use('/api/pedagogical-records', pedagogicalRecordRoutes);
 app.use('/api/academic-records', academicRecordRoutes);
 app.use('/api/message-templates', messageTemplateRoutes);
 app.use('/api/grading-templates', gradingTemplateRoutes);
-app.use('/api', quizRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/interview-slots', interviewSlotRoutes);
 app.use('/api/interview-sessions', interviewSessionRoutes);
@@ -213,6 +212,8 @@ app.use('/api/roles', roleRoutes);
 app.use('/api/teams', teamRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/parent-portal', parentPortalRoutes);
+// NOTE: quizRoutes is mounted last at /api (broad prefix) to avoid shadowing all other /api/* routes
+app.use('/api', quizRoutes);
 
 // Socket.io setup
 const io = new SocketIOServer(httpServer, {

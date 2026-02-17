@@ -1,16 +1,30 @@
 import express from 'express';
 import Student from '../models/Student.js';
-import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess, requirePageAccessOrSelf } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All student routes require authentication + page-level access
 router.use(authenticateToken);
-router.use(requirePageAccess('students'));
+router.use(requirePageAccessOrSelf('students'));
 
-// GET all students (staff with appropriate roles)
-router.get('/', requireRole('admin', 'director', 'daf', 'pedagogy', 'admissions', 'staff'), async (req, res) => {
+// GET all students — staff sees all, students see only their own record
+router.get('/', async (req, res) => {
   try {
+    // Students can only access their own record
+    if (req.user.role === 'student' || req.user.type === 'student') {
+      const student = await Student.findOne({ email: req.user.email });
+      if (!student) {
+        return res.status(404).json({ error: 'Student not found' });
+      }
+      return res.json([student]); // Wrapped in array for API consistency
+    }
+
+    // Staff/admin: require appropriate role
+    if (!['admin', 'director', 'daf', 'pedagogy', 'admissions', 'staff'].includes(req.user.role)) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
     const { promotionId, status, search, matricule } = req.query;
 
     const filter = {};

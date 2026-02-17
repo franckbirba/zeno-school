@@ -449,7 +449,12 @@ function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    return <Navigate to="/" replace />;
+    const portalRedirects = {
+      student: '/student',
+      parent: '/parent-portal',
+      candidate: '/candidate',
+    };
+    return <Navigate to={portalRedirects[user?.role] || '/login'} replace />;
   }
 
   return children;

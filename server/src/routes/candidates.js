@@ -4,13 +4,13 @@ import InterviewSlot from '../models/InterviewSlot.js';
 import MessageTemplate from '../models/MessageTemplate.js';
 import IntegrationConfig from '../models/IntegrationConfig.js';
 import AppSettings from '../models/AppSettings.js';
-import { authenticateToken, requireRole, optionalAuth, requirePageAccess } from '../middleware/auth.js';
+import { authenticateToken, requireRole, optionalAuth, requirePageAccess, requirePageAccessOrSelf } from '../middleware/auth.js';
 import { replaceTemplateVariables } from '../utils/templateUtils.js';
 import { sendEmailWithTemplate } from '../utils/emailService.js';
 
 const router = express.Router();
 router.use(authenticateToken);
-router.use(requirePageAccess('admissions-pipeline'));
+router.use(requirePageAccessOrSelf('admissions-pipeline'));
 
 // GET all candidates
 router.get('/', authenticateToken, async (req, res) => {

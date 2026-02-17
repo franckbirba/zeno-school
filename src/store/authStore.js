@@ -258,107 +258,101 @@ export const useAuthStore = create(
       },
 
       // ==================== DEV MODE - ROLE SWITCHING ====================
-      // DEV ONLY: Permet de switcher entre rôles pour tester les portails
+      // Permet de switcher entre rôles pour tester les portails
+      // Note: changes only local state — JWT token on server stays unchanged
       setDevRole: (role, teams, rights) => {
-        // Only allow in development mode
-        if (import.meta.env.DEV) {
-          const currentUser = get().user;
-          if (!currentUser) return;
+        const currentUser = get().user;
+        if (!currentUser) return;
 
-          // Store original role/teams on first switch
-          const originalRole = localStorage.getItem('devOriginalRole') || currentUser.role;
-          const originalTeams = currentUser.__originalTeams ?? currentUser.teams;
-          const originalRights = currentUser.__originalRights ?? currentUser.rights;
-          if (!localStorage.getItem('devOriginalRole')) {
-            localStorage.setItem('devOriginalRole', originalRole);
-          }
+        // Store original role/teams on first switch
+        const originalRole = localStorage.getItem('devOriginalRole') || currentUser.role;
+        const originalTeams = currentUser.__originalTeams ?? currentUser.teams;
+        const originalRights = currentUser.__originalRights ?? currentUser.rights;
+        if (!localStorage.getItem('devOriginalRole')) {
+          localStorage.setItem('devOriginalRole', originalRole);
+        }
 
-          // If switching back to the original role+teams, just clear the dev override
-          const teamsMatch = JSON.stringify(teams ?? []) === JSON.stringify(originalTeams ?? []);
-          if (role === originalRole && teamsMatch) {
-            get().clearDevRole();
-            return;
-          }
+        // If switching back to the original role+teams, just clear the dev override
+        const teamsMatch = JSON.stringify(teams ?? []) === JSON.stringify(originalTeams ?? []);
+        if (role === originalRole && teamsMatch) {
+          get().clearDevRole();
+          return;
+        }
 
-          // Update user with new role, teams, and rights
-          set({
-            user: {
-              ...currentUser,
-              role: role,
-              teams: teams ?? currentUser.teams,
-              rights: rights ?? currentUser.rights,
-              roleInfo: getRoleInfo(role),
-              __devMode: true,
-              __originalRole: originalRole,
-              __originalTeams: originalTeams,
-              __originalRights: originalRights,
-            }
-          });
+        // Update user with new role, teams, and rights
+        set({
+          user: {
+            ...currentUser,
+            role: role,
+            teams: teams ?? currentUser.teams,
+            rights: rights ?? currentUser.rights,
+            roleInfo: getRoleInfo(role),
+            __devMode: true,
+            __originalRole: originalRole,
+            __originalTeams: originalTeams,
+            __originalRights: originalRights,
+          }
+        });
 
-          // Store dev role override
-          localStorage.setItem('devRoleOverride', role);
-          if (teams !== undefined) {
-            localStorage.setItem('devTeamsOverride', JSON.stringify(teams));
-          }
-          if (rights !== undefined) {
-            localStorage.setItem('devRightsOverride', JSON.stringify(rights));
-          }
+        // Store dev role override in localStorage so it survives page reload
+        localStorage.setItem('devRoleOverride', role);
+        if (teams !== undefined) {
+          localStorage.setItem('devTeamsOverride', JSON.stringify(teams));
+        }
+        if (rights !== undefined) {
+          localStorage.setItem('devRightsOverride', JSON.stringify(rights));
         }
       },
 
       clearDevRole: () => {
-        if (import.meta.env.DEV) {
-          const currentUser = get().user;
-          if (!currentUser) return;
+        const currentUser = get().user;
+        if (!currentUser) return;
 
-          const originalRole = localStorage.getItem('devOriginalRole') || currentUser.__originalRole || 'admin';
+        const originalRole = localStorage.getItem('devOriginalRole') || currentUser.__originalRole || 'admin';
 
-          set({
-            user: {
-              ...currentUser,
-              role: originalRole,
-              teams: currentUser.__originalTeams ?? currentUser.teams,
-              rights: currentUser.__originalRights ?? currentUser.rights,
-              roleInfo: getRoleInfo(originalRole),
-              __devMode: false,
-              __originalRole: undefined,
-              __originalTeams: undefined,
-              __originalRights: undefined,
-            }
-          });
+        set({
+          user: {
+            ...currentUser,
+            role: originalRole,
+            teams: currentUser.__originalTeams ?? currentUser.teams,
+            rights: currentUser.__originalRights ?? currentUser.rights,
+            roleInfo: getRoleInfo(originalRole),
+            __devMode: false,
+            __originalRole: undefined,
+            __originalTeams: undefined,
+            __originalRights: undefined,
+          }
+        });
 
-          localStorage.removeItem('devRoleOverride');
-          localStorage.removeItem('devOriginalRole');
-          localStorage.removeItem('devTeamsOverride');
-          localStorage.removeItem('devRightsOverride');
-        }
+        localStorage.removeItem('devRoleOverride');
+        localStorage.removeItem('devOriginalRole');
+        localStorage.removeItem('devTeamsOverride');
+        localStorage.removeItem('devRightsOverride');
       },
 
       // Restore dev role on page load if exists
       restoreDevRole: () => {
-        if (import.meta.env.DEV) {
-          const devRole = localStorage.getItem('devRoleOverride');
-          const devTeamsRaw = localStorage.getItem('devTeamsOverride');
-          const currentUser = get().user;
+        const devRole = localStorage.getItem('devRoleOverride');
+        const devTeamsRaw = localStorage.getItem('devTeamsOverride');
+        const currentUser = get().user;
 
-          if (devRole && currentUser && currentUser.role !== devRole) {
-            const originalRole = localStorage.getItem('devOriginalRole') || currentUser.role;
-            const devTeams = devTeamsRaw ? JSON.parse(devTeamsRaw) : currentUser.teams;
-            const devRightsRaw = localStorage.getItem('devRightsOverride');
-            const devRights = devRightsRaw ? JSON.parse(devRightsRaw) : currentUser.rights;
+        if (devRole && currentUser && currentUser.role !== devRole) {
+          const originalRole = localStorage.getItem('devOriginalRole') || currentUser.role;
+          const devTeams = devTeamsRaw ? JSON.parse(devTeamsRaw) : currentUser.teams;
+          const devRightsRaw = localStorage.getItem('devRightsOverride');
+          const devRights = devRightsRaw ? JSON.parse(devRightsRaw) : currentUser.rights;
 
-            set({
-              user: {
-                ...currentUser,
-                role: devRole,
-                teams: devTeams,
-                rights: devRights,
-                roleInfo: getRoleInfo(devRole),
-                __devMode: true,
-                __originalRole: originalRole,
-              }
-            });
-          }
+          set({
+            user: {
+              ...currentUser,
+              role: devRole,
+              teams: devTeams,
+              rights: devRights,
+              roleInfo: getRoleInfo(devRole),
+              __devMode: true,
+              __originalRole: originalRole,
+            }
+          });
         }
       },
 

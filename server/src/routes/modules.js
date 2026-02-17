@@ -1,13 +1,13 @@
 import express from 'express';
 import Module from '../models/Module.js';
-import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess, requirePageAccessOrSelf } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// All module routes require authentication and staff roles
+// All module routes require authentication
+// Students/portal users can read modules; only staff can write
 router.use(authenticateToken);
-router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
-router.use(requirePageAccess('modules'));
+router.use(requirePageAccessOrSelf('modules'));
 
 // GET all modules
 router.get('/', async (req, res) => {
@@ -39,8 +39,8 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// POST create module
-router.post('/', async (req, res) => {
+// POST create module (staff only)
+router.post('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const module = new Module(req.body);
     await module.save();
@@ -50,8 +50,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT update module
-router.put('/:id', async (req, res) => {
+// PUT update module (staff only)
+router.put('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const module = await Module.findByIdAndUpdate(
       req.params.id,
@@ -69,8 +69,8 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// DELETE module
-router.delete('/:id', async (req, res) => {
+// DELETE module (staff only)
+router.delete('/:id', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {
     const module = await Module.findByIdAndDelete(req.params.id);
 

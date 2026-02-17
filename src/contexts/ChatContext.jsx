@@ -52,7 +52,7 @@ export function ChatProvider({ children }) {
 
     const socketInstance = io(getSocketOrigin(), {
       auth: { token },
-      transports: ['websocket', 'polling'],
+      transports: ['polling', 'websocket'],
     });
 
     socketInstance.on('connect', () => {

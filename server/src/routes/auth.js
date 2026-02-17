@@ -97,10 +97,11 @@ router.post('/login', loginRateLimit, async (req, res) => {
     await user.save();
 
     // Generate JWT token (include teams for page-level access control)
+    // For portal users (parent, candidate, partner), fall back to userType if role is not stored
     const token = generateToken({
       _id: user._id,
       email: user.email,
-      role: user.role,
+      role: user.role || userType,
       type: userType,
       teams: user.teams || [],
     });

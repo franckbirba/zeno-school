@@ -7,7 +7,7 @@ import Student from '../models/Student.js';
 import Candidate from '../models/Candidate.js';
 import Promotion from '../models/Promotion.js';
 import MessageTemplate from '../models/MessageTemplate.js';
-import { authenticateToken, requireRole, optionalAuth, requirePageAccess } from '../middleware/auth.js';
+import { authenticateToken, requireRole, optionalAuth, requirePageAccess, requirePageAccessOrSelf } from '../middleware/auth.js';
 import { sendBatchEmailsWithTemplate, sendEmailWithTemplate, sendRawEmail } from '../utils/emailService.js';
 import { replaceTemplateVariables, prepareEventTemplateData } from '../utils/templateUtils.js';
 
@@ -15,7 +15,7 @@ const router = express.Router();
 
 // All event routes require authentication
 router.use(authenticateToken);
-router.use(requirePageAccess('events'));
+router.use(requirePageAccessOrSelf('events'));
 
 // GET all events (authenticated users can view)
 router.get('/', async (req, res) => {
