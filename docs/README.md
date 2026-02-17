@@ -2,6 +2,8 @@
 
 Welcome to the comprehensive documentation for the Epitech Africa School Management Platform.
 
+> **Quick Navigation**: See [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) for a comprehensive index of all 47 documentation files.
+
 ## Table of Contents
 
 ### Getting Started
@@ -10,11 +12,12 @@ Welcome to the comprehensive documentation for the Epitech Africa School Managem
 - [Development Guide](DEVELOPMENT.md) - Development environment setup
 - [Contributing Guidelines](CONTRIBUTING.md) - How to contribute
 - [Project Structure](PROJECT_STRUCTURE.md) - Codebase organization
-- [Installation Guide](guides/MIGRATION_GUIDE.md) - Setup and migration instructions
 
 ### Architecture & Design
-- [Design System](design/DESIGN_SYSTEM.md) - Complete design system guide
+- **[Design Guidelines](architecture/DESIGN_GUIDELINES.md)** - **PRIMARY REFERENCE** for all UI/UX decisions (1144 lines)
+- **[Feature Inventory](FEATURE_INVENTORY.csv)** - Complete feature list with implementation status
 - [Module Status](architecture/MODULE_STATUS.md) - Current state of all modules
+- [Refactoring Plan](architecture/REFACTORING_PLAN.md) - Architecture improvement roadmap
 - [Test Plan](architecture/TEST_PLAN.md) - Testing strategy and coverage
 
 ### API Documentation
@@ -31,13 +34,13 @@ Welcome to the comprehensive documentation for the Epitech Africa School Managem
   - [Testing](guides/TEMPLATE_BUILDER_TESTING.md)
 
 ### Integration Guides
-- [Moodle Integration](integrations/MOODLE_INTEGRATION.md) - LMS integration
-  - [Complete Setup](integrations/MOODLE_INTEGRATION_COMPLETE.md)
-  - [Auto Setup](integrations/MOODLE_AUTO_SETUP.md)
 - [DocuSeal Integration](integrations/DOCUSEAL_SETUP.md) - Document signing
   - [Getting Tokens](integrations/GET_DOCUSEAL_TOKEN.md)
   - [Advanced Integration](integrations/DOCUSEAL_INTEGRATION.md)
-- [Formbricks Integration](integrations/FORMBRICKS_INTEGRATION.md) - Surveys and feedback
+
+**Deprecated Integrations** (archived Feb 2026):
+- ~~Moodle Integration~~ - Removed from roadmap
+- ~~Formbricks Integration~~ - Removed from roadmap
 
 ### Deployment
 - [Docker Deployment](deployment/DOCKER.md) - Containerized deployment (main guide)
@@ -69,28 +72,36 @@ If you need assistance:
 2. Review the [Main README](../README.md)
 3. Contact the development team
 
-### Historical Reports
-- [Initial Audit Report](reports/AUDIT_REPORT.md) - First reorganization audit
+### Historical Reports (Archive)
+- [Initial Audit Report](reports/AUDIT_REPORT.md) - First reorganization audit (Jan 2026)
 - [Design Migration Summary](reports/DESIGN_MIGRATION_SUMMARY.md) - Design system migration
+- [Design Refactoring Summary](reports/DESIGN_REFACTORING_SUMMARY.md) - UI component refactoring
 - [Docker Stack Report](reports/DOCKER_STACK_REPORT.md) - Docker infrastructure setup
 - [Reorganization Changelog](reports/REORGANIZATION_CHANGELOG.md) - File movement history
+- [Archived Docs](archive/) - Outdated migration guides and cleanup reports
 
 ## Documentation Structure
 
 ```
 docs/
-├── README.md (this file)
-├── QUICK_START.md          # Quick setup guide
-├── DEVELOPMENT.md          # Development guide
-├── CONTRIBUTING.md         # Contribution guidelines
-├── PROJECT_STRUCTURE.md    # Project organization
-├── api/                    # API documentation
-├── architecture/           # System design and architecture
-├── design/                 # Design system documentation
-├── deployment/             # Deployment and infrastructure
-├── guides/                 # User and feature guides
-├── integrations/           # Third-party integration guides
-└── reports/                # Historical reports and audits
+├── README.md (this file)          # Documentation index
+├── FEATURE_INVENTORY.csv          # Complete feature list with status
+├── QUICK_START.md                 # Quick setup guide
+├── DEVELOPMENT.md                 # Development guide
+├── CONTRIBUTING.md                # Contribution guidelines
+├── PROJECT_STRUCTURE.md           # Project organization
+├── finance-csv-format.md          # Finance import format spec
+├── api/                           # API documentation
+├── architecture/                  # System design and architecture
+│   ├── DESIGN_GUIDELINES.md       # PRIMARY UI/UX reference (1144 lines)
+│   ├── MODULE_STATUS.md           # Implementation status
+│   ├── REFACTORING_PLAN.md        # Architecture roadmap
+│   └── TEST_PLAN.md               # Testing strategy
+├── deployment/                    # Deployment and infrastructure
+├── guides/                        # User and feature guides
+├── integrations/                  # Third-party integration guides
+├── reports/                       # Historical reports (archive)
+└── archive/                       # Archived/outdated documentation
 ```
 
 ## Contributing to Documentation

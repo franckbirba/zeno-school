@@ -83,25 +83,29 @@ See [Docker Guide](docs/deployment/DOCKER.md) for complete instructions.
 
 ## Documentation
 
-Comprehensive documentation is available in the [`/docs`](docs/) directory:
+Comprehensive documentation is available in the [`/docs`](docs/) directory (47 files):
 
-**Essential Reading:**
+**📖 Quick Navigation:**
+- **[Documentation Index](docs/DOCUMENTATION_INDEX.md)** - Comprehensive index of all 47 documentation files
+
+**🚀 Essential Reading:**
 - [Quick Start Guide](docs/QUICK_START.md) - 5-minute Docker setup
 - [Development Guide](docs/DEVELOPMENT.md) - Development environment and workflows
 - [Contributing Guidelines](docs/CONTRIBUTING.md) - How to contribute
 - [Project Structure](docs/PROJECT_STRUCTURE.md) - Codebase organization
 
-**Technical Documentation:**
+**🎨 Technical Documentation:**
+- **[Design Guidelines](docs/architecture/DESIGN_GUIDELINES.md)** - **PRIMARY REFERENCE** for all UI/UX decisions (1144 lines)
+- [Feature Inventory](docs/FEATURE_INVENTORY.csv) - Complete feature list with implementation status
 - [API Documentation](docs/api/README_API.md) - REST API reference
-- [Design System](docs/design/DESIGN_SYSTEM.md) - UI/UX design guide
 - [Docker Deployment](docs/deployment/DOCKER.md) - Complete Docker stack guide
 
-**Feature Guides:**
+**📚 Feature Guides:**
 - [User Guides](docs/guides/) - Feature-specific guides (Candidate Portal, Enrollment, etc.)
 - [Integration Guides](docs/integrations/) - Third-party integrations (Moodle, DocuSeal, Formbricks)
 - [Architecture Docs](docs/architecture/) - System design and module status
 
-**Browse all documentation:** [docs/README.md](docs/README.md)
+**Browse all documentation:** [docs/README.md](docs/README.md) | [Complete Index](docs/DOCUMENTATION_INDEX.md)
 
 ## Project Structure
 
@@ -187,11 +191,17 @@ See `.env.example` files for complete configuration options.
 ## Integration Support
 
 The platform integrates with:
-- **Moodle** - Learning Management System ([Setup Guide](docs/integrations/MOODLE_INTEGRATION.md))
 - **DocuSeal** - Document signing ([Setup Guide](docs/integrations/DOCUSEAL_SETUP.md))
-- **Formbricks** - Survey and feedback ([Setup Guide](docs/integrations/FORMBRICKS_INTEGRATION.md))
+- **Fillout** - Form builder and data collection
+- **Resend** - Transactional email service
+- **MinIO** - S3-compatible object storage
+- **Permify** - Authorization service (ReBAC)
 - **Odoo** - CRM and accounting (planned)
-- **Coderbyte** - Technical assessments (planned)
+- **Coderbyte** - Technical assessments (in progress)
+
+**Deprecated Integrations** (removed Feb 2026):
+- ~~Moodle~~ - LMS integration cancelled
+- ~~Formbricks~~ - Survey integration cancelled
 
 ## Contributing
 
