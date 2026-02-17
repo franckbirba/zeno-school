@@ -14,7 +14,7 @@ import {
   Home, Users, Calendar, Award, Bell, LogOut, ChevronRight,
   Clock, Mail, User, Phone, Download, FileText, DollarSign,
   GraduationCap, CalendarDays, MapPin, UserPlus, CheckCircle,
-  UserCheck, X, Zap, AlertTriangle, XCircle, FileCheck
+  UserCheck, X, Zap, AlertTriangle, XCircle, FileCheck, CalendarCheck
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import apiService from '../../services/apiService';
@@ -193,6 +193,7 @@ export default function ParentPortal() {
   const [documents, setDocuments] = useState({ documents: [], categories: [] });
   const [payments, setPayments] = useState({ payments: [], stats: {}, nextPayment: null });
   const [meetingRequests, setMeetingRequests] = useState({ requests: [] });
+  const [schedule, setSchedule] = useState({ events: [], period: {} });
   const [loading, setLoading] = useState(true);
   const [eventLoading, setEventLoading] = useState(null);
   const { toastProps, showToast } = useToast();
@@ -265,6 +266,10 @@ export default function ParentPortal() {
         // Fetch payments
         const paymentsData = await apiService.get(`/parent-portal/children/${selectedChild._id}/payments`);
         setPayments(paymentsData || { payments: [], stats: {}, nextPayment: null });
+
+        // Fetch schedule (current week)
+        const scheduleData = await apiService.get(`/parent-portal/children/${selectedChild._id}/schedule`);
+        setSchedule(scheduleData || { events: [], period: {} });
       } catch (error) {
         console.error('Error fetching child data:', error);
       }
@@ -541,6 +546,7 @@ export default function ParentPortal() {
             <Tab value="dashboard" icon={Home}>Accueil</Tab>
             <Tab value="grades" icon={Award}>Notes</Tab>
             <Tab value="attendance" icon={Clock}>Assiduité</Tab>
+            <Tab value="schedule" icon={CalendarCheck}>Emploi du temps</Tab>
             <Tab value="documents" icon={FileText}>Documents</Tab>
             <Tab value="payments" icon={DollarSign}>Paiements</Tab>
             <Tab value="meetings" icon={Calendar}>Rendez-vous</Tab>
@@ -734,6 +740,93 @@ export default function ParentPortal() {
                   icon={Users}
                   title="Sélectionnez un enfant"
                   description="Choisissez un enfant pour voir son assiduité"
+                />
+              )}
+            </CardContent>
+          </Card>
+        </TabPanel>
+
+        {/* Schedule Tab */}
+        <TabPanel value="schedule" activeValue={activeTab}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Emploi du temps - {selectedChild?.firstName} {selectedChild?.lastName}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {selectedChild ? (
+                schedule.events.length > 0 ? (
+                  <Stack gap={4}>
+                    {/* Period info */}
+                    {schedule.period?.startDate && (
+                      <Muted>
+                        Semaine du {new Date(schedule.period.startDate).toLocaleDateString('fr-FR')} au{' '}
+                        {new Date(schedule.period.endDate).toLocaleDateString('fr-FR')}
+                      </Muted>
+                    )}
+
+                    {/* Events grouped by day */}
+                    {Object.entries(
+                      schedule.events.reduce((acc, event) => {
+                        const date = new Date(event.date).toLocaleDateString('fr-FR', {
+                          weekday: 'long',
+                          day: 'numeric',
+                          month: 'long'
+                        });
+                        if (!acc[date]) acc[date] = [];
+                        acc[date].push(event);
+                        return acc;
+                      }, {})
+                    ).map(([date, dayEvents]) => (
+                      <Stack gap={3} key={date}>
+                        <Title className="text-primary-600 mt-2">{date}</Title>
+                        <Stack gap={2}>
+                          {dayEvents.map((event, idx) => (
+                            <Card key={idx} className="py-3 border-b border-gray-100">
+                              <Flex justify="between" align="start">
+                                <Stack gap={1} className="flex-1">
+                                  <Flex gap={2} align="center">
+                                    <Badge variant="info" className="shrink-0">
+                                      {event.startTime} - {event.endTime}
+                                    </Badge>
+                                    <Title>{event.moduleName || event.title}</Title>
+                                  </Flex>
+                                  {event.moduleCode && (
+                                    <Muted>{event.moduleCode} • {event.type}</Muted>
+                                  )}
+                                  {event.roomName && (
+                                    <InfoRow icon={MapPin}>
+                                      {event.roomName}
+                                      {event.roomBuilding && ` - ${event.roomBuilding}`}
+                                    </InfoRow>
+                                  )}
+                                  {event.teachers && event.teachers.length > 0 && (
+                                    <InfoRow icon={User}>
+                                      {event.teachers.join(', ')}
+                                    </InfoRow>
+                                  )}
+                                  {event.description && (
+                                    <Description className="mt-1">{event.description}</Description>
+                                  )}
+                                </Stack>
+                              </Flex>
+                            </Card>
+                          ))}
+                        </Stack>
+                      </Stack>
+                    ))}
+                  </Stack>
+                ) : (
+                  <EmptyState
+                    icon={CalendarCheck}
+                    title="Aucun cours"
+                    description="Aucun cours programmé pour cette semaine"
+                  />
+                )
+              ) : (
+                <EmptyState
+                  icon={Users}
+                  title="Sélectionnez un enfant"
+                  description="Choisissez un enfant pour voir son emploi du temps"
                 />
               )}
             </CardContent>

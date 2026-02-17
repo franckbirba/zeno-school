@@ -301,6 +301,75 @@ router.get('/children/:childId/payments', authenticateToken, requireRole('parent
   }
 });
 
+// GET /api/parent-portal/children/:childId/schedule - Child schedule/timetable
+router.get('/children/:childId/schedule', authenticateToken, requireRole('parent'), authorizeParentAccess, async (req, res) => {
+  try {
+    const { childId } = req.params;
+    const { startDate, endDate } = req.query;
+
+    // Get student to find their promotion
+    const student = await Student.findById(childId).select('promotionId');
+    if (!student || !student.promotionId) {
+      return res.json({
+        events: [],
+        message: 'No promotion assigned to this student'
+      });
+    }
+
+    // Import Planning model dynamically
+    const Planning = (await import('../models/Planning.js')).default;
+
+    // Build date range (default to current week)
+    const start = startDate ? new Date(startDate) : (() => {
+      const today = new Date();
+      const dayOfWeek = today.getDay();
+      const monday = new Date(today);
+      monday.setDate(today.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+      monday.setHours(0, 0, 0, 0);
+      return monday;
+    })();
+
+    const end = endDate ? new Date(endDate) : (() => {
+      const sunday = new Date(start);
+      sunday.setDate(start.getDate() + 6);
+      sunday.setHours(23, 59, 59, 999);
+      return sunday;
+    })();
+
+    // Fetch planning events for this student's promotion
+    const events = await Planning.find({
+      promotionId: student.promotionId,
+      date: { $gte: start, $lte: end },
+    })
+      .sort({ date: 1, startTime: 1 })
+      .populate('moduleId', 'name code type')
+      .populate('roomId', 'name building')
+      .populate('pedagogoIds', 'firstName lastName');
+
+    res.json({
+      events: events.map(e => ({
+        _id: e._id,
+        date: e.date,
+        startTime: e.startTime,
+        endTime: e.endTime,
+        type: e.type,
+        moduleName: e.moduleId?.name,
+        moduleCode: e.moduleId?.code,
+        moduleType: e.moduleId?.type,
+        roomName: e.roomId?.name,
+        roomBuilding: e.roomId?.building,
+        teachers: e.pedagogoIds?.map(p => `${p.firstName} ${p.lastName}`),
+        title: e.title,
+        description: e.description,
+      })),
+      period: { startDate: start, endDate: end }
+    });
+  } catch (error) {
+    console.error('Error fetching schedule:', error);
+    res.status(500).json({ error: 'Failed to fetch schedule' });
+  }
+});
+
 // POST /api/parent-portal/meeting-requests - Create meeting request
 router.post('/meeting-requests', authenticateToken, requireRole('parent'), async (req, res) => {
   try {
