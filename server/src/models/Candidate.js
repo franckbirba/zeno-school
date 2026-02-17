@@ -248,6 +248,9 @@ const candidateSchema = new mongoose.Schema({
   interviewInvitedBy: String,
   interviewSessionId: String,
 
+  // Submission tracking
+  submittedAt: Date, // Date when candidate submitted their complete application
+
   // Form responses tracking
   formResponses: [{
     formId: String,
