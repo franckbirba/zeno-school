@@ -472,7 +472,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
                 </div>
 
                 {/* ── DEV: Switch Role section ─────────────────────── */}
-                {isDevEnv && (
+                {(isDevEnv || ['admin', 'director'].includes(user?.role)) && (
                   <div style={{ borderBottom: '1px solid var(--border-subtle)' }}>
                     {/* Toggle row */}
                     <button
