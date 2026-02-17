@@ -3,10 +3,10 @@ import { io } from 'socket.io-client';
 import { useAuthStore } from '../store/authStore';
 import { getApiUrl } from '../config/api';
 
-// Socket connects to the origin (not /api) — Traefik routes /socket.io to backend
+// Socket connects via /api/socket.io so it goes through the same nginx proxy rule as /api/*
 const getSocketOrigin = () => {
   const apiUrl = getApiUrl(); // e.g. https://zeno.epitools.bj/api
-  return apiUrl.replace(/\/api$/, '');  // strip trailing /api
+  return apiUrl.replace(/\/api$/, '');  // strip trailing /api → base origin
 };
 
 const ChatContext = createContext(null);
@@ -51,6 +51,7 @@ export function ChatProvider({ children }) {
     if (!token || !user) return;
 
     const socketInstance = io(getSocketOrigin(), {
+      path: '/api/socket.io',
       auth: { token },
       transports: ['polling', 'websocket'],
     });

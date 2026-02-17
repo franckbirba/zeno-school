@@ -217,6 +217,7 @@ app.use('/api', quizRoutes);
 
 // Socket.io setup
 const io = new SocketIOServer(httpServer, {
+  path: '/api/socket.io',
   cors: {
     origin: allowedOrigins,
     credentials: true,
