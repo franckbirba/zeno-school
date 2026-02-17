@@ -32,3 +32,4 @@ server/.env.production
 *.sln
 *.sw?
 .claude/
+server/server/
