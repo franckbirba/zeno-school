@@ -133,12 +133,14 @@ app.use(cors({
 app.use(mongoSanitize());
 
 // Global rate limit — 200 req/15 min per real client IP (trust proxy is set above)
+// Skip Socket.io polling requests — they are authenticated and would exhaust the limit
 app.use(rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 200,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Trop de requêtes, veuillez réessayer dans 15 minutes.' },
+  skip: (req) => req.path.startsWith('/api/socket.io'),
 }));
 
 // Small limit globally; file-upload routes override with their own multer limits
