@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import { useAppStore } from './store/appStore';
@@ -9,8 +9,8 @@ import { configureIntegrations } from './services/integrations';
 import { ChatProvider } from './contexts/ChatContext';
 import './utils/migrateLocalStorage';
 
-// DEV ONLY - Role Switcher
-import { RoleSwitcher } from './components/dev';
+// DEV ONLY - Role Switcher (now integrated in Header user menu)
+// import { RoleSwitcher } from './components/dev';
 import {
   Login,
   AuthCallback,
@@ -33,7 +33,6 @@ import {
   InstallmentForm,
   StudentPortal,
   ParentPortal,
-  MeetingRequestForm,
   Admissions,
   AddCandidateModal,
   AnalyticsDashboardModal,
@@ -45,7 +44,7 @@ import {
   CandidateSignup,
   CandidatePortal,
   CandidateProfile,
-  AdmissionsChat,
+  Messages,
   Settings,
   Reports,
   CareerDataset,
@@ -57,7 +56,7 @@ import {
   RetroPlanning,
   TaskForm,
   TeamDashboard,
-  PlanningTemplateEditor,
+  PlanningTemplatesDataset,
   PlanningTemplateForm,
   TemplateEditor,
   TemplatesDataset,
@@ -128,6 +127,54 @@ import {
   UserForm
 } from './pages';
 
+// Page-level access: maps group IDs → individual page IDs (mirrors server/src/middleware/auth.js)
+const GROUP_TO_PAGES = {
+  'pedagogy':     ['students', 'promotions', 'modules', 'projects', 'grades', 'epitech-grading', 'attendance', 'pedagogical-team', 'teachers', 'tig-management', 'class-councils', 'disciplinary-councils', 'pedagogical-analytics'],
+  'project-mgmt': ['planning', 'retro-planning', 'team-dashboard', 'planning-templates'],
+  'admissions':   ['admissions-pipeline', 'enrollments', 'interview-slots', 'quiz-management'],
+  'crm':          ['crm-contacts', 'templates', 'documents', 'file-explorer', 'template-builder', 'document-validation'],
+  'campus':       ['events', 'rooms', 'buildings', 'inventory'],
+  'career':       ['career-center', 'alumni', 'achievements'],
+  'finance':      ['finance-dashboard', 'finance-payments', 'finance-schedule', 'finance-import'],
+  'reports':      ['reports-analytics'],
+  'import-export':['data-import'],
+};
+
+// Route guard — redirects to / if user's teams don't grant access to pageId
+function PageRoute({ pageId, children }) {
+  const { user } = useAuthStore();
+  const allTeams = useApiStore(state => state.teams);
+
+  const hasAccess = useMemo(() => {
+    if (!user) return false;
+    // Admin and director bypass all team checks
+    if (user.role === 'admin' || user.role === 'director') return true;
+    // Student/parent/candidate have dedicated portals — don't redirect them from here
+    if (['student', 'parent', 'candidate', 'partner'].includes(user.role)) return true;
+
+    const userTeamSlugs = new Set(user.teams || []);
+    const userModuleIds = new Set();
+    for (const team of (allTeams || [])) {
+      if (userTeamSlugs.has(team.slug)) {
+        for (const mod of (team.modules || [])) userModuleIds.add(mod);
+      }
+    }
+
+    // Direct page ID match
+    if (userModuleIds.has(pageId)) return true;
+
+    // GROUP_TO_PAGES backward compat: group ID expands to page IDs
+    for (const [group, pages] of Object.entries(GROUP_TO_PAGES)) {
+      if (userModuleIds.has(group) && pages.includes(pageId)) return true;
+    }
+
+    return false;
+  }, [user, allTeams, pageId]);
+
+  if (!hasAccess) return <Navigate to="/" replace />;
+  return children;
+}
+
 function MainApp() {
   const { user, restoreDevRole } = useAuthStore();
   const store = useAppStore();
@@ -162,9 +209,10 @@ function MainApp() {
     return () => window.removeEventListener('resize', handleResize);
   }, [initialResizeDone, setSidebarOpen]);
 
-  // Fetch roles from API on startup
+  // Fetch roles and teams from API on startup
   useEffect(() => {
     useApiStore.getState().fetchRoles();
+    useApiStore.getState().fetchTeams();
   }, []);
 
   // Load integrations configuration on app startup
@@ -223,9 +271,9 @@ function MainApp() {
             <Route index element={<Dashboard />} />
 
             {/* Pedagogy */}
-            <Route path="students" element={<StudentsDataset />} />
-            <Route path="students/new" element={<StudentForm />} />
-            <Route path="students/:id" element={<StudentProfile />} />
+            <Route path="students" element={<PageRoute pageId="students"><StudentsDataset /></PageRoute>} />
+            <Route path="students/new" element={<PageRoute pageId="students"><StudentForm /></PageRoute>} />
+            <Route path="students/:id" element={<PageRoute pageId="students"><StudentProfile /></PageRoute>} />
             <Route path="students/:id/edit" element={<StudentForm />} />
             <Route path="students/:id/pedagogical" element={<StudentPedagogicalPage />} />
             <Route path="students/:id/pedagogical/comments/new" element={<PedagogicalCommentForm />} />
@@ -273,9 +321,9 @@ function MainApp() {
             <Route path="retro-planning" element={<RetroPlanning />} />
             <Route path="retro-planning/tasks/:taskId/edit" element={<TaskForm />} />
             <Route path="team-dashboard" element={<TeamDashboard />} />
-            <Route path="templates" element={<PlanningTemplateEditor />} />
-            <Route path="templates/new" element={<PlanningTemplateForm />} />
-            <Route path="templates/:id/edit" element={<PlanningTemplateForm />} />
+            <Route path="planning-templates" element={<PlanningTemplatesDataset />} />
+            <Route path="planning-templates/new" element={<PlanningTemplateForm />} />
+            <Route path="planning-templates/:id/edit" element={<PlanningTemplateForm />} />
             <Route path="tig-management" element={<TIGDataset />} />
             <Route path="tig-management/new" element={<TIGAssignForm />} />
             <Route path="tig-management/types/new" element={<TIGTypeForm />} />
@@ -285,88 +333,90 @@ function MainApp() {
             <Route path="disciplinary-councils" element={<DisciplinaryCouncilsDataset />} />
             <Route path="disciplinary-councils/new" element={<IncidentForm />} />
 
+            {/* Messages - Unified for all teams */}
+            <Route path="messages" element={<Messages />} />
+
             {/* Admissions */}
-            <Route path="admissions" element={<Admissions />} />
-            <Route path="admissions/chat" element={<AdmissionsChat />} />
-            <Route path="admissions/campaigns/new" element={<CampaignForm />} />
-            <Route path="admissions/candidates/new" element={<AddCandidateModal />} />
-            <Route path="admissions/candidates/:id" element={<CandidateProfile />} />
-            <Route path="admissions/process-templates" element={<ProcessTemplatesListModal />} />
-            <Route path="admissions/analytics" element={<AnalyticsDashboardModal />} />
-            <Route path="enrollments" element={<EnrollmentsDataset />} />
-            <Route path="enrollments/:id" element={<EnrollmentDetail />} />
-            <Route path="interview-slots" element={<InterviewSlotsDataset />} />
-            <Route path="interview-slots/new" element={<InterviewSlotForm />} />
-            <Route path="quiz-management" element={<QuizzesDataset />} />
+            <Route path="admissions" element={<PageRoute pageId="admissions-pipeline"><Admissions /></PageRoute>} />
+            <Route path="admissions/campaigns/new" element={<PageRoute pageId="admissions-pipeline"><CampaignForm /></PageRoute>} />
+            <Route path="admissions/candidates/new" element={<PageRoute pageId="admissions-pipeline"><AddCandidateModal /></PageRoute>} />
+            <Route path="admissions/candidates/:id" element={<PageRoute pageId="admissions-pipeline"><CandidateProfile /></PageRoute>} />
+            <Route path="admissions/process-templates" element={<PageRoute pageId="admissions-pipeline"><ProcessTemplatesListModal /></PageRoute>} />
+            <Route path="admissions/analytics" element={<PageRoute pageId="admissions-pipeline"><AnalyticsDashboardModal /></PageRoute>} />
+            <Route path="enrollments" element={<PageRoute pageId="enrollments"><EnrollmentsDataset /></PageRoute>} />
+            <Route path="enrollments/:id" element={<PageRoute pageId="enrollments"><EnrollmentDetail /></PageRoute>} />
+            <Route path="interview-slots" element={<PageRoute pageId="interview-slots"><InterviewSlotsDataset /></PageRoute>} />
+            <Route path="interview-slots/new" element={<PageRoute pageId="interview-slots"><InterviewSlotForm /></PageRoute>} />
+            <Route path="quiz-management" element={<PageRoute pageId="quiz-management"><QuizzesDataset /></PageRoute>} />
             <Route path="quiz-management/quizzes/new" element={<QuizForm />} />
             <Route path="quiz-management/quizzes/:id/edit" element={<QuizForm />} />
             <Route path="quiz-management/questions/new" element={<QuestionForm />} />
             <Route path="quiz-management/questions/:id/edit" element={<QuestionForm />} />
-            <Route path="templates" element={<TemplatesDataset />} />
-            <Route path="templates/new" element={<TemplateForm />} />
-            <Route path="templates/:id/edit" element={<TemplateForm />} />
 
             {/* CRM */}
-            <Route path="crm" element={<CRM />} />
-            <Route path="crm/new" element={<ContactForm />} />
-            <Route path="crm/:id" element={<ContactDetail />} />
-            <Route path="crm/:id/edit" element={<ContactForm />} />
-            <Route path="documents" element={<DocumentsDataset />} />
-            <Route path="documents/templates/:templateId/config" element={<TemplateConfigForm />} />
-            <Route path="file-explorer" element={<FileExplorer />} />
-            <Route path="template-builder" element={<TemplateBuilder />} />
-            <Route path="document-validation" element={<DocumentValidation />} />
+            <Route path="crm" element={<PageRoute pageId="crm-contacts"><CRM /></PageRoute>} />
+            <Route path="crm/new" element={<PageRoute pageId="crm-contacts"><ContactForm /></PageRoute>} />
+            <Route path="crm/:id" element={<PageRoute pageId="crm-contacts"><ContactDetail /></PageRoute>} />
+            <Route path="crm/:id/edit" element={<PageRoute pageId="crm-contacts"><ContactForm /></PageRoute>} />
+            <Route path="templates" element={<PageRoute pageId="templates"><TemplatesDataset /></PageRoute>} />
+            <Route path="templates/new" element={<PageRoute pageId="templates"><TemplateForm /></PageRoute>} />
+            <Route path="templates/:id/edit" element={<PageRoute pageId="templates"><TemplateForm /></PageRoute>} />
+            <Route path="documents" element={<PageRoute pageId="documents"><DocumentsDataset /></PageRoute>} />
+            <Route path="documents/templates/:templateId/config" element={<PageRoute pageId="documents"><TemplateConfigForm /></PageRoute>} />
+            <Route path="file-explorer" element={<PageRoute pageId="file-explorer"><FileExplorer /></PageRoute>} />
+            <Route path="template-builder" element={<PageRoute pageId="template-builder"><TemplateBuilder /></PageRoute>} />
+            <Route path="document-validation" element={<PageRoute pageId="document-validation"><DocumentValidation /></PageRoute>} />
 
             {/* Campus */}
-            <Route path="events" element={<EventsDataset />} />
-            <Route path="events/new" element={<EventForm />} />
-            <Route path="events/:id" element={<EventForm />} />
-            <Route path="events/:id/edit" element={<EventForm />} />
-            <Route path="rooms" element={<RoomsDataset />} />
-            <Route path="rooms/new" element={<RoomForm />} />
-            <Route path="rooms/:id" element={<RoomForm />} />
-            <Route path="rooms/:id/edit" element={<RoomForm />} />
-            <Route path="buildings" element={<BuildingsDataset />} />
-            <Route path="buildings/new" element={<BuildingForm />} />
-            <Route path="buildings/:id" element={<BuildingForm />} />
-            <Route path="buildings/:id/edit" element={<BuildingForm />} />
-            <Route path="inventory" element={<InventoryDataset />} />
-            <Route path="inventory/new" element={<InventoryForm />} />
-            <Route path="inventory/:id" element={<InventoryForm />} />
-            <Route path="inventory/:id/edit" element={<InventoryForm />} />
+            <Route path="events" element={<PageRoute pageId="events"><EventsDataset /></PageRoute>} />
+            <Route path="events/new" element={<PageRoute pageId="events"><EventForm /></PageRoute>} />
+            <Route path="events/:id" element={<PageRoute pageId="events"><EventForm /></PageRoute>} />
+            <Route path="events/:id/edit" element={<PageRoute pageId="events"><EventForm /></PageRoute>} />
+            <Route path="rooms" element={<PageRoute pageId="rooms"><RoomsDataset /></PageRoute>} />
+            <Route path="rooms/new" element={<PageRoute pageId="rooms"><RoomForm /></PageRoute>} />
+            <Route path="rooms/:id" element={<PageRoute pageId="rooms"><RoomForm /></PageRoute>} />
+            <Route path="rooms/:id/edit" element={<PageRoute pageId="rooms"><RoomForm /></PageRoute>} />
+            <Route path="buildings" element={<PageRoute pageId="buildings"><BuildingsDataset /></PageRoute>} />
+            <Route path="buildings/new" element={<PageRoute pageId="buildings"><BuildingForm /></PageRoute>} />
+            <Route path="buildings/:id" element={<PageRoute pageId="buildings"><BuildingForm /></PageRoute>} />
+            <Route path="buildings/:id/edit" element={<PageRoute pageId="buildings"><BuildingForm /></PageRoute>} />
+            <Route path="inventory" element={<PageRoute pageId="inventory"><InventoryDataset /></PageRoute>} />
+            <Route path="inventory/new" element={<PageRoute pageId="inventory"><InventoryForm /></PageRoute>} />
+            <Route path="inventory/:id" element={<PageRoute pageId="inventory"><InventoryForm /></PageRoute>} />
+            <Route path="inventory/:id/edit" element={<PageRoute pageId="inventory"><InventoryForm /></PageRoute>} />
 
             {/* Career */}
-            <Route path="career" element={<CareerDataset />} />
-            <Route path="career/offers/new" element={<JobOfferForm />} />
-            <Route path="career/offers/:id" element={<JobOfferForm />} />
-            <Route path="career/offers/:id/edit" element={<JobOfferForm />} />
-            <Route path="alumni" element={<AlumniDataset />} />
-            <Route path="alumni/new" element={<AlumniForm />} />
-            <Route path="alumni/:id" element={<AlumniDetail />} />
-            <Route path="alumni/:id/edit" element={<AlumniForm />} />
-            <Route path="alumni/:alumniId/experiences/new" element={<ExperienceForm />} />
-            <Route path="alumni/:alumniId/experiences/:experienceId" element={<ExperienceForm />} />
-            <Route path="alumni/:alumniId/experiences/:experienceId/edit" element={<ExperienceForm />} />
-            <Route path="achievements" element={<AchievementsDataset />} />
-            <Route path="achievements/new" element={<AchievementForm />} />
-            <Route path="achievements/:id" element={<AchievementForm />} />
-            <Route path="achievements/:id/edit" element={<AchievementForm />} />
+            <Route path="career" element={<PageRoute pageId="career-center"><CareerDataset /></PageRoute>} />
+            <Route path="career/offers/new" element={<PageRoute pageId="career-center"><JobOfferForm /></PageRoute>} />
+            <Route path="career/offers/:id" element={<PageRoute pageId="career-center"><JobOfferForm /></PageRoute>} />
+            <Route path="career/offers/:id/edit" element={<PageRoute pageId="career-center"><JobOfferForm /></PageRoute>} />
+            <Route path="alumni" element={<PageRoute pageId="alumni"><AlumniDataset /></PageRoute>} />
+            <Route path="alumni/new" element={<PageRoute pageId="alumni"><AlumniForm /></PageRoute>} />
+            <Route path="alumni/:id" element={<PageRoute pageId="alumni"><AlumniDetail /></PageRoute>} />
+            <Route path="alumni/:id/edit" element={<PageRoute pageId="alumni"><AlumniForm /></PageRoute>} />
+            <Route path="alumni/:alumniId/experiences/new" element={<PageRoute pageId="alumni"><ExperienceForm /></PageRoute>} />
+            <Route path="alumni/:alumniId/experiences/:experienceId" element={<PageRoute pageId="alumni"><ExperienceForm /></PageRoute>} />
+            <Route path="alumni/:alumniId/experiences/:experienceId/edit" element={<PageRoute pageId="alumni"><ExperienceForm /></PageRoute>} />
+            <Route path="achievements" element={<PageRoute pageId="achievements"><AchievementsDataset /></PageRoute>} />
+            <Route path="achievements/new" element={<PageRoute pageId="achievements"><AchievementForm /></PageRoute>} />
+            <Route path="achievements/:id" element={<PageRoute pageId="achievements"><AchievementForm /></PageRoute>} />
+            <Route path="achievements/:id/edit" element={<PageRoute pageId="achievements"><AchievementForm /></PageRoute>} />
 
             {/* Finance & Reports */}
-            <Route path="finance" element={<Finance />} />
-            <Route path="finance/import" element={<ImportPaymentsPage />} />
-            <Route path="finance/import/:importType" element={<ImportPaymentsPage />} />
-            <Route path="finance/schedule" element={<InstallmentSchedule />} />
-            <Route path="finance/installments/new" element={<InstallmentForm />} />
-            <Route path="finance/installments/:id" element={<InstallmentForm />} />
-            <Route path="finance/analytics" element={<FinancialDashboard />} />
-            <Route path="finance/students/:id" element={<StudentTuitionDetail />} />
-            <Route path="finance/payments" element={<Finance />} />
-            <Route path="finance/payments/new" element={<PaymentForm />} />
-            <Route path="finance/payments/:id" element={<PaymentDetail />} />
-            <Route path="finance/payments/:id/edit" element={<PaymentForm />} />
-            <Route path="reports" element={<Reports />} />
-            <Route path="pedagogical-analytics" element={<PedagogicalAnalytics />} />
+            <Route path="finance" element={<PageRoute pageId="finance-dashboard"><Finance /></PageRoute>} />
+            <Route path="finance/import" element={<PageRoute pageId="finance-import"><ImportPaymentsPage /></PageRoute>} />
+            <Route path="finance/import/:importType" element={<PageRoute pageId="finance-import"><ImportPaymentsPage /></PageRoute>} />
+            <Route path="finance/schedule" element={<PageRoute pageId="finance-schedule"><InstallmentSchedule /></PageRoute>} />
+            <Route path="finance/installments/new" element={<PageRoute pageId="finance-schedule"><InstallmentForm /></PageRoute>} />
+            <Route path="finance/installments/:id" element={<PageRoute pageId="finance-schedule"><InstallmentForm /></PageRoute>} />
+            <Route path="finance/analytics" element={<PageRoute pageId="finance-dashboard"><FinancialDashboard /></PageRoute>} />
+            <Route path="finance/students/:id" element={<PageRoute pageId="finance-dashboard"><StudentTuitionDetail /></PageRoute>} />
+            <Route path="finance/payments" element={<PageRoute pageId="finance-payments"><Finance /></PageRoute>} />
+            <Route path="finance/payments/new" element={<PageRoute pageId="finance-payments"><PaymentForm /></PageRoute>} />
+            <Route path="finance/payments/:id" element={<PageRoute pageId="finance-payments"><PaymentDetail /></PageRoute>} />
+            <Route path="finance/payments/:id/edit" element={<PageRoute pageId="finance-payments"><PaymentForm /></PageRoute>} />
+            <Route path="reports" element={<PageRoute pageId="reports-analytics"><Reports /></PageRoute>} />
+            <Route path="pedagogical-analytics" element={<PageRoute pageId="pedagogical-analytics"><PedagogicalAnalytics /></PageRoute>} />
 
             {/* Settings */}
             <Route path="data-import" element={<DataImport />} />
@@ -414,9 +464,6 @@ function App() {
 
   return (
     <ChatProvider>
-      {/* DEV MODE: Role Switcher - visible on all pages */}
-      {import.meta.env.DEV && isAuthenticated && <RoleSwitcher />}
-
       <Routes>
       {/* Public routes */}
       <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" replace />} />
@@ -435,7 +482,7 @@ function App() {
 
       {/* Protected routes - Student portal */}
       <Route
-        path="/student"
+        path="/student/*"
         element={
           <ProtectedRoute allowedRoles={['student']}>
             <StudentPortal />
@@ -445,27 +492,19 @@ function App() {
 
       {/* Protected routes - Parent portal */}
       <Route
-        path="/parent-portal"
+        path="/parent-portal/*"
         element={
           <ProtectedRoute allowedRoles={['parent']}>
             <ParentPortal />
           </ProtectedRoute>
         }
       />
-      <Route
-        path="/parent-portal/meeting-request/new"
-        element={
-          <ProtectedRoute allowedRoles={['parent']}>
-            <MeetingRequestForm />
-          </ProtectedRoute>
-        }
-      />
 
       {/* Protected routes - Staff/Admin main app */}
       <Route
-        path="/*"
+        path="*"
         element={
-          <ProtectedRoute allowedRoles={['admin', 'director', 'daf', 'pedagogical_manager', 'staff']}>
+          <ProtectedRoute allowedRoles={['admin', 'director', 'daf', 'pedagogical_manager', 'pedagogy', 'admissions', 'staff']}>
             <MainApp />
           </ProtectedRoute>
         }

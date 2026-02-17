@@ -1,9 +1,32 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Menu, Search, Bell, Settings, User, HelpCircle, LogOut, ChevronDown } from 'lucide-react';
+import { Menu, Search, Bell, Settings, User, HelpCircle, LogOut, ChevronDown, FlaskConical, RotateCcw, ChevronRight } from 'lucide-react';
 import { useNavigate, useLocation, Link, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useAppStore } from '../../store/appStore';
+import { useApiStore } from '../../store/apiStore';
 import { useDatasetUIStore } from '../../store/datasetUIStore';
+
+// ── DEV: Role Switcher constants ─────────────────────────────────────────────
+const _TEAM_SLUG_TO_ROLE = { pedagogy: 'pedagogy', admission: 'admissions', finance: 'daf' };
+const _ROLE_REDIRECT = { student: '/student', parent: '/parent-portal', candidate: '/candidate' };
+const _TEAM_COLOR_HEX = {
+  'text-blue-600': '#2563EB', 'text-purple-600': '#9333EA', 'text-green-600': '#16A34A',
+  'text-orange-600': '#EA580C', 'text-red-600': '#DC2626', 'text-indigo-600': '#4F46E5',
+  'text-teal-600': '#0D9488', 'text-pink-600': '#DB2777', 'text-yellow-600': '#CA8A04',
+};
+const _SYSTEM_ROLES = [
+  { devId: 'admin',    role: 'admin',    teams: null, label: 'Admin / Staff', description: 'Accès complet staff', color: '#8B5CF6' },
+  { devId: 'director', role: 'director', teams: null, label: 'Directeur',     description: 'Vue directeur',       color: '#38BDF8' },
+  { devId: 'staff',    role: 'staff',    teams: [],   label: 'Staff Général', description: 'Staff sans équipe',   color: '#737373' },
+];
+const _PORTAL_ROLES = [
+  { devId: 'student',   role: 'student',   teams: [], label: 'Étudiant',  description: 'Student Portal',   color: '#10B981' },
+  { devId: 'parent',    role: 'parent',    teams: [], label: 'Parent',    description: 'Parent Portal',    color: '#F59E0B' },
+  { devId: 'candidate', role: 'candidate', teams: [], label: 'Candidat',  description: 'Candidate Portal', color: '#EF4444' },
+];
+function _ColorDot({ color }) {
+  return <span style={{ width: 7, height: 7, backgroundColor: color, flexShrink: 0 }} className="rounded-full inline-block" />;
+}
 import { Breadcrumb, ResultsCount, TabList, TabItem, Button } from '../ui';
 import { ZenoLogo } from '../ui/ZenoLogo';
 import { VIEW_ICONS } from '../dataset/constants';
@@ -49,12 +72,56 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, logout } = useAuthStore();
+  const { user, logout, setDevRole, clearDevRole } = useAuthStore();
+  const allTeams = useApiStore(s => s.teams);
   const { notifications, markNotificationRead, getUnreadNotificationsCount } = useAppStore();
   const { config: dsConfig, totalCount, filteredCount, dispatchAction } = useDatasetUIStore();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showDevRoles, setShowDevRoles] = useState(false);
   const [showMobileNav, setShowMobileNav] = useState(false);
+
+  const isDevEnv = import.meta.env.DEV;
+  const isDevMode = user?.__devMode || false;
+
+  // Build dynamic team roles for dev switcher
+  const _teamRoles = allTeams.map(team => ({
+    devId: `team:${team.slug}`,
+    role: _TEAM_SLUG_TO_ROLE[team.slug] || 'staff',
+    teams: [team.slug],
+    label: team.label,
+    description: team.description || `Vue ${team.label}`,
+    color: _TEAM_COLOR_HEX[team.color] || '#737373',
+  }));
+
+  const _isCurrentEntry = (entry) => {
+    if (!user) return false;
+    if (entry.role !== user.role) return false;
+    if (entry.teams === null) return true;
+    if (entry.teams.length === 0 && (!user.teams || user.teams.length === 0)) return true;
+    if (entry.teams.length === 1 && user.teams?.length === 1) return entry.teams[0] === user.teams[0];
+    return false;
+  };
+
+  const _currentEntry = [..._SYSTEM_ROLES, ..._teamRoles, ..._PORTAL_ROLES].find(_isCurrentEntry) || _SYSTEM_ROLES[0];
+
+  const handleDevRoleChange = (entry) => {
+    const teamSlugs = entry.teams === null ? allTeams.map(t => t.slug) : (entry.teams || []);
+    const rights = entry.teams === null
+      ? ['crm', 'projects', 'import_export', 'documents', 'reports']
+      : [...new Set(allTeams.filter(t => teamSlugs.includes(t.slug)).flatMap(t => t.rights || []))];
+    setDevRole(entry.role, teamSlugs, rights);
+    setShowUserMenu(false);
+    setShowDevRoles(false);
+    window.location.href = _ROLE_REDIRECT[entry.role] || '/';
+  };
+
+  const handleDevReset = () => {
+    clearDevRole();
+    setShowUserMenu(false);
+    setShowDevRoles(false);
+    window.location.href = '/';
+  };
   const [expandedMobileSection, setExpandedMobileSection] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const mobileNavRef = useRef(null);
@@ -366,40 +433,136 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
             onClick={() => {
               setShowUserMenu(!showUserMenu);
               setShowNotifications(false);
+              if (showUserMenu) setShowDevRoles(false);
             }}
-            className="flex items-center gap-2 p-1 rounded hover:bg-[var(--bg-elevated)] transition-colors"
+            className="flex items-center gap-1.5 p-1 rounded hover:bg-[var(--bg-elevated)] transition-colors"
           >
-            <div className="w-8 h-8 bg-[var(--accent-primary)] rounded flex items-center justify-center text-[var(--text-on-accent)] font-medium text-xs">
+            {/* Avatar */}
+            <div className="relative w-7 h-7 bg-[var(--accent-primary)] rounded flex items-center justify-center text-[var(--text-on-accent)] font-medium text-xs flex-shrink-0">
               {user?.firstName?.[0]}{user?.lastName?.[0]}
+              {/* DEV mode indicator dot on avatar — only when role has been switched */}
+              {isDevMode && (
+                <span
+                  className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-[var(--bg-base)] flex items-center justify-center"
+                  style={{ backgroundColor: _currentEntry?.color || '#737373' }}
+                />
+              )}
             </div>
+            {/* Show current role name only when actively using a switched role */}
+            {isDevMode && (
+              <span className="hidden sm:block text-xs max-w-[80px] truncate" style={{ color: 'var(--text-secondary)' }}>
+                {_currentEntry?.label || user?.role}
+              </span>
+            )}
+            <ChevronDown size={11} strokeWidth={2} style={{ color: 'var(--text-muted)', transform: showUserMenu ? 'rotate(180deg)' : 'none', transition: 'transform 120ms' }} />
           </button>
 
           {showUserMenu && (
             <>
-              <div className="fixed inset-0" onClick={() => setShowUserMenu(false)} />
-              <div className="absolute right-0 top-full mt-2 w-56 bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded shadow-lg overflow-hidden z-50">
+              <div className="fixed inset-0" onClick={() => { setShowUserMenu(false); setShowDevRoles(false); }} />
+              <div
+                className="absolute right-0 top-full mt-2 bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded shadow-lg overflow-hidden z-50"
+                style={{ width: showDevRoles ? '17rem' : '14rem' }}
+              >
+                {/* Profile header */}
                 <div className="px-4 py-3 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
                   <p className="text-sm font-medium text-[var(--text-primary)]">{user?.firstName} {user?.lastName}</p>
                   <p className="text-xs text-[var(--text-tertiary)] mt-0.5">{user?.email}</p>
                   <p className="text-xs text-[var(--text-muted)] mt-0.5">{user?.roleInfo?.label}</p>
                 </div>
+
+                {/* ── DEV: Switch Role section ─────────────────────── */}
+                {isDevEnv && (
+                  <div style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                    {/* Toggle row */}
+                    <button
+                      onClick={() => setShowDevRoles(v => !v)}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 transition-colors"
+                      style={{ backgroundColor: showDevRoles ? 'var(--bg-elevated)' : undefined }}
+                      onMouseEnter={e => { if (!showDevRoles) e.currentTarget.style.backgroundColor = 'var(--bg-surface)'; }}
+                      onMouseLeave={e => { if (!showDevRoles) e.currentTarget.style.backgroundColor = ''; }}
+                    >
+                      <FlaskConical size={14} strokeWidth={1.5} style={{ color: 'var(--accent-warning)', flexShrink: 0 }} />
+                      <span className="flex-1 text-xs text-left" style={{ color: 'var(--text-secondary)' }}>Switch Role</span>
+                      <_ColorDot color={_currentEntry?.color || '#737373'} />
+                      <span className="text-[10px] truncate max-w-[72px]" style={{ color: 'var(--text-tertiary)' }}>{_currentEntry?.label}</span>
+                      <ChevronRight
+                        size={11} strokeWidth={2}
+                        style={{ color: 'var(--text-muted)', transform: showDevRoles ? 'rotate(90deg)' : 'none', transition: 'transform 120ms', flexShrink: 0 }}
+                      />
+                    </button>
+
+                    {/* Expanded role list */}
+                    {showDevRoles && (
+                      <div style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                        {/* Section renderer */}
+                        {[
+                          { title: 'Système', entries: _SYSTEM_ROLES },
+                          ...(_teamRoles.length > 0 ? [{ title: 'Équipes', entries: _teamRoles }] : []),
+                          { title: 'Portails', entries: _PORTAL_ROLES },
+                        ].map(({ title, entries }, si) => (
+                          <div key={title}>
+                            {si > 0 && <div style={{ borderTop: '1px solid var(--border-subtle)', margin: '2px 0' }} />}
+                            <div className="px-3 pt-2 pb-0.5">
+                              <span className="text-[9px] font-semibold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>{title}</span>
+                            </div>
+                            {entries.map(entry => {
+                              const isCurrent = _isCurrentEntry(entry);
+                              return (
+                                <button
+                                  key={entry.devId}
+                                  onClick={() => handleDevRoleChange(entry)}
+                                  disabled={isCurrent}
+                                  className="w-full flex items-center gap-2 px-3 py-1.5 text-left transition-colors"
+                                  style={{ backgroundColor: isCurrent ? 'var(--bg-elevated)' : undefined, cursor: isCurrent ? 'default' : 'pointer' }}
+                                  onMouseEnter={e => { if (!isCurrent) e.currentTarget.style.backgroundColor = 'var(--bg-surface)'; }}
+                                  onMouseLeave={e => { if (!isCurrent) e.currentTarget.style.backgroundColor = ''; }}
+                                >
+                                  <_ColorDot color={entry.color} />
+                                  <span className="text-xs flex-1 truncate" style={{ color: isCurrent ? 'var(--accent-primary)' : 'var(--text-primary)' }}>
+                                    {entry.label}
+                                  </span>
+                                  {isCurrent && (
+                                    <span className="text-[9px] font-semibold uppercase px-1 py-px rounded-sm flex-shrink-0"
+                                      style={{ color: 'var(--accent-primary)', backgroundColor: 'rgba(139,92,246,0.1)' }}>
+                                      actuel
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ))}
+                        {/* Reset */}
+                        {isDevMode && (
+                          <div style={{ borderTop: '1px solid var(--border-subtle)' }} className="px-3 py-1.5">
+                            <button onClick={handleDevReset} className="flex items-center gap-1.5 text-xs transition-opacity hover:opacity-70"
+                              style={{ color: 'var(--accent-error)' }}>
+                              <RotateCcw size={10} strokeWidth={2} />
+                              Réinitialiser le rôle d'origine
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Nav items */}
                 <div className="p-1">
                   <button className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] rounded transition-colors">
-                    <User size={16} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+                    <User size={14} strokeWidth={1.5} className="text-[var(--text-muted)]" />
                     Mon profil
                   </button>
                   <button
-                    onClick={() => {
-                      setShowUserMenu(false);
-                      navigate('/settings');
-                    }}
+                    onClick={() => { setShowUserMenu(false); navigate('/settings'); }}
                     className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] rounded transition-colors"
                   >
-                    <Settings size={16} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+                    <Settings size={14} strokeWidth={1.5} className="text-[var(--text-muted)]" />
                     Paramètres
                   </button>
                   <button className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] rounded transition-colors">
-                    <HelpCircle size={16} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+                    <HelpCircle size={14} strokeWidth={1.5} className="text-[var(--text-muted)]" />
                     Aide
                   </button>
                 </div>
@@ -408,7 +571,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
                     onClick={logout}
                     className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--accent-error)] hover:bg-[rgba(239,68,68,0.1)] rounded transition-colors"
                   >
-                    <LogOut size={16} strokeWidth={1.5} />
+                    <LogOut size={14} strokeWidth={1.5} />
                     Déconnexion
                   </button>
                 </div>

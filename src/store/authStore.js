@@ -259,31 +259,50 @@ export const useAuthStore = create(
 
       // ==================== DEV MODE - ROLE SWITCHING ====================
       // DEV ONLY: Permet de switcher entre rôles pour tester les portails
-      setDevRole: (role) => {
+      setDevRole: (role, teams, rights) => {
         // Only allow in development mode
         if (import.meta.env.DEV) {
           const currentUser = get().user;
           if (!currentUser) return;
 
-          // Store original role on first switch
+          // Store original role/teams on first switch
           const originalRole = localStorage.getItem('devOriginalRole') || currentUser.role;
+          const originalTeams = currentUser.__originalTeams ?? currentUser.teams;
+          const originalRights = currentUser.__originalRights ?? currentUser.rights;
           if (!localStorage.getItem('devOriginalRole')) {
             localStorage.setItem('devOriginalRole', originalRole);
           }
 
-          // Update user with new role
+          // If switching back to the original role+teams, just clear the dev override
+          const teamsMatch = JSON.stringify(teams ?? []) === JSON.stringify(originalTeams ?? []);
+          if (role === originalRole && teamsMatch) {
+            get().clearDevRole();
+            return;
+          }
+
+          // Update user with new role, teams, and rights
           set({
             user: {
               ...currentUser,
               role: role,
+              teams: teams ?? currentUser.teams,
+              rights: rights ?? currentUser.rights,
               roleInfo: getRoleInfo(role),
               __devMode: true,
               __originalRole: originalRole,
+              __originalTeams: originalTeams,
+              __originalRights: originalRights,
             }
           });
 
           // Store dev role override
           localStorage.setItem('devRoleOverride', role);
+          if (teams !== undefined) {
+            localStorage.setItem('devTeamsOverride', JSON.stringify(teams));
+          }
+          if (rights !== undefined) {
+            localStorage.setItem('devRightsOverride', JSON.stringify(rights));
+          }
         }
       },
 
@@ -298,14 +317,20 @@ export const useAuthStore = create(
             user: {
               ...currentUser,
               role: originalRole,
+              teams: currentUser.__originalTeams ?? currentUser.teams,
+              rights: currentUser.__originalRights ?? currentUser.rights,
               roleInfo: getRoleInfo(originalRole),
               __devMode: false,
               __originalRole: undefined,
+              __originalTeams: undefined,
+              __originalRights: undefined,
             }
           });
 
           localStorage.removeItem('devRoleOverride');
           localStorage.removeItem('devOriginalRole');
+          localStorage.removeItem('devTeamsOverride');
+          localStorage.removeItem('devRightsOverride');
         }
       },
 
@@ -313,15 +338,21 @@ export const useAuthStore = create(
       restoreDevRole: () => {
         if (import.meta.env.DEV) {
           const devRole = localStorage.getItem('devRoleOverride');
+          const devTeamsRaw = localStorage.getItem('devTeamsOverride');
           const currentUser = get().user;
 
           if (devRole && currentUser && currentUser.role !== devRole) {
             const originalRole = localStorage.getItem('devOriginalRole') || currentUser.role;
+            const devTeams = devTeamsRaw ? JSON.parse(devTeamsRaw) : currentUser.teams;
+            const devRightsRaw = localStorage.getItem('devRightsOverride');
+            const devRights = devRightsRaw ? JSON.parse(devRightsRaw) : currentUser.rights;
 
             set({
               user: {
                 ...currentUser,
                 role: devRole,
+                teams: devTeams,
+                rights: devRights,
                 roleInfo: getRoleInfo(devRole),
                 __devMode: true,
                 __originalRole: originalRole,
@@ -413,6 +444,62 @@ export const useAuthStore = create(
         const user = get().user;
         if (!user) return false;
         return user.role === role;
+      },
+
+      // ==================== TEAM-BASED ACCESS ====================
+
+      // Check if user has a specific team assignment
+      hasTeam: (team) => {
+        const user = get().user;
+        if (!user) return false;
+        if (user.role === 'director') return true; // Directors have all teams
+        if (user.role === 'admin') return true; // Admins have all teams
+        return user.teams?.includes(team) || false;
+      },
+
+      // Check if user has a specific right (for shared tools like CRM, Projects, etc.)
+      hasRight: (right) => {
+        const user = get().user;
+        if (!user) return false;
+        if (user.role === 'director' || user.role === 'admin') return true;
+        return user.rights?.includes(right) || false;
+      },
+
+      // Check if pedagogo is assigned to specific promotion/cursus
+      isPedagoAssignedTo: (promotionId, cursusId) => {
+        const user = get().user;
+        if (!user || !user.teams?.includes('pedagogy')) return false;
+        if (user.role === 'director' || user.role === 'admin') return true;
+
+        const assignments = user.pedagogyAssignments || {};
+
+        // Check promotion assignment
+        if (promotionId && assignments.promotions) {
+          const promotionMatch = assignments.promotions.some(
+            id => id === promotionId || id.toString() === promotionId.toString()
+          );
+          if (promotionMatch) return true;
+        }
+
+        // Check cursus assignment
+        if (cursusId && assignments.cursuses) {
+          const cursusMatch = assignments.cursuses.some(
+            id => id === cursusId || id.toString() === cursusId.toString()
+          );
+          if (cursusMatch) return true;
+        }
+
+        return false;
+      },
+
+      // Get all teams for current user
+      getUserTeams: () => {
+        const user = get().user;
+        if (!user) return [];
+        if (user.role === 'director' || user.role === 'admin') {
+          return ['pedagogy', 'career', 'campus', 'admission', 'finance'];
+        }
+        return user.teams || [];
       },
 
       // Get authorization header for API calls
