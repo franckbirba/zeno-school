@@ -91,21 +91,14 @@ initializePermify().then(({ healthy, message }) => {
 });
 
 // ── Security middleware ────────────────────────────────────────────────────────
+// Trust the first proxy (Traefik) so Express reads real client IPs from X-Forwarded-For
+app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(compression());
 
-// Strip MongoDB operators ($where, $ne, etc.) from all request bodies/params
-app.use(mongoSanitize());
-
-// Global rate limit — 200 req/15 min per IP (protects every endpoint)
-app.use(rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 200,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Trop de requêtes, veuillez réessayer dans 15 minutes.' },
-}));
-
+// CORS must come BEFORE rate-limiting so that 429 responses still include CORS headers
+// (without this, the browser sees a 429 with no Access-Control-Allow-Origin → network_error)
 // CORS Configuration - Support multiple origins
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map(origin => origin.trim())
@@ -134,6 +127,18 @@ app.use(cors({
     }
   },
   credentials: true,
+}));
+
+// Strip MongoDB operators ($where, $ne, etc.) from all request bodies/params
+app.use(mongoSanitize());
+
+// Global rate limit — 200 req/15 min per real client IP (trust proxy is set above)
+app.use(rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Trop de requêtes, veuillez réessayer dans 15 minutes.' },
 }));
 
 // Small limit globally; file-upload routes override with their own multer limits
