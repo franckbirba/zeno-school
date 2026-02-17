@@ -2,12 +2,13 @@ import express from 'express';
 import Achievement from '../models/Achievement.js';
 import Badge from '../models/Badge.js';
 import Student from '../models/Student.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All achievement routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccess('achievements'));
 
 // GET all achievements
 router.get('/', async (req, res) => {

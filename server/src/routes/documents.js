@@ -8,7 +8,7 @@ import Contact from '../models/Contact.js';
 import Promotion from '../models/Promotion.js';
 import DocumentMetadata from '../models/DocumentMetadata.js';
 import IntegrationConfig from '../models/IntegrationConfig.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 import { uploadToMinio, getPresignedUrl, downloadFromMinio } from '../config/minio.js';
 
 const router = express.Router();
@@ -507,6 +507,7 @@ function mapLegacyStatus(status) {
 
 // All document routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccess('documents'));
 
 // Configuration Multer pour upload
 const storage = multer.memoryStorage();

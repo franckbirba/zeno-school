@@ -1,11 +1,12 @@
 import express from 'express';
 import Badge from '../models/Badge.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All badge routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccess('achievements'));
 
 // GET all badges
 router.get('/', async (req, res) => {

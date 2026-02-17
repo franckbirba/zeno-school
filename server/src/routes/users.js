@@ -55,7 +55,7 @@ router.get('/:id', async (req, res) => {
 // POST create user (OAuth only - no password required)
 router.post('/', async (req, res) => {
   try {
-    const { email, role, firstName, lastName, active } = req.body;
+    const { email, role, firstName, lastName, active, teams, rights, pedagogyAssignments } = req.body;
 
     if (!email || !role) {
       return res.status(400).json({ error: 'Email and role are required' });
@@ -72,8 +72,11 @@ router.post('/', async (req, res) => {
       role,
       firstName,
       lastName,
-      active: active !== undefined ? active : true,
+      status: active === false ? 'inactive' : 'active',
       authMethod: 'microsoft', // OAuth users don't need password
+      teams: teams || [],
+      rights: rights || [],
+      pedagogyAssignments: pedagogyAssignments || { promotions: [], cursuses: [], students: [] },
     });
 
     await user.save();
@@ -91,11 +94,23 @@ router.post('/', async (req, res) => {
 // PUT update user (OAuth only - no password updates)
 router.put('/:id', async (req, res) => {
   try {
-    const { email, role, firstName, lastName, active } = req.body;
+    const { email, role, firstName, lastName, active, teams, rights, pedagogyAssignments } = req.body;
+
+    const updateData = {
+      email,
+      role,
+      firstName,
+      lastName,
+      status: active === false ? 'inactive' : 'active',
+    };
+
+    if (teams !== undefined) updateData.teams = teams;
+    if (rights !== undefined) updateData.rights = rights;
+    if (pedagogyAssignments !== undefined) updateData.pedagogyAssignments = pedagogyAssignments;
 
     const user = await User.findByIdAndUpdate(
       req.params.id,
-      { email, role, firstName, lastName, active },
+      updateData,
       { new: true, runValidators: true }
     ).select('-password');
 

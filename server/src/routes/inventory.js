@@ -1,8 +1,10 @@
 import express from 'express';
 import Inventory from '../models/Inventory.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
+router.use(authenticateToken);
+router.use(requirePageAccess('inventory'));
 
 // ==========================================
 // CRUD INVENTAIRE

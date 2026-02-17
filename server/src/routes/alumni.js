@@ -2,7 +2,7 @@ import express from 'express';
 import Alumni from '../models/Alumni.js';
 import Student from '../models/Student.js';
 import Promotion from '../models/Promotion.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -50,6 +50,7 @@ async function findAlumniById(id) {
 
 // All alumni routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccess('alumni'));
 
 // ========== SYNC ENDPOINT ==========
 

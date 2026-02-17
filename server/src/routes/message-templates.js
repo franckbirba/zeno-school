@@ -1,6 +1,6 @@
 import express from 'express';
 import MessageTemplate from '../models/MessageTemplate.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 import { getCommonTemplateVariables } from '../utils/templateUtils.js';
 
 const router = express.Router();
@@ -8,6 +8,7 @@ const router = express.Router();
 // All message template routes require authentication and admin/staff roles
 router.use(authenticateToken);
 router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
+router.use(requirePageAccess('templates'));
 
 // GET - Get available template variables
 router.get('/variables', async (req, res) => {
@@ -57,7 +58,7 @@ router.get('/', async (req, res) => {
 // GET - Get single template by ID
 router.get('/:id', async (req, res) => {
   try {
-    const template = await MessageTemplate.findOne({ id: req.params.id });
+    const template = await MessageTemplate.findById(req.params.id);
 
     if (!template) {
       return res.status(404).json({
@@ -83,22 +84,13 @@ router.get('/:id', async (req, res) => {
 // POST - Create new template
 router.post('/', async (req, res) => {
   try {
-    const { id, name, type, category, subject, body, variables, active } = req.body;
+    const { name, type, category, categories, subject, body, variables, active } = req.body;
 
     // Validation
-    if (!id || !name || !type || !body) {
+    if (!name || !type || !body) {
       return res.status(400).json({
         success: false,
-        message: 'Missing required fields: id, name, type, body',
-      });
-    }
-
-    // Check if template with same ID already exists
-    const existing = await MessageTemplate.findOne({ id });
-    if (existing) {
-      return res.status(400).json({
-        success: false,
-        message: `Template with id "${id}" already exists`,
+        message: 'Missing required fields: name, type, body',
       });
     }
 
@@ -121,10 +113,10 @@ router.post('/', async (req, res) => {
     }
 
     const template = new MessageTemplate({
-      id,
       name,
       type,
-      category,
+      category: category || (categories && categories[0]), // Keep legacy field for backward compatibility
+      categories: categories || (category ? [category] : []), // New field
       subject,
       body,
       variables: variables || extractedVars,
@@ -151,9 +143,9 @@ router.post('/', async (req, res) => {
 // PUT - Update template
 router.put('/:id', async (req, res) => {
   try {
-    const { name, type, category, subject, body, variables, active } = req.body;
+    const { name, type, category, categories, subject, body, variables, active } = req.body;
 
-    const template = await MessageTemplate.findOne({ id: req.params.id });
+    const template = await MessageTemplate.findById(req.params.id);
 
     if (!template) {
       return res.status(404).json({
@@ -165,7 +157,16 @@ router.put('/:id', async (req, res) => {
     // Update fields
     if (name) template.name = name;
     if (type) template.type = type;
-    if (category) template.category = category;
+
+    // Handle categories (new) and category (legacy)
+    if (categories !== undefined) {
+      template.categories = categories;
+      template.category = categories[0] || null; // Keep legacy field synced
+    } else if (category !== undefined) {
+      template.category = category;
+      template.categories = category ? [category] : [];
+    }
+
     if (subject !== undefined) template.subject = subject;
     if (body) {
       template.body = body;
@@ -211,7 +212,7 @@ router.put('/:id', async (req, res) => {
 // DELETE - Delete template
 router.delete('/:id', async (req, res) => {
   try {
-    const template = await MessageTemplate.findOne({ id: req.params.id });
+    const template = await MessageTemplate.findById(req.params.id);
 
     if (!template) {
       return res.status(404).json({
@@ -228,7 +229,7 @@ router.delete('/:id', async (req, res) => {
       });
     }
 
-    await MessageTemplate.deleteOne({ id: req.params.id });
+    await MessageTemplate.findByIdAndDelete(req.params.id);
 
     res.json({
       success: true,
@@ -247,7 +248,7 @@ router.delete('/:id', async (req, res) => {
 // POST - Duplicate template
 router.post('/:id/duplicate', async (req, res) => {
   try {
-    const original = await MessageTemplate.findOne({ id: req.params.id });
+    const original = await MessageTemplate.findById(req.params.id);
 
     if (!original) {
       return res.status(404).json({
@@ -256,14 +257,11 @@ router.post('/:id/duplicate', async (req, res) => {
       });
     }
 
-    // Generate new ID
-    const newId = `${original.id}_copy_${Date.now()}`;
-
     const duplicate = new MessageTemplate({
-      id: newId,
       name: `${original.name} (Copie)`,
       type: original.type,
       category: original.category,
+      categories: original.categories || (original.category ? [original.category] : []),
       subject: original.subject,
       body: original.body,
       variables: original.variables,

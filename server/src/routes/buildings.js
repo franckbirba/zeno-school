@@ -1,9 +1,11 @@
 import express from 'express';
 import Building from '../models/Building.js';
 import Room from '../models/Room.js';
-import { authenticateToken } from '../middleware/auth.js';
+import { authenticateToken, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
+router.use(authenticateToken);
+router.use(requirePageAccess('buildings'));
 
 // ==========================================
 // GESTION DES BATIMENTS (CRUD)

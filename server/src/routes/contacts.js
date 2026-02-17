@@ -2,13 +2,14 @@ import express from 'express';
 import Contact from '../models/Contact.js';
 import Student from '../models/Student.js';
 import Candidate from '../models/Candidate.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All contact routes require authentication and admin/director roles
 router.use(authenticateToken);
 router.use(requireRole('admin', 'director'));
+router.use(requirePageAccess('crm-contacts'));
 
 // GET available contact fields for DocuSeal integration
 router.get('/fields', async (req, res) => {

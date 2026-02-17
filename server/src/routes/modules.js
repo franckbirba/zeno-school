@@ -1,12 +1,13 @@
 import express from 'express';
 import Module from '../models/Module.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All module routes require authentication and staff roles
 router.use(authenticateToken);
 router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
+router.use(requirePageAccess('modules'));
 
 // GET all modules
 router.get('/', async (req, res) => {

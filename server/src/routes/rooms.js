@@ -3,9 +3,11 @@ import Room from '../models/Room.js';
 import Building from '../models/Building.js';
 import RoomBooking from '../models/RoomBooking.js';
 import Inventory from '../models/Inventory.js';
-import { authenticateToken } from '../middleware/auth.js';
+import { authenticateToken, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
+router.use(authenticateToken);
+router.use(requirePageAccess('rooms'));
 
 // ==========================================
 // GESTION DES SALLES (CRUD)

@@ -2,13 +2,14 @@ import express from 'express';
 import DisciplinaryCouncil from '../models/DisciplinaryCouncil.js';
 import PedagogicalRecord from '../models/PedagogicalRecord.js';
 import Student from '../models/Student.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All disciplinary council routes require authentication
 router.use(authenticateToken);
 router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
+router.use(requirePageAccess('disciplinary-councils'));
 
 /**
  * Récupérer tous les conseils de discipline

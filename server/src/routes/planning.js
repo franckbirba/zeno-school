@@ -2,9 +2,11 @@ import express from 'express';
 import Planning from '../models/Planning.js';
 import RoomBooking from '../models/RoomBooking.js';
 import Room from '../models/Room.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
+router.use(authenticateToken);
+router.use(requirePageAccess('planning'));
 
 // GET /api/planning - Get all planning events with filters
 router.get('/', authenticateToken, async (req, res) => {

@@ -6,7 +6,7 @@ import Candidate from '../models/Candidate.js';
 import Contact from '../models/Contact.js';
 import IntegrationConfig from '../models/IntegrationConfig.js';
 import MessageTemplate from '../models/MessageTemplate.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 import { sendEmailWithTemplate, sendRawEmail } from '../utils/emailService.js';
 
 const router = express.Router();
@@ -26,6 +26,7 @@ async function getDocuSealConfig() {
 
 // All routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccess('finance-payments'));
 
 /**
  * GET /api/contracts

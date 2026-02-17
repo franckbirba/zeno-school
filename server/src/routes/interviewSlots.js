@@ -2,9 +2,11 @@ import express from 'express';
 import InterviewSlot from '../models/InterviewSlot.js';
 import InterviewSession from '../models/InterviewSession.js';
 import Candidate from '../models/Candidate.js';
-import { authenticateToken, requireRole, optionalAuth } from '../middleware/auth.js';
+import { authenticateToken, requireRole, optionalAuth, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
+router.use(authenticateToken);
+router.use(requirePageAccess('interview-slots'));
 
 /**
  * GET /api/interview-slots

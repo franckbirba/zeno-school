@@ -7,7 +7,7 @@
  */
 
 import express from 'express';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 import Enrollment from '../models/Enrollment.js';
 import Candidate from '../models/Candidate.js';
 import Cursus from '../models/Cursus.js';
@@ -20,6 +20,7 @@ const router = express.Router();
 
 // All enrollment routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccess('enrollments'));
 
 /**
  * Helper: Check if candidate is minor based on birthDate

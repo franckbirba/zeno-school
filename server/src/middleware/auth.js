@@ -3,8 +3,26 @@ import User from '../models/User.js';
 import Student from '../models/Student.js';
 import Candidate from '../models/Candidate.js';
 import RolePermission from '../models/RolePermission.js';
+import Team from '../models/Team.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
+// Page-level access: maps group IDs → individual page IDs (mirrors frontend Sidebar.jsx)
+const GROUP_TO_PAGES = {
+  'pedagogy':     ['students', 'promotions', 'modules', 'projects', 'grades', 'epitech-grading', 'attendance', 'pedagogical-team', 'teachers', 'tig-management', 'class-councils', 'disciplinary-councils', 'pedagogical-analytics'],
+  'project-mgmt': ['planning', 'retro-planning', 'team-dashboard', 'planning-templates'],
+  'admissions':   ['admissions-pipeline', 'enrollments', 'interview-slots', 'quiz-management'],
+  'crm':          ['crm-contacts', 'templates', 'documents', 'file-explorer', 'template-builder', 'document-validation'],
+  'campus':       ['events', 'rooms', 'buildings', 'inventory'],
+  'career':       ['career-center', 'alumni', 'achievements'],
+  'finance':      ['finance-dashboard', 'finance-payments', 'finance-schedule', 'finance-import'],
+  'reports':      ['reports-analytics'],
+  'import-export':['data-import'],
+};
+
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  console.error('❌ FATAL: JWT_SECRET environment variable is not set. Refusing to start.');
+  process.exit(1);
+}
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
 // Generate JWT token
@@ -15,6 +33,7 @@ export function generateToken(user) {
       email: user.email,
       role: user.role,
       type: user.type || 'user', // user, student, candidate, parent, partner
+      teams: user.teams || [],   // team slugs for page-level access control
     },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRES_IN }
@@ -188,6 +207,80 @@ export function requireAnyPermission(...permissions) {
   };
 }
 
+// Page-based access control — checks if user's teams grant access to a specific page
+// pageId must match the IDs defined in GROUP_TO_PAGES (e.g. 'students', 'admissions-pipeline')
+export function requirePageAccess(pageId) {
+  return async (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Non authentifié' });
+    }
+
+    const { role } = req.user;
+
+    // Admin and director bypass all page checks
+    if (role === 'admin' || role === 'director') {
+      return next();
+    }
+
+    // Non-staff roles have no staff page access
+    const staffRoles = ['pedagogy', 'daf', 'admissions', 'staff'];
+    if (!staffRoles.includes(role)) {
+      return res.status(403).json({ error: 'Accès non autorisé' });
+    }
+
+    try {
+      // Get team slugs from JWT (or fall back to DB lookup for old tokens)
+      let teamSlugs = req.user.teams;
+      if (!teamSlugs || teamSlugs.length === 0) {
+        const dbUser = await User.findById(req.user.id).select('teams').lean();
+        teamSlugs = dbUser?.teams || [];
+      }
+
+      if (teamSlugs.length === 0) {
+        return res.status(403).json({ error: 'Aucune équipe assignée' });
+      }
+
+      // Fetch modules for user's teams
+      const teams = await Team.find({ slug: { $in: teamSlugs } }).select('modules').lean();
+      const moduleSet = new Set(teams.flatMap(t => t.modules || []));
+
+      // Direct page ID match
+      if (moduleSet.has(pageId)) return next();
+
+      // GROUP_TO_PAGES backward compat: group ID → page IDs
+      for (const [group, pages] of Object.entries(GROUP_TO_PAGES)) {
+        if (moduleSet.has(group) && pages.includes(pageId)) return next();
+      }
+
+      console.log(`❌ Page access denied: ${role} (teams: ${teamSlugs}) → ${pageId}`);
+      return res.status(403).json({
+        error: 'Accès non autorisé à cette page',
+        page: pageId,
+      });
+    } catch (error) {
+      console.error('Error checking page access:', error);
+      res.status(500).json({ error: error.message });
+    }
+  };
+}
+
+// Page-based access for routes shared between staff and portal users (students/parents/candidates)
+// Portal users (own-data access) pass through; staff roles are checked against team page access.
+export function requirePageAccessOrSelf(pageId) {
+  const SELF_SERVICE_ROLES = ['student', 'parent', 'candidate', 'partner'];
+  return async (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Non authentifié' });
+    }
+    // Portal users serve their own data — let through unconditionally
+    if (SELF_SERVICE_ROLES.includes(req.user.role) || SELF_SERVICE_ROLES.includes(req.user.type)) {
+      return next();
+    }
+    // Staff roles: delegate to standard page access check
+    return requirePageAccess(pageId)(req, res, next);
+  };
+}
+
 // Optional authentication (doesn't fail if no token)
 export async function optionalAuth(req, res, next) {
   try {
@@ -213,5 +306,7 @@ export default {
   requirePermission,
   requireAllPermissions,
   requireAnyPermission,
+  requirePageAccess,
+  requirePageAccessOrSelf,
   optionalAuth,
 };

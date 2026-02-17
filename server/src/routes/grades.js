@@ -4,12 +4,13 @@ import Grade from '../models/Grade.js';
 import Module from '../models/Module.js';
 import Cursus from '../models/Cursus.js';
 import Student from '../models/Student.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccessOrSelf } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All grade routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccessOrSelf('grades'));
 
 // GET all grades (staff only)
 router.get('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {

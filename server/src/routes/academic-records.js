@@ -1,12 +1,13 @@
 import express from 'express';
 import AcademicRecord from '../models/AcademicRecord.js';
 import Student from '../models/Student.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All academic record routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccess('grades'));
 
 // GET all academic records (with filters) - staff only
 router.get('/', requireRole('admin', 'director', 'pedagogy', 'staff', 'daf'), async (req, res) => {

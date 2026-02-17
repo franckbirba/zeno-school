@@ -1,11 +1,12 @@
 import express from 'express';
 import Student from '../models/Student.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// All student routes require authentication
+// All student routes require authentication + page-level access
 router.use(authenticateToken);
+router.use(requirePageAccess('students'));
 
 // GET all students (staff with appropriate roles)
 router.get('/', requireRole('admin', 'director', 'daf', 'pedagogy', 'admissions', 'staff'), async (req, res) => {

@@ -2,13 +2,14 @@ import express from 'express';
 import ClassCouncil from '../models/ClassCouncil.js';
 import PedagogicalRecord from '../models/PedagogicalRecord.js';
 import Student from '../models/Student.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All class council routes require authentication and pedagogical roles
 router.use(authenticateToken);
 router.use(requireRole('admin', 'director', 'pedagogy', 'staff'));
+router.use(requirePageAccess('class-councils'));
 
 /**
  * Récupérer tous les conseils de classe

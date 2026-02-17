@@ -1,12 +1,13 @@
 import express from 'express';
 import Installment from '../models/Installment.js';
 import Payment from '../models/Payment.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccessOrSelf } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All installment routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccessOrSelf('finance-payments'));
 
 /**
  * GET all installments

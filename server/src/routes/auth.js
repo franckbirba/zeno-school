@@ -1,6 +1,7 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
+import rateLimit from 'express-rate-limit';
 import User from '../models/User.js';
 import Candidate from '../models/Candidate.js';
 import Student from '../models/Student.js';
@@ -12,10 +13,19 @@ import { getGoogleAuthUrl, getGoogleTokens, getGoogleUserInfo } from '../config/
 
 const router = express.Router();
 
+// Strict rate limit on login: 10 attempts per 15 min per IP
+const loginRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Trop de tentatives de connexion. Réessayez dans 15 minutes.' },
+});
+
 // ==================== CLASSIC LOGIN/PASSWORD ====================
 
 // POST /api/auth/login - Classic login (admin, parent, partner, candidate)
-router.post('/login', async (req, res) => {
+router.post('/login', loginRateLimit, async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -86,12 +96,13 @@ router.post('/login', async (req, res) => {
     }
     await user.save();
 
-    // Generate JWT token
+    // Generate JWT token (include teams for page-level access control)
     const token = generateToken({
       _id: user._id,
       email: user.email,
       role: user.role,
       type: userType,
+      teams: user.teams || [],
     });
 
     // Return user data without password
@@ -228,12 +239,13 @@ router.get('/microsoft/callback', async (req, res) => {
     }
     await user.save();
 
-    // Generate JWT token
+    // Generate JWT token (include teams for page-level access control)
     const token = generateToken({
       _id: user._id,
       email: user.email,
       role: userRole,
       type: userType, // 'user' for staff/admin, 'student' for students
+      teams: user.teams || [],
     });
 
     // Return user data
@@ -330,6 +342,7 @@ router.get('/google/callback', async (req, res) => {
         email: user.email,
         role: user.role,
         type: 'user',
+        teams: user.teams || [],
       });
 
       const userData = user.toObject();

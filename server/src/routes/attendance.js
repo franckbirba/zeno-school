@@ -1,11 +1,12 @@
 import express from 'express';
 import Attendance from '../models/Attendance.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccessOrSelf } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All attendance routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccessOrSelf('attendance'));
 
 // GET all attendance records (staff only)
 router.get('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {

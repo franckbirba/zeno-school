@@ -1,11 +1,12 @@
 import express from 'express';
 import Payment from '../models/Payment.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccessOrSelf } from '../middleware/auth.js';
 
 const router = express.Router();
 
 // All payment routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccessOrSelf('finance-payments'));
 
 // GET all payments (DAF/admin only for all, students/parents for their own)
 router.get('/', async (req, res) => {

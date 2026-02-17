@@ -162,6 +162,12 @@ entity settings {
     permission roles = admin
     permission integrations = admin
 }
+
+entity nav_page {
+    relation viewer @user
+
+    permission view = viewer
+}
 `;
 
 /**
@@ -239,6 +245,7 @@ export const ENTITIES = [
   'document',
   'inventory',
   'settings',
+  'nav_page',
 ];
 
 /**

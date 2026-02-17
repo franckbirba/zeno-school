@@ -1,12 +1,13 @@
 import express from 'express';
 import CareerData from '../models/CareerData.js';
-import { authenticateToken, requireRole } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
 import SEED_DATA from '../data/reference-seed-data.js';
 
 const router = express.Router();
 
 // All routes require authentication
 router.use(authenticateToken);
+router.use(requirePageAccess('career-center'));
 
 // ========== SEARCH ==========
 
