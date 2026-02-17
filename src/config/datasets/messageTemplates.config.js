@@ -12,13 +12,16 @@ export const messageTemplatesConfig = {
 
   // === ROUTES ===
   basePath: '/templates',
-  detailPath: '/templates/:id',
+  detailPath: '/templates/:id/edit',
 
   // === DATA SOURCE ===
   dataSource: {
     store: 'apiStore',
     dataKey: 'messageTemplates',
     fetchAction: 'fetchMessageTemplates',
+    createAction: 'addMessageTemplate',
+    updateAction: 'updateMessageTemplate',
+    deleteAction: 'deleteMessageTemplate',
   },
 
   // === AVAILABLE VIEWS ===
@@ -33,10 +36,14 @@ export const messageTemplatesConfig = {
       key: 'name',
       label: 'Nom',
       sortable: true,
+      primary: true,
+      width: '25%',
     },
     {
       key: 'type',
       label: 'Type',
+      width: '12%',
+      align: 'center',
       render: 'statusBadge',
       renderConfig: {
         email: { label: 'Email', variant: 'info' },
@@ -46,28 +53,39 @@ export const messageTemplatesConfig = {
       },
     },
     {
-      key: 'category',
-      label: 'Categorie',
-      render: 'badge',
+      key: 'categories',
+      label: 'Catégories',
+      width: '30%',
+      render: 'badges',
+      renderConfig: {
+        variant: 'default',
+        emptyText: '-',
+      },
     },
     {
       key: 'subject',
       label: 'Objet',
-      muted: true,
-    },
-    {
-      key: 'usageCount',
-      label: 'Utilisations',
-      align: 'center',
-      render: 'count',
+      width: '25%',
+      truncate: true,
+      render: 'custom',
+      renderFn: (item) => item.subject || '-',
+      responsive: 'lg',
     },
     {
       key: 'updatedAt',
-      label: 'Modifie le',
+      label: 'Modifié le',
+      width: '15%',
       render: 'date',
+      sortable: true,
       muted: true,
+      responsive: 'md',
     },
   ],
+
+  // === GRID CARD ===
+  gridCard: {
+    template: 'messageTemplateCard',
+  },
 
   // === FILTERS ===
   filters: [
@@ -81,29 +99,56 @@ export const messageTemplatesConfig = {
         { value: 'email', label: 'Email' },
         { value: 'sms', label: 'SMS' },
         { value: 'whatsapp', label: 'WhatsApp' },
-        { value: 'letter', label: 'Lettre' },
       ],
     },
     {
-      id: 'category',
-      label: 'Categorie',
-      field: 'category',
+      id: 'categories',
+      label: 'Catégorie',
+      field: 'categories',
       type: 'select',
       optionsFromData: true,
-      allLabel: 'Toutes les categories',
+      allLabel: 'Toutes les catégories',
+      filterType: 'arrayIncludes',
     },
   ],
 
   // === SEARCH ===
   search: {
-    placeholder: 'Rechercher un template...',
-    fields: ['name', 'subject', 'category'],
+    placeholder: 'Rechercher par nom, contenu ou objet...',
+    fields: ['name', 'subject', 'body', 'message'],
   },
 
   // === ACTIONS ===
   actions: {
-    header: [],
-    row: [],
+    header: [
+      {
+        id: 'create',
+        label: 'Nouveau template',
+        icon: 'Plus',
+        variant: 'primary',
+        navigateTo: '/templates/new',
+      },
+    ],
+    row: [
+      {
+        id: 'edit',
+        label: 'Modifier',
+        icon: 'Edit2',
+        navigateTo: '/templates/:id/edit',
+      },
+      {
+        id: 'duplicate',
+        label: 'Dupliquer',
+        icon: 'Copy',
+        handler: 'duplicate',
+      },
+      {
+        id: 'delete',
+        label: 'Supprimer',
+        icon: 'Trash2',
+        confirm: true,
+      },
+    ],
   },
 
   // === STATS ===

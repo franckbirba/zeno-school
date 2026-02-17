@@ -1,12 +1,6 @@
 import mongoose from 'mongoose';
 
 const messageTemplateSchema = new mongoose.Schema({
-  id: {
-    type: String,
-    required: true,
-    unique: true,
-    index: true,
-  },
   name: {
     type: String,
     required: true,
@@ -17,10 +11,14 @@ const messageTemplateSchema = new mongoose.Schema({
     required: true,
     default: 'email',
   },
+  // Legacy field for backward compatibility (no enum to allow flexibility)
   category: {
     type: String,
-    enum: ['admission', 'document', 'payment', 'general', 'test', 'interview', 'event', 'contract'],
-    default: 'general',
+  },
+  // New field - array of categories (tags)
+  categories: {
+    type: [String],
+    default: [],
   },
   subject: {
     type: String,
@@ -58,6 +56,7 @@ const messageTemplateSchema = new mongoose.Schema({
 
 // Index pour recherche rapide
 messageTemplateSchema.index({ type: 1, category: 1, active: 1 });
+messageTemplateSchema.index({ categories: 1 });
 
 const MessageTemplate = mongoose.model('MessageTemplate', messageTemplateSchema);
 

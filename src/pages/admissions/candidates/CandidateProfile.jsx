@@ -48,7 +48,7 @@ import InteractionsTab from '../pipeline/components/CandidateModal/InteractionsT
 import WhatsAppModal from '../pipeline/components/WhatsAppModal';
 import ContractTemplateSelectModal from '../pipeline/components/ContractTemplateSelectModal';
 import { SendContractModal } from '../pipeline/components';
-import SendEmailModal from '../templates/components/SendEmailModal';
+import SendEmailModal from '../../crm/templates/components/SendEmailModal';
 
 export default function CandidateProfile() {
   const { entity: storeCandidate, loading, id, navigate } = useEntityDetail({

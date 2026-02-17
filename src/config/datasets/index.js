@@ -18,6 +18,8 @@ import { enrollmentsConfig } from './enrollments.config';
 import { interviewSlotsConfig } from './interviewSlots.config';
 import { quizzesConfig, questionsConfig } from './quizzes.config';
 import { messageTemplatesConfig } from './messageTemplates.config';
+import { documentTemplatesConfig } from './documentTemplates.config';
+import { sentDocumentsConfig } from './sentDocuments.config';
 import { jobOffersConfig } from './jobOffers.config';
 import { alumniConfig } from './alumni.config';
 import { achievementsConfig } from './achievements.config';
@@ -29,6 +31,7 @@ import { candidatesConfig } from './candidates.config';
 import { gradeModulesConfig } from './gradeModules.config';
 import { gradeStudentsConfig } from './gradeStudents.config';
 import { planningEventsConfig } from './planningEvents.config';
+import { planningTemplatesConfig } from './planningTemplates.config';
 
 // Registry of all dataset configurations
 const DATASET_CONFIGS = {
@@ -49,6 +52,8 @@ const DATASET_CONFIGS = {
   quizzes: quizzesConfig,
   questions: questionsConfig,
   messageTemplates: messageTemplatesConfig,
+  documentTemplates: documentTemplatesConfig,
+  sentDocuments: sentDocumentsConfig,
   jobOffers: jobOffersConfig,
   alumni: alumniConfig,
   achievements: achievementsConfig,
@@ -60,6 +65,7 @@ const DATASET_CONFIGS = {
   gradeModules: gradeModulesConfig,
   gradeStudents: gradeStudentsConfig,
   planningEvents: planningEventsConfig,
+  planningTemplates: planningTemplatesConfig,
 };
 
 /**
@@ -110,6 +116,8 @@ export {
   quizzesConfig,
   questionsConfig,
   messageTemplatesConfig,
+  documentTemplatesConfig,
+  sentDocumentsConfig,
   jobOffersConfig,
   alumniConfig,
   achievementsConfig,
