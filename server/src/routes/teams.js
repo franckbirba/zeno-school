@@ -5,7 +5,8 @@ import { authenticateToken, requireRole } from '../middleware/auth.js';
 const router = express.Router();
 
 router.use(authenticateToken);
-router.use(requireRole('admin', 'director'));
+// GET is open to all authenticated users (needed for sidebar/page-access resolution)
+// Write operations are restricted to admin/director per-route below
 
 // GET /api/teams - list all teams
 router.get('/', async (req, res) => {
