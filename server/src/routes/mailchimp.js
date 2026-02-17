@@ -1,8 +1,10 @@
 import express from 'express';
 import mailchimpTransactional from '@mailchimp/mailchimp_transactional';
 import IntegrationConfig from '../models/IntegrationConfig.js';
+import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
+router.use(authenticateToken);
 
 /**
  * Send email via Mailchimp Transactional API

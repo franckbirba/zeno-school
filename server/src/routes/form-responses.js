@@ -2,8 +2,10 @@ import express from 'express';
 import FormResponse from '../models/FormResponse.js';
 import Form from '../models/Form.js';
 import Candidate from '../models/Candidate.js';
+import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
+router.use(authenticateToken);
 
 // GET all responses
 router.get('/', async (req, res) => {

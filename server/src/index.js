@@ -5,6 +5,8 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
+import mongoSanitize from 'express-mongo-sanitize';
+import rateLimit from 'express-rate-limit';
 import connectDB from './config/database.js';
 import { initializeMinio } from './config/minio.js';
 import { initializePermify, checkPermifyHealth } from './services/permifyClient.js';
@@ -42,6 +44,7 @@ import roomRoutes from './routes/rooms.js';
 import buildingRoutes from './routes/buildings.js';
 import inventoryRoutes from './routes/inventory.js';
 import planningRoutes from './routes/planning.js';
+import planningTemplateRoutes from './routes/planningTemplates.js';
 import contractRoutes from './routes/contracts.js';
 import docusealWebhookRoutes from './routes/docuseal-webhooks.js';
 import permissionRoutes from './routes/permissions.js';
@@ -56,17 +59,22 @@ import careerDataRoutes from './routes/career-data.js';
 import pedagogicalTeamRoutes from './routes/pedagogical-team.js';
 import teacherRoutes from './routes/teachers.js';
 import roleRoutes from './routes/roles.js';
+import teamRoutes from './routes/teams.js';
 import chatRoutes from './routes/chat.js';
 import parentPortalRoutes from './routes/parent-portal.js';
+import Team from './models/Team.js';
 import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
+import jwt from 'jsonwebtoken';
 
 const app = express();
 const httpServer = createServer(app);
 const PORT = process.env.PORT || 3001;
 
-// Connect to MongoDB
-connectDB();
+// Connect to MongoDB and seed default data
+connectDB().then(async () => {
+  await Team.seedDefaults();
+});
 
 // Initialize MinIO
 initializeMinio();
@@ -82,9 +90,21 @@ initializePermify().then(({ healthy, message }) => {
   console.error('❌ [Permify] Failed to initialize:', err.message);
 });
 
-// Middleware
+// ── Security middleware ────────────────────────────────────────────────────────
 app.use(helmet());
 app.use(compression());
+
+// Strip MongoDB operators ($where, $ne, etc.) from all request bodies/params
+app.use(mongoSanitize());
+
+// Global rate limit — 200 req/15 min per IP (protects every endpoint)
+app.use(rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Trop de requêtes, veuillez réessayer dans 15 minutes.' },
+}));
 
 // CORS Configuration - Support multiple origins
 const allowedOrigins = process.env.CORS_ORIGIN
@@ -116,8 +136,9 @@ app.use(cors({
   credentials: true,
 }));
 
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Small limit globally; file-upload routes override with their own multer limits
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
 // Request logging middleware
 app.use((req, res, next) => {
@@ -169,6 +190,7 @@ app.use('/api/rooms', roomRoutes);
 app.use('/api/buildings', buildingRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/planning', planningRoutes);
+app.use('/api/planning-templates', planningTemplateRoutes);
 app.use('/api/contracts', contractRoutes);
 app.use('/api/webhooks/docuseal', docusealWebhookRoutes);
 app.use('/api/permissions', permissionRoutes);
@@ -183,6 +205,7 @@ app.use('/api/reference-data', careerDataRoutes);
 app.use('/api/pedagogical-team', pedagogicalTeamRoutes);
 app.use('/api/teachers', teacherRoutes);
 app.use('/api/roles', roleRoutes);
+app.use('/api/teams', teamRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/parent-portal', parentPortalRoutes);
 
@@ -197,9 +220,24 @@ const io = new SocketIOServer(httpServer, {
 // Make io available to routes
 app.set('io', io);
 
+// Socket.io — require valid JWT on every connection
+io.use((socket, next) => {
+  const token = socket.handshake.auth?.token || socket.handshake.headers?.authorization?.split(' ')[1];
+  if (!token) {
+    return next(new Error('Authentication required'));
+  }
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    socket.user = decoded;
+    next();
+  } catch {
+    next(new Error('Invalid or expired token'));
+  }
+});
+
 // Socket.io connection handling
 io.on('connection', (socket) => {
-  console.log(`🔌 [Socket.io] Client connected: ${socket.id}`);
+  console.log(`🔌 [Socket.io] Client connected: ${socket.id} (user: ${socket.user?.email})`);
 
   // Join thread rooms
   socket.on('join:thread', (threadId) => {
