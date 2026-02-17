@@ -63,7 +63,7 @@ export {
   PedagogicalAnalytics
 } from './pedagogy';
 
-// Admissions (pipeline, tests, interviews, enrollments, templates, candidates)
+// Admissions (pipeline, tests, interviews, enrollments, candidates)
 export {
   Admissions,
   AddCandidateModal,
@@ -76,12 +76,13 @@ export {
   InterviewSlotForm,
   EnrollmentsDataset,
   EnrollmentDetail,
-  TemplatesDataset,
-  TemplateForm,
   CampaignForm,
   CandidateSignup,
   CandidateProfile,
 } from './admissions';
+
+// Chat
+export { default as AdmissionsChat } from './AdmissionsChat';
 
 // CRM (contacts, documents, templates)
 export {
@@ -89,10 +90,13 @@ export {
   ContactDetail,
   ContactForm,
   Documents,
+  DocumentsDataset,
   FileExplorer,
   DocumentValidation,
   TemplateBuilder,
-  TemplateConfigForm
+  TemplateConfigForm,
+  TemplatesDataset,
+  TemplateForm
 } from './crm';
 
 // Campus (events, rooms, buildings, inventory)
@@ -139,4 +143,4 @@ export { Reports } from './reports';
 export { Settings, DataImport, FormsManager, FormManagerForm, UserForm } from './settings';
 
 // Portals (student, parent, candidate)
-export { StudentPortal, ParentPortal, CandidatePortal } from './portals';
+export { StudentPortal, ParentPortal, CandidatePortal, MeetingRequestForm } from './portals';

@@ -56,8 +56,13 @@ import careerDataRoutes from './routes/career-data.js';
 import pedagogicalTeamRoutes from './routes/pedagogical-team.js';
 import teacherRoutes from './routes/teachers.js';
 import roleRoutes from './routes/roles.js';
+import chatRoutes from './routes/chat.js';
+import parentPortalRoutes from './routes/parent-portal.js';
+import { createServer } from 'http';
+import { Server as SocketIOServer } from 'socket.io';
 
 const app = express();
+const httpServer = createServer(app);
 const PORT = process.env.PORT || 3001;
 
 // Connect to MongoDB
@@ -178,6 +183,49 @@ app.use('/api/reference-data', careerDataRoutes);
 app.use('/api/pedagogical-team', pedagogicalTeamRoutes);
 app.use('/api/teachers', teacherRoutes);
 app.use('/api/roles', roleRoutes);
+app.use('/api/chat', chatRoutes);
+app.use('/api/parent-portal', parentPortalRoutes);
+
+// Socket.io setup
+const io = new SocketIOServer(httpServer, {
+  cors: {
+    origin: allowedOrigins,
+    credentials: true,
+  },
+});
+
+// Make io available to routes
+app.set('io', io);
+
+// Socket.io connection handling
+io.on('connection', (socket) => {
+  console.log(`🔌 [Socket.io] Client connected: ${socket.id}`);
+
+  // Join thread rooms
+  socket.on('join:thread', (threadId) => {
+    socket.join(`thread:${threadId}`);
+    console.log(`👥 [Socket.io] ${socket.id} joined thread: ${threadId}`);
+  });
+
+  // Leave thread rooms
+  socket.on('leave:thread', (threadId) => {
+    socket.leave(`thread:${threadId}`);
+    console.log(`👋 [Socket.io] ${socket.id} left thread: ${threadId}`);
+  });
+
+  // Typing indicator
+  socket.on('typing:start', ({ threadId, userId, userName }) => {
+    socket.to(`thread:${threadId}`).emit('typing:user', { userId, userName, typing: true });
+  });
+
+  socket.on('typing:stop', ({ threadId, userId }) => {
+    socket.to(`thread:${threadId}`).emit('typing:user', { userId, typing: false });
+  });
+
+  socket.on('disconnect', () => {
+    console.log(`🔌 [Socket.io] Client disconnected: ${socket.id}`);
+  });
+});
 
 // 404 handler
 app.use((req, res) => {
@@ -194,9 +242,10 @@ app.use((err, req, res, next) => {
 });
 
 // Start server
-app.listen(PORT, '0.0.0.0', () => {
+httpServer.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🚀 Epitech School API running on port ${PORT}`);
   console.log(`📍 Health check: http://localhost:${PORT}/health`);
+  console.log(`💬 Socket.io ready for real-time chat`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}\n`);
 });
 

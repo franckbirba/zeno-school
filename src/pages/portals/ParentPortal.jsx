@@ -2,18 +2,19 @@
  * ParentPortal - Portail Parents
  *
  * Permet aux parents de :
- * - Voir les informations de leur(s) enfant(s) (notes, assiduite)
+ * - Voir les informations de leur(s) enfant(s) (notes, assiduite, documents, paiements)
+ * - Demander des rendez-vous avec les enseignants/staff
  * - S'inscrire aux evenements ciblant les parents
- * - Voir les decisions de conseil (si applicable)
  */
 
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useURLTab } from '../../hooks';
 import {
   Home, Users, Calendar, Award, Bell, LogOut, ChevronRight,
-  Clock, Mail, User, Phone,
-  GraduationCap, CalendarDays, MapPin, UserPlus,
-  UserCheck, X, Zap
+  Clock, Mail, User, Phone, Download, FileText, DollarSign,
+  GraduationCap, CalendarDays, MapPin, UserPlus, CheckCircle,
+  UserCheck, X, Zap, AlertTriangle, XCircle, FileCheck
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import apiService from '../../services/apiService';
@@ -50,15 +51,38 @@ import {
   LoadingSpinner,
   Divider,
   Toast,
-  useToast
+  useToast,
+  DataTable,
+  EntityLink,
 } from '../../components/ui';
 
-// RSVP Status config
+// Status config
 const RSVP_STATUS = {
   invited: { label: 'Invite', color: 'amber', variant: 'warning', icon: Mail },
   registered: { label: 'Inscrit', color: 'blue', variant: 'info', icon: UserPlus },
   confirmed: { label: 'Confirme', color: 'emerald', variant: 'success', icon: UserCheck },
   declined: { label: 'Decline', color: 'red', variant: 'error', icon: X },
+};
+
+const ATTENDANCE_STATUS = {
+  present: { label: 'Present', color: 'emerald', icon: CheckCircle },
+  absent: { label: 'Absent', color: 'red', icon: XCircle },
+  late: { label: 'Retard', color: 'amber', icon: Clock },
+  excused: { label: 'Excuse', color: 'blue', icon: FileCheck },
+};
+
+const PAYMENT_STATUS = {
+  paid: { label: 'Paye', color: 'emerald', icon: CheckCircle },
+  pending: { label: 'En attente', color: 'amber', icon: Clock },
+  overdue: { label: 'En retard', color: 'red', icon: AlertTriangle },
+};
+
+const MEETING_STATUS = {
+  pending: { label: 'En attente', color: 'amber', variant: 'warning' },
+  confirmed: { label: 'Confirme', color: 'emerald', variant: 'success' },
+  declined: { label: 'Decline', color: 'red', variant: 'error' },
+  cancelled: { label: 'Annule', color: 'gray', variant: 'secondary' },
+  completed: { label: 'Termine', color: 'blue', variant: 'info' },
 };
 
 function ChildCard({ child, onClick, isSelected }) {
@@ -84,105 +108,6 @@ function ChildCard({ child, onClick, isSelected }) {
         <ChevronRight size={14} strokeWidth={1.5} className="text-gray-400" />
       </Flex>
     </Card>
-  );
-}
-
-function ChildDetailsPanel({ child }) {
-  if (!child) {
-    return (
-      <Center className="h-64">
-        <Description>Selectionnez un enfant pour voir les details</Description>
-      </Center>
-    );
-  }
-
-  const tuitionPercentage = child.tuitionTotal
-    ? Math.min(100, ((child.tuitionPaid || 0) / child.tuitionTotal) * 100)
-    : 0;
-
-  const tuitionColor = child.tuitionStatus === 'paid' ? 'success'
-    : child.tuitionStatus === 'partial' ? 'warning' : 'danger';
-
-  return (
-    <Stack gap={6}>
-      {/* Header */}
-      <Flex gap={4} className="py-4 border-b border-gray-100">
-        <Avatar
-          firstName={child.firstName}
-          lastName={child.lastName}
-          size="lg"
-          shape="square"
-          className="bg-primary-100 text-primary-600"
-        />
-        <Stack gap={1}>
-          <PageHeader
-            title={`${child.firstName} ${child.lastName}`}
-            subtitle={child.promoName || child.promotion?.name}
-          />
-        </Stack>
-      </Flex>
-
-      {/* Stats */}
-      <Grid columns={3} gap={4}>
-        <Card className="py-4 border-b border-gray-100 text-center">
-          <Center className="mb-2">
-            <Award size={14} strokeWidth={1.5} className="text-emerald-600" />
-          </Center>
-          <StatValue value={child.gpa?.toFixed(2) || '-'} label="GPA" color="green" />
-        </Card>
-        <Card className="py-4 border-b border-gray-100 text-center">
-          <Center className="mb-2">
-            <GraduationCap size={14} strokeWidth={1.5} className="text-blue-600" />
-          </Center>
-          <StatValue value={child.credits || 0} label="Credits ECTS" color="primary" />
-        </Card>
-        <Card className="py-4 border-b border-gray-100 text-center">
-          <Center className="mb-2">
-            <Calendar size={14} strokeWidth={1.5} className="text-purple-600" />
-          </Center>
-          <StatValue value={`${child.attendanceRate || '-'}%`} label="Assiduite" color="purple" />
-        </Card>
-      </Grid>
-
-      {/* Recent info */}
-      <Stack gap={3}>
-        <Title>Informations</Title>
-        <Stack gap={2}>
-          <InfoRow icon={Mail}>{child.email || 'Non renseigne'}</InfoRow>
-          <InfoRow icon={Phone}>{child.phone || 'Non renseigne'}</InfoRow>
-          <InfoRow icon={User}>
-            Statut:{' '}
-            <Badge variant={child.status === 'active' ? 'success' : 'default'}>
-              {child.status === 'active' ? 'Actif' : child.status}
-            </Badge>
-          </InfoRow>
-        </Stack>
-      </Stack>
-
-      {/* Tuition status */}
-      {child.tuitionStatus && (
-        <Card className="py-4 border-b border-gray-100">
-          <Stack gap={3}>
-            <Title>Situation financiere</Title>
-            <Flex justify="between">
-              <Muted>
-                {child.tuitionPaid?.toLocaleString() || 0} / {child.tuitionTotal?.toLocaleString() || 0} FCFA
-              </Muted>
-              <Badge variant={tuitionColor}>
-                {child.tuitionStatus === 'paid' ? 'Solde' :
-                 child.tuitionStatus === 'partial' ? 'Partiel' : 'En retard'}
-              </Badge>
-            </Flex>
-            <ProgressBar
-              value={child.tuitionPaid || 0}
-              max={child.tuitionTotal || 1}
-              size="sm"
-              color={tuitionColor}
-            />
-          </Stack>
-        </Card>
-      )}
-    </Stack>
   );
 }
 
@@ -257,11 +182,17 @@ function EventCard({ event, myRegistration, onRegister, onUnregister, loading })
 }
 
 export default function ParentPortal() {
+  const navigate = useNavigate();
   const { user, logout } = useAuthStore();
-  const [activeTab, setActiveTab] = useURLTab('overview');
+  const [activeTab, setActiveTab] = useURLTab('dashboard');
   const [children, setChildren] = useState([]);
   const [selectedChild, setSelectedChild] = useState(null);
   const [events, setEvents] = useState([]);
+  const [grades, setGrades] = useState({ grades: [], stats: {} });
+  const [attendance, setAttendance] = useState({ records: [], stats: {} });
+  const [documents, setDocuments] = useState({ documents: [], categories: [] });
+  const [payments, setPayments] = useState({ payments: [], stats: {}, nextPayment: null });
+  const [meetingRequests, setMeetingRequests] = useState({ requests: [] });
   const [loading, setLoading] = useState(true);
   const [eventLoading, setEventLoading] = useState(null);
   const { toastProps, showToast } = useToast();
@@ -271,20 +202,32 @@ export default function ParentPortal() {
     ? `${user.firstName} ${user.lastName}`
     : user?.name || user?.email || 'Parent';
 
-  // Fetch children and events on mount
+  // Fetch children on mount
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchChildren = async () => {
       setLoading(true);
       try {
-        // Fetch children linked to this parent via dedicated API endpoint
-        const myChildren = await apiService.get('/parents/children') || [];
+        const myChildren = await apiService.get('/parent-portal/children') || [];
         setChildren(myChildren);
 
         if (myChildren.length > 0) {
           setSelectedChild(myChildren[0]);
         }
+      } catch (error) {
+        console.error('Error fetching children:', error);
+        showToast('Erreur lors du chargement des enfants', 'error');
+      } finally {
+        setLoading(false);
+      }
+    };
 
-        // Fetch events available for parents
+    fetchChildren();
+  }, []);
+
+  // Fetch events on mount
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
         const parentEmail = user?.email;
         const eventsResponse = await apiService.get('/events/portal/available', {
           contactType: 'parent',
@@ -292,14 +235,57 @@ export default function ParentPortal() {
         });
         setEvents(eventsResponse || []);
       } catch (error) {
-        console.error('Error fetching parent data:', error);
-      } finally {
-        setLoading(false);
+        console.error('Error fetching events:', error);
       }
     };
 
-    fetchData();
+    if (user?.email) {
+      fetchEvents();
+    }
   }, [user?.email]);
+
+  // Fetch child-specific data when selected child changes
+  useEffect(() => {
+    if (!selectedChild?._id) return;
+
+    const fetchChildData = async () => {
+      try {
+        // Fetch grades
+        const gradesData = await apiService.get(`/parent-portal/children/${selectedChild._id}/grades`);
+        setGrades(gradesData || { grades: [], stats: {} });
+
+        // Fetch attendance
+        const attendanceData = await apiService.get(`/parent-portal/children/${selectedChild._id}/attendance`);
+        setAttendance(attendanceData || { records: [], stats: {} });
+
+        // Fetch documents
+        const documentsData = await apiService.get(`/parent-portal/children/${selectedChild._id}/documents`);
+        setDocuments(documentsData || { documents: [], categories: [] });
+
+        // Fetch payments
+        const paymentsData = await apiService.get(`/parent-portal/children/${selectedChild._id}/payments`);
+        setPayments(paymentsData || { payments: [], stats: {}, nextPayment: null });
+      } catch (error) {
+        console.error('Error fetching child data:', error);
+      }
+    };
+
+    fetchChildData();
+  }, [selectedChild?._id]);
+
+  // Fetch meeting requests
+  useEffect(() => {
+    const fetchMeetingRequests = async () => {
+      try {
+        const data = await apiService.get('/parent-portal/meeting-requests');
+        setMeetingRequests(data || { requests: [] });
+      } catch (error) {
+        console.error('Error fetching meeting requests:', error);
+      }
+    };
+
+    fetchMeetingRequests();
+  }, []);
 
   const handleRegister = async (event) => {
     setEventLoading(event._id);
@@ -310,12 +296,12 @@ export default function ParentPortal() {
         lastName: user?.lastName,
         contactType: 'parent',
       });
-      // Refresh events
       const eventsResponse = await apiService.get('/events/portal/available', {
         contactType: 'parent',
         email: user?.email,
       });
       setEvents(eventsResponse || []);
+      showToast('Inscription confirmee', 'success');
     } catch (error) {
       console.error('Error registering:', error);
       showToast(error.message || 'Erreur lors de l\'inscription', 'error');
@@ -330,12 +316,12 @@ export default function ParentPortal() {
       await apiService.post(`/events/${event._id}/unregister`, {
         email: user?.email,
       });
-      // Refresh events
       const eventsResponse = await apiService.get('/events/portal/available', {
         contactType: 'parent',
         email: user?.email,
       });
       setEvents(eventsResponse || []);
+      showToast('Desinscription confirmee', 'success');
     } catch (error) {
       console.error('Error unregistering:', error);
       showToast(error.message || 'Erreur lors de la desinscription', 'error');
@@ -346,6 +332,165 @@ export default function ParentPortal() {
 
   const upcomingEvents = events.filter(e => new Date(e.startDate || e.date) >= new Date());
   const myRegistrations = events.filter(e => e.myRegistration && ['registered', 'confirmed'].includes(e.myRegistration.status));
+
+  // Grade table columns
+  const gradeColumns = [
+    { key: 'moduleCode', label: 'Code', width: '100px' },
+    {
+      key: 'moduleName',
+      label: 'Module',
+      render: (row) => <Title>{row.moduleName}</Title>
+    },
+    { key: 'credits', label: 'ECTS', width: '80px' },
+    {
+      key: 'finalGrade',
+      label: 'Note',
+      width: '100px',
+      render: (row) => (
+        <StatValue value={row.finalGrade?.toFixed(2) || '-'} />
+      )
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      width: '120px',
+      render: (row) => (
+        <Badge variant={row.status === 'passed' ? 'success' : row.status === 'failed' ? 'error' : 'warning'}>
+          {row.status === 'passed' ? 'Validé' : row.status === 'failed' ? 'Échoué' : 'En cours'}
+        </Badge>
+      )
+    },
+  ];
+
+  // Attendance table columns
+  const attendanceColumns = [
+    {
+      key: 'date',
+      label: 'Date',
+      render: (row) => new Date(row.date).toLocaleDateString('fr-FR')
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      render: (row) => {
+        const statusConfig = ATTENDANCE_STATUS[row.status] || ATTENDANCE_STATUS.absent;
+        const StatusIcon = statusConfig.icon;
+        return (
+          <Badge variant={row.status === 'present' ? 'success' : row.status === 'absent' ? 'error' : 'warning'}>
+            <Inline gap={1}>
+              <StatusIcon size={14} strokeWidth={1.5} />
+              {statusConfig.label}
+            </Inline>
+          </Badge>
+        );
+      }
+    },
+    {
+      key: 'checkInTime',
+      label: 'Arrivée',
+      render: (row) => row.checkInTime || '-'
+    },
+    {
+      key: 'checkOutTime',
+      label: 'Départ',
+      render: (row) => row.checkOutTime || '-'
+    },
+    {
+      key: 'perdiem',
+      label: 'Per Diem',
+      render: (row) => row.perdiem ? `${row.perdiem} FCFA` : '-'
+    },
+  ];
+
+  // Payment table columns
+  const paymentColumns = [
+    {
+      key: 'installmentNumber',
+      label: '#',
+      width: '60px',
+    },
+    {
+      key: 'description',
+      label: 'Description',
+    },
+    {
+      key: 'dueDate',
+      label: 'Date d\'échéance',
+      render: (row) => new Date(row.dueDate).toLocaleDateString('fr-FR')
+    },
+    {
+      key: 'amount',
+      label: 'Montant',
+      render: (row) => `${row.amount?.toLocaleString()} FCFA`
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      render: (row) => {
+        const statusConfig = PAYMENT_STATUS[row.status] || PAYMENT_STATUS.pending;
+        const StatusIcon = statusConfig.icon;
+        return (
+          <Badge variant={row.status === 'paid' ? 'success' : row.status === 'overdue' ? 'error' : 'warning'}>
+            <Inline gap={1}>
+              <StatusIcon size={14} strokeWidth={1.5} />
+              {statusConfig.label}
+            </Inline>
+          </Badge>
+        );
+      }
+    },
+  ];
+
+  // Meeting request table columns
+  const meetingColumns = [
+    {
+      key: 'createdAt',
+      label: 'Date demande',
+      render: (row) => new Date(row.createdAt).toLocaleDateString('fr-FR')
+    },
+    {
+      key: 'studentName',
+      label: 'Enfant',
+    },
+    {
+      key: 'reason',
+      label: 'Motif',
+      render: (row) => {
+        const reasons = {
+          academic: 'Académique',
+          behavioral: 'Comportemental',
+          administrative: 'Administratif',
+          orientation: 'Orientation'
+        };
+        return reasons[row.reason] || row.reason;
+      }
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      render: (row) => {
+        const statusConfig = MEETING_STATUS[row.status] || MEETING_STATUS.pending;
+        return (
+          <Badge variant={statusConfig.variant}>
+            {statusConfig.label}
+          </Badge>
+        );
+      }
+    },
+    {
+      key: 'confirmedDate',
+      label: 'Date confirmée',
+      render: (row) => row.confirmedDate
+        ? new Date(row.confirmedDate).toLocaleDateString('fr-FR', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        : '-'
+    },
+  ];
 
   if (loading) {
     return (
@@ -393,16 +538,20 @@ export default function ParentPortal() {
 
           {/* Navigation */}
           <Tabs value={activeTab} onChange={setActiveTab} className="mt-4">
-            <Tab value="overview" icon={Home}>Accueil</Tab>
-            <Tab value="children" icon={Users} count={children.length}>Mon enfant</Tab>
-            <Tab value="events" icon={Calendar} count={upcomingEvents.length}>Evenements</Tab>
+            <Tab value="dashboard" icon={Home}>Accueil</Tab>
+            <Tab value="grades" icon={Award}>Notes</Tab>
+            <Tab value="attendance" icon={Clock}>Assiduité</Tab>
+            <Tab value="documents" icon={FileText}>Documents</Tab>
+            <Tab value="payments" icon={DollarSign}>Paiements</Tab>
+            <Tab value="meetings" icon={Calendar}>Rendez-vous</Tab>
+            <Tab value="events" icon={CalendarDays} count={upcomingEvents.length}>Événements</Tab>
           </Tabs>
         </CardContent>
       </Card>
 
       <CardContent className="max-w-6xl mx-auto px-4 py-6">
-        {/* Overview Tab */}
-        <TabPanel value="overview" activeValue={activeTab}>
+        {/* Dashboard Tab */}
+        <TabPanel value="dashboard" activeValue={activeTab}>
           <Stack gap={6}>
             {/* Welcome */}
             <Card className="py-4 border-b border-gray-100">
@@ -413,40 +562,42 @@ export default function ParentPortal() {
             </Card>
 
             {/* Quick stats */}
-            <StatsGrid columns={4}>
-              <StatCard
-                icon={Users}
-                label="Enfant(s)"
-                value={children.length}
-                color="primary"
-                highlight
-              />
-              <StatCard
-                icon={Calendar}
-                label="Evenements"
-                value={upcomingEvents.length}
-                subValue="a venir"
-                color="primary"
-                highlight
-              />
-              <StatCard
-                icon={UserCheck}
-                label="Mes inscriptions"
-                value={myRegistrations.length}
-                color="green"
-                highlight
-              />
-              <StatCard
-                icon={Award}
-                label="GPA moyen"
-                value={selectedChild?.gpa?.toFixed(2) || '-'}
-                color="amber"
-                highlight
-              />
-            </StatsGrid>
+            {selectedChild && (
+              <StatsGrid columns={4}>
+                <StatCard
+                  icon={Award}
+                  label="GPA"
+                  value={grades.stats?.gpa?.toFixed(2) || '-'}
+                  color="emerald"
+                  highlight
+                />
+                <StatCard
+                  icon={GraduationCap}
+                  label="Credits ECTS"
+                  value={grades.stats?.totalCredits || 0}
+                  color="blue"
+                  highlight
+                />
+                <StatCard
+                  icon={CheckCircle}
+                  label="Assiduité"
+                  value={`${attendance.stats?.attendanceRate || 0}%`}
+                  color="purple"
+                  highlight
+                />
+                <StatCard
+                  icon={DollarSign}
+                  label="Paiements"
+                  value={`${payments.stats?.paymentProgress || 0}%`}
+                  subValue="complété"
+                  color="amber"
+                  highlight
+                />
+              </StatsGrid>
+            )}
 
             {/* Children overview */}
-            {children.length > 0 && (
+            {children.length > 0 ? (
               <Card>
                 <CardHeader>
                   <CardTitle>Mon enfant</CardTitle>
@@ -459,7 +610,7 @@ export default function ParentPortal() {
                         child={child}
                         onClick={(c) => {
                           setSelectedChild(c);
-                          setActiveTab('children');
+                          setActiveTab('grades');
                         }}
                         isSelected={false}
                       />
@@ -467,81 +618,299 @@ export default function ParentPortal() {
                   </Stack>
                 </CardContent>
               </Card>
-            )}
-
-            {children.length === 0 && (
+            ) : (
               <Card className="p-8">
                 <EmptyState
                   icon={Users}
                   title="Aucun enfant lie"
-                  description="Votre compte n'est pas encore lie a un etudiant. Contactez l'administration pour effectuer le lien."
+                  description="Votre compte n'est pas encore lie a un etudiant. Contactez l'administration."
                 />
-              </Card>
-            )}
-
-            {/* Upcoming events preview */}
-            {upcomingEvents.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <Flex justify="between">
-                    <CardTitle>Prochains evenements</CardTitle>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setActiveTab('events')}
-                    >
-                      Voir tous
-                    </Button>
-                  </Flex>
-                </CardHeader>
-                <CardContent>
-                  <Grid columns={2} gap={4}>
-                    {upcomingEvents.slice(0, 2).map(event => (
-                      <EventCard
-                        key={event._id}
-                        event={event}
-                        myRegistration={event.myRegistration}
-                        onRegister={handleRegister}
-                        onUnregister={handleUnregister}
-                        loading={eventLoading === event._id}
-                      />
-                    ))}
-                  </Grid>
-                </CardContent>
               </Card>
             )}
           </Stack>
         </TabPanel>
 
-        {/* Children Tab */}
-        <TabPanel value="children" activeValue={activeTab}>
-          <Grid columns={3} gap={6}>
-            {/* Children list */}
-            <Card className="lg:col-span-1">
+        {/* Grades Tab */}
+        <TabPanel value="grades" activeValue={activeTab}>
+          <Card>
+            <CardHeader>
+              <Flex justify="between">
+                <CardTitle>Notes - {selectedChild?.firstName} {selectedChild?.lastName}</CardTitle>
+                <Button size="sm" variant="secondary" icon={Download}>
+                  Exporter PDF
+                </Button>
+              </Flex>
+            </CardHeader>
+            <CardContent>
+              {selectedChild ? (
+                <Stack gap={4}>
+                  <StatsGrid cols={4}>
+                    <StatCard label="GPA" value={grades.stats?.gpa?.toFixed(2) || '-'} variant="primary" />
+                    <StatCard label="Moyenne Générale" value={grades.stats?.average?.toFixed(2) || '-'} />
+                    <StatCard label="Modules Validés" value={grades.stats?.passedCount || 0} />
+                    <StatCard label="Modules en Cours" value={grades.stats?.inProgressCount || 0} />
+                  </StatsGrid>
+
+                  {grades.grades.length > 0 ? (
+                    <DataTable
+                      columns={gradeColumns}
+                      data={grades.grades}
+                      variant="compact"
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={Award}
+                      title="Aucune note"
+                      description="Aucune note disponible pour le moment"
+                    />
+                  )}
+                </Stack>
+              ) : (
+                <EmptyState
+                  icon={Users}
+                  title="Sélectionnez un enfant"
+                  description="Choisissez un enfant pour voir ses notes"
+                />
+              )}
+            </CardContent>
+          </Card>
+        </TabPanel>
+
+        {/* Attendance Tab */}
+        <TabPanel value="attendance" activeValue={activeTab}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Assiduité - {selectedChild?.firstName} {selectedChild?.lastName}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {selectedChild ? (
+                <Stack gap={4}>
+                  <StatsGrid cols={4}>
+                    <StatCard
+                      label="Taux d'assiduité"
+                      value={`${attendance.stats?.attendanceRate || 0}%`}
+                      variant="success"
+                    />
+                    <StatCard
+                      label="Présences"
+                      value={attendance.stats?.presentCount || 0}
+                      color="green"
+                    />
+                    <StatCard
+                      label="Absences"
+                      value={attendance.stats?.absentCount || 0}
+                      color="red"
+                    />
+                    <StatCard
+                      label="Per Diem Total"
+                      value={`${attendance.stats?.totalPerdiem || 0} FCFA`}
+                      color="blue"
+                    />
+                  </StatsGrid>
+
+                  <ProgressBar
+                    value={attendance.stats?.presentCount || 0}
+                    max={attendance.stats?.totalRecords || 1}
+                    size="md"
+                    color="success"
+                  />
+
+                  {attendance.records.length > 0 ? (
+                    <DataTable
+                      columns={attendanceColumns}
+                      data={attendance.records}
+                      variant="compact"
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={Clock}
+                      title="Aucune donnée"
+                      description="Aucune donnée d'assiduité disponible"
+                    />
+                  )}
+                </Stack>
+              ) : (
+                <EmptyState
+                  icon={Users}
+                  title="Sélectionnez un enfant"
+                  description="Choisissez un enfant pour voir son assiduité"
+                />
+              )}
+            </CardContent>
+          </Card>
+        </TabPanel>
+
+        {/* Documents Tab */}
+        <TabPanel value="documents" activeValue={activeTab}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Documents - {selectedChild?.firstName} {selectedChild?.lastName}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {selectedChild ? (
+                documents.documents.length > 0 ? (
+                  <Stack gap={3}>
+                    {documents.documents.map(doc => (
+                      <Card key={doc._id} className="py-3 border-b border-gray-100">
+                        <Flex justify="between" align="center">
+                          <Inline gap={3}>
+                            <FileText size={14} strokeWidth={1.5} className="text-gray-400" />
+                            <Stack gap={1}>
+                              <Title>{doc.name}</Title>
+                              <Muted>
+                                {doc.category} • {new Date(doc.createdAt).toLocaleDateString('fr-FR')}
+                              </Muted>
+                            </Stack>
+                          </Inline>
+                          <Inline gap={2}>
+                            {doc.status && (
+                              <Badge variant={doc.status === 'signed' ? 'success' : 'warning'}>
+                                {doc.status}
+                              </Badge>
+                            )}
+                            <Button size="sm" variant="secondary" icon={Download}>
+                              Télécharger
+                            </Button>
+                          </Inline>
+                        </Flex>
+                      </Card>
+                    ))}
+                  </Stack>
+                ) : (
+                  <EmptyState
+                    icon={FileText}
+                    title="Aucun document"
+                    description="Aucun document disponible pour le moment"
+                  />
+                )
+              ) : (
+                <EmptyState
+                  icon={Users}
+                  title="Sélectionnez un enfant"
+                  description="Choisissez un enfant pour voir ses documents"
+                />
+              )}
+            </CardContent>
+          </Card>
+        </TabPanel>
+
+        {/* Payments Tab */}
+        <TabPanel value="payments" activeValue={activeTab}>
+          <Card>
+            <CardHeader>
+              <CardTitle>Paiements - {selectedChild?.firstName} {selectedChild?.lastName}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {selectedChild ? (
+                <Stack gap={4}>
+                  <StatsGrid cols={4}>
+                    <StatCard
+                      label="Total"
+                      value={`${payments.stats?.totalAmount?.toLocaleString() || 0} FCFA`}
+                    />
+                    <StatCard
+                      label="Payé"
+                      value={`${payments.stats?.paidAmount?.toLocaleString() || 0} FCFA`}
+                      variant="success"
+                    />
+                    <StatCard
+                      label="Restant"
+                      value={`${payments.stats?.remainingAmount?.toLocaleString() || 0} FCFA`}
+                      variant="warning"
+                    />
+                    <StatCard
+                      label="Progression"
+                      value={`${payments.stats?.paymentProgress || 0}%`}
+                      variant="info"
+                    />
+                  </StatsGrid>
+
+                  <ProgressBar
+                    value={payments.stats?.paidAmount || 0}
+                    max={payments.stats?.totalAmount || 1}
+                    size="md"
+                    color="success"
+                  />
+
+                  {payments.nextPayment && (
+                    <Card className="bg-amber-50 border-amber-200">
+                      <CardContent>
+                        <Flex justify="between" align="center">
+                          <Stack gap={1}>
+                            <Title>Prochain paiement</Title>
+                            <Muted>
+                              {payments.nextPayment.description} - {' '}
+                              {new Date(payments.nextPayment.dueDate).toLocaleDateString('fr-FR')}
+                            </Muted>
+                          </Stack>
+                          <StatValue
+                            value={`${payments.nextPayment.amount?.toLocaleString()} FCFA`}
+                            color="amber"
+                          />
+                        </Flex>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {payments.payments.length > 0 ? (
+                    <DataTable
+                      columns={paymentColumns}
+                      data={payments.payments}
+                      variant="compact"
+                    />
+                  ) : (
+                    <EmptyState
+                      icon={DollarSign}
+                      title="Aucun paiement"
+                      description="Aucun paiement enregistré"
+                    />
+                  )}
+                </Stack>
+              ) : (
+                <EmptyState
+                  icon={Users}
+                  title="Sélectionnez un enfant"
+                  description="Choisissez un enfant pour voir ses paiements"
+                />
+              )}
+            </CardContent>
+          </Card>
+        </TabPanel>
+
+        {/* Meetings Tab */}
+        <TabPanel value="meetings" activeValue={activeTab}>
+          <Stack gap={4}>
+            <Card>
               <CardHeader>
-                <CardTitle>Mes enfants</CardTitle>
+                <Flex justify="between">
+                  <CardTitle>Mes demandes de rendez-vous</CardTitle>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    icon={UserPlus}
+                    onClick={() => navigate('/parent-portal/meeting-request/new')}
+                  >
+                    Demander un rendez-vous
+                  </Button>
+                </Flex>
               </CardHeader>
               <CardContent>
-                <Stack gap={0}>
-                  {children.map(child => (
-                    <ChildCard
-                      key={child._id || child.id}
-                      child={child}
-                      onClick={setSelectedChild}
-                      isSelected={(selectedChild?._id || selectedChild?.id) === (child._id || child.id)}
-                    />
-                  ))}
-                </Stack>
+                {meetingRequests.requests.length > 0 ? (
+                  <DataTable
+                    columns={meetingColumns}
+                    data={meetingRequests.requests}
+                    variant="compact"
+                  />
+                ) : (
+                  <EmptyState
+                    icon={Calendar}
+                    title="Aucune demande"
+                    description="Vous n'avez pas encore demandé de rendez-vous"
+                  />
+                )}
               </CardContent>
             </Card>
-
-            {/* Selected child details */}
-            <Card className="lg:col-span-2">
-              <CardContent>
-                <ChildDetailsPanel child={selectedChild} />
-              </CardContent>
-            </Card>
-          </Grid>
+          </Stack>
         </TabPanel>
 
         {/* Events Tab */}
@@ -578,7 +947,7 @@ export default function ParentPortal() {
             {/* Available events */}
             <Card>
               <CardHeader>
-                <CardTitle>Evenements disponibles</CardTitle>
+                <CardTitle>Événements disponibles</CardTitle>
               </CardHeader>
               <CardContent>
                 {upcomingEvents.length > 0 ? (
@@ -597,8 +966,8 @@ export default function ParentPortal() {
                 ) : (
                   <EmptyState
                     icon={Calendar}
-                    title="Aucun evenement disponible"
-                    description="Aucun evenement disponible pour le moment"
+                    title="Aucun événement disponible"
+                    description="Aucun événement disponible pour le moment"
                   />
                 )}
               </CardContent>

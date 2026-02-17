@@ -6,6 +6,7 @@ import { useApiStore } from './store/apiStore';
 import { initializeIntegrationsStore } from './store/integrationsStore';
 import { Sidebar, Header } from './components/Layout';
 import { configureIntegrations } from './services/integrations';
+import { ChatProvider } from './contexts/ChatContext';
 import './utils/migrateLocalStorage';
 import {
   Login,
@@ -29,6 +30,7 @@ import {
   InstallmentForm,
   StudentPortal,
   ParentPortal,
+  MeetingRequestForm,
   Admissions,
   AddCandidateModal,
   AnalyticsDashboardModal,
@@ -40,6 +42,7 @@ import {
   CandidateSignup,
   CandidatePortal,
   CandidateProfile,
+  AdmissionsChat,
   Settings,
   Reports,
   CareerDataset,
@@ -59,7 +62,7 @@ import {
   CRM,
   ContactDetail,
   ContactForm,
-  Documents,
+  DocumentsDataset,
   TemplateBuilder,
   ProjectsDataset,
   ProjectForm,
@@ -178,14 +181,14 @@ function MainApp() {
     );
   };
 
-  // If user is a student, show the student portal
+  // If user is a student, redirect to student portal
   if (user?.role === 'student') {
-    return <StudentPortal />;
+    return <Navigate to="/student" replace />;
   }
 
-  // If user is a parent, show the parent portal
+  // If user is a parent, redirect to parent portal
   if (user?.role === 'parent') {
-    return <ParentPortal />;
+    return <Navigate to="/parent-portal" replace />;
   }
 
   return (
@@ -258,7 +261,9 @@ function MainApp() {
             <Route path="retro-planning" element={<RetroPlanning />} />
             <Route path="retro-planning/tasks/:taskId/edit" element={<TaskForm />} />
             <Route path="team-dashboard" element={<TeamDashboard />} />
-            <Route path="template-editor" element={<TemplateEditor />} />
+            <Route path="templates" element={<TemplateEditor />} />
+            <Route path="templates/new" element={<TemplateForm />} />
+            <Route path="templates/:id/edit" element={<TemplateForm />} />
             <Route path="tig-management" element={<TIGDataset />} />
             <Route path="tig-management/new" element={<TIGAssignForm />} />
             <Route path="tig-management/types/new" element={<TIGTypeForm />} />
@@ -270,6 +275,7 @@ function MainApp() {
 
             {/* Admissions */}
             <Route path="admissions" element={<Admissions />} />
+            <Route path="admissions/chat" element={<AdmissionsChat />} />
             <Route path="admissions/campaigns/new" element={<CampaignForm />} />
             <Route path="admissions/candidates/new" element={<AddCandidateModal />} />
             <Route path="admissions/candidates/:id" element={<CandidateProfile />} />
@@ -293,7 +299,7 @@ function MainApp() {
             <Route path="crm/new" element={<ContactForm />} />
             <Route path="crm/:id" element={<ContactDetail />} />
             <Route path="crm/:id/edit" element={<ContactForm />} />
-            <Route path="documents" element={<Documents />} />
+            <Route path="documents" element={<DocumentsDataset />} />
             <Route path="documents/templates/:templateId/config" element={<TemplateConfigForm />} />
             <Route path="file-explorer" element={<FileExplorer />} />
             <Route path="template-builder" element={<TemplateBuilder />} />
@@ -388,7 +394,8 @@ function App() {
   const { isAuthenticated, user } = useAuthStore();
 
   return (
-    <Routes>
+    <ChatProvider>
+      <Routes>
       {/* Public routes */}
       <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/" replace />} />
       <Route path="/signup" element={<CandidateSignup />} />
@@ -410,6 +417,24 @@ function App() {
         element={
           <ProtectedRoute allowedRoles={['student']}>
             <StudentPortal />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Protected routes - Parent portal */}
+      <Route
+        path="/parent-portal"
+        element={
+          <ProtectedRoute allowedRoles={['parent']}>
+            <ParentPortal />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/parent-portal/meeting-request/new"
+        element={
+          <ProtectedRoute allowedRoles={['parent']}>
+            <MeetingRequestForm />
           </ProtectedRoute>
         }
       />
@@ -441,7 +466,8 @@ function App() {
           )
         }
       />
-    </Routes>
+      </Routes>
+    </ChatProvider>
   );
 }
 
