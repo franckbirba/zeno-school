@@ -76,6 +76,12 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
   const allTeams = useApiStore(s => s.teams);
   const { notifications, markNotificationRead, getUnreadNotificationsCount } = useAppStore();
   const { config: dsConfig, totalCount, filteredCount, dispatchAction } = useDatasetUIStore();
+  const canImportExport = useAuthStore(s => {
+    const u = s.user;
+    if (!u) return false;
+    if (u.role === 'director' || u.role === 'admin') return true;
+    return u.rights?.includes('import_export') || false;
+  });
   const [showNotifications, setShowNotifications] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showDevRoles, setShowDevRoles] = useState(false);
@@ -317,7 +323,10 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
             )}
 
             {/* Header actions - icon only */}
-            {dsConfig.actions?.header?.map(action => {
+            {dsConfig.actions?.header?.filter(action => {
+              if ((action.id === 'import' || action.id === 'export') && !canImportExport) return false;
+              return true;
+            }).map(action => {
               const Icon = Icons[action.icon];
               if (!Icon) return null;
               return (

@@ -56,7 +56,13 @@ export function Dataset({
 }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const hasRight = useAuthStore(s => s.hasRight);
+  // Reactive: re-renders when user/rights change (e.g., via RoleSwitcher)
+  const canImportExport = useAuthStore(s => {
+    const user = s.user;
+    if (!user) return false;
+    if (user.role === 'director' || user.role === 'admin') return true;
+    return user.rights?.includes('import_export') || false;
+  });
 
   // Get configuration
   const config = useMemo(() => getDatasetConfig(configId), [configId]);
@@ -440,7 +446,7 @@ export function Dataset({
     // Filter out import/export actions if user lacks permission
     const visibleActions = config.actions.header.filter(action => {
       if (action.id === 'import' || action.id === 'export') {
-        return hasRight('import_export');
+        return canImportExport;
       }
       return true;
     });
