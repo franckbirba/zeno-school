@@ -2,7 +2,7 @@ import express from 'express';
 import Contact from '../models/Contact.js';
 import Student from '../models/Student.js';
 import Candidate from '../models/Candidate.js';
-import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requireRight, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -134,7 +134,7 @@ router.get('/fields', async (req, res) => {
 });
 
 // POST bulk import contacts (before GET / to avoid conflict)
-router.post('/bulk-import', async (req, res) => {
+router.post('/bulk-import', requireRight('import_export'), async (req, res) => {
   try {
     const { contacts } = req.body;
 

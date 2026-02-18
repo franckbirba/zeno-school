@@ -4,7 +4,7 @@ import Grade from '../models/Grade.js';
 import Module from '../models/Module.js';
 import Cursus from '../models/Cursus.js';
 import Student from '../models/Student.js';
-import { authenticateToken, requireRole, requirePageAccessOrSelf } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requireRight, requirePageAccessOrSelf } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -53,7 +53,7 @@ router.post('/', requireRole('admin', 'director', 'pedagogy', 'staff'), async (r
 });
 
 // POST import grades from CSV (staff only)
-router.post('/import', requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
+router.post('/import', requireRole('admin', 'director', 'pedagogy', 'staff'), requireRight('import_export'), async (req, res) => {
   try {
     const { csvContent, moduleId, moduleName, moduleCode, promotionId, academicYear } = req.body;
 

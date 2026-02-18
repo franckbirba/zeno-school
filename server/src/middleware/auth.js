@@ -15,7 +15,6 @@ const GROUP_TO_PAGES = {
   'career':       ['career-center', 'alumni', 'achievements'],
   'finance':      ['finance-dashboard', 'finance-payments', 'finance-schedule', 'finance-import'],
   'reports':      ['reports-analytics'],
-  'import-export':['data-import'],
 };
 
 // Lazy getter — evaluated at first call (after dotenv.config() has run in index.js)
@@ -285,6 +284,56 @@ export function requirePageAccessOrSelf(pageId) {
   };
 }
 
+// Right-based access control — checks user.rights + team.rights combined
+// A user's effective rights = their own rights + rights from all assigned teams.
+export function requireRight(rightName) {
+  return async (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'Non authentifié' });
+    }
+
+    const { role } = req.user;
+
+    // Admin and director always have all rights
+    if (role === 'admin' || role === 'director') {
+      return next();
+    }
+
+    try {
+      // Fetch user from DB to get up-to-date rights and team slugs
+      const dbUser = await User.findById(req.user.id).select('rights teams').lean();
+      if (!dbUser) {
+        return res.status(403).json({ error: 'Utilisateur introuvable' });
+      }
+
+      // Combine user's own rights + rights from all assigned teams
+      const userRights = new Set(dbUser.rights || []);
+      if (dbUser.teams && dbUser.teams.length > 0) {
+        const teams = await Team.find({ slug: { $in: dbUser.teams } }).select('rights').lean();
+        for (const team of teams) {
+          for (const r of (team.rights || [])) {
+            userRights.add(r);
+          }
+        }
+      }
+
+      if (!userRights.has(rightName)) {
+        console.log(`❌ Right denied: ${role} does not have '${rightName}' (effective: [${[...userRights]}])`);
+        return res.status(403).json({
+          error: 'Droit insuffisant',
+          required: rightName,
+        });
+      }
+
+      console.log(`✅ Right granted: ${role} has '${rightName}'`);
+      next();
+    } catch (error) {
+      console.error('Error checking right:', error);
+      res.status(500).json({ error: error.message });
+    }
+  };
+}
+
 // Optional authentication (doesn't fail if no token)
 export async function optionalAuth(req, res, next) {
   try {
@@ -310,6 +359,7 @@ export default {
   requirePermission,
   requireAllPermissions,
   requireAnyPermission,
+  requireRight,
   requirePageAccess,
   requirePageAccessOrSelf,
   optionalAuth,

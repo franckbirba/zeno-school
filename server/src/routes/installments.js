@@ -1,7 +1,7 @@
 import express from 'express';
 import Installment from '../models/Installment.js';
 import Payment from '../models/Payment.js';
-import { authenticateToken, requireRole, requirePageAccessOrSelf } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requireRight, requirePageAccessOrSelf } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -182,7 +182,7 @@ router.post('/', requireRole('admin', 'director', 'daf'), async (req, res) => {
 /**
  * POST bulk create installments (for import)
  */
-router.post('/bulk', requireRole('admin', 'director', 'daf'), async (req, res) => {
+router.post('/bulk', requireRole('admin', 'director', 'daf'), requireRight('import_export'), async (req, res) => {
   try {
     const { installments, importBatchId } = req.body;
 

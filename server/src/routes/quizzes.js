@@ -1,5 +1,5 @@
 import express from 'express';
-import { authenticateToken, requireRole, requirePageAccess, requirePageAccessOrSelf } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requireRight, requirePageAccess, requirePageAccessOrSelf } from '../middleware/auth.js';
 import Quiz from '../models/Quiz.js';
 import Question from '../models/Question.js';
 import TestSession from '../models/TestSession.js';
@@ -241,7 +241,7 @@ router.post('/questions/bulk', authenticateToken, requireRole(['admin', 'pedagog
 });
 
 // POST /api/questions/import - Import questions from CSV
-router.post('/questions/import', authenticateToken, requireRole(['admin', 'pedagogy', 'director', 'staff']), async (req, res) => {
+router.post('/questions/import', authenticateToken, requireRole(['admin', 'pedagogy', 'director', 'staff']), requireRight('import_export'), async (req, res) => {
   try {
     console.log('🔍 Import request - User:', req.user);
     const { csvContent } = req.body;
@@ -271,7 +271,7 @@ router.post('/questions/import', authenticateToken, requireRole(['admin', 'pedag
 });
 
 // GET /api/questions/export - Export questions to CSV
-router.get('/questions/export', authenticateToken, requireRole(['admin', 'pedagogy', 'director', 'staff']), async (req, res) => {
+router.get('/questions/export', authenticateToken, requireRole(['admin', 'pedagogy', 'director', 'staff']), requireRight('import_export'), async (req, res) => {
   try {
     const { category, difficulty, quizId } = req.query;
     const filter = {};
