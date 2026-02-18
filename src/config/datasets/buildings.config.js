@@ -108,6 +108,8 @@ export const buildingsConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/buildings/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'add',
         label: 'Nouveau batiment',
@@ -146,4 +148,42 @@ export const buildingsConfig = {
       compute: (data) => data.filter(b => b.active !== false).length,
     },
   ],
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/buildings',
+    fields: [
+      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
+      { csvKey: 'Adresse', modelKey: 'address', label: 'Adresse' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
+      { csvKey: 'Actif', modelKey: 'active', label: 'Actif (oui/non)' },
+      { csvKey: 'Contact', modelKey: 'contactPerson', label: 'Personne de contact' },
+      { csvKey: 'Telephone', modelKey: 'contactPhone', label: 'Telephone' },
+      { csvKey: 'Email', modelKey: 'contactEmail', label: 'Email' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.active !== undefined) {
+        const val = result.active.toLowerCase();
+        result.active = val === 'oui' || val === 'true' || val === '1';
+      }
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'code', label: 'Code' },
+      { key: 'name', label: 'Nom' },
+      { key: 'address', label: 'Adresse' },
+      { key: 'active', label: 'Actif', format: 'boolean' },
+      { key: 'contactPerson', label: 'Contact' },
+      { key: 'contactPhone', label: 'Telephone' },
+      { key: 'contactEmail', label: 'Email' },
+    ],
+    filename: 'batiments',
+    sheetName: 'Batiments',
+  },
 };

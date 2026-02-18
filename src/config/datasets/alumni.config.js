@@ -278,6 +278,8 @@ export const alumniConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/alumni/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'add',
         label: 'Ajouter un alumni',
@@ -305,5 +307,59 @@ export const alumniConfig = {
       subtitleField: 'currentPosition',
       avatarFields: ['firstName', 'lastName'],
     },
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/alumni',
+    fields: [
+      { csvKey: 'Prenom', modelKey: 'firstName', label: 'Prenom', required: true },
+      { csvKey: 'Nom', modelKey: 'lastName', label: 'Nom', required: true },
+      { csvKey: 'Email', modelKey: 'email', label: 'Email', required: true },
+      { csvKey: 'Telephone', modelKey: 'phone', label: 'Telephone' },
+      { csvKey: 'LinkedIn', modelKey: 'linkedin', label: 'LinkedIn' },
+      { csvKey: 'Annee Diplome', modelKey: 'graduationYear', label: 'Annee de diplome', required: true },
+      { csvKey: 'Promotion', modelKey: 'promotion', label: 'Promotion' },
+      { csvKey: 'Poste', modelKey: 'currentPosition', label: 'Poste actuel' },
+      { csvKey: 'Entreprise', modelKey: 'company', label: 'Entreprise' },
+      { csvKey: 'Secteur', modelKey: 'sector', label: 'Secteur' },
+      { csvKey: 'Localisation', modelKey: 'location', label: 'Localisation' },
+      { csvKey: 'Pays', modelKey: 'country', label: 'Pays' },
+      { csvKey: 'Competences', modelKey: 'skills', label: 'Competences' },
+      { csvKey: 'Mentor', modelKey: 'isMentor', label: 'Mentor' },
+      { csvKey: 'Bio', modelKey: 'bio', label: 'Biographie' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.graduationYear) result.graduationYear = Number(result.graduationYear) || 0;
+      if (typeof result.skills === 'string' && result.skills) {
+        result.skills = result.skills.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      if (result.isMentor !== undefined) {
+        result.isMentor = ['oui', 'yes', '1', 'true'].includes(String(result.isMentor).toLowerCase());
+      }
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'firstName', label: 'Prenom' },
+      { key: 'lastName', label: 'Nom' },
+      { key: 'email', label: 'Email' },
+      { key: 'phone', label: 'Telephone' },
+      { key: 'linkedin', label: 'LinkedIn' },
+      { key: 'graduationYear', label: 'Annee de diplome' },
+      { key: 'promotion', label: 'Promotion' },
+      { key: 'currentPosition', label: 'Poste actuel' },
+      { key: 'company', label: 'Entreprise' },
+      { key: 'sector', label: 'Secteur' },
+      { key: 'location', label: 'Localisation' },
+      { key: 'country', label: 'Pays' },
+      { key: 'isMentor', label: 'Mentor', format: 'boolean' },
+    ],
+    filename: 'alumni',
+    sheetName: 'Alumni',
   },
 };

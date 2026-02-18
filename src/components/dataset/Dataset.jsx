@@ -16,8 +16,10 @@ import { getDatasetConfig } from '../../config/datasets';
 import { useDatasetUIStore } from '../../store/datasetUIStore';
 import { useApiStore } from '../../store/apiStore';
 import { useAppStore } from '../../store/appStore';
+import { useAuthStore } from '../../store/authStore';
 import * as Icons from 'lucide-react';
 import { VIEW_ICONS } from './constants';
+import { exportDataToExcel } from '../../utils/exportUtils';
 
 /**
  * Dataset - Generic dataset component that renders any dataset from config
@@ -54,6 +56,7 @@ export function Dataset({
 }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const hasRight = useAuthStore(s => s.hasRight);
 
   // Get configuration
   const config = useMemo(() => getDatasetConfig(configId), [configId]);
@@ -414,11 +417,17 @@ export function Dataset({
         refetch();
         break;
 
+      case 'exportToExcel':
+        if (config?.exportConfig) {
+          exportDataToExcel(filteredData, config.exportConfig);
+        }
+        break;
+
       default:
         // Pass to parent handler
         onAction?.(action, payload);
     }
-  }, [config, store, refetch, onAction, modals]);
+  }, [config, store, refetch, onAction, modals, filteredData]);
 
   // ============================================================
   // Render helpers
@@ -428,9 +437,17 @@ export function Dataset({
   const renderHeaderActions = () => {
     if (!config?.actions?.header) return null;
 
+    // Filter out import/export actions if user lacks permission
+    const visibleActions = config.actions.header.filter(action => {
+      if (action.id === 'import' || action.id === 'export') {
+        return hasRight('import_export');
+      }
+      return true;
+    });
+
     return (
       <Flex gap={2}>
-        {config.actions.header.map(action => {
+        {visibleActions.map(action => {
           const Icon = Icons[action.icon];
 
           const handleClick = () => {

@@ -10,6 +10,7 @@ import {
   FileJson,
   Plug,
   ClipboardCheck,
+  ArrowUpDown,
 } from 'lucide-react';
 
 export const PERMISSION_MODULES = [
@@ -126,6 +127,14 @@ export const PERMISSION_MODULES = [
     ]
   },
   {
+    id: 'import-export',
+    label: 'Import / Export',
+    icon: ArrowUpDown,
+    permissions: [
+      { id: 'import-export', label: 'Acceder', description: 'Importer et exporter des donnees depuis les datasets accessibles' },
+    ]
+  },
+  {
     id: 'settings',
     label: 'Parametres',
     icon: SettingsIcon,
@@ -150,17 +159,20 @@ export const DEFAULT_ROLE_PERMISSIONS = {
     'planning.view', 'planning.create', 'planning.edit',
     'events.view', 'events.create', 'events.edit',
     'documents.view', 'documents.upload', 'documents.templates', 'documents.contracts',
+    'import-export',
   ],
   admissions: [
     'candidates.view', 'candidates.create', 'candidates.edit', 'candidates.delete', 'candidates.pipeline',
     'students.view',
     'events.view', 'events.create', 'events.edit',
     'documents.view', 'documents.upload', 'documents.contracts',
+    'import-export',
   ],
   daf: [
     'students.view',
     'finance.view', 'finance.payments', 'finance.validate', 'finance.reports',
     'documents.view', 'documents.upload',
+    'import-export',
   ],
   staff: [
     'students.view',

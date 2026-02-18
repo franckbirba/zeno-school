@@ -190,11 +190,18 @@ export const inventoryConfig = {
   actions: {
     header: [
       {
+        id: 'import',
+        label: 'Importer',
+        icon: 'Upload',
+        variant: 'secondary',
+        navigateTo: '/inventory/import',
+      },
+      {
         id: 'export',
         label: 'Exporter',
         icon: 'Download',
         variant: 'secondary',
-        handler: 'exportInventory',
+        handler: 'exportToExcel',
       },
       {
         id: 'add',
@@ -246,4 +253,59 @@ export const inventoryConfig = {
       },
     },
   ],
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/inventory',
+    fields: [
+      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
+      { csvKey: 'Categorie', modelKey: 'category', label: 'Categorie', required: true },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type' },
+      { csvKey: 'Marque', modelKey: 'brand', label: 'Marque' },
+      { csvKey: 'Modele', modelKey: 'model', label: 'Modele' },
+      { csvKey: 'Numero Serie', modelKey: 'serialNumber', label: 'Numero de serie' },
+      { csvKey: 'Salle', modelKey: 'roomCode', label: 'Code salle' },
+      { csvKey: 'Batiment', modelKey: 'buildingName', label: 'Batiment' },
+      { csvKey: 'Etage', modelKey: 'floor', label: 'Etage' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
+      { csvKey: 'Etat', modelKey: 'condition', label: 'Etat' },
+      { csvKey: 'Date Achat', modelKey: 'purchaseDate', label: "Date d'achat" },
+      { csvKey: 'Prix', modelKey: 'purchasePrice', label: "Prix d'achat" },
+      { csvKey: 'Fournisseur', modelKey: 'supplier', label: 'Fournisseur' },
+      { csvKey: 'Quantite', modelKey: 'quantity', label: 'Quantite' },
+      { csvKey: 'Notes', modelKey: 'notes', label: 'Notes' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.purchasePrice) result.purchasePrice = Number(String(result.purchasePrice).replace(/\s/g, '')) || 0;
+      if (result.quantity) result.quantity = Number(result.quantity) || 1;
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'code', label: 'Code' },
+      { key: 'name', label: 'Nom' },
+      { key: 'category', label: 'Categorie' },
+      { key: 'type', label: 'Type' },
+      { key: 'brand', label: 'Marque' },
+      { key: 'model', label: 'Modele' },
+      { key: 'serialNumber', label: 'Numero de serie' },
+      { key: 'buildingName', label: 'Batiment' },
+      { key: 'roomName', label: 'Salle' },
+      { key: 'floor', label: 'Etage' },
+      { key: 'status', label: 'Statut' },
+      { key: 'condition', label: 'Etat' },
+      { key: 'purchaseDate', label: "Date d'achat", format: 'date' },
+      { key: 'purchasePrice', label: "Prix d'achat" },
+      { key: 'supplier', label: 'Fournisseur' },
+      { key: 'quantity', label: 'Quantite' },
+    ],
+    filename: 'inventaire',
+    sheetName: 'Inventaire',
+  },
 };

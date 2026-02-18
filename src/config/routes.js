@@ -605,11 +605,96 @@ export const ROUTES = {
     breadcrumb: ['Analytics Pédagogiques'],
   },
 
-  // Settings
-  'data-import': {
-    path: '/data-import',
-    label: 'Import/Export',
-    breadcrumb: ['Import/Export'],
+  // Generic Import (per-entity)
+  'students-import': {
+    path: '/students/import',
+    label: 'Import Étudiants',
+    breadcrumb: ['Pédagogie', 'Étudiants', 'Import'],
+    parent: 'students',
+  },
+  'teachers-import': {
+    path: '/teachers/import',
+    label: 'Import Enseignants',
+    breadcrumb: ['Pédagogie', 'Enseignants', 'Import'],
+    parent: 'teachers',
+  },
+  'promotions-import': {
+    path: '/promotions/import',
+    label: 'Import Promotions',
+    breadcrumb: ['Pédagogie', 'Promotions', 'Import'],
+    parent: 'promotions',
+  },
+  'events-import': {
+    path: '/events/import',
+    label: 'Import Événements',
+    breadcrumb: ['Campus', 'Événements', 'Import'],
+    parent: 'events',
+  },
+  'candidates-import': {
+    path: '/candidates/import',
+    label: 'Import Candidats',
+    breadcrumb: ['Admissions', 'Candidats', 'Import'],
+    parent: 'candidates',
+  },
+  'payments-import': {
+    path: '/finance/payments/import',
+    label: 'Import Paiements',
+    breadcrumb: ['Finance', 'Paiements', 'Import'],
+    parent: 'payments',
+  },
+  'alumni-import': {
+    path: '/alumni/import',
+    label: 'Import Alumni',
+    breadcrumb: ['Carrière', 'Alumni', 'Import'],
+    parent: 'alumni',
+  },
+  'inventory-import': {
+    path: '/inventory/import',
+    label: 'Import Inventaire',
+    breadcrumb: ['Logistique', 'Inventaire', 'Import'],
+    parent: 'inventory',
+  },
+  'modules-import': {
+    path: '/modules/import',
+    label: 'Import Modules',
+    breadcrumb: ['Pédagogie', 'Modules', 'Import'],
+    parent: 'modules',
+  },
+  'rooms-import': {
+    path: '/rooms/import',
+    label: 'Import Salles',
+    breadcrumb: ['Campus', 'Salles', 'Import'],
+    parent: 'rooms',
+  },
+  'buildings-import': {
+    path: '/buildings/import',
+    label: 'Import Bâtiments',
+    breadcrumb: ['Campus', 'Bâtiments', 'Import'],
+    parent: 'buildings',
+  },
+  'jobOffers-import': {
+    path: '/career/offers/import',
+    label: 'Import Offres',
+    breadcrumb: ['Carrière', 'Offres', 'Import'],
+    parent: 'career-center',
+  },
+  'grades-import': {
+    path: '/grades/import',
+    label: 'Import Notes Tesseract',
+    breadcrumb: ['Pédagogie', 'Notation', 'Import'],
+    parent: 'grades',
+  },
+  'contacts-import': {
+    path: '/crm/contacts/import',
+    label: 'Import Contacts',
+    breadcrumb: ['CRM', 'Contacts', 'Import'],
+    parent: 'crm',
+  },
+  'cursus-import': {
+    path: '/cursus/import',
+    label: 'Import Cursus',
+    breadcrumb: ['Pédagogie', 'Cursus', 'Import'],
+    parent: 'modules',
   },
   'forms-manager': {
     path: '/forms-manager',

@@ -194,6 +194,8 @@ export const promotionsConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/promotions/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'add',
         label: 'Nouvelle promotion',
@@ -233,5 +235,47 @@ export const promotionsConfig = {
       titleField: 'name',
       subtitleField: 'code',
     },
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/promotions',
+    fields: [
+      { csvKey: 'Code', modelKey: 'code', label: 'Code' },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
+      { csvKey: 'Annee', modelKey: 'year', label: 'Annee', required: true },
+      { csvKey: 'Programme', modelKey: 'program', label: 'Programme' },
+      { csvKey: 'Date Debut', modelKey: 'startDate', label: 'Date de debut', required: true },
+      { csvKey: 'Date Fin', modelKey: 'endDate', label: 'Date de fin', required: true },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
+      { csvKey: 'Capacite', modelKey: 'capacity', label: 'Capacite' },
+      { csvKey: 'Coordinateur', modelKey: 'coordinator', label: 'Coordinateur' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.year) result.year = Number(result.year) || new Date().getFullYear();
+      if (result.capacity) result.capacity = Number(result.capacity) || 30;
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'code', label: 'Code' },
+      { key: 'name', label: 'Nom' },
+      { key: 'year', label: 'Annee' },
+      { key: 'program', label: 'Programme' },
+      { key: 'cursusName', label: 'Cursus' },
+      { key: 'startDate', label: 'Date de debut', format: 'date' },
+      { key: 'endDate', label: 'Date de fin', format: 'date' },
+      { key: 'status', label: 'Statut' },
+      { key: 'capacity', label: 'Capacite' },
+      { key: 'studentsCount', label: 'Nb etudiants' },
+      { key: 'coordinator', label: 'Coordinateur' },
+    ],
+    filename: 'promotions',
+    sheetName: 'Promotions',
   },
 };

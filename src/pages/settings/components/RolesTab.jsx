@@ -20,8 +20,17 @@ import {
   ConfirmDialog,
   useConfirmDialog,
 } from '../../../components/ui';
-import { Plus, Edit2, Trash2, Shield, Lock, Check } from 'lucide-react';
+import { Plus, Edit2, Trash2, Shield, Lock, Check, ArrowUpDown, FolderOpen, ClipboardList, Users, BarChart3 } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
+
+// Rights metadata — shared capabilities a team can grant
+const RIGHTS_META = [
+  { id: 'crm',           label: 'CRM & Contacts',       icon: Users,         description: "Accès au CRM, contacts, et envoi d'emails" },
+  { id: 'projects',      label: 'Gestion de Projets',    icon: ClipboardList, description: 'Accès au module Gestion de Projets' },
+  { id: 'import_export', label: 'Import / Export',       icon: ArrowUpDown,   description: 'Import/export de données depuis les datasets accessibles' },
+  { id: 'documents',     label: 'Documents & Templates', icon: FolderOpen,    description: 'Template builder, validation documents, explorateur' },
+  { id: 'reports',       label: 'Rapports & Analytics',  icon: BarChart3,     description: 'Rapports et tableaux de bord' },
+];
 
 /**
  * All navigable pages grouped by section.
@@ -105,7 +114,6 @@ const ALL_NAV_GROUPS = [
     id: 'tools', group: 'Outils',
     pages: [
       { id: 'reports-analytics', label: 'Rapports & Analytics' },
-      { id: 'data-import',       label: 'Import / Export' },
     ],
   },
 ];
@@ -123,7 +131,6 @@ const GROUP_TO_PAGES = {
   'career':       ['career-center', 'alumni', 'achievements'],
   'finance':      ['finance-dashboard', 'finance-payments', 'finance-schedule', 'finance-import'],
   'reports':      ['reports-analytics'],
-  'import-export':['data-import'],
 };
 
 // Expand any old group IDs to page IDs, keep known page IDs as-is
@@ -154,6 +161,7 @@ const EMPTY_FORM = {
   color: 'text-blue-600',
   bg: 'bg-blue-50',
   modules: [],   // array of page IDs
+  rights: [],    // array of right IDs (crm, projects, import_export, etc.)
 };
 
 export default function RolesTab() {
@@ -188,6 +196,7 @@ export default function RolesTab() {
       color: team.color || 'text-blue-600',
       bg: team.bg || 'bg-blue-50',
       modules: expandToPageIds(team.modules),
+      rights: team.rights || [],
     });
     setErrors({});
     setShowModal(true);
@@ -199,6 +208,15 @@ export default function RolesTab() {
       modules: prev.modules.includes(moduleId)
         ? prev.modules.filter(m => m !== moduleId)
         : [...prev.modules, moduleId],
+    }));
+  };
+
+  const toggleRight = (rightId) => {
+    setFormData(prev => ({
+      ...prev,
+      rights: prev.rights.includes(rightId)
+        ? prev.rights.filter(r => r !== rightId)
+        : [...prev.rights, rightId],
     }));
   };
 
@@ -227,6 +245,7 @@ export default function RolesTab() {
         color: formData.color,
         bg: formData.bg,
         modules: formData.modules, // page IDs stored directly
+        rights: formData.rights,   // shared rights (import_export, crm, etc.)
       };
 
       if (editingTeam) {
@@ -358,6 +377,25 @@ export default function RolesTab() {
                     </div>
                   ) : (
                     <Muted className="text-xs">Aucune page configurée</Muted>
+                  )}
+
+                  {/* Rights */}
+                  {team.rights?.length > 0 && (
+                    <div>
+                      <Muted className="text-xs uppercase tracking-wide mb-1">
+                        Droits partagés ({team.rights.length})
+                      </Muted>
+                      <Flex wrap gap={1}>
+                        {team.rights.map(rightId => {
+                          const right = RIGHTS_META.find(r => r.id === rightId);
+                          return (
+                            <Badge key={rightId} variant="info" size="sm">
+                              {right?.label || rightId}
+                            </Badge>
+                          );
+                        })}
+                      </Flex>
+                    </div>
                   )}
                 </Stack>
               </CardContent>
@@ -514,6 +552,46 @@ export default function RolesTab() {
                       })}
                     </div>
                   </div>
+                );
+              })}
+            </Stack>
+          </FormField>
+
+          {/* Droits partagés */}
+          <FormField label={`Droits partagés (${formData.rights.length} activés)`}>
+            <Muted className="text-xs mb-2">
+              Les droits ci-dessous s'appliquent aux utilisateurs de cette équipe. Ils contrôlent l'accès à des fonctionnalités transversales.
+            </Muted>
+            <Stack gap={1}>
+              {RIGHTS_META.map(right => {
+                const isChecked = formData.rights.includes(right.id);
+                const Icon = right.icon;
+                return (
+                  <button
+                    key={right.id}
+                    type="button"
+                    onClick={() => toggleRight(right.id)}
+                    className={`flex items-center gap-3 px-3 py-2 rounded-lg border text-left text-sm transition-all ${
+                      isChecked
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]/5'
+                        : 'border-[var(--border-subtle)] hover:border-[var(--border-default)]'
+                    }`}
+                  >
+                    <div className={`w-4 h-4 rounded-sm flex-shrink-0 flex items-center justify-center border transition-colors ${
+                      isChecked ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)]' : 'border-[var(--border-default)]'
+                    }`}>
+                      {isChecked && <Check size={9} strokeWidth={3} className="text-white" />}
+                    </div>
+                    <Icon size={14} className={isChecked ? 'text-[var(--accent-primary)]' : 'text-[var(--text-tertiary)]'} />
+                    <div className="flex-1 min-w-0">
+                      <span className={`font-medium ${isChecked ? 'text-[var(--accent-primary)]' : 'text-[var(--text-primary)]'}`}>
+                        {right.label}
+                      </span>
+                      <span className="ml-2 text-xs text-[var(--text-tertiary)]">
+                        {right.description}
+                      </span>
+                    </div>
+                  </button>
                 );
               })}
             </Stack>

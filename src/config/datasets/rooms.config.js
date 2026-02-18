@@ -175,6 +175,8 @@ export const roomsConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/rooms/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'add',
         label: 'Nouvelle salle',
@@ -213,4 +215,47 @@ export const roomsConfig = {
       compute: (data) => data.reduce((sum, r) => sum + (r.capacity || 0), 0),
     },
   ],
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/rooms',
+    fields: [
+      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
+      { csvKey: 'Batiment ID', modelKey: 'buildingId', label: 'ID du batiment', required: true },
+      { csvKey: 'Code Batiment', modelKey: 'buildingCode', label: 'Code du batiment' },
+      { csvKey: 'Nom Batiment', modelKey: 'buildingName', label: 'Nom du batiment' },
+      { csvKey: 'Etage', modelKey: 'floor', label: 'Etage' },
+      { csvKey: 'Capacite', modelKey: 'capacity', label: 'Capacite', required: true },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type' },
+      { csvKey: 'Equipement', modelKey: 'equipment', label: 'Equipement (separes par |)' },
+      { csvKey: 'Configuration', modelKey: 'configuration', label: 'Configuration' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.capacity) result.capacity = parseInt(result.capacity) || 0;
+      // Split pipe-separated equipment
+      if (result.equipment && typeof result.equipment === 'string') {
+        result.equipment = result.equipment.split('|').map(s => s.trim()).filter(Boolean);
+      }
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'code', label: 'Code' },
+      { key: 'name', label: 'Nom' },
+      { key: 'buildingName', label: 'Batiment' },
+      { key: 'floor', label: 'Etage' },
+      { key: 'capacity', label: 'Capacite' },
+      { key: 'type', label: 'Type' },
+      { key: 'status', label: 'Statut' },
+      { key: 'configuration', label: 'Configuration' },
+    ],
+    filename: 'salles',
+    sheetName: 'Salles',
+  },
 };

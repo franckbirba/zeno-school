@@ -221,6 +221,45 @@ export const paymentsConfig = {
       subtitleField: 'studentName',
     },
   },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/payments',
+    fields: [
+      { csvKey: 'Matricule', modelKey: 'studentId', label: 'Matricule etudiant', required: true },
+      { csvKey: 'Montant', modelKey: 'amount', label: 'Montant', required: true },
+      { csvKey: 'Methode', modelKey: 'method', label: 'Mode de paiement', required: true },
+      { csvKey: 'Date', modelKey: 'date', label: 'Date' },
+      { csvKey: 'Reference', modelKey: 'reference', label: 'Reference' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
+      { csvKey: 'Notes', modelKey: 'notes', label: 'Notes' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.amount) result.amount = Number(String(result.amount).replace(/\s/g, '')) || 0;
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'date', label: 'Date', format: 'date' },
+      { key: 'studentName', label: 'Etudiant' },
+      { key: 'studentMatricule', label: 'Matricule' },
+      { key: 'promotionName', label: 'Promotion' },
+      { key: 'amount', label: 'Montant' },
+      { key: 'method', label: 'Mode de paiement' },
+      { key: 'reference', label: 'Reference' },
+      { key: 'type', label: 'Type' },
+      { key: 'status', label: 'Statut' },
+      { key: 'notes', label: 'Notes' },
+    ],
+    filename: 'paiements',
+    sheetName: 'Paiements',
+  },
 };
 
 /**

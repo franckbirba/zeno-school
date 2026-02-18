@@ -180,6 +180,8 @@ export const teachersConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/teachers/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       { id: 'add', label: 'Ajouter', icon: 'Plus', variant: 'primary', navigateTo: '/teachers/new' },
     ],
     row: [
@@ -206,5 +208,49 @@ export const teachersConfig = {
       titleField: 'firstName',
       subtitleField: 'email',
     },
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/teachers',
+    fields: [
+      { csvKey: 'Prenom', modelKey: 'firstName', label: 'Prenom', required: true },
+      { csvKey: 'Nom', modelKey: 'lastName', label: 'Nom', required: true },
+      { csvKey: 'Email', modelKey: 'email', label: 'Email', required: true },
+      { csvKey: 'Telephone', modelKey: 'phone', label: 'Telephone' },
+      { csvKey: 'Contrat', modelKey: 'contractType', label: 'Type de contrat' },
+      { csvKey: 'Disponibilite', modelKey: 'availability', label: 'Disponibilite' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
+      { csvKey: 'Taux Horaire', modelKey: 'hourlyRate', label: 'Taux horaire' },
+      { csvKey: 'Specialites', modelKey: 'specialties', label: 'Specialites' },
+      { csvKey: 'Notes', modelKey: 'notes', label: 'Notes' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (typeof result.specialties === 'string' && result.specialties) {
+        result.specialties = result.specialties.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      if (result.hourlyRate) result.hourlyRate = Number(result.hourlyRate) || 0;
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'firstName', label: 'Prenom' },
+      { key: 'lastName', label: 'Nom' },
+      { key: 'email', label: 'Email' },
+      { key: 'phone', label: 'Telephone' },
+      { key: 'contractType', label: 'Contrat' },
+      { key: 'availability', label: 'Disponibilite' },
+      { key: 'status', label: 'Statut' },
+      { key: 'hourlyRate', label: 'Taux horaire' },
+      { key: 'totalHoursPlanned', label: 'Heures planifiees' },
+      { key: 'totalHoursCompleted', label: 'Heures realisees' },
+      { key: 'averageRating', label: 'Note moyenne' },
+    ],
+    filename: 'enseignants',
+    sheetName: 'Enseignants',
   },
 };

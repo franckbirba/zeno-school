@@ -195,6 +195,8 @@ export const eventsConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/events/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'add',
         label: 'Nouvel evenement',
@@ -240,4 +242,47 @@ export const eventsConfig = {
       },
     },
   ],
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/events',
+    fields: [
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type', required: true },
+      { csvKey: 'Date Debut', modelKey: 'startDate', label: 'Date de debut', required: true },
+      { csvKey: 'Date Fin', modelKey: 'endDate', label: 'Date de fin', required: true },
+      { csvKey: 'Heure Debut', modelKey: 'startTime', label: 'Heure de debut' },
+      { csvKey: 'Heure Fin', modelKey: 'endTime', label: 'Heure de fin' },
+      { csvKey: 'Lieu', modelKey: 'location', label: 'Lieu' },
+      { csvKey: 'Capacite', modelKey: 'capacity', label: 'Capacite' },
+      { csvKey: 'Organisateur', modelKey: 'organizer', label: 'Organisateur' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.capacity) result.capacity = Number(result.capacity) || 0;
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'name', label: 'Nom' },
+      { key: 'type', label: 'Type' },
+      { key: 'startDate', label: 'Date de debut', format: 'date' },
+      { key: 'endDate', label: 'Date de fin', format: 'date' },
+      { key: 'startTime', label: 'Heure de debut' },
+      { key: 'endTime', label: 'Heure de fin' },
+      { key: 'location', label: 'Lieu' },
+      { key: 'capacity', label: 'Capacite' },
+      { key: 'registered', label: 'Inscrits' },
+      { key: 'attended', label: 'Participants' },
+      { key: 'organizer', label: 'Organisateur' },
+      { key: 'status', label: 'Statut' },
+    ],
+    filename: 'evenements',
+    sheetName: 'Evenements',
+  },
 };

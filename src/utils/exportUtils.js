@@ -271,3 +271,37 @@ export const generateAttendanceReport = (students, attendance) => {
 
   doc.save(`rapport_assiduite_${new Date().toISOString().split('T')[0]}.pdf`);
 };
+
+/**
+ * Generic config-driven Excel export
+ * Reads exportConfig.fields from dataset config to map data → Excel columns.
+ *
+ * @param {Array} data - Array of data objects to export
+ * @param {object} exportConfig - { fields: [{ key, label, format? }], filename, sheetName? }
+ */
+export const exportDataToExcel = (data, exportConfig) => {
+  if (!data?.length || !exportConfig?.fields) return;
+
+  const rows = data.map(item => {
+    const row = {};
+    for (const field of exportConfig.fields) {
+      // Support nested keys like 'bac.type'
+      const value = field.key.split('.').reduce((obj, k) => obj?.[k], item);
+      if (field.format === 'date' && value) {
+        row[field.label] = new Date(value).toLocaleDateString('fr-FR');
+      } else if (field.format === 'boolean') {
+        row[field.label] = value ? 'Oui' : 'Non';
+      } else {
+        row[field.label] = value ?? '';
+      }
+    }
+    return row;
+  });
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, exportConfig.sheetName || 'Export');
+
+  const filename = exportConfig.filename || 'export';
+  XLSX.writeFile(wb, `${filename}_${new Date().toISOString().split('T')[0]}.xlsx`);
+};

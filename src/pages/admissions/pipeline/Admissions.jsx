@@ -4,9 +4,8 @@ import { Toast, useToast } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
 import { Dataset } from '../../../components/dataset/Dataset';
 
-// Modal components
+// Custom views
 import PlanningView from './components/PlanningView';
-import CSVCandidateImport from '../candidates/components/CSVCandidateImport';
 
 export default function Admissions() {
   const navigate = useNavigate();
@@ -19,9 +18,7 @@ export default function Admissions() {
 
   const { toastProps, showToast } = useToast();
 
-  // === MODAL STATE ===
-  const [showCSVImport, setShowCSVImport] = useState(false);
-  const [syncLoading, setSyncLoading] = useState(false);
+  const [_syncLoading, setSyncLoading] = useState(false);
 
   // === AIRTABLE SYNC LOGIC ===
   const INTAKE_AIRTABLE_CONFIG = useMemo(() => ({
@@ -205,7 +202,7 @@ export default function Admissions() {
                 await useApiStore.getState().updateCandidate(app._id, { programs: transformedCandidate.programs, contactId });
               }
             }
-          } catch (error) {
+          } catch {
             // Skip failed candidate
           }
         }
@@ -233,9 +230,6 @@ export default function Admissions() {
     switch (actionId) {
       case 'addCandidate':
         navigate('/admissions/candidates/new');
-        break;
-      case 'importCSV':
-        setShowCSVImport(true);
         break;
       case 'syncAirtable':
         handleSyncAirtable();
@@ -265,14 +259,6 @@ export default function Admissions() {
         onAction={handleAction}
         customViews={customViews}
       />
-
-      {/* === MODALS === */}
-      {showCSVImport && (
-        <CSVCandidateImport
-          onClose={() => setShowCSVImport(false)}
-          onImportComplete={() => setShowCSVImport(false)}
-        />
-      )}
 
       <Toast {...toastProps} />
     </>

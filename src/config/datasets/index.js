@@ -32,6 +32,8 @@ import { gradeModulesConfig } from './gradeModules.config';
 import { gradeStudentsConfig } from './gradeStudents.config';
 import { planningEventsConfig } from './planningEvents.config';
 import { planningTemplatesConfig } from './planningTemplates.config';
+import { contactsConfig } from './contacts.config';
+import { gradesImportConfig } from './gradesImport.config';
 
 // Registry of all dataset configurations
 const DATASET_CONFIGS = {
@@ -66,6 +68,8 @@ const DATASET_CONFIGS = {
   gradeStudents: gradeStudentsConfig,
   planningEvents: planningEventsConfig,
   planningTemplates: planningTemplatesConfig,
+  contacts: contactsConfig,
+  'grades-import': gradesImportConfig,
 };
 
 /**
@@ -129,4 +133,6 @@ export {
   gradeModulesConfig,
   gradeStudentsConfig,
   planningEventsConfig,
+  contactsConfig,
+  gradesImportConfig,
 };

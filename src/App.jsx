@@ -82,7 +82,7 @@ import {
   AlumniDetail,
   AchievementForm,
   ExperienceForm,
-  DataImport,
+  ImportPage,
   FormsManager,
   FormManagerForm,
   DocumentValidation,
@@ -137,7 +137,6 @@ const GROUP_TO_PAGES = {
   'career':       ['career-center', 'alumni', 'achievements'],
   'finance':      ['finance-dashboard', 'finance-payments', 'finance-schedule', 'finance-import'],
   'reports':      ['reports-analytics'],
-  'import-export':['data-import'],
 };
 
 // Route guard — redirects to / if user's teams don't grant access to pageId
@@ -276,6 +275,7 @@ function MainApp() {
             {/* Pedagogy */}
             <Route path="students" element={<PageRoute pageId="students"><StudentsDataset /></PageRoute>} />
             <Route path="students/new" element={<PageRoute pageId="students"><StudentForm /></PageRoute>} />
+            <Route path="students/import" element={<PageRoute pageId="students"><ImportPage /></PageRoute>} />
             <Route path="students/:id" element={<PageRoute pageId="students"><StudentProfile /></PageRoute>} />
             <Route path="students/:id/edit" element={<StudentForm />} />
             <Route path="students/:id/pedagogical" element={<StudentPedagogicalPage />} />
@@ -288,12 +288,15 @@ function MainApp() {
             <Route path="students/:id/pedagogical/tracking/new" element={<PedagogicalTrackingForm />} />
             <Route path="promotions" element={<PromotionsDataset />} />
             <Route path="promotions/new" element={<PromotionForm />} />
+            <Route path="promotions/import" element={<ImportPage />} />
             <Route path="promotions/:id" element={<PromotionDetail />} />
             <Route path="promotions/:id/edit" element={<PromotionForm />} />
             <Route path="modules" element={<ModulesDataset />} />
             <Route path="modules/new" element={<ModuleForm />} />
+            <Route path="modules/import" element={<ImportPage />} />
             <Route path="modules/:id" element={<ModuleDetail />} />
             <Route path="modules/:id/edit" element={<ModuleForm />} />
+            <Route path="cursus/import" element={<ImportPage entity="cursus" />} />
             <Route path="cursus/:id" element={<CursusDetail />} />
             <Route path="cursus/new" element={<CursusForm />} />
             <Route path="cursus/:id/edit" element={<CursusForm />} />
@@ -302,6 +305,7 @@ function MainApp() {
             <Route path="projects/:id" element={<ProjectForm />} />
             <Route path="projects/:id/edit" element={<ProjectForm />} />
             <Route path="grades" element={<Grades />} />
+            <Route path="grades/import" element={<ImportPage entity="grades-import" />} />
             <Route path="grades/students/:studentId" element={<StudentGradesPage />} />
             <Route path="grades/modules/:moduleId/entry" element={<GradeEntryPage />} />
             <Route path="grades/modules/:moduleId/competency-entry" element={<CompetencyGradeEntryPage />} />
@@ -313,6 +317,7 @@ function MainApp() {
             <Route path="pedagogical-team/:id/edit" element={<PedagogicalTeamForm />} />
             <Route path="teachers" element={<TeachersDataset />} />
             <Route path="teachers/new" element={<TeacherForm />} />
+            <Route path="teachers/import" element={<ImportPage />} />
             <Route path="teachers/:id" element={<TeacherDetail />} />
             <Route path="teachers/:id/edit" element={<TeacherForm />} />
             <Route path="teachers/:id/interventions/new" element={<InterventionForm />} />
@@ -343,6 +348,7 @@ function MainApp() {
             <Route path="admissions" element={<PageRoute pageId="admissions-pipeline"><Admissions /></PageRoute>} />
             <Route path="admissions/campaigns/new" element={<PageRoute pageId="admissions-pipeline"><CampaignForm /></PageRoute>} />
             <Route path="admissions/candidates/new" element={<PageRoute pageId="admissions-pipeline"><AddCandidateModal /></PageRoute>} />
+            <Route path="admissions/candidates/import" element={<PageRoute pageId="admissions-pipeline"><ImportPage /></PageRoute>} />
             <Route path="admissions/candidates/:id" element={<PageRoute pageId="admissions-pipeline"><CandidateProfile /></PageRoute>} />
             <Route path="admissions/process-templates" element={<PageRoute pageId="admissions-pipeline"><ProcessTemplatesListModal /></PageRoute>} />
             <Route path="admissions/analytics" element={<PageRoute pageId="admissions-pipeline"><AnalyticsDashboardModal /></PageRoute>} />
@@ -358,6 +364,7 @@ function MainApp() {
 
             {/* CRM */}
             <Route path="crm" element={<PageRoute pageId="crm-contacts"><CRM /></PageRoute>} />
+            <Route path="crm/contacts/import" element={<PageRoute pageId="crm-contacts"><ImportPage entity="contacts" /></PageRoute>} />
             <Route path="crm/new" element={<PageRoute pageId="crm-contacts"><ContactForm /></PageRoute>} />
             <Route path="crm/:id" element={<PageRoute pageId="crm-contacts"><ContactDetail /></PageRoute>} />
             <Route path="crm/:id/edit" element={<PageRoute pageId="crm-contacts"><ContactForm /></PageRoute>} />
@@ -373,28 +380,34 @@ function MainApp() {
             {/* Campus */}
             <Route path="events" element={<PageRoute pageId="events"><EventsDataset /></PageRoute>} />
             <Route path="events/new" element={<PageRoute pageId="events"><EventForm /></PageRoute>} />
+            <Route path="events/import" element={<PageRoute pageId="events"><ImportPage /></PageRoute>} />
             <Route path="events/:id" element={<PageRoute pageId="events"><EventForm /></PageRoute>} />
             <Route path="events/:id/edit" element={<PageRoute pageId="events"><EventForm /></PageRoute>} />
             <Route path="rooms" element={<PageRoute pageId="rooms"><RoomsDataset /></PageRoute>} />
+            <Route path="rooms/import" element={<PageRoute pageId="rooms"><ImportPage /></PageRoute>} />
             <Route path="rooms/new" element={<PageRoute pageId="rooms"><RoomForm /></PageRoute>} />
             <Route path="rooms/:id" element={<PageRoute pageId="rooms"><RoomForm /></PageRoute>} />
             <Route path="rooms/:id/edit" element={<PageRoute pageId="rooms"><RoomForm /></PageRoute>} />
             <Route path="buildings" element={<PageRoute pageId="buildings"><BuildingsDataset /></PageRoute>} />
+            <Route path="buildings/import" element={<PageRoute pageId="buildings"><ImportPage /></PageRoute>} />
             <Route path="buildings/new" element={<PageRoute pageId="buildings"><BuildingForm /></PageRoute>} />
             <Route path="buildings/:id" element={<PageRoute pageId="buildings"><BuildingForm /></PageRoute>} />
             <Route path="buildings/:id/edit" element={<PageRoute pageId="buildings"><BuildingForm /></PageRoute>} />
             <Route path="inventory" element={<PageRoute pageId="inventory"><InventoryDataset /></PageRoute>} />
             <Route path="inventory/new" element={<PageRoute pageId="inventory"><InventoryForm /></PageRoute>} />
+            <Route path="inventory/import" element={<PageRoute pageId="inventory"><ImportPage /></PageRoute>} />
             <Route path="inventory/:id" element={<PageRoute pageId="inventory"><InventoryForm /></PageRoute>} />
             <Route path="inventory/:id/edit" element={<PageRoute pageId="inventory"><InventoryForm /></PageRoute>} />
 
             {/* Career */}
             <Route path="career" element={<PageRoute pageId="career-center"><CareerDataset /></PageRoute>} />
+            <Route path="career/offers/import" element={<PageRoute pageId="career-center"><ImportPage entity="jobOffers" /></PageRoute>} />
             <Route path="career/offers/new" element={<PageRoute pageId="career-center"><JobOfferForm /></PageRoute>} />
             <Route path="career/offers/:id" element={<PageRoute pageId="career-center"><JobOfferForm /></PageRoute>} />
             <Route path="career/offers/:id/edit" element={<PageRoute pageId="career-center"><JobOfferForm /></PageRoute>} />
             <Route path="alumni" element={<PageRoute pageId="alumni"><AlumniDataset /></PageRoute>} />
             <Route path="alumni/new" element={<PageRoute pageId="alumni"><AlumniForm /></PageRoute>} />
+            <Route path="alumni/import" element={<PageRoute pageId="alumni"><ImportPage /></PageRoute>} />
             <Route path="alumni/:id" element={<PageRoute pageId="alumni"><AlumniDetail /></PageRoute>} />
             <Route path="alumni/:id/edit" element={<PageRoute pageId="alumni"><AlumniForm /></PageRoute>} />
             <Route path="alumni/:alumniId/experiences/new" element={<PageRoute pageId="alumni"><ExperienceForm /></PageRoute>} />
@@ -422,7 +435,6 @@ function MainApp() {
             <Route path="pedagogical-analytics" element={<PageRoute pageId="pedagogical-analytics"><PedagogicalAnalytics /></PageRoute>} />
 
             {/* Settings */}
-            <Route path="data-import" element={<DataImport />} />
             <Route path="forms-manager" element={<FormsManager />} />
             <Route path="forms-manager/new" element={<FormManagerForm />} />
             <Route path="forms-manager/:id/edit" element={<FormManagerForm />} />

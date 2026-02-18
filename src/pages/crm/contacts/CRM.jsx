@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCrmStore } from '../../../store/crmStore';
 import { useURLSearch, useURLFilter, useURLPage } from '../../../hooks/useURLState';
-import FilloutCSVImporter from '../../admissions/candidates/components/FilloutCSVImporter';
 import {
   Page,
   PageHeader,
@@ -16,7 +15,7 @@ import {
   Muted,
 } from '../../../components/ui';
 import {
-  Users, FileText, RefreshCw,
+  Users, FileText, RefreshCw, Upload,
   Building2, UserCircle, Briefcase,
   GraduationCap, UserPlus, TrendingUp,
   Send, Eye, FileSignature, CheckCircle, XCircle, Clock,
@@ -43,7 +42,6 @@ export default function CRM() {
   const navigate = useNavigate();
   const [selectedContact, setSelectedContact] = useState(null);
   const [showSendDocModal, setShowSendDocModal] = useState(false);
-  const [showCSVImporter, setShowCSVImporter] = useState(false);
   const [searchQuery, setSearchQuery] = useURLSearch();
   const [filterType, setFilterType] = useURLFilter('type', 'all');
   const [syncing, setSyncing] = useState(false);
@@ -210,6 +208,14 @@ export default function CRM() {
             )}
             <Button
               variant="ghost"
+              icon={Upload}
+              onClick={() => navigate('/crm/contacts/import')}
+              size="sm"
+            >
+              Importer
+            </Button>
+            <Button
+              variant="ghost"
               icon={RefreshCw}
               onClick={handleRefreshContacts}
               disabled={syncing}
@@ -325,17 +331,6 @@ export default function CRM() {
         />
       )}
 
-      {/* CSV Importer Modal */}
-      {showCSVImporter && (
-        <FilloutCSVImporter
-          onClose={() => setShowCSVImporter(false)}
-          onImportComplete={(result) => {
-            setShowCSVImporter(false);
-            // Rafraichir la liste des contacts
-            handleRefreshContacts();
-          }}
-        />
-      )}
     </Page>
   );
 }

@@ -195,6 +195,8 @@ export const jobOffersConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/career/offers/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'add',
         label: 'Nouvelle offre',
@@ -207,5 +209,58 @@ export const jobOffersConfig = {
       { id: 'edit', icon: 'Edit2', navigateTo: '/career/offers/:id/edit' },
       { id: 'delete', icon: 'Trash2', confirm: true },
     ],
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/job-offers',
+    fields: [
+      { csvKey: 'Titre', modelKey: 'title', label: 'Titre du poste', required: true },
+      { csvKey: 'Entreprise', modelKey: 'company', label: 'Entreprise', required: true },
+      { csvKey: 'Localisation', modelKey: 'location', label: 'Localisation' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type (stage, cdi, cdd, alternance, freelance)' },
+      { csvKey: 'Secteur', modelKey: 'sector', label: 'Secteur' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description', required: true },
+      { csvKey: 'Competences', modelKey: 'requirements', label: 'Competences requises (separees par |)' },
+      { csvKey: 'Salaire', modelKey: 'salary', label: 'Salaire' },
+      { csvKey: 'Duree', modelKey: 'duration', label: 'Duree' },
+      { csvKey: 'Date Limite', modelKey: 'deadline', label: 'Date limite' },
+      { csvKey: 'Contact', modelKey: 'contact', label: 'Contact', required: true },
+      { csvKey: 'Active', modelKey: 'isActive', label: 'Active (oui/non)' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      // Split pipe-separated requirements
+      if (result.requirements && typeof result.requirements === 'string') {
+        result.requirements = result.requirements.split('|').map(s => s.trim()).filter(Boolean);
+      }
+      // Parse boolean
+      if (result.isActive !== undefined) {
+        const val = result.isActive.toLowerCase();
+        result.isActive = val === 'oui' || val === 'true' || val === '1';
+      } else {
+        result.isActive = true;
+      }
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'title', label: 'Titre' },
+      { key: 'company', label: 'Entreprise' },
+      { key: 'location', label: 'Localisation' },
+      { key: 'type', label: 'Type' },
+      { key: 'sector', label: 'Secteur' },
+      { key: 'salary', label: 'Salaire' },
+      { key: 'duration', label: 'Duree' },
+      { key: 'deadline', label: 'Date limite', format: 'date' },
+      { key: 'contact', label: 'Contact' },
+      { key: 'isActive', label: 'Active', format: 'boolean' },
+      { key: 'applications', label: 'Candidatures' },
+    ],
+    filename: 'offres_emploi',
+    sheetName: 'Offres',
   },
 };

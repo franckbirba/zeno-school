@@ -6,7 +6,7 @@ import {
   ChevronDown, UserCircle, Heart, Package,
   Users2, Network, BarChart3, UserCheck, CalendarClock,
   GanttChartSquare, Target, FileEdit, FileText, MessageSquare,
-  Trophy, UserCog, Database, CheckCircle, Cpu, ClipboardList,
+  Trophy, UserCog, CheckCircle, Cpu, ClipboardList,
   Gavel, Scale, Layers, FolderOpen, Wallet, Upload, TrendingUp, Receipt,
   LayoutTemplate, Award, Clock, CalendarCheck
 } from 'lucide-react';
@@ -24,7 +24,6 @@ const GROUP_TO_PAGES = {
   'career':       ['career-center', 'alumni', 'achievements'],
   'finance':      ['finance-dashboard', 'finance-payments', 'finance-schedule', 'finance-import'],
   'reports':      ['reports-analytics'],
-  'import-export':['data-import'],
 };
 
 // These items are always visible regardless of team membership
@@ -143,12 +142,6 @@ const MODULES = [
     label: 'Analytics Pédago',
     icon: BarChart3,
     path: '/pedagogical-analytics',
-  },
-  {
-    id: 'data-import',
-    label: 'Import/Export',
-    icon: Database,
-    path: '/data-import',
   },
   {
     id: 'forms-manager',

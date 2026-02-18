@@ -147,7 +147,10 @@ export {
 export { Reports } from './reports';
 
 // Settings
-export { Settings, DataImport, FormsManager, FormManagerForm, UserForm } from './settings';
+export { Settings, FormsManager, FormManagerForm, UserForm } from './settings';
+
+// Import (generic CSV import page)
+export { default as ImportPage } from './import/ImportPage';
 
 // Portals (student, parent, candidate)
 export { StudentPortal, ParentPortal, CandidatePortal } from './portals';

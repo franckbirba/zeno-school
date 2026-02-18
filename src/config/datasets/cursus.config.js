@@ -1,5 +1,7 @@
 import { calculateModuleHours } from '../../pages/pedagogy/modules/components/constants';
 import { formatDuration } from '../../utils/format';
+import { validateCurriculumData } from '../../utils/importCurriculum';
+import { importCurriculumToAPI } from '../../utils/importCurriculumAPI';
 
 /**
  * Cursus Dataset Configuration
@@ -110,6 +112,8 @@ export const cursusConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/cursus/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'add',
         label: 'Nouveau cursus',
@@ -140,5 +144,81 @@ export const cursusConfig = {
       titleField: 'name',
       subtitleField: 'level',
     },
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/cursus',
+    fields: [
+      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
+      { csvKey: 'Duree', modelKey: 'duration', label: 'Duree (mois)' },
+      { csvKey: 'Niveau', modelKey: 'level', label: 'Niveau' },
+      { csvKey: 'Couleur', modelKey: 'color', label: 'Couleur' },
+    ],
+    // Example JSON template for full curriculum import
+    jsonTemplate: {
+      name: 'Nom du cursus',
+      code: 'CURSUS-001',
+      description: 'Description du cursus',
+      duration: 36,
+      level: 'bachelor',
+      color: '#3B82F6',
+      modules: [
+        {
+          name: 'Nom du module',
+          code: 'MOD-001',
+          credits: 5,
+          semester: 'S1',
+          category: 'core',
+          description: 'Description du module',
+          hours: { course: 20, practice: 10, project: 15 },
+          phases: [
+            { name: 'Phase 1', type: 'course', hours: 20, description: 'Description de la phase' },
+          ],
+        },
+      ],
+    },
+    // JSON handler for full curriculum import (cursus + modules + phases + grade system)
+    jsonHandler: async (jsonData) => {
+      try {
+        const validated = validateCurriculumData(jsonData);
+        const result = await importCurriculumToAPI(validated);
+        return {
+          success: true,
+          message: `Cursus "${result.cursus?.name || 'importé'}" cree avec ${result.modulesCount || 0} module(s)`,
+          imported: (result.modulesCount || 0) + 1,
+        };
+      } catch (err) {
+        return {
+          success: false,
+          message: `Erreur d'import du cursus: ${err.message}`,
+          imported: 0,
+          rejected: [{ line: 0, data: {}, errors: [err.message] }],
+        };
+      }
+    },
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.duration) result.duration = parseInt(result.duration) || 0;
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'name', label: 'Nom' },
+      { key: 'code', label: 'Code' },
+      { key: 'description', label: 'Description' },
+      { key: 'level', label: 'Niveau' },
+      { key: 'duration', label: 'Duree (mois)' },
+      { key: 'moduleCount', label: 'Nombre de modules' },
+      { key: 'totalCredits', label: 'Credits totaux' },
+      { key: 'totalHours', label: 'Heures totales' },
+    ],
+    filename: 'cursus',
+    sheetName: 'Cursus',
   },
 };

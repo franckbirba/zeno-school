@@ -178,6 +178,13 @@ export const studentsConfig = {
   actions: {
     header: [
       {
+        id: 'import',
+        label: 'Importer',
+        icon: 'Upload',
+        variant: 'secondary',
+        navigateTo: '/students/import',
+      },
+      {
         id: 'export',
         label: 'Exporter',
         icon: 'Download',
@@ -224,5 +231,112 @@ export const studentsConfig = {
       subtitleField: 'matricule',
       avatarFields: ['firstName', 'lastName'],
     },
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/students',
+    fields: [
+      { csvKey: 'Login', modelKey: 'matricule', label: 'Matricule', required: true },
+      { csvKey: 'Prenom', modelKey: 'firstName', label: 'Prenom', required: true },
+      { csvKey: 'Nom', modelKey: 'lastName', label: 'Nom', required: true },
+      { csvKey: 'Prenom Usage', modelKey: 'preferredName', label: "Prenom d'usage" },
+      { csvKey: 'Email', modelKey: 'email', label: 'Email', required: true },
+      { csvKey: 'Telephone', modelKey: 'phone', label: 'Telephone', required: true },
+      { csvKey: 'Date Naissance', modelKey: 'birthDate', label: 'Date de naissance' },
+      { csvKey: 'Lieu Naissance', modelKey: 'birthPlace', label: 'Lieu de naissance' },
+      { csvKey: 'Genre', modelKey: 'gender', label: 'Genre' },
+      { csvKey: 'Nationalite', modelKey: 'nationality', label: 'Nationalite' },
+      { csvKey: 'Adresse', modelKey: 'address', label: 'Adresse' },
+      { csvKey: 'Ville', modelKey: 'city', label: 'Ville' },
+      { csvKey: 'Pays', modelKey: 'country', label: 'Pays' },
+      { csvKey: 'Promotion', modelKey: 'promoName', label: 'Promotion' },
+      { csvKey: 'Section', modelKey: 'section', label: 'Section' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
+      // Bac
+      { csvKey: 'Type Bac', modelKey: 'bac.type', label: 'Type de Bac' },
+      { csvKey: 'Serie Bac', modelKey: 'bac.series', label: 'Serie Bac' },
+      { csvKey: 'Specialite Bac', modelKey: 'bac.specialty', label: 'Specialite Bac' },
+      { csvKey: 'Numero Table', modelKey: 'bac.number', label: 'Numero de table' },
+      { csvKey: 'Annee Bac', modelKey: 'bac.year', label: 'Annee du Bac' },
+      { csvKey: 'Nationalite Bac', modelKey: 'bac.nationality', label: 'Nationalite du Bac' },
+      { csvKey: 'Lycee', modelKey: 'bac.highSchool.name', label: 'Lycee' },
+      { csvKey: 'Ville Lycee', modelKey: 'bac.highSchool.city', label: 'Ville du lycee' },
+      { csvKey: 'Pays Lycee', modelKey: 'bac.highSchool.country', label: 'Pays du lycee' },
+      // Higher Education
+      { csvKey: 'Etudes Sup', modelKey: 'higherEducation.hasStudies', label: 'Etudes superieures' },
+      { csvKey: 'Formation', modelKey: 'higherEducation.program', label: 'Formation' },
+      { csvKey: 'Diplome', modelKey: 'higherEducation.diploma', label: 'Diplome' },
+      { csvKey: 'Universite', modelKey: 'higherEducation.university.name', label: 'Universite' },
+      { csvKey: 'Ville Universite', modelKey: 'higherEducation.university.city', label: 'Ville universite' },
+      { csvKey: 'Pays Universite', modelKey: 'higherEducation.university.country', label: 'Pays universite' },
+      // Financial Guardian
+      { csvKey: 'Ref Financier Nom', modelKey: 'financialGuardian.name', label: 'Ref. financier (nom)' },
+      { csvKey: 'Ref Financier Relation', modelKey: 'financialGuardian.relation', label: 'Ref. financier (relation)' },
+      { csvKey: 'Ref Financier Emploi', modelKey: 'financialGuardian.job', label: 'Ref. financier (emploi)' },
+      { csvKey: 'Ref Financier Tel', modelKey: 'financialGuardian.phone', label: 'Ref. financier (tel)' },
+      { csvKey: 'Ref Financier Email', modelKey: 'financialGuardian.email', label: 'Ref. financier (email)' },
+      // Legal Guardian
+      { csvKey: 'Ref Pedagogique Nom', modelKey: 'legalGuardian.name', label: 'Ref. pedagogique (nom)' },
+      { csvKey: 'Ref Pedagogique Relation', modelKey: 'legalGuardian.relation', label: 'Ref. pedagogique (relation)' },
+      { csvKey: 'Ref Pedagogique Emploi', modelKey: 'legalGuardian.job', label: 'Ref. pedagogique (emploi)' },
+      { csvKey: 'Ref Pedagogique Tel', modelKey: 'legalGuardian.phone', label: 'Ref. pedagogique (tel)' },
+      { csvKey: 'Ref Pedagogique Email', modelKey: 'legalGuardian.email', label: 'Ref. pedagogique (email)' },
+      // Health & Preferences
+      { csvKey: 'Allergies', modelKey: 'allergies', label: 'Allergies' },
+      { csvKey: 'Sport', modelKey: 'sportsPreference', label: 'Preference sportive' },
+    ],
+    // Unflatten dot-notation keys into nested objects
+    transform: (mapped) => {
+      const result = {};
+      for (const [key, value] of Object.entries(mapped)) {
+        if (key.includes('.')) {
+          const parts = key.split('.');
+          let current = result;
+          for (let i = 0; i < parts.length - 1; i++) {
+            current[parts[i]] = current[parts[i]] || {};
+            current = current[parts[i]];
+          }
+          current[parts[parts.length - 1]] = value;
+        } else {
+          result[key] = value;
+        }
+      }
+      // Convert boolean string
+      if (result.higherEducation?.hasStudies) {
+        result.higherEducation.hasStudies = ['oui', 'yes', '1', 'true'].includes(
+          String(result.higherEducation.hasStudies).toLowerCase()
+        );
+      }
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'matricule', label: 'Matricule' },
+      { key: 'firstName', label: 'Prenom' },
+      { key: 'lastName', label: 'Nom' },
+      { key: 'preferredName', label: "Prenom d'usage" },
+      { key: 'email', label: 'Email' },
+      { key: 'phone', label: 'Telephone' },
+      { key: 'gender', label: 'Genre' },
+      { key: 'birthDate', label: 'Date de naissance', format: 'date' },
+      { key: 'birthPlace', label: 'Lieu de naissance' },
+      { key: 'nationality', label: 'Nationalite' },
+      { key: 'address', label: 'Adresse' },
+      { key: 'city', label: 'Ville' },
+      { key: 'country', label: 'Pays' },
+      { key: 'promoName', label: 'Promotion' },
+      { key: 'section', label: 'Section' },
+      { key: 'status', label: 'Statut' },
+      { key: 'gpa', label: 'GPA' },
+      { key: 'credits', label: 'Credits' },
+      { key: 'attendanceRate', label: 'Presence (%)' },
+      { key: 'tuitionStatus', label: 'Scolarite' },
+    ],
+    filename: 'etudiants',
+    sheetName: 'Etudiants',
   },
 };

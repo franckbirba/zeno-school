@@ -67,4 +67,11 @@ export const gradeModulesConfig = {
     placeholder: 'Rechercher un module...',
     fields: ['name', 'code'],
   },
+
+  // === ACTIONS ===
+  actions: {
+    header: [
+      { id: 'import', label: 'Import Tesseract', icon: 'Upload', variant: 'secondary', navigateTo: '/grades/import' },
+    ],
+  },
 };

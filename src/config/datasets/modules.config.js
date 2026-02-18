@@ -200,6 +200,8 @@ export const modulesConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/modules/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'add',
         label: 'Nouveau module',
@@ -239,5 +241,60 @@ export const modulesConfig = {
       titleField: 'name',
       subtitleField: 'code',
     },
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/modules',
+    fields: [
+      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
+      { csvKey: 'Credits', modelKey: 'credits', label: 'Credits' },
+      { csvKey: 'Semestre', modelKey: 'semester', label: 'Semestre' },
+      { csvKey: 'Annee', modelKey: 'year', label: 'Annee' },
+      { csvKey: 'Section', modelKey: 'section', label: 'Section' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type' },
+      { csvKey: 'Categorie', modelKey: 'category', label: 'Categorie' },
+      { csvKey: 'Heures Cours', modelKey: '_hoursCourse', label: 'Heures de cours' },
+      { csvKey: 'Heures Pratique', modelKey: '_hoursPractice', label: 'Heures de pratique' },
+      { csvKey: 'Heures Projet', modelKey: '_hoursProject', label: 'Heures de projet' },
+      { csvKey: 'Cursus ID', modelKey: 'cursusId', label: 'ID du cursus' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      // Build nested hours object from flat keys
+      const hoursCourse = parseInt(result._hoursCourse) || 0;
+      const hoursPractice = parseInt(result._hoursPractice) || 0;
+      const hoursProject = parseInt(result._hoursProject) || 0;
+      if (hoursCourse || hoursPractice || hoursProject) {
+        result.hours = { course: hoursCourse, practice: hoursPractice, project: hoursProject };
+      }
+      delete result._hoursCourse;
+      delete result._hoursPractice;
+      delete result._hoursProject;
+      // Parse numeric fields
+      if (result.credits) result.credits = parseInt(result.credits) || 0;
+      if (result.year) result.year = parseInt(result.year) || 0;
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'code', label: 'Code' },
+      { key: 'name', label: 'Nom' },
+      { key: 'credits', label: 'Credits' },
+      { key: 'semester', label: 'Semestre' },
+      { key: 'year', label: 'Annee' },
+      { key: 'type', label: 'Type' },
+      { key: 'category', label: 'Categorie' },
+      { key: 'cursusName', label: 'Cursus' },
+      { key: 'section', label: 'Section' },
+      { key: 'totalHours', label: 'Heures totales' },
+    ],
+    filename: 'modules',
+    sheetName: 'Modules',
   },
 };
