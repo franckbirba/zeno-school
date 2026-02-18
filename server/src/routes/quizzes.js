@@ -13,8 +13,8 @@ router.use(requirePageAccessOrSelf('quiz-management'));
 
 // ==================== QUIZ MANAGEMENT (Admin) ====================
 
-// GET /api/quizzes - List all quizzes
-router.get('/quizzes', authenticateToken, async (req, res) => {
+// GET /api/quizzes - List all quizzes (staff only)
+router.get('/quizzes', authenticateToken, requireRole('admin', 'pedagogy', 'director', 'staff'), async (req, res) => {
   try {
     const { status, type, specialty } = req.query;
     const filter = {};
@@ -46,8 +46,8 @@ router.get('/quizzes', authenticateToken, async (req, res) => {
   }
 });
 
-// GET /api/quizzes/:id - Get quiz details
-router.get('/quizzes/:id', authenticateToken, async (req, res) => {
+// GET /api/quizzes/:id - Get quiz details (staff only)
+router.get('/quizzes/:id', authenticateToken, requireRole('admin', 'pedagogy', 'director', 'staff'), async (req, res) => {
   try {
     const quiz = await Quiz.findById(req.params.id)
       .populate('questions')
@@ -143,8 +143,8 @@ router.delete('/quizzes/:id', authenticateToken, requireRole(['admin']), async (
 
 // ==================== QUESTION MANAGEMENT (Admin) ====================
 
-// GET /api/questions - List all questions
-router.get('/questions', authenticateToken, async (req, res) => {
+// GET /api/questions - List all questions (staff only — includes correct answers)
+router.get('/questions', authenticateToken, requireRole('admin', 'pedagogy', 'director', 'staff'), async (req, res) => {
   try {
     const { category, difficulty, type, search } = req.query;
     const filter = {};
