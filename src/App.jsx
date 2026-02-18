@@ -54,6 +54,7 @@ import {
   PlanningDetail,
   PlanningForm,
   RetroPlanning,
+  RetroImportPage,
   TaskForm,
   TeamDashboard,
   PlanningTemplatesDataset,
@@ -340,9 +341,11 @@ function MainApp() {
             <Route path="planning/:id" element={<PlanningDetail />} />
             <Route path="planning/:id/edit" element={<PlanningForm />} />
             <Route path="retro-planning" element={<RetroPlanning />} />
+            <Route path="retro-planning/import" element={<RetroImportPage />} />
             <Route path="retro-planning/tasks/:taskId/edit" element={<TaskForm />} />
             <Route path="team-dashboard" element={<TeamDashboard />} />
             <Route path="planning-templates" element={<PlanningTemplatesDataset />} />
+            <Route path="planning-templates/import" element={<PageRoute pageId="planning-templates"><ImportPage entity="planningTemplates" /></PageRoute>} />
             <Route path="planning-templates/new" element={<PlanningTemplateForm />} />
             <Route path="planning-templates/:id/edit" element={<PlanningTemplateForm />} />
             <Route path="tig-management" element={<TIGDataset />} />

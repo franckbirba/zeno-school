@@ -66,6 +66,7 @@ export {
 export {
   Planning,
   RetroPlanning,
+  RetroImportPage,
   TeamDashboard,
   TemplateEditor,
 } from './project-management';

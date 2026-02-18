@@ -1,6 +1,6 @@
 import express from 'express';
 import PlanningTemplate from '../models/PlanningTemplate.js';
-import { authenticateToken, requireRole, requirePageAccess } from '../middleware/auth.js';
+import { authenticateToken, requireRole, requireRight, requirePageAccess } from '../middleware/auth.js';
 
 const router = express.Router();
 router.use(authenticateToken);

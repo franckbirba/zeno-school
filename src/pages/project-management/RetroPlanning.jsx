@@ -51,6 +51,7 @@ import {
   X,
   ListTodo,
   TrendingUp,
+  Upload,
 } from 'lucide-react';
 
 const PERIOD_FILTER_OPTIONS = [
@@ -256,8 +257,15 @@ export default function RetroPlanning() {
             </Button>
           </ToolbarLeft>
 
-          {/* View Mode */}
+          {/* Import + View Mode */}
           <ToolbarRight>
+            <IconButton
+              icon={Upload}
+              variant="ghost"
+              size="sm"
+              onClick={() => navigate('/retro-planning/import')}
+              title="Importer CSV/JSON"
+            />
             <Inline gap={1}>
               <IconButton
                 icon={List}
