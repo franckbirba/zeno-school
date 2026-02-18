@@ -139,6 +139,14 @@ const GROUP_TO_PAGES = {
   'reports':      ['reports-analytics'],
 };
 
+// Shared rights → pages they grant access to (mirrors server RIGHT_TO_PAGES)
+const RIGHT_TO_PAGES = {
+  'crm':       ['crm-contacts', 'templates', 'documents', 'file-explorer', 'template-builder', 'document-validation'],
+  'projects':  ['planning', 'retro-planning', 'team-dashboard', 'planning-templates'],
+  'documents': ['documents', 'file-explorer', 'template-builder', 'document-validation'],
+  'reports':   ['reports-analytics'],
+};
+
 // Route guard — redirects to / if user's teams don't grant access to pageId
 function PageRoute({ pageId, children }) {
   const { user } = useAuthStore();
@@ -152,19 +160,24 @@ function PageRoute({ pageId, children }) {
     if (['student', 'parent', 'candidate', 'partner'].includes(user.role)) return true;
 
     const userTeamSlugs = new Set(user.teams || []);
-    const userModuleIds = new Set();
-    for (const team of (allTeams || [])) {
-      if (userTeamSlugs.has(team.slug)) {
-        for (const mod of (team.modules || [])) userModuleIds.add(mod);
-      }
-    }
+    const userTeamObjects = (allTeams || []).filter(t => userTeamSlugs.has(t.slug));
+    const userModuleIds = new Set(userTeamObjects.flatMap(t => t.modules || []));
 
-    // Direct page ID match
+    // 1. Direct page ID match via team modules
     if (userModuleIds.has(pageId)) return true;
 
-    // GROUP_TO_PAGES backward compat: group ID expands to page IDs
+    // 2. GROUP_TO_PAGES backward compat: group ID expands to page IDs
     for (const [group, pages] of Object.entries(GROUP_TO_PAGES)) {
       if (userModuleIds.has(group) && pages.includes(pageId)) return true;
+    }
+
+    // 3. RIGHT_TO_PAGES: check if user's effective rights grant access
+    const effectiveRights = new Set([
+      ...(user.rights || []),
+      ...userTeamObjects.flatMap(t => t.rights || []),
+    ]);
+    for (const [right, pages] of Object.entries(RIGHT_TO_PAGES)) {
+      if (effectiveRights.has(right) && pages.includes(pageId)) return true;
     }
 
     return false;

@@ -26,6 +26,14 @@ const GROUP_TO_PAGES = {
   'reports':      ['reports-analytics'],
 };
 
+// Shared rights → pages they grant access to (mirrors server RIGHT_TO_PAGES)
+const RIGHT_TO_PAGES = {
+  'crm':       ['crm-contacts', 'templates', 'documents', 'file-explorer', 'template-builder', 'document-validation'],
+  'projects':  ['planning', 'retro-planning', 'team-dashboard', 'planning-templates'],
+  'documents': ['documents', 'file-explorer', 'template-builder', 'document-validation'],
+  'reports':   ['reports-analytics'],
+};
+
 // These items are always visible regardless of team membership
 const UNRESTRICTED_IDS = new Set(['dashboard', 'messages', 'settings']);
 
@@ -199,12 +207,21 @@ export default function Sidebar({ isOpen, expandedSections, toggleSection, onClo
   const userTeamObjects = allTeams.filter(t => user?.teams?.includes(t.slug));
   // Flat set of all page IDs the current user can access
   const userModuleIds = new Set(userTeamObjects.flatMap(t => t.modules || []));
+  // Effective rights = user.rights + all team.rights
+  const effectiveRights = new Set([
+    ...(user?.rights || []),
+    ...userTeamObjects.flatMap(t => t.rights || []),
+  ]);
 
-  // Check if a specific page ID is accessible (direct match or backward compat via group ID)
+  // Check if a specific page ID is accessible (team modules, group compat, or shared rights)
   const isPageAccessible = (pageId) => {
     if (userModuleIds.has(pageId)) return true;
     for (const [group, pages] of Object.entries(GROUP_TO_PAGES)) {
       if (userModuleIds.has(group) && pages.includes(pageId)) return true;
+    }
+    // Shared rights grant access to additional pages
+    for (const [right, pages] of Object.entries(RIGHT_TO_PAGES)) {
+      if (effectiveRights.has(right) && pages.includes(pageId)) return true;
     }
     return false;
   };

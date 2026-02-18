@@ -17,6 +17,16 @@ const GROUP_TO_PAGES = {
   'reports':      ['reports-analytics'],
 };
 
+// Shared rights → pages they grant access to (alternative to team modules)
+// A user with a right (directly or via team) can access these pages even without the team module.
+const RIGHT_TO_PAGES = {
+  'crm':       ['crm-contacts', 'templates', 'documents', 'file-explorer', 'template-builder', 'document-validation'],
+  'projects':  ['planning', 'retro-planning', 'team-dashboard', 'planning-templates'],
+  'documents': ['documents', 'file-explorer', 'template-builder', 'document-validation'],
+  'reports':   ['reports-analytics'],
+  // import_export is enforced separately via requireRight('import_export') on specific routes
+};
+
 // Lazy getter — evaluated at first call (after dotenv.config() has run in index.js)
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
@@ -235,24 +245,45 @@ export function requirePageAccess(pageId) {
       // Get team slugs from JWT (or fall back to DB lookup for old tokens)
       let teamSlugs = req.user.teams;
       if (!teamSlugs || teamSlugs.length === 0) {
-        const dbUser = await User.findById(req.user.id).select('teams').lean();
+        const dbUser = await User.findById(req.user.id).select('teams rights').lean();
         teamSlugs = dbUser?.teams || [];
+        // Attach fresh rights for the right check below
+        req._dbUserRights = dbUser?.rights || [];
       }
 
       if (teamSlugs.length === 0) {
         return res.status(403).json({ error: 'Aucune équipe assignée' });
       }
 
-      // Fetch modules for user's teams
-      const teams = await Team.find({ slug: { $in: teamSlugs } }).select('modules').lean();
+      // Fetch modules AND rights for user's teams
+      const teams = await Team.find({ slug: { $in: teamSlugs } }).select('modules rights').lean();
       const moduleSet = new Set(teams.flatMap(t => t.modules || []));
 
-      // Direct page ID match
+      // 1. Direct page ID match via team modules
       if (moduleSet.has(pageId)) return next();
 
-      // GROUP_TO_PAGES backward compat: group ID → page IDs
+      // 2. GROUP_TO_PAGES backward compat: group ID → page IDs
       for (const [group, pages] of Object.entries(GROUP_TO_PAGES)) {
         if (moduleSet.has(group) && pages.includes(pageId)) return next();
+      }
+
+      // 3. RIGHT_TO_PAGES: check if user's effective rights grant access to this page
+      // Effective rights = user.rights + all team.rights
+      const effectiveRights = new Set(req._dbUserRights || []);
+      for (const team of teams) {
+        for (const r of (team.rights || [])) {
+          effectiveRights.add(r);
+        }
+      }
+      // If we didn't already fetch user rights from DB, do it now
+      if (!req._dbUserRights) {
+        const dbUser = await User.findById(req.user.id).select('rights').lean();
+        for (const r of (dbUser?.rights || [])) {
+          effectiveRights.add(r);
+        }
+      }
+      for (const [right, pages] of Object.entries(RIGHT_TO_PAGES)) {
+        if (effectiveRights.has(right) && pages.includes(pageId)) return next();
       }
 
       console.log(`❌ Page access denied: ${role} (teams: ${teamSlugs}) → ${pageId}`);
