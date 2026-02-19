@@ -54,7 +54,11 @@ FRONTEND,Pedagogy,TIG Type Form,Implemented,src/pages/pedagogy/councils/TIGTypeF
 ,,,,,,
 ,,,PROJECT MANAGEMENT MODULE (NEW - Feb 2026),,,
 FRONTEND,Project Management,Planning,Implemented,src/pages/project-management/Planning.jsx,Gantt + calendar planning view,MOVED from pedagogy/planning - Feb 2026
-FRONTEND,Project Management,Retro Planning,Implemented,src/pages/project-management/RetroPlanning.jsx,Retrospective planning (Kanban),MOVED from pedagogy/planning - Feb 2026
+FRONTEND,Project Management,Retro Planning,Implemented,src/pages/project-management/RetroPlanning.jsx,Retro-planning projects (Dataset),MIGRATED to Dataset framework Feb 19 - was Kanban-only
+FRONTEND,Project Management,Retro Project Detail,Implemented,src/pages/project-management/RetroProjectDetail.jsx,Project detail with embedded tasks Dataset,NEW Feb 19 - Detail page with table/kanban/gantt views
+FRONTEND,Project Management,New Retro Project,Implemented,src/pages/project-management/NewRetroProject.jsx,Project creation from template,NEW Feb 19 - FormPage replacing modal
+FRONTEND,Project Management,Retro Import,Implemented,src/pages/project-management/RetroImportPage.jsx,Import retro-planning data,NEW Feb 19 - CSV/JSON import for projects
+FRONTEND,Project Management,Retro Gantt View,Implemented,src/pages/project-management/components/RetroGanttView.jsx,Gantt view wrapper for Dataset,NEW Feb 19 - Adapts GanttChart for Dataset framework
 FRONTEND,Project Management,Team Dashboard,Implemented,src/pages/project-management/TeamDashboard.jsx,Team task overview,MOVED from pedagogy/planning - Feb 2026
 FRONTEND,Project Management,Template Editor,Implemented,src/pages/project-management/TemplateEditor.jsx,Planning template editing,MOVED from pedagogy/planning - Feb 2026
 ,,,,,,
@@ -84,7 +88,7 @@ FRONTEND,CRM,Document Validation,Implemented,src/pages/crm/documents/DocumentVal
 FRONTEND,CRM,Template Config Form,Implemented,src/pages/crm/documents/TemplateConfigForm.jsx,Template configuration,DocuSeal template setup
 FRONTEND,CRM,Templates Dataset,Implemented,src/pages/crm/templates/TemplatesDataset.jsx,Message template management,MOVED from admissions Feb 2026 - Email/WhatsApp/SMS
 FRONTEND,CRM,Template Form,Implemented,src/pages/crm/templates/TemplateForm.jsx,Template create/edit,Email/SMS templates
-FRONTEND,CRM,Template Builder,Implemented,src/pages/crm/templates/TemplateBuilder.jsx,PDF template builder,Visual template designer
+FRONTEND,CRM,Template Builder,Implemented,src/pages/crm/templates/TemplateBuilder.jsx,PDF template builder,IMPROVED Feb 19 - Name-based signer auto-detection + custom signers + layout fixes
 ,,,,,,
 ,,,CAMPUS MODULE,,,
 FRONTEND,Campus,Events Dataset,Implemented,src/pages/campus/events/EventsDataset.jsx,Campus events,Full CRUD with API + Room booking
@@ -143,7 +147,9 @@ FRONTEND,Finance,Import Payments,Implemented,src/pages/finance/ImportPaymentsPag
 ,,,REPORTS & SETTINGS,,,
 FRONTEND,Reports,Reports,Implemented,src/pages/reports/Reports.jsx,Reporting and analytics,Basic aggregation
 FRONTEND,Settings,Settings,Implemented,src/pages/settings/Settings.jsx,System settings,Multi-tab configuration
-FRONTEND,Settings,Data Import,Implemented,src/pages/settings/DataImport.jsx,Data import/export,CSV import for multiple entities
+FRONTEND,Settings,Data Import,Implemented,src/pages/settings/DataImport.jsx,Data import/export,REPLACED by config-driven ImportPage Feb 19
+FRONTEND,Import,Import Page,Implemented,src/pages/import/ImportPage.jsx,Config-driven entity import,NEW Feb 19 - Unified import for all entities (CSV/JSON)
+FRONTEND,Import,Import Result,Implemented,src/pages/import/ImportResult.jsx,Import results and validation,NEW Feb 19 - Shows import progress and errors
 FRONTEND,Settings,Forms Manager,Implemented,src/pages/settings/FormsManager.jsx,Form management,Fillout integration
 FRONTEND,Settings,Roles Tab,Implemented,src/pages/settings/components/RolesTab.jsx,Role and permission management,Updated with Permify team-based access
 FRONTEND,Settings,Users Tab,Implemented,src/pages/settings/components/UsersTab.jsx,User management,Full user CRUD
@@ -180,6 +186,62 @@ BACKEND,Goodies,Goodies Model,Not Started,server/src/models/Goodies.js,Modele Mo
 BACKEND,Goodies,GoodiesDistribution Model,Not Started,server/src/models/GoodiesDistribution.js,Modele pour suivi distribution,New model to create
 BACKEND,Goodies,Goodies Routes,Not Started,server/src/routes/goodies.js,API endpoints pour gestion goodies,New API to create
 ,,,,,,
+,,,NOTIFICATION CENTER (HIGH PRIORITY),,,
+FRONTEND,Notifications,Notification Center,Not Started,src/pages/notifications/ (TO CREATE),In-app notification feed with read/unread and filtering,Centralized notification UI - bell icon in header
+FRONTEND,Notifications,Notification Preferences,Not Started,src/pages/notifications/ (TO CREATE),Per-user notification settings (email/in-app/push),User-controlled notification channels
+BACKEND,Notifications,Notification Model,Not Started,server/src/models/Notification.js (TO CREATE),Notification schema (type/recipient/read/link),MongoDB model with TTL for cleanup
+BACKEND,Notifications,Notification Routes,Not Started,server/src/routes/notifications.js (TO CREATE),/api/notifications - CRUD + mark read + bulk,REST API with SSE or Socket.io for real-time
+BACKEND,Notifications,Notification Service,Not Started,server/src/services/notificationService.js (TO CREATE),Trigger notifications from events (grade published/payment due/attendance),Central dispatch - email + in-app + future push
+,,,,,,
+,,,SHARED PLANNING / TIMETABLE (HIGH PRIORITY),,,
+FRONTEND,Planning,Shared Planning Views,Not Started,src/pages/pedagogy/planning/ (TO ENHANCE),Shared plannings visible by role/promotion/team,Planning exists but no shared/filtered views
+FRONTEND,Planning,Planning Visibility Controls,Not Started,src/pages/pedagogy/planning/ (TO ENHANCE),Show/hide plannings per user - toggle layers,Need visibility toggles per planning source
+FRONTEND,Planning,Merged Calendar View,Not Started,src/pages/pedagogy/planning/ (TO ENHANCE),Combine events + retro-planning + modules in one view,Unified timetable from multiple sources
+BACKEND,Planning,Planning Sharing API,Not Started,server/src/routes/planning.js (TO ENHANCE),Share plannings with promotions/teams/roles,Need sharing + visibility permissions on events
+,,,,,,
+,,,SCHOLARSHIP / FINANCIAL AID (HIGH PRIORITY),,,
+FRONTEND,Finance,Scholarships Dataset,Not Started,src/pages/finance/ (TO CREATE),Scholarship and bursary management,Track financial aid per student
+FRONTEND,Finance,Scholarship Form,Not Started,src/pages/finance/ (TO CREATE),Create/edit scholarships (amount/type/criteria/duration),Scholarship configuration
+FRONTEND,Finance,Student Financial Aid View,Not Started,src/pages/finance/ (TO CREATE),Per-student financial aid summary in profile,Integrated in student profile finance tab
+BACKEND,Finance,Scholarship Model,Not Started,server/src/models/Scholarship.js (TO CREATE),Scholarship schema (name/amount/type/students/criteria),MongoDB model
+BACKEND,Finance,Scholarship Routes,Not Started,server/src/routes/scholarships.js (TO CREATE),/api/scholarships - CRUD + assign to students,REST API
+,,,,,,
+,,,STAFF HR (MEDIUM PRIORITY),,,
+FRONTEND,HR,Staff Dashboard,Not Started,src/pages/hr/ (TO CREATE),Staff overview with contracts and leave balances,HR landing page
+FRONTEND,HR,Leave Management,Not Started,src/pages/hr/ (TO CREATE),Leave requests + approval workflow + calendar,Request/approve/reject leave
+FRONTEND,HR,Contract Management,Not Started,src/pages/hr/ (TO CREATE),Staff contracts (start/end/type/salary),Contract tracking with renewal alerts
+BACKEND,HR,LeaveRequest Model,Not Started,server/src/models/LeaveRequest.js (TO CREATE),Leave request schema (type/dates/status/approver),MongoDB model
+BACKEND,HR,Contract Model,Not Started,server/src/models/Contract.js (TO CREATE),Contract schema (staff/type/dates/terms),MongoDB model
+BACKEND,HR,HR Routes,Not Started,server/src/routes/hr.js (TO CREATE),/api/hr - Leave + contract management,REST API
+,,,,,,
+,,,SURVEYS / FEEDBACK (MEDIUM PRIORITY),,,
+FRONTEND,Surveys,Surveys Dataset,Not Started,src/pages/surveys/ (TO CREATE),Survey management (create/send/analyze),Replaces removed Formbricks - native implementation
+FRONTEND,Surveys,Survey Builder,Not Started,src/pages/surveys/ (TO CREATE),Visual survey builder (questions/rating/text/MCQ),Drag-drop survey editor
+FRONTEND,Surveys,Survey Results,Not Started,src/pages/surveys/ (TO CREATE),Survey analytics with charts and export,Response analysis dashboard
+FRONTEND,Surveys,Survey Portal View,Not Started,src/pages/portals/ (TO ENHANCE),Student/parent survey response interface,Accessible from portals
+BACKEND,Surveys,Survey Model,Not Started,server/src/models/Survey.js (TO CREATE),Survey schema (title/questions/audience/dates),MongoDB model
+BACKEND,Surveys,SurveyResponse Model,Not Started,server/src/models/SurveyResponse.js (TO CREATE),Response schema (survey/user/answers),MongoDB model
+BACKEND,Surveys,Survey Routes,Not Started,server/src/routes/surveys.js (TO CREATE),/api/surveys - CRUD + responses + analytics,REST API
+,,,,,,
+,,,MAINTENANCE REQUESTS (MEDIUM PRIORITY),,,
+FRONTEND,Maintenance,Maintenance Dataset,Not Started,src/pages/campus/ (TO CREATE),Maintenance ticket list with status tracking,Dataset framework - linked to rooms/buildings
+FRONTEND,Maintenance,Maintenance Form,Not Started,src/pages/campus/ (TO CREATE),Report facility issue (room/description/priority/photo),Ticket creation form
+BACKEND,Maintenance,MaintenanceTicket Model,Not Started,server/src/models/MaintenanceTicket.js (TO CREATE),Ticket schema (room/reporter/priority/status/assignee),MongoDB model
+BACKEND,Maintenance,Maintenance Routes,Not Started,server/src/routes/maintenance.js (TO CREATE),/api/maintenance - Ticket CRUD + assignment,REST API
+,,,,,,
+,,,BULK COMMUNICATION SCHEDULER (MEDIUM PRIORITY),,,
+FRONTEND,Communication,Campaign Scheduler,Not Started,src/pages/crm/ (TO ENHANCE),Schedule email/SMS sends for future dates,Add scheduling to existing template send flow
+FRONTEND,Communication,Campaign Dashboard,Not Started,src/pages/crm/ (TO CREATE),Campaign history with delivery stats (sent/opened/failed),Track campaign performance
+BACKEND,Communication,Campaign Model,Not Started,server/src/models/Campaign.js (TO CREATE),Campaign schema (template/audience/schedule/status/stats),MongoDB model
+BACKEND,Communication,Campaign Routes,Not Started,server/src/routes/campaigns.js (TO CREATE),/api/campaigns - Schedule + send + track,REST API with cron job for scheduled sends
+,,,,,,
+,,,STUDENT WELLBEING / COUNSELING (MEDIUM PRIORITY),,,
+FRONTEND,Wellbeing,Counseling Dataset,Not Started,src/pages/pedagogy/ (TO CREATE),Counseling session tracking,Dataset framework for sessions
+FRONTEND,Wellbeing,Counseling Form,Not Started,src/pages/pedagogy/ (TO CREATE),Log counseling session (student/counselor/notes/follow-up),Session entry form
+FRONTEND,Wellbeing,Student Wellbeing Tab,Not Started,src/pages/pedagogy/students/ (TO ENHANCE),Wellbeing tab in student profile,Integrated in student detail page
+BACKEND,Wellbeing,CounselingSession Model,Not Started,server/src/models/CounselingSession.js (TO CREATE),Session schema (student/counselor/date/notes/followUp),MongoDB model
+BACKEND,Wellbeing,Counseling Routes,Not Started,server/src/routes/counseling.js (TO CREATE),/api/counseling - Session CRUD,REST API
+,,,,,,
 ,,,CLASS & DISCIPLINARY COUNCILS (Integrated in Pedagogy/Councils),,,
 FRONTEND,Councils,Class Councils Dataset,Implemented,src/pages/pedagogy/councils/ClassCouncilsDataset.jsx,Class council management,Dataset framework
 FRONTEND,Councils,Class Council Form,Implemented,src/pages/pedagogy/councils/ClassCouncilForm.jsx,Create/edit class council,Full council session form
@@ -210,7 +272,7 @@ FRONTEND,State Management,apiStore,Implemented,src/store/apiStore.js,API integra
 FRONTEND,State Management,integrationsStore,Implemented,src/store/integrationsStore.js,Third-party integrations config,
 FRONTEND,State Management,formsStore,Implemented,src/store/formsStore.js,Form management state,
 FRONTEND,State Management,moodleStore,Deprecated,src/store/moodleStore.js,Moodle LMS integration,REMOVED from roadmap Feb 2026
-FRONTEND,State Management,planningStore,Partial,src/store/planningStore.js,Retro planning state (projects/tasks),Local state + partial API - PlanningTemplate backend now exists
+FRONTEND,State Management,planningStore,Partial,src/store/planningStore.js,Retro planning state (projects/tasks),Template creation only - projects/tasks migrated to apiStore Feb 19
 FRONTEND,State Management,crmStore,Implemented,src/store/crmStore.js,CRM/contact management state,
 ,,,,,,
 ,,,FRONTEND - UTILITIES & SERVICES,,,
@@ -222,6 +284,9 @@ FRONTEND,Utilities,importCurriculumAPI,Implemented,src/utils/importCurriculumAPI
 FRONTEND,Utilities,migrationManager,Implemented,src/utils/migrationManager.js,Data schema migrations,
 FRONTEND,Utilities,migrateLocalStorage,Implemented,src/utils/migrateLocalStorage.js,Storage upgrade handler,
 FRONTEND,Utilities,initSecurityProgram,Implemented,src/utils/initSecurityProgram.js,Initialize security data,
+FRONTEND,Hooks,useImport,Implemented,src/hooks/useImport.js,Config-driven import logic,NEW Feb 19 - Unified import hook for all entities
+FRONTEND,Hooks,useAllIntervenants,Implemented,src/hooks/useAllIntervenants.js,Aggregate all intervenants,NEW Feb 19 - Cross-entity intervenant resolution
+FRONTEND,Utilities,progressUtils,Implemented,src/utils/progressUtils.js,Task progress calculations,NEW Feb 19 - Shared progress computation
 FRONTEND,Services,apiService,Implemented,src/services/apiService.js,Frontend API client wrapper,900+ lines - very complete
 FRONTEND,Services,integrations,Implemented,src/services/integrations.js,Third-party API handlers,
 FRONTEND,Services,moodleService,Deprecated,src/services/moodleService.js,Moodle LMS integration,REMOVED from roadmap Feb 2026
@@ -267,6 +332,8 @@ BACKEND,Models,MeetingRequest,Implemented,server/src/models/MeetingRequest.js,Pa
 BACKEND,Models,ChatThread,Implemented,server/src/models/ChatThread.js,Chat conversation threads,NEW Feb 2026 - Admissions AI chat
 BACKEND,Models,Message,Implemented,server/src/models/Message.js,Chat messages,NEW Feb 2026 - Chat message persistence
 BACKEND,Models,Team,Implemented,server/src/models/Team.js,Staff teams and page access groups,NEW Feb 2026 - 180 lines - team-based access control
+BACKEND,Models,RetroProject,Implemented,server/src/models/RetroProject.js,Retro-planning project model,NEW Feb 19 - Server persistence for retro-planning projects
+BACKEND,Models,RetroTask,Implemented,server/src/models/RetroTask.js,Retro-planning task model,NEW Feb 19 - Server persistence for retro-planning tasks
 BACKEND,Models,RolePermission,Deprecated,server/src/models/RolePermission.js,Role permissions (MongoDB legacy),Replaced by Permify ReBAC
 ,,,,,,
 ,,,BACKEND - SERVICES,,,
@@ -343,6 +410,7 @@ API,Routes,parents,Implemented,server/src/routes/parents.js,/api/parents - Paren
 API,Routes,chat,Implemented,server/src/routes/chat.js,/api/chat - Chat messaging API,NEW Feb 2026 - 341 lines - Full chat (threads + messages)
 API,Routes,teams,Implemented,server/src/routes/teams.js,/api/teams - Team management,NEW Feb 2026 - Team-based access control API
 API,Routes,roles,Implemented,server/src/routes/roles.js,/api/roles - Role management,
+API,Routes,retroPlanning,Implemented,server/src/routes/retroPlanning.js,/api/retro-planning - Retro-planning CRUD,NEW Feb 19 - Full CRUD for projects and tasks with server persistence
 API,Routes,goodies,Not Started,server/src/routes/goodies.js (TO CREATE),/api/goodies - Goodies management,Need dedicated API
 API,Routes,projects,Not Started,server/src/routes/projects.js (TO CREATE),/api/projects - Standalone project management,Need dedicated API (student-projects use planning)
 ,,,,,,
@@ -353,7 +421,7 @@ THIRD-PARTY,Integration,Fillout,Implemented,CSV Import + Forms,Form builder and 
 THIRD-PARTY,Integration,Mailchimp,Implemented,API,Email marketing automation,
 THIRD-PARTY,Integration,Coderbyte,Deprecated,API,Technical assessment platform,REMOVED from roadmap - replaced by future Zeno internal assessment module
 THIRD-PARTY,Integration,Formbricks,Deprecated,API + SDK,Customer surveys and forms,REMOVED from roadmap Feb 2026
-THIRD-PARTY,Integration,Airtable,Planned,API,Database and workflow tool,Not started
+THIRD-PARTY,Integration,Airtable,Implemented,API,Database and workflow tool,Integrated in admissions pipeline module
 THIRD-PARTY,Integration,Google OAuth,Implemented,server/src/config/google.js,Google authentication,
 THIRD-PARTY,Integration,Microsoft OAuth,Implemented,server/src/config/microsoft.js,Microsoft authentication,
 THIRD-PARTY,Integration,Resend,Implemented,API,Transactional email service,
@@ -371,6 +439,22 @@ INFRASTRUCTURE,Docker,DocuSeal,Implemented,docker-compose.yml,Electronic signatu
 INFRASTRUCTURE,Docker,DocuSeal Initializer,Implemented,docker-compose.yml,DocuSeal configuration script,
 INFRASTRUCTURE,Docker,Epitech API,Implemented,docker-compose.yml,Node.js/Express backend,Port 3002
 INFRASTRUCTURE,Docker,Epitech App,Implemented,docker-compose.yml,React/Vite frontend,Port 80
+,,,,,,
+,,,INFRASTRUCTURE - BUILD & DEPLOY (Updated Feb 19 2026),,,
+INFRASTRUCTURE,Build,Vite Terser Minification,Implemented,vite.config.js,JS obfuscation + CSS minification,NEW Feb 19 - Terser with mangle + drop_console + no sourcemaps
+INFRASTRUCTURE,Build,Source Map Blocking,Implemented,docker/nginx/nginx.conf,Block .map files in production,NEW Feb 19 - Security: prevent source code exposure
+INFRASTRUCTURE,Build,Gzip Compression,Implemented,nginx-epitech.conf,Gzip level 6 at reverse proxy,NEW Feb 19 - gzip_proxied any + gzip_vary
+INFRASTRUCTURE,Build,CI/CD Pipeline,Implemented,.github/workflows/deploy.yml,Docker build + SCP + deploy,FIXED Feb 19 - All VITE_* as build args + build verification step
+INFRASTRUCTURE,Build,Dockerfile Production,Implemented,Dockerfile.prod,Multi-stage Docker build,FIXED Feb 19 - Install all deps (was missing tailwindcss/postcss/terser)
+,,,,,,
+,,,DATASET CONFIGS (Updated Feb 19 2026),,,
+FRONTEND,Dataset Config,retroProjects,Implemented,src/config/datasets/retroProjects.config.js,Retro-planning projects,NEW Feb 19 - Table + grid views
+FRONTEND,Dataset Config,retroTasks,Implemented,src/config/datasets/retroTasks.config.js,Retro-planning tasks (embedded),NEW Feb 19 - Table + kanban + gantt views
+FRONTEND,Dataset Config,contacts,Implemented,src/config/datasets/contacts.config.js,CRM contacts,NEW Feb 19
+FRONTEND,Dataset Config,documentTemplates,Implemented,src/config/datasets/documentTemplates.config.js,DocuSeal document templates,NEW Feb 19
+FRONTEND,Dataset Config,sentDocuments,Implemented,src/config/datasets/sentDocuments.config.js,Sent documents tracking,NEW Feb 19
+FRONTEND,Dataset Config,gradesImport,Implemented,src/config/datasets/gradesImport.config.js,Grade import configuration,NEW Feb 19
+FRONTEND,Dataset Config,planningTemplates,Implemented,src/config/datasets/planningTemplates.config.js,Planning template library,NEW Feb 19
 ,,,,,,
 ,,,PROTOTYPE REFERENCE FILES,,,
 PROTOTYPE,Reference,epitech-admission-ui.jsx,Reference,root directory,Kanban pipeline 24-week timeline,
@@ -399,27 +483,28 @@ PROTOTYPE,Reference,epitech-student-profile.jsx,Reference,root directory,Student
 PROTOTYPE,Reference,epitech-team-dashboards.jsx,Reference,root directory,Role-specific dashboards,
 PROTOTYPE,Reference,epitech-team-management.jsx,Reference,root directory,Team management interface,
 ,,,,,,
-,,,SUMMARY STATISTICS - Feb 17 2026,,,
-SUMMARY,Total Pages,Total Page Files,~220 files,src/pages/,Complete page inventory,Includes all JSX + sub-components
+,,,SUMMARY STATISTICS - Feb 19 2026,,,
+SUMMARY,Total Pages,Total Page Files,~230 files,src/pages/,Complete page inventory,Includes all JSX + sub-components (+10 since Feb 17)
 SUMMARY,Module Count,Pedagogy,~45 pages,src/pages/pedagogy/,Students + Grades + Attendance + Teachers + Modules + Planning + Councils,Largest module
 SUMMARY,Module Count,Admissions,~15 pages,src/pages/admissions/,Pipeline + Candidates + Enrollments + Interviews + Tests,Complete admission flow
-SUMMARY,Module Count,CRM,~12 pages,src/pages/crm/,Contacts + Documents + Templates + DocumentsDataset,Templates moved from admissions Feb 2026
+SUMMARY,Module Count,CRM,~12 pages,src/pages/crm/,Contacts + Documents + Templates + DocumentsDataset,Template builder improved Feb 19
 SUMMARY,Module Count,Campus,~8 pages,src/pages/campus/,Events + Rooms + Buildings + Inventory,Facility management
 SUMMARY,Module Count,Finance,~8 pages,src/pages/finance/,Payments + Installments + Tuition + Import,Complete finance tracking
 SUMMARY,Module Count,Career,~8 pages,src/pages/career/,Career + Alumni + Achievements + Experiences,Career services
 SUMMARY,Module Count,Portals,~24 pages,src/pages/portals/,Candidate + Student (9 sub) + Parent (10 sub),REFACTORED Feb 2026 - Sub-component architecture
-SUMMARY,Module Count,Project Management,~9 pages,src/pages/project-management/,Planning + RetroPlanning + TeamDashboard + TemplateEditor + components,MOVED from pedagogy Feb 2026
+SUMMARY,Module Count,Project Management,~13 pages,src/pages/project-management/,Planning + RetroPlanning + RetroDetail + RetroForm + RetroImport + components,EXPANDED Feb 19 - Retro-planning migrated to Dataset
+SUMMARY,Module Count,Import,~2 pages,src/pages/import/,ImportPage + ImportResult,NEW Feb 19 - Config-driven import system
 SUMMARY,Module Count,Shared,~6 pages,src/pages/shared/,DatasetPage + Messages + DocumentUpload + RoomBookingSelector + AudienceSelector,NEW Feb 2026 - Shared components
 SUMMARY,Module Count,Settings,~12 pages,src/pages/settings/,Settings + DataImport + Forms + settings/components,System configuration
 ,,,,,,
-SUMMARY,Status Count,Implemented,~145 features,various,Features fully working with API,+28 since Feb 16 (portals refactor + new backend routes + new components)
-SUMMARY,Status Count,Partial,~3 features,various,Features with incomplete integration,Automations + Epitech Activities + appStore
+SUMMARY,Status Count,Implemented,~160 features,various,Features fully working with API,+15 since Feb 17 (retro-planning + import + infra + dataset configs)
+SUMMARY,Status Count,Partial,~2 features,various,Features with incomplete integration,Automations + Epitech Activities
 SUMMARY,Status Count,Deprecated,5 features,Moodle + Formbricks,Removed from codebase,Feb 2026 - Code removed + docs archived
-SUMMARY,Status Count,Not Started,~11 features,various,Features to be developed,Goodies module (9) + standalone projects API + Airtable
+SUMMARY,Status Count,Not Started,~50 features,various,Features to be developed,Goodies (9) + Notifications (5) + Shared Planning (4) + Scholarships (5) + HR (6) + Surveys (7) + Maintenance (4) + Campaigns (4) + Wellbeing (5) + standalone projects API
 ,,,,,,
 SUMMARY,Architecture,Page Restructuring,Complete,src/pages/,Organized by module,pedagogy/ admissions/ crm/ campus/ career/ finance/ portals/ project-management/ shared/
 SUMMARY,Architecture,Portals Refactored,Complete,src/pages/portals/,Sub-component architecture,Student (9 sub) + Parent (10 sub) + Candidate portals
-SUMMARY,Architecture,Project Management Module,NEW,src/pages/project-management/,Separated from pedagogy,Planning + RetroPlanning + TeamDashboard + TemplateEditor
+SUMMARY,Architecture,Project Management Module,EXPANDED,src/pages/project-management/,Separated from pedagogy,Planning + RetroPlanning (Dataset) + RetroDetail + RetroForm + RetroImport + TeamDashboard + TemplateEditor
 SUMMARY,Architecture,Shared Module,NEW,src/pages/shared/,Reusable page-level components,DatasetPage + Messages + DocumentUpload + AudienceSelector
 SUMMARY,Architecture,Templates Migration,Complete,src/pages/crm/templates/,Moved from admissions,Better organization Feb 2026
 SUMMARY,Architecture,Planning Templates,NEW,planning/PlanningTemplates* + server/planningTemplates.js,Frontend + Backend complete,Feb 2026 - Full template CRUD
@@ -441,8 +526,25 @@ SUMMARY,New Features (Feb 17),Parent Portal Sub-components,Implemented,src/pages
 SUMMARY,Authorization,Permify ReBAC,10+ components,server/src/abilities + services,Authorization system,Google Zanzibar-inspired - Team-based access control added
 SUMMARY,Design System,Zeno Components,1144 lines,docs/architecture/DESIGN_GUIDELINES.md,UI component library,PRIMARY REFERENCE - Must read before coding
 SUMMARY,Documentation,Total Docs,~50 files,docs/,Complete documentation,Active docs + archive/
-SUMMARY,Documentation,Feature Inventory,This file,docs/FEATURE_INVENTORY.csv,Complete feature status,Updated Feb 17 2026
+SUMMARY,Documentation,Feature Inventory,This file,docs/FEATURE_INVENTORY.csv,Complete feature status,Updated Feb 19 2026
 ,,,,,,
+SUMMARY,New Features (Feb 18-19),Retro-Planning Server Persistence,Implemented,server/src/models/RetroProject.js + RetroTask.js + routes/retroPlanning.js,Full CRUD API for retro-planning,NEW - Projects and tasks stored in MongoDB
+SUMMARY,New Features (Feb 18-19),Retro-Planning Dataset Migration,Implemented,src/pages/project-management/RetroPlanning.jsx + RetroProjectDetail.jsx + NewRetroProject.jsx,Migrated to Dataset + Detail + Form pattern,NEW - Proper search/pagination/filters/views
+SUMMARY,New Features (Feb 18-19),Config-Driven Import System,Implemented,src/pages/import/ImportPage.jsx + src/hooks/useImport.js,Unified import for all entities,NEW - Replaces per-entity import pages
+SUMMARY,New Features (Feb 18-19),Template Builder Improvements,Implemented,src/pages/crm/templates/TemplateBuilder.jsx + useTemplateBuilder.js,Name-based signer auto-detection + custom signers,FIXED - Was broken when editing templates
+SUMMARY,New Features (Feb 18-19),Production Build Pipeline,Implemented,Dockerfile.prod + vite.config.js + deploy.yml + nginx configs,Terser minification + source map blocking + gzip,FIXED - JS/CSS were not properly obfuscated
+SUMMARY,New Features (Feb 18-19),7 New Dataset Configs,Implemented,src/config/datasets/,retroProjects + retroTasks + contacts + documentTemplates + sentDocuments + gradesImport + planningTemplates,NEW - Config-driven datasets
+SUMMARY,New Features (Feb 18-19),Epitech Theme,Implemented,tailwind.config.js + src/index.css,Full visual identity with custom colors and fonts,NEW - Brand-compliant design
+SUMMARY,New Features (Feb 18-19),Header Animations,Implemented,src/components/Layout/Header.jsx,Slide-in animation for contextual topbar controls,NEW - Smooth UX transitions
+,,,,,,
+SUMMARY,Priority,HIGH - Notification Center,5 features,src/pages/notifications/ + server/,In-app notifications + real-time + email dispatch,Central notification system for all events
+SUMMARY,Priority,HIGH - Shared Planning / Timetable,4 features,src/pages/pedagogy/planning/ + server/,Shared/filtered planning views + merged calendar,Visibility controls per role/promotion/team
+SUMMARY,Priority,HIGH - Scholarship / Financial Aid,5 features,src/pages/finance/ + server/,Scholarship tracking per student,Financial aid management
+SUMMARY,Priority,MEDIUM - Staff HR,6 features,src/pages/hr/ + server/,Leave requests + contracts + staff dashboard,HR workflow
+SUMMARY,Priority,MEDIUM - Surveys / Feedback,7 features,src/pages/surveys/ + server/,Native survey builder replacing Formbricks,Course evaluations + satisfaction surveys
+SUMMARY,Priority,MEDIUM - Maintenance Requests,4 features,src/pages/campus/ + server/,Facility issue tickets linked to rooms/buildings,Maintenance workflow
+SUMMARY,Priority,MEDIUM - Bulk Communication Scheduler,4 features,src/pages/crm/ + server/,Schedule sends + campaign tracking,Enhance existing template system
+SUMMARY,Priority,MEDIUM - Student Wellbeing,5 features,src/pages/pedagogy/ + server/,Counseling sessions + follow-up tracking,Student mental health support
 SUMMARY,Priority,MEDIUM - Goodies Module,9 features,src/pages/Goodies.jsx (TO CREATE),New module,Stock management + distribution tracking (frontend + backend)
 SUMMARY,Priority,LOW - Standalone Projects API,Backend,server/src/routes/projects.js (TO CREATE),API for cross-module project management,Student-projects use planning API - standalone needed
 SUMMARY,Priority,FUTURE - Zeno Assessment Module,New Module,src/pages/ (TO CREATE),Internal technical assessment module to replace Coderbyte,Will be built as native Zeno feature
