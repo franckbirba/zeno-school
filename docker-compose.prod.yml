@@ -169,18 +169,13 @@ services:
       retries: 3
       start_period: 30s
 
-  # Frontend React avec Nginx
+  # Frontend React avec Nginx (static files, VITE_* vars are embedded at build time)
   epitech-app:
     image: epitech-app:latest
     container_name: epitech-app-prod
     restart: unless-stopped
     ports:
       - "127.0.0.1:8084:80"
-    environment:
-      NODE_ENV: production
-      VITE_DOCUSEAL_URL: https://zeno.epitools.bj/docuseal
-      VITE_MOODLE_URL: https://zeno.epitools.bj/moodle
-      VITE_MOODLE_API_URL: https://zeno.epitools.bj/moodle/webservice/rest/server.php
     networks:
       - epitech-network
     depends_on:

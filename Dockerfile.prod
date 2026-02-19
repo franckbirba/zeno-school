@@ -16,17 +16,25 @@ RUN npm ci
 # Copier le reste du code
 COPY . .
 
-# ARG pour recevoir l'URL de l'API au moment du build (DOIT être avant ENV)
+# ARGs pour recevoir les variables Vite au moment du build
 ARG VITE_API_URL
+ARG VITE_DOCUSEAL_URL
+ARG VITE_MOODLE_URL
+ARG VITE_MOODLE_API_URL
 
 # Variables d'environnement pour le build de production
 ENV NODE_ENV=production
 ENV VITE_APP_ENV=production
 ENV VITE_API_URL=${VITE_API_URL}
+ENV VITE_DOCUSEAL_URL=${VITE_DOCUSEAL_URL}
+ENV VITE_MOODLE_URL=${VITE_MOODLE_URL}
+ENV VITE_MOODLE_API_URL=${VITE_MOODLE_API_URL}
 
-# Vérification et debug des variables avant build
-RUN echo "🔍 Build-time environment check:" && \
+# Vérification des variables avant build
+RUN echo "Build-time environment:" && \
     echo "VITE_API_URL=${VITE_API_URL}" && \
+    echo "VITE_DOCUSEAL_URL=${VITE_DOCUSEAL_URL}" && \
+    echo "VITE_MOODLE_URL=${VITE_MOODLE_URL}" && \
     echo "NODE_ENV=${NODE_ENV}"
 
 # Build l'application pour la production

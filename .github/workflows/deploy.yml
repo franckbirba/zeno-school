@@ -55,10 +55,17 @@ jobs:
 
     - name: Build Docker images
       run: |
-        docker build -f Dockerfile.prod --no-cache --build-arg VITE_API_URL=https://zeno.epitools.bj/api -t epitech-app:latest .
+        docker build -f Dockerfile.prod --no-cache \
+          --build-arg VITE_API_URL=https://zeno.epitools.bj/api \
+          --build-arg VITE_DOCUSEAL_URL=https://zeno.epitools.bj/docuseal \
+          --build-arg VITE_MOODLE_URL=https://zeno.epitools.bj/moodle \
+          --build-arg VITE_MOODLE_API_URL=https://zeno.epitools.bj/moodle/webservice/rest/server.php \
+          -t epitech-app:latest .
         docker build -f server/Dockerfile --no-cache -t epitech-api:latest ./server
         echo "📋 Images créées:"
         docker images | grep -E "epitech-app|epitech-api"
+        echo "📦 Vérification des fichiers buildés:"
+        docker run --rm epitech-app:latest ls -lah /usr/share/nginx/html/assets/ | head -10
         docker save epitech-app:latest epitech-api:latest | gzip > app.tar.gz
     
     - name: Copy files to VPS
