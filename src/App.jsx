@@ -54,6 +54,8 @@ import {
   PlanningDetail,
   PlanningForm,
   RetroPlanning,
+  RetroProjectDetail,
+  NewRetroProject,
   RetroImportPage,
   TaskForm,
   TeamDashboard,
@@ -341,8 +343,10 @@ function MainApp() {
             <Route path="planning/:id" element={<PlanningDetail />} />
             <Route path="planning/:id/edit" element={<PlanningForm />} />
             <Route path="retro-planning" element={<RetroPlanning />} />
+            <Route path="retro-planning/new" element={<NewRetroProject />} />
             <Route path="retro-planning/import" element={<RetroImportPage />} />
             <Route path="retro-planning/tasks/:taskId/edit" element={<TaskForm />} />
+            <Route path="retro-planning/:id" element={<RetroProjectDetail />} />
             <Route path="team-dashboard" element={<TeamDashboard />} />
             <Route path="planning-templates" element={<PlanningTemplatesDataset />} />
             <Route path="planning-templates/import" element={<PageRoute pageId="planning-templates"><ImportPage entity="planningTemplates" /></PageRoute>} />

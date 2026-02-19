@@ -1,4 +1,5 @@
 import apiService from '../../services/apiService';
+import { useApiStore } from '../../store/apiStore';
 
 /**
  * Planning Templates Dataset Configuration
@@ -14,7 +15,7 @@ export const planningTemplatesConfig = {
 
   // === ROUTES ===
   basePath: '/planning-templates',
-  detailPath: '/planning-templates/:id',
+  detailPath: '/planning-templates/:id/edit',
   editPath: '/planning-templates/:id/edit',
 
   // === DATA SOURCE ===
@@ -194,13 +195,17 @@ export const planningTemplatesConfig = {
         },
       ],
     },
-    // JSON handler: POST the full template object to the API
+    // JSON handler: POST the full template object to the API and update the store
     jsonHandler: async (jsonData) => {
       try {
         const response = await apiService.request('/planning-templates', {
           method: 'POST',
           body: JSON.stringify(jsonData),
         });
+        // Update the store so navigating back shows the new template immediately
+        useApiStore.setState((state) => ({
+          planningTemplates: [...state.planningTemplates, response],
+        }));
         const catCount = response.categories?.length || 0;
         const taskCount = (response.categories || []).reduce((sum, c) => sum + (c.tasks?.length || 0), 0);
         return {

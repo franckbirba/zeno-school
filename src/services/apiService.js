@@ -1163,6 +1163,76 @@ class ApiService {
     });
   }
 
+  // Retro Planning - Projects
+  async getRetroProjects(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/retro-planning/projects${query ? `?${query}` : ''}`);
+  }
+
+  async getRetroProject(id) {
+    return this.request(`/retro-planning/projects/${id}`);
+  }
+
+  async createRetroProject(data) {
+    return this.request('/retro-planning/projects', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async createRetroProjectFromTemplate(template, projectData) {
+    return this.request('/retro-planning/projects/from-template', {
+      method: 'POST',
+      body: JSON.stringify({ template, projectData }),
+    });
+  }
+
+  async updateRetroProject(id, data) {
+    return this.request(`/retro-planning/projects/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteRetroProject(id) {
+    return this.request(`/retro-planning/projects/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // Retro Planning - Tasks
+  async getRetroTasks(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return this.request(`/retro-planning/tasks${query ? `?${query}` : ''}`);
+  }
+
+  async createRetroTask(data) {
+    return this.request('/retro-planning/tasks', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async bulkCreateRetroTasks(tasks) {
+    return this.request('/retro-planning/tasks/bulk', {
+      method: 'POST',
+      body: JSON.stringify({ tasks }),
+    });
+  }
+
+  async updateRetroTask(id, data) {
+    return this.request(`/retro-planning/tasks/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteRetroTask(id) {
+    return this.request(`/retro-planning/tasks/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
   // Alumni
   async getAlumni(params = {}) {
     const query = new URLSearchParams(params).toString();

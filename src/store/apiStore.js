@@ -77,6 +77,8 @@ export const useApiStore = create((set, get) => ({
     pedagogicalTeam: false,
     planningEvents: false,
     planningTemplates: false,
+    retroProjects: false,
+    retroTasks: false,
     contacts: false,
     messageTemplates: false,
   },
@@ -108,6 +110,8 @@ export const useApiStore = create((set, get) => ({
     pedagogicalTeam: null,
     planningEvents: null,
     planningTemplates: null,
+    retroProjects: null,
+    retroTasks: null,
     contacts: null,
     messageTemplates: null,
   },
@@ -138,6 +142,8 @@ export const useApiStore = create((set, get) => ({
   pedagogicalTeam: [],
   planningEvents: [],
   planningTemplates: [],
+  retroProjects: [],
+  retroTasks: [],
   contacts: [],
   messageTemplates: [],
   roles: [],
@@ -1180,6 +1186,97 @@ export const useApiStore = create((set, get) => ({
       return duplicated;
     } catch (error) {
       console.error('Error duplicating planning template:', error);
+      throw error;
+    }
+  },
+
+  // ========== RETRO-PLANNING PROJECTS ==========
+  fetchRetroProjects: async () => {
+    const { setLoading, setError } = get();
+    setLoading('retroProjects', true);
+    setError('retroProjects', null);
+    try {
+      const data = await apiService.getRetroProjects();
+      set({ retroProjects: data });
+      return data;
+    } catch (error) {
+      setError('retroProjects', error.message);
+      console.error('Error fetching retro projects:', error);
+      throw error;
+    } finally {
+      setLoading('retroProjects', false);
+    }
+  },
+
+  updateRetroProject: async (id, updates) => {
+    try {
+      const updated = await apiService.updateRetroProject(id, updates);
+      set((state) => ({
+        retroProjects: state.retroProjects.map((p) =>
+          (p._id || p.id) === id ? { ...p, ...updated } : p
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating retro project:', error);
+      throw error;
+    }
+  },
+
+  deleteRetroProject: async (id) => {
+    try {
+      await apiService.deleteRetroProject(id);
+      set((state) => ({
+        retroProjects: state.retroProjects.filter((p) => p._id !== id && p.id !== id),
+        retroTasks: state.retroTasks.filter((t) => String(t.projectId) !== String(id)),
+      }));
+    } catch (error) {
+      console.error('Error deleting retro project:', error);
+      throw error;
+    }
+  },
+
+  // ========== RETRO-PLANNING TASKS ==========
+  fetchRetroTasks: async () => {
+    const { setLoading, setError } = get();
+    setLoading('retroTasks', true);
+    setError('retroTasks', null);
+    try {
+      const data = await apiService.getRetroTasks();
+      set({ retroTasks: data });
+      return data;
+    } catch (error) {
+      setError('retroTasks', error.message);
+      console.error('Error fetching retro tasks:', error);
+      throw error;
+    } finally {
+      setLoading('retroTasks', false);
+    }
+  },
+
+  updateRetroTask: async (id, updates) => {
+    try {
+      const updated = await apiService.updateRetroTask(id, updates);
+      set((state) => ({
+        retroTasks: state.retroTasks.map((t) =>
+          (t._id || t.id) === id ? { ...t, ...updated } : t
+        ),
+      }));
+      return updated;
+    } catch (error) {
+      console.error('Error updating retro task:', error);
+      throw error;
+    }
+  },
+
+  deleteRetroTask: async (id) => {
+    try {
+      await apiService.deleteRetroTask(id);
+      set((state) => ({
+        retroTasks: state.retroTasks.filter((t) => t._id !== id && t.id !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting retro task:', error);
       throw error;
     }
   },

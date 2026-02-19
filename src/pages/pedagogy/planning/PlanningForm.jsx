@@ -4,6 +4,7 @@ import {
   Calendar, FileText, Users, Clock, Plus, XCircle, Trash2, CheckCircle,
 } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
+import { useAllIntervenants } from '../../../hooks/useAllIntervenants';
 import { TIME_SLOTS_30MIN } from '../../../config/planning.constants';
 import {
   FormPage,
@@ -36,11 +37,10 @@ export default function PlanningForm() {
     modules, fetchModules,
     rooms, fetchRooms,
     promotions, fetchPromotions,
-    contacts, fetchContacts,
-    pedagogicalTeam, fetchPedagogicalTeam,
-    teachers, fetchTeachers,
+    pedagogicalTeam,
     students, fetchStudents,
   } = useApiStore();
+  const allIntervenants = useAllIntervenants();
 
   const isEdit = Boolean(id);
 
@@ -50,9 +50,6 @@ export default function PlanningForm() {
     if (modules.length === 0) fetchModules();
     if (rooms.length === 0) fetchRooms();
     if (promotions.length === 0) fetchPromotions();
-    if (contacts.length === 0) fetchContacts().catch(() => {});
-    if (pedagogicalTeam.length === 0) fetchPedagogicalTeam();
-    if (teachers.length === 0) fetchTeachers();
     if (students.length === 0) fetchStudents();
   }, []);
 
@@ -108,29 +105,7 @@ export default function PlanningForm() {
   const selectedModule = modules.find(m => (m._id || m.id) === formData.moduleId);
   const promoStudents = (students || []).filter(s => s.promotionId === formData.promotionId);
 
-  // Merge pedagogicalTeam + teachers + contacts into a single intervenants list (deduplicated by id)
-  const allIntervenants = React.useMemo(() => {
-    const map = new Map();
-    for (const p of pedagogicalTeam) {
-      const pid = p._id || p.id;
-      map.set(pid, { id: pid, firstName: p.firstName, lastName: p.lastName, tag: p.role || 'Equipe' });
-    }
-    for (const t of teachers) {
-      const tid = t._id || t.id;
-      if (!map.has(tid)) {
-        const contractLabel = { vacation: 'Vacataire', cdi: 'CDI', cdd: 'CDD', freelance: 'Freelance' };
-        map.set(tid, { id: tid, firstName: t.firstName, lastName: t.lastName, tag: contractLabel[t.contractType] || 'Intervenant' });
-      }
-    }
-    for (const c of contacts) {
-      const cid = c._id || c.id;
-      if (!map.has(cid)) {
-        const tag = c.type === 'partner' ? (c.company || 'Partenaire') : c.type === 'staff' ? 'Staff' : c.type || 'Contact';
-        map.set(cid, { id: cid, firstName: c.firstName, lastName: c.lastName, tag });
-      }
-    }
-    return Array.from(map.values());
-  }, [pedagogicalTeam, teachers, contacts]);
+  // allIntervenants is now provided by useAllIntervenants() hook
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));

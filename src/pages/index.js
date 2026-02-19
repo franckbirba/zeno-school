@@ -66,6 +66,8 @@ export {
 export {
   Planning,
   RetroPlanning,
+  RetroProjectDetail,
+  NewRetroProject,
   RetroImportPage,
   TeamDashboard,
   TemplateEditor,

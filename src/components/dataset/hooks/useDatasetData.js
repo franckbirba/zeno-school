@@ -33,6 +33,8 @@ const FETCH_ACTION_MAP = {
   pedagogicalTeam: 'fetchPedagogicalTeam',
   planningEvents: 'fetchPlanningEvents',
   planningTemplates: 'fetchPlanningTemplates',
+  retroProjects: 'fetchRetroProjects',
+  retroTasks: 'fetchRetroTasks',
   messageTemplates: 'fetchMessageTemplates',
 };
 

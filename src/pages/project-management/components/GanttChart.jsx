@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { Calendar } from 'lucide-react';
+import { getAssigneesDisplay } from '../../../utils/progressUtils';
 import { Card, EmptyState, Badge, Tooltip, Strong } from '../../../components/ui';
 
-export default function GanttChart({ tasks, startDate, endDate }) {
+export default function GanttChart({ tasks, startDate, endDate, allIntervenants = [] }) {
   // Calculate timeline
   const { weeks, totalWeeks } = useMemo(() => {
     if (!startDate || !endDate) return { weeks: [], totalWeeks: 0 };
@@ -153,7 +154,7 @@ export default function GanttChart({ tasks, startDate, endDate }) {
                       {task.title}
                     </div>
                     <div className="text-xs text-gray-500 mt-1">
-                      {task.lead}
+                      {getAssigneesDisplay(task, allIntervenants)}
                     </div>
                   </div>
 

@@ -62,6 +62,7 @@ import roleRoutes from './routes/roles.js';
 import teamRoutes from './routes/teams.js';
 import chatRoutes from './routes/chat.js';
 import parentPortalRoutes from './routes/parent-portal.js';
+import retroPlanningRoutes from './routes/retroPlanning.js';
 import Team from './models/Team.js';
 import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
@@ -221,6 +222,7 @@ app.use('/api/roles', roleRoutes);
 app.use('/api/teams', teamRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/parent-portal', parentPortalRoutes);
+app.use('/api/retro-planning', retroPlanningRoutes);
 // NOTE: quizRoutes is mounted last at /api (broad prefix) to avoid shadowing all other /api/* routes
 app.use('/api', quizRoutes);
 

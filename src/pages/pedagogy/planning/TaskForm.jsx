@@ -1,13 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { usePlanningStore } from '../../../store/planningStore';
+import { useAllIntervenants } from '../../../hooks/useAllIntervenants';
+import { calculateEstimatedProgress } from '../../../utils/progressUtils';
 import { STATUS_OPTIONS, PRIORITY_OPTIONS, LEAD_OPTIONS } from '../../../config/planning';
-import { ListTodo, Trash2 } from 'lucide-react';
+import { ListTodo, Trash2, Users, XCircle, Clock } from 'lucide-react';
 import {
   FormPage, FormField, FormRow,
   Input, Select, SearchableSelect, Textarea,
-  Button, ConfirmDialog, useConfirmDialog,
+  Button, IconButton, ConfirmDialog, useConfirmDialog,
   Toast, useToast,
+  Badge, Inline, ProgressBar,
   Muted, Strong, Text,
 } from '../../../components/ui';
 
@@ -17,6 +20,7 @@ export default function TaskForm() {
   const { tasks, updateTask, deleteTask } = usePlanningStore();
   const { dialogProps, confirm: showConfirm } = useConfirmDialog();
   const { showToast, toastProps } = useToast();
+  const allIntervenants = useAllIntervenants();
 
   const task = tasks.find(t => t.id === taskId);
 
@@ -24,7 +28,8 @@ export default function TaskForm() {
     title: '',
     description: '',
     lead: LEAD_OPTIONS[0],
-    status: 'non demarre',
+    assignees: [],
+    status: 'non démarré',
     priority: 'medium',
     startDate: '',
     endDate: '',
@@ -39,7 +44,8 @@ export default function TaskForm() {
         title: task.title || '',
         description: task.description || '',
         lead: task.lead || LEAD_OPTIONS[0],
-        status: task.status || 'non demarre',
+        assignees: task.assignees || [],
+        status: task.status || 'non démarré',
         priority: task.priority || 'medium',
         startDate: task.startDate || '',
         endDate: task.endDate || '',
@@ -68,11 +74,27 @@ export default function TaskForm() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleAddAssignee = (id) => {
+    if (!id || formData.assignees.includes(id)) return;
+    setFormData(prev => ({ ...prev, assignees: [...prev.assignees, id] }));
+  };
+
+  const handleRemoveAssignee = (id) => {
+    setFormData(prev => ({
+      ...prev,
+      assignees: prev.assignees.filter(a => a !== id),
+    }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    updateTask(task.id, formData);
-    showToast('Tache mise a jour', 'success');
-    navigate('/retro-planning');
+    try {
+      await updateTask(task.id, formData);
+      showToast('Tache mise a jour', 'success');
+      navigate('/retro-planning');
+    } catch (err) {
+      showToast('Erreur lors de la mise a jour', 'error');
+    }
   };
 
   const handleDelete = () => {
@@ -80,12 +102,28 @@ export default function TaskForm() {
       title: 'Supprimer',
       message: 'Etes-vous sur de vouloir supprimer cette tache ?',
       variant: 'danger',
-      onConfirm: () => {
-        deleteTask(task.id);
-        navigate('/retro-planning');
+      onConfirm: async () => {
+        try {
+          await deleteTask(task.id);
+          navigate('/retro-planning');
+        } catch (err) {
+          showToast('Erreur lors de la suppression', 'error');
+        }
       }
     });
   };
+
+  const estimatedProgress = (formData.status === 'en cours' && formData.startDate && formData.endDate)
+    ? calculateEstimatedProgress(formData.startDate, formData.endDate)
+    : null;
+
+  const isProgressDisabled = formData.status === 'non démarré' || formData.status === 'terminé';
+
+  // Status options: disable "en retard" (auto-only)
+  const statusOptions = STATUS_OPTIONS.map(opt => ({
+    ...opt,
+    disabled: opt.value === 'en retard',
+  }));
 
   const sections = [
     {
@@ -121,30 +159,59 @@ export default function TaskForm() {
     {
       title: 'Attribution',
       content: (
-        <FormRow cols={3}>
-          <FormField label="Responsable">
+        <>
+          <FormField label="Responsables">
+            {formData.assignees.length > 0 && (
+              <Inline gap={2} wrap className="mb-3">
+                {formData.assignees.map(assigneeId => {
+                  const person = allIntervenants.find(p => p.id === assigneeId);
+                  if (!person) return null;
+                  return (
+                    <Badge key={assigneeId} variant="info" className="px-2 py-1">
+                      <Inline gap={1}>
+                        <Users size={14} strokeWidth={1.5} />
+                        <Text variant="small">{person.firstName} {person.lastName} ({person.tag})</Text>
+                        <IconButton
+                          icon={XCircle}
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleRemoveAssignee(assigneeId)}
+                        />
+                      </Inline>
+                    </Badge>
+                  );
+                })}
+              </Inline>
+            )}
             <SearchableSelect
-              value={formData.lead}
-              onChange={(val) => handleChange('lead', val)}
-              options={LEAD_OPTIONS.map(lead => ({ value: lead, label: lead }))}
-              placeholder="Selectionner..."
+              value=""
+              onChange={(val) => { if (val) handleAddAssignee(val); }}
+              options={allIntervenants
+                .filter(p => !formData.assignees.includes(p.id))
+                .map(p => ({ value: p.id, label: `${p.firstName} ${p.lastName} (${p.tag})` }))}
+              placeholder="Ajouter un responsable..."
             />
+            {formData.assignees.length === 0 && formData.lead && (
+              <Muted className="mt-1">Responsable actuel: {formData.lead}</Muted>
+            )}
           </FormField>
-          <FormField label="Statut">
-            <Select
-              value={formData.status}
-              onChange={(val) => handleChange('status', val)}
-              options={STATUS_OPTIONS}
-            />
-          </FormField>
-          <FormField label="Priorite">
-            <Select
-              value={formData.priority}
-              onChange={(val) => handleChange('priority', val)}
-              options={PRIORITY_OPTIONS}
-            />
-          </FormField>
-        </FormRow>
+          <FormRow cols={2}>
+            <FormField label="Statut">
+              <Select
+                value={formData.status}
+                onChange={(val) => handleChange('status', val)}
+                options={statusOptions}
+              />
+            </FormField>
+            <FormField label="Priorite">
+              <Select
+                value={formData.priority}
+                onChange={(val) => handleChange('priority', val)}
+                options={PRIORITY_OPTIONS}
+              />
+            </FormField>
+          </FormRow>
+        </>
       ),
     },
     {
@@ -167,8 +234,34 @@ export default function TaskForm() {
               />
             </FormField>
           </FormRow>
-          <FormField label={<>Avancement: <Strong className="text-primary-600">{formData.progress}%</Strong></>}>
+          <FormField label={<>Avancement reel: <Strong className="text-primary-600">{formData.progress}%</Strong></>}>
+            {estimatedProgress !== null && (
+              <div className="mb-2 px-4 py-2 bg-amber-50 rounded-lg flex items-center gap-2">
+                <Clock size={14} strokeWidth={1.5} className="text-amber-600" />
+                <Muted>
+                  Progression estimee (temps ecoule):{' '}
+                  <Strong className="text-amber-600">{estimatedProgress}%</Strong>
+                </Muted>
+              </div>
+            )}
             <div className="bg-gray-50 rounded-xl p-4">
+              {estimatedProgress !== null && (
+                <div className="mb-2">
+                  <ProgressBar
+                    value={estimatedProgress}
+                    max={100}
+                    size="sm"
+                    color="warning"
+                    className="opacity-30"
+                  />
+                </div>
+              )}
+              <ProgressBar
+                value={formData.progress}
+                max={100}
+                size="sm"
+                color={formData.progress >= 80 ? 'success' : 'primary'}
+              />
               <input
                 type="range"
                 min="0"
@@ -176,7 +269,8 @@ export default function TaskForm() {
                 step="5"
                 value={formData.progress}
                 onChange={(e) => handleChange('progress', parseInt(e.target.value))}
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-500"
+                disabled={isProgressDisabled}
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary-500 disabled:opacity-50 mt-3"
               />
               <div className="flex justify-between text-xs text-gray-500 mt-2">
                 <Text>0%</Text>

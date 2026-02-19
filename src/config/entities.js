@@ -87,6 +87,15 @@ export const ENTITY_TYPES = {
     color: 'slate',
   },
 
+  // === PROJECT MANAGEMENT ===
+  retroProject: {
+    basePath: '/retro-planning',
+    detailPath: '/retro-planning/:id',
+    labelField: 'name',
+    icon: 'GanttChartSquare',
+    color: 'violet',
+  },
+
   // === CRM ===
   contact: {
     basePath: '/crm',

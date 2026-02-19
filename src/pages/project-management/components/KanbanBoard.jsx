@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { usePlanningStore } from '../../../store/planningStore';
 import { STATUS_OPTIONS } from '../../../config/planning';
+import { getAssigneesDisplay } from '../../../utils/progressUtils';
 import { Clock, Users, Calendar, AlertCircle, GripVertical } from 'lucide-react';
 import { Badge, ProgressBar, Title, Strong, Muted, Text } from '../../../components/ui';
 
-export default function KanbanBoard({ tasks }) {
+export default function KanbanBoard({ tasks, allIntervenants = [] }) {
   const { updateTask } = usePlanningStore();
 
   // Group tasks by status
@@ -24,10 +25,14 @@ export default function KanbanBoard({ tasks }) {
     e.preventDefault();
   };
 
-  const handleDrop = (e, newStatus) => {
+  const handleDrop = async (e, newStatus) => {
     e.preventDefault();
     const taskId = e.dataTransfer.getData('taskId');
-    updateTask(taskId, { status: newStatus });
+    try {
+      await updateTask(taskId, { status: newStatus });
+    } catch (err) {
+      console.error('Failed to update task status:', err);
+    }
   };
 
   const getColumnHeaderColor = (status) => {
@@ -161,7 +166,7 @@ export default function KanbanBoard({ tasks }) {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-gray-500">
                     <Users size={16} strokeWidth={1.75} />
-                    <Text>{task.lead}</Text>
+                    <Text>{getAssigneesDisplay(task, allIntervenants)}</Text>
                   </div>
 
                   <div className="flex items-center gap-2 text-sm text-gray-500">

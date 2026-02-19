@@ -64,6 +64,7 @@ const JSON_TEMPLATE = {
           title: 'Tache exemple',
           description: 'Description de la tache',
           lead: 'Admissions',
+          assignees: [],
           startDate: '2026-03-01',
           endDate: '2026-03-15',
           priority: 'high',
@@ -78,7 +79,7 @@ const JSON_TEMPLATE = {
 
 export default function RetroImportPage() {
   const navigate = useNavigate();
-  const { projects, selectedProject, createProject, addTask } = usePlanningStore();
+  const { projects, selectedProject, createProject, addTask, bulkAddTasks } = usePlanningStore();
 
   const [step, setStep] = useState('upload');
   const [fileType, setFileType] = useState(null); // 'csv' | 'json'
@@ -143,12 +144,12 @@ export default function RetroImportPage() {
     reader.readAsText(file);
   }, [fieldMap]);
 
-  const handleImport = useCallback(() => {
+  const handleImport = useCallback(async () => {
     if (fileType === 'csv') {
       // Import tasks into selected project
       if (!targetProjectId) return;
 
-      const imported = [];
+      const tasksToCreate = [];
       const rejected = [];
 
       for (const row of preview) {
@@ -176,23 +177,32 @@ export default function RetroImportPage() {
         if (!data.categoryName) data.categoryName = 'Général';
         if (!data.categoryColor) data.categoryColor = '#6B7280';
 
-        addTask({
+        tasksToCreate.push({
           projectId: targetProjectId,
           ...data,
         });
-        imported.push({ line: _lineNumber, data });
       }
 
-      setResult({
-        success: imported.length > 0,
-        message: `${imported.length} tache(s) importee(s)${rejected.length > 0 ? `, ${rejected.length} rejetee(s)` : ''}`,
-        imported: imported.length,
-        rejected: rejected.length > 0 ? rejected : null,
-      });
+      try {
+        const created = await bulkAddTasks(tasksToCreate);
+        const importedCount = created ? created.length : 0;
+        setResult({
+          success: importedCount > 0,
+          message: `${importedCount} tache(s) importee(s)${rejected.length > 0 ? `, ${rejected.length} rejetee(s)` : ''}`,
+          imported: importedCount,
+          rejected: rejected.length > 0 ? rejected : null,
+        });
+      } catch (err) {
+        setResult({
+          success: false,
+          message: `Erreur: ${err.message}`,
+          imported: 0,
+        });
+      }
     } else if (fileType === 'json') {
       // Import full project from JSON
       try {
-        const project = createProject({
+        const project = await createProject({
           name: jsonData.name || 'Projet importe',
           description: jsonData.description || '',
           startDate: jsonData.startDate || new Date().toISOString().slice(0, 10),
@@ -201,10 +211,12 @@ export default function RetroImportPage() {
           manager: jsonData.manager || '',
         });
 
-        let taskCount = 0;
+        if (!project) throw new Error('Echec de la creation du projet');
+
+        const tasks = [];
         for (const category of (jsonData.categories || [])) {
           for (const task of (category.tasks || [])) {
-            addTask({
+            tasks.push({
               projectId: project.id,
               categoryName: category.name || 'General',
               categoryColor: category.color || '#6B7280',
@@ -218,14 +230,17 @@ export default function RetroImportPage() {
               tags: task.tags || [],
               estimatedHours: task.estimatedHours || 0,
             });
-            taskCount++;
           }
+        }
+
+        if (tasks.length > 0) {
+          await bulkAddTasks(tasks);
         }
 
         setResult({
           success: true,
-          message: `Projet "${project.name}" cree avec ${taskCount} tache(s)`,
-          imported: taskCount + 1,
+          message: `Projet "${project.name}" cree avec ${tasks.length} tache(s)`,
+          imported: tasks.length + 1,
         });
       } catch (err) {
         setResult({
@@ -237,7 +252,7 @@ export default function RetroImportPage() {
     }
 
     setStep('results');
-  }, [fileType, preview, targetProjectId, jsonData, addTask, createProject]);
+  }, [fileType, preview, targetProjectId, jsonData, bulkAddTasks, createProject]);
 
   const downloadCSVTemplate = useCallback(() => {
     const headers = CSV_FIELDS.map(f => f.csvKey).join(',');
@@ -311,6 +326,26 @@ export default function RetroImportPage() {
                     <FileJson size={14} /> Telecharger template JSON
                   </Button>
                 </Flex>
+
+                <Card variant="outlined">
+                  <CardContent>
+                    <Stack gap={3}>
+                      <Text variant="value">Colonnes attendues (CSV)</Text>
+                      <Flex gap={2} wrap>
+                        {CSV_FIELDS.map(field => (
+                          <Badge
+                            key={field.csvKey}
+                            variant={field.required ? 'error' : 'default'}
+                          >
+                            {field.csvKey}
+                            {field.required && ' *'}
+                          </Badge>
+                        ))}
+                      </Flex>
+                      <Muted>Les champs marques * sont obligatoires. Le format JSON accepte un projet complet avec categories et taches.</Muted>
+                    </Stack>
+                  </CardContent>
+                </Card>
 
                 <FileDropzone
                   accept=".csv,.json"

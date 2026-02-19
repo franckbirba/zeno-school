@@ -1,216 +1,235 @@
 import { create } from 'zustand';
+import { isTaskOverdue } from '../utils/progressUtils';
+import apiService from '../services/apiService';
 
 // ===== STORE POUR LE RETRO PLANNING (GESTION DE PROJETS & TODOS) =====
-// Séparé du planning académique (planningEvents dans appStore)
+// API-backed — all mutations go through the server, then update local state
+
+// Normalize MongoDB _id to id for backward compat
+const normalize = (obj) => {
+  if (!obj) return obj;
+  if (Array.isArray(obj)) return obj.map(normalize);
+  const { _id, ...rest } = obj;
+  return { ...rest, id: obj.id || _id };
+};
 
 export const usePlanningStore = create((set, get) => ({
   // ===== STATE =====
-  projects: [], // Liste des projets (ex: Rentrée Tek1 2025-2026)
-  tasks: [],    // Toutes les tâches de tous les projets
-  templates: [], // Templates disponibles (chargés depuis planningTemplates.js)
+  projects: [],
+  tasks: [],
+  templates: [],
+
+  // Loading / error
+  loading: false,
+  error: null,
 
   // UI State
   selectedProject: null,
-  viewMode: 'list', // 'list' | 'gantt' | 'calendar' | 'kanban'
+  viewMode: 'list',
   filters: {
-    status: [], // 'non démarré', 'en cours', 'terminé', 'bloqué', 'en retard'
-    lead: [],   // Filtrer par responsable
+    status: [],
+    lead: [],
     category: [],
     dateRange: null,
   },
 
+  // ===== ACTIONS - FETCH =====
+
+  fetchProjects: async () => {
+    set({ loading: true, error: null });
+    try {
+      const data = await apiService.getRetroProjects();
+      set({ projects: normalize(data), loading: false });
+    } catch (err) {
+      set({ error: err.message, loading: false });
+    }
+  },
+
+  fetchTasks: async (projectId) => {
+    if (!projectId) return;
+    set({ loading: true, error: null });
+    try {
+      const data = await apiService.getRetroTasks({ projectId });
+      set({ tasks: normalize(data), loading: false });
+    } catch (err) {
+      set({ error: err.message, loading: false });
+    }
+  },
+
   // ===== ACTIONS - PROJECTS =====
 
-  /**
-   * Créer un nouveau projet depuis un template
-   */
-  createProjectFromTemplate: (templateId, customData) => {
-    const templates = get().templates;
-    const template = templates.find(t => t.id === templateId);
+  createProjectFromTemplate: async (templateOrId, customData) => {
+    // Accept either a template object or an ID string
+    let template;
+    if (typeof templateOrId === 'object' && templateOrId !== null) {
+      template = templateOrId;
+    } else {
+      const templates = get().templates;
+      template = templates.find(t => t.id === templateOrId);
+    }
 
     if (!template) {
-      console.error(`Template ${templateId} not found`);
+      console.error(`Template not found`);
       return null;
     }
 
-    const projectId = `PROJ-${Date.now()}`;
-    const project = {
-      id: projectId,
-      name: customData.name || template.name,
-      description: customData.description || template.description,
-      templateId: template.id,
-      manager: customData.manager,
-      startDate: customData.startDate,
-      endDate: customData.endDate,
-      status: 'en cours',
-      createdAt: new Date().toISOString(),
-      createdBy: customData.createdBy,
-      color: template.color || '#6366f1',
-    };
+    set({ loading: true, error: null });
+    try {
+      const result = await apiService.createRetroProjectFromTemplate(template, customData);
+      const project = normalize(result.project);
+      const tasks = normalize(result.tasks);
 
-    // Générer toutes les tâches depuis le template
-    const tasks = [];
-    template.categories.forEach(category => {
-      category.tasks.forEach(taskTemplate => {
-        const taskId = `TASK-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      set(state => ({
+        projects: [...state.projects, project],
+        tasks: [...state.tasks, ...tasks],
+        selectedProject: project.id,
+        loading: false,
+      }));
 
-        // Calculer les dates réelles
-        const startDate = calculateDateFromOffset(customData.startDate, taskTemplate.startOffset);
-        const endDate = calculateDateFromOffset(customData.startDate, taskTemplate.endOffset);
-
-        tasks.push({
-          id: taskId,
-          projectId: projectId,
-          categoryName: category.name,
-          categoryColor: category.color,
-          title: taskTemplate.title,
-          description: taskTemplate.description || '',
-          lead: taskTemplate.lead,
-          status: 'non démarré',
-          startDate: startDate,
-          endDate: endDate,
-          dependencies: taskTemplate.dependencies || [],
-          tags: taskTemplate.tags || [],
-          priority: taskTemplate.priority || 'medium',
-          estimatedHours: taskTemplate.estimatedHours,
-          actualHours: 0,
-          progress: 0,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        });
-      });
-    });
-
-    set(state => ({
-      projects: [...state.projects, project],
-      tasks: [...state.tasks, ...tasks],
-      selectedProject: projectId,
-    }));
-
-    return { project, tasks };
+      return { project, tasks };
+    } catch (err) {
+      set({ error: err.message, loading: false });
+      return null;
+    }
   },
 
-  /**
-   * Créer un projet vide (sans template)
-   */
-  createProject: (projectData) => {
-    const projectId = `PROJ-${Date.now()}`;
-    const project = {
-      id: projectId,
-      ...projectData,
-      status: 'en cours',
-      createdAt: new Date().toISOString(),
-    };
+  createProject: async (projectData) => {
+    set({ loading: true, error: null });
+    try {
+      const data = await apiService.createRetroProject(projectData);
+      const project = normalize(data);
 
-    set(state => ({
-      projects: [...state.projects, project],
-      selectedProject: projectId,
-    }));
+      set(state => ({
+        projects: [...state.projects, project],
+        selectedProject: project.id,
+        loading: false,
+      }));
 
-    return project;
+      return project;
+    } catch (err) {
+      set({ error: err.message, loading: false });
+      return null;
+    }
   },
 
-  updateProject: (projectId, updates) => {
-    set(state => ({
-      projects: state.projects.map(p =>
-        p.id === projectId ? { ...p, ...updates, updatedAt: new Date().toISOString() } : p
-      ),
-    }));
+  updateProject: async (projectId, updates) => {
+    try {
+      const data = await apiService.updateRetroProject(projectId, updates);
+      const project = normalize(data);
+      set(state => ({
+        projects: state.projects.map(p => p.id === projectId ? project : p),
+      }));
+    } catch (err) {
+      set({ error: err.message });
+    }
   },
 
-  deleteProject: (projectId) => {
-    set(state => ({
-      projects: state.projects.filter(p => p.id !== projectId),
-      tasks: state.tasks.filter(t => t.projectId !== projectId),
-      selectedProject: state.selectedProject === projectId ? null : state.selectedProject,
-    }));
+  deleteProject: async (projectId) => {
+    try {
+      await apiService.deleteRetroProject(projectId);
+      set(state => ({
+        projects: state.projects.filter(p => p.id !== projectId),
+        tasks: state.tasks.filter(t => t.projectId !== projectId),
+        selectedProject: state.selectedProject === projectId ? null : state.selectedProject,
+      }));
+    } catch (err) {
+      set({ error: err.message });
+    }
   },
 
   setSelectedProject: (projectId) => set({ selectedProject: projectId }),
 
   // ===== ACTIONS - TASKS =====
 
-  addTask: (taskData) => {
-    const taskId = `TASK-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    const task = {
-      id: taskId,
-      status: 'non démarré',
-      progress: 0,
-      actualHours: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      ...taskData,
-    };
+  addTask: async (taskData) => {
+    try {
+      const data = await apiService.createRetroTask(taskData);
+      const task = normalize(data);
 
-    set(state => ({
-      tasks: [...state.tasks, task],
-    }));
+      set(state => ({
+        tasks: [...state.tasks, task],
+      }));
 
-    return task;
+      return task;
+    } catch (err) {
+      set({ error: err.message });
+      return null;
+    }
   },
 
-  updateTask: (taskId, updates) => {
-    set(state => ({
-      tasks: state.tasks.map(t => {
-        if (t.id !== taskId) return t;
+  updateTask: async (taskId, updates) => {
+    try {
+      const data = await apiService.updateRetroTask(taskId, updates);
+      const task = normalize(data);
 
-        const updatedTask = {
-          ...t,
-          ...updates,
-          updatedAt: new Date().toISOString()
-        };
+      set(state => ({
+        tasks: state.tasks.map(t => t.id === taskId ? task : t),
+      }));
 
-        // Auto-update status based on progress
-        if (updates.progress !== undefined) {
-          if (updates.progress === 0) {
-            updatedTask.status = 'non démarré';
-          } else if (updates.progress === 100) {
-            updatedTask.status = 'terminé';
-          } else if (t.status === 'non démarré' || t.status === 'terminé') {
-            updatedTask.status = 'en cours';
-          }
-        }
-
-        // Check if task is overdue
-        if (updatedTask.status !== 'terminé' && new Date(updatedTask.endDate) < new Date()) {
-          updatedTask.status = 'en retard';
-        }
-
-        return updatedTask;
-      }),
-    }));
+      return task;
+    } catch (err) {
+      set({ error: err.message });
+      return null;
+    }
   },
 
-  deleteTask: (taskId) => {
-    set(state => ({
-      tasks: state.tasks.filter(t => t.id !== taskId),
-    }));
+  deleteTask: async (taskId) => {
+    try {
+      await apiService.deleteRetroTask(taskId);
+      set(state => ({
+        tasks: state.tasks.filter(t => t.id !== taskId),
+      }));
+    } catch (err) {
+      set({ error: err.message });
+    }
   },
 
-  duplicateTask: (taskId) => {
+  duplicateTask: async (taskId) => {
     const task = get().tasks.find(t => t.id === taskId);
     if (!task) return null;
 
-    const newTaskId = `TASK-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    const newTask = {
-      ...task,
-      id: newTaskId,
+    const { id, _id, createdAt, updatedAt, ...taskData } = task;
+    const newTaskData = {
+      ...taskData,
       title: `${task.title} (copie)`,
       status: 'non démarré',
       progress: 0,
       actualHours: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
     };
 
-    set(state => ({
-      tasks: [...state.tasks, newTask],
-    }));
+    try {
+      const data = await apiService.createRetroTask(newTaskData);
+      const newTask = normalize(data);
 
-    return newTask;
+      set(state => ({
+        tasks: [...state.tasks, newTask],
+      }));
+
+      return newTask;
+    } catch (err) {
+      set({ error: err.message });
+      return null;
+    }
   },
 
-  // ===== QUERIES =====
+  // Bulk create (for CSV/JSON import)
+  bulkAddTasks: async (tasks) => {
+    try {
+      const data = await apiService.bulkCreateRetroTasks(tasks);
+      const created = normalize(data);
+
+      set(state => ({
+        tasks: [...state.tasks, ...created],
+      }));
+
+      return created;
+    } catch (err) {
+      set({ error: err.message });
+      return null;
+    }
+  },
+
+  // ===== QUERIES (local — no API call) =====
 
   getProjectById: (projectId) => {
     return get().projects.find(p => p.id === projectId);
@@ -221,7 +240,9 @@ export const usePlanningStore = create((set, get) => ({
   },
 
   getTasksByLead: (lead) => {
-    return get().tasks.filter(t => t.lead === lead);
+    return get().tasks.filter(t =>
+      (t.assignees && t.assignees.includes(lead)) || t.lead === lead
+    );
   },
 
   getTasksByStatus: (status) => {
@@ -237,7 +258,7 @@ export const usePlanningStore = create((set, get) => ({
 
   getUpcomingTasks: (daysAhead = 7) => {
     const today = new Date();
-    today.setHours(0, 0, 0, 0); // Reset to start of day
+    today.setHours(0, 0, 0, 0);
     const futureDate = new Date(today);
     futureDate.setDate(today.getDate() + daysAhead);
 
@@ -249,7 +270,6 @@ export const usePlanningStore = create((set, get) => ({
       taskStart.setHours(0, 0, 0, 0);
       taskEnd.setHours(0, 0, 0, 0);
 
-      // Include tasks that start or end within the next X days, or are currently ongoing
       return (taskStart <= futureDate && taskEnd >= today);
     });
   },
@@ -304,22 +324,27 @@ export const usePlanningStore = create((set, get) => ({
     const workload = {};
 
     tasks.forEach(task => {
-      if (!task.lead) return;
-      if (!workload[task.lead]) {
-        workload[task.lead] = {
-          lead: task.lead,
-          total: 0,
-          inProgress: 0,
-          notStarted: 0,
-          overdue: 0,
-          estimatedHours: 0,
-        };
-      }
-      workload[task.lead].total++;
-      if (task.status === 'en cours') workload[task.lead].inProgress++;
-      if (task.status === 'non démarré') workload[task.lead].notStarted++;
-      if (task.status === 'en retard') workload[task.lead].overdue++;
-      workload[task.lead].estimatedHours += task.estimatedHours || 0;
+      const owners = (task.assignees && task.assignees.length > 0)
+        ? task.assignees
+        : (task.lead ? [task.lead] : []);
+
+      owners.forEach(owner => {
+        if (!workload[owner]) {
+          workload[owner] = {
+            lead: owner,
+            total: 0,
+            inProgress: 0,
+            notStarted: 0,
+            overdue: 0,
+            estimatedHours: 0,
+          };
+        }
+        workload[owner].total++;
+        if (task.status === 'en cours') workload[owner].inProgress++;
+        if (task.status === 'non démarré') workload[owner].notStarted++;
+        if (task.status === 'en retard') workload[owner].overdue++;
+        workload[owner].estimatedHours += task.estimatedHours || 0;
+      });
     });
 
     return Object.values(workload);
@@ -344,7 +369,12 @@ export const usePlanningStore = create((set, get) => ({
     }
 
     if (filters.lead && filters.lead.length > 0) {
-      filtered = filtered.filter(t => filters.lead.includes(t.lead));
+      filtered = filtered.filter(t => {
+        if (t.assignees && t.assignees.length > 0) {
+          return t.assignees.some(a => filters.lead.includes(a));
+        }
+        return filters.lead.includes(t.lead);
+      });
     }
 
     if (filters.category && filters.category.length > 0) {
@@ -365,44 +395,29 @@ export const usePlanningStore = create((set, get) => ({
 
   // ===== BULK ACTIONS =====
 
-  bulkUpdateStatus: (taskIds, status) => {
-    set(state => ({
-      tasks: state.tasks.map(t =>
-        taskIds.includes(t.id)
-          ? { ...t, status, updatedAt: new Date().toISOString() }
-          : t
-      ),
-    }));
+  bulkUpdateStatus: async (taskIds, status) => {
+    try {
+      await Promise.all(
+        taskIds.map(id => apiService.updateRetroTask(id, { status }))
+      );
+      // Re-fetch to get server-computed state
+      const projectId = get().selectedProject;
+      if (projectId) await get().fetchTasks(projectId);
+    } catch (err) {
+      set({ error: err.message });
+    }
   },
 
-  bulkDelete: (taskIds) => {
-    set(state => ({
-      tasks: state.tasks.filter(t => !taskIds.includes(t.id)),
-    }));
+  bulkDelete: async (taskIds) => {
+    try {
+      await Promise.all(
+        taskIds.map(id => apiService.deleteRetroTask(id))
+      );
+      set(state => ({
+        tasks: state.tasks.filter(t => !taskIds.includes(t.id)),
+      }));
+    } catch (err) {
+      set({ error: err.message });
+    }
   },
 }));
-
-// ===== UTILITY FUNCTIONS =====
-
-/**
- * Calcule une date réelle à partir d'une date de référence et d'un offset
- * @param {string} referenceDate - Date de référence (ISO format)
- * @param {string} offset - Offset au format "S-24" (24 semaines avant) ou "J-3" (3 jours avant) ou "S+2" (2 semaines après)
- * @returns {string} - Date calculée (ISO format)
- */
-function calculateDateFromOffset(referenceDate, offset) {
-  if (!offset) return referenceDate;
-
-  const date = new Date(referenceDate);
-  const match = offset.match(/^([SJ])([+-])(\d+)$/);
-
-  if (!match) return referenceDate;
-
-  const [, unit, operator, value] = match;
-  const multiplier = operator === '+' ? 1 : -1;
-  const days = unit === 'S' ? parseInt(value) * 7 : parseInt(value);
-
-  date.setDate(date.getDate() + (days * multiplier));
-
-  return date.toISOString().split('T')[0];
-}

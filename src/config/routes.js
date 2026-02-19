@@ -251,6 +251,19 @@ export const ROUTES = {
     label: 'Rétro Planning',
     breadcrumb: ['Pédagogie', 'Rétro Planning'],
   },
+  'retro-project-new': {
+    path: '/retro-planning/new',
+    label: 'Nouveau Projet',
+    breadcrumb: ['Pédagogie', 'Rétro Planning', 'Nouveau Projet'],
+    parent: 'retro-planning',
+  },
+  'retro-project-detail': {
+    path: '/retro-planning/:id',
+    label: 'Détail Projet',
+    breadcrumb: ['Pédagogie', 'Rétro Planning', 'Détail'],
+    parent: 'retro-planning',
+    entityType: 'retroProject',
+  },
   'team-dashboard': {
     path: '/team-dashboard',
     label: 'Dashboard Équipe',
@@ -260,6 +273,23 @@ export const ROUTES = {
     path: '/template-editor',
     label: 'Templates Rétro Planning',
     breadcrumb: ['Pédagogie', 'Templates Rétro Planning'],
+  },
+  'planning-templates': {
+    path: '/planning-templates',
+    label: 'Modèles de Planning',
+    breadcrumb: ['Pédagogie', 'Modèles de Planning'],
+  },
+  'planning-template-new': {
+    path: '/planning-templates/new',
+    label: 'Nouveau Modèle',
+    breadcrumb: ['Pédagogie', 'Modèles de Planning', 'Nouveau'],
+    parent: 'planning-templates',
+  },
+  'planning-template-edit': {
+    path: '/planning-templates/:id/edit',
+    label: 'Modifier Modèle',
+    breadcrumb: ['Pédagogie', 'Modèles de Planning', 'Modifier'],
+    parent: 'planning-templates',
   },
   'tig-management': {
     path: '/tig-management',
