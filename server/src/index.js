@@ -151,6 +151,9 @@ app.use(rateLimit({
   message: { error: 'Trop de requêtes, veuillez réessayer dans 15 minutes.' },
 }));
 
+// Higher limit for routes that send large JSON payloads (e.g. PDF template content)
+app.use('/api/docuseal', express.json({ limit: '10mb' }));
+
 // Small limit globally; file-upload routes override with their own multer limits
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));

@@ -12,7 +12,6 @@ export const sentDocumentsConfig = {
 
   // === ROUTES ===
   basePath: '/documents',
-  detailPath: '/documents/sent/:id',
 
   // === DATA SOURCE ===
   dataSource: {

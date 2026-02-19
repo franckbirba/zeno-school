@@ -12,7 +12,6 @@ export const documentTemplatesConfig = {
 
   // === ROUTES ===
   basePath: '/documents',
-  detailPath: '/documents/templates/:id',
 
   // === DATA SOURCE ===
   dataSource: {

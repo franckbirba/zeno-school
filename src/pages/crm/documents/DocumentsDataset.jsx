@@ -1,7 +1,9 @@
 import React, { useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useURLTab } from '../../../hooks';
 import { Dataset } from '../../../components/dataset';
 import { useCrmStore } from '../../../store/crmStore';
+import useNavigationStore from '../../../store/navigationStore';
 import {
   Page,
   Flex,
@@ -18,6 +20,8 @@ import { FileSignature, Send, History, RefreshCw } from 'lucide-react';
  * DocumentsDataset - Documents page with tabs for Templates and Sent Documents
  */
 export default function DocumentsDataset() {
+  const navigate = useNavigate();
+  const { navigateTo: navWithParams } = useNavigationStore();
   const [activeTab, setActiveTab] = useURLTab('templates');
   const { syncTemplates, syncDocumentsFromDocuSeal } = useCrmStore();
   const { showToast } = useToast();
@@ -39,13 +43,14 @@ export default function DocumentsDataset() {
 
   // Custom action handler for templates
   const handleTemplateAction = useCallback((action, payload) => {
-    console.log('Template action:', action, payload);
-
     if (action === 'syncTemplates') {
       handleSync();
+    } else if (action === 'openDetail' && payload) {
+      const templateId = payload.docusealId || payload.id;
+      navWithParams('template-builder', { templateId, template: payload });
+      navigate('/template-builder');
     }
-    // Add other custom actions here
-  }, [handleSync]);
+  }, [handleSync, navWithParams, navigate]);
 
   return (
     <Page fillHeight>
