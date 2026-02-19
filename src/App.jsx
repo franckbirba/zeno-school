@@ -191,13 +191,19 @@ function PageRoute({ pageId, children }) {
 }
 
 function MainApp() {
-  const { user, restoreDevRole } = useAuthStore();
+  const { user, restoreDevRole, theme } = useAuthStore();
   const store = useAppStore();
   // Use Zustand store for sidebar state - persists across navigation
   const sidebarOpen = useAppStore((state) => state.sidebarOpen);
   const setSidebarOpen = useAppStore((state) => state.setSidebarOpen);
   const [expandedSections, setExpandedSections] = useState(['academic', 'admissions-section']);
   const [initialResizeDone, setInitialResizeDone] = useState(false);
+
+  // Apply theme on mount and whenever it changes
+  useEffect(() => {
+    const t = theme || localStorage.getItem('zeno-theme') || 'zeno';
+    document.documentElement.setAttribute('data-theme', t);
+  }, [theme]);
 
   // DEV MODE: Restore dev role override on page load
   useEffect(() => {

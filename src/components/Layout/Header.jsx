@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Menu, Search, Bell, Settings, User, HelpCircle, LogOut, ChevronDown, FlaskConical, RotateCcw, ChevronRight } from 'lucide-react';
+import { Menu, Search, Bell, Settings, User, HelpCircle, LogOut, ChevronDown, FlaskConical, RotateCcw, ChevronRight, Monitor } from 'lucide-react';
 import { useNavigate, useLocation, Link, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useAppStore } from '../../store/appStore';
@@ -72,7 +72,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, logout, setDevRole, clearDevRole } = useAuthStore();
+  const { user, logout, setDevRole, clearDevRole, theme, setTheme } = useAuthStore();
   const allTeams = useApiStore(s => s.teams);
   const { notifications, markNotificationRead, getUnreadNotificationsCount } = useAppStore();
   const { config: dsConfig, totalCount, filteredCount, dispatchAction } = useDatasetUIStore();
@@ -559,7 +559,10 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
 
                 {/* Nav items */}
                 <div className="p-1">
-                  <button className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] rounded transition-colors">
+                  <button
+                    onClick={() => { setShowUserMenu(false); navigate('/profile'); }}
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] rounded transition-colors"
+                  >
                     <User size={14} strokeWidth={1.5} className="text-[var(--text-muted)]" />
                     Mon profil
                   </button>
@@ -574,6 +577,58 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
                     <HelpCircle size={14} strokeWidth={1.5} className="text-[var(--text-muted)]" />
                     Aide
                   </button>
+                </div>
+
+                {/* Theme selector */}
+                <div className="p-1 border-t border-[var(--border-subtle)]">
+                  <div className="px-3 pt-1.5 pb-1">
+                    <span className="text-[9px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                      Apparence
+                    </span>
+                  </div>
+                  <div className="flex gap-1.5 px-3 pb-2">
+                    {/* Zeno theme */}
+                    <button
+                      onClick={() => setTheme('zeno')}
+                      title="Thème Zeno (terminal)"
+                      className="flex-1 flex flex-col items-center gap-1 p-2 rounded transition-colors"
+                      style={{
+                        border: `1.5px solid ${(theme || 'zeno') === 'zeno' ? '#8B5CF6' : 'var(--border-default)'}`,
+                        backgroundColor: (theme || 'zeno') === 'zeno' ? 'rgba(139,92,246,0.08)' : 'transparent',
+                      }}
+                    >
+                      <div className="flex gap-0.5">
+                        <div style={{ width: 10, height: 16, backgroundColor: '#171717', borderRadius: 1 }} />
+                        <div style={{ width: 18, height: 16, backgroundColor: '#FAFAFA', border: '1px solid #E5E5E5', borderRadius: 1 }}>
+                          <div style={{ width: 12, height: 2, backgroundColor: '#8B5CF6', borderRadius: 0, margin: '4px auto 0' }} />
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-medium" style={{ color: (theme || 'zeno') === 'zeno' ? '#8B5CF6' : 'var(--text-tertiary)' }}>
+                        Zeno
+                      </span>
+                    </button>
+
+                    {/* Epitech theme */}
+                    <button
+                      onClick={() => setTheme('epitech')}
+                      title="Thème Epitech"
+                      className="flex-1 flex flex-col items-center gap-1 p-2 rounded transition-colors"
+                      style={{
+                        border: `1.5px solid ${theme === 'epitech' ? '#0066CC' : 'var(--border-default)'}`,
+                        backgroundColor: theme === 'epitech' ? 'rgba(0,102,204,0.08)' : 'transparent',
+                      }}
+                    >
+                      <div className="flex gap-0.5">
+                        <div style={{ width: 10, height: 16, backgroundColor: '#0A1628' }} />
+                        <div style={{ width: 18, height: 16, backgroundColor: '#FFFFFF', border: '1px solid #C8D0E0' }}>
+                          <div style={{ width: 12, height: 2, backgroundColor: '#0066CC', margin: '4px auto 0' }} />
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-medium" style={{ color: theme === 'epitech' ? '#0066CC' : 'var(--text-tertiary)' }}>
+                        Epitech
+                      </span>
+                    </button>
+                  </div>
                 </div>
                 <div className="p-1 border-t border-[var(--border-subtle)]">
                   <button

@@ -1,4 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -50,6 +52,357 @@
 
   /* Font */
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Monaco', 'Consolas', monospace;
+}
+
+/* ========================================
+   EPITECH THEME
+   Based on my.epitech.eu visual identity
+   ======================================== */
+
+[data-theme="epitech"] {
+  /* Backgrounds — Mantine light scheme */
+  --bg-base: #ffffff;               /* mantine-color-body = white */
+  --bg-surface: #f8f9fa;            /* mantine-color-gray-0 */
+  --bg-elevated: #f1f3f5;           /* mantine-color-gray-1 */
+
+  /* Text — Mantine light scheme */
+  --text-primary: #212529;          /* mantine-color-gray-9 */
+  --text-secondary: #495057;        /* mantine-color-gray-7 */
+  --text-tertiary: #868e96;         /* mantine-color-gray-6 */
+  --text-muted: #adb5bd;            /* mantine-color-gray-5 (placeholder) */
+  --text-on-accent: #FFFFFF;
+
+  /* Accent Colors — real Epitech blue + brand palette */
+  --accent-primary: #013AFB;        /* Epitech electric blue */
+  --accent-secondary: #809DFD;      /* Epitech blue-secondary */
+  --accent-info: #4dabf7;           /* mantine-color-blue-4 */
+  --accent-warning: #f59f00;        /* mantine-color-yellow-7 */
+  --accent-error: #fa5252;          /* mantine-color-red-6 */
+  --accent-success: #40c057;        /* mantine-color-green-6 */
+
+  /* Borders — Mantine gray scale */
+  --border-subtle: #e9ecef;         /* mantine-color-gray-2 */
+  --border-default: #ced4da;        /* mantine-color-gray-4 */
+  --border-strong: #adb5bd;         /* mantine-color-gray-5 */
+
+  /* Spacing — Mantine scale */
+  --space-xs: 10px;   /* mantine-spacing-xs */
+  --space-sm: 12px;   /* mantine-spacing-sm */
+  --space-md: 16px;   /* mantine-spacing-md */
+  --space-lg: 20px;   /* mantine-spacing-lg */
+  --space-xl: 32px;   /* mantine-spacing-xl */
+  --space-2xl: 40px;
+  --space-3xl: 48px;
+
+  /* Border Radius — Mantine defaults (4px base, NOT 0) */
+  --radius-none: 0;
+  --radius-sm: 4px;   /* mantine-radius-sm = 0.25rem */
+  --radius-md: 8px;   /* mantine-radius-md = 0.5rem */
+
+  /* Font — IBM Plex Sans (loaded via @font-face in epitech-2.css) */
+  --font-mono: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Shadows — Mantine shadow-xs/sm */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.05), 0 1px 2px rgba(0,0,0,.1);
+  --shadow-md: 0 1px 3px rgba(0,0,0,.05), rgba(0,0,0,.05) 0 10px 15px -5px, rgba(0,0,0,.04) 0 7px 7px -5px;
+
+  /* Line height — Mantine default */
+  --line-height: 1.55;
+}
+
+/* ---- Epitech: badge overrides ---- */
+[data-theme="epitech"] .badge-primary {
+  color: #004499;
+  background-color: #E8F0FB;
+}
+
+/* ---- Epitech: sidebar — white, light, matches real my.epitech.eu ---- */
+[data-theme="epitech"] aside {
+  background-color: #ffffff !important;
+  border-right-color: #e8ecf5 !important;
+}
+
+/* Logo area: blue background matching header, same height (h-14 = 56px) */
+[data-theme="epitech"] aside > div:first-child {
+  background-color: #013AFB !important;
+  border-bottom: 1px solid #0030D0 !important;
+  height: 3.5rem !important;  /* matches header h-14 */
+  min-height: 3.5rem !important;
+}
+
+/* Logo "Zeno" text — white on blue */
+[data-theme="epitech"] aside > div:first-child h1 {
+  color: #ffffff !important;
+}
+
+/* Logo SVG/icons — white on blue */
+[data-theme="epitech"] aside > div:first-child svg {
+  color: rgba(255, 255, 255, 0.9) !important;
+  stroke: rgba(255, 255, 255, 0.9);
+}
+
+/* Nav links & section buttons: dark text, transparent bg (no icon square) */
+[data-theme="epitech"] aside nav a,
+[data-theme="epitech"] aside nav button {
+  color: #1a1a2e !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+}
+
+/* Nav icons: blue — broad selector to override any inherited/inline color */
+[data-theme="epitech"] aside nav svg {
+  color: #013AFB !important;
+  stroke: #013AFB !important;
+}
+
+/* Section category headers (collapsible buttons) — blue uppercase label style */
+[data-theme="epitech"] aside nav > div > button,
+[data-theme="epitech"] aside nav > div > div > button {
+  color: #013AFB !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* Section header icons: blue */
+[data-theme="epitech"] aside nav > div > button svg,
+[data-theme="epitech"] aside nav > div > div > button svg {
+  color: #013AFB !important;
+}
+
+/* Hover state — light blue tint */
+[data-theme="epitech"] aside nav a:hover,
+[data-theme="epitech"] aside nav button:hover {
+  color: #013AFB !important;
+  background-color: rgba(1, 58, 251, 0.08) !important;
+}
+
+/* Hover icon stays blue */
+[data-theme="epitech"] aside nav a:hover svg,
+[data-theme="epitech"] aside nav button:hover svg {
+  color: #013AFB !important;
+}
+
+/* Expanded section button — no background, just blue text */
+[data-theme="epitech"] aside nav button[class*="bg-\[var"] {
+  background-color: transparent !important;
+  color: #013AFB !important;
+}
+
+/* Active nav items — blue-filled (#013afb) + white text */
+[data-theme="epitech"] aside nav a[class*="font-medium"] {
+  color: #FFFFFF !important;
+  background-color: #013AFB !important;
+}
+
+/* Active item icons: white */
+[data-theme="epitech"] aside nav a[class*="font-medium"] svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+/* Active item: remove the left-border indicator (blue bg is enough) */
+[data-theme="epitech"] aside nav a[class*="font-medium"] span[class*="absolute"] {
+  display: none !important;
+}
+
+/* Sub-menu tree line */
+[data-theme="epitech"] aside .border-l {
+  border-left-color: #e0e4f0 !important;
+}
+
+/* Sidebar scrollbar */
+[data-theme="epitech"] aside nav {
+  scrollbar-color: #c8d0e0 transparent;
+}
+
+/* Collapsed sidebar popup */
+[data-theme="epitech"] aside ~ div[class*="fixed"][class*="z-50"] {
+  background-color: #ffffff !important;
+  border-color: #e8ecf5 !important;
+}
+
+/* ---- Epitech: header bar - electric blue #013AFB ---- */
+[data-theme="epitech"] header {
+  background-color: #013AFB !important;
+  border-bottom-color: #0030D0 !important;
+}
+
+/* Header: icons white (not inside dropdowns) */
+[data-theme="epitech"] header > div svg,
+[data-theme="epitech"] header > div > div > button svg {
+  color: rgba(255, 255, 255, 0.85) !important;
+  stroke: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Header: text white (breadcrumb, labels - not inside dropdowns) */
+[data-theme="epitech"] header > div span,
+[data-theme="epitech"] header > div p,
+[data-theme="epitech"] header > div > div > button span {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Header: button hover */
+[data-theme="epitech"] header > div button:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Header: search input — solid white, dark text (matches real my.epitech.eu) */
+[data-theme="epitech"] header input,
+[data-theme="epitech"] header input[type="text"],
+[data-theme="epitech"] header input[type="search"] {
+  background-color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  color: #212529 !important;
+  border-radius: 4px !important;
+}
+[data-theme="epitech"] header input::placeholder,
+[data-theme="epitech"] header input[type="text"]::placeholder,
+[data-theme="epitech"] header input[type="search"]::placeholder {
+  color: #868e96 !important;   /* mantine gray-6 */
+}
+/* Search loupe — targets the SVG that has "absolute" class directly on it.
+   Higher specificity (0,2,2) than the white header > div svg rule (0,1,3) */
+[data-theme="epitech"] header svg[class*="absolute"] {
+  color: #013AFB !important;
+  stroke: #013AFB !important;
+}
+/* Search wrapper: clear any bg */
+[data-theme="epitech"] header form,
+[data-theme="epitech"] header div:has(> input) {
+  background-color: transparent !important;
+}
+
+/* Header: TabList container (view-mode toggle) — frosted pill on blue */
+[data-theme="epitech"] header .inline-flex[class*="bg-"] {
+  background-color: rgba(255, 255, 255, 0.15) !important;
+  border-radius: 4px !important;
+}
+/* TabItem: inactive */
+[data-theme="epitech"] header .inline-flex button {
+  color: rgba(255, 255, 255, 0.75) !important;
+  background-color: transparent !important;
+}
+/* TabItem: active — slightly brighter */
+[data-theme="epitech"] header .inline-flex button[class*="bg-"] {
+  background-color: rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+/* TabItem SVGs */
+[data-theme="epitech"] header .inline-flex button svg {
+  color: inherit !important;
+}
+
+/* Header: user avatar visible on blue bg */
+[data-theme="epitech"] header .bg-\[var\(--accent-primary\)\] {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+}
+
+/* ---- Epitech: ALL floating dropdowns/z-50 inside header = white bg + dark text ---- */
+[data-theme="epitech"] header [class*="z-50"],
+[data-theme="epitech"] header .absolute {
+  background-color: #FFFFFF !important;
+  border-color: #C8D0E0 !important;
+}
+[data-theme="epitech"] header [class*="z-50"] span,
+[data-theme="epitech"] header [class*="z-50"] p,
+[data-theme="epitech"] header [class*="z-50"] a,
+[data-theme="epitech"] header [class*="z-50"] button,
+[data-theme="epitech"] header .absolute span,
+[data-theme="epitech"] header .absolute p,
+[data-theme="epitech"] header .absolute a,
+[data-theme="epitech"] header .absolute button {
+  color: #0A0A1A !important;
+}
+[data-theme="epitech"] header [class*="z-50"] svg,
+[data-theme="epitech"] header .absolute svg {
+  color: #6B7A9A !important;
+  stroke: #6B7A9A !important;
+}
+[data-theme="epitech"] header [class*="z-50"] a:hover,
+[data-theme="epitech"] header .absolute a:hover {
+  background-color: #E8ECF5 !important;
+}
+/* Accent links in dropdowns (active items) stay blue */
+[data-theme="epitech"] header [class*="z-50"] a[class*="accent"],
+[data-theme="epitech"] header [class*="z-50"] a[class*="font-medium"] {
+  color: #013AFB !important;
+}
+
+/* ---- Epitech: form fields (Mantine pattern: label font-weight 500) ---- */
+[data-theme="epitech"] label {
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  cursor: default;
+}
+
+[data-theme="epitech"] input,
+[data-theme="epitech"] select,
+[data-theme="epitech"] textarea {
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-size: 14px !important;
+  border-radius: 4px !important;   /* mantine-radius-sm */
+}
+
+/* ---- Epitech: override font-mono Tailwind class (used in breadcrumb, code, etc.) ---- */
+[data-theme="epitech"] .font-mono {
+  font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+/* ---- Epitech: body (Mantine body defaults) ---- */
+[data-theme="epitech"] body {
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;    /* --mantine-line-height */
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+}
+
+/* ---- Epitech: headings (Mantine heading weights: 700) ---- */
+[data-theme="epitech"] h1 {
+  font-family: 'Anton', sans-serif !important;
+  font-size: 2.125rem !important;  /* mantine-h1-font-size = 34px */
+  font-weight: 400 !important;     /* Anton has only weight 400 */
+  line-height: 1.3 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+[data-theme="epitech"] h2 {
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-size: 1.625rem !important;  /* mantine-h2-font-size = 26px */
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+[data-theme="epitech"] h3 {
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-size: 1.375rem !important;  /* mantine-h3-font-size = 22px */
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+
+/* ---- Epitech: border radius — Mantine defaults (not zero) ---- */
+/* Avatars/pills stay slightly rounded (mantine-radius-xl = 32px) */
+[data-theme="epitech"] .rounded-full {
+  border-radius: 4px !important;   /* square-ish, Epitech prefers sharp UI */
+}
+/* Cards and containers: mantine-radius-sm = 4px */
+[data-theme="epitech"] .rounded-lg,
+[data-theme="epitech"] .rounded-xl,
+[data-theme="epitech"] .rounded-2xl {
+  border-radius: 8px !important;   /* mantine-radius-md */
+}
+[data-theme="epitech"] .rounded-md,
+[data-theme="epitech"] .rounded {
+  border-radius: 4px !important;   /* mantine-radius-sm */
+}
+
+/* ---- Epitech: active accent on primary blue (not sky) ---- */
+[data-theme="epitech"] .nav-item-active {
+  color: #0066CC;
+  background-color: rgba(0, 102, 204, 0.1);
 }
 
 @layer base {

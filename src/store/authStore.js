@@ -423,6 +423,15 @@ export const useAuthStore = create(
         }
       },
 
+      // ==================== THEME ====================
+      theme: localStorage.getItem('zeno-theme') || 'zeno',
+
+      setTheme: (theme) => {
+        localStorage.setItem('zeno-theme', theme);
+        set({ theme });
+        document.documentElement.setAttribute('data-theme', theme);
+      },
+
       // ==================== PERMISSIONS ====================
       clearError: () => set({ error: null }),
 
@@ -508,6 +517,7 @@ export const useAuthStore = create(
         user: state.user,
         token: state.token,
         isAuthenticated: state.isAuthenticated,
+        theme: state.theme,
       }),
     }
   )
