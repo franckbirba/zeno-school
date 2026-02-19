@@ -295,7 +295,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
       <div className="flex items-center gap-2">
         {/* Contextual dataset controls OR generic search */}
         {isDatasetPage ? (
-          <div className="hidden md:flex items-center gap-2">
+          <div key="dataset-controls" className="hidden md:flex items-center gap-2 animate-slide-in">
             {/* Dataset search */}
             <div className="relative">
               <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
@@ -353,7 +353,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
             })}
           </div>
         ) : (
-          <div className="relative hidden md:block">
+          <div key="generic-search" className="relative hidden md:block animate-slide-in">
             <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="text"

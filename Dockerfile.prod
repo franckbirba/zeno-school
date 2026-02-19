@@ -10,9 +10,8 @@ WORKDIR /app
 # Copier les fichiers de dépendances
 COPY package*.json ./
 
-# Installer les dépendances de production uniquement
-RUN npm ci --only=production --ignore-scripts && \
-    npm install --save-dev vite @vitejs/plugin-react
+# Installer toutes les dépendances (dev incluses, nécessaires pour vite build + tailwindcss)
+RUN npm ci
 
 # Copier le reste du code
 COPY . .
