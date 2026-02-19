@@ -40,6 +40,8 @@ export default function TaskForm() {
 
   useEffect(() => {
     if (task) {
+      // Normalize ISO dates (e.g. "2026-03-15T00:00:00.000Z") to yyyy-MM-dd for date inputs
+      const toDateValue = (d) => d ? d.split('T')[0] : '';
       setFormData({
         title: task.title || '',
         description: task.description || '',
@@ -47,8 +49,8 @@ export default function TaskForm() {
         assignees: task.assignees || [],
         status: task.status || 'non démarré',
         priority: task.priority || 'medium',
-        startDate: task.startDate || '',
-        endDate: task.endDate || '',
+        startDate: toDateValue(task.startDate),
+        endDate: toDateValue(task.endDate),
         estimatedHours: task.estimatedHours || 0,
         actualHours: task.actualHours || 0,
         progress: task.progress || 0,

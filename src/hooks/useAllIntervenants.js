@@ -1,6 +1,9 @@
 import { useMemo, useEffect } from 'react';
 import { useApiStore } from '../store/apiStore';
 
+// Module-level guard: once a fetch is initiated, never re-fetch in this session
+const fetched = new Set();
+
 /**
  * Shared hook that merges pedagogicalTeam + teachers + contacts into a single
  * deduplicated list of intervenants/staff for assignment purposes.
@@ -15,9 +18,18 @@ export function useAllIntervenants() {
   } = useApiStore();
 
   useEffect(() => {
-    if (contacts.length === 0) fetchContacts().catch(() => {});
-    if (pedagogicalTeam.length === 0) fetchPedagogicalTeam();
-    if (teachers.length === 0) fetchTeachers();
+    if (!fetched.has('contacts') && contacts.length === 0) {
+      fetched.add('contacts');
+      fetchContacts().catch(() => {});
+    }
+    if (!fetched.has('pedagogicalTeam') && pedagogicalTeam.length === 0) {
+      fetched.add('pedagogicalTeam');
+      fetchPedagogicalTeam().catch(() => {});
+    }
+    if (!fetched.has('teachers') && teachers.length === 0) {
+      fetched.add('teachers');
+      fetchTeachers().catch(() => {});
+    }
   }, []);
 
   return useMemo(() => {

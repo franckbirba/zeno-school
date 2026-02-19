@@ -5,7 +5,7 @@ import React from 'react';
  */
 export function Kanban({ children, className = '' }) {
   return (
-    <div className={`flex gap-4 overflow-x-auto pb-4 ${className}`}>
+    <div className={`flex gap-4 overflow-x-auto pb-4 h-[calc(100vh-220px)] ${className}`}>
       {children}
     </div>
   );
@@ -56,8 +56,8 @@ export function KanbanColumn({
         )}
       </div>
 
-      {/* Column Content */}
-      <div className="flex-1 space-y-2 min-h-[200px]">
+      {/* Column Content — scrolls independently */}
+      <div className="flex-1 space-y-2 min-h-0 overflow-y-auto pr-1">
         {children}
       </div>
     </div>
