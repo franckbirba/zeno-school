@@ -106,7 +106,7 @@ export const cursusConfig = {
   // === SEARCH ===
   search: {
     placeholder: 'Rechercher un cursus...',
-    fields: ['name', 'description'],
+    fields: ['name', 'description', 'specialties'],
   },
 
   // === ACTIONS ===
@@ -150,12 +150,13 @@ export const cursusConfig = {
   importConfig: {
     apiEndpoint: '/cursus',
     fields: [
-      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true },
-      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
-      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
-      { csvKey: 'Duree', modelKey: 'duration', label: 'Duree (mois)' },
-      { csvKey: 'Niveau', modelKey: 'level', label: 'Niveau' },
-      { csvKey: 'Couleur', modelKey: 'color', label: 'Couleur' },
+      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true, example: 'CURS-001' },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true, example: 'Bachelor Informatique' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description', example: 'Formation en developpement logiciel' },
+      { csvKey: 'Duree', modelKey: 'duration', label: 'Duree (mois)', example: '36' },
+      { csvKey: 'Niveau', modelKey: 'level', label: 'Niveau : Foundation, Undergraduate, Graduate, Postgraduate', example: 'Undergraduate' },
+      { csvKey: 'Couleur', modelKey: 'color', label: 'Couleur', example: 'bg-blue-500' },
+      { csvKey: 'Specialites', modelKey: 'specialties', label: 'Specialites', fieldType: 'chips', example: 'DATA/IA, Cloud, FullStack' },
     ],
     // Example JSON template for full curriculum import
     jsonTemplate: {
@@ -170,7 +171,7 @@ export const cursusConfig = {
           name: 'Nom du module',
           code: 'MOD-001',
           credits: 5,
-          semester: 'S1',
+          semester: 1,
           category: 'core',
           description: 'Description du module',
           hours: { course: 20, practice: 10, project: 15 },
@@ -202,6 +203,9 @@ export const cursusConfig = {
     transform: (mapped) => {
       const result = { ...mapped };
       if (result.duration) result.duration = parseInt(result.duration) || 0;
+      if (typeof result.specialties === 'string') {
+        result.specialties = result.specialties.split(',').map(s => s.trim()).filter(Boolean);
+      }
       return result;
     },
   },
@@ -217,6 +221,7 @@ export const cursusConfig = {
       { key: 'moduleCount', label: 'Nombre de modules' },
       { key: 'totalCredits', label: 'Credits totaux' },
       { key: 'totalHours', label: 'Heures totales' },
+      { key: 'specialties', label: 'Specialites', format: (v) => Array.isArray(v) ? v.join(', ') : '' },
     ],
     filename: 'cursus',
     sheetName: 'Cursus',

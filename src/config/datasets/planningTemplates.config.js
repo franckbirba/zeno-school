@@ -145,14 +145,14 @@ export const planningTemplatesConfig = {
   importConfig: {
     apiEndpoint: '/planning-templates',
     fields: [
-      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
-      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
-      { csvKey: 'Duree', modelKey: 'duration', label: 'Duree (ex: 6 mois)' },
-      { csvKey: 'Valeur Duree', modelKey: 'durationValue', label: 'Valeur numerique' },
-      { csvKey: 'Unite', modelKey: 'durationUnit', label: 'Unite (days/weeks/months)' },
-      { csvKey: 'Icone', modelKey: 'icon', label: 'Icone (emoji)' },
-      { csvKey: 'Couleur', modelKey: 'color', label: 'Couleur (hex)' },
-      { csvKey: 'Actif', modelKey: 'isActive', label: 'Actif (oui/non)' },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true, example: 'Stage 6 mois' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description', example: 'Template pour stages de 6 mois' },
+      { csvKey: 'Duree', modelKey: 'duration', label: 'Duree (ex: 6 mois)', example: '6 mois' },
+      { csvKey: 'Valeur Duree', modelKey: 'durationValue', label: 'Valeur numerique', example: '6' },
+      { csvKey: 'Unite', modelKey: 'durationUnit', label: 'Unite (days/weeks/months)', example: 'months' },
+      { csvKey: 'Icone', modelKey: 'icon', label: 'Icone (emoji)', example: '\u{1F4CB}' },
+      { csvKey: 'Couleur', modelKey: 'color', label: 'Couleur (hex)', example: '#3B82F6' },
+      { csvKey: 'Actif', modelKey: 'isActive', label: 'Actif (oui/non)', example: 'oui' },
     ],
     transform: (mapped) => {
       const result = { ...mapped };

@@ -220,17 +220,17 @@ export const roomsConfig = {
   importConfig: {
     apiEndpoint: '/rooms',
     fields: [
-      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true },
-      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
-      { csvKey: 'Batiment ID', modelKey: 'buildingId', label: 'ID du batiment', required: true },
-      { csvKey: 'Code Batiment', modelKey: 'buildingCode', label: 'Code du batiment' },
-      { csvKey: 'Nom Batiment', modelKey: 'buildingName', label: 'Nom du batiment' },
-      { csvKey: 'Etage', modelKey: 'floor', label: 'Etage' },
-      { csvKey: 'Capacite', modelKey: 'capacity', label: 'Capacite', required: true },
-      { csvKey: 'Type', modelKey: 'type', label: 'Type' },
-      { csvKey: 'Equipement', modelKey: 'equipment', label: 'Equipement (separes par |)' },
-      { csvKey: 'Configuration', modelKey: 'configuration', label: 'Configuration' },
-      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
+      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true, example: 'SALLE-101' },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true, example: 'Salle Hub' },
+      { csvKey: 'Batiment ID', modelKey: 'buildingId', label: 'ID du batiment', required: true, example: '' },
+      { csvKey: 'Code Batiment', modelKey: 'buildingCode', label: 'Code du batiment', example: 'BAT-A' },
+      { csvKey: 'Nom Batiment', modelKey: 'buildingName', label: 'Nom du batiment', example: 'Batiment Principal' },
+      { csvKey: 'Etage', modelKey: 'floor', label: 'Etage', example: '1' },
+      { csvKey: 'Capacite', modelKey: 'capacity', label: 'Capacite', required: true, example: '30' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type : classroom, amphitheater, meeting_room, computer_lab, workshop, conference_room, other', example: 'computer_lab' },
+      { csvKey: 'Equipement', modelKey: 'equipment', label: 'Equipement (separes par |)', example: 'Projecteur|Tableaux|Prises' },
+      { csvKey: 'Configuration', modelKey: 'configuration', label: 'Configuration', example: 'ilots' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : available, maintenance, reserved, unavailable', example: 'available' },
     ],
     transform: (mapped) => {
       const result = { ...mapped };

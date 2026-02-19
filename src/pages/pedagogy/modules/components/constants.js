@@ -33,16 +33,16 @@ export const MODULE_CATEGORIES = [
 ];
 
 export const SEMESTERS = [
-  { id: 'S1', label: 'Semestre 1' },
-  { id: 'S2', label: 'Semestre 2' },
-  { id: 'S3', label: 'Semestre 3' },
-  { id: 'S4', label: 'Semestre 4' },
-  { id: 'S5', label: 'Semestre 5' },
-  { id: 'S6', label: 'Semestre 6' },
-  { id: 'S7', label: 'Semestre 7' },
-  { id: 'S8', label: 'Semestre 8' },
-  { id: 'S9', label: 'Semestre 9' },
-  { id: 'S10', label: 'Semestre 10' },
+  { id: 1, label: 'Semestre 1' },
+  { id: 2, label: 'Semestre 2' },
+  { id: 3, label: 'Semestre 3' },
+  { id: 4, label: 'Semestre 4' },
+  { id: 5, label: 'Semestre 5' },
+  { id: 6, label: 'Semestre 6' },
+  { id: 7, label: 'Semestre 7' },
+  { id: 8, label: 'Semestre 8' },
+  { id: 9, label: 'Semestre 9' },
+  { id: 10, label: 'Semestre 10' },
 ];
 
 export const PHASE_TYPES = [

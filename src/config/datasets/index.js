@@ -34,6 +34,7 @@ import { planningEventsConfig } from './planningEvents.config';
 import { planningTemplatesConfig } from './planningTemplates.config';
 import { contactsConfig } from './contacts.config';
 import { gradesImportConfig } from './gradesImport.config';
+import { attendanceConfig } from './attendance.config';
 import { retroProjectsConfig } from './retroProjects.config';
 import { retroTasksConfig } from './retroTasks.config';
 
@@ -72,6 +73,7 @@ const DATASET_CONFIGS = {
   planningTemplates: planningTemplatesConfig,
   contacts: contactsConfig,
   'grades-import': gradesImportConfig,
+  attendance: attendanceConfig,
   retroProjects: retroProjectsConfig,
   retroTasks: retroTasksConfig,
 };
@@ -139,6 +141,7 @@ export {
   planningEventsConfig,
   contactsConfig,
   gradesImportConfig,
+  attendanceConfig,
   retroProjectsConfig,
   retroTasksConfig,
 };

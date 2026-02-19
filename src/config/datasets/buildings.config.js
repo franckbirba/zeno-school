@@ -153,14 +153,14 @@ export const buildingsConfig = {
   importConfig: {
     apiEndpoint: '/buildings',
     fields: [
-      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true },
-      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
-      { csvKey: 'Adresse', modelKey: 'address', label: 'Adresse' },
-      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
-      { csvKey: 'Actif', modelKey: 'active', label: 'Actif (oui/non)' },
-      { csvKey: 'Contact', modelKey: 'contactPerson', label: 'Personne de contact' },
-      { csvKey: 'Telephone', modelKey: 'contactPhone', label: 'Telephone' },
-      { csvKey: 'Email', modelKey: 'contactEmail', label: 'Email' },
+      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true, example: 'BAT-A' },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true, example: 'Batiment Principal' },
+      { csvKey: 'Adresse', modelKey: 'address', label: 'Adresse', example: 'Zone 4, Marcory' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description', example: 'Batiment administratif' },
+      { csvKey: 'Actif', modelKey: 'active', label: 'Actif (oui/non)', example: 'oui' },
+      { csvKey: 'Contact', modelKey: 'contactPerson', label: 'Personne de contact', example: 'Jean Martin' },
+      { csvKey: 'Telephone', modelKey: 'contactPhone', label: 'Telephone', example: '+225 07 00 00 00' },
+      { csvKey: 'Email', modelKey: 'contactEmail', label: 'Email', example: 'admin@epitech.bj' },
     ],
     transform: (mapped) => {
       const result = { ...mapped };

@@ -151,6 +151,20 @@ export const pedagogicalTeamConfig = {
   actions: {
     header: [
       {
+        id: 'import',
+        label: 'Importer',
+        icon: 'Upload',
+        variant: 'secondary',
+        navigateTo: '/pedagogical-team/import',
+      },
+      {
+        id: 'export',
+        label: 'Exporter',
+        icon: 'Download',
+        variant: 'secondary',
+        handler: 'exportToExcel',
+      },
+      {
         id: 'add',
         label: 'Nouveau membre',
         icon: 'Plus',
@@ -177,5 +191,44 @@ export const pedagogicalTeamConfig = {
       titleField: 'firstName',
       subtitleField: 'role',
     },
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/pedagogical-team',
+    fields: [
+      { csvKey: 'Prenom', modelKey: 'firstName', label: 'Prenom', required: true, example: 'Adama' },
+      { csvKey: 'Nom', modelKey: 'lastName', label: 'Nom', required: true, example: 'Traore' },
+      { csvKey: 'Email', modelKey: 'email', label: 'Email', required: true, example: 'adama.traore@epitech.bj' },
+      { csvKey: 'Telephone', modelKey: 'phone', label: 'Telephone', example: '+225 07 00 00 00' },
+      { csvKey: 'Role', modelKey: 'role', label: 'Role (coordinator, teacher, tutor, supervisor, counselor)', required: true, example: 'teacher' },
+      { csvKey: 'Specialisations', modelKey: 'specializations', label: 'Specialisations (separees par virgules)', example: 'Python, DevOps, Cloud' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut (active, inactive)', example: 'active' },
+      { csvKey: 'Bio', modelKey: 'bio', label: 'Biographie', example: 'Expert en developpement logiciel' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (typeof result.specializations === 'string') {
+        result.specializations = result.specializations.split(',').map(s => s.trim()).filter(Boolean);
+      }
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'firstName', label: 'Prenom' },
+      { key: 'lastName', label: 'Nom' },
+      { key: 'email', label: 'Email' },
+      { key: 'phone', label: 'Telephone' },
+      { key: 'role', label: 'Role' },
+      { key: 'specializations', label: 'Specialisations', format: (v) => Array.isArray(v) ? v.join(', ') : '' },
+      { key: 'status', label: 'Statut' },
+      { key: 'modulesCount', label: 'Nombre de modules' },
+      { key: 'bio', label: 'Biographie' },
+    ],
+    filename: 'equipe-pedagogique',
+    sheetName: 'Equipe Pedagogique',
   },
 };

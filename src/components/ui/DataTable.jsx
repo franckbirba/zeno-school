@@ -295,8 +295,8 @@ export function DataTable({
             {data.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="py-12 text-center">
-                  {EmptyIcon && <EmptyIcon className="mx-auto text-gray-400 mb-4" size={40} strokeWidth={1.5} />}
-                  <p className="text-sm text-gray-500">{emptyMessage}</p>
+                  {EmptyIcon && <EmptyIcon className="mx-auto text-[var(--text-muted)] mb-4" size={40} strokeWidth={1.5} />}
+                  <h3 className="text-sm font-medium text-[var(--text-primary)]">{emptyMessage}</h3>
                 </td>
               </tr>
             ) : paginatedData.map((row, rowIndex) => (
@@ -387,8 +387,8 @@ export function DataList({
   if (data.length === 0) {
     return (
       <div className={`py-12 text-center ${className}`}>
-        {EmptyIcon && <EmptyIcon className="mx-auto text-gray-400 mb-4" size={40} strokeWidth={1.5} />}
-        <p className="text-sm text-gray-500">{emptyMessage}</p>
+        {EmptyIcon && <EmptyIcon className="mx-auto text-[var(--text-muted)] mb-4" size={40} strokeWidth={1.5} />}
+        <h3 className="text-sm font-medium text-[var(--text-primary)]">{emptyMessage}</h3>
       </div>
     );
   }

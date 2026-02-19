@@ -30,6 +30,7 @@ import {
 } from '../../components/ui';
 import useImport from '../../hooks/useImport';
 import ImportResult from './ImportResult';
+import ImportFieldInfo from '../../components/dataset/ImportFieldInfo';
 
 const STEPS = [
   { label: 'Fichier' },
@@ -198,23 +199,47 @@ function UploadStep({ importConfig, onFile, onDownloadTemplate, onDownloadJsonTe
         )}
       </Flex>
 
-      {/* Field reference */}
+      {/* Field reference table */}
       <Card>
         <CardContent>
           <Stack gap={3}>
             <Text variant="value">Colonnes attendues</Text>
-            <Flex gap={2} wrap>
-              {importConfig.fields.map(field => (
-                <Badge
-                  key={field.csvKey}
-                  variant={field.required ? 'error' : 'default'}
-                >
-                  {field.csvKey}
-                  {field.required && ' *'}
-                </Badge>
-              ))}
-            </Flex>
-            <Muted>Les champs marques * sont obligatoires</Muted>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableHeader>Colonne CSV</TableHeader>
+                    <TableHeader>Description</TableHeader>
+                    <TableHeader>Exemple</TableHeader>
+                    <TableHeader className="text-center">Requis</TableHeader>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {importConfig.fields.map(field => (
+                    <TableRow key={field.csvKey}>
+                      <TableCell className="align-top">
+                        <Code>{field.csvKey}</Code>
+                      </TableCell>
+                      <TableCell>
+                        <ImportFieldInfo field={field} />
+                      </TableCell>
+                      <TableCell className="align-top">
+                        {field.example
+                          ? <span className="text-xs text-[var(--text-secondary)] italic">{field.example}</span>
+                          : <Muted className="text-xs">-</Muted>
+                        }
+                      </TableCell>
+                      <TableCell className="text-center align-top">
+                        {field.required
+                          ? <Badge variant="error" size="sm">Obligatoire</Badge>
+                          : <Badge variant="default" size="sm">Optionnel</Badge>
+                        }
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </Stack>
         </CardContent>
       </Card>

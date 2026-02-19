@@ -247,17 +247,17 @@ export const eventsConfig = {
   importConfig: {
     apiEndpoint: '/events',
     fields: [
-      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
-      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
-      { csvKey: 'Type', modelKey: 'type', label: 'Type', required: true },
-      { csvKey: 'Date Debut', modelKey: 'startDate', label: 'Date de debut', required: true },
-      { csvKey: 'Date Fin', modelKey: 'endDate', label: 'Date de fin', required: true },
-      { csvKey: 'Heure Debut', modelKey: 'startTime', label: 'Heure de debut' },
-      { csvKey: 'Heure Fin', modelKey: 'endTime', label: 'Heure de fin' },
-      { csvKey: 'Lieu', modelKey: 'location', label: 'Lieu' },
-      { csvKey: 'Capacite', modelKey: 'capacity', label: 'Capacite' },
-      { csvKey: 'Organisateur', modelKey: 'organizer', label: 'Organisateur' },
-      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true, example: 'Hackathon IA' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description', example: 'Competition d\'intelligence artificielle' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type : workshop, seminar, conference, hackathon, meetup, social, career_fair, career, meeting, other', required: true, example: 'hackathon' },
+      { csvKey: 'Date Debut', modelKey: 'startDate', label: 'Date de debut', required: true, example: '2026-03-15' },
+      { csvKey: 'Date Fin', modelKey: 'endDate', label: 'Date de fin', required: true, example: '2026-03-16' },
+      { csvKey: 'Heure Debut', modelKey: 'startTime', label: 'Heure de debut', example: '09:00' },
+      { csvKey: 'Heure Fin', modelKey: 'endTime', label: 'Heure de fin', example: '18:00' },
+      { csvKey: 'Lieu', modelKey: 'location', label: 'Lieu', example: 'Campus Epitech Abidjan' },
+      { csvKey: 'Capacite', modelKey: 'capacity', label: 'Capacite', example: '50' },
+      { csvKey: 'Organisateur', modelKey: 'organizer', label: 'Organisateur', example: 'Club Tech' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : draft, published, ongoing, completed, cancelled', example: 'draft' },
     ],
     transform: (mapped) => {
       const result = { ...mapped };

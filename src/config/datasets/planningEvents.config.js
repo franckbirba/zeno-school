@@ -143,6 +143,8 @@ export const planningEventsConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/planning/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'shift',
         label: 'Decaler planning',
@@ -161,5 +163,43 @@ export const planningEventsConfig = {
     row: [
       { id: 'edit', icon: 'Edit2', label: 'Modifier', navigateTo: '/planning/:id/edit' },
     ],
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/planning',
+    fields: [
+      { csvKey: 'Titre', modelKey: 'title', label: 'Titre de l\'evenement', required: true, example: 'TP C - Pointeurs' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type : kickoff, bootcamp, course, tp, defense, exam, meeting, period, online, recruitment, masterclass, intervention, workshop, conference, other', required: true, example: 'course' },
+      { csvKey: 'Date', modelKey: 'date', label: 'Date (YYYY-MM-DD)', required: true, example: '2026-02-20' },
+      { csvKey: 'Heure Debut', modelKey: 'startTime', label: 'Heure de debut (HH:MM)', required: true, example: '09:00' },
+      { csvKey: 'Heure Fin', modelKey: 'endTime', label: 'Heure de fin (HH:MM)', required: true, example: '12:00' },
+      { csvKey: 'Mode', modelKey: 'deliveryMode', label: 'Mode : onsite, online, hybrid', example: 'onsite' },
+      { csvKey: 'Salle', modelKey: 'roomName', label: 'Nom de la salle', example: 'Salle A1' },
+      { csvKey: 'Module', modelKey: 'moduleCode', label: 'Code du module', example: 'B-CPE-100' },
+      { csvKey: 'Promotion', modelKey: 'promotionName', label: 'Nom de la promotion', example: 'Promo 2026' },
+      { csvKey: 'Intervenant', modelKey: 'instructor', label: 'Nom de l\'intervenant', example: 'M. Kouame' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description', example: '' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : draft, tentative, confirmed, cancelled, completed', example: 'confirmed' },
+    ],
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'title', label: 'Titre' },
+      { key: 'type', label: 'Type' },
+      { key: 'date', label: 'Date', format: 'date' },
+      { key: 'startTime', label: 'Heure Debut' },
+      { key: 'endTime', label: 'Heure Fin' },
+      { key: 'deliveryMode', label: 'Mode' },
+      { key: 'roomName', label: 'Salle' },
+      { key: 'moduleCode', label: 'Module' },
+      { key: 'promotionName', label: 'Promotion' },
+      { key: 'instructor', label: 'Intervenant' },
+      { key: 'status', label: 'Statut' },
+    ],
+    filename: 'planning-evenements',
+    sheetName: 'Planning',
   },
 };

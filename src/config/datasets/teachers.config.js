@@ -214,16 +214,16 @@ export const teachersConfig = {
   importConfig: {
     apiEndpoint: '/teachers',
     fields: [
-      { csvKey: 'Prenom', modelKey: 'firstName', label: 'Prenom', required: true },
-      { csvKey: 'Nom', modelKey: 'lastName', label: 'Nom', required: true },
-      { csvKey: 'Email', modelKey: 'email', label: 'Email', required: true },
-      { csvKey: 'Telephone', modelKey: 'phone', label: 'Telephone' },
-      { csvKey: 'Contrat', modelKey: 'contractType', label: 'Type de contrat' },
-      { csvKey: 'Disponibilite', modelKey: 'availability', label: 'Disponibilite' },
-      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
-      { csvKey: 'Taux Horaire', modelKey: 'hourlyRate', label: 'Taux horaire' },
-      { csvKey: 'Specialites', modelKey: 'specialties', label: 'Specialites' },
-      { csvKey: 'Notes', modelKey: 'notes', label: 'Notes' },
+      { csvKey: 'Prenom', modelKey: 'firstName', label: 'Prenom', required: true, example: 'Adama' },
+      { csvKey: 'Nom', modelKey: 'lastName', label: 'Nom', required: true, example: 'Traore' },
+      { csvKey: 'Email', modelKey: 'email', label: 'Email', required: true, example: 'adama.traore@epitech.bj' },
+      { csvKey: 'Telephone', modelKey: 'phone', label: 'Telephone', example: '+229 96 00 00 00' },
+      { csvKey: 'Contrat', modelKey: 'contractType', label: 'Contrat : vacation, cdi, cdd, freelance', example: 'vacation' },
+      { csvKey: 'Disponibilite', modelKey: 'availability', label: 'Disponibilite : available, busy, unavailable', example: 'available' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : active, inactive', example: 'active' },
+      { csvKey: 'Taux Horaire', modelKey: 'hourlyRate', label: 'Taux horaire', example: '15000' },
+      { csvKey: 'Specialites', modelKey: 'specialties', label: 'Specialites', fieldType: 'chips', example: 'Python, DevOps' },
+      { csvKey: 'Notes', modelKey: 'notes', label: 'Notes', example: '' },
     ],
     transform: (mapped) => {
       const result = { ...mapped };

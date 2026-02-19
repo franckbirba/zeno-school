@@ -12,6 +12,7 @@ import {
 } from '../ui';
 import { useDatasetData, useFilterOptions, extractUniqueOptions } from './hooks';
 import { TableView, GridView, VIEWS } from './views';
+import DatasetEmptyState from './DatasetEmptyState';
 import { getDatasetConfig } from '../../config/datasets';
 import { useDatasetUIStore } from '../../store/datasetUIStore';
 import { useApiStore } from '../../store/apiStore';
@@ -520,6 +521,12 @@ export function Dataset({
       </div>
     );
     return embedded ? errorContent : <Page>{errorContent}</Page>;
+  }
+
+  // Empty dataset — onboarding state (only when truly empty, not filtered)
+  if (!loading && data.length === 0) {
+    const emptyContent = <DatasetEmptyState config={config} />;
+    return embedded ? emptyContent : <Page fillHeight>{emptyContent}</Page>;
   }
 
   // Main content - uses flex column to fill available height

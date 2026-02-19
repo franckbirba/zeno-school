@@ -34,6 +34,7 @@ import {
   Toast,
   useToast,
   Label,
+  ChipInput,
 } from '../../../../components/ui';
 
 const CURSUS_ICONS = [
@@ -94,6 +95,7 @@ export default function CursusForm() {
     icon: 'Code',
     admissionQuizId: '',
     requiredDiploma: '',
+    specialties: [],
     competencies: [],
     structure: null,
     importedFrom: '',
@@ -120,6 +122,7 @@ export default function CursusForm() {
           icon: found.icon || 'Code',
           admissionQuizId: found.admissionQuizId?._id || found.admissionQuizId || '',
           requiredDiploma: found.requiredDiploma || '',
+          specialties: found.specialties || [],
           competencies: found.competencies || [],
           structure: found.structure || null,
           importedFrom: found.importedFrom || '',
@@ -242,6 +245,17 @@ export default function CursusForm() {
               />
             </div>
           </FormRow>
+          <div>
+            <Label>Specialites</Label>
+            <ChipInput
+              value={formData.specialties}
+              onChange={(specialties) => setFormData({ ...formData, specialties })}
+              suggestions={['DATA/IA', 'Cloud', 'FullStack', 'Cybersecurite', 'DevOps', 'Mobile', 'Embedded', 'Web']}
+              placeholder="Ajouter une specialite..."
+              allowCreate
+            />
+            <Muted className="mt-1 text-xs">Tags decrivant les specialites couvertes par ce cursus</Muted>
+          </div>
         </>
       ),
     },

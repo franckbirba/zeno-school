@@ -18,9 +18,9 @@ export const gradesImportConfig = {
   // === IMPORT CONFIG ===
   importConfig: {
     fields: [
-      { csvKey: 'login', modelKey: 'login', label: 'Login etudiant', required: true },
-      { csvKey: 'grade', modelKey: 'grade', label: 'Note (A/B/C/D/Echec)', required: true },
-      { csvKey: 'instance', modelKey: 'instance', label: 'Instance' },
+      { csvKey: 'login', modelKey: 'login', label: 'Login etudiant', required: true, example: 'jean.dupont@epitech' },
+      { csvKey: 'grade', modelKey: 'grade', label: 'Note (A/B/C/D/Echec)', required: true, example: 'B' },
+      { csvKey: 'instance', modelKey: 'instance', label: 'Instance', example: 'T-WEB-001' },
     ],
     // Extra parameters the user must fill before importing (Tesseract context)
     importParams: [

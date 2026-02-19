@@ -226,15 +226,15 @@ export const paymentsConfig = {
   importConfig: {
     apiEndpoint: '/payments',
     fields: [
-      { csvKey: 'Matricule', modelKey: 'studentId', label: 'Matricule etudiant', required: true },
-      { csvKey: 'Montant', modelKey: 'amount', label: 'Montant', required: true },
-      { csvKey: 'Methode', modelKey: 'method', label: 'Mode de paiement', required: true },
-      { csvKey: 'Date', modelKey: 'date', label: 'Date' },
-      { csvKey: 'Reference', modelKey: 'reference', label: 'Reference' },
-      { csvKey: 'Type', modelKey: 'type', label: 'Type' },
-      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
-      { csvKey: 'Notes', modelKey: 'notes', label: 'Notes' },
-      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
+      { csvKey: 'Matricule', modelKey: 'studentId', label: 'Matricule etudiant', required: true, example: 'john.doe@epitech' },
+      { csvKey: 'Montant', modelKey: 'amount', label: 'Montant', required: true, example: '500000' },
+      { csvKey: 'Methode', modelKey: 'method', label: 'Methode : cash, bank_transfer, mobile_money, check, card, other', required: true, example: 'bank_transfer' },
+      { csvKey: 'Date', modelKey: 'date', label: 'Date (YYYY-MM-DD)', example: '2026-01-15' },
+      { csvKey: 'Reference', modelKey: 'reference', label: 'Reference du paiement', example: 'VIR-2026-001' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type : tuition, registration, exam, certificate, other', example: 'tuition' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : pending, validated, rejected, cancelled', example: 'validated' },
+      { csvKey: 'Notes', modelKey: 'notes', label: 'Notes', example: '' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description', example: 'Tranche 1' },
     ],
     transform: (mapped) => {
       const result = { ...mapped };

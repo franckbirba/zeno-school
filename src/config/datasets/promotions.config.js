@@ -241,16 +241,16 @@ export const promotionsConfig = {
   importConfig: {
     apiEndpoint: '/promotions',
     fields: [
-      { csvKey: 'Code', modelKey: 'code', label: 'Code' },
-      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
-      { csvKey: 'Annee', modelKey: 'year', label: 'Annee', required: true },
-      { csvKey: 'Programme', modelKey: 'program', label: 'Programme' },
-      { csvKey: 'Date Debut', modelKey: 'startDate', label: 'Date de debut', required: true },
-      { csvKey: 'Date Fin', modelKey: 'endDate', label: 'Date de fin', required: true },
-      { csvKey: 'Statut', modelKey: 'status', label: 'Statut' },
-      { csvKey: 'Capacite', modelKey: 'capacity', label: 'Capacite' },
-      { csvKey: 'Coordinateur', modelKey: 'coordinator', label: 'Coordinateur' },
-      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
+      { csvKey: 'Code', modelKey: 'code', label: 'Code', example: 'PROMO-2026' },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true, example: 'Promo 2026' },
+      { csvKey: 'Annee', modelKey: 'year', label: 'Annee', required: true, example: '2026' },
+      { csvKey: 'Programme', modelKey: 'program', label: 'Programme', example: 'Bachelor' },
+      { csvKey: 'Date Debut', modelKey: 'startDate', label: 'Date de debut', required: true, example: '2026-09-01' },
+      { csvKey: 'Date Fin', modelKey: 'endDate', label: 'Date de fin', required: true, example: '2027-06-30' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut', example: 'active' },
+      { csvKey: 'Capacite', modelKey: 'capacity', label: 'Capacite', example: '30' },
+      { csvKey: 'Coordinateur', modelKey: 'coordinator', label: 'Coordinateur', example: 'Jean Martin' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description', example: 'Promotion 2026-2027' },
     ],
     transform: (mapped) => {
       const result = { ...mapped };

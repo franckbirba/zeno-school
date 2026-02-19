@@ -49,6 +49,7 @@ export {
   ClassCouncilsDataset,
   DisciplinaryCouncilsDataset,
   TIGDataset,
+  TIGTypesConfig,
   TIGTypeForm,
   TIGAssignForm,
   ClassCouncilForm,

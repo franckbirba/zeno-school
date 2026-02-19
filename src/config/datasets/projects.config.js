@@ -188,6 +188,8 @@ export const projectsConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/projects/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'add',
         label: 'Nouveau projet',
@@ -227,5 +229,36 @@ export const projectsConfig = {
       titleField: 'name',
       subtitleField: 'team',
     },
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/projects',
+    fields: [
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom du projet', required: true, example: 'My RPG' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description du projet', example: 'Creation d\'un RPG en C' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type : individual, team, hackathon, thesis, internship', required: true, example: 'team' },
+      { csvKey: 'Promotion', modelKey: 'promotionName', label: 'Nom de la promotion', example: 'Promo 2026' },
+      { csvKey: 'Equipe', modelKey: 'team', label: 'Nom de l\'equipe', example: 'Les Devs' },
+      { csvKey: 'Date Debut', modelKey: 'startDate', label: 'Date de debut (YYYY-MM-DD)', example: '2026-01-15' },
+      { csvKey: 'Date Fin', modelKey: 'endDate', label: 'Date de fin (YYYY-MM-DD)', example: '2026-03-15' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : planning, in_progress, review, completed, archived', example: 'planning' },
+    ],
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'name', label: 'Nom' },
+      { key: 'description', label: 'Description' },
+      { key: 'type', label: 'Type' },
+      { key: 'promotionName', label: 'Promotion' },
+      { key: 'team', label: 'Equipe' },
+      { key: 'studentsCount', label: 'Nb Membres' },
+      { key: 'progress', label: 'Progression (%)' },
+      { key: 'status', label: 'Statut' },
+    ],
+    filename: 'projets-etudiants',
+    sheetName: 'Projets',
   },
 };

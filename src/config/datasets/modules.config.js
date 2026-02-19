@@ -168,12 +168,12 @@ export const modulesConfig = {
       optionsFromData: true,
       allLabel: 'Tous semestres',
       labelMap: {
-        S1: 'Semestre 1',
-        S2: 'Semestre 2',
-        S3: 'Semestre 3',
-        S4: 'Semestre 4',
-        S5: 'Semestre 5',
-        S6: 'Semestre 6',
+        1: 'Semestre 1',
+        2: 'Semestre 2',
+        3: 'Semestre 3',
+        4: 'Semestre 4',
+        5: 'Semestre 5',
+        6: 'Semestre 6',
       },
     },
     {
@@ -247,19 +247,19 @@ export const modulesConfig = {
   importConfig: {
     apiEndpoint: '/modules',
     fields: [
-      { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true },
-      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true },
-      { csvKey: 'Description', modelKey: 'description', label: 'Description' },
-      { csvKey: 'Credits', modelKey: 'credits', label: 'Credits' },
-      { csvKey: 'Semestre', modelKey: 'semester', label: 'Semestre' },
-      { csvKey: 'Annee', modelKey: 'year', label: 'Annee' },
-      { csvKey: 'Section', modelKey: 'section', label: 'Section' },
-      { csvKey: 'Type', modelKey: 'type', label: 'Type' },
-      { csvKey: 'Categorie', modelKey: 'category', label: 'Categorie' },
-      { csvKey: 'Heures Cours', modelKey: '_hoursCourse', label: 'Heures de cours' },
-      { csvKey: 'Heures Pratique', modelKey: '_hoursPractice', label: 'Heures de pratique' },
-      { csvKey: 'Heures Projet', modelKey: '_hoursProject', label: 'Heures de projet' },
-      { csvKey: 'Cursus ID', modelKey: 'cursusId', label: 'ID du cursus' },
+      { csvKey: 'Code', modelKey: 'code', label: 'Code unique du module', required: true, example: 'MOD-WEB01' },
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom du module', required: true, example: 'Developpement Web' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description du module', example: 'HTML, CSS, JavaScript' },
+      { csvKey: 'Credits', modelKey: 'credits', label: 'Nombre de credits', example: '6' },
+      { csvKey: 'Semestre', modelKey: 'semester', label: 'Numero du semestre', example: '1' },
+      { csvKey: 'Annee', modelKey: 'year', label: 'Annee d\'etude', example: '1' },
+      { csvKey: 'Section', modelKey: 'section', label: 'Section (texte libre)', example: 'bachelor-classique' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type : core, elective, project, internship, foundation, specialization', example: 'core' },
+      { csvKey: 'Categorie', modelKey: 'category', label: 'Categorie : programming, security, data, cloud, devops, ai, web, mobile, project, soft_skills', example: 'programming' },
+      { csvKey: 'Heures Cours', modelKey: '_hoursCourse', label: 'Heures de cours', example: '30' },
+      { csvKey: 'Heures Pratique', modelKey: '_hoursPractice', label: 'Heures de pratique', example: '20' },
+      { csvKey: 'Heures Projet', modelKey: '_hoursProject', label: 'Heures de projet', example: '15' },
+      { csvKey: 'Cursus ID', modelKey: 'cursusId', label: 'ID du cursus (MongoDB ObjectId)', example: '' },
     ],
     transform: (mapped) => {
       const result = { ...mapped };
@@ -276,6 +276,7 @@ export const modulesConfig = {
       // Parse numeric fields
       if (result.credits) result.credits = parseInt(result.credits) || 0;
       if (result.year) result.year = parseInt(result.year) || 0;
+      if (result.semester) result.semester = parseInt(result.semester) || 0;
       return result;
     },
   },

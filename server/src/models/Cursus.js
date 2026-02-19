@@ -58,6 +58,12 @@ const cursusSchema = new mongoose.Schema({
     enum: [null, 'bac', 'bachelor', 'master'],
     default: null,
   },
+  // Specialties / tags (e.g., "DATA/IA", "Cloud", "FullStack", "Cybersécurité")
+  specialties: [{
+    type: String,
+    trim: true,
+  }],
+
   // Epitech curriculum structure
   structure: {
     type: mongoose.Schema.Types.Mixed, // Stores { bachelor: { year1: [...modules], year2: [...] }, master: { ... } }

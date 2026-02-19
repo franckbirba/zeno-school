@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { usePlanningStore } from '../../../store/planningStore';
+import { useApiStore } from '../../../store/apiStore';
 import { useAllIntervenants } from '../../../hooks/useAllIntervenants';
 import { calculateEstimatedProgress } from '../../../utils/progressUtils';
 import { STATUS_OPTIONS, PRIORITY_OPTIONS, LEAD_OPTIONS } from '../../../config/planning';
@@ -17,12 +17,20 @@ import {
 export default function TaskForm() {
   const { taskId } = useParams();
   const navigate = useNavigate();
-  const { tasks, updateTask, deleteTask } = usePlanningStore();
+  const retroTasks = useApiStore((s) => s.retroTasks);
+  const updateRetroTask = useApiStore((s) => s.updateRetroTask);
+  const deleteRetroTask = useApiStore((s) => s.deleteRetroTask);
+  const fetchRetroTasks = useApiStore((s) => s.fetchRetroTasks);
   const { dialogProps, confirm: showConfirm } = useConfirmDialog();
   const { showToast, toastProps } = useToast();
   const allIntervenants = useAllIntervenants();
 
-  const task = tasks.find(t => t.id === taskId);
+  // Fetch tasks if not yet loaded
+  useEffect(() => {
+    if (retroTasks.length === 0) fetchRetroTasks();
+  }, [retroTasks.length, fetchRetroTasks]);
+
+  const task = retroTasks.find(t => (t._id || t.id) === taskId);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -58,6 +66,11 @@ export default function TaskForm() {
     }
   }, [task]);
 
+  // Derive the back path from the task's projectId
+  const backPath = task?.projectId
+    ? `/retro-planning/${task.projectId}`
+    : '/retro-planning';
+
   if (!task) {
     return (
       <FormPage
@@ -91,9 +104,9 @@ export default function TaskForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await updateTask(task.id, formData);
+      await updateRetroTask(task._id || task.id, formData);
       showToast('Tache mise a jour', 'success');
-      navigate('/retro-planning');
+      navigate(backPath);
     } catch (err) {
       showToast('Erreur lors de la mise a jour', 'error');
     }
@@ -106,8 +119,8 @@ export default function TaskForm() {
       variant: 'danger',
       onConfirm: async () => {
         try {
-          await deleteTask(task.id);
-          navigate('/retro-planning');
+          await deleteRetroTask(task._id || task.id);
+          navigate(backPath);
         } catch (err) {
           showToast('Erreur lors de la suppression', 'error');
         }
@@ -325,7 +338,7 @@ export default function TaskForm() {
         title="Modifier la tache"
         subtitle={task.title}
         icon={ListTodo}
-        backPath="/retro-planning"
+        backPath={backPath}
         onSubmit={handleSubmit}
         sections={sections}
       />

@@ -31,6 +31,7 @@ export function Button({
 
   return (
     <button
+      type="button"
       className={`inline-flex items-center justify-center font-medium transition-all duration-100 ${variants[variant]} ${sizes[size]} ${isDisabled ? 'opacity-40 cursor-not-allowed' : ''} ${className}`}
       disabled={isDisabled}
       {...props}
@@ -61,6 +62,7 @@ export function IconButton({
 
   return (
     <button
+      type="button"
       className={`${variants[variant]} ${sizeClasses[size]} rounded transition-colors ${className}`}
       {...props}
     >

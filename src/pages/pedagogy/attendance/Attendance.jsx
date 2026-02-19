@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   ChevronLeft, ChevronRight, Calendar as CalendarIcon, Check, X, Clock,
-  AlertTriangle, CheckCircle, Download, BarChart3, FileText, Save, Users
+  AlertTriangle, CheckCircle, Download, Upload, BarChart3, FileText, Save, Users
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useURLTab, useURLSearch, useURLFilter, useURLState } from '../../../hooks/useURLState';
 import {
   Page,
@@ -240,6 +241,7 @@ export default function Attendance() {
     addAttendance,
     updateAttendance: apiUpdateAttendance,
   } = useApiStore();
+  const navigate = useNavigate();
 
   const [activeView, setActiveView] = useURLTab('call');
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
@@ -478,6 +480,9 @@ export default function Attendance() {
                 </Tab>
               ))}
             </Tabs>
+            <Button variant="secondary" icon={Upload} onClick={() => navigate('/attendance/import')}>
+              Importer
+            </Button>
             <Button variant="primary-solid" icon={Download}>
               Exporter
             </Button>

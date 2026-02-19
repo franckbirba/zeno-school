@@ -16,8 +16,8 @@ import {
 import { Users, Calendar, Building2 } from 'lucide-react';
 
 const SEMESTER_OPTIONS = [
-  { value: 'S1', label: 'Semestre 1' },
-  { value: 'S2', label: 'Semestre 2' },
+  { value: 1, label: 'Semestre 1' },
+  { value: 2, label: 'Semestre 2' },
 ];
 
 export default function ClassCouncilForm() {
@@ -29,7 +29,7 @@ export default function ClassCouncilForm() {
   const [promotions, setPromotions] = useState([]);
   const [formData, setFormData] = useState({
     academicYear: '2024-2025',
-    semester: 'S1',
+    semester: 1,
     promotionId: '',
     scheduledDate: '',
     startTime: '09:00',

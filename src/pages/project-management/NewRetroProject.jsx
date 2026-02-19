@@ -45,7 +45,7 @@ export default function NewRetroProject() {
   const navigate = useNavigate();
   const { showToast, toastProps } = useToast();
   const { createProjectFromTemplate } = usePlanningStore();
-  const { planningTemplates: dbTemplates, fetchPlanningTemplates, fetchRetroProjects } = useApiStore();
+  const { planningTemplates: dbTemplates, fetchPlanningTemplates, fetchRetroProjects, fetchRetroTasks } = useApiStore();
 
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -108,8 +108,8 @@ export default function NewRetroProject() {
     setSubmitting(true);
     try {
       await createProjectFromTemplate(selectedTemplate, formData);
-      // Refresh the project list in apiStore so Dataset shows the new project
-      await fetchRetroProjects();
+      // Refresh the project list and tasks in apiStore so Dataset shows the new data
+      await Promise.all([fetchRetroProjects(), fetchRetroTasks()]);
       showToast('Projet cree avec succes', 'success');
       navigate('/retro-planning');
     } catch (err) {
@@ -117,7 +117,7 @@ export default function NewRetroProject() {
     } finally {
       setSubmitting(false);
     }
-  }, [isValid, selectedTemplate, formData, createProjectFromTemplate, fetchRetroProjects, navigate, showToast]);
+  }, [isValid, selectedTemplate, formData, createProjectFromTemplate, fetchRetroProjects, fetchRetroTasks, navigate, showToast]);
 
   const totalTasks = selectedTemplate
     ? selectedTemplate.categories.reduce((sum, cat) => sum + (cat.tasks?.length || 0), 0)

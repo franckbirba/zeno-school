@@ -93,6 +93,7 @@ import {
   PedagogicalAnalytics,
   QuizzesDataset,
   TIGDataset,
+  TIGTypesConfig,
   TIGTypeForm,
   TIGAssignForm,
   ClassCouncilsDataset,
@@ -323,6 +324,7 @@ function MainApp() {
             <Route path="cursus/new" element={<CursusForm />} />
             <Route path="cursus/:id/edit" element={<CursusForm />} />
             <Route path="projects" element={<ProjectsDataset />} />
+            <Route path="projects/import" element={<ImportPage entity="projects" />} />
             <Route path="projects/new" element={<ProjectForm />} />
             <Route path="projects/:id" element={<ProjectForm />} />
             <Route path="projects/:id/edit" element={<ProjectForm />} />
@@ -333,8 +335,10 @@ function MainApp() {
             <Route path="grades/modules/:moduleId/competency-entry" element={<CompetencyGradeEntryPage />} />
             <Route path="epitech-grading" element={<EpitechActivitiesGrading />} />
             <Route path="attendance" element={<Attendance />} />
+            <Route path="attendance/import" element={<ImportPage entity="attendance" />} />
             <Route path="pedagogical-team" element={<PedagogicalTeamDataset />} />
             <Route path="pedagogical-team/new" element={<PedagogicalTeamForm />} />
+            <Route path="pedagogical-team/import" element={<ImportPage entity="pedagogicalTeam" />} />
             <Route path="pedagogical-team/:id" element={<PedagoProfile />} />
             <Route path="pedagogical-team/:id/edit" element={<PedagogicalTeamForm />} />
             <Route path="teachers" element={<TeachersDataset />} />
@@ -345,6 +349,7 @@ function MainApp() {
             <Route path="teachers/:id/interventions/new" element={<InterventionForm />} />
             <Route path="teachers/:id/evaluations/new" element={<EvaluationForm />} />
             <Route path="planning" element={<Planning />} />
+            <Route path="planning/import" element={<ImportPage entity="planningEvents" />} />
             <Route path="planning/new" element={<PlanningForm />} />
             <Route path="planning/:id" element={<PlanningDetail />} />
             <Route path="planning/:id/edit" element={<PlanningForm />} />
@@ -360,12 +365,16 @@ function MainApp() {
             <Route path="planning-templates/:id/edit" element={<PlanningTemplateForm />} />
             <Route path="tig-management" element={<TIGDataset />} />
             <Route path="tig-management/new" element={<TIGAssignForm />} />
+            <Route path="tig-management/import" element={<ImportPage entity="tigs" />} />
+            <Route path="tig-management/types" element={<TIGTypesConfig />} />
             <Route path="tig-management/types/new" element={<TIGTypeForm />} />
             <Route path="tig-management/types/:id" element={<TIGTypeForm />} />
             <Route path="class-councils" element={<ClassCouncilsDataset />} />
             <Route path="class-councils/new" element={<ClassCouncilForm />} />
+            <Route path="class-councils/import" element={<ImportPage entity="classCouncils" />} />
             <Route path="disciplinary-councils" element={<DisciplinaryCouncilsDataset />} />
             <Route path="disciplinary-councils/new" element={<IncidentForm />} />
+            <Route path="disciplinary-councils/import" element={<ImportPage entity="disciplinaryCouncils" />} />
 
             {/* Messages - Unified for all teams */}
             <Route path="messages" element={<Messages />} />

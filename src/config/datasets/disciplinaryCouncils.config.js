@@ -128,9 +128,12 @@ export const disciplinaryCouncilsConfig = {
   },
 
   // === ACTIONS ===
-  // Note: Header actions handled by wrapper page (DisciplinaryCouncilsDataset.jsx)
   actions: {
-    header: [],
+    header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/disciplinary-councils/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
+      { id: 'add', label: 'Signaler un incident', icon: 'Plus', variant: 'primary', navigateTo: '/disciplinary-councils/new' },
+    ],
     row: [
       { id: 'view', icon: 'Eye', modal: 'CouncilDetailModal' },
     ],
@@ -143,4 +146,54 @@ export const disciplinaryCouncilsConfig = {
     { key: 'in_progress', label: 'En cours', icon: 'Play', color: 'amber' },
     { key: 'decided', label: 'Decides', icon: 'CheckCircle', color: 'green' },
   ],
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/disciplinary-councils',
+    fields: [
+      { csvKey: 'Matricule', modelKey: 'student.matricule', label: 'Matricule etudiant', required: true, example: 'john.doe@epitech' },
+      { csvKey: 'Nom Etudiant', modelKey: 'student.name', label: 'Nom complet de l\'etudiant', required: true, example: 'Kouame Jean' },
+      { csvKey: 'Categorie Incident', modelKey: 'incident.category', label: 'Categorie : violence, cheating, harassment, theft, insubordination, absence, misconduct, degradation, other', required: true, example: 'cheating' },
+      { csvKey: 'Description', modelKey: 'incident.description', label: 'Description de l\'incident', required: true, example: 'Tricherie lors de l\'examen final' },
+      { csvKey: 'Date Incident', modelKey: 'incident.date', label: 'Date de l\'incident (YYYY-MM-DD)', required: true, example: '2026-01-15' },
+      { csvKey: 'Date Conseil', modelKey: 'scheduledDate', label: 'Date du conseil (YYYY-MM-DD)', example: '2026-02-01' },
+      { csvKey: 'Lieu', modelKey: 'location', label: 'Lieu du conseil', example: 'Salle du conseil' },
+      { csvKey: 'President', modelKey: 'committee.president', label: 'Nom du president du conseil', example: 'Dr. Kouame' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : incident_reported, under_review, scheduled, convocations_sent, in_progress, deliberation, decided, minutes_pending, appealed, closed', example: 'incident_reported' },
+    ],
+    transform: (mapped) => {
+      const result = {};
+      for (const [key, value] of Object.entries(mapped)) {
+        if (key.includes('.')) {
+          const parts = key.split('.');
+          let current = result;
+          for (let i = 0; i < parts.length - 1; i++) {
+            current[parts[i]] = current[parts[i]] || {};
+            current = current[parts[i]];
+          }
+          current[parts[parts.length - 1]] = value;
+        } else {
+          result[key] = value;
+        }
+      }
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'sessionCode', label: 'Code Dossier' },
+      { key: 'student.name', label: 'Etudiant' },
+      { key: 'student.matricule', label: 'Matricule' },
+      { key: 'incident.category', label: 'Categorie Incident' },
+      { key: 'incident.description', label: 'Description' },
+      { key: 'incident.date', label: 'Date Incident', format: 'date' },
+      { key: 'scheduledDate', label: 'Date Conseil', format: 'date' },
+      { key: 'status', label: 'Statut' },
+      { key: 'location', label: 'Lieu' },
+    ],
+    filename: 'conseils-discipline',
+    sheetName: 'Conseils de Discipline',
+  },
 };

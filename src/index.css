@@ -405,6 +405,25 @@
   background-color: rgba(0, 102, 204, 0.1);
 }
 
+/* ========================================
+   GLOBAL LAYOUT FIXES (both themes)
+   ======================================== */
+
+/* Sidebar collapsed (w-20): center icons — the hidden text/chevron still
+   occupy flex space, so we override alignment and strip item padding */
+aside[class*="w-20"] nav a,
+aside[class*="w-20"] nav button {
+  justify-content: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  gap: 0 !important;
+}
+/* Hide the invisible text/chevron from layout entirely in collapsed mode */
+aside[class*="w-20"] nav span[class*="opacity-0"],
+aside[class*="w-20"] nav svg[class*="opacity-0"] {
+  display: none !important;
+}
+
 @layer base {
   html {
     font-family: var(--font-mono);
