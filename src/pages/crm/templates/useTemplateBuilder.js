@@ -11,6 +11,21 @@ const DEFAULT_SIGNERS = [
   { id: 5, name: 'Partenaire', color: '#ec4899', emailField: 'partner.email' },
 ];
 
+// Name-based signer resolution (works regardless of signer ID assignment)
+const FIELD_SIGNER_MAP = {
+  'signature_student': 'Etudiant',
+  'signature_legal_guardian': 'Representant Legal',
+  'signature_financial_guardian': 'Representant Financier',
+  'signature_director': 'Directeur',
+  'signature_partner': 'Partenaire',
+};
+const CATEGORY_SIGNER_MAP = {
+  guardian: 'Representant Legal',
+  financial: 'Representant Financier',
+};
+
+const CUSTOM_SIGNER_COLORS = ['#06b6d4', '#84cc16', '#f97316', '#14b8a6', '#a855f7', '#e11d48'];
+
 export default function useTemplateBuilder() {
   // PDF State
   const [pdfFile, setPdfFile] = useState(null);
@@ -88,6 +103,15 @@ export default function useTemplateBuilder() {
     return crmField?.name || field.name || fieldId || 'Unknown';
   }, [crmFields]);
 
+  // Resolve the auto-assigned signer for a CRM field by NAME (not ID)
+  // Works correctly even when signers are re-indexed from a loaded template
+  const getAutoSignerForField = useCallback((field) => {
+    if (!field) return null;
+    const targetName = FIELD_SIGNER_MAP[field.id] || CATEGORY_SIGNER_MAP[field.category];
+    if (!targetName) return null;
+    return signers.find(s => s.name === targetName) || null;
+  }, [signers]);
+
   const getResizeHandle = (field, x, y, canvas) => {
     const handleSize = 8;
     const fx = field.x * canvas.width;
@@ -151,11 +175,11 @@ export default function useTemplateBuilder() {
           required: false,
         }));
         const signatureFields = [
-          { id: 'signature_student', name: 'Signature Etudiant', category: 'signatures', type: 'signature', required: false, defaultSignerId: 1 },
-          { id: 'signature_legal_guardian', name: 'Signature Representant Legal', category: 'signatures', type: 'signature', required: false, defaultSignerId: 2 },
-          { id: 'signature_financial_guardian', name: 'Signature Representant Financier', category: 'signatures', type: 'signature', required: false, defaultSignerId: 3 },
-          { id: 'signature_director', name: 'Signature Directeur', category: 'signatures', type: 'signature', required: false, defaultSignerId: 4 },
-          { id: 'signature_partner', name: 'Signature Partenaire', category: 'signatures', type: 'signature', required: false, defaultSignerId: 5 },
+          { id: 'signature_student', name: 'Signature Etudiant', category: 'signatures', type: 'signature', required: false },
+          { id: 'signature_legal_guardian', name: 'Signature Representant Legal', category: 'signatures', type: 'signature', required: false },
+          { id: 'signature_financial_guardian', name: 'Signature Representant Financier', category: 'signatures', type: 'signature', required: false },
+          { id: 'signature_director', name: 'Signature Directeur', category: 'signatures', type: 'signature', required: false },
+          { id: 'signature_partner', name: 'Signature Partenaire', category: 'signatures', type: 'signature', required: false },
           { id: 'date_signature', name: 'Date de Signature', category: 'signatures', type: 'date', required: false },
         ];
         setCrmFields([...transformedFields, ...signatureFields]);
@@ -201,7 +225,13 @@ export default function useTemplateBuilder() {
             emailField: sub.email_field || 'email', uuid: sub.uuid,
           };
         });
-        setSigners(loadedSigners);
+        // Add back any missing default signers so they're available for new fields
+        const loadedNames = new Set(loadedSigners.map(s => s.name));
+        let nextId = Math.max(...loadedSigners.map(s => s.id), 0) + 1;
+        const missingDefaults = DEFAULT_SIGNERS
+          .filter(ds => !loadedNames.has(ds.name))
+          .map(ds => ({ ...ds, id: nextId++ }));
+        setSigners([...loadedSigners, ...missingDefaults]);
       }
 
       if (fullTemplate.fields && Array.isArray(fullTemplate.fields)) {
@@ -488,8 +518,10 @@ export default function useTemplateBuilder() {
       return;
     }
 
-    let fieldSignerId = selectedSigner;
-    if (selectedCrmField.defaultSignerId) fieldSignerId = selectedCrmField.defaultSignerId;
+    // Inline signer resolution (avoids stale closure from useCallback)
+    const targetSignerName = FIELD_SIGNER_MAP[selectedCrmField.id] || CATEGORY_SIGNER_MAP[selectedCrmField.category];
+    const resolvedSigner = targetSignerName ? signers.find(s => s.name === targetSignerName) : null;
+    const fieldSignerId = resolvedSigner ? resolvedSigner.id : selectedSigner;
 
     setPlacedFields([...placedFields, {
       id: `field-${Date.now()}`,
@@ -531,6 +563,36 @@ export default function useTemplateBuilder() {
       setLoading(false);
     }
   };
+
+  // Select a CRM field and auto-assign the correct signer by name
+  const selectCrmField = useCallback((field) => {
+    setSelectedCrmField(field);
+    if (field) {
+      const targetName = FIELD_SIGNER_MAP[field.id] || CATEGORY_SIGNER_MAP[field.category];
+      const match = targetName ? signers.find(s => s.name === targetName) : null;
+      setSelectedSigner(match?.id || 1);
+    }
+  }, [signers]);
+
+  const addCustomSigner = useCallback((name) => {
+    const maxId = Math.max(...signers.map(s => s.id), 0);
+    const newId = maxId + 1;
+    const colorIdx = (signers.length - DEFAULT_SIGNERS.length) % CUSTOM_SIGNER_COLORS.length;
+    setSigners(prev => [...prev, {
+      id: newId, name,
+      color: CUSTOM_SIGNER_COLORS[colorIdx],
+      emailField: null, // resolved at send time from CRM contact
+      custom: true,
+    }]);
+    return newId;
+  }, [signers]);
+
+  const removeCustomSigner = useCallback((signerId) => {
+    const signer = signers.find(s => s.id === signerId);
+    if (!signer?.custom) return;
+    setSigners(prev => prev.filter(s => s.id !== signerId));
+    setPlacedFields(prev => prev.map(f => f.signerId === signerId ? { ...f, signerId: 1 } : f));
+  }, [signers]);
 
   const deleteField = (fieldId) => {
     setPlacedFields(placedFields.filter(f => f.id !== fieldId));
@@ -605,9 +667,12 @@ export default function useTemplateBuilder() {
   [filteredCrmFields]);
 
   const categoryLabels = {
-    base: 'Base Contact', personal: 'Personal Information',
-    address: 'Address', guardian: 'Guardian Information',
-    academic: 'Academic', signature: 'Signature',
+    base: 'Informations de base', personal: 'Informations personnelles',
+    education: 'Education', health: 'Sante',
+    address: 'Adresse', professional: 'Professionnel',
+    guardian: 'Representant Legal', financial: 'Representant Financier',
+    fillout: 'Donnees Fillout', metadata: 'Metadonnees',
+    signatures: 'Signatures',
   };
 
   const signerOptions = useMemo(() =>
@@ -630,11 +695,12 @@ export default function useTemplateBuilder() {
     // Refs
     pdfCanvasRef, overlayCanvasRef, containerRef,
     // Derived
-    groupedFields, categoryLabels, getSignerById, getFieldDisplayLabel,
+    groupedFields, categoryLabels, getSignerById, getFieldDisplayLabel, getAutoSignerForField,
     // Confirm dialog
     dialogProps,
     // Actions
     handleFileUpload, handleMouseDown, handleMouseMove, handleMouseUp,
     deleteField, updateFieldSigner, handleSubmitTemplate, handleDeleteTemplate, resetForm,
+    selectCrmField, addCustomSigner, removeCustomSigner,
   };
 }

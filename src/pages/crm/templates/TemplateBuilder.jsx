@@ -23,16 +23,17 @@ export default function TemplateBuilder() {
     zoom, setZoom, templateName, setTemplateName, searchQuery, setSearchQuery,
     loading, error, setError, success, currentStep, editingTemplateId,
     pdfCanvasRef, overlayCanvasRef, containerRef,
-    groupedFields, categoryLabels, getSignerById, getFieldDisplayLabel,
+    groupedFields, categoryLabels, getSignerById, getFieldDisplayLabel, getAutoSignerForField,
     dialogProps,
     handleFileUpload, handleMouseDown, handleMouseMove, handleMouseUp,
     deleteField, updateFieldSigner, handleSubmitTemplate, resetForm,
+    selectCrmField, addCustomSigner, removeCustomSigner,
   } = useTemplateBuilder();
 
   return (
-    <Page className="h-screen bg-gray-50">
+    <Page className="h-[100vh] flex flex-col bg-gray-50 overflow-hidden">
       {/* Header */}
-      <Stack gap={2} className="px-6 py-5 border-b border-gray-100">
+      <Stack gap={2} className="flex-shrink-0 px-6 py-5 border-b border-gray-100">
         <Flex justify="between" align="start">
           <Stack gap={1}>
             <PageHeader
@@ -47,18 +48,18 @@ export default function TemplateBuilder() {
 
       {/* Alert Messages */}
       {error && (
-        <Card className="mx-6 mt-4">
+        <Card className="flex-shrink-0 mx-6 mt-4">
           <Alert variant="error" title="Error" dismissible onDismiss={() => setError(null)}>{error}</Alert>
         </Card>
       )}
       {success && (
-        <Card className="mx-6 mt-4">
+        <Card className="flex-shrink-0 mx-6 mt-4">
           <Alert variant="success" title="Success">{success}</Alert>
         </Card>
       )}
 
       {/* Main Content */}
-      <Flex align="stretch" className="flex-1 overflow-hidden">
+      <Flex align="stretch" className="flex-1 min-h-0 overflow-hidden">
         {/* Left Sidebar - CRM Fields */}
         <CrmFieldsSidebar
           pdfFile={pdfFile}
@@ -66,6 +67,7 @@ export default function TemplateBuilder() {
           setSearchQuery={setSearchQuery}
           selectedCrmField={selectedCrmField}
           setSelectedCrmField={setSelectedCrmField}
+          selectCrmField={selectCrmField}
           selectedSigner={selectedSigner}
           setSelectedSigner={setSelectedSigner}
           signerOptions={signerOptions}
@@ -74,6 +76,9 @@ export default function TemplateBuilder() {
           categoryLabels={categoryLabels}
           placedFields={placedFields}
           getSignerById={getSignerById}
+          getAutoSignerForField={getAutoSignerForField}
+          addCustomSigner={addCustomSigner}
+          removeCustomSigner={removeCustomSigner}
         />
 
         {/* Center - PDF Viewer */}
@@ -174,25 +179,38 @@ function ProgressLabels({ currentStep }) {
 function CrmFieldsSidebar({
   pdfFile, searchQuery, setSearchQuery,
   selectedCrmField, setSelectedCrmField,
+  selectCrmField,
   selectedSigner, setSelectedSigner, signerOptions,
   signers, groupedFields, categoryLabels,
-  placedFields, getSignerById,
+  placedFields, getSignerById, getAutoSignerForField,
+  addCustomSigner, removeCustomSigner,
 }) {
+  const [newSignerName, setNewSignerName] = React.useState('');
+  const [showAddSigner, setShowAddSigner] = React.useState(false);
+
+  const autoSigner = selectedCrmField ? getAutoSignerForField(selectedCrmField) : null;
+  const isForced = autoSigner && selectedCrmField?.type === 'signature';
+
   return (
-    <Stack gap={0} className="w-80 border-r border-gray-100">
-      <Stack gap={3} className="p-4">
-        <SubHeader>CRM Fields</SubHeader>
-        <SearchInput value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search fields..." />
+    <Stack gap={0} className="w-80 border-r border-gray-100 h-full overflow-hidden">
+      <Stack gap={3} className="flex-shrink-0 p-4">
+        <SubHeader>Champs CRM</SubHeader>
+        <SearchInput value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Rechercher un champ..." />
 
         {selectedCrmField && (
           <Card className="border-primary-200">
             <CardContent>
               <Stack gap={2}>
                 <Stack gap={1}>
-                  <Text variant="small" className="font-medium text-primary-900">Selected Field:</Text>
+                  <Text variant="small" className="font-medium text-primary-900">Champ selectionne:</Text>
                   <Text variant="body" className="font-semibold text-primary-700">{selectedCrmField.name}</Text>
                 </Stack>
-                {!selectedCrmField.defaultSignerId && (
+                {isForced ? (
+                  <Inline gap={2}>
+                    <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: autoSigner.color }} />
+                    <Small className="text-primary-700">Auto: {autoSigner.name}</Small>
+                  </Inline>
+                ) : (
                   <FormField label="Assigner a:">
                     <Select
                       value={selectedSigner}
@@ -202,14 +220,8 @@ function CrmFieldsSidebar({
                     />
                   </FormField>
                 )}
-                {selectedCrmField.defaultSignerId && (
-                  <Inline gap={2}>
-                    <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: getSignerById(selectedCrmField.defaultSignerId)?.color }} />
-                    <Small className="text-primary-700">Auto: {getSignerById(selectedCrmField.defaultSignerId)?.name}</Small>
-                  </Inline>
-                )}
-                <Small className="text-primary-600">Click and drag on the PDF to place this field</Small>
-                <Button variant="ghost" size="sm" onClick={() => setSelectedCrmField(null)}>Cancel</Button>
+                <Small className="text-primary-600">Cliquez et dessinez sur le PDF pour placer ce champ</Small>
+                <Button variant="ghost" size="sm" onClick={() => setSelectedCrmField(null)}>Annuler</Button>
               </Stack>
             </CardContent>
           </Card>
@@ -222,20 +234,48 @@ function CrmFieldsSidebar({
                 <SubHeader>Signataires</SubHeader>
                 <Stack gap={1}>
                   {signers.map(signer => (
-                    <Inline key={signer.id} gap={2}>
-                      <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: signer.color }} />
-                      <Small>{signer.name}</Small>
-                    </Inline>
+                    <Flex key={signer.id} justify="between" align="center">
+                      <Inline gap={2}>
+                        <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: signer.color }} />
+                        <Small>{signer.name}</Small>
+                      </Inline>
+                      {signer.custom && (
+                        <IconButton icon={Trash2} size="xs" variant="danger-ghost" onClick={() => removeCustomSigner(signer.id)} title="Supprimer" />
+                      )}
+                    </Flex>
                   ))}
                 </Stack>
-                <Small muted className="italic">Les champs signature sont auto-assignes au signataire correspondant.</Small>
+                {showAddSigner ? (
+                  <Inline gap={2}>
+                    <Input
+                      type="text"
+                      value={newSignerName}
+                      onChange={(e) => setNewSignerName(e.target.value)}
+                      placeholder="Nom du signataire"
+                      className="flex-1"
+                      autoFocus
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && newSignerName.trim()) {
+                          addCustomSigner(newSignerName.trim());
+                          setNewSignerName('');
+                          setShowAddSigner(false);
+                        }
+                        if (e.key === 'Escape') setShowAddSigner(false);
+                      }}
+                    />
+                    <Button size="sm" onClick={() => { if (newSignerName.trim()) { addCustomSigner(newSignerName.trim()); setNewSignerName(''); setShowAddSigner(false); } }}>OK</Button>
+                  </Inline>
+                ) : (
+                  <Button variant="ghost" size="sm" onClick={() => setShowAddSigner(true)}>+ Ajouter un signataire</Button>
+                )}
+                <Small muted className="italic">Les champs sont auto-assignes selon leur categorie (legal, financier, etc.)</Small>
               </Stack>
             </CardContent>
           </Card>
         )}
       </Stack>
 
-      <Stack gap={6} className="flex-1 overflow-y-auto p-4 pt-0">
+      <Stack gap={6} className="flex-1 min-h-0 overflow-y-auto p-4 pt-0">
         {Object.entries(groupedFields).map(([category, fields]) => (
           <Stack key={category} gap={2}>
             <SubHeader>{categoryLabels[category] || category}</SubHeader>
@@ -246,7 +286,7 @@ function CrmFieldsSidebar({
                 return (
                   <Card
                     key={field.id} bordered hover={!!pdfFile}
-                    onClick={() => pdfFile && setSelectedCrmField(field)}
+                    onClick={() => pdfFile && selectCrmField(field)}
                     className={`cursor-pointer ${isSelected ? 'border-primary-200 text-primary-900' : isPlaced ? 'border-emerald-200 text-emerald-900' : 'border-gray-100 text-gray-700'} ${!pdfFile ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <CardContent>
@@ -254,7 +294,7 @@ function CrmFieldsSidebar({
                         <Text variant="value">{field.name}</Text>
                         {isPlaced && <Check size={14} strokeWidth={1.5} className="text-emerald-600" />}
                       </Flex>
-                      <Small muted>{field.type} {field.required && '(required)'}</Small>
+                      <Small muted>{field.type} {field.required && '(requis)'}</Small>
                     </CardContent>
                   </Card>
                 );
@@ -353,12 +393,12 @@ function PlacedFieldsSidebar({
   loading, onSubmit, onReset,
 }) {
   return (
-    <Stack gap={0} className="w-80 border-l border-gray-100">
-      <Stack gap={0} className="p-4">
+    <Stack gap={0} className="w-80 border-l border-gray-100 h-full overflow-hidden">
+      <Stack gap={0} className="flex-shrink-0 p-4">
         <SubHeader>Placed Fields ({placedFields.length})</SubHeader>
       </Stack>
 
-      <Stack gap={0} className="flex-1 overflow-y-auto p-4 pt-0">
+      <Stack gap={0} className="flex-1 min-h-0 overflow-y-auto p-4 pt-0">
         {placedFields.length === 0 ? (
           <EmptyState icon={Layers} title="No fields placed yet" description="Select a field and draw on the PDF" />
         ) : (
@@ -427,7 +467,7 @@ function PlacedFieldsSidebar({
       </Stack>
 
       {pdfFile && (
-        <Stack gap={3} className="p-4 border-t border-gray-100">
+        <Stack gap={3} className="flex-shrink-0 p-4 border-t border-gray-100">
           <FormField label="Nom du Template">
             <Input type="text" value={templateName} onChange={(e) => setTemplateName(e.target.value)} placeholder="ex: Contrat d'inscription etudiant" />
           </FormField>
