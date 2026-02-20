@@ -56,6 +56,13 @@ export const ENTITY_TYPES = {
   },
 
   // === ADMISSIONS ===
+  interviewSlot: {
+    basePath: '/interview-slots',
+    detailPath: '/interview-slots/:id',
+    labelField: 'title',
+    icon: 'Calendar',
+    color: 'blue',
+  },
   candidate: {
     basePath: '/admissions',
     detailPath: '/admissions/candidates/:id',

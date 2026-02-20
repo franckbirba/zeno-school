@@ -15,10 +15,8 @@ export const enrollmentsConfig = {
   detailPath: '/enrollments/:id',
 
   // === DATA SOURCE ===
-  // Note: Uses enrollmentStore which is separate from apiStore
-  // The wrapper component handles data fetching
   dataSource: {
-    store: 'enrollmentStore',
+    store: 'apiStore',
     dataKey: 'enrollments',
     fetchAction: 'fetchEnrollments',
   },
@@ -98,18 +96,70 @@ export const enrollmentsConfig = {
   },
 
   // === ACTIONS ===
-  // Header actions handled by wrapper page
   actions: {
-    header: [],
-    row: [],
+    header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/enrollments/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
+    ],
+    row: [
+      {
+        id: 'view',
+        label: 'Voir',
+        icon: 'Eye',
+        navigateTo: '/enrollments/:id',
+      },
+    ],
   },
 
   // === STATS ===
   stats: [
     { key: 'total', label: 'Total', icon: 'ClipboardList', color: 'gray' },
-    { key: 'admitted', label: 'Admis (a inscrire)', icon: 'Clock', color: 'amber' },
-    { key: 'in_progress', label: 'En cours', icon: 'Clock', color: 'blue' },
-    { key: 'completed', label: 'Inscrits', icon: 'CheckCircle', color: 'green' },
-    { key: 'abandoned', label: 'Abandonnes', icon: 'XCircle', color: 'red' },
+    {
+      key: 'custom',
+      label: 'En cours',
+      icon: 'Clock',
+      color: 'blue',
+      compute: (data) => data.filter((e) => e.status === 'in_progress').length,
+    },
+    {
+      key: 'custom',
+      label: 'Inscrits',
+      icon: 'CheckCircle',
+      color: 'green',
+      compute: (data) => data.filter((e) => e.status === 'completed').length,
+    },
+    {
+      key: 'custom',
+      label: 'Abandonnes',
+      icon: 'XCircle',
+      color: 'red',
+      compute: (data) => data.filter((e) => e.status === 'abandoned').length,
+    },
   ],
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/enrollments',
+    fields: [
+      { csvKey: 'Prenom', modelKey: 'firstName', label: 'Prenom du candidat', required: true, example: 'Jean' },
+      { csvKey: 'Nom', modelKey: 'lastName', label: 'Nom du candidat', required: true, example: 'Dupont' },
+      { csvKey: 'Email', modelKey: 'email', label: 'Email', required: true, example: 'jean.dupont@email.com' },
+      { csvKey: 'Telephone', modelKey: 'phone', label: 'Telephone', example: '+225 07 00 00 00' },
+      { csvKey: 'Programme', modelKey: 'program', label: 'Programme', example: 'Coding & Innovation' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : admitted, in_progress, completed', example: 'admitted' },
+    ],
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'candidateName', label: 'Candidat' },
+      { key: 'candidateSnapshot.email', label: 'Email' },
+      { key: 'program', label: 'Programme' },
+      { key: 'status', label: 'Statut' },
+      { key: 'progress', label: 'Progression (%)' },
+      { key: 'currentStep', label: 'Etape' },
+      { key: 'createdAt', label: 'Date' },
+    ],
+  },
 };

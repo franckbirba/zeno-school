@@ -387,6 +387,12 @@ export const ROUTES = {
     breadcrumb: ['Admissions', 'Inscriptions', 'Détail'],
     parent: 'enrollments',
   },
+  'enrollments-import': {
+    path: '/enrollments/import',
+    label: 'Import Inscriptions',
+    breadcrumb: ['Admissions', 'Inscriptions', 'Import'],
+    parent: 'enrollments',
+  },
   'interview-slots': {
     path: '/interview-slots',
     label: 'Créneaux d\'entretien',
@@ -396,6 +402,19 @@ export const ROUTES = {
     path: '/interview-slots/new',
     label: 'Nouveaux Créneaux',
     breadcrumb: ['Admissions', 'Créneaux d\'entretien', 'Nouveau'],
+    parent: 'interview-slots',
+  },
+  'interview-slot-detail': {
+    path: '/interview-slots/:id',
+    label: 'Detail Creneau',
+    breadcrumb: ['Admissions', 'Creneaux d\'entretien', 'Detail'],
+    parent: 'interview-slots',
+    entityType: 'interviewSlot',
+  },
+  'interview-slots-import': {
+    path: '/interview-slots/import',
+    label: 'Import Creneaux',
+    breadcrumb: ['Admissions', 'Creneaux d\'entretien', 'Import'],
     parent: 'interview-slots',
   },
   'quiz-management': {
@@ -425,6 +444,18 @@ export const ROUTES = {
     path: '/quiz-management/questions/:id/edit',
     label: 'Modifier Question',
     breadcrumb: ['Admissions', 'QCM & Tests', 'Modifier'],
+    parent: 'quiz-management',
+  },
+  'quizzes-import': {
+    path: '/quiz-management/quizzes/import',
+    label: 'Import Quiz',
+    breadcrumb: ['Admissions', 'QCM & Tests', 'Import Quiz'],
+    parent: 'quiz-management',
+  },
+  'questions-import': {
+    path: '/quiz-management/questions/import',
+    label: 'Import Questions',
+    breadcrumb: ['Admissions', 'QCM & Tests', 'Import Questions'],
     parent: 'quiz-management',
   },
   templates: {

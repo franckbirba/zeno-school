@@ -18,12 +18,15 @@ export const useDatasetUIStore = create((set, get) => ({
   totalCount: 0,
   filteredCount: 0,
 
+  // Extra JSX to render in the header (e.g. tab switchers)
+  headerExtra: null,
+
   // Action handler ref - Dataset registers its handleAction callback
   _actionHandler: null,
 
   // Register a dataset (called on mount)
-  register: ({ config, filterConfigs, totalCount, filteredCount, onAction }) =>
-    set({ config, filterConfigs, totalCount, filteredCount, _actionHandler: onAction || null }),
+  register: ({ config, filterConfigs, totalCount, filteredCount, onAction, headerExtra }) =>
+    set({ config, filterConfigs, totalCount, filteredCount, _actionHandler: onAction || null, headerExtra: headerExtra || null }),
 
   // Update counts and filter options (called on data/filter change)
   update: (data) => set((state) => ({ ...state, ...data })),
@@ -36,5 +39,5 @@ export const useDatasetUIStore = create((set, get) => ({
 
   // Unregister (called on unmount)
   unregister: () =>
-    set({ config: null, filterConfigs: [], totalCount: 0, filteredCount: 0, _actionHandler: null }),
+    set({ config: null, filterConfigs: [], totalCount: 0, filteredCount: 0, _actionHandler: null, headerExtra: null }),
 }));

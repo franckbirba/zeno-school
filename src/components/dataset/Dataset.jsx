@@ -54,6 +54,7 @@ export function Dataset({
   embedded = false,
   pageSize: propPageSize,
   customViews = {},
+  headerExtra,
 }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -355,6 +356,7 @@ export function Dataset({
       totalCount: data?.length || 0,
       filteredCount: filteredData.length,
       onAction: handleAction,
+      headerExtra,
     });
     return () => {
       if (registeredConfigId.current === configId) {
@@ -584,7 +586,7 @@ export function Dataset({
         <ViewComponent
           config={config}
           data={filteredData}
-          onRowClick={handleRowClick}
+          onRowClick={(config?.detailPath || config?.detailModal) ? handleRowClick : undefined}
           loading={loading}
           error={error}
           onAction={handleAction}

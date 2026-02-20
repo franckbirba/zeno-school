@@ -66,6 +66,7 @@ export function TableView({
         render: (_, row) => (
           <Flex gap={0} justify="end" className="row-actions">
             {config.actions.row.map(action => {
+              if (action.condition && !action.condition(row)) return null;
               const Icon = Icons[action.icon];
               if (!Icon) return null;
 

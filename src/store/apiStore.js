@@ -81,6 +81,10 @@ export const useApiStore = create((set, get) => ({
     retroTasks: false,
     contacts: false,
     messageTemplates: false,
+    interviewSlots: false,
+    quizzes: false,
+    questions: false,
+    enrollments: false,
   },
 
   // Errors
@@ -114,6 +118,10 @@ export const useApiStore = create((set, get) => ({
     retroTasks: null,
     contacts: null,
     messageTemplates: null,
+    interviewSlots: null,
+    quizzes: null,
+    questions: null,
+    enrollments: null,
   },
 
   // Data
@@ -146,6 +154,11 @@ export const useApiStore = create((set, get) => ({
   retroTasks: [],
   contacts: [],
   messageTemplates: [],
+  interviewSlots: [],
+  quizzes: [],
+  questions: [],
+  enrollments: [],
+  admittedCandidates: [],
   roles: [],
   teams: [],
 
@@ -2271,6 +2284,166 @@ export const useApiStore = create((set, get) => ({
       return duplicate;
     } catch (error) {
       console.error('Error duplicating message template:', error);
+      throw error;
+    }
+  },
+
+  // ========== INTERVIEW SLOTS ==========
+  fetchInterviewSlots: async () => {
+    const { setLoading, setError } = get();
+    setLoading('interviewSlots', true);
+    setError('interviewSlots', null);
+    try {
+      const response = await apiService.request('/interview-slots');
+      const interviewSlots = response.slots || response.data || response || [];
+      set({ interviewSlots });
+      return interviewSlots;
+    } catch (error) {
+      setError('interviewSlots', error.message);
+      console.error('Error fetching interview slots:', error);
+      throw error;
+    } finally {
+      setLoading('interviewSlots', false);
+    }
+  },
+
+  deleteInterviewSlot: async (id) => {
+    try {
+      await apiService.request(`/interview-slots/${id}`, { method: 'DELETE' });
+      set((state) => ({
+        interviewSlots: state.interviewSlots.filter((s) => (s._id || s.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting interview slot:', error);
+      throw error;
+    }
+  },
+
+  cancelInterviewBooking: async (id) => {
+    try {
+      await apiService.request(`/interview-slots/${id}/cancel`, { method: 'POST' });
+      set((state) => ({
+        interviewSlots: state.interviewSlots.map((s) =>
+          (s._id || s.id) === id ? { ...s, status: 'available', candidateName: null, candidateEmail: null } : s
+        ),
+      }));
+    } catch (error) {
+      console.error('Error canceling interview booking:', error);
+      throw error;
+    }
+  },
+
+  // ========== QUIZZES ==========
+  fetchQuizzes: async () => {
+    const { setLoading, setError } = get();
+    setLoading('quizzes', true);
+    setError('quizzes', null);
+    try {
+      const response = await apiService.request('/quizzes');
+      const quizzes = response.quizzes || response.data || response || [];
+      set({ quizzes });
+      return quizzes;
+    } catch (error) {
+      setError('quizzes', error.message);
+      console.error('Error fetching quizzes:', error);
+      throw error;
+    } finally {
+      setLoading('quizzes', false);
+    }
+  },
+
+  deleteQuiz: async (id) => {
+    try {
+      await apiService.request(`/quizzes/${id}`, { method: 'DELETE' });
+      set((state) => ({
+        quizzes: state.quizzes.filter((q) => (q._id || q.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting quiz:', error);
+      throw error;
+    }
+  },
+
+  // ========== QUESTIONS ==========
+  fetchQuestions: async () => {
+    const { setLoading, setError } = get();
+    setLoading('questions', true);
+    setError('questions', null);
+    try {
+      const response = await apiService.request('/questions');
+      const questions = response.questions || response.data || response || [];
+      set({ questions });
+      return questions;
+    } catch (error) {
+      setError('questions', error.message);
+      console.error('Error fetching questions:', error);
+      throw error;
+    } finally {
+      setLoading('questions', false);
+    }
+  },
+
+  deleteQuestion: async (id) => {
+    try {
+      await apiService.request(`/questions/${id}`, { method: 'DELETE' });
+      set((state) => ({
+        questions: state.questions.filter((q) => (q._id || q.id) !== id),
+      }));
+    } catch (error) {
+      console.error('Error deleting question:', error);
+      throw error;
+    }
+  },
+
+  // ========== ENROLLMENTS ==========
+  fetchEnrollments: async () => {
+    const { setLoading, setError } = get();
+    setLoading('enrollments', true);
+    setError('enrollments', null);
+    try {
+      const [enrollmentsRes, admittedRes] = await Promise.all([
+        apiService.request('/enrollments'),
+        apiService.request('/enrollments/admitted'),
+      ]);
+      const enrollments = enrollmentsRes.data || enrollmentsRes || [];
+      const admittedCandidates = admittedRes.data || admittedRes || [];
+      set({ enrollments, admittedCandidates });
+      return enrollments;
+    } catch (error) {
+      setError('enrollments', error.message);
+      console.error('Error fetching enrollments:', error);
+      throw error;
+    } finally {
+      setLoading('enrollments', false);
+    }
+  },
+
+  fetchEnrollmentStats: async () => {
+    try {
+      const result = await apiService.request('/enrollments/stats');
+      return result.data || result || null;
+    } catch (error) {
+      console.error('Error fetching enrollment stats:', error);
+      return null;
+    }
+  },
+
+  createEnrollment: async (candidateId, cursusId, promotionId) => {
+    try {
+      const body = { candidateId };
+      if (cursusId) body.cursusId = cursusId;
+      if (promotionId) body.promotionId = promotionId;
+      const result = await apiService.request('/enrollments', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      });
+      const enrollment = result.data || result;
+      set((state) => ({
+        enrollments: [enrollment, ...state.enrollments],
+      }));
+      return enrollment;
+    } catch (error) {
+      console.error('Error creating enrollment:', error);
       throw error;
     }
   },

@@ -6,6 +6,8 @@ import { Card, CardContent, Stack, Flex, Button, Title, Muted, Divider } from '.
 /**
  * FormPage - Generic form page layout for Dataset forms
  * Provides consistent styling for all form pages
+ *
+ * fillHeight: when true, the page fills the viewport and the last section scrolls
  */
 export function FormPage({
   title,
@@ -20,6 +22,7 @@ export function FormPage({
   submitDisabled = false,
   children,
   sections,
+  fillHeight = false,
 }) {
   const navigate = useNavigate();
 
@@ -31,10 +34,12 @@ export function FormPage({
     }
   };
 
+  const fh = fillHeight;
+
   return (
-    <div className="w-[90%] mx-auto">
+    <div className={`w-[90%] mx-auto ${fh ? 'h-[calc(100vh_-_5rem)] flex flex-col overflow-hidden' : ''}`}>
       {/* Header */}
-      <Flex gap={4} align="center" className="mb-6">
+      <Flex gap={4} align="center" className={`mb-6 ${fh ? 'shrink-0' : ''}`}>
         <button
           onClick={handleBack}
           className="text-[var(--accent-primary)] hover:opacity-70 transition-opacity"
@@ -51,32 +56,35 @@ export function FormPage({
       </Flex>
 
       {/* Form Card */}
-      <Card className="overflow-hidden">
-        <form onSubmit={onSubmit}>
-          <CardContent className="p-0">
+      <Card className={`overflow-hidden ${fh ? 'flex-1 min-h-0 flex flex-col' : ''}`}>
+        <form onSubmit={onSubmit} className={fh ? 'flex-1 flex flex-col min-h-0' : ''}>
+          <CardContent className={`p-0 ${fh ? 'flex-1 flex flex-col min-h-0' : ''}`}>
             {/* If sections are provided, render them with dividers */}
             {sections ? (
-              <Stack gap={0}>
-                {sections.map((section, index) => (
-                  <div key={index}>
-                    {index > 0 && <Divider />}
-                    <div className="p-5">
-                      {section.title && (
-                        <Flex gap={2} align="center" className="mb-4">
-                          {section.icon && (
-                            <section.icon size={14} className="text-[var(--text-secondary)]" />
-                          )}
-                          <span className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide">
-                            {section.title}
-                          </span>
-                        </Flex>
-                      )}
-                      <Stack gap={4}>
-                        {section.content}
-                      </Stack>
+              <Stack gap={0} className={fh ? 'flex-1 min-h-0 flex flex-col' : ''}>
+                {sections.map((section, index) => {
+                  const isLast = fh && index === sections.length - 1;
+                  return (
+                    <div key={index} className={isLast ? 'flex-1 min-h-0 overflow-y-auto' : fh ? 'shrink-0' : ''}>
+                      {index > 0 && <Divider />}
+                      <div className="p-5">
+                        {section.title && (
+                          <Flex gap={2} align="center" className="mb-4">
+                            {section.icon && (
+                              <section.icon size={14} className="text-[var(--text-secondary)]" />
+                            )}
+                            <span className="text-sm font-medium text-[var(--text-secondary)] uppercase tracking-wide">
+                              {section.title}
+                            </span>
+                          </Flex>
+                        )}
+                        <Stack gap={4}>
+                          {section.content}
+                        </Stack>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </Stack>
             ) : (
               /* Simple content without sections */
@@ -89,7 +97,7 @@ export function FormPage({
           </CardContent>
 
           {/* Footer with actions */}
-          <div className="px-5 py-4 bg-[var(--bg-secondary)] border-t border-[var(--border-primary)]">
+          <div className={`px-5 py-4 bg-[var(--bg-secondary)] border-t border-[var(--border-primary)] ${fh ? 'shrink-0' : ''}`}>
             <Flex justify="end" gap={3}>
               <Button
                 type="button"

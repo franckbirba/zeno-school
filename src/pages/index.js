@@ -85,6 +85,7 @@ export {
   QuestionForm,
   InterviewSlotsDataset,
   InterviewSlotForm,
+  InterviewSlotDetail,
   EnrollmentsDataset,
   EnrollmentDetail,
   CampaignForm,

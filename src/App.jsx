@@ -40,6 +40,7 @@ import {
   EnrollmentDetail,
   InterviewSlotsDataset,
   InterviewSlotForm,
+  InterviewSlotDetail,
   CampaignForm,
   CandidateSignup,
   CandidatePortal,
@@ -388,12 +389,17 @@ function MainApp() {
             <Route path="admissions/process-templates" element={<PageRoute pageId="admissions-pipeline"><ProcessTemplatesListModal /></PageRoute>} />
             <Route path="admissions/analytics" element={<PageRoute pageId="admissions-pipeline"><AnalyticsDashboardModal /></PageRoute>} />
             <Route path="enrollments" element={<PageRoute pageId="enrollments"><EnrollmentsDataset /></PageRoute>} />
+            <Route path="enrollments/import" element={<PageRoute pageId="enrollments"><ImportPage entity="enrollments" /></PageRoute>} />
             <Route path="enrollments/:id" element={<PageRoute pageId="enrollments"><EnrollmentDetail /></PageRoute>} />
             <Route path="interview-slots" element={<PageRoute pageId="interview-slots"><InterviewSlotsDataset /></PageRoute>} />
+            <Route path="interview-slots/import" element={<PageRoute pageId="interview-slots"><ImportPage entity="interviewSlots" /></PageRoute>} />
             <Route path="interview-slots/new" element={<PageRoute pageId="interview-slots"><InterviewSlotForm /></PageRoute>} />
+            <Route path="interview-slots/:id" element={<PageRoute pageId="interview-slots"><InterviewSlotDetail /></PageRoute>} />
             <Route path="quiz-management" element={<PageRoute pageId="quiz-management"><QuizzesDataset /></PageRoute>} />
+            <Route path="quiz-management/quizzes/import" element={<PageRoute pageId="quiz-management"><ImportPage entity="quizzes" /></PageRoute>} />
             <Route path="quiz-management/quizzes/new" element={<QuizForm />} />
             <Route path="quiz-management/quizzes/:id/edit" element={<QuizForm />} />
+            <Route path="quiz-management/questions/import" element={<PageRoute pageId="quiz-management"><ImportPage entity="questions" /></PageRoute>} />
             <Route path="quiz-management/questions/new" element={<QuestionForm />} />
             <Route path="quiz-management/questions/:id/edit" element={<QuestionForm />} />
 

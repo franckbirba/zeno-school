@@ -12,7 +12,7 @@ export const quizzesConfig = {
 
   // === ROUTES ===
   basePath: '/quiz-management',
-  detailPath: '/quiz-management/:id',
+  detailPath: '/quiz-management/quizzes/:id/edit',
 
   // === DATA SOURCE ===
   dataSource: {
@@ -112,16 +112,82 @@ export const quizzesConfig = {
 
   // === ACTIONS ===
   actions: {
-    header: [],
-    row: [],
+    header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/quiz-management/quizzes/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
+      {
+        id: 'create',
+        label: 'Nouveau Quiz',
+        icon: 'Plus',
+        variant: 'primary',
+        navigateTo: '/quiz-management/quizzes/new',
+      },
+    ],
+    row: [
+      {
+        id: 'delete',
+        label: 'Supprimer',
+        icon: 'Trash2',
+        handler: 'deleteQuiz',
+        variant: 'danger',
+      },
+    ],
   },
 
   // === STATS ===
   stats: [
     { key: 'total', label: 'Total', icon: 'ClipboardList', color: 'primary' },
-    { key: 'published', label: 'Publies', icon: 'CheckCircle', color: 'green' },
-    { key: 'draft', label: 'Brouillons', icon: 'FileText', color: 'orange' },
+    {
+      key: 'custom',
+      label: 'Publies',
+      icon: 'CheckCircle',
+      color: 'green',
+      compute: (data) => data.filter((q) => q.status === 'published').length,
+    },
+    {
+      key: 'custom',
+      label: 'Brouillons',
+      icon: 'FileText',
+      color: 'orange',
+      compute: (data) => data.filter((q) => q.status === 'draft').length,
+    },
   ],
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/quizzes',
+    fields: [
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true, example: 'Test admission 2025' },
+      { csvKey: 'Description', modelKey: 'description', label: 'Description', example: 'Test general d\'admission' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type : admission, technical, language, other', required: true, example: 'admission' },
+      { csvKey: 'Specialite', modelKey: 'specialty', label: 'Specialite : coding, cybersecurity, data, cloud', example: '' },
+      { csvKey: 'Duree (s)', modelKey: 'duration', label: 'Duree en secondes', required: true, example: '3600' },
+      { csvKey: 'Score de passage', modelKey: 'passingScore', label: 'Score de passage (%)', required: true, example: '70' },
+      { csvKey: 'Tentatives max', modelKey: 'maxAttempts', label: 'Tentatives max', example: '2' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : draft, published, archived', example: 'draft' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.duration) result.duration = parseInt(result.duration) || 3600;
+      if (result.passingScore) result.passingScore = parseInt(result.passingScore) || 70;
+      if (result.maxAttempts) result.maxAttempts = parseInt(result.maxAttempts) || 2;
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'name', label: 'Nom' },
+      { key: 'type', label: 'Type' },
+      { key: 'specialty', label: 'Specialite' },
+      { key: 'duration', label: 'Duree (s)' },
+      { key: 'passingScore', label: 'Score de passage' },
+      { key: 'maxAttempts', label: 'Tentatives max' },
+      { key: 'status', label: 'Statut' },
+      { key: 'questionsCount', label: 'Nb questions' },
+    ],
+  },
 };
 
 /**
@@ -218,7 +284,74 @@ export const questionsConfig = {
 
   // === ACTIONS ===
   actions: {
-    header: [],
-    row: [],
+    header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/quiz-management/questions/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
+      {
+        id: 'create',
+        label: 'Nouvelle Question',
+        icon: 'Plus',
+        variant: 'primary',
+        navigateTo: '/quiz-management/questions/new',
+      },
+    ],
+    row: [
+      {
+        id: 'edit',
+        label: 'Modifier',
+        icon: 'Edit2',
+        navigateTo: '/quiz-management/questions/:id/edit',
+      },
+      {
+        id: 'delete',
+        label: 'Supprimer',
+        icon: 'Trash2',
+        handler: 'deleteQuestion',
+        variant: 'danger',
+      },
+    ],
+  },
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/questions',
+    fields: [
+      { csvKey: 'Question', modelKey: 'text', label: 'Texte de la question', required: true, example: 'Quelle est la difference entre TCP et UDP ?' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type : single-choice, multiple-choice, true-false', required: true, example: 'single-choice' },
+      { csvKey: 'Categorie', modelKey: 'category', label: 'Categorie', example: 'Reseau' },
+      { csvKey: 'Difficulte', modelKey: 'difficulty', label: 'Difficulte : easy, medium, hard', required: true, example: 'medium' },
+      { csvKey: 'Points', modelKey: 'points', label: 'Points', example: '1' },
+      { csvKey: 'Choix 1', modelKey: 'choice1', label: 'Choix 1', example: 'TCP est oriente connexion' },
+      { csvKey: 'Choix 2', modelKey: 'choice2', label: 'Choix 2', example: 'UDP est oriente connexion' },
+      { csvKey: 'Choix 3', modelKey: 'choice3', label: 'Choix 3', example: 'Les deux sont identiques' },
+      { csvKey: 'Choix 4', modelKey: 'choice4', label: 'Choix 4', example: 'Aucun des deux' },
+      { csvKey: 'Reponse correcte', modelKey: 'correctAnswer', label: 'Indice(s) correct(s) (1-4, separes par |)', required: true, example: '1' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.points) result.points = parseInt(result.points) || 1;
+      // Build choices array
+      const choices = [];
+      const correctIndices = (result.correctAnswer || '').split('|').map(i => parseInt(i.trim()));
+      for (let i = 1; i <= 4; i++) {
+        const text = result[`choice${i}`];
+        if (text) choices.push({ text, isCorrect: correctIndices.includes(i) });
+        delete result[`choice${i}`];
+      }
+      result.choices = choices;
+      delete result.correctAnswer;
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'text', label: 'Question' },
+      { key: 'type', label: 'Type' },
+      { key: 'category', label: 'Categorie' },
+      { key: 'difficulty', label: 'Difficulte' },
+      { key: 'points', label: 'Points' },
+    ],
   },
 };

@@ -43,6 +43,171 @@ export const contactsConfig = {
     fetchAction: 'fetchContacts',
   },
 
+  // === AVAILABLE VIEWS ===
+  views: [
+    { id: 'table', label: 'Liste', component: 'TableView', default: true },
+  ],
+
+  // === TABLE COLUMNS ===
+  columns: [
+    {
+      key: 'fullName',
+      label: 'Nom',
+      sortable: true,
+      primary: true,
+      width: '20%',
+      render: 'custom',
+      renderFn: (item) => `${item.firstName || ''} ${item.lastName || ''}`.trim() || '-',
+    },
+    {
+      key: 'email',
+      label: 'Email',
+      width: '20%',
+      muted: true,
+    },
+    {
+      key: 'phone',
+      label: 'Telephone',
+      width: '12%',
+      muted: true,
+    },
+    {
+      key: 'type',
+      label: 'Type',
+      width: '10%',
+      align: 'center',
+      render: 'statusBadge',
+      renderConfig: {
+        student: { label: 'Etudiant', variant: 'info' },
+        parent: { label: 'Parent', variant: 'purple' },
+        candidate: { label: 'Candidat', variant: 'warning' },
+        lead: { label: 'Lead', variant: 'default' },
+        partner: { label: 'Partenaire', variant: 'success' },
+        alumni: { label: 'Alumni', variant: 'info' },
+        staff: { label: 'Staff', variant: 'primary' },
+        company: { label: 'Entreprise', variant: 'default' },
+        contact: { label: 'Contact', variant: 'default' },
+      },
+    },
+    {
+      key: 'status',
+      label: 'Statut',
+      width: '10%',
+      align: 'center',
+      render: 'statusBadge',
+      renderConfig: {
+        active: { label: 'Actif', variant: 'success' },
+        inactive: { label: 'Inactif', variant: 'default' },
+        archived: { label: 'Archive', variant: 'error' },
+      },
+    },
+    {
+      key: 'company',
+      label: 'Entreprise',
+      width: '14%',
+      muted: true,
+    },
+    {
+      key: 'source',
+      label: 'Source',
+      width: '10%',
+      muted: true,
+    },
+  ],
+
+  // === FILTERS ===
+  filters: [
+    {
+      id: 'type',
+      label: 'Type',
+      field: 'type',
+      type: 'select',
+      options: [
+        { value: '', label: 'Tous les types' },
+        { value: 'student', label: 'Etudiant' },
+        { value: 'parent', label: 'Parent' },
+        { value: 'candidate', label: 'Candidat' },
+        { value: 'lead', label: 'Lead' },
+        { value: 'partner', label: 'Partenaire' },
+        { value: 'alumni', label: 'Alumni' },
+        { value: 'staff', label: 'Staff' },
+        { value: 'company', label: 'Entreprise' },
+      ],
+    },
+    {
+      id: 'status',
+      label: 'Statut',
+      field: 'status',
+      type: 'select',
+      options: [
+        { value: '', label: 'Tous les statuts' },
+        { value: 'active', label: 'Actif' },
+        { value: 'inactive', label: 'Inactif' },
+        { value: 'archived', label: 'Archive' },
+      ],
+    },
+  ],
+
+  // === SEARCH ===
+  search: {
+    placeholder: 'Rechercher un contact...',
+    fields: ['firstName', 'lastName', 'email', 'phone', 'company'],
+  },
+
+  // === ACTIONS ===
+  actions: {
+    header: [
+      {
+        id: 'import',
+        label: 'Importer',
+        icon: 'Upload',
+        variant: 'ghost',
+        navigateTo: '/crm/contacts/import',
+      },
+      {
+        id: 'create',
+        label: 'Ajouter un Contact',
+        icon: 'UserPlus',
+        variant: 'primary',
+        navigateTo: '/crm/new',
+      },
+    ],
+    row: [
+      {
+        id: 'view',
+        label: 'Voir',
+        icon: 'Eye',
+        navigateTo: '/crm/:id',
+      },
+    ],
+  },
+
+  // === STATS ===
+  stats: [
+    { key: 'total', label: 'Total Contacts', icon: 'Users', color: 'blue' },
+    {
+      key: 'custom',
+      label: 'Etudiants',
+      icon: 'GraduationCap',
+      color: 'blue',
+      compute: (data) => data.filter((c) => c.type === 'student').length,
+    },
+    {
+      key: 'custom',
+      label: 'Parents',
+      icon: 'UserCircle',
+      color: 'purple',
+      compute: (data) => data.filter((c) => c.type === 'parent').length,
+    },
+    {
+      key: 'custom',
+      label: 'Partenaires',
+      icon: 'Briefcase',
+      color: 'orange',
+      compute: (data) => data.filter((c) => c.type === 'partner').length,
+    },
+  ],
+
   // === IMPORT CONFIG ===
   importConfig: {
     apiEndpoint: '/contacts',

@@ -36,6 +36,10 @@ const FETCH_ACTION_MAP = {
   retroProjects: 'fetchRetroProjects',
   retroTasks: 'fetchRetroTasks',
   messageTemplates: 'fetchMessageTemplates',
+  interviewSlots: 'fetchInterviewSlots',
+  quizzes: 'fetchQuizzes',
+  questions: 'fetchQuestions',
+  enrollments: 'fetchEnrollments',
 };
 
 /**

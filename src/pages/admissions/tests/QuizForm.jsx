@@ -44,6 +44,15 @@ export default function QuizForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  // Disable main scroll so only the questions section scrolls
+  useEffect(() => {
+    const main = document.querySelector('main');
+    if (main) {
+      main.style.overflow = 'hidden';
+      return () => { main.style.overflow = ''; };
+    }
+  }, []);
+
   // Load quiz if editing
   useEffect(() => {
     if (isEdit && token) {
@@ -250,7 +259,7 @@ export default function QuizForm() {
       title: `Questions (${selectedQuestions.length})`,
       icon: BookOpen,
       content: (
-        <Card className="max-h-96 overflow-y-auto">
+        <Card>
           <Stack gap={0}>
             {questions.map(q => (
               <Flex
@@ -292,6 +301,7 @@ export default function QuizForm() {
         submitIcon={Save}
         submitting={loading}
         submitDisabled={!form.name}
+        fillHeight
       />
     </>
   );

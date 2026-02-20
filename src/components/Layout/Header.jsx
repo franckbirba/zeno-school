@@ -75,7 +75,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
   const { user, logout, setDevRole, clearDevRole, theme, setTheme } = useAuthStore();
   const allTeams = useApiStore(s => s.teams);
   const { notifications, markNotificationRead, getUnreadNotificationsCount } = useAppStore();
-  const { config: dsConfig, totalCount, filteredCount, dispatchAction } = useDatasetUIStore();
+  const { config: dsConfig, totalCount, filteredCount, dispatchAction, headerExtra } = useDatasetUIStore();
   const canImportExport = useAuthStore(s => {
     const u = s.user;
     if (!u) return false;
@@ -191,7 +191,8 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
   };
 
   return (
-    <header className="h-14 flex-shrink-0 bg-[var(--bg-base)] border-b border-[var(--border-subtle)] flex items-center justify-between px-5 z-30">
+    <div className="flex-shrink-0">
+    <header className="h-14 bg-[var(--bg-base)] border-b border-[var(--border-subtle)] flex items-center justify-between px-5 z-30">
       <div className="flex items-center gap-4">
         {/* Mobile: Logo + Nav dropdown */}
         <div className="lg:hidden flex items-center gap-2" ref={mobileNavRef}>
@@ -295,63 +296,65 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
       <div className="flex items-center gap-2">
         {/* Contextual dataset controls OR generic search */}
         {isDatasetPage ? (
-          <div key="dataset-controls" className="hidden md:flex items-center gap-2 animate-slide-in">
-            {/* Dataset search */}
-            <div className="relative">
+          <>
+            {/* Desktop: all dataset controls inline */}
+            <div key="dataset-controls" className="hidden md:flex items-center gap-2 animate-slide-in">
+              {headerExtra}
+              <div className="relative">
+                <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                <input
+                  type="text"
+                  placeholder={dsConfig.search?.placeholder || 'Rechercher...'}
+                  value={dsSearchTerm}
+                  onChange={(e) => handleDsSearch(e.target.value)}
+                  className="w-64 pl-9 pr-3 py-1.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
+                />
+              </div>
+              {dsConfig.views && dsConfig.views.length > 1 && (
+                <TabList value={dsActiveView} onChange={handleDsViewChange}>
+                  {dsConfig.views.map(view => (
+                    <TabItem key={view.id} value={view.id} icon={VIEW_ICONS[view.id]} title={view.label} />
+                  ))}
+                </TabList>
+              )}
+              {dsConfig.actions?.header?.filter(action => {
+                if ((action.id === 'import' || action.id === 'export') && !canImportExport) return false;
+                return true;
+              }).map(action => {
+                const Icon = Icons[action.icon];
+                if (!Icon) return null;
+                return (
+                  <button
+                    key={action.id}
+                    title={action.label}
+                    onClick={() => {
+                      if (action.navigateTo) navigate(action.navigateTo);
+                      else if (action.modal) dispatchAction('openModal', { modalId: action.modal, data: null });
+                      else if (action.handler) dispatchAction(action.handler, {});
+                    }}
+                    className={`p-2 rounded transition-colors ${
+                      action.variant === 'primary-solid' || action.variant === 'primary'
+                        ? 'text-[var(--accent-secondary)] hover:bg-[var(--bg-elevated)]'
+                        : 'hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    <Icon size={action.variant === 'primary-solid' || action.variant === 'primary' ? 20 : 16} strokeWidth={action.variant === 'primary-solid' || action.variant === 'primary' ? 2 : 1.5} />
+                  </button>
+                );
+              })}
+            </div>
+            {/* Mobile: just the search bar stays in the header */}
+            <div key="dataset-search-mobile" className="relative md:hidden">
               <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 placeholder={dsConfig.search?.placeholder || 'Rechercher...'}
                 value={dsSearchTerm}
                 onChange={(e) => handleDsSearch(e.target.value)}
-                className="w-64 pl-9 pr-3 py-1.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
+                className="w-40 pl-9 pr-3 py-1.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
               />
             </div>
-
-            {/* View toggle */}
-            {dsConfig.views && dsConfig.views.length > 1 && (
-              <TabList value={dsActiveView} onChange={handleDsViewChange}>
-                {dsConfig.views.map(view => (
-                  <TabItem
-                    key={view.id}
-                    value={view.id}
-                    icon={VIEW_ICONS[view.id]}
-                    title={view.label}
-                  />
-                ))}
-              </TabList>
-            )}
-
-            {/* Header actions - icon only */}
-            {dsConfig.actions?.header?.filter(action => {
-              if ((action.id === 'import' || action.id === 'export') && !canImportExport) return false;
-              return true;
-            }).map(action => {
-              const Icon = Icons[action.icon];
-              if (!Icon) return null;
-              return (
-                <button
-                  key={action.id}
-                  title={action.label}
-                  onClick={() => {
-                    if (action.navigateTo) navigate(action.navigateTo);
-                    else if (action.modal) {
-                      dispatchAction('openModal', { modalId: action.modal, data: null });
-                    } else if (action.handler) {
-                      dispatchAction(action.handler, {});
-                    }
-                  }}
-                  className={`p-2 rounded transition-colors ${
-                    action.variant === 'primary-solid' || action.variant === 'primary'
-                      ? 'text-[var(--accent-secondary)] hover:bg-[var(--bg-elevated)]'
-                      : 'hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-                  }`}
-                >
-                  <Icon size={action.variant === 'primary-solid' || action.variant === 'primary' ? 20 : 16} strokeWidth={action.variant === 'primary-solid' || action.variant === 'primary' ? 2 : 1.5} />
-                </button>
-              );
-            })}
-          </div>
+          </>
         ) : (
           <div key="generic-search" className="relative hidden md:block animate-slide-in">
             <Search size={14} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
@@ -645,5 +648,47 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
         </div>
       </div>
     </header>
+
+    {/* Mobile: contextual dataset controls on a second line below header */}
+    {isDatasetPage && (
+      <div className="md:hidden flex items-center gap-2 px-4 py-2 bg-[var(--bg-base)] border-b border-[var(--border-subtle)] overflow-x-auto animate-slide-in">
+        {headerExtra}
+        {dsConfig.views && dsConfig.views.length > 1 && (
+          <TabList value={dsActiveView} onChange={handleDsViewChange}>
+            {dsConfig.views.map(view => (
+              <TabItem key={view.id} value={view.id} icon={VIEW_ICONS[view.id]} title={view.label} />
+            ))}
+          </TabList>
+        )}
+        <div className="flex items-center gap-1 ml-auto flex-shrink-0">
+          {dsConfig.actions?.header?.filter(action => {
+            if ((action.id === 'import' || action.id === 'export') && !canImportExport) return false;
+            return true;
+          }).map(action => {
+            const Icon = Icons[action.icon];
+            if (!Icon) return null;
+            return (
+              <button
+                key={action.id}
+                title={action.label}
+                onClick={() => {
+                  if (action.navigateTo) navigate(action.navigateTo);
+                  else if (action.modal) dispatchAction('openModal', { modalId: action.modal, data: null });
+                  else if (action.handler) dispatchAction(action.handler, {});
+                }}
+                className={`p-1.5 rounded transition-colors ${
+                  action.variant === 'primary-solid' || action.variant === 'primary'
+                    ? 'text-[var(--accent-secondary)] hover:bg-[var(--bg-elevated)]'
+                    : 'hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                }`}
+              >
+                <Icon size={action.variant === 'primary-solid' || action.variant === 'primary' ? 18 : 16} strokeWidth={action.variant === 'primary-solid' || action.variant === 'primary' ? 2 : 1.5} />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    )}
+    </div>
   );
 }
