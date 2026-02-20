@@ -176,24 +176,19 @@ function BarChart({ data, metric }) {
                 className="relative flex flex-col items-center justify-end"
                 style={{ width: `${barWidthPercent}%`, height: '100%' }}
               >
-                {metricGrowthRate !== 0 && i > 0 && (
-                  <div
-                    className="absolute -left-8 whitespace-nowrap"
-                    style={{ bottom: `${barHeight / 2}%`, transform: 'translateY(50%)' }}
-                  >
-                    <Strong className={metricGrowthRate > 0 ? 'text-emerald-600' : 'text-red-600'}>
-                      {metricGrowthRate > 0 ? '+' : ''}{metricGrowthRate}%
-                    </Strong>
-                  </div>
-                )}
-
+                {/* Value + growth stacked above bar */}
                 <div
-                  className="absolute left-1/2 -translate-x-1/2"
+                  className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center"
                   style={{ bottom: `calc(${barHeight}% + 4px)` }}
                 >
-                  <Strong className="text-gray-700 whitespace-nowrap">
+                  <Strong className="text-[var(--text-primary)] whitespace-nowrap text-sm">
                     {isScholarship ? `${(value / 1000000).toFixed(1)}M` : value}
                   </Strong>
+                  {metricGrowthRate !== 0 && i > 0 && (
+                    <span className={`text-[11px] font-semibold whitespace-nowrap ${metricGrowthRate > 0 ? 'text-[var(--accent-primary)]' : 'text-[var(--accent-error)]'}`}>
+                      {metricGrowthRate > 0 ? '+' : ''}{metricGrowthRate}%
+                    </span>
+                  )}
                 </div>
 
                 <div

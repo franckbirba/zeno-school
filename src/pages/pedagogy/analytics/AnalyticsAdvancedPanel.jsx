@@ -12,119 +12,49 @@ export default function AnalyticsAdvancedPanel({ stats, distributionStats, apply
         <Stack gap={0} className="px-5 py-4 border-b border-gray-100">
           <Heading level={4}>Statistiques rapides</Heading>
         </Stack>
-        <Grid columns={6} gap={4} className="p-5">
+        <Grid columns={6} gap={3} className="p-5">
           {/* Row 1: Status filters */}
-          <Button
-            variant="ghost"
+          <StatCard icon={Users} label="Total" value={stats.total} subValue={`${stats.uniqueStudents} uniques`} color="blue"
             onClick={() => { setSelectedStatus('all'); setSelectedGender('all'); setCurrentPage(1); }}
-            className={`text-left transition-all cursor-pointer border border-gray-100 rounded-lg p-3 hover:border-gray-200 ${
-              selectedStatus === 'all' && selectedGender === 'all' ? 'ring-1 ring-primary-500' : ''
-            }`}
-            title="Cliquer pour filtrer"
-          >
-            <StatCard icon={Users} label="Total" value={stats.total} subValue={`${stats.uniqueStudents} uniques`} color="blue" />
-          </Button>
-
-          <Button
-            variant="ghost"
+            active={selectedStatus === 'all' && selectedGender === 'all'}
+          />
+          <StatCard icon={Users} label="Inscrits" value={stats.byStatus.active} subValue={`${stats.total > 0 ? Math.round((stats.byStatus.active / stats.total) * 100) : 0}%`} color="green"
             onClick={() => applyQuickFilter('status', 'active')}
-            className={`text-left transition-all cursor-pointer border border-gray-100 rounded-lg p-3 hover:border-gray-200 ${
-              selectedStatus === 'active' ? 'ring-1 ring-emerald-500' : ''
-            }`}
-            title="Cliquer pour filtrer"
-          >
-            <StatCard icon={Users} label="Inscrits" value={stats.byStatus.active} subValue={`${stats.total > 0 ? Math.round((stats.byStatus.active / stats.total) * 100) : 0}%`} color="green" />
-          </Button>
-
-          <Button
-            variant="ghost"
+            active={selectedStatus === 'active'}
+          />
+          <StatCard icon={GraduationCap} label="Diplomes" value={stats.byStatus.graduated} subValue={`${stats.total > 0 ? Math.round((stats.byStatus.graduated / stats.total) * 100) : 0}%`} color="purple"
             onClick={() => applyQuickFilter('status', 'graduated')}
-            className={`text-left transition-all cursor-pointer border border-gray-100 rounded-lg p-3 hover:border-gray-200 ${
-              selectedStatus === 'graduated' ? 'ring-1 ring-violet-500' : ''
-            }`}
-            title="Cliquer pour filtrer"
-          >
-            <StatCard icon={GraduationCap} label="Diplomes" value={stats.byStatus.graduated} subValue={`${stats.total > 0 ? Math.round((stats.byStatus.graduated / stats.total) * 100) : 0}%`} color="purple" />
-          </Button>
-
-          <Button
-            variant="ghost"
+            active={selectedStatus === 'graduated'}
+          />
+          <StatCard icon={UserMinus} label="Abandons" value={stats.byStatus.dismissed} subValue={`${stats.total > 0 ? Math.round((stats.byStatus.dismissed / stats.total) * 100) : 0}%`} color="red"
             onClick={() => applyQuickFilter('status', 'dismissed')}
-            className={`text-left transition-all cursor-pointer border border-gray-100 rounded-lg p-3 hover:border-gray-200 ${
-              selectedStatus === 'dismissed' ? 'ring-1 ring-red-500' : ''
-            }`}
-            title="Cliquer pour filtrer"
-          >
-            <StatCard icon={UserMinus} label="Abandons" value={stats.byStatus.dismissed} subValue={`${stats.total > 0 ? Math.round((stats.byStatus.dismissed / stats.total) * 100) : 0}%`} color="red" />
-          </Button>
-
-          <Button
-            variant="ghost"
+            active={selectedStatus === 'dismissed'}
+          />
+          <StatCard icon={TrendingDown} label="Sorties" value={stats.byStatus.inactive} subValue={`${stats.total > 0 ? Math.round((stats.byStatus.inactive / stats.total) * 100) : 0}%`} color="orange"
             onClick={() => applyQuickFilter('status', 'inactive')}
-            className={`text-left transition-all cursor-pointer border border-gray-100 rounded-lg p-3 hover:border-gray-200 ${
-              selectedStatus === 'inactive' ? 'ring-1 ring-amber-500' : ''
-            }`}
-            title="Cliquer pour filtrer"
-          >
-            <StatCard icon={TrendingDown} label="Sorties" value={stats.byStatus.inactive} subValue={`${stats.total > 0 ? Math.round((stats.byStatus.inactive / stats.total) * 100) : 0}%`} color="orange" />
-          </Button>
-
-          <Button
-            variant="ghost"
+            active={selectedStatus === 'inactive'}
+          />
+          <StatCard icon={Award} label="Certifies" value={stats.certifiedCount} subValue={stats.total > 0 ? `${Math.round((stats.certifiedCount / stats.total) * 100)}%` : ''} color="blue"
             onClick={() => applyQuickFilter('certified', 'true')}
-            className={`text-left transition-all cursor-pointer border border-gray-100 rounded-lg p-3 hover:border-gray-200 ${
-              selectedCertified === 'true' ? 'ring-1 ring-cyan-500' : ''
-            }`}
-            title="Cliquer pour filtrer"
-          >
-            <StatCard icon={Award} label="Certifies" value={stats.certifiedCount} subValue={stats.total > 0 ? `${Math.round((stats.certifiedCount / stats.total) * 100)}%` : ''} color="blue" />
-          </Button>
+            active={selectedCertified === 'true'}
+          />
 
-          {/* Row 2: Performance metrics */}
-          <Card className="p-3" title="Metrique informative">
-            <StatCard icon={TrendingUp} label="Reussite" value={`${stats.successRate}%`} subValue={`${stats.byStatus.graduated} diplomes`} color="green" />
-          </Card>
-
-          <Card className="p-3" title="Metrique informative">
-            <StatCard icon={Users} label="Retention" value={`${stats.retentionRate}%`} subValue={`${stats.byStatus.active} actifs`} color="blue" />
-          </Card>
-
-          <Card className="p-3" title="Metrique informative">
-            <StatCard icon={Calendar} label="Age moyen" value={`${stats.avgAge} ans`} subValue={`${stats.minAge} - ${stats.maxAge} ans`} color="purple" />
-          </Card>
-
-          <Button
-            variant="ghost"
+          {/* Row 2: Performance metrics + filters */}
+          <StatCard icon={TrendingUp} label="Reussite" value={`${stats.successRate}%`} subValue={`${stats.byStatus.graduated} diplomes`} color="green" />
+          <StatCard icon={Users} label="Retention" value={`${stats.retentionRate}%`} subValue={`${stats.byStatus.active} actifs`} color="blue" />
+          <StatCard icon={Calendar} label="Age moyen" value={`${stats.avgAge} ans`} subValue={`${stats.minAge} - ${stats.maxAge} ans`} color="purple" />
+          <StatCard icon={RotateCcw} label="Redoublants" value={stats.repeatingCount} subValue={stats.total > 0 ? `${Math.round((stats.repeatingCount / stats.total) * 100)}%` : ''} color="orange"
             onClick={() => applyQuickFilter('repeating', 'true')}
-            className={`text-left transition-all cursor-pointer border border-gray-100 rounded-lg p-3 hover:border-gray-200 ${
-              selectedRepeating === 'true' ? 'ring-1 ring-amber-500' : ''
-            }`}
-            title="Cliquer pour filtrer"
-          >
-            <StatCard icon={RotateCcw} label="Redoublants" value={stats.repeatingCount} subValue={stats.total > 0 ? `${Math.round((stats.repeatingCount / stats.total) * 100)}%` : ''} color="orange" />
-          </Button>
-
-          <Button
-            variant="ghost"
+            active={selectedRepeating === 'true'}
+          />
+          <StatCard icon={XCircle} label="Echecs" value={stats.failureCount} subValue={stats.total > 0 ? `${Math.round((stats.failureCount / stats.total) * 100)}%` : ''} color="red"
             onClick={() => applyQuickFilter('failure', 'true')}
-            className={`text-left transition-all cursor-pointer border border-gray-100 rounded-lg p-3 hover:border-gray-200 ${
-              selectedFailure === 'true' ? 'ring-1 ring-red-500' : ''
-            }`}
-            title="Cliquer pour filtrer"
-          >
-            <StatCard icon={XCircle} label="Echecs" value={stats.failureCount} subValue={stats.total > 0 ? `${Math.round((stats.failureCount / stats.total) * 100)}%` : ''} color="red" />
-          </Button>
-
-          <Button
-            variant="ghost"
+            active={selectedFailure === 'true'}
+          />
+          <StatCard icon={DollarSign} label="Boursiers" value={stats.scholarshipCount} subValue={stats.uniqueStudents > 0 ? `${Math.round((stats.scholarshipCount / stats.uniqueStudents) * 100)}%` : ''} color="green"
             onClick={() => applyQuickFilter('scholarship', 'true')}
-            className={`text-left transition-all cursor-pointer border border-gray-100 rounded-lg p-3 hover:border-gray-200 ${
-              selectedScholarship === 'true' ? 'ring-1 ring-green-500' : ''
-            }`}
-            title="Cliquer pour filtrer"
-          >
-            <StatCard icon={DollarSign} label="Boursiers" value={stats.scholarshipCount} subValue={stats.uniqueStudents > 0 ? `${Math.round((stats.scholarshipCount / stats.uniqueStudents) * 100)}%` : ''} color="green" />
-          </Button>
+            active={selectedScholarship === 'true'}
+          />
         </Grid>
       </Card>
 

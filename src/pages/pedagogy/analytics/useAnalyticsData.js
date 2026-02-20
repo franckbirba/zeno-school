@@ -1,9 +1,18 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useApiStore } from '../../../store/apiStore';
 import { useURLState, useURLFilter, useURLPage } from '../../../hooks';
 
+// All filter keys with their default value
+const FILTER_DEFAULTS = {
+  year: 'all', section: 'all', program: 'all', status: 'all',
+  gender: 'all', city: 'all', certified: 'all', scholarship: 'all',
+  repeating: 'all', failure: 'all',
+};
+
 export default function useAnalyticsData() {
   const { academicRecords, students, fetchAcademicRecords, fetchStudents } = useApiStore();
+  const [, setSearchParams] = useSearchParams();
 
   // URL-synced filter state
   const [selectedYear, setSelectedYear] = useURLFilter('year', 'all');
@@ -20,45 +29,62 @@ export default function useAnalyticsData() {
   const studentsPerPage = 20;
   const [chartMetric, setChartMetric] = useURLState('metric', 'total');
 
+  // Map filter type to its current value (for toggle logic)
+  const currentValues = {
+    status: selectedStatus, gender: selectedGender, program: selectedProgram,
+    section: selectedSection, city: selectedCity, certified: selectedCertified,
+    scholarship: selectedScholarship, repeating: selectedRepeating, failure: selectedFailure,
+  };
+
   useEffect(() => {
     fetchAcademicRecords();
     fetchStudents();
   }, []);
 
-  // Quick filter functions
-  const applyQuickFilter = (filterType, value) => {
-    setCurrentPage(1);
-    const filterMap = {
-      status:      [selectedStatus, setSelectedStatus],
-      gender:      [selectedGender, setSelectedGender],
-      program:     [selectedProgram, setSelectedProgram],
-      section:     [selectedSection, setSelectedSection],
-      city:        [selectedCity, setSelectedCity],
-      certified:   [selectedCertified, setSelectedCertified],
-      scholarship: [selectedScholarship, setSelectedScholarship],
-      repeating:   [selectedRepeating, setSelectedRepeating],
-      failure:     [selectedFailure, setSelectedFailure],
-    };
-    const entry = filterMap[filterType];
-    if (entry) {
-      const [current, setter] = entry;
-      setter(current === value ? 'all' : value);
-    }
-  };
+  // Quick filter — uses a single setSearchParams call to apply filter + reset page atomically
+  const applyQuickFilter = useCallback((filterType, value) => {
+    const current = currentValues[filterType];
+    const newValue = current === value ? 'all' : value;
 
-  const clearAllFilters = () => {
-    setSelectedYear('all');
-    setSelectedSection('all');
-    setSelectedProgram('all');
-    setSelectedStatus('all');
-    setSelectedGender('all');
-    setSelectedCity('all');
-    setSelectedCertified('all');
-    setSelectedScholarship('all');
-    setSelectedRepeating('all');
-    setSelectedFailure('all');
-    setCurrentPage(1);
-  };
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      // Toggle filter
+      if (newValue === 'all') {
+        next.delete(filterType);
+      } else {
+        next.set(filterType, newValue);
+      }
+      // Reset page
+      next.delete('page');
+      return next;
+    }, { replace: true });
+  }, [setSearchParams, currentValues]);
+
+  // Atomic filter setter — sets one filter key + resets page in a single URL update
+  const setFilterValue = useCallback((key, value, defaultVal = 'all') => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (value === defaultVal || value === '') {
+        next.delete(key);
+      } else {
+        next.set(key, value);
+      }
+      next.delete('page');
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
+
+  // Clear all — single setSearchParams call removes all filter keys at once
+  const clearAllFilters = useCallback(() => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      for (const key of Object.keys(FILTER_DEFAULTS)) {
+        next.delete(key);
+      }
+      next.delete('page');
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
 
   // Export utility
   const exportToCSV = (data, filename) => {
@@ -535,6 +561,7 @@ export default function useAnalyticsData() {
     // Chart metric
     chartMetric, setChartMetric,
     // Actions
+    setFilterValue,
     applyQuickFilter,
     clearAllFilters,
     exportEvolutionData,

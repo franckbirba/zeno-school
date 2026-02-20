@@ -40,6 +40,7 @@ const FETCH_ACTION_MAP = {
   quizzes: 'fetchQuizzes',
   questions: 'fetchQuestions',
   enrollments: 'fetchEnrollments',
+  pendingDocuments: 'fetchPendingDocuments',
 };
 
 /**
@@ -158,11 +159,11 @@ export function useDatasetData(config, options = {}) {
     return filteredData.map(item => enricher(item, mergedStoreData));
   }, [filteredData, enricher, mergedStoreData]);
 
-  // Refetch function
+  // Refetch function (bypasses store-level "already loaded" guards)
   const refetch = useCallback(() => {
     const fetchFn = getFetchAction(dataKey);
     if (fetchFn) {
-      fetchFn();
+      fetchFn(undefined, { force: true });
     }
   }, [dataKey, getFetchAction]);
 

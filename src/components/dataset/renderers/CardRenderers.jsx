@@ -37,6 +37,10 @@ import {
   Wrench,
   AlertCircle,
   BookOpen,
+  Mail,
+  Phone,
+  Briefcase,
+  FileText,
 } from 'lucide-react';
 import { formatDuration } from '../../../utils/format';
 import { getColorHex } from '../../../config/colors';
@@ -1211,6 +1215,164 @@ export const CARD_RENDERERS = {
               <Muted className="text-xs">
                 {new Date(data.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
               </Muted>
+            )}
+          </Flex>
+        </CardFooter>
+      </Card>
+    );
+  },
+
+  /**
+   * Contact card for CRM grid view
+   */
+  contactCard: ({ data, onClick }) => {
+    const typeConfig = {
+      student: { label: 'Etudiant', variant: 'info' },
+      parent: { label: 'Parent', variant: 'purple' },
+      candidate: { label: 'Candidat', variant: 'warning' },
+      lead: { label: 'Lead', variant: 'default' },
+      partner: { label: 'Partenaire', variant: 'success' },
+      alumni: { label: 'Alumni', variant: 'info' },
+      staff: { label: 'Staff', variant: 'primary' },
+      company: { label: 'Entreprise', variant: 'default' },
+      contact: { label: 'Contact', variant: 'default' },
+    };
+    const type = typeConfig[data.type] || typeConfig.contact;
+
+    const statusConfig = {
+      active: { label: 'Actif', variant: 'success' },
+      inactive: { label: 'Inactif', variant: 'default' },
+      archived: { label: 'Archive', variant: 'error' },
+    };
+    const status = statusConfig[data.status] || statusConfig.active;
+
+    return (
+      <Card hover onClick={onClick}>
+        <CardHeader>
+          <Flex gap={3} align="start">
+            <Avatar
+              firstName={data.firstName}
+              lastName={data.lastName}
+              size="md"
+              shape="square"
+            />
+            <Stack gap={1} className="flex-1 min-w-0">
+              <Flex justify="between" align="start">
+                <Title>{data.firstName} {data.lastName}</Title>
+                <Badge variant={type.variant} size="sm">{type.label}</Badge>
+              </Flex>
+              {data.company && (
+                <Flex gap={1} align="center">
+                  <Briefcase size={12} className="text-[var(--text-muted)] flex-shrink-0" />
+                  <Muted>{data.company}</Muted>
+                </Flex>
+              )}
+            </Stack>
+          </Flex>
+        </CardHeader>
+
+        <Divider />
+
+        <CardContent className="pt-3">
+          <Stack gap={2}>
+            {data.email && (
+              <Flex gap={2} align="center">
+                <Mail size={13} className="text-[var(--text-muted)] flex-shrink-0" />
+                <span className="text-sm text-[var(--text-secondary)] truncate">{data.email}</span>
+              </Flex>
+            )}
+            {data.phone && (
+              <Flex gap={2} align="center">
+                <Phone size={13} className="text-[var(--text-muted)] flex-shrink-0" />
+                <span className="text-sm text-[var(--text-secondary)]">{formatPhone(data.phone)}</span>
+              </Flex>
+            )}
+          </Stack>
+        </CardContent>
+
+        <CardFooter>
+          <Badge variant={status.variant} dot>{status.label}</Badge>
+          {data.source && <Muted>{data.source}</Muted>}
+        </CardFooter>
+      </Card>
+    );
+  },
+
+  /**
+   * Document validation card for grid view
+   */
+  documentValidationCard: ({ data, config, onClick, onAction }) => {
+    const statusConfig = {
+      pending: { label: 'En attente', variant: 'warning' },
+      approved: { label: 'Approuve', variant: 'success' },
+      rejected: { label: 'Rejete', variant: 'error' },
+    };
+    const status = statusConfig[data.status] || statusConfig.pending;
+
+    const entityTypeConfig = {
+      candidate: { label: 'Candidat', variant: 'warning' },
+      student: { label: 'Etudiant', variant: 'info' },
+    };
+    const entityType = entityTypeConfig[data.entityType] || entityTypeConfig.candidate;
+
+    return (
+      <Card hover onClick={onClick}>
+        <CardHeader>
+          <Flex gap={3} align="start">
+            <Center className="w-9 h-9 bg-[var(--bg-elevated)] rounded flex-shrink-0">
+              <FileText size={18} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+            </Center>
+            <Stack gap={1} className="flex-1 min-w-0">
+              <Flex justify="between" align="start">
+                <Title>{data.docTypeName}</Title>
+                <Badge variant={status.variant} dot>{status.label}</Badge>
+              </Flex>
+              <Muted className="truncate">{data.docName}</Muted>
+            </Stack>
+          </Flex>
+        </CardHeader>
+
+        <Divider />
+
+        <CardContent className="pt-3">
+          <Stack gap={2}>
+            <Flex gap={2} align="center">
+              <Users size={13} className="text-[var(--text-muted)] flex-shrink-0" />
+              <span className="text-sm text-[var(--text-primary)] font-medium truncate">{data.entityName}</span>
+              <Badge variant={entityType.variant} size="sm">{entityType.label}</Badge>
+            </Flex>
+            {data.entityEmail && (
+              <Flex gap={2} align="center">
+                <Mail size={13} className="text-[var(--text-muted)] flex-shrink-0" />
+                <span className="text-sm text-[var(--text-secondary)] truncate">{data.entityEmail}</span>
+              </Flex>
+            )}
+            {data.rejectionReason && data.status === 'rejected' && (
+              <Muted className="text-[var(--accent-error)] text-xs">Rejet: {data.rejectionReason}</Muted>
+            )}
+          </Stack>
+        </CardContent>
+
+        <CardFooter>
+          <Flex justify="between" align="center" className="w-full">
+            <Muted>{data.uploadedAt ? new Date(data.uploadedAt).toLocaleDateString('fr-FR') : ''}</Muted>
+            {data.status === 'pending' && onAction && (
+              <Flex gap={1}>
+                <IconButton
+                  icon={CheckCircle}
+                  size="sm"
+                  title="Approuver"
+                  className="text-emerald-600 hover:bg-emerald-50"
+                  onClick={(e) => { e.stopPropagation(); onAction('approve', { data }); }}
+                />
+                <IconButton
+                  icon={XCircle}
+                  size="sm"
+                  title="Rejeter"
+                  className="text-red-500 hover:bg-red-50"
+                  onClick={(e) => { e.stopPropagation(); onAction('reject', { data }); }}
+                />
+              </Flex>
             )}
           </Flex>
         </CardFooter>

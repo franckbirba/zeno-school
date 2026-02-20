@@ -90,6 +90,7 @@ import {
   FormsManager,
   FormManagerForm,
   DocumentValidation,
+  DocumentValidationDetail,
   TemplateConfigForm,
   PedagogicalAnalytics,
   QuizzesDataset,
@@ -410,6 +411,7 @@ function MainApp() {
             <Route path="crm/:id" element={<PageRoute pageId="crm-contacts"><ContactDetail /></PageRoute>} />
             <Route path="crm/:id/edit" element={<PageRoute pageId="crm-contacts"><ContactForm /></PageRoute>} />
             <Route path="templates" element={<PageRoute pageId="templates"><TemplatesDataset /></PageRoute>} />
+            <Route path="templates/import" element={<PageRoute pageId="templates"><ImportPage entity="messageTemplates" /></PageRoute>} />
             <Route path="templates/new" element={<PageRoute pageId="templates"><TemplateForm /></PageRoute>} />
             <Route path="templates/:id/edit" element={<PageRoute pageId="templates"><TemplateForm /></PageRoute>} />
             <Route path="documents" element={<PageRoute pageId="documents"><DocumentsDataset /></PageRoute>} />
@@ -417,6 +419,7 @@ function MainApp() {
             <Route path="file-explorer" element={<PageRoute pageId="file-explorer"><FileExplorer /></PageRoute>} />
             <Route path="template-builder" element={<PageRoute pageId="template-builder"><TemplateBuilder /></PageRoute>} />
             <Route path="document-validation" element={<PageRoute pageId="document-validation"><DocumentValidation /></PageRoute>} />
+            <Route path="document-validation/:id" element={<PageRoute pageId="document-validation"><DocumentValidationDetail /></PageRoute>} />
 
             {/* Campus */}
             <Route path="events" element={<PageRoute pageId="events"><EventsDataset /></PageRoute>} />

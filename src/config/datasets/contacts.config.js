@@ -46,7 +46,13 @@ export const contactsConfig = {
   // === AVAILABLE VIEWS ===
   views: [
     { id: 'table', label: 'Liste', component: 'TableView', default: true },
+    { id: 'grid', label: 'Grille', component: 'GridView' },
   ],
+
+  // === GRID CARD ===
+  gridCard: {
+    template: 'contactCard',
+  },
 
   // === TABLE COLUMNS ===
   columns: [
@@ -161,8 +167,15 @@ export const contactsConfig = {
         id: 'import',
         label: 'Importer',
         icon: 'Upload',
-        variant: 'ghost',
+        variant: 'secondary',
         navigateTo: '/crm/contacts/import',
+      },
+      {
+        id: 'export',
+        label: 'Exporter',
+        icon: 'Download',
+        variant: 'secondary',
+        handler: 'exportToExcel',
       },
       {
         id: 'create',

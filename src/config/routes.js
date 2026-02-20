@@ -463,6 +463,12 @@ export const ROUTES = {
     label: 'Templates Messages',
     breadcrumb: ['Admissions', 'Templates Messages'],
   },
+  'templates-import': {
+    path: '/templates/import',
+    label: 'Importer des Templates',
+    breadcrumb: ['Admissions', 'Templates Messages', 'Importer'],
+    parent: 'templates',
+  },
   'template-new': {
     path: '/templates/new',
     label: 'Nouveau Template',
@@ -508,6 +514,12 @@ export const ROUTES = {
     path: '/document-validation',
     label: 'Validation Documents',
     breadcrumb: ['CRM', 'Validation'],
+  },
+  'document-validation-detail': {
+    path: '/document-validation/:id',
+    label: 'Detail Document',
+    breadcrumb: ['CRM', 'Validation', 'Detail'],
+    parent: 'document-validation',
   },
 
   // Campus section

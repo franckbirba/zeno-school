@@ -105,6 +105,7 @@ export {
   DocumentsDataset,
   FileExplorer,
   DocumentValidation,
+  DocumentValidationDetail,
   TemplateBuilder,
   TemplateConfigForm,
   TemplatesDataset,

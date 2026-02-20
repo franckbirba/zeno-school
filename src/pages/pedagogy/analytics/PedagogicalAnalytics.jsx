@@ -15,9 +15,9 @@ export default function PedagogicalAnalytics() {
     selectedProgram, setSelectedProgram, selectedStatus, setSelectedStatus,
     selectedGender, setSelectedGender, selectedCity, selectedCertified,
     selectedScholarship, selectedRepeating, selectedFailure,
-    years, currentPage, setCurrentPage, studentsPerPage,
+    years, sections, programs, currentPage, setCurrentPage, studentsPerPage,
     chartMetric, setChartMetric,
-    applyQuickFilter, clearAllFilters, exportEvolutionData, exportStudentsList,
+    setFilterValue, applyQuickFilter, clearAllFilters, exportEvolutionData, exportStudentsList,
   } = data;
 
   return (
@@ -46,7 +46,7 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">Annee academique</Label>
               <Select
                 value={selectedYear}
-                onChange={(val) => { setSelectedYear(val); setCurrentPage(1); }}
+                onChange={(val) => setFilterValue('year', val)}
                 options={[
                   { value: 'all', label: 'Toutes' },
                   ...years.map(year => ({ value: year, label: year })),
@@ -58,10 +58,10 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">Section</Label>
               <ChipInput
                 singleValue
-                dataType="section"
+                suggestions={sections}
                 allowCreate={false}
                 value={selectedSection !== 'all' ? [selectedSection] : []}
-                onChange={(val) => { setSelectedSection(val || 'all'); setCurrentPage(1); }}
+                onChange={(val) => setFilterValue('section', val || 'all')}
                 placeholder="Toutes"
               />
             </Stack>
@@ -70,10 +70,10 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">Programme</Label>
               <ChipInput
                 singleValue
-                dataType="program"
+                suggestions={programs}
                 allowCreate={false}
                 value={selectedProgram !== 'all' ? [selectedProgram] : []}
-                onChange={(val) => { setSelectedProgram(val || 'all'); setCurrentPage(1); }}
+                onChange={(val) => setFilterValue('program', val || 'all')}
                 placeholder="Tous"
               />
             </Stack>
@@ -82,7 +82,7 @@ export default function PedagogicalAnalytics() {
               <Label className="block mb-1.5">Statut</Label>
               <Select
                 value={selectedStatus}
-                onChange={(val) => { setSelectedStatus(val); setCurrentPage(1); }}
+                onChange={(val) => setFilterValue('status', val)}
                 options={[
                   { value: 'all', label: 'Tous' },
                   { value: 'active', label: 'Inscrit' },

@@ -121,6 +121,8 @@ export const messageTemplatesConfig = {
   // === ACTIONS ===
   actions: {
     header: [
+      { id: 'import', label: 'Importer', icon: 'Upload', variant: 'secondary', navigateTo: '/templates/import' },
+      { id: 'export', label: 'Exporter', icon: 'Download', variant: 'secondary', handler: 'exportToExcel' },
       {
         id: 'create',
         label: 'Nouveau template',
@@ -158,4 +160,34 @@ export const messageTemplatesConfig = {
     { key: 'sms', label: 'SMS', icon: 'MessageSquare', color: 'orange' },
     { key: 'whatsapp', label: 'WhatsApp', icon: 'MessageCircle', color: 'green' },
   ],
+
+  // === IMPORT CONFIG ===
+  importConfig: {
+    apiEndpoint: '/message-templates',
+    fields: [
+      { csvKey: 'Nom', modelKey: 'name', label: 'Nom du template', required: true, example: 'Confirmation inscription' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type : email, sms, whatsapp, letter', required: true, example: 'email' },
+      { csvKey: 'Objet', modelKey: 'subject', label: 'Objet (email uniquement)', example: 'Bienvenue chez Epitech' },
+      { csvKey: 'Contenu', modelKey: 'body', label: 'Contenu du message', required: true, example: 'Bonjour {{prenom}}, ...' },
+      { csvKey: 'Categories', modelKey: 'categories', label: 'Categories (separees par |)', example: 'admission|bienvenue' },
+    ],
+    transform: (mapped) => {
+      const result = { ...mapped };
+      if (result.categories && typeof result.categories === 'string') {
+        result.categories = result.categories.split('|').map(c => c.trim()).filter(Boolean);
+      }
+      return result;
+    },
+  },
+
+  // === EXPORT CONFIG ===
+  exportConfig: {
+    fields: [
+      { key: 'name', label: 'Nom' },
+      { key: 'type', label: 'Type' },
+      { key: 'subject', label: 'Objet' },
+      { key: 'categories', label: 'Categories' },
+      { key: 'updatedAt', label: 'Modifie le' },
+    ],
+  },
 };

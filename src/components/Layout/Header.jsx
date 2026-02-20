@@ -385,7 +385,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
 
           {showNotifications && (
             <>
-              <div className="fixed inset-0" onClick={() => setShowNotifications(false)} />
+              <div className="fixed inset-0 z-40" onClick={() => setShowNotifications(false)} />
               <div className="absolute right-0 top-full mt-2 w-80 bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded shadow-lg overflow-hidden z-50">
                 <div className="px-4 py-3 flex items-center justify-between border-b border-[var(--border-subtle)]">
                   <h3 className="text-sm font-medium text-[var(--text-primary)]">Notifications</h3>
@@ -471,7 +471,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
 
           {showUserMenu && (
             <>
-              <div className="fixed inset-0" onClick={() => { setShowUserMenu(false); setShowDevRoles(false); }} />
+              <div className="fixed inset-0 z-40" onClick={() => { setShowUserMenu(false); setShowDevRoles(false); }} />
               <div
                 className="absolute right-0 top-full mt-2 bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded shadow-lg overflow-hidden z-50"
                 style={{ width: showDevRoles ? '17rem' : '14rem' }}

@@ -586,7 +586,7 @@ export function Dataset({
         <ViewComponent
           config={config}
           data={filteredData}
-          onRowClick={(config?.detailPath || config?.detailModal) ? handleRowClick : undefined}
+          onRowClick={(config?.detailPath || config?.detailModal || onAction) ? handleRowClick : undefined}
           loading={loading}
           error={error}
           onAction={handleAction}

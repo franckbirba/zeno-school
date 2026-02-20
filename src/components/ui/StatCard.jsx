@@ -27,6 +27,20 @@ const bgColorClasses = {
   gray: 'bg-[var(--bg-elevated)]',
 };
 
+const ringColorClasses = {
+  primary: 'ring-[var(--accent-primary)]',
+  blue: 'ring-[var(--accent-info)]',
+  green: 'ring-[var(--accent-primary)]',
+  emerald: 'ring-[var(--accent-primary)]',
+  purple: 'ring-violet-500',
+  violet: 'ring-violet-500',
+  orange: 'ring-[var(--accent-warning)]',
+  amber: 'ring-[var(--accent-warning)]',
+  red: 'ring-[var(--accent-error)]',
+  gray: 'ring-[var(--border-default)]',
+  default: 'ring-[var(--border-default)]',
+};
+
 /**
  * StatCard - Unified stat display component
  */
@@ -38,15 +52,21 @@ export function StatCard({
   color = 'gray',
   highlight = false,
   trend,
+  onClick,
+  active = false,
   className = ''
 }) {
   const textColor = colorClasses[color] || colorClasses.default;
   const bgColor = bgColorClasses[color] || bgColorClasses.primary;
+  const ringColor = ringColorClasses[color] || ringColorClasses.default;
+  const Tag = onClick ? 'button' : 'div';
+  const interactiveClass = onClick ? 'cursor-pointer hover:border-[var(--border-default)] transition-all' : '';
+  const activeClass = active ? `ring-1 ${ringColor}` : '';
 
   // Highlighted variant (colored background)
   if (highlight) {
     return (
-      <div className={`${bgColor} text-[var(--text-on-accent)] rounded p-4 ${className}`}>
+      <Tag type={onClick ? 'button' : undefined} onClick={onClick} className={`${bgColor} text-[var(--text-on-accent)] rounded p-4 text-left ${activeClass} ${interactiveClass} ${className}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {Icon && <Icon size={14} strokeWidth={1.5} className="opacity-80" />}
@@ -58,13 +78,13 @@ export function StatCard({
         </div>
         <p className="text-2xl font-semibold mt-2 tabular-nums">{value}</p>
         {subValue && <p className="text-xs opacity-70 mt-0.5">{subValue}</p>}
-      </div>
+      </Tag>
     );
   }
 
   // Default variant - light terminal style card
   return (
-    <div className={`bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded p-5 ${className}`}>
+    <Tag type={onClick ? 'button' : undefined} onClick={onClick} className={`bg-[var(--bg-base)] border border-[var(--border-subtle)] rounded p-4 text-left ${activeClass} ${interactiveClass} ${className}`}>
       <div className="flex items-center gap-2 mb-2">
         {Icon && <Icon size={14} strokeWidth={1.5} className={textColor} />}
         <span className="text-xs text-[var(--text-tertiary)] uppercase tracking-wide">{label}</span>
@@ -80,7 +100,7 @@ export function StatCard({
         )}
       </div>
       {subValue && <p className="text-xs text-[var(--text-muted)] mt-1">{subValue}</p>}
-    </div>
+    </Tag>
   );
 }
 

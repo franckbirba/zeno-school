@@ -85,6 +85,7 @@ export const useApiStore = create((set, get) => ({
     quizzes: false,
     questions: false,
     enrollments: false,
+    pendingDocuments: false,
   },
 
   // Errors
@@ -122,6 +123,7 @@ export const useApiStore = create((set, get) => ({
     quizzes: null,
     questions: null,
     enrollments: null,
+    pendingDocuments: null,
   },
 
   // Data
@@ -158,6 +160,7 @@ export const useApiStore = create((set, get) => ({
   quizzes: [],
   questions: [],
   enrollments: [],
+  pendingDocuments: [],
   admittedCandidates: [],
   roles: [],
   teams: [],
@@ -175,7 +178,9 @@ export const useApiStore = create((set, get) => ({
     })),
 
   // ========== ROLES ==========
-  fetchRoles: async () => {
+  fetchRoles: async (_options) => {
+    const { roles } = get();
+    if (!_options?.force && roles.length > 0) return roles;
     try {
       const data = await apiService.getRoles();
       const roles = Array.isArray(data) ? data : data.roles || data.data || [];
@@ -196,7 +201,9 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== TEAMS ==========
-  fetchTeams: async () => {
+  fetchTeams: async (_options) => {
+    const { teams } = get();
+    if (!_options?.force && teams.length > 0) return teams;
     try {
       const data = await apiService.request('/teams');
       const raw = Array.isArray(data) ? data : [];
@@ -233,7 +240,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== STUDENTS ==========
-  fetchStudents: async (params) => {
+  fetchStudents: async (params, _options) => {
+    const { students, loading } = get();
+    if (!_options?.force) {
+      if (loading.students) return students;
+      if (!params && students.length > 0) return students;
+    }
     const { setLoading, setError } = get();
     setLoading('students', true);
     setError('students', null);
@@ -290,7 +302,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== PROMOTIONS ==========
-  fetchPromotions: async (params) => {
+  fetchPromotions: async (params, _options) => {
+    const { promotions, loading } = get();
+    if (!_options?.force) {
+      if (loading.promotions) return promotions;
+      if (!params && promotions.length > 0) return promotions;
+    }
     const { setLoading, setError } = get();
     setLoading('promotions', true);
     setError('promotions', null);
@@ -347,8 +364,13 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== MODULES ==========
-  fetchModules: async (params) => {
-    const { setLoading, setError, modules: currentModules } = get();
+  fetchModules: async (params, _options) => {
+    const { modules: currentModules, loading } = get();
+    if (!_options?.force) {
+      if (loading.modules) return currentModules;
+      if (!params && currentModules.length > 0) return currentModules;
+    }
+    const { setLoading, setError } = get();
     setLoading('modules', true);
     setError('modules', null);
 
@@ -439,7 +461,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== CURSUS ==========
-  fetchCursus: async (params) => {
+  fetchCursus: async (params, _options) => {
+    const { cursus, loading } = get();
+    if (!_options?.force) {
+      if (loading.cursus) return cursus;
+      if (!params && cursus.length > 0) return cursus;
+    }
     const { setLoading, setError } = get();
     setLoading('cursus', true);
     setError('cursus', null);
@@ -496,7 +523,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== CANDIDATES ==========
-  fetchCandidates: async (params) => {
+  fetchCandidates: async (params, _options) => {
+    const { candidates, loading } = get();
+    if (!_options?.force) {
+      if (loading.candidates) return candidates;
+      if (!params && candidates.length > 0) return candidates;
+    }
     const { setLoading, setError } = get();
     setLoading('candidates', true);
     setError('candidates', null);
@@ -583,7 +615,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== ATTENDANCE ==========
-  fetchAttendance: async (params) => {
+  fetchAttendance: async (params, _options) => {
+    const { attendance, loading } = get();
+    if (!_options?.force) {
+      if (loading.attendance) return attendance;
+      if (!params && attendance.length > 0) return attendance;
+    }
     const { setLoading, setError } = get();
     setLoading('attendance', true);
     setError('attendance', null);
@@ -649,7 +686,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== GRADES ==========
-  fetchGrades: async (params) => {
+  fetchGrades: async (params, _options) => {
+    const { grades, loading } = get();
+    if (!_options?.force) {
+      if (loading.grades) return grades;
+      if (!params && grades.length > 0) return grades;
+    }
     const { setLoading, setError } = get();
     setLoading('grades', true);
     setError('grades', null);
@@ -728,7 +770,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== PAYMENTS ==========
-  fetchPayments: async (params) => {
+  fetchPayments: async (params, _options) => {
+    const { payments, loading } = get();
+    if (!_options?.force) {
+      if (loading.payments) return payments;
+      if (!params && payments.length > 0) return payments;
+    }
     const { setLoading, setError } = get();
     setLoading('payments', true);
     setError('payments', null);
@@ -812,7 +859,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== INSTALLMENTS (Echeancier) ==========
-  fetchInstallments: async (params) => {
+  fetchInstallments: async (params, _options) => {
+    const { installments, loading } = get();
+    if (!_options?.force) {
+      if (loading.installments) return installments;
+      if (!params && installments.length > 0) return installments;
+    }
     const { setLoading, setError } = get();
     setLoading('installments', true);
     setError('installments', null);
@@ -855,7 +907,7 @@ export const useApiStore = create((set, get) => ({
       const result = await apiService.bulkCreateInstallments(installments, importBatchId);
       // Refetch to get the updated list
       const { fetchInstallments } = get();
-      await fetchInstallments();
+      await fetchInstallments(undefined, { force: true });
       return result;
     } catch (error) {
       console.error('Error bulk adding installments:', error);
@@ -940,7 +992,7 @@ export const useApiStore = create((set, get) => ({
       const result = await apiService.reconcileInstallments(studentId, balance, createPayments);
       // Refetch installments and payments after reconciliation
       const { fetchInstallments, fetchPayments } = get();
-      await Promise.all([fetchInstallments(), fetchPayments()]);
+      await Promise.all([fetchInstallments(undefined, { force: true }), fetchPayments(undefined, { force: true })]);
       return result;
     } catch (error) {
       console.error('Error reconciling installments:', error);
@@ -967,7 +1019,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== EVENTS ==========
-  fetchEvents: async (params) => {
+  fetchEvents: async (params, _options) => {
+    const { events, loading } = get();
+    if (!_options?.force) {
+      if (loading.events) return events;
+      if (!params && events.length > 0) return events;
+    }
     const { setLoading, setError } = get();
     setLoading('events', true);
     setError('events', null);
@@ -1054,7 +1111,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== PLANNING EVENTS ==========
-  fetchPlanningEvents: async (params) => {
+  fetchPlanningEvents: async (params, _options) => {
+    const { planningEvents, loading } = get();
+    if (!_options?.force) {
+      if (loading.planningEvents) return planningEvents;
+      if (!params && planningEvents.length > 0) return planningEvents;
+    }
     const { setLoading, setError } = get();
     setLoading('planningEvents', true);
     setError('planningEvents', null);
@@ -1132,7 +1194,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== PLANNING TEMPLATES ==========
-  fetchPlanningTemplates: async () => {
+  fetchPlanningTemplates: async (_options) => {
+    const { planningTemplates, loading } = get();
+    if (!_options?.force) {
+      if (loading.planningTemplates) return planningTemplates;
+      if (planningTemplates.length > 0) return planningTemplates;
+    }
     const { setLoading, setError } = get();
     setLoading('planningTemplates', true);
     setError('planningTemplates', null);
@@ -1204,7 +1271,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== RETRO-PLANNING PROJECTS ==========
-  fetchRetroProjects: async () => {
+  fetchRetroProjects: async (_options) => {
+    const { retroProjects, loading } = get();
+    if (!_options?.force) {
+      if (loading.retroProjects) return retroProjects;
+      if (retroProjects.length > 0) return retroProjects;
+    }
     const { setLoading, setError } = get();
     setLoading('retroProjects', true);
     setError('retroProjects', null);
@@ -1250,7 +1322,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== RETRO-PLANNING TASKS ==========
-  fetchRetroTasks: async () => {
+  fetchRetroTasks: async (_options) => {
+    const { retroTasks, loading } = get();
+    if (!_options?.force) {
+      if (loading.retroTasks) return retroTasks;
+      if (retroTasks.length > 0) return retroTasks;
+    }
     const { setLoading, setError } = get();
     setLoading('retroTasks', true);
     setError('retroTasks', null);
@@ -1295,7 +1372,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== CONTACTS (CRM) ==========
-  fetchContacts: async (params) => {
+  fetchContacts: async (params, _options) => {
+    const { contacts, loading } = get();
+    if (!_options?.force) {
+      if (loading.contacts) return contacts;
+      if (!params && contacts.length > 0) return contacts;
+    }
     const { setLoading, setError } = get();
     setLoading('contacts', true);
     setError('contacts', null);
@@ -1314,7 +1396,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== ACADEMIC RECORDS ==========
-  fetchAcademicRecords: async (params) => {
+  fetchAcademicRecords: async (params, _options) => {
+    const { academicRecords, loading } = get();
+    if (!_options?.force) {
+      if (loading.academicRecords) return academicRecords;
+      if (!params && academicRecords.length > 0) return academicRecords;
+    }
     const { setLoading, setError } = get();
     setLoading('academicRecords', true);
     setError('academicRecords', null);
@@ -1356,7 +1443,7 @@ export const useApiStore = create((set, get) => ({
     try {
       const result = await apiService.bulkCreateAcademicRecords(records);
       // Refresh all records after bulk insert
-      get().fetchAcademicRecords();
+      get().fetchAcademicRecords(undefined, { force: true });
       return result;
     } catch (error) {
       console.error('Error bulk creating academic records:', error);
@@ -1392,7 +1479,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== TIGs ==========
-  fetchTIGs: async () => {
+  fetchTIGs: async (_options) => {
+    const { tigs, loading } = get();
+    if (!_options?.force) {
+      if (loading.tigs) return tigs;
+      if (tigs.length > 0) return tigs;
+    }
     const { setLoading, setError } = get();
     setLoading('tigs', true);
     setError('tigs', null);
@@ -1412,7 +1504,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== CLASS COUNCILS ==========
-  fetchClassCouncils: async () => {
+  fetchClassCouncils: async (_options) => {
+    const { classCouncils, loading } = get();
+    if (!_options?.force) {
+      if (loading.classCouncils) return classCouncils;
+      if (classCouncils.length > 0) return classCouncils;
+    }
     const { setLoading, setError } = get();
     setLoading('classCouncils', true);
     setError('classCouncils', null);
@@ -1432,7 +1529,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== DISCIPLINARY COUNCILS ==========
-  fetchDisciplinaryCouncils: async () => {
+  fetchDisciplinaryCouncils: async (_options) => {
+    const { disciplinaryCouncils, loading } = get();
+    if (!_options?.force) {
+      if (loading.disciplinaryCouncils) return disciplinaryCouncils;
+      if (disciplinaryCouncils.length > 0) return disciplinaryCouncils;
+    }
     const { setLoading, setError } = get();
     setLoading('disciplinaryCouncils', true);
     setError('disciplinaryCouncils', null);
@@ -1452,7 +1554,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== ROOMS ==========
-  fetchRooms: async () => {
+  fetchRooms: async (_options) => {
+    const { rooms, loading } = get();
+    if (!_options?.force) {
+      if (loading.rooms) return rooms;
+      if (rooms.length > 0) return rooms;
+    }
     const { setLoading, setError } = get();
     setLoading('rooms', true);
     setError('rooms', null);
@@ -1509,7 +1616,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== INVENTORY ==========
-  fetchInventory: async () => {
+  fetchInventory: async (_options) => {
+    const { inventory, loading } = get();
+    if (!_options?.force) {
+      if (loading.inventory) return inventory;
+      if (inventory.length > 0) return inventory;
+    }
     const { setLoading, setError } = get();
     setLoading('inventory', true);
     setError('inventory', null);
@@ -1566,7 +1678,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== BUILDINGS ==========
-  fetchBuildings: async () => {
+  fetchBuildings: async (_options) => {
+    const { buildings, loading } = get();
+    if (!_options?.force) {
+      if (loading.buildings) return buildings;
+      if (buildings.length > 0) return buildings;
+    }
     const { setLoading, setError } = get();
     setLoading('buildings', true);
     setError('buildings', null);
@@ -1623,7 +1740,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== ALUMNI ==========
-  fetchAlumni: async (params) => {
+  fetchAlumni: async (params, _options) => {
+    const { alumni, loading } = get();
+    if (!_options?.force) {
+      if (loading.alumni) return alumni;
+      if (!params && alumni.length > 0) return alumni;
+    }
     const { setLoading, setError } = get();
     setLoading('alumni', true);
     setError('alumni', null);
@@ -1703,7 +1825,7 @@ export const useApiStore = create((set, get) => ({
     try {
       const result = await apiService.syncAlumniFromStudents();
       // Refresh alumni list after sync
-      await fetchAlumni();
+      await fetchAlumni(undefined, { force: true });
       return result;
     } catch (error) {
       setError('alumni', error.message);
@@ -1774,7 +1896,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== JOB OFFERS ==========
-  fetchJobOffers: async (params) => {
+  fetchJobOffers: async (params, _options) => {
+    const { jobOffers, loading } = get();
+    if (!_options?.force) {
+      if (loading.jobOffers) return jobOffers;
+      if (!params && jobOffers.length > 0) return jobOffers;
+    }
     const { setLoading, setError } = get();
     setLoading('jobOffers', true);
     setError('jobOffers', null);
@@ -1838,7 +1965,12 @@ export const useApiStore = create((set, get) => ({
 
   // ============ BADGES ============
 
-  fetchBadges: async (params = {}) => {
+  fetchBadges: async (params = {}, _options) => {
+    const { badges, loading } = get();
+    if (!_options?.force) {
+      if (loading.badges) return badges;
+      if (badges.length > 0) return badges;
+    }
     const { setLoading, setError } = get();
     setLoading('badges', true);
     try {
@@ -1899,7 +2031,12 @@ export const useApiStore = create((set, get) => ({
 
   // ============ ACHIEVEMENTS ============
 
-  fetchAchievements: async (params = {}) => {
+  fetchAchievements: async (params = {}, _options) => {
+    const { achievements, loading } = get();
+    if (!_options?.force) {
+      if (loading.achievements) return achievements;
+      if (achievements.length > 0) return achievements;
+    }
     const { setLoading, setError } = get();
     setLoading('achievements', true);
     try {
@@ -1982,7 +2119,12 @@ export const useApiStore = create((set, get) => ({
 
   // ========== TEACHERS ==========
 
-  fetchTeachers: async (params) => {
+  fetchTeachers: async (params, _options) => {
+    const { teachers, loading } = get();
+    if (!_options?.force) {
+      if (loading.teachers) return teachers;
+      if (!params && teachers.length > 0) return teachers;
+    }
     const { setLoading, setError } = get();
     setLoading('teachers', true);
     setError('teachers', null);
@@ -2150,7 +2292,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== PEDAGOGICAL TEAM ==========
-  fetchPedagogicalTeam: async (params) => {
+  fetchPedagogicalTeam: async (params, _options) => {
+    const { pedagogicalTeam, loading } = get();
+    if (!_options?.force) {
+      if (loading.pedagogicalTeam) return pedagogicalTeam;
+      if (!params && pedagogicalTeam.length > 0) return pedagogicalTeam;
+    }
     const { setLoading, setError } = get();
     setLoading('pedagogicalTeam', true);
     setError('pedagogicalTeam', null);
@@ -2212,7 +2359,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== MESSAGE TEMPLATES ==========
-  fetchMessageTemplates: async (params) => {
+  fetchMessageTemplates: async (params, _options) => {
+    const { messageTemplates, loading } = get();
+    if (!_options?.force) {
+      if (loading.messageTemplates) return messageTemplates;
+      if (!params && messageTemplates.length > 0) return messageTemplates;
+    }
     const { setLoading, setError } = get();
     setLoading('messageTemplates', true);
     setError('messageTemplates', null);
@@ -2288,8 +2440,83 @@ export const useApiStore = create((set, get) => ({
     }
   },
 
+  // ========== DOCUMENT VALIDATION ==========
+
+  fetchPendingDocuments: async (_options) => {
+    const { pendingDocuments, loading } = get();
+    if (!_options?.force) {
+      if (loading.pendingDocuments) return pendingDocuments;
+      if (pendingDocuments.length > 0) return pendingDocuments;
+    }
+    const { setLoading, setError } = get();
+    setLoading('pendingDocuments', true);
+    setError('pendingDocuments', null);
+
+    try {
+      const response = await apiService.getPendingDocuments();
+      const entities = response.pending || response || [];
+
+      const DOCUMENT_TYPES = {
+        id_card: 'Carte d\'identite',
+        birth_certificate: 'Acte de naissance',
+        photo: 'Photo d\'identite',
+        diploma: 'Diplome',
+        transcript: 'Releve de notes',
+        motivation_letter: 'Lettre de motivation',
+        cv: 'CV',
+        medical: 'Certificat medical',
+        other: 'Autre document',
+      };
+
+      // Flatten: each entity's documents become individual rows
+      const pendingDocuments = entities.flatMap(entity =>
+        (entity.documents || []).map(doc => ({
+          id: `${entity._id || entity.id}-${doc._id || doc.id}`,
+          entityId: entity._id || entity.id,
+          entityType: entity.type || 'candidate',
+          entityName: `${entity.firstName || ''} ${entity.lastName || ''}`.trim(),
+          entityEmail: entity.email || '',
+          entityMatricule: entity.matricule || '',
+          docId: doc._id || doc.id,
+          docType: doc.type,
+          docTypeName: DOCUMENT_TYPES[doc.type] || doc.type,
+          docName: doc.name || '',
+          status: doc.status || 'pending',
+          rejectionReason: doc.rejectionReason || '',
+          uploadedAt: doc.uploadedAt,
+          _entity: entity,
+        }))
+      );
+
+      set({ pendingDocuments });
+      return pendingDocuments;
+    } catch (error) {
+      setError('pendingDocuments', error.message);
+      console.error('Error fetching pending documents:', error);
+      throw error;
+    } finally {
+      setLoading('pendingDocuments', false);
+    }
+  },
+
+  validateDocument: async (entityType, entityId, docId, data) => {
+    try {
+      await apiService.validateDocument(entityType, entityId, docId, data);
+      // Re-fetch to update the list
+      await get().fetchPendingDocuments({ force: true });
+    } catch (error) {
+      console.error('Error validating document:', error);
+      throw error;
+    }
+  },
+
   // ========== INTERVIEW SLOTS ==========
-  fetchInterviewSlots: async () => {
+  fetchInterviewSlots: async (_options) => {
+    const { interviewSlots, loading } = get();
+    if (!_options?.force) {
+      if (loading.interviewSlots) return interviewSlots;
+      if (interviewSlots.length > 0) return interviewSlots;
+    }
     const { setLoading, setError } = get();
     setLoading('interviewSlots', true);
     setError('interviewSlots', null);
@@ -2334,7 +2561,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== QUIZZES ==========
-  fetchQuizzes: async () => {
+  fetchQuizzes: async (_options) => {
+    const { quizzes, loading } = get();
+    if (!_options?.force) {
+      if (loading.quizzes) return quizzes;
+      if (quizzes.length > 0) return quizzes;
+    }
     const { setLoading, setError } = get();
     setLoading('quizzes', true);
     setError('quizzes', null);
@@ -2365,7 +2597,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== QUESTIONS ==========
-  fetchQuestions: async () => {
+  fetchQuestions: async (_options) => {
+    const { questions, loading } = get();
+    if (!_options?.force) {
+      if (loading.questions) return questions;
+      if (questions.length > 0) return questions;
+    }
     const { setLoading, setError } = get();
     setLoading('questions', true);
     setError('questions', null);
@@ -2396,7 +2633,12 @@ export const useApiStore = create((set, get) => ({
   },
 
   // ========== ENROLLMENTS ==========
-  fetchEnrollments: async () => {
+  fetchEnrollments: async (_options) => {
+    const { enrollments, loading } = get();
+    if (!_options?.force) {
+      if (loading.enrollments) return enrollments;
+      if (enrollments.length > 0) return enrollments;
+    }
     const { setLoading, setError } = get();
     setLoading('enrollments', true);
     setError('enrollments', null);

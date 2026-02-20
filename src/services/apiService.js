@@ -1674,6 +1674,23 @@ class ApiService {
       method: 'POST',
     });
   }
+
+  // ========== DOCUMENT VALIDATION ==========
+
+  async getPendingDocuments() {
+    return this.get('/documents/pending');
+  }
+
+  async validateDocument(entityType, entityId, docId, data) {
+    return this.request(`/documents/${entityType}/${entityId}/${docId}/validate`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async getDocumentViewUrl(entityType, entityId, docId) {
+    return this.get(`/documents/${entityType}/${entityId}/${docId}/view`);
+  }
 }
 
 export const apiService = new ApiService();
