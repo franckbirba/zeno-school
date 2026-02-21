@@ -5,6 +5,7 @@ import {
   History, ArrowRight
 } from 'lucide-react';
 import { useApiStore } from '../../../store/apiStore';
+import { useAuthStore } from '../../../store/authStore';
 import { useEntityDetail } from '../../../hooks';
 import { formatPhone } from '../../../utils/format';
 import {
@@ -46,6 +47,7 @@ export default function StudentProfile() {
     fetchAction: 'fetchStudents',
   });
   const { promotions, grades, cursus, fetchPromotions, fetchGrades, fetchCursus } = useApiStore();
+  const canSeeFinance = useAuthStore(s => s.hasTeam('finance'));
 
   useEffect(() => {
     if (promotions.length === 0) fetchPromotions();
@@ -369,33 +371,44 @@ export default function StudentProfile() {
             );
           })()}
 
-          {/* Financial */}
-          <Card>
-            <CardHeader>
-              <CardTitle icon={DollarSign}>Situation financiere</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Stack gap={3}>
-                <LabelValue horizontal label="Scolarite totale" value={formatCurrency(student.tuitionTotal || 0)} />
-                <LabelValue horizontal label="Montant paye" value={formatCurrency(student.tuitionPaid || 0)} />
-                <Divider />
-                <LabelValue
-                  horizontal
-                  label="Reste a payer"
-                  value={
-                    <Text className={remainingTuition > 0 ? 'text-[var(--accent-error)]' : 'text-[var(--accent-success)]'}>
-                      {formatCurrency(remainingTuition)}
-                    </Text>
-                  }
-                />
-                <ProgressBar
-                  value={student.tuitionPaid || 0}
-                  max={student.tuitionTotal || 1}
-                  color={remainingTuition > 0 ? 'warning' : 'success'}
-                />
-              </Stack>
-            </CardContent>
-          </Card>
+          {/* Financial — full details restricted to finance team / admin / director */}
+          {canSeeFinance ? (
+            <Card>
+              <CardHeader>
+                <CardTitle icon={DollarSign}>Situation financiere</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Stack gap={3}>
+                  <LabelValue horizontal label="Scolarite totale" value={formatCurrency(student.tuitionTotal || 0)} />
+                  <LabelValue horizontal label="Montant paye" value={formatCurrency(student.tuitionPaid || 0)} />
+                  <Divider />
+                  <LabelValue
+                    horizontal
+                    label="Reste a payer"
+                    value={
+                      <Text className={remainingTuition > 0 ? 'text-[var(--accent-error)]' : 'text-[var(--accent-success)]'}>
+                        {formatCurrency(remainingTuition)}
+                      </Text>
+                    }
+                  />
+                  <ProgressBar
+                    value={student.tuitionPaid || 0}
+                    max={student.tuitionTotal || 1}
+                    color={remainingTuition > 0 ? 'warning' : 'success'}
+                  />
+                </Stack>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardHeader>
+                <CardTitle icon={DollarSign}>Paiement</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <LabelValue horizontal label="Statut" value={<Badge variant={tuitionConfig.variant}>{tuitionConfig.label}</Badge>} />
+              </CardContent>
+            </Card>
+          )}
         </Stack>
       </ContentGrid>
 
