@@ -35,7 +35,7 @@ const RIGHT_TO_PAGES = {
 };
 
 // These items are always visible regardless of team membership
-const UNRESTRICTED_IDS = new Set(['dashboard', 'messages', 'settings']);
+const UNRESTRICTED_IDS = new Set(['dashboard', 'messages']);
 
 // Module configuration with paths for URL-based routing
 // adminOnly: visible only to admin/director
@@ -162,6 +162,7 @@ const MODULES = [
     id: 'settings',
     label: 'Paramètres',
     icon: Settings,
+    adminOnly: true,
     path: '/settings',
   },
 ];

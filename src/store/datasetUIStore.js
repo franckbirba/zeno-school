@@ -21,12 +21,16 @@ export const useDatasetUIStore = create((set, get) => ({
   // Extra JSX to render in the header (e.g. tab switchers)
   headerExtra: null,
 
+  // Extra breadcrumb items appended to the route-based breadcrumb (e.g., folder path)
+  // Array of { label, path } objects
+  breadcrumbSuffix: null,
+
   // Action handler ref - Dataset registers its handleAction callback
   _actionHandler: null,
 
   // Register a dataset (called on mount)
-  register: ({ config, filterConfigs, totalCount, filteredCount, onAction, headerExtra }) =>
-    set({ config, filterConfigs, totalCount, filteredCount, _actionHandler: onAction || null, headerExtra: headerExtra || null }),
+  register: ({ config, filterConfigs, totalCount, filteredCount, onAction, headerExtra, breadcrumbSuffix }) =>
+    set({ config, filterConfigs, totalCount, filteredCount, _actionHandler: onAction || null, headerExtra: headerExtra || null, breadcrumbSuffix: breadcrumbSuffix || null }),
 
   // Update counts and filter options (called on data/filter change)
   update: (data) => set((state) => ({ ...state, ...data })),
@@ -39,5 +43,5 @@ export const useDatasetUIStore = create((set, get) => ({
 
   // Unregister (called on unmount)
   unregister: () =>
-    set({ config: null, filterConfigs: [], totalCount: 0, filteredCount: 0, _actionHandler: null, headerExtra: null }),
+    set({ config: null, filterConfigs: [], totalCount: 0, filteredCount: 0, _actionHandler: null, headerExtra: null, breadcrumbSuffix: null }),
 }));

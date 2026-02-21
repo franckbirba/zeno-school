@@ -41,6 +41,8 @@ const FETCH_ACTION_MAP = {
   questions: 'fetchQuestions',
   enrollments: 'fetchEnrollments',
   pendingDocuments: 'fetchPendingDocuments',
+  folders: 'fetchFolders',
+  explorerDocuments: 'fetchExplorerDocuments',
 };
 
 /**
@@ -51,10 +53,11 @@ const FETCH_ACTION_MAP = {
  * @param {object} options - Additional options
  * @param {string} options.parentId - Parent entity ID for nested datasets
  * @param {string} options.parentField - Field name linking to parent
+ * @param {object} options.context - Additional context to pass to fetch actions
  * @returns {object} Data, loading state, error, and refetch function
  */
 export function useDatasetData(config, options = {}) {
-  const { parentId, parentField } = options;
+  const { parentId, parentField, context = {} } = options;
 
   const dataKey = config?.dataSource?.dataKey;
   const fetchAction = config?.dataSource?.fetchAction;
@@ -103,21 +106,43 @@ export function useDatasetData(config, options = {}) {
   }
   const dependencies = dependenciesRef.current;
 
-  // Fetch data on mount (only once per dataKey globally)
+  // Track previous cache key to detect context changes
+  const prevCacheKeyRef = useRef(null);
+
+  // Fetch data on mount or when context changes
   useEffect(() => {
     // Use global cache to prevent multiple fetches of the same dataKey
     if (!dataKey) return;
 
-    // Only fetch if this dataKey hasn't been fetched yet in this session
-    if (!fetchedDatasets.has(dataKey)) {
-      fetchedDatasets.add(dataKey);
+    // Build fetch params from context (e.g., { currentFolder: 'xyz' } -> { folderId: 'xyz' })
+    const fetchParams = {};
+    if (context.currentFolder !== undefined) {
+      fetchParams.folderId = context.currentFolder;
+    }
+    // Add any other context properties as-is
+    Object.keys(context).forEach(key => {
+      if (key !== 'currentFolder' && context[key] !== undefined) {
+        fetchParams[key] = context[key];
+      }
+    });
+
+    // Create a unique cache key including params
+    const cacheKey = dataKey + JSON.stringify(fetchParams);
+
+    // Detect if the context changed (e.g., navigating between folders)
+    const contextChanged = prevCacheKeyRef.current !== null && prevCacheKeyRef.current !== cacheKey;
+    prevCacheKeyRef.current = cacheKey;
+
+    // Force re-fetch when context changes (back/forward navigation, folder switch)
+    if (!fetchedDatasets.has(cacheKey) || contextChanged) {
+      fetchedDatasets.add(cacheKey);
       const mainFetchFn = getFetchAction(dataKey);
       if (mainFetchFn) {
-        mainFetchFn();
+        mainFetchFn(fetchParams, contextChanged ? { force: true } : undefined);
       }
     }
 
-    // Also fetch dependencies for enrichment
+    // Also fetch dependencies for enrichment (only once)
     dependencies.forEach(dep => {
       if (!fetchedDatasets.has(dep.dataKey)) {
         fetchedDatasets.add(dep.dataKey);
@@ -128,7 +153,7 @@ export function useDatasetData(config, options = {}) {
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataKey]);
+  }, [dataKey, context]);
 
   // Filter by parent if nested dataset
   const filteredData = useMemo(() => {
@@ -161,11 +186,22 @@ export function useDatasetData(config, options = {}) {
 
   // Refetch function (bypasses store-level "already loaded" guards)
   const refetch = useCallback(() => {
+    // Build fetch params from context
+    const fetchParams = {};
+    if (context.currentFolder !== undefined) {
+      fetchParams.folderId = context.currentFolder;
+    }
+    Object.keys(context).forEach(key => {
+      if (key !== 'currentFolder' && context[key] !== undefined) {
+        fetchParams[key] = context[key];
+      }
+    });
+
     const fetchFn = getFetchAction(dataKey);
     if (fetchFn) {
-      fetchFn(undefined, { force: true });
+      fetchFn(fetchParams, { force: true });
     }
-  }, [dataKey, getFetchAction]);
+  }, [dataKey, getFetchAction, context]);
 
   // Create a minimal store object for actions
   const storeActions = useMemo(() => ({

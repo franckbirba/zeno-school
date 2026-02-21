@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, MoreVertical } from 'lucide-react';
 
 export function Dropdown({
@@ -8,37 +9,65 @@ export function Dropdown({
   className = ''
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
 
+  // Compute position from trigger element
+  const updatePosition = useCallback(() => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const menuWidth = 180; // min-w-[180px]
+    setPos({
+      top: rect.bottom + 4,
+      left: align === 'right' ? rect.right - menuWidth : rect.left,
+    });
+  }, [align]);
+
+  // Update position when opening
   useEffect(() => {
+    if (isOpen) updatePosition();
+  }, [isOpen, updatePosition]);
+
+  // Close on outside click or scroll
+  useEffect(() => {
+    if (!isOpen) return;
     function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      if (
+        triggerRef.current && !triggerRef.current.contains(event.target) &&
+        menuRef.current && !menuRef.current.contains(event.target)
+      ) {
         setIsOpen(false);
       }
     }
+    function handleScroll() { setIsOpen(false); }
 
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const alignments = {
-    left: 'left-0',
-    right: 'right-0'
-  };
+    window.addEventListener('scroll', handleScroll, true);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('scroll', handleScroll, true);
+    };
+  }, [isOpen]);
 
   return (
-    <div className={`relative ${className}`} ref={dropdownRef}>
+    <div className={`relative ${className}`} ref={triggerRef}>
       <div onClick={() => setIsOpen(!isOpen)}>
         {trigger}
       </div>
-      {isOpen && (
-        <div className={`absolute ${alignments[align]} mt-2 bg-[var(--bg-base)] rounded border border-[var(--border-subtle)] shadow-lg py-1 min-w-[180px] z-50`}>
+      {isOpen && createPortal(
+        <div
+          ref={menuRef}
+          className="fixed bg-[var(--bg-base)] rounded border border-[var(--border-subtle)] shadow-lg py-1 min-w-[180px] z-[9999]"
+          style={{ top: pos.top, left: pos.left }}
+        >
           {React.Children.map(children, child =>
             React.isValidElement(child)
               ? React.cloneElement(child, { onClose: () => setIsOpen(false) })
               : child
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

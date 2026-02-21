@@ -38,6 +38,7 @@ import { attendanceConfig } from './attendance.config';
 import { retroProjectsConfig } from './retroProjects.config';
 import { retroTasksConfig } from './retroTasks.config';
 import { documentValidationsConfig } from './documentValidations.config';
+import { fileExplorerConfig } from './fileExplorer.config';
 
 // Registry of all dataset configurations
 const DATASET_CONFIGS = {
@@ -78,6 +79,7 @@ const DATASET_CONFIGS = {
   retroProjects: retroProjectsConfig,
   retroTasks: retroTasksConfig,
   documentValidations: documentValidationsConfig,
+  fileExplorer: fileExplorerConfig,
 };
 
 /**
@@ -147,4 +149,5 @@ export {
   retroProjectsConfig,
   retroTasksConfig,
   documentValidationsConfig,
+  fileExplorerConfig,
 };

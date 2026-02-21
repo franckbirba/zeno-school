@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, ChevronDown, Home } from 'lucide-react';
 import { getRouteFromPath, ROUTES } from '../../config/routes';
 import { useAppStore } from '../../store/appStore';
+import { useDatasetUIStore } from '../../store/datasetUIStore';
 
 // Parent modules with their children for contextual navigation
 const PARENT_MODULES = {
@@ -61,6 +62,7 @@ const PARENT_MODULES = {
 export function Breadcrumb({ className = '' }) {
   const location = useLocation();
   const currentRoute = getRouteFromPath(location.pathname);
+  const breadcrumbSuffix = useDatasetUIStore(s => s.breadcrumbSuffix);
   const [openPopup, setOpenPopup] = useState(null);
   const popupRef = useRef(null);
 
@@ -132,12 +134,29 @@ export function Breadcrumb({ className = '' }) {
         }
       });
 
-      // Add current page (not a link)
-      items.push({
-        label: currentRoute.breadcrumb[currentRoute.breadcrumb.length - 1],
-        path: null,
-        current: true,
-      });
+      // Add current page — if there's a breadcrumbSuffix, make it a link back to the base page
+      if (breadcrumbSuffix && breadcrumbSuffix.length > 0) {
+        items.push({
+          label: currentRoute.breadcrumb[currentRoute.breadcrumb.length - 1],
+          path: currentRoute.path,
+          current: false,
+        });
+
+        // Append dynamic suffix items (e.g., folder path chain)
+        breadcrumbSuffix.forEach((suffixItem, i) => {
+          items.push({
+            label: suffixItem.label,
+            path: suffixItem.path || null,
+            current: i === breadcrumbSuffix.length - 1,
+          });
+        });
+      } else {
+        items.push({
+          label: currentRoute.breadcrumb[currentRoute.breadcrumb.length - 1],
+          path: null,
+          current: true,
+        });
+      }
     }
 
     return items;

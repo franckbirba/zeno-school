@@ -129,6 +129,9 @@ import {
   CursusForm,
   ModuleForm,
   FileExplorer,
+  FileDetail,
+  FileUploadForm,
+  FolderForm,
   ProcessTemplatesListModal,
   UserForm
 } from './pages';
@@ -417,6 +420,10 @@ function MainApp() {
             <Route path="documents" element={<PageRoute pageId="documents"><DocumentsDataset /></PageRoute>} />
             <Route path="documents/templates/:templateId/config" element={<PageRoute pageId="documents"><TemplateConfigForm /></PageRoute>} />
             <Route path="file-explorer" element={<PageRoute pageId="file-explorer"><FileExplorer /></PageRoute>} />
+            <Route path="file-explorer/upload" element={<PageRoute pageId="file-explorer"><FileUploadForm /></PageRoute>} />
+            <Route path="file-explorer/folders/new" element={<PageRoute pageId="file-explorer"><FolderForm /></PageRoute>} />
+            <Route path="file-explorer/folders/:id/edit" element={<PageRoute pageId="file-explorer"><FolderForm /></PageRoute>} />
+            <Route path="file-explorer/:id" element={<PageRoute pageId="file-explorer"><FileDetail /></PageRoute>} />
             <Route path="template-builder" element={<PageRoute pageId="template-builder"><TemplateBuilder /></PageRoute>} />
             <Route path="document-validation" element={<PageRoute pageId="document-validation"><DocumentValidation /></PageRoute>} />
             <Route path="document-validation/:id" element={<PageRoute pageId="document-validation"><DocumentValidationDetail /></PageRoute>} />
@@ -478,13 +485,13 @@ function MainApp() {
             <Route path="reports" element={<PageRoute pageId="reports-analytics"><Reports /></PageRoute>} />
             <Route path="pedagogical-analytics" element={<PageRoute pageId="pedagogical-analytics"><PedagogicalAnalytics /></PageRoute>} />
 
-            {/* Settings */}
-            <Route path="forms-manager" element={<FormsManager />} />
-            <Route path="forms-manager/new" element={<FormManagerForm />} />
-            <Route path="forms-manager/:id/edit" element={<FormManagerForm />} />
-            <Route path="settings" element={<Settings />} />
-            <Route path="settings/users/new" element={<UserForm />} />
-            <Route path="settings/users/:id/edit" element={<UserForm />} />
+            {/* Settings — admin/director only */}
+            <Route path="forms-manager" element={<PageRoute pageId="settings"><FormsManager /></PageRoute>} />
+            <Route path="forms-manager/new" element={<PageRoute pageId="settings"><FormManagerForm /></PageRoute>} />
+            <Route path="forms-manager/:id/edit" element={<PageRoute pageId="settings"><FormManagerForm /></PageRoute>} />
+            <Route path="settings" element={<PageRoute pageId="settings"><Settings /></PageRoute>} />
+            <Route path="settings/users/new" element={<PageRoute pageId="settings"><UserForm /></PageRoute>} />
+            <Route path="settings/users/:id/edit" element={<PageRoute pageId="settings"><UserForm /></PageRoute>} />
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />

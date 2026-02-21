@@ -33,6 +33,7 @@ router.get('/explorer', authenticateToken, async (req, res) => {
       tags,
       dateFrom,
       dateTo,
+      folderId,
       page = 1,
       limit = 50,
       sortBy = 'createdAt',
@@ -49,6 +50,7 @@ router.get('/explorer', authenticateToken, async (req, res) => {
       tags: tags ? tags.split(',') : undefined,
       dateFrom,
       dateTo,
+      folderId: folderId === 'root' ? null : folderId,
       page: parseInt(page),
       limit: parseInt(limit),
       sortBy,
@@ -897,6 +899,174 @@ router.get('/student/:studentId/:documentId/view', async (req, res) => {
   } catch (error) {
     console.error('[Documents] Get view URL error:', error);
     res.status(500).json({ error: 'Erreur lors de la génération de l\'URL' });
+  }
+});
+
+// ============================================
+// FOLDER OPERATIONS
+// ============================================
+
+/**
+ * Move documents to a folder (batch operation)
+ * POST /api/documents/move
+ */
+router.post('/move', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
+  try {
+    const { documentIds, folderId } = req.body;
+
+    if (!Array.isArray(documentIds) || documentIds.length === 0) {
+      return res.status(400).json({ error: 'Liste de documents requise' });
+    }
+
+    // Verify folder exists (if not 'root')
+    let folder = null;
+    let folderPath = '/';
+    if (folderId && folderId !== 'root' && folderId !== 'null') {
+      const Folder = mongoose.model('Folder');
+      folder = await Folder.findById(folderId);
+      if (!folder || folder.deletedAt) {
+        return res.status(404).json({ error: 'Dossier de destination non trouvé' });
+      }
+      folderPath = folder.path;
+    }
+
+    // Update documents
+    const result = await DocumentMetadata.updateMany(
+      { _id: { $in: documentIds }, deletedAt: null },
+      {
+        $set: {
+          folderId: folder ? folder._id : null,
+          folderPath,
+        },
+      }
+    );
+
+    // Update folder stats if moved into a folder
+    if (folder) {
+      await folder.updateStats();
+    }
+
+    res.json({
+      success: true,
+      message: `${result.modifiedCount} document(s) déplacé(s)`,
+      movedCount: result.modifiedCount,
+    });
+  } catch (error) {
+    console.error('[Documents] Move error:', error);
+    res.status(500).json({ error: 'Erreur lors du déplacement des documents' });
+  }
+});
+
+/**
+ * Copy documents to a folder (batch operation)
+ * POST /api/documents/copy
+ */
+router.post('/copy', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
+  try {
+    const { documentIds, folderId } = req.body;
+
+    if (!Array.isArray(documentIds) || documentIds.length === 0) {
+      return res.status(400).json({ error: 'Liste de documents requise' });
+    }
+
+    // Verify folder exists
+    let folder = null;
+    let folderPath = '/';
+    if (folderId && folderId !== 'root' && folderId !== 'null') {
+      const Folder = mongoose.model('Folder');
+      folder = await Folder.findById(folderId);
+      if (!folder || folder.deletedAt) {
+        return res.status(404).json({ error: 'Dossier de destination non trouvé' });
+      }
+      folderPath = folder.path;
+    }
+
+    // Get original documents
+    const originalDocs = await DocumentMetadata.find({
+      _id: { $in: documentIds },
+      deletedAt: null,
+    }).lean();
+
+    if (originalDocs.length === 0) {
+      return res.status(404).json({ error: 'Aucun document trouvé' });
+    }
+
+    // Create copies
+    const copies = await Promise.all(
+      originalDocs.map(async (doc) => {
+        const { _id, createdAt, updatedAt, ...docData } = doc;
+
+        // Update MinIO key with copy suffix
+        const timestamp = Date.now();
+        const keyParts = doc.minioKey.split('/');
+        const filename = keyParts.pop();
+        const newKey = [...keyParts, `copy_${timestamp}_${filename}`].join('/');
+
+        // Copy the file in MinIO
+        try {
+          const buffer = await downloadFromMinio(doc.minioKey);
+          await uploadToMinio(buffer, newKey, doc.mimeType);
+        } catch (err) {
+          console.warn(`[Documents] Could not copy MinIO file for ${doc._id}:`, err.message);
+        }
+
+        return DocumentMetadata.create({
+          ...docData,
+          minioKey: newKey,
+          filename: `Copie de ${doc.filename}`,
+          folderId: folder ? folder._id : null,
+          folderPath,
+          uploadedBy: {
+            userId: req.user.id,
+            name: req.user.name || `${req.user.firstName} ${req.user.lastName}`,
+            email: req.user.email,
+          },
+        });
+      })
+    );
+
+    // Update folder stats
+    if (folder) {
+      await folder.updateStats();
+    }
+
+    res.json({
+      success: true,
+      message: `${copies.length} document(s) copié(s)`,
+      copiedCount: copies.length,
+      documents: copies,
+    });
+  } catch (error) {
+    console.error('[Documents] Copy error:', error);
+    res.status(500).json({ error: 'Erreur lors de la copie des documents' });
+  }
+});
+
+/**
+ * Update document folder via explorer endpoint
+ * GET /api/documents/explorer - add folderId filter support
+ * Already implemented via search() static method
+ */
+router.get('/explorer/by-folder/:folderId', authenticateToken, async (req, res) => {
+  try {
+    const { folderId } = req.params;
+    const { page = 1, limit = 50, sortBy = 'createdAt', sortOrder = 'desc' } = req.query;
+
+    const result = await DocumentMetadata.search({
+      folderId: folderId === 'root' ? null : folderId,
+      page: parseInt(page),
+      limit: parseInt(limit),
+      sortBy,
+      sortOrder,
+    });
+
+    res.json({
+      success: true,
+      ...result,
+    });
+  } catch (error) {
+    console.error('[Documents] Get by folder error:', error);
+    res.status(500).json({ error: 'Erreur lors de la récupération des documents' });
   }
 });
 

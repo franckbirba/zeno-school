@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DataTable, Flex, IconButton, EmptyState } from '../../ui';
+import { DataTable, Flex, IconButton, EmptyState, ActionsDropdown, DropdownItem } from '../../ui';
 import { resolveColumnRenderer } from '../renderers';
 import * as Icons from 'lucide-react';
 
@@ -61,44 +61,47 @@ export function TableView({
         key: '_actions',
         label: '',
         align: 'right',
-        width: '6%',
+        width: '60px',
         truncate: false,
         render: (_, row) => (
-          <Flex gap={0} justify="end" className="row-actions">
-            {config.actions.row.map(action => {
-              if (action.condition && !action.condition(row)) return null;
-              const Icon = Icons[action.icon];
-              if (!Icon) return null;
+          <div onClick={(e) => e.stopPropagation()}>
+            <ActionsDropdown align="right">
+              {config.actions.row.map(action => {
+                if (action.condition && !action.condition(row)) return null;
+                const Icon = Icons[action.icon];
+                if (!Icon) return null;
 
-              const handleClick = (e) => {
-                e.stopPropagation();
-
-                if (action.navigateTo) {
-                  const path = action.navigateTo.replace(':id', row._id || row.id);
-                  navigate(path);
-                } else if (action.modal) {
-                  onAction?.('openModal', { modalId: action.modal, data: row });
-                } else if (action.handler) {
-                  onAction?.(action.handler, { data: row });
-                } else if (action.confirm) {
-                  if (window.confirm('Etes-vous sur ?')) {
-                    onAction?.('delete', { data: row });
+                const handleClick = () => {
+                  if (action.navigateTo) {
+                    const path = action.navigateTo.replace(':id', row._id || row.id);
+                    navigate(path);
+                  } else if (action.modal) {
+                    onAction?.('openModal', { modalId: action.modal, data: row });
+                  } else if (action.handler) {
+                    onAction?.(action.handler, { data: row });
+                  } else if (action.confirm) {
+                    if (window.confirm('Êtes-vous sûr ?')) {
+                      onAction?.(action.id, row);
+                    }
+                  } else {
+                    // Default: pass the row directly (for simple actions like view, download, etc)
+                    onAction?.(action.id, row);
                   }
-                }
-              };
+                };
 
-              return (
-                <IconButton
-                  key={action.id}
-                  icon={Icon}
-                  size="sm"
-                  variant={action.variant}
-                  onClick={handleClick}
-                  title={action.label || action.id}
-                />
-              );
-            })}
-          </Flex>
+                return (
+                  <DropdownItem
+                    key={action.id}
+                    icon={Icon}
+                    onClick={handleClick}
+                    variant={action.variant === 'danger' ? 'danger' : 'default'}
+                  >
+                    {action.label || action.id}
+                  </DropdownItem>
+                );
+              })}
+            </ActionsDropdown>
+          </div>
         ),
       });
     }

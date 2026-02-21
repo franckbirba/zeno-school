@@ -322,7 +322,7 @@ export function DataTable({
                 {columns.map((col) => (
                   <td
                     key={col.key}
-                    className={`py-2.5 px-3 text-sm overflow-hidden ${getAlignClass(col.align)} ${
+                    className={`py-2.5 px-3 text-sm ${col.key === '_actions' ? 'overflow-visible' : 'overflow-hidden'} ${getAlignClass(col.align)} ${
                       col.muted ? 'text-gray-500' : 'text-gray-900'
                     } ${getResponsiveClass(col.responsive)}`}
                   >

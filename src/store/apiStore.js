@@ -86,6 +86,8 @@ export const useApiStore = create((set, get) => ({
     questions: false,
     enrollments: false,
     pendingDocuments: false,
+    folders: false,
+    explorerDocuments: false,
   },
 
   // Errors
@@ -124,6 +126,8 @@ export const useApiStore = create((set, get) => ({
     questions: null,
     enrollments: null,
     pendingDocuments: null,
+    folders: null,
+    explorerDocuments: null,
   },
 
   // Data
@@ -164,6 +168,8 @@ export const useApiStore = create((set, get) => ({
   admittedCandidates: [],
   roles: [],
   teams: [],
+  folders: [],
+  explorerDocuments: [],
 
   // Generic loading state setter
   setLoading: (entity, isLoading) =>
@@ -2689,6 +2695,304 @@ export const useApiStore = create((set, get) => ({
       throw error;
     }
   },
+
+  // =====================
+  // FOLDERS
+  // =====================
+
+  /**
+   * Fetch all folders (tree structure)
+   */
+  fetchFolders: async (_options) => {
+    const { folders, loading } = get();
+    if (!_options?.force) {
+      if (loading.folders) return folders;
+      if (folders.length > 0) return folders;
+    }
+    try {
+      get().setLoading('folders', true);
+      const result = await apiService.get('/folders/tree');
+      if (result.success) {
+        set({ folders: flattenTree(result.tree) });
+      }
+      return result.tree || [];
+    } catch (error) {
+      console.error('Error fetching folders:', error);
+      get().setError('folders', error.message);
+      return [];
+    } finally {
+      get().setLoading('folders', false);
+    }
+  },
+
+  /**
+   * Get folder by ID
+   */
+  getFolderById: (folderId) => {
+    const folders = get().folders;
+    return folders.find(f => f._id === folderId);
+  },
+
+  /**
+   * Create new folder
+   */
+  createFolder: async (folderData) => {
+    try {
+      const result = await apiService.post('/folders', folderData);
+      if (result.success) {
+        // Force refetch to get properly flattened tree with depth
+        await get().fetchFolders({ force: true });
+        // Also refresh explorer documents so new folder appears in list
+        await get().fetchExplorerDocuments(undefined, { force: true });
+        return result.folder;
+      }
+      throw new Error(result.error || 'Failed to create folder');
+    } catch (error) {
+      console.error('Error creating folder:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Update folder
+   */
+  updateFolder: async (folderId, updates) => {
+    try {
+      const result = await apiService.put(`/folders/${folderId}`, updates);
+      if (result.success) {
+        await get().fetchFolders({ force: true });
+        return result.folder;
+      }
+      throw new Error(result.error || 'Failed to update folder');
+    } catch (error) {
+      console.error('Error updating folder:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Move folder
+   */
+  moveFolder: async (folderId, newParentId) => {
+    try {
+      const result = await apiService.post(`/folders/${folderId}/move`, { newParentId });
+      if (result.success) {
+        // Refetch tree to update paths
+        await get().fetchFolders({ force: true });
+        await get().fetchExplorerDocuments(undefined, { force: true });
+        return result.folder;
+      }
+      throw new Error(result.error || 'Failed to move folder');
+    } catch (error) {
+      console.error('Error moving folder:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Delete folder
+   */
+  deleteFolder: async (folderId, force = false) => {
+    try {
+      const result = await apiService.delete(`/folders/${folderId}${force ? '?force=true' : ''}`);
+      if (result.success) {
+        await get().fetchFolders({ force: true });
+        await get().fetchExplorerDocuments(undefined, { force: true });
+        return true;
+      }
+      throw new Error(result.error || 'Failed to delete folder');
+    } catch (error) {
+      console.error('Error deleting folder:', error);
+      throw error;
+    }
+  },
+
+  // =====================
+  // FILE EXPLORER DOCUMENTS
+  // =====================
+
+  /**
+   * Fetch documents for file explorer (with folder filtering)
+   */
+  fetchExplorerDocuments: async (params = {}, _options) => {
+    const { explorerDocuments, loading } = get();
+    if (!_options?.force) {
+      if (loading.explorerDocuments) return explorerDocuments;
+    }
+    try {
+      get().setLoading('explorerDocuments', true);
+
+      // Ensure folders are loaded before merging
+      let { folders } = get();
+      if (folders.length === 0) {
+        await get().fetchFolders();
+        folders = get().folders;
+      }
+
+      const queryParams = new URLSearchParams();
+
+      // Add folder filter from params (passed by Dataset)
+      if (params.folderId !== undefined) {
+        queryParams.append('folderId', params.folderId || 'root');
+      }
+
+      // Add other filters
+      if (params.query) queryParams.append('query', params.query);
+      if (params.documentType) queryParams.append('documentType', params.documentType);
+      if (params.status) queryParams.append('status', params.status);
+      if (params.page) queryParams.append('page', params.page);
+      if (params.limit) queryParams.append('limit', params.limit);
+      if (params.sortBy) queryParams.append('sortBy', params.sortBy);
+      if (params.sortOrder) queryParams.append('sortOrder', params.sortOrder);
+
+      const result = await apiService.get(`/documents/explorer?${queryParams.toString()}`);
+
+      if (result.success) {
+        // Merge subfolders at current level into document list
+        const currentFolderId = params.folderId || null;
+        const subfolders = folders
+          .filter(f => {
+            const fParent = f.parentId || null;
+            if (currentFolderId === null && fParent === null) return true;
+            return String(fParent) === String(currentFolderId);
+          })
+          .map(f => ({
+            _id: f._id,
+            _isFolder: true,
+            filename: f.name,
+            originalFilename: f.name,
+            documentType: 'folder',
+            folderId: f.parentId,
+            uploadedAt: f.createdAt,
+            color: f.color,
+            description: f.description,
+            fileCount: f.fileCount,
+          }));
+
+        const merged = [...subfolders, ...result.documents];
+        set({ explorerDocuments: merged });
+        return merged;
+      }
+      return [];
+    } catch (error) {
+      console.error('Error fetching explorer documents:', error);
+      get().setError('explorerDocuments', error.message);
+      return [];
+    } finally {
+      get().setLoading('explorerDocuments', false);
+    }
+  },
+
+  /**
+   * Move documents to folder (batch)
+   */
+  moveDocuments: async (documentIds, folderId) => {
+    try {
+      const result = await apiService.post('/documents/move', {
+        documentIds,
+        folderId: folderId || null,
+      });
+      if (result.success) {
+        // Refresh documents
+        await get().fetchExplorerDocuments();
+        return result.movedCount;
+      }
+      throw new Error(result.error || 'Failed to move documents');
+    } catch (error) {
+      console.error('Error moving documents:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Copy documents to folder (batch)
+   */
+  copyDocuments: async (documentIds, folderId) => {
+    try {
+      const result = await apiService.post('/documents/copy', {
+        documentIds,
+        folderId: folderId || null,
+      });
+      if (result.success) {
+        // Refresh documents
+        await get().fetchExplorerDocuments();
+        return result.copiedCount;
+      }
+      throw new Error(result.error || 'Failed to copy documents');
+    } catch (error) {
+      console.error('Error copying documents:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Upload document to file explorer
+   */
+  uploadDocument: async (formData) => {
+    try {
+      const result = await apiService.post('/documents/explorer/upload', formData);
+      if (result.success) {
+        await get().fetchExplorerDocuments(undefined, { force: true });
+      }
+      return result;
+    } catch (error) {
+      console.error('Error uploading document:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Update document metadata (tags, description, type)
+   */
+  updateDocumentMetadata: async (docId, metadata) => {
+    try {
+      const result = await apiService.patch(`/documents/explorer/${docId}`, metadata);
+      if (result.success) {
+        set(state => ({
+          explorerDocuments: state.explorerDocuments.map(d =>
+            d._id === docId ? { ...d, ...metadata, ...(result.document || {}) } : d
+          ),
+        }));
+      }
+      return result;
+    } catch (error) {
+      console.error('Error updating document metadata:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Delete document from file explorer
+   */
+  deleteExplorerDocument: async (docId) => {
+    try {
+      const result = await apiService.delete(`/documents/explorer/${docId}`);
+      if (result.success) {
+        set(state => ({
+          explorerDocuments: state.explorerDocuments.filter(d => d._id !== docId),
+        }));
+      }
+      return result;
+    } catch (error) {
+      console.error('Error deleting document:', error);
+      throw error;
+    }
+  },
 }));
+
+/**
+ * Helper: Flatten folder tree to array
+ */
+function flattenTree(tree, parent = null, depth = 0) {
+  const result = [];
+  tree.forEach(node => {
+    const { children, ...rest } = node;
+    result.push({ ...rest, parentId: parent, depth });
+    if (children && children.length > 0) {
+      result.push(...flattenTree(children, node._id, depth + 1));
+    }
+  });
+  return result;
+}
 
 export default useApiStore;

@@ -44,6 +44,8 @@ import { exportDataToExcel } from '../../utils/exportUtils';
  * @param {object} props.modals - Map of modal components { modalId: Component }
  * @param {boolean} props.embedded - If true, skip Page wrapper and PageHeader (for embedding in other pages)
  * @param {number} props.pageSize - Items per page (default: 15, can be overridden by config.pageSize)
+ * @param {object} props.context - Additional context to pass to fetch actions (e.g., { currentFolder: 'xyz' })
+ * @param {Array} props.breadcrumbSuffix - Extra breadcrumb items appended to the main breadcrumb (e.g., folder path)
  */
 export function Dataset({
   configId,
@@ -55,6 +57,8 @@ export function Dataset({
   pageSize: propPageSize,
   customViews = {},
   headerExtra,
+  breadcrumbSuffix,
+  context = {},
 }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -191,6 +195,7 @@ export function Dataset({
   const { data, loading, error, refetch, store } = useDatasetData(config, {
     parentId,
     parentField,
+    context,
   });
 
   // Apply search and filters to data
@@ -357,6 +362,7 @@ export function Dataset({
       filteredCount: filteredData.length,
       onAction: handleAction,
       headerExtra,
+      breadcrumbSuffix,
     });
     return () => {
       if (registeredConfigId.current === configId) {
@@ -366,15 +372,17 @@ export function Dataset({
     };
   }, [configId, embedded]); // Only on mount/unmount or configId change
 
-  // Update counts and filter options when data changes
+  // Update counts, filter options, and headerExtra when data/context changes
   useEffect(() => {
     if (!config || embedded || registeredConfigId.current !== configId) return;
     update({
       totalCount: data?.length || 0,
       filteredCount: filteredData.length,
       filterConfigs: resolvedFilterConfigs,
+      headerExtra,
+      breadcrumbSuffix,
     });
-  }, [data, filteredData.length, resolvedFilterConfigs]);
+  }, [data, filteredData.length, resolvedFilterConfigs, headerExtra, breadcrumbSuffix]);
 
   // ============================================================
   // Action handlers
@@ -467,6 +475,9 @@ export function Dataset({
               setModalData(null);
             } else if (action.handler) {
               handleAction(action.handler, {});
+            } else {
+              // Default: call onAction with action.id
+              handleAction(action.id, {});
             }
           };
 
@@ -576,13 +587,6 @@ export function Dataset({
       )}
 
       <div className="flex-1 min-h-0 flex flex-col">
-        {!embedded && (
-          <span className="text-[10px] text-gray-400 tabular-nums px-3 leading-none">
-            {filteredData.length < (data?.length || 0)
-              ? `${filteredData.length}/${data.length}`
-              : data?.length || 0}
-          </span>
-        )}
         <ViewComponent
           config={config}
           data={filteredData}

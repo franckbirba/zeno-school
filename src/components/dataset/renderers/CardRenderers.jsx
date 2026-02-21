@@ -1382,27 +1382,61 @@ export const CARD_RENDERERS = {
 
   /**
    * Generic card - fallback for unconfigured datasets
+   * Reads gridCard config (titleField, subtitleField, badgeField, badgeConfig, fields)
    */
   genericCard: ({ data, config, onClick }) => {
-    const titleField = config?.detail?.header?.titleField || 'name';
-    const subtitleField = config?.detail?.header?.subtitleField;
+    const gc = config?.gridCard;
+    const titleField = gc?.titleField || config?.detail?.header?.titleField || 'name';
+    const subtitleField = gc?.subtitleField || config?.detail?.header?.subtitleField;
+    const badgeField = gc?.badgeField;
+    const badgeConfig = gc?.badgeConfig;
+    const fields = gc?.fields || [];
+
+    // Resolve nested field (e.g. 'associations.studentName')
+    const getField = (obj, path) => {
+      if (!path) return undefined;
+      return path.split('.').reduce((o, k) => o?.[k], obj);
+    };
 
     const title = typeof titleField === 'function'
       ? titleField(data)
       : Array.isArray(titleField)
         ? titleField.map(f => data[f]).filter(Boolean).join(' ')
-        : data[titleField];
+        : getField(data, titleField);
+
+    const badgeValue = badgeField ? getField(data, badgeField) : null;
+    const badge = badgeValue && badgeConfig?.[badgeValue];
 
     return (
       <Card hover onClick={onClick}>
         <CardHeader>
           <Stack gap={1}>
-            <Title>{title || 'Sans nom'}</Title>
-            {subtitleField && data[subtitleField] && (
-              <Muted>{data[subtitleField]}</Muted>
+            <Flex justify="between" align="start">
+              <Title className="line-clamp-1">{title || 'Sans nom'}</Title>
+              {badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
+            </Flex>
+            {subtitleField && getField(data, subtitleField) && (
+              <Muted>{getField(data, subtitleField)}</Muted>
             )}
           </Stack>
         </CardHeader>
+        {fields.length > 0 && (
+          <>
+            <Divider />
+            <CardContent className="pt-3">
+              <Stack gap={2}>
+                {fields.map((f, i) => {
+                  const value = getField(data, f.key);
+                  if (!value) return null;
+                  const formatted = f.format === 'date'
+                    ? new Date(value).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
+                    : value;
+                  return <Muted key={i} className="text-sm">{formatted}</Muted>;
+                })}
+              </Stack>
+            </CardContent>
+          </>
+        )}
       </Card>
     );
   },

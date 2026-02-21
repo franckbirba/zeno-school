@@ -505,6 +505,31 @@ export const ROUTES = {
     label: 'Explorateur Fichiers',
     breadcrumb: ['CRM', 'Explorateur'],
   },
+  'file-explorer-detail': {
+    path: '/file-explorer/:id',
+    label: 'Détail Document',
+    breadcrumb: ['CRM', 'Explorateur', 'Détail'],
+    parent: 'file-explorer',
+    entityType: 'explorerDocument',
+  },
+  'file-explorer-upload': {
+    path: '/file-explorer/upload',
+    label: 'Upload',
+    breadcrumb: ['CRM', 'Explorateur', 'Upload'],
+    parent: 'file-explorer',
+  },
+  'file-explorer-folder-new': {
+    path: '/file-explorer/folders/new',
+    label: 'Nouveau Dossier',
+    breadcrumb: ['CRM', 'Explorateur', 'Nouveau Dossier'],
+    parent: 'file-explorer',
+  },
+  'file-explorer-folder-edit': {
+    path: '/file-explorer/folders/:id/edit',
+    label: 'Modifier Dossier',
+    breadcrumb: ['CRM', 'Explorateur', 'Modifier Dossier'],
+    parent: 'file-explorer',
+  },
   'template-builder': {
     path: '/template-builder',
     label: 'PDF Template Builder',

@@ -119,14 +119,14 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
     setDevRole(entry.role, teamSlugs, rights);
     setShowUserMenu(false);
     setShowDevRoles(false);
-    navigate(_ROLE_REDIRECT[entry.role] || '/');
+    // Only redirect for roles with dedicated portals; staff roles stay on current page
+    if (_ROLE_REDIRECT[entry.role]) navigate(_ROLE_REDIRECT[entry.role]);
   };
 
   const handleDevReset = () => {
     clearDevRole();
     setShowUserMenu(false);
     setShowDevRoles(false);
-    navigate('/');
   };
   const [expandedMobileSection, setExpandedMobileSection] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');

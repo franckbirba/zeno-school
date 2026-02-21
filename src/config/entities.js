@@ -104,6 +104,20 @@ export const ENTITY_TYPES = {
   },
 
   // === CRM ===
+  explorerDocument: {
+    basePath: '/file-explorer',
+    detailPath: '/file-explorer/:id',
+    labelField: 'filename',
+    icon: 'File',
+    color: 'blue',
+  },
+  folder: {
+    basePath: '/file-explorer',
+    detailPath: null,
+    labelField: 'name',
+    icon: 'Folder',
+    color: 'amber',
+  },
   contact: {
     basePath: '/crm',
     detailPath: '/crm/:id',

@@ -29,6 +29,18 @@ const documentMetadataSchema = new mongoose.Schema({
     default: 'epitech-documents',
   },
 
+  // Folder organization
+  folderId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Folder',
+    index: true,
+    default: null,
+  },
+  folderPath: {
+    type: String,
+    default: '/',
+  },
+
   // File properties
   mimeType: {
     type: String,
@@ -165,6 +177,8 @@ documentMetadataSchema.index({ documentType: 1, signedAt: -1 });
 documentMetadataSchema.index({ 'associations.studentId': 1, documentType: 1 });
 documentMetadataSchema.index({ tags: 1, documentType: 1 });
 documentMetadataSchema.index({ createdAt: -1 });
+documentMetadataSchema.index({ folderId: 1, documentType: 1 });
+documentMetadataSchema.index({ folderId: 1, createdAt: -1 });
 
 // Text index for search
 documentMetadataSchema.index({
@@ -199,6 +213,15 @@ documentMetadataSchema.statics.findByPromotion = function(promotionId, options =
 };
 
 /**
+ * Find documents by folder
+ */
+documentMetadataSchema.statics.findByFolder = function(folderId, options = {}) {
+  const query = { folderId, deletedAt: null };
+  if (options.documentType) query.documentType = options.documentType;
+  return this.find(query).sort({ createdAt: -1 });
+};
+
+/**
  * Find documents by date range
  */
 documentMetadataSchema.statics.findByDateRange = function(startDate, endDate, options = {}) {
@@ -223,6 +246,7 @@ documentMetadataSchema.statics.search = async function(searchParams) {
     candidateId,
     status,
     tags,
+    folderId,
     dateFrom,
     dateTo,
     page = 1,
@@ -245,6 +269,10 @@ documentMetadataSchema.statics.search = async function(searchParams) {
   if (candidateId) filter['associations.candidateId'] = candidateId;
   if (status) filter.status = status;
   if (tags && tags.length > 0) filter.tags = { $in: tags };
+  if (folderId !== undefined) {
+    // Support 'root' for documents without folder
+    filter.folderId = folderId === 'root' || folderId === null ? null : folderId;
+  }
 
   // Date range
   if (dateFrom || dateTo) {
