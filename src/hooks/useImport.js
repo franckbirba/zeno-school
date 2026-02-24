@@ -15,6 +15,8 @@ import { useState, useCallback, useMemo } from 'react';
 import { getDatasetConfig } from '../config/datasets';
 import { parseCSVRobust } from '../utils/csvUnifiedParser';
 import apiService from '../services/apiService';
+import { useApiStore } from '../store/apiStore';
+import { clearDatasetCache } from '../components/dataset/hooks/useDatasetData';
 
 /**
  * @param {string} configId - Dataset config ID (e.g. 'students')
@@ -187,6 +189,19 @@ export default function useImport(configId) {
     }
   }, [importConfig, fieldMap, config]);
 
+  // After import, clear dataset cache and force-refetch so the list is up to date
+  const refreshDataset = useCallback(() => {
+    const dataKey = config?.dataSource?.dataKey;
+    if (!dataKey) return;
+    clearDatasetCache(dataKey);
+    // Trigger a store-level refetch
+    const fetchActionName = config?.dataSource?.fetchAction;
+    if (fetchActionName) {
+      const fetchFn = useApiStore.getState()[fetchActionName];
+      if (fetchFn) fetchFn({}, { force: true });
+    }
+  }, [config]);
+
   // Execute the import — send valid rows to API
   const executeImport = useCallback(async () => {
     if (!preview || !importConfig) return;
@@ -208,6 +223,7 @@ export default function useImport(configId) {
           apiService, config, fileText, importParams,
         });
         setResult(handlerResult);
+        refreshDataset();
         setStep('results');
         return;
       }
@@ -245,6 +261,11 @@ export default function useImport(configId) {
         skipped: skipped.length > 0 ? skipped : null,
         total: validRows.length,
       });
+
+      // Refresh dataset so navigating back shows updated data
+      if (imported.length > 0) {
+        refreshDataset();
+      }
     } catch (err) {
       setResult({
         success: false,
@@ -257,7 +278,7 @@ export default function useImport(configId) {
     }
 
     setStep('results');
-  }, [preview, importConfig, config, configId, fileText, importParams]);
+  }, [preview, importConfig, config, configId, fileText, importParams, refreshDataset]);
 
   // Generate CSV template from importConfig fields
   const downloadTemplate = useCallback(() => {

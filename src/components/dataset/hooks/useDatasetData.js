@@ -7,6 +7,19 @@ import { useCrmStore } from '../../../store/crmStore';
 // This prevents multiple Dataset components from triggering the same fetch
 const fetchedDatasets = new Set();
 
+/**
+ * Clear the fetch cache for a given dataKey so the next mount triggers a refetch.
+ * Call this after imports or mutations that bypass the store's own fetch guards.
+ */
+export function clearDatasetCache(dataKey) {
+  // Remove all cache entries that start with this dataKey
+  for (const key of [...fetchedDatasets]) {
+    if (key === dataKey || key.startsWith(dataKey + '{') || key.startsWith(dataKey + '"')) {
+      fetchedDatasets.delete(key);
+    }
+  }
+}
+
 // Map of dataKey to fetch action name in apiStore
 const FETCH_ACTION_MAP = {
   students: 'fetchStudents',
