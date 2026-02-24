@@ -18,7 +18,7 @@ import {
   Checkbox,
   Muted,
   ChipInput,
-} from '../../../../components/ui';
+} from '../../../components/ui';
 import { WEST_AFRICAN_COUNTRIES, SPORTS } from './admissionFormConstants';
 
 // ---------------------------------------------------------------------------

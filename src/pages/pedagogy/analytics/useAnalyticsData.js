@@ -2,6 +2,7 @@ import { useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApiStore } from '../../../store/apiStore';
 import { useURLState, useURLFilter, useURLPage } from '../../../hooks';
+import { downloadCSV } from '../../../utils/downloadFile';
 
 // All filter keys with their default value
 const FILTER_DEFAULTS = {
@@ -88,15 +89,9 @@ export default function useAnalyticsData() {
 
   // Export utility
   const exportToCSV = (data, filename) => {
-    const csv = data.map(row => Object.values(row).join(';')).join('\n');
     const headers = Object.keys(data[0]).join(';');
-    const csvContent = '\uFEFF' + headers + '\n' + csv;
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    link.click();
+    const rows = data.map(row => Object.values(row).join(';')).join('\n');
+    downloadCSV(headers + '\n' + rows, filename);
   };
 
   // Extract unique values for filters

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { apiUrl } from '../../../../config/api';
+import { apiUrl } from '../../../config/api';
 import { FORM_STEPS, INITIAL_FORM_DATA } from './admissionFormConstants';
 
 // Calculate age from a birth date string

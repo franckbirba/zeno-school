@@ -7,6 +7,7 @@ import {
   parseScheduleCSV,
   detectCSVType,
 } from '../../utils/paymentCsvParser';
+import { downloadCSV } from '../../utils/downloadFile';
 
 export const IMPORT_TYPES = {
   balances: {
@@ -157,14 +158,8 @@ export default function useImportPayments() {
     const config = IMPORT_TYPES[type];
     if (!config?.template) return;
     const { headers, example } = config.template;
-    const csvContent = `\uFEFF${[headers.join(';'), example.join(';')].join('\n')}`;
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `template-${type}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    const csvContent = [headers.join(';'), example.join(';')].join('\n');
+    downloadCSV(csvContent, `template-${type}.csv`);
   }, []);
 
   const handleSelectType = useCallback((type) => {

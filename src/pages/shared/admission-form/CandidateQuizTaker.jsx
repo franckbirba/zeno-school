@@ -1,6 +1,6 @@
 import React from 'react';
 import { Clock, CheckCircle, XCircle, AlertTriangle, ArrowRight, ArrowLeft, Send, GraduationCap, FileText } from 'lucide-react';
-import { Card, Button, Badge, Modal, Alert, LoadingState, ProgressBar, Title, Heading, Strong, Muted, Text } from '../../../../components/ui';
+import { Card, Button, Badge, Modal, Alert, LoadingState, ProgressBar, Title, Heading, Strong, Muted, Text } from '../../../components/ui';
 import useQuizSession from './useQuizSession';
 
 export default function CandidateQuizTaker({ quizId, quizType, onComplete }) {

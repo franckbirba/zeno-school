@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { useAuthStore } from '../../../../store/authStore';
-import { getApiUrl } from '../../../../config/api.js';
+import { useAuthStore } from '../../../store/authStore';
+import { getApiUrl } from '../../../config/api.js';
 
 const API_BASE = getApiUrl();
 

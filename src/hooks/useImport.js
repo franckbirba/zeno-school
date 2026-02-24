@@ -17,6 +17,7 @@ import { parseCSVRobust } from '../utils/csvUnifiedParser';
 import apiService from '../services/apiService';
 import { useApiStore } from '../store/apiStore';
 import { clearDatasetCache } from '../components/dataset/hooks/useDatasetData';
+import { downloadCSV, downloadJSON } from '../utils/downloadFile';
 
 /**
  * @param {string} configId - Dataset config ID (e.g. 'students')
@@ -283,32 +284,15 @@ export default function useImport(configId) {
   // Generate CSV template from importConfig fields
   const downloadTemplate = useCallback(() => {
     if (!importConfig?.fields) return;
-
     const headers = importConfig.fields.map(f => f.csvKey).join(';');
     const descriptions = importConfig.fields.map(f => f.label).join(';');
-    const csv = `\uFEFF${headers}\n# ${descriptions}\n`;
-
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `template_${configId}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCSV(`${headers}\n# ${descriptions}\n`, `template_${configId}.csv`);
   }, [importConfig, configId]);
 
   // Generate JSON template from importConfig.jsonTemplate
   const downloadJsonTemplate = useCallback(() => {
     if (!importConfig?.jsonTemplate) return;
-
-    const json = JSON.stringify(importConfig.jsonTemplate, null, 2);
-    const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `template_${configId}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadJSON(importConfig.jsonTemplate, `template_${configId}.json`);
   }, [importConfig, configId]);
 
   // Reset state

@@ -5,6 +5,7 @@ import {
   Calendar, AlertTriangle, CheckCircle, Clock, DollarSign, Edit2,
 } from 'lucide-react';
 import { useApiStore } from '../../store/apiStore';
+import { downloadCSV } from '../../utils/downloadFile';
 import {
   Stack, Badge, Button, Muted, Text, Small, Strong, EntityLink,
 } from '../../components/ui';
@@ -240,13 +241,7 @@ export default function useInstallmentSchedule() {
     if (data.length === 0) return;
     const headers = Object.keys(data[0]).join(';');
     const rows = data.map(row => Object.values(row).join(';')).join('\n');
-    const csvContent = '\uFEFF' + headers + '\n' + rows;
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `echeancier-${selectedYear === 'current' ? currentAcademicYear : selectedYear}.csv`;
-    link.click();
+    downloadCSV(headers + '\n' + rows, `echeancier-${selectedYear === 'current' ? currentAcademicYear : selectedYear}.csv`);
   };
 
   // Promotion options for Select (with options prop)

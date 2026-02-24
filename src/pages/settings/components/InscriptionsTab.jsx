@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '../../../store/authStore';
 import { apiUrl } from '../../../config/api';
+import { downloadJSON } from '../../../utils/downloadFile';
 import {
   Stack,
   Flex,
@@ -142,14 +143,9 @@ export default function InscriptionsTab() {
   };
 
   const exportJson = () => {
-    const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
     const cursusItem = cursusList.find(c => c._id === selectedCursusId);
-    a.href = url;
-    a.download = `enrollment-config-${cursusItem?.name?.toLowerCase().replace(/\s+/g, '-') || 'config'}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const filename = `enrollment-config-${cursusItem?.name?.toLowerCase().replace(/\s+/g, '-') || 'config'}.json`;
+    downloadJSON(config, filename);
   };
 
   const toggleStep = (stepKey) => {

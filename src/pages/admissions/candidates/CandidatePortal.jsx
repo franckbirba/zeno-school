@@ -34,9 +34,7 @@ import {
   Toast,
 } from '../../../components/ui';
 
-import AdmissionForm from './components/AdmissionForm';
-import CandidateQuizTaker from './components/CandidateQuizTaker';
-import StepContent from './components/StepContent';
+import { AdmissionForm, CandidateQuizTaker, StepContent } from '../../shared/admission-form';
 import DocumentUpload from '../../shared/DocumentUpload';
 import InterviewSlotBooking from '../interviews/components/InterviewSlotBooking';
 import useCandidatePortal from './useCandidatePortal';

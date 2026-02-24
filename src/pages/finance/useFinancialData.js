@@ -1,6 +1,7 @@
 import { useMemo, useEffect } from 'react';
 import { useApiStore } from '../../store/apiStore';
 import { useURLFilter } from '../../hooks/useURLState';
+import { downloadCSV } from '../../utils/downloadFile';
 
 export function formatCurrency(amount) {
   return new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA';
@@ -334,13 +335,7 @@ export default function useFinancialData() {
     if (data.length === 0) return;
     const headers = Object.keys(data[0]).join(';');
     const rows = data.map(row => Object.values(row).join(';')).join('\n');
-    const csvContent = '\uFEFF' + headers + '\n' + rows;
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    link.click();
+    downloadCSV(headers + '\n' + rows, filename);
   };
 
   const exportEvolutionData = () => {

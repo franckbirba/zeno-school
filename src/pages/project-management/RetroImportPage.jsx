@@ -6,6 +6,7 @@
  */
 import { useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { downloadCSV, downloadJSON } from '../../utils/downloadFile';
 import {
   Upload, Download, ArrowLeft, FileJson, FileSpreadsheet,
 } from 'lucide-react';
@@ -257,25 +258,11 @@ export default function RetroImportPage() {
   const downloadCSVTemplate = useCallback(() => {
     const headers = CSV_FIELDS.map(f => f.csvKey).join(';');
     const exampleRow = 'Logistique;#6B7280;Preparer la salle;Mise en place tables et chaises;Logistique;2026-03-01;2026-03-02;medium;non demarre;preparation|logistique;4';
-    const csv = `\uFEFF${headers}\n${exampleRow}\n`;
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'template_retro_planning_tasks.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCSV(`${headers}\n${exampleRow}\n`, 'template_retro_planning_tasks.csv');
   }, []);
 
   const downloadJSONTemplate = useCallback(() => {
-    const json = JSON.stringify(JSON_TEMPLATE, null, 2);
-    const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'template_retro_planning_projet.json';
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadJSON(JSON_TEMPLATE, 'template_retro_planning_projet.json');
   }, []);
 
   const reset = useCallback(() => {
