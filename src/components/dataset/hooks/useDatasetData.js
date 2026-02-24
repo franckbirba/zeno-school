@@ -129,16 +129,22 @@ export function useDatasetData(config, options = {}) {
     // Create a unique cache key including params
     const cacheKey = dataKey + JSON.stringify(fetchParams);
 
-    // Detect if the context changed (e.g., navigating between folders)
-    const contextChanged = prevCacheKeyRef.current !== null && prevCacheKeyRef.current !== cacheKey;
+    // Detect mount vs context change within a living component
+    const isFirstMount = prevCacheKeyRef.current === null;
+    const contextChanged = !isFirstMount && prevCacheKeyRef.current !== cacheKey;
     prevCacheKeyRef.current = cacheKey;
 
-    // Force re-fetch when context changes (back/forward navigation, folder switch)
-    if (!fetchedDatasets.has(cacheKey) || contextChanged) {
+    // Context-dependent datasets (e.g. file explorer with folderId) must re-fetch on
+    // every mount because route changes remount the component and the store may hold
+    // stale data from a different context (e.g. a different folder).
+    const hasContext = Object.keys(context).length > 0;
+    const needsForceFetch = contextChanged || (isFirstMount && hasContext);
+
+    if (!fetchedDatasets.has(cacheKey) || needsForceFetch) {
       fetchedDatasets.add(cacheKey);
       const mainFetchFn = getFetchAction(dataKey);
       if (mainFetchFn) {
-        mainFetchFn(fetchParams, contextChanged ? { force: true } : undefined);
+        mainFetchFn(fetchParams, needsForceFetch ? { force: true } : undefined);
       }
     }
 

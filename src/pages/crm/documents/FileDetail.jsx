@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useApiStore } from '../../../store/apiStore';
 import { useEntityDetail } from '../../../hooks/useEntityDetail';
 import {
@@ -71,6 +71,26 @@ export default function FileDetail() {
   const folder = doc?.folderId ? folders.find(f => f._id === doc.folderId) : null;
   const typeConfig = doc ? DOC_TYPE_LABELS[doc.documentType] || DOC_TYPE_LABELS.other : null;
 
+  // Build file system path breadcrumb: / > FolderName > filename
+  const breadcrumbItems = useMemo(() => {
+    const items = [{ label: '/', path: '/file-explorer' }];
+
+    if (folder) {
+      const chain = [];
+      let current = folder;
+      while (current) {
+        chain.unshift(current);
+        current = current.parentId ? folders.find(f => f._id === current.parentId) : null;
+      }
+      chain.forEach(f => {
+        items.push({ label: f.name, path: `/file-explorer/folder/${f._id}` });
+      });
+    }
+
+    items.push({ label: doc?.filename || '', path: null });
+    return items;
+  }, [folder, folders, doc]);
+
   const handleSaveMetadata = useCallback(async () => {
     setSaving(true);
     try {
@@ -119,12 +139,7 @@ export default function FileDetail() {
 
   return (
     <Page>
-      <PageBreadcrumb
-        items={[
-          { label: 'Explorateur', path: '/file-explorer' },
-          { label: doc.filename, path: null },
-        ]}
-      />
+      <PageBreadcrumb items={breadcrumbItems} showHome={false} />
 
       <PageHeader
         title={doc.filename || doc.originalFilename}
@@ -182,7 +197,7 @@ export default function FileDetail() {
                   folder ? (
                     <span
                       className="text-primary-600 cursor-pointer hover:underline"
-                      onClick={() => navigate(`/file-explorer?folder=${folder._id}`)}
+                      onClick={() => navigate(`/file-explorer/folder/${folder._id}`)}
                     >
                       <Folder className="w-3.5 h-3.5 inline mr-1" />
                       {folder.name}

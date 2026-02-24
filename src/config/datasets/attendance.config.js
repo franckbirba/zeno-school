@@ -51,16 +51,15 @@ export const attendanceConfig = {
   importConfig: {
     apiEndpoint: '/attendance',
     fields: [
-      { csvKey: 'Matricule', modelKey: 'matricule', label: 'Matricule etudiant', required: true, example: 'john.doe@epitech' },
+      { csvKey: 'Matricule', modelKey: 'studentId', label: 'Matricule etudiant (= studentId)', required: true, example: 'john.doe@epitech' },
       { csvKey: 'Date', modelKey: 'date', label: 'Date (YYYY-MM-DD)', required: true, example: '2026-01-15' },
       { csvKey: 'Statut', modelKey: 'status', label: 'Statut (present, absent, late, excused)', required: true, example: 'present' },
-      { csvKey: 'Promotion', modelKey: 'promotionName', label: 'Nom de la promotion', example: 'Promo 2026' },
+      { csvKey: 'Promotion', modelKey: 'promotionId', label: 'ID de la promotion', example: 'promo-2026' },
       { csvKey: 'Type Session', modelKey: 'sessionType', label: 'Type (course, project, exam, event, other)', example: 'course' },
-      { csvKey: 'Module', modelKey: 'moduleName', label: 'Nom du module', example: 'Developpement Web' },
+      { csvKey: 'Module', modelKey: 'moduleId', label: 'ID du module', example: '' },
       { csvKey: 'Notes', modelKey: 'notes', label: 'Notes / commentaire', example: 'Arrive 10 min en retard' },
     ],
-    // Resolve matricule → studentId and promotionName → promotionId before sending
-    transform: (mapped, { getStore } = {}) => {
+    transform: (mapped) => {
       const result = { ...mapped };
       // Status aliases
       const statusMap = {
@@ -72,9 +71,6 @@ export const attendanceConfig = {
       if (result.status) {
         result.status = statusMap[result.status] || result.status;
       }
-      // Clean up display-only fields (resolved server-side or by useImport)
-      delete result.promotionName;
-      delete result.moduleName;
       return result;
     },
   },

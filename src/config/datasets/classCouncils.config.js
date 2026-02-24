@@ -158,7 +158,7 @@ export const classCouncilsConfig = {
           result[key] = value;
         }
       }
-      if (result.semester) result.semester = parseInt(result.semester) || 0;
+      if (result.semester) result.semester = parseInt(result.semester) || 1;
       return result;
     },
   },

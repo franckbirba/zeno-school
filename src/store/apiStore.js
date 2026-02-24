@@ -578,6 +578,19 @@ export const useApiStore = create((set, get) => ({
     }
   },
 
+  batchSyncCandidates: async (creates, updates) => {
+    try {
+      const result = await apiService.batchSyncCandidates(creates, updates);
+      if (result.candidates) {
+        set({ candidates: result.candidates });
+      }
+      return result;
+    } catch (error) {
+      console.error('Error batch syncing candidates:', error);
+      throw error;
+    }
+  },
+
   deleteCandidate: async (id) => {
     try {
       await apiService.deleteCandidate(id);

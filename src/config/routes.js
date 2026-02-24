@@ -505,6 +505,12 @@ export const ROUTES = {
     label: 'Explorateur Fichiers',
     breadcrumb: ['CRM', 'Explorateur'],
   },
+  'file-explorer-folder': {
+    path: '/file-explorer/folder/:folderId',
+    label: 'Dossier',
+    breadcrumb: ['CRM', 'Explorateur'],
+    parent: 'file-explorer',
+  },
   'file-explorer-detail': {
     path: '/file-explorer/:id',
     label: 'Détail Document',

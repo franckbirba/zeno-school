@@ -90,7 +90,7 @@ export default function useAnalyticsData() {
   const exportToCSV = (data, filename) => {
     const csv = data.map(row => Object.values(row).join(';')).join('\n');
     const headers = Object.keys(data[0]).join(';');
-    const csvContent = headers + '\n' + csv;
+    const csvContent = '\uFEFF' + headers + '\n' + csv;
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');

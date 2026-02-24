@@ -420,6 +420,7 @@ function MainApp() {
             <Route path="documents" element={<PageRoute pageId="documents"><DocumentsDataset /></PageRoute>} />
             <Route path="documents/templates/:templateId/config" element={<PageRoute pageId="documents"><TemplateConfigForm /></PageRoute>} />
             <Route path="file-explorer" element={<PageRoute pageId="file-explorer"><FileExplorer /></PageRoute>} />
+            <Route path="file-explorer/folder/:folderId" element={<PageRoute pageId="file-explorer-folder"><FileExplorer /></PageRoute>} />
             <Route path="file-explorer/upload" element={<PageRoute pageId="file-explorer"><FileUploadForm /></PageRoute>} />
             <Route path="file-explorer/folders/new" element={<PageRoute pageId="file-explorer"><FolderForm /></PageRoute>} />
             <Route path="file-explorer/folders/:id/edit" element={<PageRoute pageId="file-explorer"><FolderForm /></PageRoute>} />

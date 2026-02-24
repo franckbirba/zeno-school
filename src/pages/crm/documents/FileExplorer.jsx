@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import Dataset from '../../../components/dataset/Dataset';
 import {
   Toast,
@@ -10,13 +10,13 @@ import {
 } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
 import apiService from '../../../services/apiService';
-import { FolderInput, X, Check } from 'lucide-react';
+import { FolderInput, X } from 'lucide-react';
 
 export default function FileExplorer() {
-  const [searchParams] = useSearchParams();
+  const { folderId } = useParams();
   const navigate = useNavigate();
   const { showToast, toastProps } = useToast();
-  const currentFolder = searchParams.get('folder') || null;
+  const currentFolder = folderId || null;
   const folders = useApiStore(s => s.folders);
   const deleteExplorerDocument = useApiStore(s => s.deleteExplorerDocument);
   const deleteFolder = useApiStore(s => s.deleteFolder);
@@ -50,7 +50,7 @@ export default function FileExplorer() {
     // Each item: intermediate folders are links, last one is current (no path)
     return chain.map((f, i) => ({
       label: f.name,
-      path: i < chain.length - 1 ? `/file-explorer?folder=${f._id}` : null,
+      path: i < chain.length - 1 ? `/file-explorer/folder/${f._id}` : null,
     }));
   }, [currentFolder, folders]);
 
@@ -71,7 +71,7 @@ export default function FileExplorer() {
         case 'openDetail':
           // Folders → navigate into; Files → open detail page
           if (payload._isFolder) {
-            navigate(`/file-explorer?folder=${payload._id}`);
+            navigate(`/file-explorer/folder/${payload._id}`);
           } else {
             navigate(`/file-explorer/${payload._id}`);
           }
@@ -80,7 +80,7 @@ export default function FileExplorer() {
         case 'view': {
           // Folders → navigate into
           if (payload._isFolder) {
-            navigate(`/file-explorer?folder=${payload._id}`);
+            navigate(`/file-explorer/folder/${payload._id}`);
             break;
           }
           const result = await apiService.get(`/documents/explorer/${payload._id}/url`);
@@ -132,8 +132,9 @@ export default function FileExplorer() {
         await moveFolder(movingDoc._id, targetId);
       } else {
         await moveDocuments([movingDoc._id], targetId);
-        await fetchExplorerDocuments(undefined, { force: true });
       }
+      // Refresh current folder view
+      await fetchExplorerDocuments({ folderId: currentFolder }, { force: true });
       showToast(movingDoc._isFolder ? 'Dossier déplacé' : 'Document déplacé', 'success');
       setMovingDoc(null);
     } catch (error) {
@@ -141,7 +142,7 @@ export default function FileExplorer() {
     } finally {
       setMoveLoading(false);
     }
-  }, [movingDoc, moveTarget, moveDocuments, moveFolder, fetchExplorerDocuments, showToast]);
+  }, [movingDoc, moveTarget, moveDocuments, moveFolder, fetchExplorerDocuments, currentFolder, showToast]);
 
   const handleDeleteConfirm = useCallback(async () => {
     if (!deletingDoc) return;
@@ -168,15 +169,23 @@ export default function FileExplorer() {
         context={{ currentFolder }}
       />
 
-      {/* Inline move picker */}
+      {/* Contextual move picker */}
       {movingDoc && (
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg p-4 z-50">
-          <div className="max-w-2xl mx-auto flex items-center gap-3">
-            <FolderInput className="w-5 h-5 text-gray-500 flex-shrink-0" />
-            <span className="text-sm font-medium text-gray-700 flex-shrink-0">
-              Déplacer « {movingDoc.filename} » vers :
-            </span>
-            <div className="flex-1 min-w-0">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-32 pointer-events-none">
+          <div className="pointer-events-auto w-80 bg-white rounded-xl border border-gray-200 shadow-2xl animate-slide-in">
+            <div className="flex items-center gap-2 px-4 pt-4 pb-2">
+              <FolderInput className="w-4 h-4 text-gray-400" />
+              <span className="text-sm font-medium text-gray-900 truncate">
+                Déplacer « {movingDoc.filename} »
+              </span>
+              <button
+                onClick={() => setMovingDoc(null)}
+                className="ml-auto p-1 text-gray-400 hover:text-gray-600 rounded transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="px-4 pb-3">
               <SearchableSelect
                 options={folderOptions}
                 value={moveTarget}
@@ -184,21 +193,19 @@ export default function FileExplorer() {
                 placeholder="Choisir un dossier..."
               />
             </div>
-            <Button
-              size="sm"
-              variant="primary"
-              onClick={handleMoveConfirm}
-              disabled={!moveTarget || moveLoading}
-            >
-              <Check className="w-4 h-4" />
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setMovingDoc(null)}
-            >
-              <X className="w-4 h-4" />
-            </Button>
+            <div className="flex justify-end gap-2 px-4 pb-4">
+              <Button size="sm" variant="ghost" onClick={() => setMovingDoc(null)}>
+                Annuler
+              </Button>
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={handleMoveConfirm}
+                disabled={!moveTarget || moveLoading}
+              >
+                {moveLoading ? 'Déplacement...' : 'Déplacer'}
+              </Button>
+            </div>
           </div>
         </div>
       )}

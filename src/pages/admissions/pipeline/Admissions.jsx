@@ -51,6 +51,8 @@ export default function Admissions() {
       let totalCandidates = 0;
       let totalSynced = 0;
       let totalUpdated = 0;
+      const batchCreates = [];
+      const batchUpdates = [];
 
       for (const intakeKey of Object.keys(INTAKE_AIRTABLE_CONFIG)) {
         const intakeConfig = INTAKE_AIRTABLE_CONFIG[intakeKey];
@@ -58,9 +60,6 @@ export default function Admissions() {
 
         const airtableCandidates = await fetchCandidatesFromAirtable(intakeConfig.tableId);
         totalCandidates += airtableCandidates.length;
-
-        let syncedToMongo = 0;
-        let updatedCount = 0;
 
         const transformCandidateForMongo = (candidate) => {
           const transformed = { ...candidate };
@@ -151,36 +150,38 @@ export default function Admissions() {
           return transformed;
         };
 
+        // Collect creates and updates locally (no API calls yet)
         for (const candidate of airtableCandidates) {
-          try {
-            const transformedCandidate = transformCandidateForMongo(candidate);
-            transformedCandidate.intake = intakeKey;
-            const candidateEmail = (transformedCandidate.email || '').toLowerCase().trim();
-            const contactId = candidateEmail || `${transformedCandidate.firstName}_${transformedCandidate.lastName}`.toLowerCase();
-            transformedCandidate.contactId = contactId;
+          const transformedCandidate = transformCandidateForMongo(candidate);
+          transformedCandidate.intake = intakeKey;
+          const candidateEmail = (transformedCandidate.email || '').toLowerCase().trim();
+          const contactId = candidateEmail || `${transformedCandidate.firstName}_${transformedCandidate.lastName}`.toLowerCase();
+          transformedCandidate.contactId = contactId;
 
-            const existingApplication = currentCandidates.find(c => {
-              if (candidate.airtableId && c.airtableId === candidate.airtableId) return true;
-              const existingEmail = (c.email || '').toLowerCase().trim();
-              return candidateEmail && existingEmail === candidateEmail && c.program === transformedCandidate.program;
-            });
+          const existingApplication = currentCandidates.find(c => {
+            if (candidate.airtableId && c.airtableId === candidate.airtableId) return true;
+            const existingEmail = (c.email || '').toLowerCase().trim();
+            return candidateEmail && existingEmail === candidateEmail && c.program === transformedCandidate.program;
+          });
 
-            const contactApplications = candidateEmail
-              ? currentCandidates.filter(c => (c.email || '').toLowerCase().trim() === candidateEmail)
-              : [];
-            const allPrograms = new Set(contactApplications.map(c => c.program).filter(Boolean));
-            if (transformedCandidate.program) allPrograms.add(transformedCandidate.program);
-            transformedCandidate.programs = Array.from(allPrograms);
+          const contactApplications = candidateEmail
+            ? currentCandidates.filter(c => (c.email || '').toLowerCase().trim() === candidateEmail)
+            : [];
+          const allPrograms = new Set(contactApplications.map(c => c.program).filter(Boolean));
+          if (transformedCandidate.program) allPrograms.add(transformedCandidate.program);
+          transformedCandidate.programs = Array.from(allPrograms);
 
-            if (existingApplication) {
-              const stageOrder = ['lead', 'preregistered', 'tests_sent', 'tests_passed', 'tests_failed', 'interview', 'admitted', 'rejected'];
-              const existingStageIndex = stageOrder.indexOf(existingApplication.stage);
-              const newStageIndex = stageOrder.indexOf(transformedCandidate.stage);
-              const finalStage = (existingApplication.stage === 'rejected' || existingApplication.stage === 'tests_failed')
-                ? existingApplication.stage
-                : (newStageIndex > existingStageIndex ? transformedCandidate.stage : existingApplication.stage);
+          if (existingApplication) {
+            const stageOrder = ['lead', 'preregistered', 'tests_sent', 'tests_passed', 'tests_failed', 'interview', 'admitted', 'rejected'];
+            const existingStageIndex = stageOrder.indexOf(existingApplication.stage);
+            const newStageIndex = stageOrder.indexOf(transformedCandidate.stage);
+            const finalStage = (existingApplication.stage === 'rejected' || existingApplication.stage === 'tests_failed')
+              ? existingApplication.stage
+              : (newStageIndex > existingStageIndex ? transformedCandidate.stage : existingApplication.stage);
 
-              await useApiStore.getState().updateCandidate(existingApplication._id, {
+            batchUpdates.push({
+              id: existingApplication._id,
+              data: {
                 stage: finalStage,
                 programs: transformedCandidate.programs,
                 contactId,
@@ -191,28 +192,38 @@ export default function Admissions() {
                 testLink: transformedCandidate.testLink,
                 interviewDate: transformedCandidate.interviewDate,
                 airtableId: transformedCandidate.airtableId,
-              });
-              updatedCount++;
-              currentCandidates = useApiStore.getState().candidates;
-            } else {
-              await useApiStore.getState().addCandidate(transformedCandidate);
-              syncedToMongo++;
-              currentCandidates = useApiStore.getState().candidates;
-              for (const app of contactApplications) {
-                await useApiStore.getState().updateCandidate(app._id, { programs: transformedCandidate.programs, contactId });
+              },
+            });
+
+            // Also update related contacts' programs
+            for (const app of contactApplications) {
+              if (app._id !== existingApplication._id) {
+                batchUpdates.push({
+                  id: app._id,
+                  data: { programs: transformedCandidate.programs, contactId },
+                });
               }
             }
-          } catch {
-            // Skip failed candidate
+          } else {
+            batchCreates.push(transformedCandidate);
+
+            // Also update related contacts' programs
+            for (const app of contactApplications) {
+              batchUpdates.push({
+                id: app._id,
+                data: { programs: transformedCandidate.programs, contactId },
+              });
+            }
           }
         }
-
-        totalSynced += syncedToMongo;
-        totalUpdated += updatedCount;
       }
 
-      await fetchCandidates();
-      showToast(`Synchronisation reussie ! ${totalCandidates} candidat(s) importe(s) depuis Airtable, ${totalSynced} nouveau(x) ajoute(s), ${totalUpdated} mis a jour`, 'success');
+      // Single batch API call for all creates and updates
+      const result = await useApiStore.getState().batchSyncCandidates(batchCreates, batchUpdates);
+      totalSynced = result.created || 0;
+      totalUpdated = result.updated || 0;
+
+      showToast(`Synchronisation reussie ! ${totalCandidates} candidat(s) depuis Airtable, ${totalSynced} nouveau(x), ${totalUpdated} mis a jour`, 'success');
     } catch (error) {
       showToast(`Erreur de synchronisation : ${error.message}`, 'error');
     } finally {

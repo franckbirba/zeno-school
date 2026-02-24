@@ -98,6 +98,38 @@ router.post('/', optionalAuth, async (req, res) => {
   }
 });
 
+// POST batch sync candidates (upsert: create new, update existing)
+router.post('/batch-sync', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
+  try {
+    const { creates = [], updates = [] } = req.body;
+
+    // Batch create new candidates
+    let created = [];
+    if (creates.length > 0) {
+      created = await Candidate.insertMany(creates, { ordered: false, rawResult: false });
+    }
+
+    // Batch update existing candidates using bulkWrite
+    let updatedCount = 0;
+    if (updates.length > 0) {
+      const ops = updates.map(({ id, data }) => ({
+        updateOne: {
+          filter: { _id: id },
+          update: { $set: data },
+        },
+      }));
+      const result = await Candidate.bulkWrite(ops, { ordered: false });
+      updatedCount = result.modifiedCount;
+    }
+
+    // Return refreshed candidate list
+    const candidates = await Candidate.find().sort({ createdAt: -1 });
+    res.json({ created: created.length, updated: updatedCount, candidates });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
 // PUT update candidate (staff only)
 router.put('/:id', authenticateToken, requireRole('admin', 'director', 'pedagogy', 'staff'), async (req, res) => {
   try {

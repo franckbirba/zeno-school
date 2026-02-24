@@ -255,9 +255,9 @@ export default function RetroImportPage() {
   }, [fileType, preview, targetProjectId, jsonData, bulkAddTasks, createProject]);
 
   const downloadCSVTemplate = useCallback(() => {
-    const headers = CSV_FIELDS.map(f => f.csvKey).join(',');
-    const exampleRow = 'Logistique,#6B7280,Preparer la salle,Mise en place tables et chaises,Logistique,2026-03-01,2026-03-02,medium,non demarre,preparation|logistique,4';
-    const csv = `${headers}\n${exampleRow}\n`;
+    const headers = CSV_FIELDS.map(f => f.csvKey).join(';');
+    const exampleRow = 'Logistique;#6B7280;Preparer la salle;Mise en place tables et chaises;Logistique;2026-03-01;2026-03-02;medium;non demarre;preparation|logistique;4';
+    const csv = `\uFEFF${headers}\n${exampleRow}\n`;
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

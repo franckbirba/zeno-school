@@ -128,7 +128,7 @@ export const promotionsConfig = {
       render: 'statusBadge',
       renderConfig: {
         active: { label: 'Active', variant: 'success' },
-        upcoming: { label: 'A venir', variant: 'info' },
+        planned: { label: 'Planifiee', variant: 'info' },
         completed: { label: 'Terminee', variant: 'default' },
         archived: { label: 'Archivee', variant: 'muted' },
       },
@@ -152,7 +152,7 @@ export const promotionsConfig = {
       allLabel: 'Tous les statuts',
       labelMap: {
         active: 'Active',
-        upcoming: 'A venir',
+        planned: 'Planifiee',
         completed: 'Terminee',
         archived: 'Archivee',
       },
@@ -247,7 +247,7 @@ export const promotionsConfig = {
       { csvKey: 'Programme', modelKey: 'program', label: 'Programme', example: 'Bachelor' },
       { csvKey: 'Date Debut', modelKey: 'startDate', label: 'Date de debut', required: true, example: '2026-09-01' },
       { csvKey: 'Date Fin', modelKey: 'endDate', label: 'Date de fin', required: true, example: '2027-06-30' },
-      { csvKey: 'Statut', modelKey: 'status', label: 'Statut', example: 'active' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut (planned, active, completed, archived)', example: 'active' },
       { csvKey: 'Capacite', modelKey: 'capacity', label: 'Capacite', example: '30' },
       { csvKey: 'Coordinateur', modelKey: 'coordinator', label: 'Coordinateur', example: 'Jean Martin' },
       { csvKey: 'Description', modelKey: 'description', label: 'Description', example: 'Promotion 2026-2027' },

@@ -136,9 +136,14 @@ export function Breadcrumb({ className = '' }) {
 
       // Add current page — if there's a breadcrumbSuffix, make it a link back to the base page
       if (breadcrumbSuffix && breadcrumbSuffix.length > 0) {
+        // Use parent route's path (e.g. /file-explorer) instead of current route pattern
+        // which may contain unresolved params (e.g. /file-explorer/folder/:folderId)
+        const basePath = currentRoute.parent
+          ? ROUTES[currentRoute.parent]?.path
+          : currentRoute.path;
         items.push({
           label: currentRoute.breadcrumb[currentRoute.breadcrumb.length - 1],
-          path: currentRoute.path,
+          path: basePath || currentRoute.path,
           current: false,
         });
 
@@ -247,7 +252,7 @@ export function Breadcrumb({ className = '' }) {
  * PageBreadcrumb - Simplified breadcrumb for use in page headers
  * Takes explicit items array for custom breadcrumbs
  */
-export function PageBreadcrumb({ items = [], className = '' }) {
+export function PageBreadcrumb({ items = [], className = '', showHome = true }) {
   const setSidebarOpen = useAppStore((state) => state.setSidebarOpen);
 
   // Close sidebar on mobile after navigation
@@ -264,18 +269,20 @@ export function PageBreadcrumb({ items = [], className = '' }) {
   return (
     <nav className={`flex items-center text-sm font-mono ${className}`} aria-label="Breadcrumb">
       <ol className="flex items-center gap-1">
-        <li className="flex items-center gap-1">
-          <Link
-            to="/"
-            onClick={handleLinkClick}
-            className="flex items-center text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition-colors"
-          >
-            <Home size={14} strokeWidth={1.5} />
-          </Link>
-        </li>
+        {showHome && (
+          <li className="flex items-center gap-1">
+            <Link
+              to="/"
+              onClick={handleLinkClick}
+              className="flex items-center text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition-colors"
+            >
+              <Home size={14} strokeWidth={1.5} />
+            </Link>
+          </li>
+        )}
         {items.map((item, index) => (
           <li key={index} className="flex items-center gap-1">
-            <ChevronRight size={14} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+            {(showHome || index > 0) && <ChevronRight size={14} strokeWidth={1.5} className="text-[var(--text-muted)]" />}
             {item.path ? (
               <Link
                 to={item.path}

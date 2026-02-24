@@ -281,6 +281,13 @@ class ApiService {
     });
   }
 
+  async batchSyncCandidates(creates, updates) {
+    return this.request('/candidates/batch-sync', {
+      method: 'POST',
+      body: JSON.stringify({ creates, updates }),
+    });
+  }
+
   async deleteCandidate(id) {
     return this.request(`/candidates/${id}`, {
       method: 'DELETE',

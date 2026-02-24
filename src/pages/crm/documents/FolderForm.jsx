@@ -114,7 +114,7 @@ export default function FolderForm() {
       }
 
       const backPath = formData.parentId
-        ? `/file-explorer?folder=${formData.parentId}`
+        ? `/file-explorer/folder/${formData.parentId}`
         : '/file-explorer';
       navigate(backPath);
     } catch (error) {

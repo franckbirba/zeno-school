@@ -153,8 +153,8 @@ export const cursusConfig = {
       { csvKey: 'Code', modelKey: 'code', label: 'Code', required: true, example: 'CURS-001' },
       { csvKey: 'Nom', modelKey: 'name', label: 'Nom', required: true, example: 'Bachelor Informatique' },
       { csvKey: 'Description', modelKey: 'description', label: 'Description', example: 'Formation en developpement logiciel' },
-      { csvKey: 'Duree', modelKey: 'duration', label: 'Duree (mois)', example: '36' },
-      { csvKey: 'Niveau', modelKey: 'level', label: 'Niveau : Foundation, Undergraduate, Graduate, Postgraduate', example: 'Undergraduate' },
+      { csvKey: 'Duree', modelKey: 'durationMonths', label: 'Duree (mois)', example: '36' },
+      { csvKey: 'Niveau', modelKey: 'level', label: 'Niveau : Foundation (Preparatoire), Undergraduate (Licence), Graduate (Master), Postgraduate (Post-diplome)', example: 'Undergraduate' },
       { csvKey: 'Couleur', modelKey: 'color', label: 'Couleur', example: 'bg-blue-500' },
       { csvKey: 'Specialites', modelKey: 'specialties', label: 'Specialites', fieldType: 'chips', example: 'DATA/IA, Cloud, FullStack' },
     ],
@@ -163,7 +163,7 @@ export const cursusConfig = {
       name: 'Nom du cursus',
       code: 'CURSUS-001',
       description: 'Description du cursus',
-      duration: 36,
+      durationMonths: 36,
       level: 'bachelor',
       color: '#3B82F6',
       modules: [
@@ -202,7 +202,7 @@ export const cursusConfig = {
     },
     transform: (mapped) => {
       const result = { ...mapped };
-      if (result.duration) result.duration = parseInt(result.duration) || 0;
+      if (result.durationMonths) result.durationMonths = parseInt(result.durationMonths) || 0;
       if (typeof result.specialties === 'string') {
         result.specialties = result.specialties.split(',').map(s => s.trim()).filter(Boolean);
       }
@@ -217,7 +217,7 @@ export const cursusConfig = {
       { key: 'code', label: 'Code' },
       { key: 'description', label: 'Description' },
       { key: 'level', label: 'Niveau' },
-      { key: 'duration', label: 'Duree (mois)' },
+      { key: 'durationMonths', label: 'Duree (mois)' },
       { key: 'moduleCount', label: 'Nombre de modules' },
       { key: 'totalCredits', label: 'Credits totaux' },
       { key: 'totalHours', label: 'Heures totales' },

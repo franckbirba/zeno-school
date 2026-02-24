@@ -263,9 +263,9 @@ export default function useImport(configId) {
   const downloadTemplate = useCallback(() => {
     if (!importConfig?.fields) return;
 
-    const headers = importConfig.fields.map(f => f.csvKey).join(',');
-    const descriptions = importConfig.fields.map(f => f.label).join(',');
-    const csv = `${headers}\n# ${descriptions}\n`;
+    const headers = importConfig.fields.map(f => f.csvKey).join(';');
+    const descriptions = importConfig.fields.map(f => f.label).join(';');
+    const csv = `\uFEFF${headers}\n# ${descriptions}\n`;
 
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);

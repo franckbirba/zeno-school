@@ -254,24 +254,24 @@ export const modulesConfig = {
       { csvKey: 'Semestre', modelKey: 'semester', label: 'Numero du semestre', example: '1' },
       { csvKey: 'Annee', modelKey: 'year', label: 'Annee d\'etude', example: '1' },
       { csvKey: 'Section', modelKey: 'section', label: 'Section (texte libre)', example: 'bachelor-classique' },
-      { csvKey: 'Type', modelKey: 'type', label: 'Type : core, elective, project, internship, foundation, specialization', example: 'core' },
-      { csvKey: 'Categorie', modelKey: 'category', label: 'Categorie : programming, security, data, cloud, devops, ai, web, mobile, project, soft_skills', example: 'programming' },
-      { csvKey: 'Heures Cours', modelKey: '_hoursCourse', label: 'Heures de cours', example: '30' },
-      { csvKey: 'Heures Pratique', modelKey: '_hoursPractice', label: 'Heures de pratique', example: '20' },
+      { csvKey: 'Type', modelKey: 'type', label: 'Type : core (Fondamental), elective (Optionnel), project (Projet), internship (Stage), foundation (Preparatoire), specialization (Specialisation)', example: 'core' },
+      { csvKey: 'Categorie', modelKey: 'category', label: 'Categorie : programming (Programmation), security (Securite), data (Donnees), cloud (Cloud), devops (DevOps), ai (Intelligence Artificielle), web (Web), mobile (Mobile), project (Projet), soft_skills (Competences transversales)', example: 'programming' },
+      { csvKey: 'Heures Cours', modelKey: '_hoursLecture', label: 'Heures de cours (lecture)', example: '30' },
+      { csvKey: 'Heures Pratique', modelKey: '_hoursPractical', label: 'Heures de pratique', example: '20' },
       { csvKey: 'Heures Projet', modelKey: '_hoursProject', label: 'Heures de projet', example: '15' },
       { csvKey: 'Cursus ID', modelKey: 'cursusId', label: 'ID du cursus (MongoDB ObjectId)', example: '' },
     ],
     transform: (mapped) => {
       const result = { ...mapped };
-      // Build nested hours object from flat keys
-      const hoursCourse = parseInt(result._hoursCourse) || 0;
-      const hoursPractice = parseInt(result._hoursPractice) || 0;
+      // Build nested hours object from flat keys (model uses lecture/practical/project)
+      const hoursLecture = parseInt(result._hoursLecture) || 0;
+      const hoursPractical = parseInt(result._hoursPractical) || 0;
       const hoursProject = parseInt(result._hoursProject) || 0;
-      if (hoursCourse || hoursPractice || hoursProject) {
-        result.hours = { course: hoursCourse, practice: hoursPractice, project: hoursProject };
+      if (hoursLecture || hoursPractical || hoursProject) {
+        result.hours = { lecture: hoursLecture, practical: hoursPractical, project: hoursProject };
       }
-      delete result._hoursCourse;
-      delete result._hoursPractice;
+      delete result._hoursLecture;
+      delete result._hoursPractical;
       delete result._hoursProject;
       // Parse numeric fields
       if (result.credits) result.credits = parseInt(result.credits) || 0;

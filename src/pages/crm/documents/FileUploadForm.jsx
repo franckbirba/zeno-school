@@ -79,7 +79,7 @@ export default function FileUploadForm() {
 
       showToast(`${successCount} fichier(s) uploadé(s)`, 'success');
       const backPath = formData.folderId
-        ? `/file-explorer?folder=${formData.folderId}`
+        ? `/file-explorer/folder/${formData.folderId}`
         : '/file-explorer';
       navigate(backPath);
     } catch (error) {

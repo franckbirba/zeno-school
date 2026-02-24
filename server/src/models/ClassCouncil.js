@@ -17,8 +17,7 @@ const classCouncilSchema = new mongoose.Schema({
     required: true,
   },
   semester: {
-    type: String,
-    enum: ['S1', 'S2', 'annual'],
+    type: Number,
     required: true,
   },
   promotionId: {
@@ -153,9 +152,9 @@ classCouncilSchema.pre('save', function(next) {
   if (!this.sessionCode) {
     const year = this.academicYear?.split('-')[0] || new Date().getFullYear();
     const program = this.program || 'PRO';
-    const semester = this.semester || 'S1';
+    const semester = this.semester || 1;
     const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-    this.sessionCode = `CC-${year}-${program}-${semester}-${random}`;
+    this.sessionCode = `CC-${year}-${program}-S${semester}-${random}`;
   }
   next();
 });

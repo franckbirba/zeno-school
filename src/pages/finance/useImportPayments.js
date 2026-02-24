@@ -157,7 +157,7 @@ export default function useImportPayments() {
     const config = IMPORT_TYPES[type];
     if (!config?.template) return;
     const { headers, example } = config.template;
-    const csvContent = [headers.join(','), example.join(',')].join('\n');
+    const csvContent = `\uFEFF${[headers.join(';'), example.join(';')].join('\n')}`;
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

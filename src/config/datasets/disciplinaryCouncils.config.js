@@ -158,12 +158,13 @@ export const disciplinaryCouncilsConfig = {
       { csvKey: 'Date Incident', modelKey: 'incident.date', label: 'Date de l\'incident (YYYY-MM-DD)', required: true, example: '2026-01-15' },
       { csvKey: 'Date Conseil', modelKey: 'scheduledDate', label: 'Date du conseil (YYYY-MM-DD)', example: '2026-02-01' },
       { csvKey: 'Lieu', modelKey: 'location', label: 'Lieu du conseil', example: 'Salle du conseil' },
-      { csvKey: 'President', modelKey: 'committee.president', label: 'Nom du president du conseil', example: 'Dr. Kouame' },
+      { csvKey: 'President', modelKey: '_presidentName', label: 'Nom du president du conseil', example: 'Dr. Kouame' },
       { csvKey: 'Statut', modelKey: 'status', label: 'Statut : incident_reported, under_review, scheduled, convocations_sent, in_progress, deliberation, decided, minutes_pending, appealed, closed', example: 'incident_reported' },
     ],
     transform: (mapped) => {
       const result = {};
       for (const [key, value] of Object.entries(mapped)) {
+        if (key === '_presidentName') continue; // handled below
         if (key.includes('.')) {
           const parts = key.split('.');
           let current = result;
@@ -175,6 +176,10 @@ export const disciplinaryCouncilsConfig = {
         } else {
           result[key] = value;
         }
+      }
+      // Map president name to commission array (model uses 'commission', not 'committee')
+      if (mapped._presidentName) {
+        result.commission = [{ name: mapped._presidentName, role: 'president' }];
       }
       return result;
     },

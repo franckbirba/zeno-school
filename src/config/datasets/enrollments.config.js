@@ -141,12 +141,11 @@ export const enrollmentsConfig = {
   importConfig: {
     apiEndpoint: '/enrollments',
     fields: [
-      { csvKey: 'Prenom', modelKey: 'firstName', label: 'Prenom du candidat', required: true, example: 'Jean' },
-      { csvKey: 'Nom', modelKey: 'lastName', label: 'Nom du candidat', required: true, example: 'Dupont' },
-      { csvKey: 'Email', modelKey: 'email', label: 'Email', required: true, example: 'jean.dupont@email.com' },
-      { csvKey: 'Telephone', modelKey: 'phone', label: 'Telephone', example: '+225 07 00 00 00' },
-      { csvKey: 'Programme', modelKey: 'program', label: 'Programme', example: 'Coding & Innovation' },
-      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : admitted, in_progress, completed', example: 'admitted' },
+      { csvKey: 'Candidate ID', modelKey: 'candidateId', label: 'ID du candidat (ObjectId)', required: true, example: '507f1f77bcf86cd799439011' },
+      { csvKey: 'Cursus ID', modelKey: 'cursusId', label: 'ID du cursus (ObjectId)', required: true, example: '507f1f77bcf86cd799439012' },
+      { csvKey: 'Promotion ID', modelKey: 'promotionId', label: 'ID de la promotion (ObjectId)', example: '507f1f77bcf86cd799439013' },
+      { csvKey: 'Statut', modelKey: 'status', label: 'Statut : pending, in_progress, completed, abandoned, cancelled', example: 'pending' },
+      { csvKey: 'Assigne a', modelKey: 'assignedTo', label: 'Personne en charge', example: 'Admin' },
     ],
   },
 
