@@ -422,12 +422,16 @@ export function resolveColumnRenderer(column, datasetConfig) {
     );
   };
 
+  // Helper: resolve the display value (supports computeValue for derived columns)
+  const resolveValue = (value, row) =>
+    column.computeValue ? column.computeValue(row) : value;
+
   // If column has a named renderer
   if (column.render && typeof column.render === 'string') {
     const renderer = getCellRenderer(column.render);
     if (renderer) {
       return (value, row) => {
-        const rendered = renderer(value, row, column.renderConfig || {});
+        const rendered = renderer(resolveValue(value, row), row, column.renderConfig || {});
         return wrapWithLink(rendered, row);
       };
     }
@@ -436,7 +440,7 @@ export function resolveColumnRenderer(column, datasetConfig) {
   // If column has a custom render function
   if (column.render && typeof column.render === 'function') {
     return (value, row) => {
-      const rendered = column.render(value, row);
+      const rendered = column.render(resolveValue(value, row), row);
       return wrapWithLink(rendered, row);
     };
   }
@@ -485,6 +489,6 @@ export function resolveColumnRenderer(column, datasetConfig) {
     }
   }
 
-  // Default: return value as-is
-  return (value) => value ?? '—';
+  // Default: return value as-is (with computeValue support)
+  return (value, row) => resolveValue(value, row) ?? '—';
 }

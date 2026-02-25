@@ -184,6 +184,7 @@ export function TableView({
       className={fillHeight ? 'h-full' : ''}
       columnFilters={columnFiltersMap}
       onColumnFilterChange={onFilterChange}
+      initialSort={config?.defaultSort}
       // Pass controlled pagination if provided
       {...(isControlled ? { page, onPageChange, onPageSizeChange } : {})}
     />

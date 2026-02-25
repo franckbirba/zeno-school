@@ -25,6 +25,9 @@ export const eventsConfig = {
     deleteAction: 'deleteEvent',
   },
 
+  // === DEFAULT SORT ===
+  defaultSort: { key: 'startDate', direction: 'desc' },
+
   // === AVAILABLE VIEWS ===
   views: [
     { id: 'grid', label: 'Grille', component: 'GridView', default: true },

@@ -25,6 +25,8 @@ export function DataTable({
   // Column filters (Excel-like)
   columnFilters = {},
   onColumnFilterChange,
+  // Initial sort
+  initialSort,
   // Other props
   emptyMessage = 'Aucune donnee',
   emptyIcon: EmptyIcon,
@@ -45,7 +47,10 @@ export function DataTable({
 
   // Internal state for uncontrolled mode
   const [internalPage, setInternalPage] = useState(1);
-  const [sortConfig, setSortConfig] = useState({ key: null, field: null, direction: null });
+  const [sortConfig, setSortConfig] = useState(
+    initialSort ? { key: initialSort.key, field: initialSort.field || initialSort.key, direction: initialSort.direction || 'asc' }
+      : { key: null, field: null, direction: null }
+  );
   const [searchValue, setSearchValue] = useState('');
   const [openHeaderMenu, setOpenHeaderMenu] = useState(null);
 
