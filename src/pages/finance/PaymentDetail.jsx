@@ -44,7 +44,10 @@ export default function PaymentDetail() {
     dataKey: 'payments',
     fetchAction: 'fetchPayments',
   });
-  const { students, promotions, fetchStudents, fetchPromotions } = useApiStore();
+  const students = useApiStore(s => s.students);
+  const promotions = useApiStore(s => s.promotions);
+  const fetchStudents = useApiStore(s => s.fetchStudents);
+  const fetchPromotions = useApiStore(s => s.fetchPromotions);
 
   useEffect(() => {
     if (students.length === 0) fetchStudents();

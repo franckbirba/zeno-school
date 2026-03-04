@@ -95,9 +95,14 @@ function AlertItemContent({ student }) {
 }
 
 export default function Dashboard() {
-  const { user, getUserTeams, hasTeam } = useAuthStore();
-  const { students, promotions, fetchStudents, fetchPromotions } = useApiStore();
-  const { setActiveModule } = useAppStore();
+  const user = useAuthStore(s => s.user);
+  const getUserTeams = useAuthStore(s => s.getUserTeams);
+  const hasTeam = useAuthStore(s => s.hasTeam);
+  const students = useApiStore(s => s.students);
+  const promotions = useApiStore(s => s.promotions);
+  const fetchStudents = useApiStore(s => s.fetchStudents);
+  const fetchPromotions = useApiStore(s => s.fetchPromotions);
+  const setActiveModule = useAppStore(s => s.setActiveModule);
   const userTeams = getUserTeams();
 
   useEffect(() => {

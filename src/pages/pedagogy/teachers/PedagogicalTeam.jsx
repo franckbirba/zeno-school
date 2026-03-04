@@ -111,7 +111,9 @@ function PedagoCard({ pedago, modules, onEdit, onDelete }) {
 }
 
 export default function PedagogicalTeam() {
-  const { pedagogicalTeam, modules, deletePedago } = useAppStore();
+  const pedagogicalTeam = useAppStore(s => s.pedagogicalTeam);
+  const modules = useAppStore(s => s.modules);
+  const deletePedago = useAppStore(s => s.deletePedago);
   const { dialogProps, confirm: showConfirm } = useConfirmDialog();
   const [searchQuery, setSearchQuery] = useURLSearch();
   const [filterRole, setFilterRole] = useURLFilter('role', 'all');

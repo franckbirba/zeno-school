@@ -20,7 +20,8 @@ export default function DocumentsDataset() {
   const navigate = useNavigate();
   const { navigateTo: navWithParams } = useNavigationStore();
   const [activeTab, setActiveTab] = useURLTab('templates');
-  const { syncTemplates, syncDocumentsFromDocuSeal } = useCrmStore();
+  const syncTemplates = useCrmStore(s => s.syncTemplates);
+  const syncDocumentsFromDocuSeal = useCrmStore(s => s.syncDocumentsFromDocuSeal);
   const { showToast, toastProps } = useToast();
   const [syncing, setSyncing] = useState(false);
 

@@ -36,8 +36,11 @@ export default function ContactForm() {
   const navigate = useNavigate();
   const isEdit = Boolean(id);
 
-  const { contacts, addContact, updateContact, loadUnifiedContacts } = useCrmStore();
-  const { students } = useApiStore();
+  const contacts = useCrmStore(s => s.contacts);
+  const addContact = useCrmStore(s => s.addContact);
+  const updateContact = useCrmStore(s => s.updateContact);
+  const loadUnifiedContacts = useCrmStore(s => s.loadUnifiedContacts);
+  const students = useApiStore(s => s.students);
 
   const [loading, setLoading] = useState(isEdit);
   const [formData, setFormData] = useState({

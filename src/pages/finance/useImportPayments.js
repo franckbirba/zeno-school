@@ -49,7 +49,13 @@ export function formatCurrency(amount) {
 export default function useImportPayments() {
   const navigate = useNavigate();
   const { importType: urlImportType } = useParams();
-  const { students, promotions, payments, addPayment, updatePayment, updateStudent, bulkAddInstallments } = useApiStore();
+  const students = useApiStore(s => s.students);
+  const promotions = useApiStore(s => s.promotions);
+  const payments = useApiStore(s => s.payments);
+  const addPayment = useApiStore(s => s.addPayment);
+  const updatePayment = useApiStore(s => s.updatePayment);
+  const updateStudent = useApiStore(s => s.updateStudent);
+  const bulkAddInstallments = useApiStore(s => s.bulkAddInstallments);
 
   const getInitialState = () => {
     if (urlImportType && IMPORT_TYPES[urlImportType]) {

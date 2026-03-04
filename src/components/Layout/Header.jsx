@@ -72,10 +72,21 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, logout, setDevRole, clearDevRole, theme, setTheme } = useAuthStore();
+  const user = useAuthStore(s => s.user);
+  const logout = useAuthStore(s => s.logout);
+  const setDevRole = useAuthStore(s => s.setDevRole);
+  const clearDevRole = useAuthStore(s => s.clearDevRole);
+  const theme = useAuthStore(s => s.theme);
+  const setTheme = useAuthStore(s => s.setTheme);
   const allTeams = useApiStore(s => s.teams);
-  const { notifications, markNotificationRead, getUnreadNotificationsCount } = useAppStore();
-  const { config: dsConfig, totalCount, filteredCount, dispatchAction, headerExtra } = useDatasetUIStore();
+  const notifications = useAppStore(s => s.notifications);
+  const markNotificationRead = useAppStore(s => s.markNotificationRead);
+  const getUnreadNotificationsCount = useAppStore(s => s.getUnreadNotificationsCount);
+  const dsConfig = useDatasetUIStore(s => s.config);
+  const totalCount = useDatasetUIStore(s => s.totalCount);
+  const filteredCount = useDatasetUIStore(s => s.filteredCount);
+  const dispatchAction = useDatasetUIStore(s => s.dispatchAction);
+  const headerExtra = useDatasetUIStore(s => s.headerExtra);
   const canImportExport = useAuthStore(s => {
     const u = s.user;
     if (!u) return false;

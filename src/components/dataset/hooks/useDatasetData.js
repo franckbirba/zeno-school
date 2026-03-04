@@ -2,10 +2,15 @@ import { useEffect, useMemo, useRef, useCallback } from 'react';
 import { useApiStore } from '../../../store/apiStore';
 import { useAppStore } from '../../../store/appStore';
 import { useCrmStore } from '../../../store/crmStore';
+import { useShallow } from 'zustand/react/shallow';
 
 // Global cache to track which datasets have been fetched in this session
 // This prevents multiple Dataset components from triggering the same fetch
 const fetchedDatasets = new Set();
+
+// Stable empty references to avoid creating new objects/arrays each render
+const EMPTY_OBJ = {};
+const EMPTY_ARR = [];
 
 /**
  * Clear the fetch cache for a given dataKey so the next mount triggers a refetch.
@@ -73,41 +78,21 @@ export function useDatasetData(config, options = {}) {
   const { parentId, parentField, context = {} } = options;
 
   const dataKey = config?.dataSource?.dataKey;
-  const fetchAction = config?.dataSource?.fetchAction;
   const enricher = config?.dataSource?.enricher;
   const storeType = config?.dataSource?.store || 'apiStore';
   const configId = config?.id;
 
-  // Get the entire store states - we'll access specific keys dynamically
-  const apiStoreState = useApiStore();
-  const appStoreState = useAppStore();
-  const crmStoreState = useCrmStore();
+  // ---- Targeted store subscriptions ----
+  // Only reactive for the store type that matches this dataset's config.
+  // Non-matching selectors return `undefined` (stable ref → no re-render).
+  const apiRawData = useApiStore(s => storeType === 'apiStore' && dataKey ? s[dataKey] : undefined);
+  const appRawData = useAppStore(s => storeType === 'appStore' && dataKey ? s[dataKey] : undefined);
+  const crmRawData = useCrmStore(s => storeType === 'crmStore' && dataKey ? s[dataKey] : undefined);
+  const rawData = apiRawData ?? appRawData ?? crmRawData ?? EMPTY_ARR;
 
-  // Get loading and error states
-  const apiLoading = apiStoreState.loading;
-  const apiErrors = apiStoreState.errors;
-
-  // Get store data dynamically by key
-  const getStoreData = useCallback((key, type = storeType) => {
-    const store = type === 'appStore' ? appStoreState :
-                  type === 'crmStore' ? crmStoreState :
-                  apiStoreState;
-    return store[key] || [];
-  }, [storeType, apiStoreState, appStoreState, crmStoreState]);
-
-  // Get fetch action dynamically by key
-  const getFetchAction = useCallback((key) => {
-    const actionName = FETCH_ACTION_MAP[key];
-    if (actionName && apiStoreState[actionName]) {
-      return apiStoreState[actionName];
-    }
-    return null;
-  }, [apiStoreState]);
-
-  // Get raw data from store
-  const rawData = getStoreData(dataKey) || [];
-  const loading = apiLoading?.[dataKey] || false;
-  const error = apiErrors?.[dataKey] || null;
+  // Loading and error: always from apiStore, targeted by dataKey
+  const loading = useApiStore(s => dataKey ? (s.loading?.[dataKey] || false) : false);
+  const error = useApiStore(s => dataKey ? (s.errors?.[dataKey] || null) : null);
 
   // Memoize dependencies to prevent unnecessary re-renders
   const dependenciesRef = useRef([]);
@@ -118,6 +103,30 @@ export function useDatasetData(config, options = {}) {
     dependenciesRef.current = config?.dataSource?.dependencies || [];
   }
   const dependencies = dependenciesRef.current;
+
+  // Dependency data: shallow-compared subscriptions picking only needed keys.
+  // When dependencies is empty (most datasets), returns EMPTY_OBJ (stable → no re-render).
+  const depDataFromApi = useApiStore(useShallow(s => {
+    const deps = dependencies.filter(d => !d.store || d.store === 'apiStore');
+    if (!deps.length) return EMPTY_OBJ;
+    const r = {};
+    for (const d of deps) r[d.dataKey] = s[d.dataKey] || EMPTY_ARR;
+    return r;
+  }));
+  const depDataFromApp = useAppStore(useShallow(s => {
+    const deps = dependencies.filter(d => d.store === 'appStore');
+    if (!deps.length) return EMPTY_OBJ;
+    const r = {};
+    for (const d of deps) r[d.dataKey] = s[d.dataKey] || EMPTY_ARR;
+    return r;
+  }));
+  const depDataFromCrm = useCrmStore(useShallow(s => {
+    const deps = dependencies.filter(d => d.store === 'crmStore');
+    if (!deps.length) return EMPTY_OBJ;
+    const r = {};
+    for (const d of deps) r[d.dataKey] = s[d.dataKey] || EMPTY_ARR;
+    return r;
+  }));
 
   // Track previous cache key to detect context changes
   const prevCacheKeyRef = useRef(null);
@@ -153,9 +162,14 @@ export function useDatasetData(config, options = {}) {
     const hasContext = Object.keys(context).length > 0;
     const needsForceFetch = contextChanged || (isFirstMount && hasContext);
 
+    // Use getState() for fetch actions — they are stable functions
+    // that don't need reactive subscriptions
+    const apiState = useApiStore.getState();
+
     if (!fetchedDatasets.has(cacheKey) || needsForceFetch) {
       fetchedDatasets.add(cacheKey);
-      const mainFetchFn = getFetchAction(dataKey);
+      const actionName = FETCH_ACTION_MAP[dataKey];
+      const mainFetchFn = actionName ? apiState[actionName] : null;
       if (mainFetchFn) {
         mainFetchFn(fetchParams, needsForceFetch ? { force: true } : undefined);
       }
@@ -165,10 +179,9 @@ export function useDatasetData(config, options = {}) {
     dependencies.forEach(dep => {
       if (!fetchedDatasets.has(dep.dataKey)) {
         fetchedDatasets.add(dep.dataKey);
-        const depFetchFn = getFetchAction(dep.dataKey);
-        if (depFetchFn) {
-          depFetchFn();
-        }
+        const depActionName = FETCH_ACTION_MAP[dep.dataKey];
+        const depFetchFn = depActionName ? apiState[depActionName] : null;
+        if (depFetchFn) depFetchFn();
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -176,7 +189,7 @@ export function useDatasetData(config, options = {}) {
 
   // Filter by parent if nested dataset
   const filteredData = useMemo(() => {
-    if (!rawData) return [];
+    if (!rawData) return EMPTY_ARR;
 
     if (parentId && parentField) {
       return rawData.filter(item => {
@@ -190,12 +203,9 @@ export function useDatasetData(config, options = {}) {
 
   // Build merged store data for enricher
   const mergedStoreData = useMemo(() => {
-    const merged = { [dataKey]: rawData };
-    dependencies.forEach(dep => {
-      merged[dep.dataKey] = getStoreData(dep.dataKey, dep.store);
-    });
-    return merged;
-  }, [dataKey, rawData, dependencies, getStoreData]);
+    if (!enricher || !dependencies.length) return { [dataKey]: rawData };
+    return { [dataKey]: rawData, ...depDataFromApi, ...depDataFromApp, ...depDataFromCrm };
+  }, [dataKey, rawData, enricher, dependencies.length, depDataFromApi, depDataFromApp, depDataFromCrm]);
 
   // Enrich data with computed fields
   const data = useMemo(() => {
@@ -216,19 +226,28 @@ export function useDatasetData(config, options = {}) {
       }
     });
 
-    const fetchFn = getFetchAction(dataKey);
-    if (fetchFn) {
-      fetchFn(fetchParams, { force: true });
-    }
-  }, [dataKey, getFetchAction, context]);
+    const apiState = useApiStore.getState();
+    const actionName = FETCH_ACTION_MAP[dataKey];
+    const fetchFn = actionName ? apiState[actionName] : null;
+    if (fetchFn) fetchFn(fetchParams, { force: true });
+  }, [dataKey, context]);
 
-  // Create a minimal store object for actions
-  const storeActions = useMemo(() => ({
-    [dataKey]: rawData,
-    loading: apiLoading,
-    errors: apiErrors,
-    [fetchAction]: getFetchAction(dataKey),
-  }), [dataKey, rawData, apiLoading, apiErrors, fetchAction, getFetchAction]);
+  // Minimal store object for Dataset.jsx modal save/delete handlers
+  const storeActions = useMemo(() => {
+    const state = useApiStore.getState();
+    const actions = {};
+    const { fetchAction: fa, updateAction, createAction, deleteAction } = config?.dataSource || {};
+    if (fa) actions[fa] = state[fa];
+    if (updateAction) actions[updateAction] = state[updateAction];
+    if (createAction) actions[createAction] = state[createAction];
+    if (deleteAction) actions[deleteAction] = state[deleteAction];
+    return {
+      [dataKey]: rawData,
+      loading: { [dataKey]: loading },
+      errors: { [dataKey]: error },
+      ...actions,
+    };
+  }, [dataKey, rawData, loading, error, config?.dataSource]);
 
   return {
     data,
@@ -241,36 +260,27 @@ export function useDatasetData(config, options = {}) {
 
 /**
  * Hook to get options for a filter from store
- * Uses selectors and memoization to prevent unnecessary re-renders
+ * Uses targeted selectors to prevent unnecessary re-renders
  *
  * @param {object} optionsSource - Options source configuration
  * @returns {object[]} Array of options
  */
 export function useFilterOptions(optionsSource) {
-  // Get the entire store state - we'll access specific keys dynamically
-  const apiStoreState = useApiStore();
-  const appStoreState = useAppStore();
-  const crmStoreState = useCrmStore();
-
   const storeType = optionsSource?.store || 'apiStore';
   const dataKey = optionsSource?.dataKey;
   const valueField = optionsSource?.valueField || '_id';
   const labelField = optionsSource?.labelField || 'name';
 
-  // Get the appropriate data array based on store type and data key
-  const data = useMemo(() => {
-    if (!optionsSource || !dataKey) return [];
-
-    const store = storeType === 'appStore' ? appStoreState :
-                  storeType === 'crmStore' ? crmStoreState :
-                  apiStoreState;
-    return store[dataKey] || [];
-  }, [optionsSource, dataKey, storeType, apiStoreState, appStoreState, crmStoreState]);
+  // Only subscribe to the specific data key from the relevant store
+  const apiData = useApiStore(s => storeType === 'apiStore' && dataKey ? s[dataKey] : undefined);
+  const appData = useAppStore(s => storeType === 'appStore' && dataKey ? s[dataKey] : undefined);
+  const crmData = useCrmStore(s => storeType === 'crmStore' && dataKey ? s[dataKey] : undefined);
+  const data = (apiData ?? appData ?? crmData) || EMPTY_ARR;
 
   // Memoize the options array to prevent unnecessary re-renders
   const options = useMemo(() => {
     // Early return for no options source
-    if (!optionsSource) return [];
+    if (!optionsSource) return EMPTY_ARR;
 
     // Handle static options
     if (optionsSource.type === 'years') {

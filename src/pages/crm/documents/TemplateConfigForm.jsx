@@ -20,7 +20,8 @@ const CATEGORY_OPTIONS = [
 export default function TemplateConfigForm() {
   const { templateId } = useParams();
   const navigate = useNavigate();
-  const { templates, updateTemplate } = useCrmStore();
+  const templates = useCrmStore(s => s.templates);
+  const updateTemplate = useCrmStore(s => s.updateTemplate);
   const { showToast, toastProps } = useToast();
 
   const template = templates.find(t =>

@@ -18,6 +18,7 @@ import { useDatasetUIStore } from '../../store/datasetUIStore';
 import { useApiStore } from '../../store/apiStore';
 import { useAppStore } from '../../store/appStore';
 import { useAuthStore } from '../../store/authStore';
+import { useShallow } from 'zustand/react/shallow';
 import * as Icons from 'lucide-react';
 import { VIEW_ICONS } from './constants';
 import { exportDataToExcel } from '../../utils/exportUtils';
@@ -309,8 +310,37 @@ export function Dataset({
 
   // Build filter configs with resolved options for the store and column headers
   // Resolves optionsFromData (from current data) and optionsSource (from another store)
-  const apiStoreState = useApiStore();
-  const appStoreState = useAppStore();
+
+  // Collect all unique optionsSource keys needed by filters (stable from config)
+  const filterSourceKeys = useMemo(() => {
+    if (!config?.filters) return { api: [], app: [] };
+    const apiKeys = [];
+    const appKeys = [];
+    for (const fc of config.filters) {
+      if (fc.optionsSource?.dataKey) {
+        if (fc.optionsSource.store === 'appStore') {
+          if (!appKeys.includes(fc.optionsSource.dataKey)) appKeys.push(fc.optionsSource.dataKey);
+        } else {
+          if (!apiKeys.includes(fc.optionsSource.dataKey)) apiKeys.push(fc.optionsSource.dataKey);
+        }
+      }
+    }
+    return { api: apiKeys, app: appKeys };
+  }, [config]);
+
+  // Subscribe only to the specific store keys needed for filter options
+  const filterApiData = useApiStore(useShallow(s => {
+    if (!filterSourceKeys.api.length) return {};
+    const r = {};
+    for (const key of filterSourceKeys.api) r[key] = s[key] || [];
+    return r;
+  }));
+  const filterAppData = useAppStore(useShallow(s => {
+    if (!filterSourceKeys.app.length) return {};
+    const r = {};
+    for (const key of filterSourceKeys.app) r[key] = s[key] || [];
+    return r;
+  }));
 
   const resolvedFilterConfigs = useMemo(() => {
     if (!config?.filters) return [];
@@ -327,8 +357,9 @@ export function Dataset({
 
       // Resolve options from another store (e.g. promotions, cursus)
       if (fc.optionsSource) {
-        const store = fc.optionsSource.store === 'appStore' ? appStoreState : apiStoreState;
-        const sourceData = store[fc.optionsSource.dataKey] || [];
+        const sourceData = fc.optionsSource.store === 'appStore'
+          ? (filterAppData[fc.optionsSource.dataKey] || [])
+          : (filterApiData[fc.optionsSource.dataKey] || []);
         const valueField = fc.optionsSource.valueField || '_id';
         const labelField = fc.optionsSource.labelField || 'name';
         const seen = new Set();
@@ -349,7 +380,7 @@ export function Dataset({
 
       return { ...fc };
     });
-  }, [config, data, apiStoreState, appStoreState]);
+  }, [config, data, filterApiData, filterAppData]);
 
   // Register on mount / config change
   useEffect(() => {
