@@ -32,7 +32,7 @@ const candidateSchema = new mongoose.Schema({
   },
   gender: {
     type: String,
-    enum: ['M', 'F', 'Masculin', 'Féminin', 'other', ''],
+    enum: ['M', 'F', 'Masculin', 'Féminin', 'Feminin', 'other', ''],
   },
   age: Number,
   previousSchool: String,
@@ -122,7 +122,7 @@ const candidateSchema = new mongoose.Schema({
   },
   source: {
     type: String,
-    enum: ['website', 'referral', 'event', 'social', 'partner', 'other'],
+    enum: ['website', 'referral', 'event', 'social', 'partner', 'candidate_portal', 'other'],
   },
   program: String, // Programme pour CETTE candidature (ex: 'coding-fullstack', 'security', etc.)
   programs: [String], // Liste de tous les programmes pour lesquels la personne a candidaté

@@ -22,6 +22,15 @@ function validatePhone(phone) {
   return phoneRegex.test(phone.replace(/\s/g, '')) || internationalRegex.test(phone.replace(/\s/g, ''));
 }
 
+// Normalize legacy gender values to canonical M/F
+function normalizeGender(value) {
+  if (!value) return '';
+  const v = value.toLowerCase();
+  if (v === 'masculin' || v === 'm') return 'M';
+  if (v === 'féminin' || v === 'feminin' || v === 'f') return 'F';
+  return value;
+}
+
 // Check if a step has all required data filled (without showing errors)
 function isStepDataComplete(step, data, isAdult) {
   if (step === 0) {
@@ -125,7 +134,7 @@ export default function useAdmissionForm({ userId, userEmail, initialData, onCom
         dateOfBirth: initialData.dateOfBirth ? initialData.dateOfBirth.split('T')[0] : '',
         birthPlace: initialData.birthPlace || '',
         nationality: initialData.nationality || '',
-        gender: initialData.gender || '',
+        gender: normalizeGender(initialData.gender),
         age: initialData.age || '',
         address: initialData.address || '',
         city: initialData.city || '',
@@ -452,7 +461,9 @@ export default function useAdmissionForm({ userId, userEmail, initialData, onCom
       });
 
       if (!response.ok) {
-        throw new Error('Erreur lors de la sauvegarde');
+        const errorData = await response.json().catch(() => null);
+        const message = errorData?.error || 'Erreur lors de la sauvegarde';
+        throw new Error(message);
       }
 
       setSuccess(true);
@@ -462,7 +473,7 @@ export default function useAdmissionForm({ userId, userEmail, initialData, onCom
 
     } catch (error) {
       console.error('Error submitting form:', error);
-      setErrors({ submit: 'Erreur lors de la soumission. Veuillez reessayer.' });
+      setErrors({ submit: error.message || 'Erreur lors de la soumission. Veuillez reessayer.' });
     } finally {
       setSubmitting(false);
     }

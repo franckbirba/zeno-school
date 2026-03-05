@@ -8,10 +8,33 @@ const router = express.Router();
 router.get('/public', async (req, res) => {
   try {
     const cursus = await Cursus.find({ status: 'active' })
-      .select('name description duration level admissionQuizId requiredDiploma')
-      .populate('admissionQuizId', 'name description duration passingScore')
+      .select('name description duration durationMonths level admissionQuizId requiredDiploma')
+      .populate('admissionQuizId', 'name description duration passingScore status questions')
       .sort({ name: 1 });
-    res.json(cursus);
+
+    // Add configuration status flags for each cursus
+    const enriched = cursus.map(c => {
+      const obj = c.toObject();
+      const quiz = obj.admissionQuizId;
+      const hasQuiz = !!quiz;
+      const quizReady = hasQuiz && quiz.status === 'published' && quiz.questions?.length > 0;
+
+      obj.configStatus = {
+        hasAdmissionQuiz: hasQuiz,
+        quizReady,
+        isFullyConfigured: obj.durationMonths > 0 && obj.level,
+      };
+
+      // Strip internal quiz details from response
+      if (quiz) {
+        delete obj.admissionQuizId.questions;
+        delete obj.admissionQuizId.status;
+      }
+
+      return obj;
+    });
+
+    res.json(enriched);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

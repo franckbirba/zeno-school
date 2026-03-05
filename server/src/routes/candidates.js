@@ -329,6 +329,17 @@ router.post('/admission-form', async (req, res) => {
     });
   } catch (error) {
     console.error('Error saving admission form:', error);
+
+    // Return user-friendly Mongoose validation errors
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map(e => e.message);
+      return res.status(400).json({ error: `Erreur de validation : ${messages.join(', ')}` });
+    }
+
+    if (error.code === 11000) {
+      return res.status(400).json({ error: 'Un compte avec cet email existe deja.' });
+    }
+
     res.status(400).json({ error: error.message });
   }
 });

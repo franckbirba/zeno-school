@@ -431,13 +431,8 @@ router.post('/register/candidate', async (req, res) => {
       invitationToken,
       role: 'candidate',
       status: 'active',
-      stage: 'preregistered',
-      completedSteps: {
-        registration: true,
-        form: false,
-        test: false,
-        submission: false,
-      },
+      stage: 'lead',
+      source: 'candidate_portal',
     });
 
     await candidate.save();

@@ -1,5 +1,5 @@
 import React from 'react';
-import { User, MapPin, GraduationCap, School, Heart, Target, CreditCard, BookOpen } from 'lucide-react';
+import { User, MapPin, GraduationCap, School, Heart, Target, CreditCard, BookOpen, AlertTriangle } from 'lucide-react';
 import {
   Card,
   CardHeader,
@@ -132,8 +132,8 @@ export function IdentityStep({ formData, errors, handleChange, isMajor, userEmai
                 onChange={(val) => handleChange('gender', val)}
                 options={[
                   { value: '', label: 'Selectionner' },
-                  { value: 'Masculin', label: 'Masculin' },
-                  { value: 'Feminin', label: 'Feminin' },
+                  { value: 'M', label: 'Masculin' },
+                  { value: 'F', label: 'Feminin' },
                 ]}
               />
             </FormField>
@@ -382,6 +382,8 @@ export function EducationStep({ formData, errors, handleChange }) {
 // ---------------------------------------------------------------------------
 
 export function ProjectStep({ formData, errors, handleChange, availableCursus, loadingCursus }) {
+  const selectedCursus = availableCursus.find(c => c.name === formData.desiredProgram);
+
   return (
     <Stack gap={4}>
       {/* 5. SANTE ET PREFERENCES */}
@@ -417,21 +419,30 @@ export function ProjectStep({ formData, errors, handleChange, availableCursus, l
       <Card bordered={false}>
         <SectionHeader icon={Target} title="Programme desire" />
         <CardContent>
-          <FormField label="Programme" required error={errors.desiredProgram}>
-            <SearchableSelect
-              fullWidth
-              value={formData.desiredProgram}
-              onChange={(val) => handleChange('desiredProgram', val)}
-              disabled={loadingCursus}
-              options={[
-                { value: '', label: loadingCursus ? 'Chargement...' : 'Selectionner un programme' },
-                ...availableCursus.map((cursus) => ({
-                  value: cursus.name,
-                  label: `${cursus.name}${cursus.duration ? ` (${cursus.duration})` : ''}`,
-                })),
-              ]}
-            />
-          </FormField>
+          <Stack gap={3}>
+            <FormField label="Programme" required error={errors.desiredProgram}>
+              <SearchableSelect
+                fullWidth
+                value={formData.desiredProgram}
+                onChange={(val) => handleChange('desiredProgram', val)}
+                disabled={loadingCursus}
+                options={[
+                  { value: '', label: loadingCursus ? 'Chargement...' : 'Selectionner un programme' },
+                  ...availableCursus.map((cursus) => ({
+                    value: cursus.name,
+                    label: `${cursus.name}${cursus.level ? ` — ${cursus.level}` : ''}${cursus.durationMonths ? ` (${cursus.durationMonths} mois)` : cursus.duration ? ` (${cursus.duration})` : ''}`,
+                  })),
+                ]}
+              />
+            </FormField>
+
+            {selectedCursus && !selectedCursus.configStatus?.isFullyConfigured && (
+              <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
+                <AlertTriangle size={16} className="mt-0.5 flex-shrink-0" />
+                <span>Ce programme est en cours de configuration. Certaines etapes (tests d'admission) pourraient ne pas etre disponibles immediatement.</span>
+              </div>
+            )}
+          </Stack>
         </CardContent>
       </Card>
     </Stack>
