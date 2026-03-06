@@ -19,6 +19,7 @@ import {
   InscriptionsTab,
   IntegrationsSettings,
   MigrationPanel,
+  MonitoringTab,
   TABS,
 } from './components';
 
@@ -47,6 +48,8 @@ export default function Settings() {
         return <AppearanceTab />;
       case 'general':
         return <GeneralTab />;
+      case 'monitoring':
+        return <MonitoringTab />;
       default:
         return <UsersTab />;
     }

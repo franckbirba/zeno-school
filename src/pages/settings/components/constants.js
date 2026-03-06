@@ -11,6 +11,7 @@ import {
   Plug,
   ClipboardCheck,
   ArrowUpDown,
+  Activity,
 } from 'lucide-react';
 
 export const PERMISSION_MODULES = [
@@ -205,6 +206,7 @@ export const TABS = [
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'appearance', label: 'Apparence', icon: Palette },
   { id: 'general', label: 'General', icon: SettingsIcon },
+  { id: 'monitoring', label: 'Monitoring', icon: Activity },
 ];
 
 export const ENROLLMENT_STEP_ORDER = [

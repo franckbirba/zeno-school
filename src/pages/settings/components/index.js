@@ -12,5 +12,6 @@ export { default as InscriptionsTab } from './InscriptionsTab';
 // Integration components
 export { default as IntegrationsSettings } from './IntegrationsSettings';
 export { default as MigrationPanel } from './MigrationPanel';
+export { default as MonitoringTab } from './MonitoringTab';
 
 export * from './constants';
