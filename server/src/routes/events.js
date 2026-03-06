@@ -1358,9 +1358,16 @@ router.get('/portal/available', async (req, res) => {
     const events = await Event.find(filter).sort({ startDate: 1 });
 
     // Filtrer selon l'audience de chaque événement
+    // Un événement n'est visible sur les portails que si son audience a été explicitement configurée :
+    // - 'everyone' nécessite audience.validated === true (sinon c'est juste le défaut non configuré)
+    // - Les autres types (specific_types, specific_promotions, etc.) filtrent normalement
     const availableEvents = events.filter(event => {
-      if (!event.audience || event.audience.type === 'everyone') {
-        return true;
+      if (!event.audience || !event.audience.type) {
+        return false;
+      }
+
+      if (event.audience.type === 'everyone') {
+        return event.audience.validated === true;
       }
 
       if (event.audience.type === 'specific_types' && contactType) {

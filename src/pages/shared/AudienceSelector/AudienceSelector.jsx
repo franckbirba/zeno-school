@@ -80,6 +80,10 @@ function AudienceSelector({
     }
   };
 
+  // "everyone" est toujours considéré comme validé (choix explicite de l'admin)
+  // Les autres types nécessitent une validation via preview/sélection
+  const isValidated = audienceType === 'everyone' ? true : validated;
+
   // Notifier les changements au parent
   useEffect(() => {
     const selectedContacts = previewContacts.filter(c => c.selected !== false);
@@ -91,8 +95,8 @@ function AudienceSelector({
         .filter(p => selectedPromotions.includes(p._id || p.id))
         .map(p => p.name),
       candidatePrograms: selectedCandidatePrograms,
-      selectedContacts: validated ? selectedContacts : [],
-      validated,
+      selectedContacts: isValidated ? selectedContacts : [],
+      validated: isValidated,
     });
   }, [audienceType, selectedTypes, selectedPromotions, selectedCandidatePrograms, previewContacts, validated]);
 
