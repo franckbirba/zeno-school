@@ -1,0 +1,199 @@
+{
+  "name": "zeno-admin",
+  "displayName": "Zeno Admin",
+  "description": "Development toolsuite for Zeno — Epitech School Management Platform",
+  "version": "0.1.0",
+  "publisher": "epitech-aeig",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "zeno-admin",
+          "title": "Zeno Admin",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "zeno-admin": [
+        {
+          "id": "zeno-services",
+          "name": "Services"
+        },
+        {
+          "id": "zeno-mongo",
+          "name": "MongoDB"
+        },
+        {
+          "id": "zeno-redis",
+          "name": "Redis"
+        },
+        {
+          "id": "zeno-actions",
+          "name": "Quick Actions"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "zenoAdmin.refreshServices",
+        "title": "Refresh Services",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "zenoAdmin.refreshMongo",
+        "title": "Refresh MongoDB",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "zenoAdmin.refreshRedis",
+        "title": "Refresh Redis",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "zenoAdmin.viewLogs",
+        "title": "View Logs",
+        "icon": "$(output)"
+      },
+      {
+        "command": "zenoAdmin.restartService",
+        "title": "Restart Service",
+        "icon": "$(debug-restart)"
+      },
+      {
+        "command": "zenoAdmin.shellService",
+        "title": "Open Shell",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "zenoAdmin.openInBrowser",
+        "title": "Open in Browser",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "zenoAdmin.previewDocument",
+        "title": "Preview Document",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "zenoAdmin.deleteRedisKey",
+        "title": "Delete Key",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "zenoAdmin.runAction",
+        "title": "Run Action"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "zenoAdmin.refreshServices",
+          "when": "view == zeno-services",
+          "group": "navigation"
+        },
+        {
+          "command": "zenoAdmin.refreshMongo",
+          "when": "view == zeno-mongo",
+          "group": "navigation"
+        },
+        {
+          "command": "zenoAdmin.refreshRedis",
+          "when": "view == zeno-redis",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "zenoAdmin.viewLogs",
+          "when": "view == zeno-services && viewItem =~ /^service/",
+          "group": "inline"
+        },
+        {
+          "command": "zenoAdmin.shellService",
+          "when": "view == zeno-services && viewItem =~ /^service/",
+          "group": "inline"
+        },
+        {
+          "command": "zenoAdmin.openInBrowser",
+          "when": "view == zeno-services && viewItem == serviceWithUrl",
+          "group": "inline"
+        },
+        {
+          "command": "zenoAdmin.restartService",
+          "when": "view == zeno-services && viewItem =~ /^service/"
+        },
+        {
+          "command": "zenoAdmin.previewDocument",
+          "when": "view == zeno-mongo && viewItem == document",
+          "group": "inline"
+        },
+        {
+          "command": "zenoAdmin.deleteRedisKey",
+          "when": "view == zeno-redis && viewItem == redisKey"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Zeno Admin",
+      "properties": {
+        "zenoAdmin.mongo.uri": {
+          "type": "string",
+          "default": "mongodb://admin:admin_password@localhost:27018/epitech_school?authSource=admin",
+          "description": "MongoDB connection URI"
+        },
+        "zenoAdmin.redis.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable Redis explorer (disable if Redis is not running)"
+        },
+        "zenoAdmin.redis.host": {
+          "type": "string",
+          "default": "127.0.0.1",
+          "description": "Redis host"
+        },
+        "zenoAdmin.redis.port": {
+          "type": "number",
+          "default": 6379,
+          "description": "Redis port"
+        },
+        "zenoAdmin.redis.password": {
+          "type": "string",
+          "default": "",
+          "description": "Redis password (empty for no auth)"
+        },
+        "zenoAdmin.refresh.interval": {
+          "type": "number",
+          "default": 10000,
+          "description": "Auto-refresh interval in ms (0 to disable)"
+        },
+        "zenoAdmin.display.maxDocuments": {
+          "type": "number",
+          "default": 50,
+          "description": "Maximum documents to display per collection"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "precompile": "npm run clean",
+    "clean": "rm -rf out"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "mongodb": "^6.3.0",
+    "ioredis": "^5.3.2"
+  }
+}
