@@ -138,6 +138,19 @@ services:
     entrypoint: ["/bin/sh"]
     command: ["-c", "apk add --no-cache curl jq bash && /docuseal-init.sh"]
 
+  # Dozzle - Docker Log Viewer (Web UI)
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: epitech-dozzle-prod
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      DOZZLE_BASE: /services/dozzle
+      DOZZLE_NO_ANALYTICS: "true"
+    networks:
+      - epitech-network
+
   # API Backend Node.js/Express
   epitech-api:
     image: epitech-api:latest

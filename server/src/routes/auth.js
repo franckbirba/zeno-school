@@ -13,6 +13,12 @@ import { getGoogleAuthUrl, getGoogleTokens, getGoogleUserInfo } from '../config/
 
 const router = express.Router();
 
+// Set auth cookie alongside token responses (used by Traefik forwardAuth for Dozzle)
+const COOKIE_OPTIONS = { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 7 * 24 * 60 * 60 * 1000 }; // 7 days
+function setAuthCookie(res, token) {
+  res.cookie('zeno_token', token, COOKIE_OPTIONS);
+}
+
 // Strict rate limit on login: 10 attempts per 15 min per IP
 const loginRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -110,6 +116,7 @@ router.post('/login', loginRateLimit, async (req, res) => {
     const userData = user.toObject();
     delete userData.password;
 
+    setAuthCookie(res, token);
     res.json({
       success: true,
       message: 'Connexion réussie',
@@ -254,6 +261,7 @@ router.get('/microsoft/callback', async (req, res) => {
     delete userData.password;
 
     // Redirect to frontend with token
+    setAuthCookie(res, token);
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
     res.redirect(`${frontendUrl}/auth/callback?token=${token}&user=${encodeURIComponent(JSON.stringify(userData))}`);
   } catch (error) {
@@ -348,6 +356,7 @@ router.get('/google/callback', async (req, res) => {
 
       const userData = user.toObject();
       delete userData.password;
+      setAuthCookie(res, token);
       return res.redirect(`${frontendUrl}/auth/callback?token=${token}&user=${encodeURIComponent(JSON.stringify(userData))}`);
     }
 
@@ -397,6 +406,7 @@ router.get('/google/callback', async (req, res) => {
     const candidateData = candidate.toObject();
     delete candidateData.password;
 
+    setAuthCookie(res, token);
     res.redirect(`${frontendUrl}/auth/callback?token=${token}&user=${encodeURIComponent(JSON.stringify(candidateData))}`);
   } catch (error) {
     console.error('Google OAuth callback error:', error);
@@ -449,6 +459,7 @@ router.post('/register/candidate', async (req, res) => {
     const candidateData = candidate.toObject();
     delete candidateData.password;
 
+    setAuthCookie(res, token);
     res.status(201).json({
       success: true,
       message: 'Compte candidat créé avec succès',
@@ -500,6 +511,7 @@ router.post('/register/parent', async (req, res) => {
     const parentData = parent.toObject();
     delete parentData.password;
 
+    setAuthCookie(res, token);
     res.status(201).json({
       success: true,
       message: 'Compte parent créé avec succès',
@@ -673,6 +685,7 @@ router.post('/refresh-token', authenticateToken, async (req, res) => {
     // Generate new token with same payload
     const token = generateToken(req.user);
 
+    setAuthCookie(res, token);
     res.json({
       success: true,
       token,
@@ -681,6 +694,21 @@ router.post('/refresh-token', authenticateToken, async (req, res) => {
     console.error('Refresh token error:', error);
     res.status(500).json({ error: error.message });
   }
+});
+
+// GET /api/auth/verify-admin
+// Used by Traefik forwardAuth middleware to protect Dozzle log viewer
+router.get('/verify-admin', authenticateToken, (req, res) => {
+  if (req.user.role !== 'admin' && req.user.role !== 'director') {
+    return res.status(403).json({ error: 'Acces reserve aux administrateurs' });
+  }
+  res.status(200).json({ ok: true });
+});
+
+// POST /api/auth/logout - clear auth cookie
+router.post('/logout', (req, res) => {
+  res.clearCookie('zeno_token', { path: '/' });
+  res.json({ success: true });
 });
 
 export default router;

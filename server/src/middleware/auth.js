@@ -57,7 +57,7 @@ export function generateToken(user) {
 export async function authenticateToken(req, res, next) {
   try {
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    const token = (authHeader && authHeader.split(' ')[1]) || req.cookies?.zeno_token; // Bearer TOKEN or cookie fallback
 
     if (!token) {
       return res.status(401).json({ error: 'Token d\'authentification requis' });

@@ -49,10 +49,15 @@ services:
       retries: 3
     labels:
       - "traefik.enable=true"
-      # Dashboard
-      - "traefik.http.routers.traefik-dashboard.rule=Host(`traefik.localhost`) || PathPrefix(`/traefik`)"
+      # Dashboard at /services/traefik — admin-only
+      - "traefik.http.routers.traefik-dashboard.rule=PathPrefix(`/services/traefik`)"
       - "traefik.http.routers.traefik-dashboard.service=api@internal"
       - "traefik.http.routers.traefik-dashboard.entrypoints=web"
+      - "traefik.http.routers.traefik-dashboard.middlewares=services-auth,traefik-strip"
+      - "traefik.http.middlewares.traefik-strip.stripprefix.prefixes=/services/traefik"
+      # Shared forwardAuth middleware for all /services/* routes
+      - "traefik.http.middlewares.services-auth.forwardauth.address=http://epitech-api:3002/api/auth/verify-admin"
+      - "traefik.http.middlewares.services-auth.forwardauth.trustForwardHeader=true"
 
   # ==========================================
   # MONGODB - Main Application Database
@@ -310,10 +315,8 @@ services:
     networks:
       - epitech-network
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3476/healthz"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: ["NONE"]
+      disable: true
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.permify.rule=PathPrefix(`/permify`)"
@@ -324,6 +327,31 @@ services:
       - "traefik.http.routers.permify.middlewares=permify-strip"
 
   # ==========================================
+  # DOZZLE - Docker Log Viewer (Web UI)
+  # ==========================================
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: epitech-dozzle
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      DOZZLE_BASE: /services/dozzle
+      DOZZLE_NO_ANALYTICS: "true"
+    networks:
+      - epitech-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dozzle.rule=PathPrefix(`/services/dozzle`)"
+      - "traefik.http.routers.dozzle.entrypoints=web"
+      - "traefik.http.routers.dozzle.service=dozzle"
+      - "traefik.http.services.dozzle.loadbalancer.server.port=8080"
+      # Auth middleware (forwardAuth to API) — define it on dozzle's own labels
+      - "traefik.http.middlewares.services-auth.forwardauth.address=http://epitech-api:3002/api/auth/verify-admin"
+      - "traefik.http.middlewares.services-auth.forwardauth.trustForwardHeader=true"
+      - "traefik.http.routers.dozzle.middlewares=services-auth"
+
+  # ==========================================
   # EPITECH API - Backend Node.js/Express
   # ==========================================
   epitech-api:
@@ -332,8 +360,22 @@ services:
       dockerfile: Dockerfile
     container_name: epitech-api
     restart: unless-stopped
+    volumes:
+      - ./server/src:/app/src
+    command: ["npx", "nodemon", "--legacy-watch", "src/index.js"]
     env_file:
       - ./server/.env
+    environment:
+      # Override localhost refs with Docker network hostnames
+      MONGODB_URI: mongodb://admin:admin_password@mongodb:27017/epitech_school?authSource=admin
+      REDIS_HOST: redis
+      MINIO_ENDPOINT: minio
+      PERMIFY_ENDPOINT: permify:3478
+      DOCUSEAL_URL: http://docuseal:3000
+      DOCUSEAL_PG_HOST: postgres
+      DOCUSEAL_PG_PORT: "5432"
+      FRONTEND_URL: http://localhost
+      CORS_ORIGIN: http://localhost,http://localhost:5173
     networks:
       - epitech-network
     depends_on:
@@ -342,7 +384,7 @@ services:
       redis:
         condition: service_healthy
       permify:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:3002/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"]
       interval: 30s

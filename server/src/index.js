@@ -5,6 +5,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
+import cookieParser from 'cookie-parser';
 import mongoSanitize from 'express-mongo-sanitize';
 import rateLimit from 'express-rate-limit';
 import connectDB from './config/database.js';
@@ -64,6 +65,7 @@ import teamRoutes from './routes/teams.js';
 import chatRoutes from './routes/chat.js';
 import parentPortalRoutes from './routes/parent-portal.js';
 import retroPlanningRoutes from './routes/retroPlanning.js';
+import monitoringRoutes from './routes/monitoring.js';
 import Team from './models/Team.js';
 import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
@@ -98,6 +100,7 @@ app.set('trust proxy', 1);
 
 app.use(helmet());
 app.use(compression());
+app.use(cookieParser());
 
 // CORS must come BEFORE rate-limiting so that 429 responses still include CORS headers
 // (without this, the browser sees a 429 with no Access-Control-Allow-Origin → network_error)
@@ -201,6 +204,7 @@ app.use('/api/academic-records', academicRecordRoutes);
 app.use('/api/message-templates', messageTemplateRoutes);
 app.use('/api/grading-templates', gradingTemplateRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/monitoring', monitoringRoutes);
 app.use('/api/interview-slots', interviewSlotRoutes);
 app.use('/api/interview-sessions', interviewSessionRoutes);
 app.use('/api/class-councils', classCouncilRoutes);
