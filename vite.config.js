@@ -17,6 +17,7 @@ export default defineConfig({
     sourcemap: false,
   },
   server: {
+    host: true,
     port: 5173,
     proxy: {
       // Proxy pour DocuSeal API - Résout les problèmes CORS en dev

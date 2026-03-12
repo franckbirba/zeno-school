@@ -5,7 +5,7 @@ const integrationConfigSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
-    enum: ['docuseal', 'odoo', 'fillout', 'airtable', 'smtp', 'resend', 'mailchimp'],
+    enum: ['docuseal', 'odoo', 'fillout', 'airtable', 'smtp', 'resend', 'mailchimp', 'sarbacane', 'ga4', 'whatsapp'],
   },
   name: {
     type: String,

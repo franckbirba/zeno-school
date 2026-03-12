@@ -42,6 +42,16 @@ const messageTemplateSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  // WhatsApp Meta approval status (for type === 'whatsapp')
+  metaStatus: {
+    type: String,
+    enum: ['pending', 'approved', 'rejected', null],
+    default: null,
+  },
+  metaTemplateId: {
+    type: String,
+    default: null,
+  },
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import { PROGRAMS } from '../../../../constants/admissionsConstants';
 import { apiUrl } from '../../../../config/api';
+import apiService from '../../../../services/apiService';
 import {
   MessageCircle,
   AlertCircle,
+  Send,
+  ExternalLink,
 } from 'lucide-react';
 import {
   Modal,
@@ -26,8 +29,10 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
   const [whatsappTemplates, setWhatsappTemplates] = useState([]);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [whatsappApiAvailable, setWhatsappApiAvailable] = useState(false);
 
-  // Charger les templates WhatsApp depuis l'API
+  // Charger les templates WhatsApp et verifier la dispo de l'API
   useEffect(() => {
     const loadTemplates = async () => {
       try {
@@ -36,7 +41,6 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
           const data = await response.json();
           if (data.success && data.templates.length > 0) {
             setWhatsappTemplates(data.templates);
-            // Selectionner le premier template par defaut
             setSelectedTemplate(data.templates[0]);
           }
         }
@@ -44,7 +48,17 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
         console.error('Error loading WhatsApp templates:', error);
       }
     };
+    const checkWhatsAppApi = async () => {
+      try {
+        const result = await apiService.post('/whatsapp/test');
+        if (result.success) setWhatsappApiAvailable(true);
+      } catch {
+        // API not configured — fallback to wa.me
+        setWhatsappApiAvailable(false);
+      }
+    };
     loadTemplates();
+    checkWhatsAppApi();
   }, []);
 
   // Remplacer les variables dans le message
@@ -72,26 +86,46 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
     }
   };
 
-  const handleSendWhatsApp = () => {
-    // Nettoyer le numero de telephone
-    let phone = candidate.phone || '';
-    phone = phone.replace(/[^0-9+]/g, '');
-
-    // Ajouter l'indicatif pays si manquant (Cote d'Ivoire par defaut)
+  const normalizePhone = (raw) => {
+    let phone = (raw || '').replace(/[^0-9+]/g, '');
     if (!phone.startsWith('+') && !phone.startsWith('225')) {
-      phone = '+225' + phone;
-    } else if (!phone.startsWith('+')) {
-      phone = '+' + phone;
+      phone = '225' + phone;
     }
+    return phone.replace('+', '');
+  };
 
-    // Encoder le message pour l'URL
+  const handleSendViaApi = async () => {
+    setSending(true);
+    try {
+      const phone = normalizePhone(candidate.phone);
+      await apiService.post('/whatsapp/send', {
+        to: phone,
+        text: message,
+        candidateId: candidate._id || candidate.id,
+      });
+      onClose();
+    } catch (error) {
+      console.error('WhatsApp API send failed, falling back to wa.me:', error);
+      // Fallback to wa.me
+      handleSendViaWaMe();
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleSendViaWaMe = () => {
+    const phone = normalizePhone(candidate.phone);
     const encodedMessage = encodeURIComponent(message);
-
-    // Ouvrir WhatsApp Web avec le message pre-rempli
-    const whatsappUrl = `https://wa.me/${phone.replace('+', '')}?text=${encodedMessage}`;
-    window.open(whatsappUrl, '_blank');
-
+    window.open(`https://wa.me/${phone}?text=${encodedMessage}`, '_blank');
     onClose();
+  };
+
+  const handleSendWhatsApp = () => {
+    if (whatsappApiAvailable) {
+      handleSendViaApi();
+    } else {
+      handleSendViaWaMe();
+    }
   };
 
   return (
@@ -158,13 +192,25 @@ function WhatsAppModal({ candidate, onClose, programs = PROGRAMS }) {
           <Button variant="ghost" onClick={onClose}>
             Annuler
           </Button>
+          {whatsappApiAvailable && (
+            <Button
+              variant="ghost"
+              icon={ExternalLink}
+              onClick={handleSendViaWaMe}
+              disabled={!candidate.phone}
+              size="sm"
+            >
+              Ouvrir dans WhatsApp Web
+            </Button>
+          )}
           <Button
             variant="primary-solid"
-            icon={MessageCircle}
+            icon={whatsappApiAvailable ? Send : MessageCircle}
             onClick={handleSendWhatsApp}
-            disabled={!candidate.phone}
+            disabled={!candidate.phone || sending}
+            loading={sending}
           >
-            Ouvrir dans WhatsApp
+            {whatsappApiAvailable ? 'Envoyer via API' : 'Ouvrir dans WhatsApp'}
           </Button>
         </ActionBar>
       </Stack>

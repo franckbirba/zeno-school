@@ -5,15 +5,11 @@ import SEED_DATA from '../data/reference-seed-data.js';
 
 const router = express.Router();
 
-// All routes require authentication
-router.use(authenticateToken);
-router.use(requirePageAccess('career-center'));
-
-// ========== SEARCH ==========
+// ========== PUBLIC SEARCH (before restrictive middleware) ==========
 
 // GET search career data by type and query
-// Used by ChipInput for auto-suggestions
-router.get('/search', async (req, res) => {
+// Used by ChipInput for auto-suggestions (candidates, students, staff)
+router.get('/search', authenticateToken, async (req, res) => {
   try {
     const { type, q, limit = 10 } = req.query;
 
@@ -36,6 +32,10 @@ router.get('/search', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+// All remaining routes require career-center page access
+router.use(authenticateToken);
+router.use(requirePageAccess('career-center'));
 
 // ========== GET BY TYPE ==========
 

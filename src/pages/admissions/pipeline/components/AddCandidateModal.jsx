@@ -8,13 +8,21 @@ import {
   FormField,
   Input,
   Select,
+  SearchableSelect,
   Textarea,
 } from '../../../../components/ui';
 
 function AddCandidateModal() {
   const navigate = useNavigate();
-  const { addCandidate: addCandidateApi } = useApiStore();
+  const { addCandidate: addCandidateApi, campaigns, fetchCampaigns } = useApiStore();
   const programs = PROGRAMS;
+
+  // Load campaigns for the selector
+  useState(() => {
+    if (!campaigns || campaigns.length === 0) fetchCampaigns();
+  });
+
+  const activeCampaigns = (campaigns || []).filter(c => c.status === 'active');
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -23,6 +31,7 @@ function AddCandidateModal() {
     phone: '',
     program: programs[0]?.id || '',
     source: 'website',
+    campaignId: '',
     notes: ''
   });
 
@@ -104,6 +113,20 @@ function AddCandidateModal() {
           />
         </FormField>
       </div>
+
+      {activeCampaigns.length > 0 && (
+        <FormField label="Campagne">
+          <SearchableSelect
+            value={formData.campaignId}
+            onChange={(val) => setFormData({...formData, campaignId: val})}
+            options={[
+              { value: '', label: 'Aucune campagne' },
+              ...activeCampaigns.map(c => ({ value: c._id, label: c.name })),
+            ]}
+            placeholder="Associer a une campagne..."
+          />
+        </FormField>
+      )}
 
       <FormField label="Notes">
         <Textarea

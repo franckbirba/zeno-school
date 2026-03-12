@@ -15,7 +15,7 @@ router.use(requirePageAccessOrSelf('admissions-pipeline'));
 // GET all candidates
 router.get('/', authenticateToken, async (req, res) => {
   try {
-    const { stage, program, year, search } = req.query;
+    const { stage, program, year, search, campaignId } = req.query;
     const userRole = req.user.role;
 
     // Si c'est un candidat, ne retourner que ses propres données
@@ -36,6 +36,7 @@ router.get('/', authenticateToken, async (req, res) => {
     if (stage) filter.stage = stage;
     if (program) filter.program = program;
     if (year) filter.year = parseInt(year);
+    if (campaignId) filter.campaignId = campaignId;
 
     let query = Candidate.find(filter);
 

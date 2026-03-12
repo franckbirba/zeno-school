@@ -371,10 +371,17 @@ export const ROUTES = {
     parent: 'admissions',
   },
   'campaign-new': {
-    path: '/admissions/campaigns/new',
+    path: '/campaigns/new',
     label: 'Nouvelle Campagne',
-    breadcrumb: ['Admissions', 'Pipeline', 'Nouvelle Campagne'],
+    breadcrumb: ['Admissions', 'Campagnes', 'Nouvelle Campagne'],
     parent: 'admissions',
+  },
+  'campaign-detail': {
+    path: '/campaigns/:id',
+    label: 'Détail Campagne',
+    breadcrumb: ['Admissions', 'Campagnes', 'Détail'],
+    parent: 'admissions',
+    entityType: 'campaign',
   },
   enrollments: {
     path: '/enrollments',
@@ -809,6 +816,13 @@ export const ROUTES = {
     path: '/settings',
     label: 'Paramètres',
     breadcrumb: ['Paramètres'],
+  },
+
+  // Analytics
+  analytics: {
+    path: '/analytics',
+    label: 'Analytics',
+    breadcrumb: ['Analytics'],
   },
 };
 

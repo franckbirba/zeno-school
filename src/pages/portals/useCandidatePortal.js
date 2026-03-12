@@ -4,10 +4,18 @@ import { useToast } from '../../components/ui';
 import { useAuthStore } from '../../store/authStore';
 import apiService from '../../services/apiService';
 import { apiUrl } from '../../config/api';
+import { useTracking } from '../../hooks/useTracking';
 
 export default function useCandidatePortal() {
-  const { user, logout, token } = useAuthStore();
+  const { user, logout: rawLogout, token } = useAuthStore();
   const { toastProps, showToast } = useToast();
+  const { track, startTimer, stopTimer } = useTracking();
+
+  // Wrap logout to track session end
+  const logout = () => {
+    track('portal_session_end', { email: user?.email, reason: 'logout' });
+    rawLogout();
+  };
 
   // Etat de progression du candidat
   const [currentStep, setCurrentStep] = useState(1);
@@ -51,6 +59,15 @@ export default function useCandidatePortal() {
   useEffect(() => {
     if (user?.email) {
       fetchCandidateData();
+      track('portal_session_start', { email: user.email });
+      startTimer('form_step_1');
+
+      // Track session end on tab close / navigate away
+      const handleSessionEnd = () => {
+        track('portal_session_end', { email: user.email, reason: 'tab_close' });
+      };
+      window.addEventListener('beforeunload', handleSessionEnd);
+      return () => window.removeEventListener('beforeunload', handleSessionEnd);
     }
   }, [user]);
 
@@ -318,12 +335,13 @@ export default function useCandidatePortal() {
   const steps = getVisibleSteps();
 
   const handleFormComplete = (response) => {
+    const duration = stopTimer('form_step_1');
+    track('form_step_complete', { stepId: 1, stepName: 'Formulaire preinscription', duration });
     setCompletedSteps(prev => ({ ...prev, 1: true }));
-    // Recharger les donnees du candidat
     fetchCandidateData();
-    // Auto-passage a l'etape suivante apres 2 secondes
     setTimeout(() => {
       setCurrentStep(2);
+      startTimer('form_step_2');
     }, 2000);
   };
 
@@ -331,23 +349,29 @@ export default function useCandidatePortal() {
     const { quizType } = data;
 
     if (quizType === 'english') {
+      const duration = stopTimer('form_step_2');
+      track('quiz_complete', { quizType: 'english', stepId: 2, score: data.score, duration });
       setCompletedSteps(prev => ({ ...prev, 2: true }));
-      // Recharger les donnees du candidat pour mettre a jour le stage
       fetchCandidateData();
       setTimeout(() => {
-        setCurrentStep(3); // Passer au test technique
+        setCurrentStep(3);
+        startTimer('form_step_3');
       }, 3000);
     } else if (quizType === 'technical') {
+      const duration = stopTimer('form_step_3');
+      track('quiz_complete', { quizType: 'technical', stepId: 3, score: data.score, duration });
       setCompletedSteps(prev => ({ ...prev, 3: true }));
-      // Recharger les donnees du candidat
       fetchCandidateData();
       setTimeout(() => {
-        setCurrentStep(4); // Passer aux documents
+        setCurrentStep(4);
+        startTimer('form_step_4');
       }, 3000);
     }
   };
 
   const handleDocumentsComplete = () => {
+    const duration = stopTimer('form_step_4');
+    track('documents_uploaded', { stepId: 4, duration });
     setCompletedSteps(prev => ({ ...prev, 4: true }));
     setTimeout(() => {
       setCurrentStep(5);
@@ -374,6 +398,7 @@ export default function useCandidatePortal() {
 
       setCompletedSteps(prev => ({ ...prev, 5: true }));
       setSubmitSuccess(true);
+      track('application_submitted', { candidateId: candidateData._id });
 
       // Refresh candidate data to get updated stage
       fetchCandidateData();
@@ -404,8 +429,8 @@ export default function useCandidatePortal() {
   };
 
   const handleInterviewBooked = (slot) => {
+    track('interview_booked', { slotId: slot?._id, date: slot?.date });
     setCompletedSteps(prev => ({ ...prev, 6: true }));
-    // Recharger les donnees du candidat
     fetchCandidateData();
   };
 

@@ -14,6 +14,8 @@ export const useIntegrationsStore = create(
       docuseal: { baseUrl: '', apiKey: '', configured: false },
       mailchimp: { apiKey: '', serverPrefix: '', audienceId: '', configured: false },
       resend: { apiKey: '', configured: false },
+      sarbacane: { apiKey: '', accountId: '', webhookSecret: '', configured: false },
+      whatsapp: { phoneNumberId: '', businessAccountId: '', accessToken: '', webhookVerifyToken: '', configured: false },
 
       loading: false,
       error: null,
@@ -147,6 +149,41 @@ export const useIntegrationsStore = create(
         }
       },
 
+      updateWhatsappConfig: async (config) => {
+        const newWhatsapp = {
+          ...get().whatsapp,
+          ...config,
+          configured: Boolean(
+            (config.phoneNumberId || get().whatsapp.phoneNumberId) &&
+            (config.accessToken || get().whatsapp.accessToken)
+          ),
+        };
+
+        set({ whatsapp: newWhatsapp });
+
+        try {
+          await get().saveIntegrationToAPI('whatsapp', newWhatsapp);
+        } catch (error) {
+          console.error('[integrationsStore] Failed to save WhatsApp to API:', error);
+        }
+      },
+
+      updateSarbacaneConfig: async (config) => {
+        const newSarbacane = {
+          ...get().sarbacane,
+          ...config,
+          configured: Boolean(config.apiKey || get().sarbacane.apiKey),
+        };
+
+        set({ sarbacane: newSarbacane });
+
+        try {
+          await get().saveIntegrationToAPI('sarbacane', newSarbacane);
+        } catch (error) {
+          console.error('[integrationsStore] Failed to save Sarbacane to API:', error);
+        }
+      },
+
       getIntegrationsStatus: () => {
         const state = get();
         return {
@@ -154,11 +191,15 @@ export const useIntegrationsStore = create(
           docuseal: state.docuseal.configured,
           mailchimp: state.mailchimp.configured,
           resend: state.resend.configured,
+          sarbacane: state.sarbacane.configured,
+          whatsapp: state.whatsapp.configured,
           totalConfigured: [
             state.airtable.configured,
             state.docuseal.configured,
             state.mailchimp.configured,
             state.resend.configured,
+            state.sarbacane.configured,
+            state.whatsapp.configured,
           ].filter(Boolean).length,
         };
       },
@@ -169,6 +210,8 @@ export const useIntegrationsStore = create(
           docuseal: { baseUrl: '', apiKey: '', configured: false },
           mailchimp: { apiKey: '', serverPrefix: '', audienceId: '', configured: false },
           resend: { apiKey: '', configured: false },
+          sarbacane: { apiKey: '', accountId: '', webhookSecret: '', configured: false },
+          whatsapp: { phoneNumberId: '', businessAccountId: '', accessToken: '', webhookVerifyToken: '', configured: false },
         });
       },
     }),

@@ -1,1 +1,26 @@
-# Empty - routing handled by Docker labels when backend runs in Docker
+http:
+  routers:
+    api-dev:
+      rule: "PathPrefix(`/api`)"
+      entrypoints:
+        - web
+      service: api-dev
+      priority: 10
+
+    frontend-dev:
+      rule: "PathPrefix(`/`)"
+      entrypoints:
+        - web
+      service: frontend-dev
+      priority: 1
+
+  services:
+    api-dev:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3002"
+
+    frontend-dev:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:5173"

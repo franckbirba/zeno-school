@@ -168,4 +168,5 @@ export const ENTITIES = [
   { dataKey: 'retroProjects',         endpoint: '/retro-planning/projects', crudName: 'RetroProject' },
   { dataKey: 'retroTasks',            endpoint: '/retro-planning/tasks',  crudName: 'RetroTask' },
   { dataKey: 'contacts',              endpoint: '/contacts',              crudName: 'Contact' },
+  { dataKey: 'campaigns',             endpoint: '/campaigns',             crudName: 'Campaign' },
 ];

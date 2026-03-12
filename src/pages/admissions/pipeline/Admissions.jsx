@@ -1,7 +1,8 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Toast, useToast } from '../../../components/ui';
+import { Toast, useToast, FilterSelect } from '../../../components/ui';
 import { useApiStore } from '../../../store/apiStore';
+import { useURLFilter } from '../../../hooks/useURLState';
 import { Dataset } from '../../../components/dataset/Dataset';
 
 // Custom views
@@ -13,8 +14,29 @@ export default function Admissions() {
   // === STORES ===
   const {
     fetchCandidates,
+    fetchCampaigns,
+    campaigns,
     updateCandidate: updateCandidateApi,
   } = useApiStore();
+
+  // Load campaigns for filter
+  useEffect(() => { fetchCampaigns(); }, []);
+
+  const [selectedCampaign, setSelectedCampaign] = useURLFilter('campaignId');
+
+  const campaignOptions = useMemo(() => [
+    { value: '', label: 'Toutes les campagnes' },
+    ...(campaigns || []).map(c => ({ value: c._id, label: c.name })),
+  ], [campaigns]);
+
+  const campaignFilter = (
+    <FilterSelect
+      value={selectedCampaign}
+      onChange={setSelectedCampaign}
+      options={campaignOptions}
+      placeholder="Campagne"
+    />
+  );
 
   const { toastProps, showToast } = useToast();
 
@@ -269,6 +291,7 @@ export default function Admissions() {
         configId="candidates"
         onAction={handleAction}
         customViews={customViews}
+        headerExtra={campaignFilter}
       />
 
       <Toast {...toastProps} />

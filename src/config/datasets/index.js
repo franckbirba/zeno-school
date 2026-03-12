@@ -39,6 +39,7 @@ import { retroProjectsConfig } from './retroProjects.config';
 import { retroTasksConfig } from './retroTasks.config';
 import { documentValidationsConfig } from './documentValidations.config';
 import { fileExplorerConfig } from './fileExplorer.config';
+import { campaignsConfig } from './campaigns.config';
 
 // Registry of all dataset configurations
 const DATASET_CONFIGS = {
@@ -80,6 +81,7 @@ const DATASET_CONFIGS = {
   retroTasks: retroTasksConfig,
   documentValidations: documentValidationsConfig,
   fileExplorer: fileExplorerConfig,
+  campaigns: campaignsConfig,
 };
 
 /**
@@ -150,4 +152,5 @@ export {
   retroTasksConfig,
   documentValidationsConfig,
   fileExplorerConfig,
+  campaignsConfig,
 };

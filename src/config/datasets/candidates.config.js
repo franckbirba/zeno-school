@@ -133,6 +133,19 @@ export const candidatesConfig = {
   // === FILTERS ===
   filters: [
     {
+      id: 'campaignId',
+      label: 'Campagne',
+      field: 'campaignId',
+      type: 'select',
+      optionsSource: {
+        store: 'apiStore',
+        dataKey: 'campaigns',
+        valueField: '_id',
+        labelField: 'name',
+      },
+      allLabel: 'Toutes les campagnes',
+    },
+    {
       id: 'program',
       label: 'Programme',
       field: 'program',

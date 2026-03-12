@@ -89,6 +89,8 @@ export {
   EnrollmentsDataset,
   EnrollmentDetail,
   CampaignForm,
+  CampaignDetail,
+  CampaignsDataset,
   CandidateSignup,
   CandidateProfile,
 } from './admissions';

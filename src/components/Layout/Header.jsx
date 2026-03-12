@@ -318,7 +318,7 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
                   placeholder={dsConfig.search?.placeholder || 'Rechercher...'}
                   value={dsSearchTerm}
                   onChange={(e) => handleDsSearch(e.target.value)}
-                  className="w-64 pl-9 pr-3 py-1.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
+                  className="w-40 lg:w-64 pl-9 pr-3 py-1.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)] transition-colors"
                 />
               </div>
               {dsConfig.views && dsConfig.views.length > 1 && (
@@ -662,8 +662,8 @@ export default function Header({ sidebarOpen, setSidebarOpen }) {
 
     {/* Mobile: contextual dataset controls on a second line below header */}
     {isDatasetPage && (
-      <div className="md:hidden flex items-center gap-2 px-4 py-2 bg-[var(--bg-base)] border-b border-[var(--border-subtle)] overflow-x-auto animate-slide-in">
-        {headerExtra}
+      <div className="md:hidden flex flex-wrap items-center gap-2 px-4 py-2 bg-[var(--bg-base)] border-b border-[var(--border-subtle)] animate-slide-in">
+        <div className="flex-shrink min-w-0">{headerExtra}</div>
         {dsConfig.views && dsConfig.views.length > 1 && (
           <TabList value={dsActiveView} onChange={handleDsViewChange}>
             {dsConfig.views.map(view => (

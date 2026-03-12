@@ -45,6 +45,11 @@ const candidateSchema = new mongoose.Schema({
   decision: String,
   intake: String, // e.g. '2025-mars', '2025-sept', '2026-mars'
   contactId: String, // ID unique pour regrouper plusieurs candidatures d'une même personne
+  campaignId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Campaign',
+    index: true,
+  },
 
   // Baccalauréat / Diplôme d'entrée
   bac: {

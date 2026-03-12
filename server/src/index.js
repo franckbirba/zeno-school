@@ -66,6 +66,14 @@ import chatRoutes from './routes/chat.js';
 import parentPortalRoutes from './routes/parent-portal.js';
 import retroPlanningRoutes from './routes/retroPlanning.js';
 import monitoringRoutes from './routes/monitoring.js';
+import campaignRoutes from './routes/campaigns.js';
+import trackingRoutes from './routes/tracking.js';
+import whatsappRoutes from './routes/whatsapp.js';
+import whatsappWebhookRoutes from './routes/whatsapp-webhooks.js';
+import sarbacaneRoutes from './routes/sarbacane.js';
+import sarbacaneWebhookRoutes from './routes/sarbacane-webhooks.js';
+import resendWebhookRoutes from './routes/resend-webhooks.js';
+import { startFlushTimer as startTrackingFlush } from './services/trackingService.js';
 import Team from './models/Team.js';
 import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
@@ -216,6 +224,9 @@ app.use('/api/planning', planningRoutes);
 app.use('/api/planning-templates', planningTemplateRoutes);
 app.use('/api/contracts', contractRoutes);
 app.use('/api/webhooks/docuseal', docusealWebhookRoutes);
+app.use('/api/webhooks/whatsapp', whatsappWebhookRoutes);
+app.use('/api/webhooks/resend', resendWebhookRoutes);
+app.use('/api/webhooks/sarbacane', sarbacaneWebhookRoutes);
 app.use('/api/permissions', permissionRoutes);
 app.use('/api/permify', permifyRoutes);
 app.use('/api/enrollments', enrollmentRoutes);
@@ -232,6 +243,10 @@ app.use('/api/teams', teamRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/parent-portal', parentPortalRoutes);
 app.use('/api/retro-planning', retroPlanningRoutes);
+app.use('/api/campaigns', campaignRoutes);
+app.use('/api/tracking', trackingRoutes);
+app.use('/api/whatsapp', whatsappRoutes);
+app.use('/api/sarbacane', sarbacaneRoutes);
 // NOTE: quizRoutes is mounted last at /api (broad prefix) to avoid shadowing all other /api/* routes
 app.use('/api', quizRoutes);
 
@@ -312,6 +327,9 @@ httpServer.listen(PORT, '0.0.0.0', () => {
   console.log(`📍 Health check: http://localhost:${PORT}/health`);
   console.log(`💬 Socket.io ready for real-time chat`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}\n`);
+
+  // Start tracking event flush timer
+  startTrackingFlush();
 });
 
 export default app;

@@ -18,7 +18,7 @@ import { useApiStore } from '../../store/apiStore';
 const GROUP_TO_PAGES = {
   'pedagogy':     ['students', 'promotions', 'modules', 'projects', 'grades', 'epitech-grading', 'attendance', 'pedagogical-team', 'teachers', 'tig-management', 'class-councils', 'disciplinary-councils', 'pedagogical-analytics'],
   'project-mgmt': ['planning', 'retro-planning', 'team-dashboard', 'planning-templates'],
-  'admissions':   ['admissions-pipeline', 'enrollments', 'interview-slots', 'quiz-management'],
+  'admissions':   ['admissions-pipeline', 'campaigns', 'enrollments', 'interview-slots', 'quiz-management'],
   'crm':          ['crm-contacts', 'templates', 'documents', 'file-explorer', 'template-builder', 'document-validation'],
   'campus':       ['events', 'rooms', 'buildings', 'inventory'],
   'career':       ['career-center', 'alumni', 'achievements'],
@@ -89,6 +89,7 @@ const MODULES = [
     icon: UserCircle,
     children: [
       { id: 'admissions-pipeline', label: 'Pipeline Admissions', icon: UserCircle, path: '/admissions' },
+      { id: 'campaigns', label: 'Campagnes', icon: Target, path: '/campaigns' },
       { id: 'enrollments', label: 'Inscriptions', icon: ClipboardCheck, path: '/enrollments' },
       { id: 'interview-slots', label: 'Créneaux d\'entretien', icon: Calendar, path: '/interview-slots' },
       { id: 'quiz-management', label: 'QCM & Tests', icon: ClipboardList, path: '/quiz-management' },
@@ -157,6 +158,13 @@ const MODULES = [
     icon: FileText,
     adminOnly: true,
     path: '/forms-manager',
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    icon: BarChart3,
+    adminOnly: true,
+    path: '/analytics',
   },
   {
     id: 'settings',

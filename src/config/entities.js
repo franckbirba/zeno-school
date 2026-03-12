@@ -70,6 +70,13 @@ export const ENTITY_TYPES = {
     icon: 'UserCircle',
     color: 'orange',
   },
+  campaign: {
+    basePath: '/campaigns',
+    detailPath: '/campaigns/:id',
+    labelField: 'name',
+    icon: 'Target',
+    color: 'indigo',
+  },
 
   // === CAMPUS ===
   room: {

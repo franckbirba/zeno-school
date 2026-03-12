@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '../../../store/appStore';
 import { useAdmissionsStore } from '../../../store/admissionsStore';
+import { useApiStore } from '../../../store/apiStore';
 import {
   FormPage,
   FormField,
@@ -44,6 +45,8 @@ const CHANNELS = [
   { id: 'website', label: 'Site web', icon: Globe },
   { id: 'events', label: 'Evenements', icon: CalendarDays },
   { id: 'referral', label: 'Parrainage', icon: Handshake },
+  { id: 'whatsapp', label: 'WhatsApp', icon: Megaphone },
+  { id: 'email', label: 'Email', icon: Megaphone },
 ];
 
 const DEFAULT_GOALS = [
@@ -56,7 +59,8 @@ const DEFAULT_GOALS = [
 export default function CampaignForm() {
   const navigate = useNavigate();
   const { promotions } = useAppStore();
-  const { admissionProcesses, addCampaign } = useAdmissionsStore();
+  const { admissionProcesses } = useAdmissionsStore();
+  const { addCampaign } = useApiStore();
   const { toastProps, showToast } = useToast();
 
   const [submitting, setSubmitting] = useState(false);
@@ -75,11 +79,12 @@ export default function CampaignForm() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      addCampaign({
+      await addCampaign({
         ...formData,
         status: 'active',
       });
-      navigate('/admissions');
+      showToast('Campagne creee avec succes', 'success');
+      navigate('/campaigns');
     } catch (error) {
       showToast('Erreur lors de la creation de la campagne', 'error');
       setSubmitting(false);
@@ -308,7 +313,7 @@ export default function CampaignForm() {
         title="Nouvelle campagne d'admission"
         subtitle="Definissez les objectifs et canaux de communication"
         icon={Megaphone}
-        backPath="/admissions"
+        backPath="/campaigns"
         onSubmit={handleSubmit}
         submitLabel="Creer la campagne"
         submitIcon={Megaphone}

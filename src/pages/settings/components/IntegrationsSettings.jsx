@@ -5,6 +5,8 @@ import {
   Database,
   FileSignature,
   Mail,
+  Send,
+  MessageCircle,
   Check,
   X,
   AlertCircle,
@@ -50,15 +52,19 @@ export default function IntegrationsSettings() {
     docuseal,
     mailchimp,
     resend,
+    sarbacane,
+    whatsapp,
     updateAirtableConfig,
     updateDocuSealConfig,
     updateMailchimpConfig,
     updateResendConfig,
+    updateSarbacaneConfig,
+    updateWhatsappConfig,
     getIntegrationsStatus,
   } = useIntegrationsStore();
 
   const { toastProps, showToast } = useToast();
-  const [activeSection, setActiveSection] = useURLTab('airtable');
+  const [activeSection, setActiveSection] = useURLTab('airtable', 'section');
   const [showTokens, setShowTokens] = useState({});
   const [savedMessage, setSavedMessage] = useState('');
   const [testResult, setTestResult] = useState(null);
@@ -135,6 +141,22 @@ export default function IntegrationsSettings() {
       color: 'text-purple-600',
       bgColor: 'bg-purple-500/10',
       configured: resend.configured,
+    },
+    {
+      id: 'sarbacane',
+      label: 'Sarbacane',
+      icon: Send,
+      color: 'text-sky-600',
+      bgColor: 'bg-sky-500/10',
+      configured: sarbacane.configured,
+    },
+    {
+      id: 'whatsapp',
+      label: 'WhatsApp',
+      icon: MessageCircle,
+      color: 'text-green-600',
+      bgColor: 'bg-green-500/10',
+      configured: whatsapp.configured,
     },
   ];
 
@@ -548,6 +570,214 @@ export default function IntegrationsSettings() {
                       }
                     }}
                     disabled={!resend.apiKey || isTesting}
+                    loading={isTesting}
+                    icon={TestTube}
+                  >
+                    {isTesting ? 'Test en cours...' : 'Tester la connexion'}
+                  </Button>
+
+                  {testResult && (
+                    <Inline gap={2} className={testResult.success ? 'text-emerald-600' : 'text-red-600'}>
+                      {testResult.success ? <CheckCircle size={18} strokeWidth={1.75} /> : <AlertCircle size={18} strokeWidth={1.75} />}
+                      <Description className={testResult.success ? 'text-emerald-600' : 'text-red-600'}>
+                        {testResult.message}
+                      </Description>
+                    </Inline>
+                  )}
+                </Inline>
+              </Stack>
+            </CardContent>
+          </Stack>
+        </TabPanel>
+
+        {/* WHATSAPP */}
+        <TabPanel value="whatsapp" activeValue={activeSection}>
+          <Stack gap={6}>
+            <CardHeader className="mb-0">
+              <CardTitle>
+                <Inline gap={2}>
+                  <MessageCircle className="text-green-600" size={24} strokeWidth={1.75} />
+                  <Text>WhatsApp Cloud API</Text>
+                </Inline>
+              </CardTitle>
+              <CardDescription>
+                Connectez l'API WhatsApp Business pour envoyer des messages aux candidats et etudiants.
+              </CardDescription>
+            </CardHeader>
+
+            <Alert variant="info" className="mt-4">
+              <Stack gap={1}>
+                <Title>Comment obtenir vos credentials:</Title>
+                <Description>1. Allez sur Meta for Developers et creez une application Business</Description>
+                <Description>2. Ajoutez le produit "WhatsApp" a votre application</Description>
+                <Description>3. Dans WhatsApp &gt; Configuration, retrouvez le Phone Number ID et Business Account ID</Description>
+                <Description>4. Generez un Access Token permanent dans les parametres de l'application</Description>
+              </Stack>
+            </Alert>
+
+            <CardContent>
+              <Stack gap={4}>
+                <FormField label="Phone Number ID" required>
+                  <Input
+                    type="text"
+                    value={whatsapp.phoneNumberId}
+                    onChange={(e) => {
+                      updateWhatsappConfig({ phoneNumberId: e.target.value });
+                      handleSave();
+                    }}
+                    placeholder="1234567890"
+                  />
+                  <Muted className="mt-1 block">
+                    Identifiant du numero WhatsApp Business (WhatsApp &gt; Configuration)
+                  </Muted>
+                </FormField>
+
+                <FormField label="Business Account ID (optionnel)">
+                  <Input
+                    type="text"
+                    value={whatsapp.businessAccountId}
+                    onChange={(e) => {
+                      updateWhatsappConfig({ businessAccountId: e.target.value });
+                      handleSave();
+                    }}
+                    placeholder="1234567890"
+                  />
+                  <Muted className="mt-1 block">
+                    Identifiant du compte WhatsApp Business
+                  </Muted>
+                </FormField>
+
+                <FormField label="Access Token" required>
+                  <TokenInput
+                    tokenKey="whatsapp"
+                    value={whatsapp.accessToken}
+                    onChange={(e) => {
+                      updateWhatsappConfig({ accessToken: e.target.value });
+                      handleSave();
+                    }}
+                    placeholder="EAAxxxxxxx..."
+                  />
+                  <Muted className="mt-1 block">
+                    Token d'acces permanent genere depuis Meta for Developers
+                  </Muted>
+                </FormField>
+
+                <FormField label="Webhook Verify Token (optionnel)">
+                  <TokenInput
+                    tokenKey="whatsappWebhook"
+                    value={whatsapp.webhookVerifyToken}
+                    onChange={(e) => {
+                      updateWhatsappConfig({ webhookVerifyToken: e.target.value });
+                      handleSave();
+                    }}
+                    placeholder="Token de verification des webhooks"
+                  />
+                  <Muted className="mt-1 block">
+                    Token utilise par Meta pour verifier votre endpoint webhook
+                  </Muted>
+                </FormField>
+              </Stack>
+            </CardContent>
+          </Stack>
+        </TabPanel>
+
+        {/* SARBACANE */}
+        <TabPanel value="sarbacane" activeValue={activeSection}>
+          <Stack gap={6}>
+            <CardHeader className="mb-0">
+              <CardTitle>
+                <Inline gap={2}>
+                  <Send className="text-sky-600" size={24} strokeWidth={1.75} />
+                  <Text>Sarbacane</Text>
+                </Inline>
+              </CardTitle>
+              <CardDescription>
+                Connectez Sarbacane pour envoyer des campagnes email et suivre les statistiques.
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent>
+              <Stack gap={4}>
+                <FormField label="API Key" required>
+                  <TokenInput
+                    tokenKey="sarbacane"
+                    value={sarbacane.apiKey}
+                    onChange={(e) => {
+                      updateSarbacaneConfig({ apiKey: e.target.value });
+                      handleSave();
+                    }}
+                    placeholder="Votre cle API Sarbacane"
+                  />
+                  <Muted className="mt-1 block">
+                    Trouvez votre API Key dans les parametres de votre compte Sarbacane
+                  </Muted>
+                </FormField>
+
+                <FormField label="Account ID (optionnel)">
+                  <Input
+                    type="text"
+                    value={sarbacane.accountId}
+                    onChange={(e) => {
+                      updateSarbacaneConfig({ accountId: e.target.value });
+                      handleSave();
+                    }}
+                    placeholder="Votre Account ID Sarbacane"
+                  />
+                  <Muted className="mt-1 block">
+                    Utilise pour l'integration Tipimail (emails transactionnels)
+                  </Muted>
+                </FormField>
+
+                <FormField label="Webhook Secret (optionnel)">
+                  <TokenInput
+                    tokenKey="sarbacaneWebhook"
+                    value={sarbacane.webhookSecret}
+                    onChange={(e) => {
+                      updateSarbacaneConfig({ webhookSecret: e.target.value });
+                      handleSave();
+                    }}
+                    placeholder="Secret pour valider les webhooks"
+                  />
+                  <Muted className="mt-1 block">
+                    Optionnel - pour securiser les webhooks de suivi des campagnes
+                  </Muted>
+                </FormField>
+
+                {/* Test Connection Button */}
+                <Inline gap={3} className="pt-2">
+                  <Button
+                    variant="primary"
+                    onClick={async () => {
+                      if (!sarbacane.apiKey) {
+                        showToast('Veuillez entrer une API Key', 'warning');
+                        return;
+                      }
+                      setIsTesting(true);
+                      setTestResult(null);
+                      try {
+                        const response = await fetch(`${getApiUrl()}/sarbacane/campaigns`);
+                        const data = await response.json();
+                        if (response.ok) {
+                          setTestResult({
+                            success: true,
+                            message: `Connexion reussie ! ${Array.isArray(data) ? data.length : 0} campagne(s) trouvee(s).`,
+                          });
+                        } else {
+                          setTestResult({
+                            success: false,
+                            message: data.error || 'Erreur de connexion a Sarbacane',
+                          });
+                        }
+                      } catch (error) {
+                        setTestResult({
+                          success: false,
+                          message: `Erreur: ${error.message}`,
+                        });
+                      } finally {
+                        setIsTesting(false);
+                      }
+                    }}
+                    disabled={!sarbacane.apiKey || isTesting}
                     loading={isTesting}
                     icon={TestTube}
                   >

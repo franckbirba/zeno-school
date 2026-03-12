@@ -42,6 +42,8 @@ import {
   InterviewSlotForm,
   InterviewSlotDetail,
   CampaignForm,
+  CampaignDetail,
+  CampaignsDataset,
   CandidateSignup,
   CandidatePortal,
   CandidateProfile,
@@ -135,6 +137,7 @@ import {
   ProcessTemplatesListModal,
   UserForm
 } from './pages';
+import { AnalyticsDashboard } from './pages/analytics';
 
 // Page-level access: maps group IDs → individual page IDs (mirrors server/src/middleware/auth.js)
 const GROUP_TO_PAGES = {
@@ -386,7 +389,9 @@ function MainApp() {
 
             {/* Admissions */}
             <Route path="admissions" element={<PageRoute pageId="admissions-pipeline"><Admissions /></PageRoute>} />
-            <Route path="admissions/campaigns/new" element={<PageRoute pageId="admissions-pipeline"><CampaignForm /></PageRoute>} />
+            <Route path="campaigns" element={<PageRoute pageId="campaigns"><CampaignsDataset /></PageRoute>} />
+            <Route path="campaigns/new" element={<PageRoute pageId="campaigns"><CampaignForm /></PageRoute>} />
+            <Route path="campaigns/:id" element={<PageRoute pageId="campaigns"><CampaignDetail /></PageRoute>} />
             <Route path="admissions/candidates/new" element={<PageRoute pageId="admissions-pipeline"><AddCandidateModal /></PageRoute>} />
             <Route path="admissions/candidates/import" element={<PageRoute pageId="admissions-pipeline"><ImportPage /></PageRoute>} />
             <Route path="admissions/candidates/:id" element={<PageRoute pageId="admissions-pipeline"><CandidateProfile /></PageRoute>} />
@@ -490,6 +495,7 @@ function MainApp() {
             <Route path="forms-manager" element={<PageRoute pageId="settings"><FormsManager /></PageRoute>} />
             <Route path="forms-manager/new" element={<PageRoute pageId="settings"><FormManagerForm /></PageRoute>} />
             <Route path="forms-manager/:id/edit" element={<PageRoute pageId="settings"><FormManagerForm /></PageRoute>} />
+            <Route path="analytics" element={<AnalyticsDashboard />} />
             <Route path="settings" element={<PageRoute pageId="settings"><Settings /></PageRoute>} />
             <Route path="settings/users/new" element={<PageRoute pageId="settings"><UserForm /></PageRoute>} />
             <Route path="settings/users/:id/edit" element={<PageRoute pageId="settings"><UserForm /></PageRoute>} />

@@ -504,10 +504,145 @@ function mapLegacyStatus(status) {
 }
 
 // ============================================
-// ORIGINAL DOCUMENT ROUTES (with metadata tracking)
+// PORTAL ROUTES (candidates & students — auth only, no page access check)
 // ============================================
 
-// All document routes require authentication
+const portalStorage = multer.memoryStorage();
+const portalUpload = multer({
+  storage: portalStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
+    if (allowedTypes.includes(file.mimetype)) cb(null, true);
+    else cb(new Error('Type de fichier non autorisé. Utilisez JPG, PNG ou PDF.'));
+  },
+});
+
+// Candidate: upload own document
+router.post('/candidate/:candidateId/upload', authenticateToken, portalUpload.single('file'), async (req, res) => {
+  try {
+    const { candidateId } = req.params;
+    if (req.user.type === 'candidate' && req.user.id !== candidateId) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
+
+    const candidate = await Candidate.findById(candidateId);
+    if (!candidate) return res.status(404).json({ error: 'Candidat non trouvé' });
+    if (!req.file) return res.status(400).json({ error: 'Aucun fichier fourni' });
+
+    const { type, label } = req.body;
+    const s3Key = `candidates/${candidateId}/documents/${Date.now()}-${req.file.originalname}`;
+    await uploadToMinio(s3Key, req.file.buffer, req.file.mimetype);
+
+    const newDoc = {
+      type: type || 'other',
+      label: label || req.file.originalname,
+      s3Key,
+      originalName: req.file.originalname,
+      mimeType: req.file.mimetype,
+      size: req.file.size,
+      status: 'pending',
+      uploadedAt: new Date(),
+    };
+
+    candidate.documents.push(newDoc);
+    await candidate.save();
+
+    const savedDoc = candidate.documents[candidate.documents.length - 1];
+    res.status(201).json({ success: true, document: savedDoc });
+  } catch (error) {
+    console.error('[Documents] Portal candidate upload error:', error);
+    res.status(500).json({ error: 'Erreur lors de l\'upload' });
+  }
+});
+
+// Candidate: view own document
+router.get('/candidate/:candidateId/:documentId/view', authenticateToken, async (req, res) => {
+  try {
+    const { candidateId, documentId } = req.params;
+    if (req.user.type === 'candidate' && req.user.id !== candidateId) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
+
+    const candidate = await Candidate.findById(candidateId);
+    if (!candidate) return res.status(404).json({ error: 'Candidat non trouvé' });
+
+    const doc = candidate.documents.id(documentId);
+    if (!doc) return res.status(404).json({ error: 'Document non trouvé' });
+
+    const signedUrl = await getPresignedUrl(doc.s3Key, 3600);
+    res.json({ success: true, url: signedUrl });
+  } catch (error) {
+    console.error('[Documents] Portal candidate view error:', error);
+    res.status(500).json({ error: 'Erreur lors de la génération de l\'URL' });
+  }
+});
+
+// Student: upload own document
+router.post('/student/:studentId/upload', authenticateToken, portalUpload.single('file'), async (req, res) => {
+  try {
+    const { studentId } = req.params;
+    if (req.user.role === 'student' && req.user.id !== studentId) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
+
+    const student = await Student.findById(studentId);
+    if (!student) return res.status(404).json({ error: 'Étudiant non trouvé' });
+    if (!req.file) return res.status(400).json({ error: 'Aucun fichier fourni' });
+
+    const { type, label } = req.body;
+    const s3Key = `students/${studentId}/documents/${Date.now()}-${req.file.originalname}`;
+    await uploadToMinio(s3Key, req.file.buffer, req.file.mimetype);
+
+    const newDoc = {
+      type: type || 'other',
+      label: label || req.file.originalname,
+      s3Key,
+      originalName: req.file.originalname,
+      mimeType: req.file.mimetype,
+      size: req.file.size,
+      status: 'pending',
+      uploadedAt: new Date(),
+    };
+
+    student.documents.push(newDoc);
+    await student.save();
+
+    const savedDoc = student.documents[student.documents.length - 1];
+    res.status(201).json({ success: true, document: savedDoc });
+  } catch (error) {
+    console.error('[Documents] Portal student upload error:', error);
+    res.status(500).json({ error: 'Erreur lors de l\'upload' });
+  }
+});
+
+// Student: view own document
+router.get('/student/:studentId/:documentId/view', authenticateToken, async (req, res) => {
+  try {
+    const { studentId, documentId } = req.params;
+    if (req.user.role === 'student' && req.user.id !== studentId) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
+
+    const student = await Student.findById(studentId);
+    if (!student) return res.status(404).json({ error: 'Étudiant non trouvé' });
+
+    const doc = student.documents.id(documentId);
+    if (!doc) return res.status(404).json({ error: 'Document non trouvé' });
+
+    const signedUrl = await getPresignedUrl(doc.s3Key, 3600);
+    res.json({ success: true, url: signedUrl });
+  } catch (error) {
+    console.error('[Documents] Portal student view error:', error);
+    res.status(500).json({ error: 'Erreur lors de la génération de l\'URL' });
+  }
+});
+
+// ============================================
+// STAFF DOCUMENT ROUTES (with metadata tracking)
+// ============================================
+
+// All staff document routes require authentication + page access
 router.use(authenticateToken);
 router.use(requirePageAccess('documents'));
 

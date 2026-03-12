@@ -43,6 +43,17 @@ const teamSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  // Email provider configuration per team
+  emailProvider: {
+    type: String,
+    enum: ['resend', 'sarbacane'],
+    default: 'resend',
+  },
+  emailConfig: {
+    fromEmail: String,
+    fromName: String,
+    sarbacaneListId: String, // Sarbacane list for this team (optional)
+  },
 }, {
   timestamps: true,
 });

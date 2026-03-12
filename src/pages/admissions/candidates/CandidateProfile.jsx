@@ -35,6 +35,7 @@ import {
   FileSignature,
   History,
   MessageCircle,
+  Clock,
 } from 'lucide-react';
 
 // Reuse tab components from CandidateModal
@@ -43,6 +44,7 @@ import TestsTab from '../pipeline/components/CandidateModal/TestsTab';
 import InterviewsTab from '../pipeline/components/CandidateModal/InterviewsTab';
 import ContractsTab from '../pipeline/components/CandidateModal/ContractsTab';
 import InteractionsTab from '../pipeline/components/CandidateModal/InteractionsTab';
+import { CandidateJourney } from '../../analytics';
 
 // Action modals
 import WhatsAppModal from '../pipeline/components/WhatsAppModal';
@@ -159,6 +161,7 @@ export default function CandidateProfile() {
     { id: 'interviews', label: 'Entretiens', icon: Calendar },
     { id: 'contracts', label: 'Contrats', icon: FileSignature },
     { id: 'interactions', label: 'Historique', icon: History },
+    { id: 'journey', label: 'Parcours', icon: Clock },
   ];
 
   return (
@@ -260,6 +263,9 @@ export default function CandidateProfile() {
             </TabPanel>
             <TabPanel value="interactions" activeValue={activeTab}>
               <InteractionsTab candidate={candidate} />
+            </TabPanel>
+            <TabPanel value="journey" activeValue={activeTab}>
+              <CandidateJourney candidateId={candidate._id || candidate.id} />
             </TabPanel>
           </Stack>
         </CardContent>

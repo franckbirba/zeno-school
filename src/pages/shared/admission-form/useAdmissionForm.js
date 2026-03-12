@@ -454,9 +454,16 @@ export default function useAdmissionForm({ userId, userEmail, initialData, onCom
         },
       };
 
+      // Include auth token if candidate is logged in
+      const authStorage = localStorage.getItem('auth-storage');
+      const token = authStorage ? JSON.parse(authStorage)?.state?.token : null;
+
       const response = await fetch(apiUrl('candidates/admission-form'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(candidateData),
       });
 
